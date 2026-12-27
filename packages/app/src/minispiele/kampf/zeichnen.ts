@@ -1,13 +1,13 @@
 /**
  * Zeichnet den Kampf (Canvas 2D, logische Größe 960 × 540) als Papiertheater: hinten die Zuschauer auf der Tribüne und
- * die Bande, darüber sinnbildlich der Richter am Pult (wie bei der Schau), davor der Sandring mit rein dekorativ
+ * die Bande, darüber sinnbildlich der Richter am Pult (`richterpult.ts`, derselbe wie bei der Schau), davor der Sandring mit rein dekorativ
  * wechselnden Requisiten (Kreidekreis, Feuerschalen oder Pfosten mit Bändern – im K.-o.-Kampf ohne Bänder-Pfosten,
- * ADR 0037). Der eigene Drache steht links, der Gegner rechts (gespiegelt). Der Richter hebt nach jedem Gang die Fahne in der Farbe dessen, der den Punkt bekommt;
+ * ADR 0037). Der eigene Drache steht links, der Gegner rechts (gespiegelt). Der Richter hebt nach jedem Gang eine Tafel, auf der steht, wer den Punkt bekommt;
  * abgerissene Bänder fallen an der Figur (Darstellung) und bleiben danach vor dem Drachen im Sand liegen. Die Figuren
  * zeichnet `figur.ts`.
  */
 import { BAND_FARBEN, type BandSeite } from '@drachen/darstellung';
-import type { Band } from './texte.ts';
+import type { Band, RichterTafel } from './texte.ts';
 
 /** Rein dekorative Requisiten am Kampfring (wechseln nach Spieltag/Seed; ohne Regelwirkung, ADR 0037). */
 export type RingDeko = 'kreidekreis' | 'feuerschalen' | 'pfosten';
@@ -15,7 +15,7 @@ export const RING_DEKO_BAENDER: readonly RingDeko[] = ['kreidekreis', 'feuerscha
 export const RING_DEKO_KO: readonly RingDeko[] = ['kreidekreis', 'feuerschalen'];
 import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type FigurenPlatz, type Kampffigur } from './figur.ts';
 import { kulissenBild } from '../kulissenbild.ts';
-import { zeichnePult } from '../richterpult.ts';
+import { HALTEN, PULT_RAND, RICHTER_X, type RichterBild, hochgehalten, papptafel, zeichnePult, zeichneRichterfigur } from '../richterpult.ts';
 import { schriftImBild } from '../schrift.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
@@ -40,18 +40,12 @@ const FIGUREN_RAND = { seite: 16, oben: 30 } as const;
 export const FIGUREN_PLATZ: FigurenPlatz = { breite: KAMPF_BREITE - 2 * FIGUREN_RAND.seite, hoehe: BODEN_Y - FIGUREN_RAND.oben };
 const BANDE_Y = 262;
 /**
- * Richterpult wie bei der Schau hoch über dem Ring (der Richter steht nicht im Ring, er ist nur sinnbildlich da);
- * die Oberkante der Pultplatte liegt `h` über `y`.
+ * Tafel des Richters: breiter als in der Schau, weil ein Name daraufsteht. Sie reicht so weit an ihn heran wie dort die
+ * größte (`rechts`); der Stab bleibt am selben Platz.
  */
-const PULT = { x: 480, y: 168, b: 150, h: 46 } as const;
-/** Richterfigur hinter dem Pult als Brustbild: Oberkante und Höhe der ganzen Figur; unter dem Pult wird sie abgeschnitten. */
-const RICHTER = { hoehe: 250, oben: 14 } as const;
-
-export interface RichterBild {
-  readonly bild: CanvasImageSource;
-  readonly breite: number;
-  readonly hoehe: number;
-}
+const TAFEL = { breite: 150, hoehe: 90, rechts: 464, innen: 7 } as const;
+/** So viel Luft bleibt zwischen Tafel bzw. Pult und den Schadensschildern an den Drachen. */
+const LUFT = 10;
 
 interface KampfSeiteBild {
   readonly figur: Kampffigur | null;
@@ -77,13 +71,12 @@ export interface KampfBild {
   readonly bewegung: boolean;
   readonly eigen: KampfSeiteBild;
   readonly gegner: KampfSeiteBild;
-  readonly richter: RichterBild | null;
-  /** Ohne Richterpult und Turnierrichter (z. B. Abenteuer-Proben am Steinkreis oder in der Gruft). */
-  readonly ohneRichter?: boolean;
+  /** Richter am Pult (Figur `null`, solange sie lädt); ohne Turnierrichter `null`, dann steht auch kein Pult da (z. B. Abenteuer-Proben am Steinkreis oder in der Gruft). */
+  readonly richter: { readonly name: string; readonly bild: RichterBild | null } | null;
   /** Gemalte 16:9-Kulisse (`null`: gezeichneter Kampfring). */
   readonly kulisseBild: BildId | null;
-  /** Wem der Richter gerade den Punkt zeigt (`keiner`: beide halten stand), mit Sekunden seit dem Zeigen. */
-  readonly punkt: { readonly fuer: KampfSeite | 'keiner'; readonly t: number } | null;
+  /** Tafel, die der Richter gerade zeigt, mit Sekunden seit dem Heben und wann er sie wieder senkt. */
+  readonly tafel: { readonly inhalt: RichterTafel; readonly t: number; readonly senken: number } | null;
   /** Abstand der Bodenpunkte beider Drachen (logische Pixel, aus `kampfPaar`). */
   readonly abstand: number;
   /** Lage der Mitte zwischen den Bodenpunkten rechts der Mitte des Paars (`Kampfpaar.versatz`): Das Paar steht mittig. */
@@ -149,7 +142,7 @@ function hintergrund(ctx: CanvasRenderingContext2D, b: KampfBild): void {
       const n = reihe * 31 + i;
       if (streu(n) < 0.22) continue;
       const x = 14 + i * 37 + (reihe % 2) * 18 + (streu(n + 7) - 0.5) * 10;
-      if (Math.abs(x - PULT.x) < 90 && reihe > 0) continue;
+      if (Math.abs(x - RICHTER_X) < 90 && reihe > 0) continue;
       const wipp = b.bewegung ? Math.sin(b.zeit * 2 + n) * 1.2 : 0;
       const k = new Path2D();
       k.ellipse(x, y + 18 + wipp, 13, 15, 0, Math.PI, 0);
@@ -206,43 +199,98 @@ function bande(ctx: CanvasRenderingContext2D): void {
   ctx.stroke();
 }
 
-/** Der Richter hinter seinem Pult; nach einem Gang hebt er die Fahne in der Farbe dessen, der den Punkt bekommt. */
+/** Der Richter hinter seinem Pult; nach einem Gang hebt er die Tafel. */
 function richterpult(ctx: CanvasRenderingContext2D, b: KampfBild): void {
-  const r = b.richter;
-  if (r) {
-    const w = (r.breite * RICHTER.hoehe) / r.hoehe;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(PULT.x - w, 0, 2 * w, PULT.y - 10);
-    ctx.clip();
-    ctx.drawImage(r.bild, PULT.x - w / 2, RICHTER.oben, w, RICHTER.hoehe);
-    ctx.restore();
-  }
-  if (b.punkt) {
-    const u = glatt(b.punkt.t / 0.25);
-    const seite = b.punkt.fuer === 'eigen' ? -1 : b.punkt.fuer === 'gegner' ? 1 : 0;
-    const fahnen: readonly (readonly [number, string])[] = seite === 0
-      ? [[-1, '#e8e2d0'], [1, '#e8e2d0']]
-      : [[seite, b.punkt.fuer === 'eigen' ? BAND_FARBE.eigen : BAND_FARBE.gegner]];
-    for (const [s, farbe] of fahnen) {
-      const fx = PULT.x + s * 46, fy = PULT.y - 40 - 70 * u;
-      ctx.strokeStyle = '#5a3e22';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(PULT.x + s * 30, PULT.y - 20);
-      ctx.lineTo(fx, fy);
-      ctx.stroke();
-      const wehen = b.bewegung ? Math.sin(b.zeit * 9) * 3 : 0;
-      const p = new Path2D();
-      p.moveTo(fx, fy);
-      p.lineTo(fx + s * 34, fy + 6 + wehen);
-      p.lineTo(fx + (seite === 0 ? s * 34 : s * 30), fy + 26 + wehen);
-      p.lineTo(fx, fy + 24);
-      p.closePath();
-      papier(ctx, p, farbe, 1.2);
+  if (!b.richter) return;
+  if (b.richter.bild) zeichneRichterfigur(ctx, b.richter.bild, RICHTER_X, 'allein');
+  if (b.tafel) richtertafel(ctx, b.tafel, b.bewegung);
+  zeichnePult(ctx, RICHTER_X, 'allein', b.richter.name);
+}
+
+/**
+ * Die Tafel nach einem Gang. Für einen Drachen: sein Name und ein Pfeil zu seiner Seite, Pfeil und Rand in seiner
+ * Bandfarbe. Für keinen: ein Schild in beiden Farben neben dem Text, der Rand in Holzbraun.
+ */
+function richtertafel(ctx: CanvasRenderingContext2D, { inhalt, t, senken }: NonNullable<KampfBild['tafel']>, bewegung: boolean): void {
+  const { fuer, titel, wert } = inhalt;
+  const platz = TAFEL.breite - 2 * TAFEL.innen;
+  const tafel = {
+    ...hochgehalten(t, 0, senken, bewegung, TAFEL), x: TAFEL.rechts - TAFEL.breite / 2, stabX: HALTEN.x,
+    rand: fuer === 'keiner' ? '#4a321c' : BAND_FARBE[fuer],
+  };
+  papptafel(ctx, tafel, bewegung, t, () => {
+    ctx.fillStyle = '#55432f';
+    ctx.font = schriftImBild('schild', 16);
+    ctx.fillText(titel, 0, -27, platz);
+    ctx.fillStyle = '#2a1f16';
+    if (fuer === 'keiner') {
+      const [erstes = '', ...rest] = wert.split(' ');
+      const zeilen = rest.length > 0 ? [erstes, rest.join(' ')] : [erstes];
+      const x = -platz / 2 + 40;
+      ctx.textAlign = 'left';
+      ctx.font = schriftImBild('schild', 16);
+      zeilen.forEach((z, i) => ctx.fillText(z, x, 11 + (i - (zeilen.length - 1) / 2) * 20, platz / 2 - x));
+      standhaltSchild(ctx, -platz / 2 + 16, 11);
+    } else {
+      ctx.fillText(einpassen(ctx, wert, platz), 0, -3, platz);
+      seitenpfeil(ctx, fuer);
     }
+  });
+}
+
+/** So viel zu breit darf ein Name in der kleinsten Schrift sein: `fillText` rückt ihn dann etwas zusammen. */
+const ZUSAMMENGERUECKT = 1.15;
+
+/** Setzt die Schrift so groß, dass der Name in die Breite passt; reicht auch die kleinste nicht, wird er gekürzt. */
+function einpassen(ctx: CanvasRenderingContext2D, name: string, breite: number): string {
+  for (let groesse = 22; groesse >= 14; groesse--) {
+    ctx.font = schriftImBild('schild', groesse);
+    if (ctx.measureText(name).width <= breite) return name;
   }
-  zeichnePult(ctx, PULT.x, PULT.y - PULT.h, PULT.b);
+  if (ctx.measureText(name).width <= breite * ZUSAMMENGERUECKT) return name;
+  let kurz = name;
+  while (kurz.length > 1 && ctx.measureText(`${kurz}…`).width > breite) kurz = kurz.slice(0, -1).trimEnd();
+  return `${kurz}…`;
+}
+
+/** Breiter Pfeil auf der Tafel, der auf die Seite des Drachen zeigt. */
+function seitenpfeil(ctx: CanvasRenderingContext2D, seite: KampfSeite): void {
+  const s = seite === 'eigen' ? -1 : 1;
+  const p = new Path2D();
+  for (const [x, y] of [[-44, 21], [20, 21], [20, 15], [46, 27], [20, 39], [20, 33], [-44, 33]] as const) p.lineTo(s * x, y);
+  p.closePath();
+  ctx.fillStyle = BAND_FARBE[seite];
+  ctx.fill(p);
+  ctx.strokeStyle = TUSCHE;
+  ctx.lineWidth = 1.2;
+  ctx.lineJoin = 'round';
+  ctx.stroke(p);
+}
+
+/** Wappenschild, links in der Farbe des eigenen Drachen, rechts in der des Gegners: Beide halten stand. */
+function standhaltSchild(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  const p = new Path2D();
+  p.moveTo(x - 15, y - 18);
+  p.lineTo(x + 15, y - 18);
+  p.lineTo(x + 15, y);
+  p.quadraticCurveTo(x + 14, y + 13, x, y + 20);
+  p.quadraticCurveTo(x - 14, y + 13, x - 15, y);
+  p.closePath();
+  ctx.save();
+  ctx.clip(p);
+  ctx.fillStyle = BAND_FARBE.eigen;
+  ctx.fillRect(x - 16, y - 19, 16, 40);
+  ctx.fillStyle = BAND_FARBE.gegner;
+  ctx.fillRect(x, y - 19, 16, 40);
+  ctx.restore();
+  ctx.strokeStyle = '#f4efe4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 18);
+  ctx.lineTo(x, y + 20);
+  ctx.stroke();
+  ctx.strokeStyle = TUSCHE;
+  ctx.stroke(p);
 }
 
 /** Der Sandring mit seinen dekorativen Requisiten. */
@@ -399,7 +447,7 @@ function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: Kam
   const deckkraft = sch.t < 0.9 ? 1 : Math.max(0, 1 - (sch.t - 0.9) / 0.45);
   if (deckkraft <= 0.01) return;
   const richtung = seite === 'eigen' ? 1 : -1;
-  const x = standX(b)[seite] + (s.figur ? richtung * (s.figur.rahmen.x + s.figur.rahmen.breite / 2) : 0);
+  const mitte = standX(b)[seite] + (s.figur ? richtung * (s.figur.rahmen.x + s.figur.rahmen.breite / 2) : 0);
   // über dem Scheitel der Figur (ohne Figur: über dem Umriss), nie über den oberen Bühnenrand hinaus
   const scheitel = BODEN_Y + (s.figur ? s.figur.rahmen.y : -100);
   const y = Math.max(28, scheitel - 26 - (b.bewegung ? 34 * u : 16));
@@ -411,6 +459,10 @@ function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: Kam
   ctx.textBaseline = 'middle';
   const breite = Math.max(sch.streif ? 54 : 68, ctx.measureText(text).width + 22);
   const hoehe = sch.streif ? 30 : 38;
+  // neben der Tafel bzw. dem Pult des Richters, nie davor
+  const x = !b.richter ? mitte : seite === 'eigen'
+    ? Math.min(mitte, TAFEL.rechts - TAFEL.breite - LUFT - breite / 2)
+    : Math.max(mitte, PULT_RAND.rechts + LUFT + breite / 2);
   const schild = new Path2D();
   schild.roundRect(x - breite / 2, y - hoehe / 2, breite, hoehe, 8);
   papier(ctx, schild, sch.streif ? '#f2e0b4' : '#f7e9cf', 1.6);
@@ -448,10 +500,10 @@ export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b:
   const gemalt = b.kulisseBild ? kulissenBild(b.kulisseBild) : null;
   if (gemalt) {
     ctx.drawImage(gemalt, 0, 0, KAMPF_BREITE, KAMPF_HOEHE);
-    if (!b.ohneRichter) richterpult(ctx, b);
+    richterpult(ctx, b);
   } else {
     hintergrund(ctx, b);
-    if (!b.ohneRichter) richterpult(ctx, b);
+    richterpult(ctx, b);
     bande(ctx);
     ring(ctx, b);
   }

@@ -6,7 +6,7 @@
  * - ansage: Der Gegner nimmt seine Haltung ein; das feine Zeichen kommt etwas später (`KAMPF_TEMPO`).
  * - wahl: Der Spieler hat Zeit, so viel er will. Es gibt kein automatisches Kommando; nach `KAMPF_TEMPO.hinweis`
  *   Sekunden nur einen leisen Hinweis auf den Spickzettel.
- * - ausfuehrung, treffer: Beide führen aus, ein Band fällt oder beide halten stand, der Richter zeigt den Punkt.
+ * - ausfuehrung, treffer: Beide führen aus, ein Band fällt oder beide halten stand, der Richter hebt die Tafel.
  * - ende: Beide verbeugen sich; danach meldet das Spiel das Ergebnis.
  *
  * Gerechnet wird nichts: Den Stand nach den Zügen, die nächste Ansage und das Ruhige Auge liefert der Kern
@@ -28,7 +28,7 @@ export const KAMPF_TEMPO = {
   fein: 0.55,
   /** Bis zum Höhepunkt der Ausführungen (Vorstoß 0,52 s, Odem 0,7 s in der Darstellung); dann fällt der Treffer. */
   ausfuehrung: 0.75,
-  /** Band fällt, Richter zeigt den Punkt, die Ausführungen laufen zu Ende (Odem 1,8 s, Schweifhieb 1,4 s). */
+  /** Band fällt, Richter hebt und senkt die Tafel, die Ausführungen laufen zu Ende (Odem 1,8 s, Schweifhieb 1,4 s). */
   treffer: 1.4,
   /** Verbeugen am Ende, bevor das Ergebnis kommt. */
   ende: 2.2,

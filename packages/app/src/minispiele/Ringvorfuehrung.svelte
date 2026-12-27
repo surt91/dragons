@@ -21,7 +21,8 @@
   import { formatProzent } from '../lib/format.ts';
   import { type MinispielProps, assistenzErgebnis } from './typen.ts';
   import { type Richter, type RichterFigur, type Staerken, erzeugeProgramm } from './schau/logik.ts';
-  import type { RichterBild, Sprite } from './schau/zeichnen.ts';
+  import type { RichterBild } from './richterpult.ts';
+  import type { Sprite } from './schau/zeichnen.ts';
   import { festkulisse } from './festkulisse.ts';
   import { ladeKulisse } from './kulissenbild.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';

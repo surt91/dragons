@@ -85,6 +85,42 @@ export function ausgangText(
   }
 }
 
+/** Was auf der Tafel des Richters steht: `titel` klein darüber, `wert` groß; `fuer` bestimmt Zeichen und Farbe. */
+export interface RichterTafel {
+  readonly fuer: Sieger;
+  readonly titel: string;
+  readonly wert: string;
+}
+
+/** Die Namen beider Drachen, wie sie auf der Tafel stehen. */
+type Kaempfernamen = Readonly<Record<'eigen' | 'gegner', string>>;
+
+const TAFEL_TITEL = {
+  baender: { fuer: 'Punkt für', keiner: 'Kein Punkt' },
+  ko: { fuer: 'Treffer für', keiner: 'Kein Treffer' },
+} as const satisfies Readonly<Record<Kampfart, Readonly<Record<'fuer' | 'keiner', string>>>>;
+
+/** Tafel nach einem Gang, kurz, was der Gangbericht ausführlich sagt (`ausgangText`). */
+export function gangTafel(g: Pick<Gang, 'ausgang' | 'schaden'>, namen: Kaempfernamen, art: Kampfart): RichterTafel {
+  const titel = TAFEL_TITEL[art];
+  switch (g.ausgang) {
+    case 'gewonnen': return { fuer: 'eigen', titel: titel.fuer, wert: namen.eigen };
+    case 'verloren': return { fuer: 'gegner', titel: titel.fuer, wert: namen.gegner };
+    case 'standgehalten': {
+      // Im K.-o.-Kampf kostet es dabei meist Lebenspunkte: „Kein Treffer“ stimmte dann nicht
+      const getroffen = [g.schaden.eigen, g.schaden.gegner].filter((x) => x > 0).length;
+      return { fuer: 'keiner', titel: getroffen === 2 ? 'Schlagabtausch' : getroffen === 1 ? 'Streiftreffer' : titel.keiner, wert: 'Beide halten stand' };
+    }
+    case 'abgewartet': return { fuer: 'keiner', titel: titel.keiner, wert: 'Beide warten ab' };
+    default: return g.ausgang satisfies never;
+  }
+}
+
+/** Tafel am Ende des Kampfs. */
+export function endTafel(sieger: Sieger, namen: Kaempfernamen): RichterTafel {
+  return sieger === 'keiner' ? { fuer: sieger, titel: 'Kampf zu Ende', wert: 'Unentschieden' } : { fuer: sieger, titel: 'Sieg für', wert: namen[sieger] };
+}
+
 const DEUTLICH = ['', 'knapp', 'klar', 'überlegen'] as const;
 const KNAPP_TEXT = {
   baender: 'zu knapp für einen Punkt',

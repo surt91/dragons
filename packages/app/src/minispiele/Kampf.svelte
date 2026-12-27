@@ -30,7 +30,8 @@
   import { lageText } from './kampf/texte.ts';
   import { type Kampfpaar, ladeKampfpaar } from './kampf/figur.ts';
   import type { KampfGegner } from './kampf/gegner.ts';
-  import { FIGUREN_PLATZ, type RichterBild } from './kampf/zeichnen.ts';
+  import { FIGUREN_PLATZ } from './kampf/zeichnen.ts';
+  import type { RichterBild } from './richterpult.ts';
 
   interface Props extends MinispielProps {
     /** Aufgabe des Kerns für diesen Kampf. */

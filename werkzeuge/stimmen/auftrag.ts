@@ -16,8 +16,8 @@ const rollen = JSON.parse(readFileSync(new URL('rollen.json', import.meta.url), 
 const [ziel, alle] = [process.argv[2], process.argv.includes('--alle')];
 if (!ziel || ziel.startsWith('--')) throw new Error('Aufruf: node werkzeuge/stimmen/auftrag.ts <auftrag.json> [--alle]');
 
-/** Absätze als Pause im Satzfluss; die Unterschrift nach einem Zeilenumbruch gehört noch zum Gruß. Abkürzungen ausgeschrieben. */
-const zumSprechen = (text: string): string => sprechfassung(text).replace(/\n\n/g, ' ').replace(/([.!?])\n/g, '$1 ').replace(/\n/g, ', ').replaceAll('Dr. ', 'Doktor ').replaceAll('K.-o.-', 'Ka-O-');
+/** Absätze als Pause im Satzfluss; die Unterschrift nach einem Zeilenumbruch gehört noch zum Gruß. Abkürzungen ausgeschrieben, „Wyvern“ so, dass die Stimme es deutsch ausspricht. */
+const zumSprechen = (text: string): string => sprechfassung(text).replace(/\n\n/g, ' ').replace(/([.!?])\n/g, '$1 ').replace(/\n/g, ', ').replaceAll('Dr. ', 'Doktor ').replaceAll('K.-o.-', 'Ka-O-').replace(/Wyvern/g, 'Wiwern');
 
 /** Die Zitate eines Texts am Stück, so verbunden, dass die Figur durchspricht. */
 function rede(text: string): string {

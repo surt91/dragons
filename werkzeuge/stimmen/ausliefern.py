@@ -29,7 +29,11 @@ def worte(text):
 
 
 def pause(ton, von, bis):
-    """Mitte der längsten Stille zwischen zwei Wörtern, ohne Stille die leiseste Stelle; Wortzeiten liegen bis 0,2 s daneben."""
+    """Mitte der längsten Stille zwischen zwei Wörtern; Wortzeiten liegen bis 0,2 s daneben.
+
+    Spricht die Stimme ohne Pause weiter, die leiseste Stelle vor dem nächsten Wort. Stille unter 80 ms zählt nicht als
+    Pause: So lange schließt der Mund auch in „sagt“.
+    """
     schritt = RATE // 100
     erster = max(0, int((von - 0.2) * 100))
     laut = [float(np.sqrt(np.mean(ton[i * schritt : (i + 1) * schritt] ** 2))) for i in range(erster, min(int((bis + 0.2) * 100), len(ton) // schritt))]
@@ -39,7 +43,8 @@ def pause(ton, von, bis):
             lauf += 1
         else:
             beste, lauf = max(beste, (lauf, i - lauf / 2)), 0
-    return (erster + (beste[1] if beste[0] >= 5 else int(np.argmin(laut)) + 0.5)) / 100
+    vor_dem_wort = laut[: max(1, int((bis - 0.1) * 100) - erster)]
+    return (erster + (beste[1] if beste[0] >= 8 else int(np.argmin(vor_dem_wort)) + 0.5)) / 100
 
 
 def grenze(ton, gesagt, gehoert, n):

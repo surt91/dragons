@@ -520,9 +520,11 @@
       {#if aktuellerMoment && (wahlOffen || wahlen[momentIndex])}
         <div class="praesentation" role="group" aria-labelledby="praes-titel">
           <div id="praes-titel" class="frage">
-            <strong>Was zeigst du?</strong>
-            <span>Achtet auf: <strong>{MERKMAL_INFO[aktuellerMoment.blick].name}</strong></span>
-            {#if wahlOffen}<span class="abzeichen ziffern"><Piktogramm name="uhr" /> {restzeit.toFixed(1)} s</span>{/if}
+            <span class="frage-text">
+              <strong>Was zeigst du?</strong>
+              <span>Achtet auf: <strong>{MERKMAL_INFO[aktuellerMoment.blick].name}</strong></span>
+            </span>
+            <span class="abzeichen ziffern" class:abgelaufen={!wahlOffen}><Piktogramm name="uhr" /> {restzeit.toFixed(1)} s</span>
           </div>
           <div class="optionen">
             {#each aktuellerMoment.optionen as option, i (option)}
@@ -537,17 +539,17 @@
                 onclick={(e) => waehlen(option, e.timeStamp)}
               >
                 <kbd>{i + 1}</kbd>
-                <Piktogramm name={info.symbol} groesse="1.8rem" />
+                <Piktogramm name={info.symbol} groesse="1.5rem" />
                 <span class="option-text">
                   <strong>{info.name}</strong>
-                  <span class="klein leise">{info.geste}</span>
-                  <span class="klein">
-                    <span aria-hidden="true" class="sterne">{sterne(programm.staerken[option])}</span>
-                    <span class="unsichtbar">Stärke:</span>
-                    {stufe(programm.staerken[option] * 100).name}
-                  </span>
+                  {#if gewaehlt}
+                    <span class="klein gezeigt"><Piktogramm name="haken" /> gezeigt</span>
+                  {:else}
+                    <span class="klein leise">{info.geste}</span>
+                  {/if}
                 </span>
-                {#if gewaehlt}<span class="abzeichen moos"><Piktogramm name="haken" /> gezeigt</span>{/if}
+                <span class="klein sterne" aria-hidden="true">{sterne(programm.staerken[option])}</span>
+                <span class="unsichtbar">Stärke: {stufe(programm.staerken[option] * 100).name}</span>
               </button>
             {/each}
           </div>
@@ -560,7 +562,7 @@
       {:else}
         <button
           type="button"
-          class="knopf gross takt"
+          class="knopf takt"
           tabindex="-1"
           disabled={schleife.pausiert}
           onpointerdown={(e) => {
@@ -626,18 +628,15 @@
     font-family: var(--schrift-titel);
     font-size: 1.6rem;
   }
-  /* Takt, Präsentation und Wertungspause wechseln sich ab; die Höhe der Präsentation (drei Zeilen je Wahl) gilt für alle,
-     damit das Bild nicht springt */
+  /* Takt, Präsentation und Wertungspause wechseln sich ab und sind alle eine Zeile hoch, damit das Bild nicht springt */
   .steuerung {
-    --schau-wahl-hoehe: calc(1.5em + 3 * var(--groesse-klein) + 2 * var(--a3) + 4px);
-    min-height: var(--schau-wahl-hoehe);
+    min-height: var(--spielbuehne-zeile);
     display: grid;
     align-items: center;
   }
   .takt {
     justify-self: center;
-    width: min(22rem, 100%);
-    min-height: 4rem;
+    height: var(--spielbuehne-zeile);
     touch-action: manipulation;
   }
   .takt kbd {
@@ -650,38 +649,35 @@
     align-items: center;
   }
   .frage {
+    display: flex;
+    align-items: center;
+    gap: var(--a3);
+  }
+  .frage-text {
     display: grid;
-    justify-items: start;
-    gap: 0.1rem;
+    line-height: 1.15;
+  }
+  /* Nach der Wahl verschwindet die Uhr; ihr Platz bleibt, damit die Knöpfe nicht wandern */
+  .abgelaufen {
+    visibility: hidden;
   }
   .optionen {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
     gap: var(--a2);
-  }
-  /* Schmale Fläche: die Frage in einer Zeile über den Wahlen */
-  @container (max-width: 62rem) {
-    .praesentation {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .frage {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 var(--a3);
-    }
   }
   .option {
     display: flex;
     align-items: center;
-    gap: var(--a3);
-    padding: var(--a3);
+    gap: var(--a2);
+    padding: 0 var(--a2);
     text-align: left;
     border-radius: var(--rund);
     border: var(--rand-kraeftig);
     background: var(--papier-hell);
     box-shadow: inset 0 -3px 0 rgb(90 62 30 / 0.25);
     cursor: var(--zeiger-benutzen);
-    min-height: var(--schau-wahl-hoehe);
+    min-height: var(--spielbuehne-zeile);
   }
   .option:hover:not(:disabled) {
     background: #fff;
@@ -702,8 +698,33 @@
     background: var(--moos-hauch);
   }
   .option-text {
-    display: grid;
+    display: flex;
     flex: 1;
+    align-items: baseline;
+    gap: 0 var(--a2);
+    line-height: 1.2;
+  }
+  .gezeigt {
+    color: var(--moos);
+  }
+  /* Schmalere Fläche oder große Schrift: die Geste unter dem Namen, in derselben Höhe */
+  @container (max-width: 78rem) {
+    .option-text {
+      flex-direction: column;
+    }
+  }
+  /* Noch schmaler: die Frage in einer Zeile über den Wahlen */
+  @container (max-width: 62rem) {
+    .steuerung {
+      min-height: calc(var(--spielbuehne-zeile) + 2.2rem);
+    }
+    .praesentation {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .frage-text {
+      display: flex;
+      gap: var(--a3);
+    }
   }
   .sterne {
     color: var(--gold-tief);

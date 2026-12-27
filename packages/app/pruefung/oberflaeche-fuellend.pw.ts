@@ -12,12 +12,15 @@ const START = '[data-minispiel-start]';
 
 test.use({ konsoleIgnorieren: /Download the Svelte|GPU stall|WebGL/, trace: 'off' });
 
-/** Mindestanteil der Bühne am Bildschirm in Prozent (Auftraggeber 2026-12-26). */
+/** Mindestanteil der Bühne am Bildschirm in Prozent, auch mit großer Schrift. */
 const ANTEILE = [
-  { breite: 1280, hoehe: 720, mindestens: 60 },
-  { breite: 1440, hoehe: 900, mindestens: 60 },
-  { breite: 1920, hoehe: 1080, mindestens: 70 },
+  { breite: 1280, hoehe: 720, mindestens: 75 },
+  { breite: 1440, hoehe: 900, mindestens: 85 },
+  { breite: 1920, hoehe: 1080, mindestens: 85 },
 ] as const;
+
+/** Höchste Höhe des unteren Bandes in rem: eine Zeile Steuerung, auch bei der Wahl (Auftraggeber 2026-12-27). */
+const BAND_UNTEN = 3.7;
 
 /** Lage des Bildes und der Bänder; `titel` ist die sichtbare Höhe des Fenstertitels. */
 function lage(page: Page) {
@@ -32,6 +35,7 @@ function lage(page: Page) {
       bedecktUnten: (Math.max(0, bild.bottom - unten.top) * 540) / bild.height,
       ausserhalb: Math.max(-oben.top, unten.bottom - innerHeight, -bild.left, bild.right - innerWidth),
       titel: kasten('[data-fenstertitel]').height,
+      bandUnten: unten.height / parseFloat(getComputedStyle(document.documentElement).fontSize),
     };
   });
 }
@@ -61,6 +65,10 @@ test('Ringvorführung: Die Bühne füllt den Bildschirm', async ({ page }) => {
       expect(l.bedecktOben, `${wo}: oberes Band über dem Bild`).toBeLessThanOrEqual(20.5);
       expect(l.bedecktUnten, `${wo}: unteres Band über dem Bild`).toBeLessThanOrEqual(12.5);
       expect(l.ausserhalb, `${wo}: alles auf dem Bildschirm`).toBeLessThanOrEqual(0.5);
+      expect(l.bandUnten, `${wo}: Höhe des unteren Bandes in rem`).toBeLessThanOrEqual(BAND_UNTEN);
+      for (const taste of ['1', '2', '3']) {
+        await expect(page.locator('[data-band="unten"] kbd').getByText(taste, { exact: true }), `${wo}: Taste ${taste}`).toBeInViewport({ ratio: 1 });
+      }
       expect(l.titel, `${wo}: Fenstertitel nur für Bildschirmleser`).toBeLessThanOrEqual(1);
       for (const knopf of ['Pause', 'Aufgeben', 'Schließen (Esc)']) {
         await expect(page.getByRole('button', { name: knopf }), `${wo}: ${knopf}`).toBeInViewport({ ratio: 1 });
@@ -79,6 +87,19 @@ test('Ringvorführung: Fokus, Pause und Aufgeben auf der füllenden Bühne', asy
   const spiel = page.locator('[data-minispiel="schau"]');
   await expect(spiel).toBeFocused();
   await expect(page.locator('[data-leiste]')).toBeHidden();
+  // Mit der Tastatur begonnen und fokussiert, trotzdem kein Rahmen um den ganzen Bildschirm; der Knopf hat seinen Ring
+  expect(await spiel.evaluate((e) => {
+    const [selbst, davor, danach] = [getComputedStyle(e), getComputedStyle(e, '::before'), getComputedStyle(e, '::after')];
+    return { sichtbar: e.matches(':focus-visible'), umriss: selbst.outlineStyle, rand: selbst.borderTopWidth, schatten: selbst.boxShadow, davor: davor.content, danach: danach.content };
+  }), 'kein Rahmen um die Bühne').toEqual({ sichtbar: true, umriss: 'none', rand: '0px', schatten: 'none', davor: 'none', danach: 'none' });
+  await page.keyboard.press('Tab');
+  const pause = page.getByRole('button', { name: 'Pause' });
+  await expect(pause).toBeFocused();
+  await expect(pause, 'Ring am Knopf').toHaveCSS('outline-style', 'solid');
+  const takt = page.getByRole('button', { name: 'Takt' });
+  const taktMass = (await takt.boundingBox())!;
+  expect(taktMass.height, 'Trefffläche des Takts').toBeGreaterThanOrEqual(44);
+  expect(taktMass.width, 'Takt in normaler Breite').toBeLessThan(260);
 
   // Esc hält nur an, noch einmal Esc spielt weiter
   await page.keyboard.press('Escape');

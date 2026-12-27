@@ -11,10 +11,12 @@ In der Ringvorführung nahm das Bild 16 % des Bildschirms ein (1280 × 720), bei
 ## Entscheidung
 
 1. **Im Lauf füllt die Bühne den ganzen Bildschirm.** Einführung und Ergebnis behalten das gewohnte Fenster. Ein Vollbildmodus des Browsers kommt nicht.
-2. **Aufteilung:** oben ein Band mit den Anzeigen, Pause, „Aufgeben“ und ×, unten ein Band mit der Steuerung, dazwischen das Bild in seinem Seitenverhältnis, so groß es geht. Das untere Band ist immer so hoch wie sein höchster Inhalt, damit das Bild nicht springt.
+2. **Aufteilung:** oben ein Band mit den Anzeigen, Pause, „Aufgeben“ und ×, unten ein Band mit der Steuerung, dazwischen das Bild in seinem Seitenverhältnis, so groß es geht. Das untere Band ist eine Zeile Knöpfe hoch (`--spielbuehne-zeile`). Alles, was sich dort im Lauf abwechselt, passt in diese Zeile, damit das Bild groß bleibt und nicht springt: Beschriftung, Wahlknöpfe und Tasten stehen nebeneinander. Nur auf schmalen Fenstern kommt eine Zeile für die Beschriftung dazu.
 3. **Die Bänder dürfen einen Streifen des Bildes bedecken**, in dem nichts zu sehen ist, was man zum Spielen braucht. Wie viel, sagt das Spiel in Einheiten seiner Leinwand.
 4. **Neben dem Bild liegt das Rankenornament**, das auch neben den Räumen liegt (`--buehnenfuellung`).
-5. **Wer was ausblendet:**
+5. **Kein Rahmen um den ganzen Bildschirm.** Die füllende Bühne hat den Fokus, zeigt ihn aber nicht: Das Spiel hört die Tasten fensterweit, der Rahmen sagte also nichts. Knöpfe in den Bändern behalten ihren Fokusring, ebenso die Bühne im gewöhnlichen Fenster.
+6. **Der Knopf im unteren Band hat normale Breite.** Den Blick führt das Bild (in der Ringvorführung die Taktleiste); ein Klick ins Bild löst dasselbe aus.
+7. **Wer was ausblendet:**
    - Das Spiel verlangt es mit `fuellend` an der `Spielbuehne`; der `Ausstieg` reicht es an das Fenster weiter.
    - `Fenster.svelte` zeigt den Titel nur noch Bildschirmlesern, das × bleibt. Es meldet sich bei der Oberfläche an (`meldeFuellend`).
    - Solange `oberflaeche.buehneFuellt` gilt, ruhen Leiste (mit Statuszeile) und Tutorial-Karte. Die Leiste behält ihren Platz, damit der Raum dahinter nicht springt.
@@ -33,4 +35,4 @@ Ein Spiel folgt, indem es `fuellend` angibt und seine Anzeigen und Steuerung in 
 
 - Im Lauf ist nichts aus der Leiste zu sehen, auch Gold und Datum nicht. Räume, Post und Menü waren dort schon vorher gesperrt („Minispiel läuft noch“).
 - Eine Fehlermeldung aus dem Lauf erscheint erst danach.
-- `pruefung/oberflaeche-fuellend.pw.ts` hält Mindestanteil, Bänder, Fokus und die Rückkehr des Rahmens fest.
+- `pruefung/oberflaeche-fuellend.pw.ts` hält Mindestanteil, Bänder, die Höhe des unteren Bandes, den Fokus ohne Rahmen und die Rückkehr des Rahmens fest.

@@ -24,7 +24,7 @@ from io import BytesIO
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -106,9 +106,10 @@ def richten(alt: np.ndarray, neu: np.ndarray) -> np.ndarray:
     return np.stack([ndimage.map_coordinates(neu[..., k], (ys + vy, xs + vx), order=3, mode="nearest") for k in range(3)], -1)
 
 
-def streifen(stufe: int, links: str, rechts: str, seed: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Alter Streifen über beide Bilder, geschlossener Streifen und Deckung."""
-    a, b = stand(links, stufe, 2), stand(rechts, stufe, 2)
+def streifen(stufe: int, links: str, rechts: str, seed: int, faktor: int = 2) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Alter Streifen über beide Bilder, geschlossener Streifen und Deckung, immer in 2×-Pixeln. Die 1×-Fassung (`faktor` 1) wird
+    dafür vergrößert und eigens gerichtet: Sie weicht in Ton und Lage von der 2×-Fassung ab, deren Streifen hätte darin harte Ränder."""
+    a, b = (im.resize((im.width * 2 // faktor, HOEHE), Image.BICUBIC) for im in (stand(links, stufe, faktor), stand(rechts, stufe, faktor)))
     alt = np.concatenate([np.asarray(a.crop((a.width - GEMALT, 0, a.width, HOEHE)), np.float32),
                           np.asarray(b.crop((0, 0, GEMALT, HOEHE)), np.float32)], 1)
     o = ordner(stufe, links, rechts)
@@ -139,25 +140,25 @@ def bogen(stufe: int) -> None:
 
 
 def liefern(stufe: int) -> None:
-    gross = {a: stand(a, stufe, 2) for a in ABSCHNITTE}
-    deckung = {a: np.zeros((HOEHE, gross[a].width), np.float32) for a in ABSCHNITTE}
     laeufe: dict[str, list[dict]] = {a: [] for a in ABSCHNITTE}
-    for n in naehte(stufe):
-        _, links, rechts = n
-        seed = GEWAEHLT.get((stufe, links), SEED)
-        _, neu, w = streifen(*n, seed)
-        bild = Image.fromarray(neu.round().clip(0, 255).astype(np.uint8))
-        for a, teil, x in ((links, (0, 0, GEMALT, HOEHE), gross[links].width - GEMALT), (rechts, (GEMALT, 0, 2 * GEMALT, HOEHE), 0)):
-            gross[a].paste(bild.crop(teil), (x, 0))
-            deckung[a][:, x:x + GEMALT] = np.maximum(deckung[a][:, x:x + GEMALT], w[:, teil[0]:teil[2]] > 0)
-            laeufe[a].append({"naht": f"{links}|{rechts}", "seed": seed})
+    for _, links, rechts in naehte(stufe):
+        for a in (links, rechts):
+            laeufe[a].append({"naht": f"{links}|{rechts}", "seed": GEWAEHLT.get((stufe, links), SEED)})
+    for faktor in (1, 2):
+        bilder = {a: stand(a, stufe, faktor) for a in ABSCHNITTE}
+        halb, breite = GEMALT * faktor // 2, ERSETZT * faktor // 2
+        for n in naehte(stufe):
+            _, links, rechts = n
+            _, neu, _ = streifen(*n, GEWAEHLT.get((stufe, links), SEED), faktor)
+            bild = Image.fromarray(neu.round().clip(0, 255).astype(np.uint8)).resize((2 * halb, HOEHE * faktor // 2), Image.LANCZOS)
+            # nur der ersetzte Teil; an seinem Rand ist die Deckung 0, dort steht das Alte
+            bilder[links].paste(bild.crop((halb - breite, 0, halb, bild.height)), (bilder[links].width - breite, 0))
+            bilder[rechts].paste(bild.crop((halb, 0, halb + breite, bild.height)), (0, 0))
+        for a, bild in bilder.items():
+            ziel = ausbessern.WURZEL / ausbessern.BILDER / f"{RAUM}/{a}-{stufe}{'@2x' if faktor == 2 else ''}.webp"
+            bild.save(ziel, quality=ausbessern.GUETE[faktor], method=6)
     for a in ABSCHNITTE:
-        klein = stand(a, stufe, 1)
-        m = Image.fromarray((deckung[a] * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).resize(klein.size, Image.BOX)
-        klein.paste(gross[a].resize(klein.size, Image.LANCZOS), (0, 0), m)
         ziel = ausbessern.WURZEL / ausbessern.BILDER / f"{RAUM}/{a}-{stufe}.webp"
-        klein.save(ziel, quality=ausbessern.GUETE[1], method=6)
-        gross[a].save(ziel.with_name(f"{ziel.stem}@2x.webp"), quality=ausbessern.GUETE[2], method=6)
         herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
         ausbessern.herkunft_schreiben(ziel, {**herkunft, "naehte_geschlossen": {
             "werkzeug": "werkzeuge/raeume/naehte.py", "vorlage_revision": VORHER, "geliefert": time.strftime("%Y-%m-%d"), "laeufe": laeufe[a]}})

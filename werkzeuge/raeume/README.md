@@ -178,6 +178,8 @@ Streifen der Wandvorlage in 2× nach; er wird auf beide Bilder gerichtet und üb
   committen, die Revision in `naehte.py` (`VORHER`) eintragen und `liefern`.
 - Der Versatz geht gerade von einer Seite zur anderen über; läuft er zur Mitte auf null aus, bekommen Leisten und Dielenfugen eine
   Welle. In x wird er über viele Zeilen gemittelt, sonst zittern die senkrechten Rahmen.
+- 1×- und 2×-Fassung weichen in Ton und Lage voneinander ab; jede bekommt ihren eigenen Streifen. Den verkleinerten 2×-Streifen
+  ins 1×-Bild zu setzen, gab zwei neue Kanten. Deshalb beide Fassungen ansehen, der Bogen zeigt nur 2×.
 
 ### Ausbessern: Schadstellen in fertigen Raumbildern (2026-12-27, `ausbessern.py`)
 

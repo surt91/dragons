@@ -156,7 +156,7 @@ export function waehleSzene(
   const alle = ohneBekanntes.length > 0 ? ohneBekanntes : moeglich;
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
   const schritte = alle.filter((x) => x.vorrang);
-  // Spurensuche (ADR 0061): Der Drache führt zu einer Szene, die das Gestüt noch nicht erlebt hat, solange es hier eine gibt.
+  // Spurensuche (ADR 0062): Der Drache führt zu einer Szene, die das Gestüt noch nicht erlebt hat, solange es hier eine gibt.
   const neue = fuehrtZuNeuem(stand, d.id) ? alle.filter((x) => !stand.ausfluege.erlebt[x.id]) : [];
   const verlauf = stand.zuwendung.szenen;
   const kuerzlich = new Set(verlauf.slice(-AUSFLUG.erinnerung));

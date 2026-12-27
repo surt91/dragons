@@ -145,7 +145,7 @@ export interface Vorlieben {
 
 /** Prägung in der Aufzucht (bis zum Halbstarken): Grundlage für Eigenheiten. */
 export interface Praegung {
-  /** Zuwendung in der Jugend: je Woche ein Grundwert, mehr durch ein Vorhaben (`ZUWENDUNG.praegungJeWoche`, ADR 0061). */
+  /** Zuwendung in der Jugend: je Woche ein Grundwert, mehr durch ein Vorhaben (`ZUWENDUNG.praegungJeWoche`, ADR 0062). */
   readonly zuwendung: number;
   /** Wochen mit abwechslungsreichem Futter (mindestens vier Sorten) in der Jugend. */
   readonly abwechslung: number;
@@ -745,7 +745,7 @@ export type BesondererTagArt = 'ausflug' | 'technik';
 
 export type { VorhabenId };
 
-/** Das gewählte Vorhaben der Jahreszeit (ADR 0061). */
+/** Das gewählte Vorhaben der Jahreszeit (ADR 0062). */
 export interface GewaehltesVorhaben {
   readonly id: VorhabenId;
   /** Saison („1-fruehling“), für die es gilt. */
@@ -1022,7 +1022,7 @@ export interface Spielstand {
     /** Ehrungen des eigenen Gestüts in der Jahreswertung. */
     readonly ehrungen: readonly Ehrung[];
   };
-  /** Zuwendung (ADR 0013, ADR 0061): Vorhaben und besondere Tage der Jahreszeit. */
+  /** Zuwendung (ADR 0013, ADR 0062): Vorhaben und besondere Tage der Jahreszeit. */
   readonly zuwendung: Zuwendungsstand;
   /** Zeit im Fluss (ADR 0013): Halte, schon gesehene Anlässe, Zeitraum seit dem letzten Halt. */
   readonly zeit: Zeitstand;
@@ -1112,7 +1112,7 @@ export interface Spielstand {
 
 /** Zuwendung je Jahreszeit (ADR 0013). */
 export interface Zuwendungsstand {
-  /** Vorhaben der Jahreszeit (ADR 0061), `null`: noch keines gewählt. */
+  /** Vorhaben der Jahreszeit (ADR 0062), `null`: noch keines gewählt. */
   readonly vorhaben: GewaehltesVorhaben | null;
   /** Hinweis auf ein weggefallenes Vorhaben dieser Jahreszeit. */
   readonly entfallen: EntfallenesVorhaben | null;

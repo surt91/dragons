@@ -1,6 +1,6 @@
 /**
  * Zuwendung je Jahreszeit (ADR 0013, ADR 0022, ADR 0037): besondere Tage und Techniken.
- * Die Vorhaben der Jahreszeit stehen in `daten/vorhaben.ts` (ADR 0061), Name und Bindung je Tag in `TAG_ARTEN`.
+ * Die Vorhaben der Jahreszeit stehen in `daten/vorhaben.ts` (ADR 0062), Name und Bindung je Tag in `TAG_ARTEN`.
  *
  * Seit ADR 0037 (Paket B): Die 12 Basiswert-Übungstechniken sowie Schauvorbereitung und Brutpflege als besondere Tage
  * entfallen. Im Spiel stehen die 5 Meistertechniken (über Coaches an Anlagen der Stufe 2) und die 3 dauerhaften

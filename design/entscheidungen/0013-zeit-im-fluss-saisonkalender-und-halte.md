@@ -3,7 +3,7 @@
 - Status: angenommen (vom Auftraggeber am 2026-11-11 bestätigt; Zahlen sind Startwerte für das Balancing)
 - Datum: 2026-11-11
 - Ergänzt: [ADR 0003](0003-zeitmodell.md) (Zugeinheit und Kalender), [ADR 0007](0007-wenige-drachen-tiefe-bindung.md) (Tagewerke)
-- Geändert durch: [ADR 0041](0041-meisterschaften-ueber-das-jahr.md) (je Disziplin eine Meisterschaft in einer anderen Jahreszeit statt einer Meisterschaft in Woche 11), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md), [ADR 0060](0060-techniken-ohne-grenze.md) (keine Grenze für Techniken), [ADR 0061](0061-vorhaben-der-jahreszeit.md) (ein Vorhaben statt der Schwerpunkte)
+- Geändert durch: [ADR 0041](0041-meisterschaften-ueber-das-jahr.md) (je Disziplin eine Meisterschaft in einer anderen Jahreszeit statt einer Meisterschaft in Woche 11), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md), [ADR 0060](0060-techniken-ohne-grenze.md) (keine Grenze für Techniken), [ADR 0062](0062-vorhaben-der-jahreszeit.md) (ein Vorhaben statt der Schwerpunkte)
 - Belege: [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md), [Langzeit-Probe](../../prototypen/experimente/2026-11-konzept/langzeit/ERGEBNISSE.md)
 
 ## Kontext

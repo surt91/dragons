@@ -60,7 +60,7 @@ Die Bindung ist ein Wert von 0 bis 100. Sie wächst durch Zuwendung, gemeinsame 
 | Seelenband | 80–100 | Korridor-Obergrenze +4 %; der Drache begleitet den Spieler in der Gestütsübersicht; eigene Ereigniskette |
 
 - Die Korridor-Wirkung erweitert nur die Obergrenze. Die Garantie aus [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) bleibt bestehen: Bei einem Basiswert-Abstand größer als die Korridorbreite entscheidet weiter der Drache.
-- **Bindung sinkt nicht** ([ADR 0061](../entscheidungen/0061-vorhaben-der-jahreszeit.md)): Sie wächst durch gemeinsam Erlebtes. Wer wenig mit einem Drachen unternimmt, bleibt auf der Stufe stehen.
+- **Bindung sinkt nicht** ([ADR 0062](../entscheidungen/0062-vorhaben-der-jahreszeit.md)): Sie wächst durch gemeinsam Erlebtes. Wer wenig mit einem Drachen unternimmt, bleibt auf der Stufe stehen.
 - Coaches trainieren wirksam, bauen aber keine Bindung zum Spieler auf. Das ist ein bewusster Zielkonflikt: Trainiert wird in der gewählten Disziplin mit dem Coach; Bindung bringen das Vorhaben der Jahreszeit, die besonderen Tage und eigene Starts. Ein eigenes „Selbst trainieren“ gibt es nicht mehr ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 - **Bindungsmomente** ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), Vorschlag 7 der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#zu-7--drachenleben-zuerst-als-text)): Erreicht ein Drache „Verbunden“ oder „Seelenband“, gibt es eine kurze Szene und eine neue Möglichkeit – bei „Verbunden“ das Reiten mit weiteren Ausflugszielen, bei „Seelenband“ das Begleiten in der Gestütsübersicht. Eine Stufe ist damit ein Moment, nicht nur zwei Prozentpunkte Korridor.
 
@@ -68,7 +68,7 @@ Die Bindung ist ein Wert von 0 bis 100. Sie wächst durch Zuwendung, gemeinsame 
 
 ## Zuwendung je Jahreszeit
 
-Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md) und [ADR 0061](../entscheidungen/0061-vorhaben-der-jahreszeit.md). Die Grundversorgung macht das Personal: Futterplan, Training und tägliche Pflege (Glanz, Grundstimmung, Grundprägung der Jungen; `ZUWENDUNG`).
+Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md) und [ADR 0062](../entscheidungen/0062-vorhaben-der-jahreszeit.md). Die Grundversorgung macht das Personal: Futterplan, Training und tägliche Pflege (Glanz, Grundstimmung, Grundprägung der Jungen; `ZUWENDUNG`).
 
 ### Vorhaben
 

@@ -1,4 +1,4 @@
-# 0061 – Ein Vorhaben je Jahreszeit statt fünf Schwerpunkten
+# 0062 – Ein Vorhaben je Jahreszeit statt fünf Schwerpunkten
 
 - Status: angenommen (Auftraggeber: Entwurf am 2026-12-26 abgenommen, Bau vor 1.0 am 2026-12-27); Zahlen und Texte abzunehmen
 - Datum: 2026-12-27

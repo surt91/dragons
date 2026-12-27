@@ -1,5 +1,5 @@
 /**
- * Vorhaben der Jahreszeit (ADR 0061, drachenleben.md): Zu Beginn jeder Jahreszeit nimmt sich der Spieler eines vor, meist
+ * Vorhaben der Jahreszeit (ADR 0062, drachenleben.md): Zu Beginn jeder Jahreszeit nimmt sich der Spieler eines vor, meist
  * mit einem Drachen. Es wirkt jede Woche und schließt am Ende der Jahreszeit mit einem Brief des Stallburschen. Welche es
  * gibt und was sie tun, steht in `daten/vorhaben.ts`; hier stehen Wahl, Wochenwirkung, Abschluss und die Ansicht für den
  * „Plan der Jahreszeit“.

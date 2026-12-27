@@ -95,7 +95,7 @@ Vorschläge des Agenten, nach Nutzen geordnet:
 
 ## Vorhaben der Jahreszeit (2026-12-26)
 
-Gebaut am 2026-12-27: [ADR 0061](entscheidungen/0061-vorhaben-der-jahreszeit.md), samt den Abweichungen vom Entwurf.
+Gebaut am 2026-12-27: [ADR 0062](entscheidungen/0062-vorhaben-der-jahreszeit.md), samt den Abweichungen vom Entwurf.
 
 ## Vom Auftraggeber (2026-12-27)
 

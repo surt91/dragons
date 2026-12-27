@@ -10,7 +10,7 @@ Stand: 2026-12-27. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 - **Sprachausgabe (Auftraggeber 2026-12-27: vor 1.0):** Vorlesen, Stummschaltung und Sprüche sind eingebaut ([ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md)), Aufnahmelauf für alle Texte läuft; Rohaufnahmen lokal unter `input/stimmen-2026-12-27/spiel1/`. Danach ausliefern (`werkzeuge/stimmen/README.md`), Abschlussprüfung, Push.
 
-- **Vorgezogene Features (Auftraggeber 2026-12-27):** ADR 0049, 0051–0056 und 0061 (Vorhaben der Jahreszeit) sind eingebaut. Der Auftraggeber nimmt sie ab ([Block G](abnahme-1-0-devserver.md)); Befunde danach umsetzen. Echtzeit-Kampf und Fotomodus bleiben auf ihren Zweigen `post-1.0/…`.
+- **Vorgezogene Features (Auftraggeber 2026-12-27):** ADR 0049, 0051–0056 und 0062 (Vorhaben der Jahreszeit) sind eingebaut. Der Auftraggeber nimmt sie ab ([Block G](abnahme-1-0-devserver.md)); Befunde danach umsetzen. Echtzeit-Kampf und Fotomodus bleiben auf ihren Zweigen `post-1.0/…`.
 
 ## Hier weitermachen
 

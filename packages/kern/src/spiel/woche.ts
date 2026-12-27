@@ -1,5 +1,5 @@
 /**
- * Wochenabschluss (ADR 0003, ADR 0007, ADR 0012, ADR 0013, ADR 0061): offene Starts auflösen, Pflege durch das
+ * Wochenabschluss (ADR 0003, ADR 0007, ADR 0012, ADR 0013, ADR 0062): offene Starts auflösen, Pflege durch das
  * Personal und Vorhaben der Jahreszeit auswerten, füttern, wachsen, trainieren, Bindung und Stimmung, Eigenheiten beim Halbstarken, Kinderstube,
  * Entdeckungen, Kosten, Brut (Schlupf), Halter (abgelaufene Eier, Schlupfbriefe), Abschied am Lebensende (auch bei
  * Haltern), Lehraufträge der Coaches, Jahreswechsel (Verbands- und Zuchtbuchgebühr), Briefe der Halter, Markt, Bindungsmomente, Einladung,
@@ -239,7 +239,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     ereignisse.push(...e.ereignisse);
   }
 
-  // 2. Zuwendung: Pflege durch das Personal, Vorhaben der Jahreszeit, besondere Tage dieser Woche (ADR 0061).
+  // 2. Zuwendung: Pflege durch das Personal, Vorhaben der Jahreszeit, besondere Tage dieser Woche (ADR 0062).
   const tw = werteZuwendungAus(s);
   s = tw.stand;
   ereignisse.push(...tw.ereignisse);

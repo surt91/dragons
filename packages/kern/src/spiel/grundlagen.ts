@@ -592,7 +592,7 @@ export function gleicheEntwicklung(wert: number): Record<Leistungsattribut, numb
 export function gibZuwendungFrei(stand: Spielstand, drachenId: string, grund: string): Spielstand {
   const z = stand.zuwendung;
   const v = z.vorhaben;
-  // `?.` deckt auch Stände von vor ADR 0061 ab, denen das Feld fehlt
+  // `?.` deckt auch Stände von vor ADR 0062 ab, denen das Feld fehlt
   const endet = v?.ziel === drachenId;
   const ausflug = z.ausflug?.drachenId === drachenId ? null : z.ausflug;
   if (!endet && ausflug === z.ausflug) return stand;

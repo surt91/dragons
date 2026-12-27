@@ -100,7 +100,7 @@ Schafweide, Fischteich, Kräutergarten, Kristallmine – als Nebenökonomie im [
 
 - **Futterplan und Training** je Drache laufen automatisch weiter: Das Personal (bzw. am Anfang der Stallbursche) führt sie aus. Im Stall sieht man den Futterplan im Trog ([Raumansichten](../oberflaeche/raumansichten.md#raumkatalog)).
 - **Persönliche Zuwendung je Jahreszeit** kommt obendrauf ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [Drachenleben](drachenleben.md#zuwendung-je-jahreszeit)):
-  - ein Vorhaben, das jede Woche wirkt ([ADR 0061](../entscheidungen/0061-vorhaben-der-jahreszeit.md)); trainiert wird in der Disziplin, die im Fenster „Training“ gewählt ist ([ADR 0039](../entscheidungen/0039-training-getrennt-vom-futter.md))
+  - ein Vorhaben, das jede Woche wirkt ([ADR 0062](../entscheidungen/0062-vorhaben-der-jahreszeit.md)); trainiert wird in der Disziplin, die im Fenster „Training“ gewählt ist ([ADR 0039](../entscheidungen/0039-training-getrennt-vom-futter.md))
   - drei besondere Tage: Ausflug, Technik üben
 - Ein **gebündelter Brief** fasst zusammen, was seit dem letzten Halt passiert ist: Schlupf, Phasenwechsel, Krankheit, Richterwechsel, Unwetter, Marktbewegungen und kleine Geschichten der Drachen.
 

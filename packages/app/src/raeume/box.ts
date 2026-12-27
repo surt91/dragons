@@ -1,6 +1,6 @@
 /**
  * Boxansicht eines eigenen Drachen: der Drache groß (Pose nach Zustand, Raumklasse `box` in drachenmassstab.ts), Porträt im Rahmen, Namensschild mit
- * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste und Ball als kleine Gesten ohne Wirkung (`lib/gesten.ts`, ADR 0061);
+ * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste und Ball als kleine Gesten ohne Wirkung (`lib/gesten.ts`, ADR 0062);
  * der Drache selbst führt zur Zuwendung (Ausflug, Technik), der Sattel für die Techniken,
  * Trog mit dem Futterplan. Pfeile am Namensschild führen zum vorigen und nächsten Drachen (lib/blaettern.ts). Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */

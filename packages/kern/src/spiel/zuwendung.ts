@@ -1,5 +1,5 @@
 /**
- * Zuwendung im Alltag (ADR 0013, ADR 0061, drachenleben.md): Das Personal pflegt jeden Drachen von selbst (Glanz,
+ * Zuwendung im Alltag (ADR 0013, ADR 0062, drachenleben.md): Das Personal pflegt jeden Drachen von selbst (Glanz,
  * Stimmung, Prägung der Jungtiere). Was der Spieler selbst tut, sind das Vorhaben der Jahreszeit (`vorhaben.ts`) und die
  * besonderen Tage (`besondere-tage.ts`, `ausflug.ts`); `moeglicheTage` nennt sie je Drache mit Grund.
  */

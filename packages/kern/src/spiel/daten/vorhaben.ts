@@ -1,5 +1,5 @@
 /**
- * Vorhaben der Jahreszeit (ADR 0061, drachenleben.md): Zu Beginn jeder Jahreszeit stehen zwei feste Vorhaben und die der
+ * Vorhaben der Jahreszeit (ADR 0062, drachenleben.md): Zu Beginn jeder Jahreszeit stehen zwei feste Vorhaben und die der
  * Jahreszeit zur Wahl, der Spieler nimmt sich eines vor. Es wirkt jede Woche bis zum Ende der Jahreszeit und schließt
  * mit einem Brief. Ein neues Vorhaben ist ein Eintrag in dieser Tabelle, solange die vorhandenen Wirkungen reichen.
  *

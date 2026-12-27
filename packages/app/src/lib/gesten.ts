@@ -1,5 +1,5 @@
 /**
- * Kleine Gesten in der Box (ADR 0061): Bürste und Ball sind nur zum Liebhaben da und ändern nichts am Spielstand. Je
+ * Kleine Gesten in der Box (ADR 0062): Bürste und Ball sind nur zum Liebhaben da und ändern nichts am Spielstand. Je
  * Gegenstand und Bindungsstufe ein Satz, wie der Drache darauf reagiert (`{name}`, `{er}`, `{ihm}` nach `fuelleText`).
  */
 import { type Bindungsstufe, type Drache, bindungsstufe, fuelleText } from '@drachen/kern';

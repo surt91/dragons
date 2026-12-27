@@ -82,7 +82,7 @@ export interface Spielerprofil {
   readonly ohneKampf?: boolean;
   /** Lädt jedes Jahr zum eigenen Hoffest, sobald es geht (ADR 0049); sonst nie. */
   readonly hoffest?: boolean;
-  /** Diese Vorhaben zuerst, statt der Reihenfolge der Haltung (Vergleich der Vorhaben, ADR 0061). */
+  /** Diese Vorhaben zuerst, statt der Reihenfolge der Haltung (Vergleich der Vorhaben, ADR 0062). */
   readonly vorhaben?: readonly VorhabenId[];
   /** Zeigt jedem Besuch den ersten passenden Drachen (ADR 0054); sonst lässt er die Frist verstreichen. */
   readonly besuche?: boolean;

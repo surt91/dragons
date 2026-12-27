@@ -30,7 +30,7 @@ export const BINDUNGSSTUFEN: readonly BindungsstufeDef[] = [
 ];
 
 export const BINDUNG = {
-  /** Sockel „Vertraut“: So weit hebt das Personal die Bindung an. Sie sinkt nie (ADR 0061). */
+  /** Sockel „Vertraut“: So weit hebt das Personal die Bindung an. Sie sinkt nie (ADR 0062). */
   sockel: 20,
   /** Unter dem Sockel heben Pfleger die Bindung langsam an (je Woche). */
   personalJeWoche: 1,

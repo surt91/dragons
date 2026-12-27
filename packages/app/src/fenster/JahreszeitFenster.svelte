@@ -1,6 +1,6 @@
 <!--
   Plan der Jahreszeit (Wandkalender, Schiefertafel, Leiste, Taste J; öffnet sich beim Halt zu Beginn jeder Jahreszeit):
-  Rückblick auf das vorige Vorhaben, die Wahl des neuen (ADR 0061: zwei feste, zwei der Jahreszeit, meist mit einem
+  Rückblick auf das vorige Vorhaben, die Wahl des neuen (ADR 0062: zwei feste, zwei der Jahreszeit, meist mit einem
   Drachen) und die besonderen Tage. „Ausflug …“ und „Technik …“ führen je Drache gleich zur Wahl; ein begonnener Ausflug
   wird hier fortgesetzt. In der Woche der Wahl lässt sie sich noch ändern. Regeln, Gründe und Texte: `jahreszeitplan`.
   Haken: `data-vorhaben` (Karte), `data-vorhaben-gewaehlt`, `data-vorhaben-drache`, `data-plan-drache`.

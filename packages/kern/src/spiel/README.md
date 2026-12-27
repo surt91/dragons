@@ -202,7 +202,7 @@ Vier Stufen Scheu, Vertraut, Verbunden, Seelenband (`BINDUNGSSTUFEN`: Bereich, V
 
 `schickeInRuhestand` lässt ein laufendes Vorhaben mit dem Drachen bestehen. Am Lebensende nimmt ein Drache in `beendeWoche` Abschied (ein Vorhaben mit ihm entfällt): `status: 'verabschiedet'`, Brief (`art: 'abschied'`), Lebensbuch, Eintrag in der Ahnengalerie (Gold für Champions, Meister und Sieger in der Regional- oder Königlichen Liga, Silber für Sieger).
 
-## Zuwendung je Jahreszeit (ADR 0013, ADR 0061)
+## Zuwendung je Jahreszeit (ADR 0013, ADR 0062)
 
 Je Jahreszeit gibt es **ein Vorhaben** und `BESONDERE_TAGE` **besondere Tage**. Die tägliche Pflege macht das Personal (`ZUWENDUNG.personal…`).
 

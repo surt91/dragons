@@ -59,8 +59,8 @@
   });
   /** Das Info-Zeichen der Meistertechnik steht nur beim ersten Vorkommen im Fenster. */
   const ersteMeister = $derived(gruppen.flatMap((g) => g.techniken).find((t) => LERNART[t.lernart].abzeichen !== null)?.id);
-  /** Ebenso das Info-Zeichen zum Üben: am Fortschritt der ersten übbaren Technik. */
-  const ersteUebung = $derived(gruppen.flatMap((g) => g.techniken).find((t) => t.lernart === 'uebung')?.id);
+  /** Ebenso das Info-Zeichen zum Üben: am ersten Knopf „Üben“. */
+  const ersteUebung = $derived(gruppen.flatMap((g) => g.techniken).find((t) => t.lernart === 'uebung' && !t.gelernt)?.id);
 
   function ueben(t: TechnikInfo): void {
     const r = spiel.tueMit((st) => uebeTechnik(st, drachenId, t.id));
@@ -99,9 +99,9 @@
                     <div class="fortschritt" role="img" aria-label="{t.fortschritt} von {t.tage} Tagen geübt">
                       {#each Array.from({ length: t.tage }, (_, i) => i) as i (i)}<i class:voll={i < t.fortschritt}></i>{/each}
                       <span class="klein">{t.fortschritt} von {t.tage} Tagen</span>
-                    </div>{#if ersteUebung === t.id}<Info von="technikUeben" />{/if}
+                    </div>
                     {#if t.mentor && !t.gelernt}<span class="klein">Mentor: {t.mentor}<Info von="mentor" /></span>{/if}
-                    {#if !t.gelernt}<Aktionsknopf art="leise klein" grund={t.grund} onclick={() => ueben(t)}>Üben (1 Tag)</Aktionsknopf>{/if}
+                    {#if !t.gelernt}<Aktionsknopf art="leise klein" grund={t.grund} onclick={() => ueben(t)}>Üben (1 Tag)</Aktionsknopf>{#if ersteUebung === t.id}<Info von="technikUeben" />{/if}{/if}
                   {:else if t.lernart === 'lehrauftrag'}
                     {#if !t.gelernt && auftrag?.technikId !== t.id}<button class="knopf klein leise" type="button" data-zum-trainingsplatz onclick={zumTrainingsplatz}>Zum Trainingsplatz</button>{/if}
                   {:else}

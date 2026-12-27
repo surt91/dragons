@@ -32,7 +32,7 @@ const ARTEN = {
   pfeilFehler: 'Pfeile ohne Panorama',
   einzug: 'Einzug',
   angeschnitten: 'angeschnittene Zeilen',
-  halbleer: 'halb leere Sicht',
+  halbleer: 'Leere über der Unterkante',
   mehrfachRot: 'mehr als ein roter Knopf',
 } as const;
 type Art = keyof typeof ARTEN;
@@ -81,7 +81,7 @@ async function bereitFuerFoto(s: Spieler, ms = 20000): Promise<string | null> {
   return ok ? null : fehlt;
 }
 
-/** Bildlauf eines scrollenden Bereichs steht (Einrasten nach dem Mausrad, schnittkante.ts): zwei gleiche Lagen nacheinander. */
+/** Bildlauf eines scrollenden Bereichs steht (weiches Scrollen nach dem Mausrad): zwei gleiche Lagen nacheinander. */
 async function bildlaufSteht(s: Spieler, selektor: string): Promise<boolean> {
   let vorher = -1;
   return abfragen(async () => {
@@ -132,8 +132,8 @@ async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Op
     }
   }
   if (optionen.zeige) {
-    // eine Stelle weiter unten im Fenster in den Blick rollen – mit dem Mausrad wie ein Spieler, damit der Bildlauf
-    // einrastet wie im Spiel (schnittkante.ts); dann warten, bis er steht
+    // eine Stelle weiter unten im Fenster in den Blick rollen – mit dem Mausrad wie ein Spieler; dann warten, bis der
+    // Bildlauf steht
     const weg = await page.evaluate((sel) => {
       const e = document.querySelector(sel);
       const k = e?.closest('[data-schnitt]');

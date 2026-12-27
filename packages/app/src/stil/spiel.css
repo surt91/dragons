@@ -960,6 +960,10 @@ body.spiel-aktiv {
 .fenster {
   --fenster-breite: 46rem;
   --kreuz-groesse: 2.2rem;
+  /* Papier des Fensters als Hintergrund, für alles, was Inhalt zudeckt; jede Fensterart setzt ihres */
+  --fenstergrund: var(--papier);
+  /* Verlauf an der Unterkante scrollender Bereiche: nur die unterste Zeile wird blass */
+  --verlaufshoehe: 1.2lh;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1064,11 +1068,37 @@ body.spiel-aktiv {
   scrollbar-width: thin;
   scrollbar-color: rgb(110 76 40 / 0.65) rgb(110 76 40 / 0.08);
 }
-/* Scrollt der Inhalt, wird die Bildlaufleiste kräftiger; der Körper endet über einer ganzen Zeile, darunter steht
-   „weiter unten ▾“ (Fenster.svelte, schnittkante.ts) */
+/* Was angesprungen wird (Tastatur), bleibt nicht unter dem Verlauf an der Unterkante liegen */
+.fenster-koerper,
+.buchseite-fluss {
+  scroll-padding-bottom: var(--verlaufshoehe);
+}
+/* Scrollt der Inhalt, wird die Bildlaufleiste kräftiger und darunter steht „weiter unten ▾“ (Schnittrand.svelte) */
 .fenster-koerper.mehr-unten,
 .fenster-koerper.mehr-oben {
   scrollbar-color: rgb(110 76 40 / 0.9) rgb(110 76 40 / 0.14);
+}
+/* Unteres Ende, solange Inhalt folgt (Schnittrand.svelte): Verlauf ins Papier über die ganze Breite. Steht hinter dem
+   Scrollbereich und ragt ohne eigenen Platz über dessen Unterkante hinauf, links bis über seinen Innenabstand, rechts bis
+   an die Bildlaufleiste; über den Bildern im Inhalt (Drachenbilder bis z-index 2), im Buch unter dem Falz (::after,
+   gleiche Ebene, später im Baum). Fängt keine Zeiger ab: Klick und Mausrad gehen an den Inhalt. */
+.schnitt-verlauf {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  height: var(--verlaufshoehe);
+  margin: calc(-1 * var(--verlaufshoehe)) 0 0 -0.65rem;
+  background: var(--fenstergrund);
+  mask-image: linear-gradient(transparent, #000 90%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.schnitt-verlauf.sichtbar {
+  opacity: 1;
+}
+.buchseite > .schnitt-verlauf {
+  margin-inline: -0.35rem 0.35rem;
 }
 .mehr-hinweis {
   flex: none;
@@ -1156,6 +1186,7 @@ body.spiel-aktiv {
 
 /* ---- Pergament: Urkunden und Briefe, keine Lineatur, ruhiger Satz */
 .fenster.pergament {
+  --fenstergrund: var(--pergament);
   border: 34px solid transparent;
   border-image: var(--papier-pergament) 80 fill / 34px stretch;
   padding: 0.1rem 1rem 0;
@@ -1175,12 +1206,13 @@ body.spiel-aktiv {
    teilen sich dieselbe Seitenfläche; der Inhalt läuft in zwei Spalten mit Bundsteg um den Falz (--steg je Seite).
    Geprüft in der Oberflächenprüfung (pruefung/oberflaeche/messen.ts): Kein Inhaltskasten schneidet die Mittellinie. */
 .fenster.buch {
+  --fenstergrund: var(--papier-hell) var(--koernung);
   --steg: 1.7rem;
   --rand-aussen: 1.5rem;
   --register: 0rem;
   border: 14px solid transparent;
   border-image: var(--papier-leinen) 60 / 14px round;
-  background: var(--papier-hell) var(--koernung);
+  background: var(--fenstergrund);
   background-clip: padding-box;
   padding: 0.55rem var(--register) 0.2rem var(--rand-aussen);
   box-shadow: inset 0 0 0 1px rgb(60 40 20 / 0.5), inset 0 0 26px rgb(150 110 50 / 0.22);
@@ -1257,26 +1289,6 @@ body.spiel-aktiv {
   margin-inline: -0.65rem;
   padding: 0.7rem 0.65rem 0.6rem;
   scrollbar-gutter: stable both-edges;
-}
-/* Abdeckung je Seite bzw. Spalte (schnittkante.ts, Lage und Höhe aus Fenster.svelte): Papier über dem Rest unter der
-   Schnittkante der Spalte, unten an der Sicht angeheftet und über den Bildern im Inhalt (Drachenbilder bis z-index 2);
-   fängt auch die Zeiger ab, damit nichts Verdecktes angeklickt wird. Im Buch liegt der Falz (::after, gleiche Ebene,
-   später im Baum) darüber. Steht unter dem Fensterkörper beider Arten (Innenabstand unten 0.6rem, seitlich 0.65rem). */
-.schnitt-abdeckung {
-  position: sticky;
-  z-index: 4;
-  bottom: -0.6rem;
-  height: 0;
-  margin-inline: -0.65rem;
-}
-.schnitt-abdeckung > span {
-  position: absolute;
-  bottom: 0;
-  background: var(--papier-hell) var(--koernung);
-}
-/* Blatt: Grundton des Geschäftspapiers ohne Körnung (das Blatt selbst ist glatt) */
-.fenster.blatt .schnitt-abdeckung > span {
-  background: var(--papier);
 }
 /* Inhalt in zwei Spalten, jede auf ihrer Seite */
 .fenster.buch .fenster-inhalt {
@@ -1619,6 +1631,7 @@ table.tabelle tr.eigen {
 }
 /* amtlich: glattes, helles Briefpapier mit gedrucktem Kopf (Siegel, Absender, Doppellinie), ruhiger Satz */
 .fenster.pergament.amtlich {
+  --fenstergrund: var(--papier);
   border-width: 22px;
   border-image: var(--papier-blatt) 44 fill / 22px stretch;
   padding: 0.5rem 1.6rem 0.1rem;

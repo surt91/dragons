@@ -72,7 +72,7 @@
   {:else}<button class="eintrag" type="button" onclick={() => oberflaeche.gehe(ziel)}>{e.name}</button>{/if}
 {/snippet}
 
-<Fenster breite="voll" schnitt={reiter === 'funktionen' ? 'spalten' : 'spalte'} titel="Menü" untertitel="Gestüt {s.gestuet.name} · {datumText(s.woche)} · {SCHWIERIGKEIT_NAME[urkunde.grad]}" onschliessen={schliessen}>
+<Fenster breite="voll" titel="Menü" untertitel="Gestüt {s.gestuet.name} · {datumText(s.woche)} · {SCHWIERIGKEIT_NAME[urkunde.grad]}" onschliessen={schliessen}>
   <div class="reiter" role="tablist" aria-label="Menü">
     <button type="button" role="tab" aria-selected={reiter === 'funktionen'} onclick={() => (reiter = 'funktionen')}>Alle Funktionen</button>
     <button type="button" role="tab" aria-selected={reiter === 'einstellungen'} onclick={() => (reiter = 'einstellungen')}>Einstellungen</button>
@@ -106,7 +106,7 @@
     </section>
     <div class="orte">
       {#each MENUE_ORTE.filter((o) => raumSichtbar(s, o.raum)) as o (o.raum)}
-        <section data-menue-ort={o.raum} data-schnittspalte>
+        <section data-menue-ort={o.raum}>
           <h3><button class="ort" type="button" onclick={() => oberflaeche.betrete(o.raum)}>{RAEUME[o.raum].name}</button></h3>
           <ul class="menueliste">{#each o.eintraege as e (e.name)}<li>{@render funktion(o.raum, e)}</li>{/each}</ul>
         </section>

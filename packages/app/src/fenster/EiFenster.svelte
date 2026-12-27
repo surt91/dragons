@@ -52,7 +52,7 @@
     const k = kopf;
     const koerper = k?.closest<HTMLElement>('[data-schnitt]');
     if (!k || !koerper) return;
-    const beob = new ResizeObserver(() => (koerper.style.scrollPaddingTop = `${k.offsetHeight - (BILD - BILD_KLEIN)}px`));
+    const beob = new ResizeObserver(() => (koerper.style.scrollPaddingTop = `${Math.ceil(k.getBoundingClientRect().height) - (BILD - BILD_KLEIN)}px`));
     beob.observe(k);
     return () => beob.disconnect();
   });

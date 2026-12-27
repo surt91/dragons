@@ -143,6 +143,63 @@ describe('Echtzeit-Kampf', () => {
     });
   });
 
+  describe('eigene Finte', () => {
+    const a = aufgabe();
+    const S = KAMPF_ECHTZEIT.schritteJeSekunde;
+    const kraftVoll = a.eigen.werte.kraft;
+
+    it('eine Abwehrtaste bricht den Anlauf in der ersten Hälfte ab und gibt Kraft zurück', () => {
+      for (const taste of ['ausweichen', 'abwehr'] as const) {
+        const alle = ablauf(a, { 0: 'vorstoss', 15: taste }, {}, 16);
+        expect(alle.at(-1)!.eigen.haltung.art).toBe('abbruch');
+        expect(kraftVoll - alle.at(-1)!.eigen.kraft).toBeCloseTo(KAMPF_ECHTZEIT.finte.kosten, 0);
+        expect(treffer(ablauf(a, { 0: 'vorstoss', 15: taste }, {}, 120))).toHaveLength(0);
+      }
+    });
+
+    it('danach ist es zu spät: Der Angriff läuft weiter', () => {
+      const dauer = ek.anlaufDauer('vorstoss', a.eigen, a.gegner);
+      const spaet = Math.ceil(KAMPF_ECHTZEIT.finte.ab * dauer) + 1;
+      expect(treffer(ablauf(a, { 0: 'vorstoss', [spaet]: 'abwehr' }, {}, 120))).toHaveLength(1);
+    });
+
+    it('wer darauf abwehrt, kann lange keine neue Abwehr heben; ohne Finte gilt die normale Sperre', () => {
+      const frei = (eigen: Record<number, ek.Eingabe>, seite: ek.Kampfseite, gegner: Record<number, ek.Eingabe>): number => {
+        const alle = ablauf(a, eigen, gegner, 90);
+        const ende = alle.findIndex((z, i) => i > 0 && z[seite].haltung.art === 'frei' && alle[i - 1]![seite].haltung.art === 'schutz');
+        return alle[ende]![seite].sperreBis - ende;
+      };
+      expect(frei({ 0: 'vorstoss', 20: 'abwehr' }, 'gegner', { 15: 'ausweichen' })).toBe(KAMPF_ECHTZEIT.sperre.getaeuscht.gegner * S);
+      expect(frei({}, 'gegner', { 15: 'ausweichen' })).toBe(KAMPF_ECHTZEIT.sperre.normal * S);
+    });
+
+    it('der Gegner fällt manchmal herein, ein starker seltener; wer ständig täuscht, täuscht ihn seltener', () => {
+      const quote = (fuehrung: number, immer: boolean): number => {
+        let finten = 0, herein = 0;
+        for (let seed = 1; seed <= 60; seed++) {
+          const b = aufgabe('glutdrache', 'glutdrache', seed, fuehrung);
+          let n = 0, vorher = false;
+          ek.spieleEchtzeit(b, (z) => {
+            const h = z.eigen.haltung;
+            if (h.art === 'frei') return ek.pruefeEingabe(z, 'eigen', 'vorstoss') === null ? 'vorstoss' : null;
+            if (h.art === 'anlauf' && z.schritt - h.beginn === 20 && (immer || n === 0)) { n++; finten++; return 'abwehr'; }
+            return null;
+          }, ek.gegnerPilot(b), (z) => {
+            const h = z.gegner.haltung;
+            const jetzt = h.art === 'schutz' && h.getaeuscht;
+            if (jetzt && !vorher) herein++;
+            vorher = jetzt;
+          });
+        }
+        return herein / finten;
+      };
+      const mittel = quote(0.5, false);
+      expect(mittel).toBeGreaterThan(0.25);
+      expect(quote(0.95, false)).toBeLessThan(mittel);
+      expect(quote(0.5, true)).toBeLessThan(mittel);
+    });
+  });
+
   describe('Ruhiges Auge', () => {
     const mitAuge = { ...aufgabe(), eigen: { ...aufgabe().eigen, auge: 1 } };
     const trefferNach = (eigen: Record<number, ek.Eingabe>) => treffer(ablauf(mitAuge, eigen, { 10: 'vorstoss' }, 240))[0]!.schritt - 10;

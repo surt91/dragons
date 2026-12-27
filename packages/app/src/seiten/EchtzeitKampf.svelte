@@ -161,6 +161,7 @@
             <dt>Angriffe des Gegners</dt><dd>{n.gekontert} gekontert, {n.falsch} falsch abgewehrt, {n.offen} voll getroffen</dd>
             {#if n.finten > 0}<dt>Finten des Gegners</dt><dd>{n.finten}, darauf hereingefallen {n.hereingefallen}</dd>{/if}
             <dt>Deine Angriffe</dt><dd>{n.eigeneAngriffe}, davon {n.durchgekommen} durchgekommen</dd>
+            {#if n.eigeneFinten > 0}<dt>Deine Finten</dt><dd>{n.eigeneFinten}, davon {n.gelungen} gelungen</dd>{/if}
             {#if reaktion !== null}<dt>Deine Reaktion im Mittel</dt><dd>{sekunden(reaktion)} nach Beginn des Anlaufs</dd>{/if}
           </dl>
         {:else}
@@ -170,7 +171,8 @@
             <li><strong>Er holt Luft</strong> (Flamme im Ring): Odem. Wehr ab mit <kbd>↓</kbd> oder <kbd>S</kbd>.</li>
             <li><strong>Du greifst an</strong> mit <kbd>→</kbd> oder <kbd>D</kbd> (Vorstoß), <kbd>↑</kbd> oder <kbd>W</kbd> (Odem). Am besten gleich nach einem Konter.</li>
             <li>Die Abwehr hält nur kurz: nicht zu früh drücken.</li>
-            <li><strong>Finte:</strong> Ab mittlerem Können bricht der Gegner manchmal mitten im Anlauf ab, der Ring zerspringt. Der echte Angriff folgt sofort. Warte mit der Abwehr, bis der Ring gut halb leer ist.</li>
+            <li><strong>Finte des Gegners:</strong> Ab mittlerem Können bricht der Gegner manchmal mitten im Anlauf ab, der Ring zerspringt. Der echte Angriff folgt sofort. Warte mit der Abwehr, bis der Ring gut halb leer ist.</li>
+            <li><strong>Deine Finte:</strong> Greif an und drück gleich danach eine Abwehrtaste (<kbd>←</kbd> oder <kbd>↓</kbd>), solange dein Ring mehr als halb voll ist. Fällt der Gegner herein, kann er kurz nicht abwehren: Greif sofort an.</li>
             {#if mitAuge}<li><strong>Ruhiges Auge</strong> (<kbd>Leertaste</kbd>, einmal): Der Gegner wird kurz langsamer, seine Finten sind gestrichelt.</li>{/if}
             <li><strong>Mut:</strong> Ist ein Drache fast besiegt, füllt sich seine Kraft schneller, wenn er mutig ist, sonst langsamer.</li>
           </ul>

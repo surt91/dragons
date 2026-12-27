@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KAMPF_ECHTZEIT, NPC_ARTWERTE, echtzeitkampf as ek, probeEchtzeitaufgabe } from '@drachen/kern';
-import { ECHTZEIT_BILD, type EchtzeitAblauf, anlaufRing, beginne, druecke, figurBild, weiter } from '../src/minispiele/kampf/echtzeit/ablauf.ts';
+import { ECHTZEIT_BILD, type EchtzeitAblauf, anlaufRing, beginne, druecke, figurBild, getaeuscht, weiter } from '../src/minispiele/kampf/echtzeit/ablauf.ts';
 
 const aufgabe = probeEchtzeitaufgabe({ seed: 5, eigen: NPC_ARTWERTE.glutdrache, gegnerart: 'lindwurm', niveau: 1, fuehrung: 0.5 });
 
@@ -34,6 +34,18 @@ describe('Ablauf des Echtzeit-Kampfs', () => {
     };
     expect(nach(sperre(puffer - 2)).zuege).toEqual([{ schritt: puffer - 2, eingabe: 'abwehr' }]);
     expect(nach(sperre(puffer + 5)).zuege).toEqual([]);
+  });
+
+  it('macht aus Angriff und Abwehrtaste eine eigene Finte und meldet, wenn der Gegner hereinfällt', () => {
+    const wehrtAb: ek.Echtzeitpilot = (z) => (z.schritt === 20 ? 'ausweichen' : null);
+    let ab = druecke(beginne(aufgabe), 'vorstoss');
+    for (let i = 1; i <= 40; i++) {
+      if (i === 15) ab = druecke(ab, 'abwehr');
+      ab = weiter(aufgabe, ab, i / 60, 1, wehrtAb);
+    }
+    expect(ab.zaehler).toMatchObject({ eigeneAngriffe: 0, eigeneFinten: 1, gelungen: 1 });
+    expect(getaeuscht(ab)).toBe(true);
+    expect(ek.spieleNach(aufgabe, ab.zuege).sieger).not.toBeNull();
   });
 
   it('meldet eine Finte erst beim Abbruch, mit dem Ruhigen Auge schon vorher', () => {

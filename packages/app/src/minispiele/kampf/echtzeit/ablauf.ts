@@ -49,6 +49,9 @@ export interface Zaehler {
   /** Finten des Gegners, und bei wie vielen der Spieler vergebens abgewehrt hat. */
   readonly finten: number;
   readonly hereingefallen: number;
+  /** Eigene Finten, und auf wie viele der Gegner hereingefallen ist. */
+  readonly eigeneFinten: number;
+  readonly gelungen: number;
 }
 
 export interface EchtzeitAblauf {
@@ -62,14 +65,16 @@ export interface EchtzeitAblauf {
   /** Letzter Treffer auf jede Seite. */
   readonly getroffen: Readonly<Record<ek.Kampfseite, ek.Treffer | null>>;
   readonly letzter: ek.Treffer | null;
+  /** Bis zu diesem Schritt kann der getäuschte Gegner nicht abwehren. */
+  readonly getaeuschtBis: number;
   readonly zaehler: Zaehler;
 }
 
 export function beginne(a: ek.Echtzeitaufgabe): EchtzeitAblauf {
   return {
     zustand: ek.beginneEchtzeit(a), zuege: [], zeit: 0, rest: 0, wunsch: null, nachklang: { eigen: null, gegner: null },
-    getroffen: { eigen: null, gegner: null }, letzter: null,
-    zaehler: { gekontert: 0, falsch: 0, offen: 0, durchgekommen: 0, eigeneAngriffe: 0, reaktionen: [], finten: 0, hereingefallen: 0 },
+    getroffen: { eigen: null, gegner: null }, letzter: null, getaeuschtBis: 0,
+    zaehler: { gekontert: 0, falsch: 0, offen: 0, durchgekommen: 0, eigeneAngriffe: 0, reaktionen: [], finten: 0, hereingefallen: 0, eigeneFinten: 0, gelungen: 0 },
   };
 }
 
@@ -87,13 +92,22 @@ function einSchritt(a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, gegner: ek.Echtze
   let n = ab.zaehler;
   const er = z.gegner.haltung;
   if (eingabe !== null && eingabe !== 'ruhigesAuge') {
-    if (typeof eingabe !== 'string' || ek.istAngriff(eingabe)) n = { ...n, eigeneAngriffe: n.eigeneAngriffe + 1 };
+    if (ek.istAbbruch(z, 'eigen', eingabe)) n = { ...n, eigeneAngriffe: n.eigeneAngriffe - 1, eigeneFinten: n.eigeneFinten + 1 };
+    else if (typeof eingabe !== 'string' || ek.istAngriff(eingabe)) n = { ...n, eigeneAngriffe: n.eigeneAngriffe + 1 };
     else if (er.art === 'abbruch') n = { ...n, hereingefallen: n.hereingefallen + 1 };
     else if (er.art === 'anlauf') n = { ...n, reaktionen: [...n.reaktionen, z.schritt - er.beginn] };
   }
   if (er.art !== 'abbruch' && neu.gegner.haltung.art === 'abbruch') {
     n = { ...n, finten: n.finten + 1, hereingefallen: n.hereingefallen + (neu.eigen.haltung.art === 'schutz' ? 1 : 0) };
   }
+  let getaeuschtBis = ab.getaeuschtBis;
+  const schutz = neu.gegner.haltung;
+  if (schutz.art === 'schutz' && schutz.getaeuscht) {
+    if (!(er.art === 'schutz' && er.getaeuscht)) n = { ...n, gelungen: n.gelungen + 1 };
+    getaeuschtBis = schutz.ende + ek.sperreNach(schutz, 'gegner');
+  }
+  // Hat er doch gekontert, ist er wieder frei
+  if (neu.treffer.some((t) => t.angreifer === 'eigen')) getaeuschtBis = 0;
   // Eine Abwehr ohne Treffer läuft als Bewegung aus
   for (const seite of ek.KAMPFSEITEN) {
     const h = z[seite].haltung;
@@ -114,7 +128,7 @@ function einSchritt(a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, gegner: ek.Echtze
     if (t.antwort !== 'gekontert' && !neu.treffer.some((x) => x.angreifer === ziel)) nachklang[ziel] = { wunsch: { art: 'getroffen' }, ab: neu.schritt, t: 0 };
   }
   return {
-    ...ab, zustand: neu, nachklang, getroffen, letzter: neu.treffer.at(-1) ?? ab.letzter, zaehler: n,
+    ...ab, zustand: neu, nachklang, getroffen, letzter: neu.treffer.at(-1) ?? ab.letzter, getaeuschtBis, zaehler: n,
     // Finten gibt nur ein Pilot, sie gehören nicht zu den Eingaben des Spielers
     zuege: typeof eingabe === 'string' ? [...ab.zuege, { schritt: z.schritt, eingabe }] : ab.zuege,
     wunsch: eingabe || (ab.wunsch && neu.schritt > ab.wunsch.bis) ? null : ab.wunsch,
@@ -156,6 +170,11 @@ export function anlaufRing(ab: EchtzeitAblauf, seite: ek.Kampfseite): Anlaufring
     };
     default: return h satisfies never;
   }
+}
+
+/** Ist der Gegner gerade auf eine Finte hereingefallen und ohne Abwehr? */
+export function getaeuscht(ab: EchtzeitAblauf): boolean {
+  return ab.zustand.sieger === null && ab.zustand.schritt < ab.getaeuschtBis;
 }
 
 /** So viele Sekunden wirkt das Ruhige Auge des Spielers noch. */

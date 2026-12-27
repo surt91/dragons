@@ -16,7 +16,7 @@
   import type { Kampfpaar } from '../figur.ts';
   import type { KampfGegner } from '../gegner.ts';
   import { KAMPF_BREITE, KAMPF_HOEHE, OHNE_FIGUR_ABSTAND, zeichneKampf } from '../zeichnen.ts';
-  import { ECHTZEIT_BILD, type EchtzeitAblauf, anlaufRing, augeRest, beginne, druecke, figurBild, weiter } from './ablauf.ts';
+  import { ECHTZEIT_BILD, type EchtzeitAblauf, anlaufRing, augeRest, getaeuscht, beginne, druecke, figurBild, weiter } from './ablauf.ts';
 
   interface Props {
     aufgabe: ek.Echtzeitaufgabe;
@@ -63,6 +63,7 @@
 
   const bericht = $derived.by((): string => {
     if (phase === 'vorlauf') return 'Schau auf den Gegner: Duckt er sich, weich aus. Holt er Luft, wehr ab.';
+    if (getaeuscht(ab)) return `${gegner.name} ist auf deine Finte hereingefallen: Jetzt angreifen!`;
     const t = ab.letzter;
     if (!t) return 'Der Kampf läuft.';
     const wer = t.angreifer === 'eigen' ? drache : gegner.name;
@@ -104,7 +105,7 @@
           wert: g.schaden, streif: g.antwort === 'gekontert', t: phase === 'ende' ? spielzeit - endeAb : (ab.zustand.schritt + ab.rest - g.schritt) / HZ,
           ...(g.antwort === 'gekontert' ? { wort: 'Gekontert' } : {}),
         } : null,
-        keucht: ab.zustand[s].kraft < KAMPF_ECHTZEIT.kosten.vorstoss, anlauf: ringe ? anlaufRing(ab, s) : null,
+        keucht: ab.zustand[s].kraft < KAMPF_ECHTZEIT.kosten.vorstoss, anlauf: ringe ? anlaufRing(ab, s) : null, getaeuscht: s === 'gegner' && getaeuscht(ab),
       };
     };
     zeichneKampf(ctx, massstab, {
@@ -155,7 +156,7 @@
 <Spielbuehne
   {schleife}
   minispiel="kampf"
-  beschreibung="Echtzeit-Kampf gegen {gegner.name}. Pfeil rechts oder D Vorstoß, Pfeil hoch oder W Odem, Pfeil links oder A Ausweichen, Pfeil runter oder S Abwehr{mitAuge ? ', Leertaste Ruhiges Auge' : ''}, Escape pausiert."
+  beschreibung="Echtzeit-Kampf gegen {gegner.name}. Pfeil rechts oder D Vorstoß, Pfeil hoch oder W Odem, Pfeil links oder A Ausweichen, Pfeil runter oder S Abwehr, eine Abwehr früh im eigenen Angriff macht daraus eine Finte{mitAuge ? ', Leertaste Ruhiges Auge' : ''}, Escape pausiert."
   bild="Kampfring: links {drache}, rechts {gegner.name}."
   ansage={phase === 'ende' ? bericht : ''}
   bind:leinwand={canvas}
@@ -164,6 +165,8 @@
   ontaste={taste}
   data-phase={phase}
   data-finte-gegner={anlaufRing(ab, 'gegner')?.finte ?? undefined}
+  data-getaeuscht={getaeuscht(ab) ? '' : undefined}
+  data-haltung-eigen={ab.zustand.eigen.haltung.art}
   data-lp-eigen={ab.zustand.eigen.lp}
   data-lp-gegner={ab.zustand.gegner.lp}
   data-haltung-gegner={ab.zustand.gegner.haltung.art}
@@ -189,7 +192,8 @@
     <p class="bericht" data-bericht>{bericht}</p>
     <div class="kreuz" role="group" aria-label="Kommandos">
       {#each KOMMANDOS as k (k)}
-        {@const zuWenig = ab.zustand.eigen.kraft < KAMPF_ECHTZEIT.kosten[k]}
+        {@const abbruch = ek.istAbbruch(ab.zustand, 'eigen', k)}
+        {@const zuWenig = !abbruch && ab.zustand.eigen.kraft < KAMPF_ECHTZEIT.kosten[k]}
         <!-- Drücken zählt sofort; `click` ohne Zeiger (detail 0) kommt von der Tastatur auf dem Knopf -->
         <button
           type="button" class="knopf leise" style:grid-area={k} class:blass={zuWenig} data-kommando={k}
@@ -197,7 +201,7 @@
           onclick={(e) => { if (e.detail === 0) befehl(k); }}
         >
           <span><Piktogramm name={KNOPF[k].pfeil} /> {KNOPF[k].taste} · <strong>{KOMMANDO[k].name}</strong></span>
-          <span class="klein">{zuWenig ? (ek.istAngriff(k) ? 'zu wenig Kraft' : 'wirkt halb') : KNOPF[k].gegen}</span>
+          <span class="klein">{abbruch ? 'antäuschen' : zuWenig ? (ek.istAngriff(k) ? 'zu wenig Kraft' : 'wirkt halb') : KNOPF[k].gegen}</span>
         </button>
       {/each}
       {#if mitAuge}

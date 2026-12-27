@@ -64,6 +64,8 @@ interface KampfSeiteBild {
   readonly schaden?: { readonly wert: number; readonly streif: boolean; readonly t: number; readonly wort?: string } | null;
   /** Echtzeit-Kampf: Ring über dem Angreifer, der bis zum Treffer schrumpft (`rest` 1 bis 0), mit dem Zeichen des Angriffs. */
   readonly anlauf?: Anlaufring | null;
+  /** Echtzeit-Kampf: auf eine Finte hereingefallen; ein Schild lädt zum Angriff ein. */
+  readonly getaeuscht?: boolean;
   /** Die Kraft reicht für kein starkes Kommando: Er keucht (Dampfwölkchen am Maul). */
   readonly keucht: boolean;
 }
@@ -474,15 +476,34 @@ function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: Kam
   ctx.restore();
 }
 
+/** Kleines Schild mit einem Wort, mittig um (0, `y`). */
+function wortschild(ctx: CanvasRenderingContext2D, wort: string, y: number): void {
+  ctx.setLineDash([]);
+  ctx.font = schriftImBild('schild', 18);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const breite = ctx.measureText(wort).width + 18;
+  const schild = new Path2D();
+  schild.roundRect(-breite / 2, y - 14, breite, 26, 6);
+  papier(ctx, schild, '#f7e9cf', 1.4);
+  ctx.fillStyle = '#9c2419';
+  ctx.fillText(wort, 0, y);
+}
+
 /** Ring des Anlaufs vor dem Maul des Angreifers: Er läuft ab, bis der Angriff trifft. Pfeil: Vorstoß, Flamme: Odem. */
 function anlaufRing(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite, s: KampfSeiteBild): void {
-  if (!s.anlauf) return;
+  if (!s.anlauf && !s.getaeuscht) return;
   const richtung = seite === 'eigen' ? 1 : -1;
   const maul = s.figur?.maul ?? [60, -90];
   // etwas hinter dem Maul, damit sich zwei Ringe nicht berühren
   const x = standX(b)[seite] + richtung * (maul[0] - 34), y = Math.max(84, BODEN_Y + maul[1] - 92);
   ctx.save();
   ctx.translate(x, y);
+  if (!s.anlauf) {
+    wortschild(ctx, 'Reingefallen!', 0);
+    ctx.restore();
+    return;
+  }
   const scheibe = new Path2D();
   scheibe.arc(0, 0, 25, 0, Math.PI * 2);
   papier(ctx, scheibe, '#f7e9cf', 1.4);
@@ -525,19 +546,7 @@ function anlaufRing(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSei
   // Das Zeichen einer geplatzten Finte ist grau: Hier kommt nichts mehr
   ctx.fillStyle = s.anlauf.finte === 'zersprungen' ? '#a89a84' : s.anlauf.kommando === 'odem' ? '#d2601c' : '#2a1f16';
   ctx.fill(z);
-  if (s.anlauf.finte) {
-    const wort = s.anlauf.finte === 'erkannt' ? 'Finte' : 'Finte!';
-    ctx.setLineDash([]);
-    ctx.font = schriftImBild('schild', 18);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const breite = ctx.measureText(wort).width + 18;
-    const schild = new Path2D();
-    schild.roundRect(-breite / 2, -64, breite, 26, 6);
-    papier(ctx, schild, '#f7e9cf', 1.4);
-    ctx.fillStyle = '#9c2419';
-    ctx.fillText(wort, 0, -50);
-  }
+  if (s.anlauf.finte) wortschild(ctx, s.anlauf.finte === 'erkannt' ? 'Finte' : 'Finte!', -50);
   ctx.restore();
 }
 

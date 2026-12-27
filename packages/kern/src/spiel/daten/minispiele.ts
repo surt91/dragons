@@ -681,8 +681,11 @@ export const KAMPF_ECHTZEIT = {
   /** Anlauf mal `(Reflexe des Verteidigers / Reflexe des Angreifers) ^ exponent`, in diesen Grenzen. */
   reflexwirkung: { exponent: 0.4, grenzen: [0.7, 1.45] as const },
   halten: { ausweichen: 0.45, abwehr: 0.7 } as const satisfies Readonly<Record<Schutzkommando, number>>,
-  /** Nach einer Abwehr, die nichts gekontert hat, geht so lange keine neue. */
-  sperre: 0.35,
+  /**
+   * Nach einer Abwehr, die nichts gekontert hat, geht so lange keine neue. `getaeuscht`: Sie galt einer Finte. Länger
+   * vorerst nur für den Gegner, der Spieler hat es gegen starke Gegner schon schwer genug (Auftraggeber 2026-12-27).
+   */
+  sperre: { normal: 0.35, getaeuscht: { eigen: 0.35, gegner: 0.9 } },
   /** `gekontert` (Auftraggeber 2026-12-27: etwas länger): Bei gleichen Reflexen sitzt ein Vorstoß, der gleich nach dem Konter beginnt; der langsamere Odem noch nicht. */
   nachlauf: { normal: 0.5, gekontert: 1.15 },
   schaden: { basis: 22, exponent: 0.5, grenzen: [8, 45] as const },
@@ -693,8 +696,8 @@ export const KAMPF_ECHTZEIT = {
   /** Kraft je Sekunde als Anteil von `Kampfwerte.erholung`. */
   nachfuellen: 0.7,
   /**
-   * Finte (Auftraggeber 2026-12-27): Nach dem Anteil `ab` des Anlaufs bricht der Angriff ab; danach ist der Angreifer
-   * `offen` Sekunden lang ohne Deckung. Kostet weniger Kraft als ein Angriff.
+   * Finte (Auftraggeber 2026-12-27): Der Pilot bricht nach dem Anteil `ab` des Anlaufs ab, der Spieler per Abwehrtaste
+   * bis dahin. Danach ist der Angreifer `offen` Sekunden lang ohne Deckung. Kostet weniger Kraft als ein Angriff.
    */
   finte: { ab: 0.55, offen: 0.35, kosten: 1.5 },
   /** Ruhiges Auge: So lange (s) dauern Anläufe des Gegners `faktor` mal so lang, und seine Finten sind zu erkennen. */
@@ -711,6 +714,11 @@ export const KAMPF_ECHTZEIT = {
     richtig: [0.62, 0.36] as const,
     /** So kurz vor dem Treffer hebt er frühestens die Abwehr. */
     vorhalt: 0.3,
+    /**
+     * Voreilig: So oft wehrt er ab, sobald es bis zum Treffer reicht, und fällt damit auf Finten herein; seltener, je
+     * größer der Anteil der Finten an den Anläufen des anderen war. `luft`: So viel Haltezeit bleibt beim Treffer übrig.
+     */
+    voreilig: { anteil: [0.9, -0.5] as const, luft: 0.05 },
     pause: { min: 0.2, spanne: [2.2, -1] as const },
     /** Je höher, desto lieber greift er mit dem an, was er besser kann. */
     vorliebe: 3,

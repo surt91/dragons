@@ -6,19 +6,16 @@ Stand: 2026-12-27. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **UI/UX vor 1.0** (Auftraggeber 2026-12-26: alle Punkte umsetzen, Hauptsitzung nimmt ab und führt zusammen): [Taskliste](taskliste-ui-ux/README.md). Alle drei Blöcke sind gebaut, geprüft und gepusht. Offen ist nur die Abnahme der mit „(abzunehmen)“ markierten Punkte; der Auftraggeber sieht die Bilder durch (lokal `packages/app/screenshots/abnahme-2026-12-27/abnahme.md`) und nennt Nummern mit Änderungswünschen. Danach die Taskliste löschen.
 - **Labor-Bilder (Auftraggeber 2026-12-26):** Acht Geräte neu, Papierreste an Figuren und Porträts gelöst. Offen: Werkecke (Esse, Rückwand, Pfosten), Resonator, vier Figuren, Porträt Wolkenweid; Prompts oben in der [Bilderliste](grafik/bilder-offen.md), Rohbilder lokal unter `input/*-2026-12-26/`.
 
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: E3) aufnehmen und umsetzen.
-2. **UI/UX vor 1.0** (Auftraggeber 2026-12-26): [Taskliste](taskliste-ui-ux/README.md), Haken zeigen, was fertig ist.
-3. **Offene Bilder** (Pflicht vor 1.0, [Roadmap](roadmap.md)): [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand).
-4. **Abschluss:** Offen nach den Punkten oben: Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
+2. **Offene Bilder** (Pflicht vor 1.0, [Roadmap](roadmap.md)): [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand).
+3. **Abschluss:** Offen nach den Punkten oben: Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme G4 und G8** ([Game-Design-Review](reviews/2026-12-26-game-design-review.md)): Zuchtziele im Paarungsbuch, Zettel „Nächstes Ziel“; Einzelheiten in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md).
 - **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (nur noch E3; der Spieltest ist abgenommen). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
 

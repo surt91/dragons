@@ -1,6 +1,6 @@
 # UI/UX-Review 2026-12-26
 
-Im Auftrag des Auftraggebers, geprüft auf Stand `629ad484`. Schwerpunkt: Erreichbarkeit der Funktionen, Aufbau der Menüs, Klarheit der Wege (U1–U13). Auf Nachfrage des Auftraggebers am selben Tag ergänzt: Minispiele (M1–M4) und Ästhetik (A1–A8). Am Spiel wurde nichts geändert. Der Auftraggeber will alle Befunde vor 1.0 eingeplant (2026-12-26): [Taskliste](../taskliste-ui-ux/README.md). Seine Entscheidungen stehen [unten](#entscheidungen-des-auftraggebers-2026-12-26) und gehen den Vorschlägen vor; alles Übrige bleibt **abzunehmen**.
+Im Auftrag des Auftraggebers, geprüft auf Stand `629ad484`. Schwerpunkt: Erreichbarkeit der Funktionen, Aufbau der Menüs, Klarheit der Wege (U1–U13). Auf Nachfrage des Auftraggebers am selben Tag ergänzt: Minispiele (M1–M4) und Ästhetik (A1–A8). Am Spiel wurde nichts geändert. Alle Befunde sind umgesetzt und vom Auftraggeber abgenommen (2026-12-27). Seine Entscheidungen stehen [unten](#entscheidungen-des-auftraggebers-2026-12-26) und gehen den Vorschlägen vor.
 
 **Kennzeichnung:** *nachgestellt* = im laufenden Spiel ausgelöst oder gemessen; *gesehen* = am Bildschirmfoto beurteilt; *gelesen* = aus dem Code geschlossen; *Einschätzung* = Urteil ohne Messung.
 
@@ -44,6 +44,9 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 | M2 Spielfläche | Die Bühne füllt das Fenster; kein eigener Vollbildmodus. Nach der Ringvorführung folgen alle Minispiele und Proben, ohne Rahmen um die ganze Bühne und mit flacherem unteren Band (2026-12-27) |
 | M2 „Karte lesen“ | Bleibt im Fenster: ein ruhiges Rätsel, Karte und Hinweise passen ganz hinein (2026-12-27) |
 | Stall | Beim ersten Betreten beginnt der Blick links bei der ersten Box (2026-12-27) |
+| U5 Wandkarte | Unbesuchte Ziele nur mit Kreis; „noch nicht besucht“ steht allein in der Legende, damit die Karte frei bleibt (2026-12-27) |
+| Raumtitel im Labor | Nur der Name; die Stellplätze stehen auf der Labortafel (2026-12-27) |
+| Rennen, Tempo | In km/h statt in Prozent (2026-12-27) |
 | „Ausflug planen“ | Bleibt auf der Wandkarte und im leeren Abenteuerbuch (2026-12-27) |
 | M3 Rennen | Kein Umriss um den eigenen Drachen, er ist gut genug zu erkennen; keine Schilder an Thermik, Sonnenstein, Schrittmacher und Toren (beides gegen den Vorschlag) |
 | A1 Jahreszeit | Gleich neue Bilder, keine Farbanpassung. Schau, Kampf und Schießbahnen für Herbst und Winter, die Schau auch für den Sommer. Rennen nur Winter |

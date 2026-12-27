@@ -13,6 +13,7 @@
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
+  import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt, zielBenennung } from './kulisse.ts';
@@ -62,6 +63,12 @@
   const UHR_TITEL = { jeZiel: 'Zeit für dieses Ziel', gesamt: 'Zeit für alle Ziele' } as const satisfies Record<schiessstand.Zeitrahmen, string>;
 
   const COUNTDOWN = 1.5;
+  /**
+   * Was das untere Band vom Bild bedecken darf (Einheiten der Leinwand): einen Streifen Boden unter dem Schussbrett. Oben
+   * bleibt alles frei, denn gegen den Abfall hält die Hand weit über die hängenden Ranken und Laternen.
+   */
+  const BEDECKBAR = { oben: 0, unten: 4 } as const;
+  const aus = ausstieg();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ansage = $state('');
@@ -173,6 +180,19 @@
     }
   }
 
+  /** Nach der Zwischenwertung: in die nächste Etappe oder, ausgeschieden, zum Ergebnis. */
+  function nachCut(): void {
+    if (cutWeiter) etappeWeiter();
+    else nachCutBeenden();
+  }
+  // „Weiter“ im Band und Esc lösen die Pause: Dann geht es auch hinter der Zwischenwertung weiter
+  $effect(() => {
+    if (cutEtappe > 0 && !schleife.pausiert) untrack(nachCut);
+  });
+  // Die Zwischenwertung kommt mitten im Lauf: Ihr Knopf bekommt den Fokus, damit Eingabe und Leertaste ihn auslösen
+  let cutKnopf = $state<HTMLButtonElement | null>(null);
+  $effect(() => cutKnopf?.focus({ preventScroll: true }));
+
   function etappeWeiter(): void {
     const naechste = cutEtappe;
     cutEtappe = 0;
@@ -233,9 +253,7 @@
       : `Etappe ${etappe} beendet: Platz ${platz}. Leider ausgeschieden.`;
     if (testmodus && (haltBei === undefined || haltBei > z.t + 2)) {
       setTimeout(() => {
-        if (cutEtappe !== etappe) return;
-        if (cutWeiter) etappeWeiter();
-        else nachCutBeenden();
+        if (cutEtappe === etappe) nachCut();
       }, 60);
     }
   }
@@ -375,6 +393,12 @@
 
   function taste(e: KeyboardEvent, gedrueckt: boolean): void {
     const t = e.key;
+    // In der Pause gehören Eingabe und Leertaste den Knöpfen; nur eine noch gehaltene Taste löst dort nichts aus
+    const pause = schleife.pausiert;
+    if (pause && gedrueckt) {
+      if (e.repeat && (t === ' ' || t === 'Enter')) e.preventDefault();
+      return;
+    }
     if (t === 'ArrowLeft' || t === 'a' || t === 'A') tasten.links = gedrueckt;
     else if (t === 'ArrowRight' || t === 'd' || t === 'D') tasten.rechts = gedrueckt;
     else if (t === 'ArrowUp' || t === 'w' || t === 'W') tasten.hoch = gedrueckt;
@@ -384,7 +408,7 @@
     else return;
     // Tasten übernehmen das Zielen wieder vom Zeiger
     if (gedrueckt && t !== ' ' && t !== 'Enter' && t !== 'Shift') zeiger = null;
-    e.preventDefault();
+    if (!pause) e.preventDefault();
   }
 
   /** Zeigerposition → logische Pixel (ohne den Rand der Leinwand, wie beim Zeichnen). */
@@ -414,6 +438,7 @@
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-verborgen)"
   format={{ breite: SCHIESSSTAND_BREITE, hoehe: SCHIESSSTAND_HOEHE }}
+  fuellend={BEDECKBAR}
   zeiger={{
     onpointermove: (e) => (zeiger = weltPunkt(e)),
     onpointerdown: (e) => {
@@ -430,33 +455,36 @@
   data-phase={anzeige.phase}
 >
   {#snippet oben(pause)}
-    <div class="zeit">
-      <Piktogramm name="uhr" titel={UHR_TITEL[schiessstand.zeitrahmen(stand.aufgabe.aufstellung)]} />
-      <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:width={breite(anzeige.rest)}></span></span>
-      {#if ausstattung.wind}<span class="abzeichen"><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>{/if}
+    <div class="anzeigen">
+      <span class="uhr" data-uhr>
+        <Piktogramm name="uhr" titel={UHR_TITEL[schiessstand.zeitrahmen(stand.aufgabe.aufstellung)]} />
+        <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:width={breite(anzeige.rest)}></span></span>
+      </span>
+      {#if ausstattung.wind}<span class="abzeichen" data-wind><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>{/if}
       {#if imFinale && finalGegner}
-        <span class="abzeichen glut" data-duell-stand="{duellEigen}:{duellGegner}">
-          {stechenAktiv ? 'Stechen' : `Finale ${Math.min(3, Math.max(1, anzeige.ziel - 3))}/3`} · Du {duellEigen} : {duellGegner} {finalGegner.name}
+        <span class="abzeichen glut ziffern" data-duell-stand="{duellEigen}:{duellGegner}">
+          {stechenAktiv ? 'Stechen' : `Finale ${Math.min(3, Math.max(1, anzeige.ziel - 3))}/3`} · Du {duellEigen} : {duellGegner} <span class="gegnername">{finalGegner.name}</span>
         </span>
       {:else}
+        {#if stehenText(anzeige.offen) !== null}
+          <span class="abzeichen glut" data-ziele-stehen={anzeige.offen}>{stehenText(anzeige.offen)}</span>
+        {:else}
+          <span class="abzeichen glut punkte ziffern" data-punkte={anzeige.punkte}><Piktogramm name="stern" /> {ergebnisText('zielschiessen', anzeige.punkte)}</span>
+        {/if}
         {#if istMeisterschaft}
           <span class="abzeichen" data-schiess-etappe={anzeige.ziel < 2 ? 1 : 2}>
             {anzeige.ziel < 2 ? 'Etappe 1 · Weitziele' : 'Etappe 2 · Tonkrüge'}
           </span>
+        {:else if feld.length > 0}
+          <span class="abzeichen see ziffern" data-stand-im-feld>jetzt Platz {platzUnter('zielschiessen', anzeige.punkte, feld.map((g) => g.ergebnis))}</span>
         {/if}
-        {#if stehenText(anzeige.offen) !== null}
-          <span class="abzeichen glut" data-ziele-stehen={anzeige.offen}>{stehenText(anzeige.offen)}</span>
-        {:else}
-          <span class="abzeichen glut" data-punkte={anzeige.punkte}><Piktogramm name="stern" /> {ergebnisText('zielschiessen', anzeige.punkte)}</span>
-        {/if}
-        {#if feld.length > 0 && !istMeisterschaft}<span class="abzeichen see" data-stand-im-feld>jetzt Platz {platzUnter('zielschiessen', anzeige.punkte, feld.map((g) => g.ergebnis))}</span>{/if}
       {/if}
       {@render pause()}
     </div>
   {/snippet}
 
   {#snippet ueberlagerung()}
-    {#if cutEtappe > 0}
+    {#if cutEtappe > 0 && !aus?.fragt}
       <div class="schiess-cut-schicht" data-schiess-cut={cutEtappe}>
         <div class="schiess-cut-karte">
           <h3>Etappe {cutEtappe} beendet · Beste {cutGrenze} weiter</h3>
@@ -470,11 +498,11 @@
             {/each}
           </ol>
           {#if cutWeiter}
-            <button type="button" class="knopf haupt" data-etappe-weiter onclick={etappeWeiter}>
+            <button type="button" class="knopf haupt" data-etappe-weiter bind:this={cutKnopf} onclick={etappeWeiter}>
               {cutEtappe === 1 ? 'Zu den Tonkrügen' : 'Ins Scheibenduell'}
             </button>
           {:else}
-            <button type="button" class="knopf haupt" data-schiess-beenden onclick={nachCutBeenden}>Wertung abschließen</button>
+            <button type="button" class="knopf haupt" data-schiess-beenden bind:this={cutKnopf} onclick={nachCutBeenden}>Wertung abschließen</button>
           {/if}
         </div>
       </div>
@@ -485,7 +513,7 @@
     <div class="steuerung">
       <button
         type="button"
-        class="knopf gross laden"
+        class="knopf laden"
         tabindex="-1"
         onpointerdown={(e) => {
           e.preventDefault();
@@ -499,21 +527,33 @@
         <Piktogramm name="blitz" /> Halten zum Laden
       </button>
       <p class="klein leise tipp">
-        Zielen mit der Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> (<kbd>Umschalt</kbd> fein) · <kbd>Leertaste</kbd> oder Maustaste halten lädt, loslassen schießt
+        Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> zielen, <kbd>Umschalt</kbd> fein · <kbd>Leertaste</kbd> oder Maustaste halten, loslassen schießt
       </p>
     </div>
   {/snippet}
 </Spielbuehne>
 
 <style>
-  .zeit {
+  /* Eine Zeile. Was im Lauf breiter wird, hat seinen Platz oder steht als Letztes vor dem freien Platz: Sanduhr und Wind
+     rücken nie. */
+  .anzeigen {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: var(--a2);
+    align-items: center;
+    white-space: nowrap;
+  }
+  .anzeigen > :global(:last-child) {
+    margin-left: auto;
+  }
+  .uhr {
+    display: inline-flex;
+    gap: var(--a2);
+    align-items: center;
   }
   .sand {
-    flex: 1;
-    height: 0.5rem;
+    width: clamp(6rem, 18cqw, 28rem);
+    height: 0.8rem;
     border-radius: 999px;
     background: rgb(90 62 30 / 0.15);
     overflow: hidden;
@@ -526,22 +566,34 @@
   .sand.knapp span {
     background: var(--fehler);
   }
+  /* Platz für „60 Punkte“, damit das Abzeichen daneben stehen bleibt */
+  .punkte {
+    min-width: 7.7rem;
+  }
+  /* Ein sehr langer Name wird gekürzt; ganz steht er auf dem Schild unter dem Gegner */
+  .gegnername {
+    display: inline-block;
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+
   .steuerung {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--a3);
+    gap: var(--a2) var(--a3);
     align-items: center;
+    justify-content: center;
   }
-  .steuerung button {
+  .laden {
+    height: var(--spielbuehne-zeile);
     touch-action: none;
     user-select: none;
   }
-  .laden {
-    flex: 0 1 16rem;
-  }
   .tipp {
     margin: 0;
-    flex: 1 1 20rem;
+    max-width: none;
   }
   .schiess-cut-schicht {
     position: absolute;

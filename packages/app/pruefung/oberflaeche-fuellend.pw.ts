@@ -1,6 +1,6 @@
 /**
- * Füllende Spielbühne (ADR 0058; läuft mit der Oberflächenprüfung): Im Lauf der Ringvorführung und des Rennens nimmt die
- * Bühne fast den ganzen Bildschirm ein, Fenstertitel und Leiste ruhen; vor und nach dem Lauf steht der gewohnte Rahmen.
+ * Füllende Spielbühne (ADR 0058; läuft mit der Oberflächenprüfung): Im Lauf der Ringvorführung, des Rennens und des
+ * Zielschießens nimmt die Bühne fast den ganzen Bildschirm ein, Fenstertitel und Leiste ruhen; vor und nach dem Lauf steht der gewohnte Rahmen.
  * Der Kampf behält ihn auch im Lauf.
  */
 import type { Page } from '@playwright/test';
@@ -246,6 +246,112 @@ test('Rennen: Zustände erscheinen, wenn sie gelten; nichts springt, danach steh
   }
   for (const [teil, orte] of Object.entries(lagen)) expect(orte, `${teil} bleibt stehen`).toHaveLength(1);
   await rahmenSteht(page, 'nach dem Rennen');
+});
+
+/** Im Zielschießen bedecken die Bänder noch weniger: Das Schussbrett reicht fast bis an den unteren Bildrand. */
+const ANTEILE_ZIELEN = [
+  { breite: 1280, hoehe: 720, mindestens: 70 },
+  { breite: 1440, hoehe: 900, mindestens: 84 },
+  { breite: 1920, hoehe: 1080, mindestens: 79 },
+] as const;
+
+/** Höchste Höhe des oberen Bandes im Zielschießen in rem: eine Zeile Anzeigen. */
+const BAND_OBEN_ZIELEN = 3.4;
+
+// `haken`: was außer der Sanduhr im oberen Band stehen muss. Im Finale steht dort die längste Zeile (Wind, Stand, Gegnername).
+for (const [name, adresse, haken] of [
+  ['Zielschießen', '/?demo=zielschiessen#/stadt?fenster=minispiel:erster&test=gut&halt=8', ['[data-wind]', '[data-punkte]', '[data-stand-im-feld]']],
+  ['Firn-Probe', '/?demo=proben&ausflug=D3:wolkenkamm:stern-krater#/box/D3?fenster=probe:1&test=gut&halt=8', ['[data-ziele-stehen]']],
+  ['Finale der Schießmeisterschaft', '/?demo=schiessmeisterschaft#/stadt?fenster=minispiel:erster&test=gut&halt=31', ['[data-wind]', '[data-duell-stand]']],
+] as const) {
+  test(`${name}: Die Bühne füllt den Bildschirm`, async ({ page }) => {
+    const s = new Spieler(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await s.gehe(adresse);
+    await expect(page.locator('[data-minispiel="zielschiessen"][data-angehalten="ja"]')).toBeVisible({ timeout: s.ms(90_000) });
+    await expect(page.locator('[data-leiste]')).toBeHidden();
+    for (const gross of [false, true]) {
+      await page.evaluate((g) => (document.documentElement.dataset['schrift'] = g ? 'gross' : 'normal'), gross);
+      for (const { breite, hoehe, mindestens } of ANTEILE_ZIELEN) {
+        const wo = `${breite} × ${hoehe}${gross ? ', große Schrift' : ''}`;
+        await page.setViewportSize({ width: breite, height: hoehe });
+        await s.ruhe();
+        const l = await lage(page);
+        expect(l.anteil, `${wo}: Anteil der Bühne`).toBeGreaterThanOrEqual(mindestens);
+        expect(l.format, `${wo}: Seitenverhältnis`).toBeCloseTo(960 / 540, 2);
+        // Mehr verdeckte das Schussbrett oder nähme der Hand oben Platz (BEDECKBAR in ZielSpiel.svelte)
+        expect(l.bedecktOben, `${wo}: oberes Band über dem Bild`).toBeLessThanOrEqual(0.5);
+        expect(l.bedecktUnten, `${wo}: unteres Band über dem Bild`).toBeLessThanOrEqual(4.5);
+        expect(l.ausserhalb, `${wo}: alles auf dem Bildschirm`).toBeLessThanOrEqual(0.5);
+        expect(l.bandOben, `${wo}: Höhe des oberen Bandes in rem`).toBeLessThanOrEqual(BAND_OBEN_ZIELEN);
+        expect(l.bandUnten, `${wo}: Höhe des unteren Bandes in rem`).toBeLessThanOrEqual(BAND_UNTEN);
+        for (const taste of ['←', '→', '↑', '↓', 'Umschalt', 'Leertaste']) {
+          await expect(page.locator('[data-band="unten"] kbd').getByText(taste, { exact: true }), `${wo}: Taste ${taste}`).toBeInViewport({ ratio: 1 });
+        }
+        for (const h of ['[data-uhr]', ...haken]) await expect(page.locator(h), `${wo}: ${h}`).toBeInViewport({ ratio: 0.99 });
+        const laden = (await page.getByRole('button', { name: 'Halten zum Laden' }).boundingBox())!;
+        expect(laden.height, `${wo}: Trefffläche`).toBeGreaterThanOrEqual(44);
+        expect(laden.width, `${wo}: Knopf in normaler Breite`).toBeLessThan(260);
+        const hinweis = await page.locator('[data-band="unten"] p').evaluate((p) => p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight));
+        expect(hinweis, `${wo}: Hinweis in einer Zeile`).toBeLessThan(1.6);
+      }
+    }
+  });
+}
+
+test('Zielschießen: Nichts springt, wenn Punkte und Platz sich ändern, danach steht der Rahmen wieder', async ({ page }) => {
+  const s = new Spieler(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __werte: Record<string, string[]>; __lagen: Record<string, string[]> };
+    w.__werte = {};
+    w.__lagen = {};
+    const merke = (wo: Record<string, string[]>, teil: string, wert: string): void => {
+      const liste = (wo[teil] ??= []);
+      if (!liste.includes(wert)) liste.push(wert);
+    };
+    const sieh = (): void => {
+      for (const teil of ['canvas', '[data-uhr]', '[data-wind]', '[data-punkte]', '[data-stand-im-feld]', '[data-band="oben"]', '[data-band="unten"]']) {
+        const e = document.querySelector<HTMLElement>(`[data-minispiel="zielschiessen"] ${teil}`);
+        if (!e) continue;
+        const k = e.getBoundingClientRect();
+        merke(w.__lagen, teil, `${Math.round(k.x)} ${Math.round(k.y)}`);
+        merke(w.__werte, teil, e.textContent ?? '');
+      }
+      requestAnimationFrame(sieh);
+    };
+    requestAnimationFrame(sieh);
+  });
+  await s.gehe('/?demo=zielschiessen#/stadt?fenster=minispiel:erster&test=gut');
+  await expect(page.locator('[data-minispiel="zielschiessen"]')).toBeVisible({ timeout: s.ms(60_000) });
+  await expect(page.locator('[data-minispiel="zielschiessen"]')).toHaveCount(0, { timeout: s.ms(100_000) });
+  const { werte, lagen } = await page.evaluate(() => {
+    const w = window as unknown as { __werte: Record<string, string[]>; __lagen: Record<string, string[]> };
+    return { werte: w.__werte, lagen: w.__lagen };
+  });
+  for (const teil of ['[data-punkte]', '[data-stand-im-feld]']) expect(werte[teil]!.length, `${teil} ändert sich`).toBeGreaterThan(1);
+  for (const [teil, orte] of Object.entries(lagen)) expect(orte, `${teil} bleibt stehen`).toHaveLength(1);
+  await rahmenSteht(page, 'nach dem Zielschießen');
+});
+
+test('Schießmeisterschaft: Die Zwischenwertung ist ganz zu sehen und mit der Tastatur zu bedienen', async ({ page }) => {
+  const s = new Spieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  // Hält kurz nach der ersten Etappe an; dann wartet die Zwischenwertung auf den Spieler
+  await s.gehe('/?demo=schiessmeisterschaft#/stadt?fenster=minispiel:erster&test=gut&halt=15');
+  const wertung = page.locator('[data-schiess-cut="1"]');
+  await expect(wertung).toBeVisible({ timeout: s.ms(90_000) });
+  for (const schrift of ['normal', 'gross']) {
+    await page.evaluate((x) => (document.documentElement.dataset['schrift'] = x), schrift);
+    await s.ruhe();
+    const [bild, titel, knopf] = [await wertung.boundingBox(), await wertung.getByRole('heading').boundingBox(), await wertung.getByRole('button').boundingBox()];
+    expect(titel!.y, `${schrift}: Überschrift im Bild`).toBeGreaterThan(bild!.y);
+    expect(knopf!.y + knopf!.height, `${schrift}: Knopf im Bild`).toBeLessThan(bild!.y + bild!.height - 4);
+  }
+  await expect(wertung.locator('li')).toHaveCount(8);
+  await expect(page.locator('[data-etappe-weiter]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(wertung).toHaveCount(0);
+  await expect(page.locator('[data-minispiel="zielschiessen"]')).toBeFocused();
 });
 
 test('Kampf behält den Rahmen im Lauf', async ({ page }) => {

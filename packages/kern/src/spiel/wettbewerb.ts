@@ -40,10 +40,12 @@ import {
   type TurnierErgebnis, type TurnierStand,
 } from './typen.ts';
 import {
+  type Kampfende,
   type KorridorEinfluss, type Minispielaufgabe, coachP, erwartungP, gegnerImFeld, schauErgebnis, gegnerfeld, imKorridor, kampfBeiP,
-  kampfAusZuegen, kampfgegnerIndex, korridorEinfluesse, direktesErgebnis, runde, startbedingungen,
+  kampfAusEingaben, kampfgegnerIndex, korridorEinfluesse, direktesErgebnis, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
 import { type KampfZug, koSiegerAus } from './minispiele/kampf.ts';
+import type { Echtzeitzug } from './minispiele/echtzeitkampf.ts';
 import {
   type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, istAushaengeschild, merkeRivalenBegegnungen, mitAushaengeschildern,
   zuechter,
@@ -523,14 +525,14 @@ export function feldVor(stand: Spielstand, v: Veranstaltung): Platzierung[] {
 /**
  * Wie ein Start ausgetragen wurde: die Führungsgüte p (0–1; Schau aus dem Minispiel, sonst simulierte Spieler und
  * Werkzeuge), `'coach'` (das Personal führt) oder das Ergebnis des Minispiels in der Einheit der Disziplin (ADR 0021):
- * die Rennzeit in Sekunden bzw. die Punkte des Schießens; im Kampf die Kommandos der Gänge (der Kern spielt sie nach,
- * fehlende Gänge führt der Assistenzmodus zu Ende). `{ gefallen }` meldet nur eine Zielschieß-Probe „alle Ziele“
+ * die Rennzeit in Sekunden bzw. die Punkte des Schießens; im Bänderkampf die Kommandos der Gänge (der Kern spielt sie nach,
+ * fehlende Gänge führt der Assistenzmodus zu Ende), im K.-o.-Kampf die Eingaben mit ihrem Zeitschritt (ADR 0061). `{ gefallen }` meldet nur eine Zielschieß-Probe „alle Ziele“
  * (ADR 0045, `waehleImAusflug`); ein Start lehnt es ab. `'aufgegeben'`: Der Züchter hat den angetretenen Lauf
  * abgebrochen; er zählt wie schwaches Spiel (`AUFGEGEBEN_P`) und stärkt die Bindung nicht.
  */
 export type Ausfuehrung =
   | number | 'coach' | 'aufgegeben' | { readonly zeit: number } | { readonly punkte: number } | { readonly gefallen: number }
-  | { readonly zuege: readonly KampfZug[] };
+  | { readonly zuege: readonly KampfZug[] } | { readonly eingaben: readonly Echtzeitzug[] };
 
 export type StartAusgang = {
   readonly stand: Spielstand;
@@ -620,15 +622,12 @@ export function werteTurnierRundeAus(
   if (!akt) throw new Spielfehler('keinKampf', `Kein offenes Turniermatch für ${startId}.`);
   const bed = bedingungenDesStarts(s, { ...start, turnier });
   const aus = startErgebnis(v, start, bed, pWert, pWert === null ? ausfuehrung : null, zufall);
-  const b = aus.gegner!.baender;
-  const lp = aus.gegner!.lp;
-  if (!lp) throw new Error(`Turnierkampf ${startId} ohne Lebenspunkte.`);
-  const sieger = koSiegerAus(aus.gegner!.sieger, { eigen: aus.ergebnis, gegner: aus.gegner!.ergebnis }, akt.eigenHoeherGesetzt);
+  const gegner = aus.gegner!;
+  if (gegner.ende.art !== 'ko') throw new Error(`Turnierkampf ${startId} ohne Lebenspunkte.`);
+  const sieger = koSiegerAus(gegner.sieger, { eigen: aus.ergebnis, gegner: gegner.ergebnis }, akt.eigenHoeherGesetzt);
 
   const fortschritt = schliesseTurnierRunde(s, v, w, turnier, {
-    eigenBaender: b.eigen, gegnerBaender: b.gegner, sieger, lp,
-    gaenge: aus.gegner!.gaenge,
-    p: aus.p, wertung: aus.ergebnis, gegnerWertung: aus.gegner!.ergebnis,
+    sieger, lp: gegner.ende.lp, dauer: gegner.ende.dauer, p: aus.p, wertung: aus.ergebnis, gegnerWertung: gegner.ergebnis,
   }, d.id);
 
   if (fortschritt.weiter) {
@@ -697,7 +696,10 @@ export function werteStartAus(stand: Spielstand, startId: string, ausfuehrung: A
 
   // Nach einer klaren Niederlage im Kampf selten eine leichte Blessur (eigener Zufallsstrom je Start).
   const aerztin = anwesendeTieraerztin(s);
-  const blessurBis = aus.gegner ? ziehBlessur(s.zufall.seed, startId, d, aus.gegner.rueckstand, s.woche, aerztin !== null) : null;
+  // Der K.-o.-Kampf des Turniers zieht seine Blessur in `werteTurnierRundeAus`
+  const ende = aus.gegner?.ende;
+  const blessurBis = ende?.art === 'baender'
+    ? ziehBlessur(s.zufall.seed, startId, d, ende.baender.gegner - ende.baender.eigen, s.woche, aerztin !== null) : null;
   return schliesseStartAb(s, zufall, start, v, d, wert, aus.p, quelleP, fuehrung, gefuehrtVon, w, blessurBis, aerztin?.name ?? null);
 }
 
@@ -912,13 +914,15 @@ function turnierWertung(
  */
 function ligaWertung(s: Spielstand, v: Veranstaltung, aus: ReturnType<typeof startErgebnis>): Wertung {
   if (!aus.gegner) throw new Spielfehler('keinKampf', `${v.id} hat keinen Gegner.`);
-  const ausgang = ligaausgangAus(aus.gegner.baender);
+  if (aus.gegner.ende.art !== 'baender') throw new Spielfehler('keinKampf', `${v.id} ist kein Bänderkampf.`);
+  const baender = aus.gegner.ende.baender;
+  const ausgang = ligaausgangAus(baender);
   const g = ligaGegner(s.zufall.seed, v);
   const gegner = { rivale: g.rivale, name: g.name, art: g.art, aushaengeschild: g.aushaengeschild !== null };
   return {
     felder: {
       teilnehmer: 2, rangliste: [], rufAenderung: 0,
-      zweikampf: { gegnerErgebnis: aus.gegner.ergebnis, baender: aus.gegner.baender },
+      zweikampf: { gegnerErgebnis: aus.gegner.ergebnis, baender },
       ligakampf: { gegner, ausgang },
     },
     preisgeld: Math.round(KAMPFLIGA.siegpraemie[v.liga] * KAMPFLIGA.praemie[ausgang]),
@@ -1001,12 +1005,9 @@ function startErgebnis(
   zufall: Zufall,
 ): {
   readonly ergebnis: number; readonly p: number; readonly mittel: number;
-  /** Nur im Kampf: Ergebnis des Losgegners (aus diesem Kampf und bei mittlerer Führung), Sieger, Rückstand, Bänder bzw. LP. */
+  /** Nur im Kampf: Ergebnis des Losgegners (aus diesem Kampf und bei mittlerer Führung), Sieger und Ende. */
   readonly gegner?: {
-    readonly ergebnis: number; readonly mittel: number; readonly sieger: 'eigen' | 'gegner' | 'keiner'; readonly rueckstand: number;
-    readonly baender: { readonly eigen: number; readonly gegner: number };
-    readonly lp?: { readonly eigen: number; readonly gegner: number; readonly eigenMax: number; readonly gegnerMax: number };
-    readonly gaenge: number;
+    readonly ergebnis: number; readonly mittel: number; readonly sieger: 'eigen' | 'gegner' | 'keiner'; readonly ende: Kampfende;
   };
 } {
   const a = bed.aufgabe;
@@ -1034,24 +1035,8 @@ function startErgebnis(
     case 'kampf': {
       // Personal und Assistenzmodus kämpfen mit einem simulierten Piloten ihrer Führungsgüte; der Spieler mit seinen Kommandos.
       const mittel = kampfBeiP(a, MITTLERE_FUEHRUNG);
-      if (p !== null) {
-        const k = kampfBeiP(a, p);
-        return {
-          ergebnis: k.eigen, p, mittel: mittel.eigen,
-          gegner: {
-            ergebnis: k.gegner, mittel: mittel.gegner, sieger: k.sieger, rueckstand: k.rueckstand,
-            baender: k.baender, ...(k.lp ? { lp: k.lp } : {}), gaenge: k.gaenge,
-          },
-        };
-      }
-      const r = kampfAusZuegen(a, ausfuehrung);
-      return {
-        ergebnis: r.ergebnis, p: r.p, mittel: mittel.eigen,
-        gegner: {
-          ergebnis: r.gegner, mittel: mittel.gegner, sieger: r.sieger, rueckstand: r.rueckstand,
-          baender: r.baender, ...(r.lp ? { lp: r.lp } : {}), gaenge: r.gaenge,
-        },
-      };
+      const k = p !== null ? { ...kampfBeiP(a, p), p } : kampfAusEingaben(a, ausfuehrung);
+      return { ergebnis: k.eigen, p: k.p, mittel: mittel.eigen, gegner: { ergebnis: k.gegner, mittel: mittel.gegner, sieger: k.sieger, ende: k.ende } };
     }
     default: return a satisfies never;
   }

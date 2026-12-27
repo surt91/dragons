@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { AUFLOESUNG, KAMPF_ECHTZEIT, NPC_ARTWERTE, SPIEL_ARTEN, type Kommando, type SpielArt, echtzeitkampf as ek, probeEchtzeitaufgabe } from '../../src/index.ts';
+import {
+  AUFLOESUNG, KAMPF_ECHTZEIT, KAMPF_PUNKTE, NPC_ARTWERTE, SPIEL_ARTEN, kampfwertung,  type Kommando, type SpielArt, echtzeitkampf as ek, probeEchtzeitaufgabe,
+} from '../../src/index.ts';
 
 const aufgabe = (eigen: SpielArt = 'glutdrache', gegner: SpielArt = eigen, seed = 1, fuehrung = 0.5) =>
   probeEchtzeitaufgabe({ seed, eigen: NPC_ARTWERTE[eigen], gegnerart: gegner, niveau: 1, fuehrung });
@@ -72,8 +74,8 @@ describe('Echtzeit-Kampf', () => {
     const a = aufgabe();
     const z = ek.beginneEchtzeit(a);
     const leer: ek.Echtzeitzustand = { ...z, eigen: { ...z.eigen, kraft: 0 } };
-    expect(ek.pruefeEingabe(leer, 'eigen', 'vorstoss')).toBe('kraft');
-    expect(ek.pruefeEingabe(leer, 'eigen', 'abwehr')).toBeNull();
+    expect(ek.pruefeEingabe(a, leer, 'eigen', 'vorstoss')).toBe('kraft');
+    expect(ek.pruefeEingabe(a, leer, 'eigen', 'abwehr')).toBeNull();
     let x = leer;
     let vorher = 0;
     for (let i = 0; i < 1200; i++) {
@@ -87,14 +89,49 @@ describe('Echtzeit-Kampf', () => {
   it('gleiche Kommandos ergeben beim Nachspielen denselben Kampf', () => {
     for (let seed = 1; seed <= 20; seed++) {
       const a = { ...aufgabe('lindwurm', 'wyvern', seed, 0.8), eigen: { ...aufgabe('lindwurm').eigen, auge: 1 } };
-      const zuege: ek.Echtzeitzug[] = [];
-      const pilot = ek.erzeugeEchtzeitpilot(a, 'eigen', 0.6, seed);
-      const z = ek.spieleEchtzeit(a, (s) => {
-        const k = pilot(s);
-        if (typeof k === 'string') zuege.push({ schritt: s.schritt, eingabe: k });
-        return k;
-      }, ek.gegnerPilot(a));
-      expect(ek.spieleNach(a, zuege)).toEqual(z);
+      expect(ek.spieleNach(a, ek.echtzeitEingaben(a, 0.6, seed))).toEqual(ek.echtzeitBeiP(a, 0.6, seed));
+    }
+  });
+
+  it('fremde oder ungeordnete Eingaben sind ein Spielfehler; der Gegner nimmt nur im Zweispieler-Kampf welche an', () => {
+    const a = aufgabe();
+    for (const falsch of [
+      null, [{ schritt: 0, eingabe: 'tanzen' }], [{ schritt: 5, eingabe: 'abwehr' }, { schritt: 4, eingabe: 'abwehr' }],
+      [{ schritt: 0.5, eingabe: 'abwehr' }], [{ schritt: 1e6, eingabe: 'abwehr' }],
+    ]) expect(() => ek.spieleNach(a, falsch as never)).toThrow();
+    const vomZweiten: ek.Echtzeitzug[] = [{ schritt: 0, eingabe: 'vorstoss', gegner: true }];
+    expect(ek.pruefeEingaben(a, vomZweiten)).toMatch(/selbst/);
+    expect(ek.spieleNach({ ...a, zweispieler: true }, vomZweiten).eigen.lp).toBeLessThan(a.eigen.werte.lp);
+  });
+
+  it('Techniken senken die Kraft je Kommando, nie unter null', () => {
+    const mit = (vorstossKosten: number) => probeEchtzeitaufgabe({
+      seed: 1, eigen: NPC_ARTWERTE.glutdrache, gegnerart: 'wyvern', handhabung: { vorstossKosten, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 1 },
+    }).eigen;
+    expect(mit(-0.5)).toMatchObject({ auge: 1, kosten: { ...KAMPF_ECHTZEIT.kosten, vorstoss: KAMPF_ECHTZEIT.kosten.vorstoss - 0.5 } });
+    expect(mit(-9).kosten.vorstoss).toBe(0);
+  });
+
+  it('mehr Konstitution und Panzerung geben mehr Lebenspunkte', () => {
+    const lp = (w: number) => probeEchtzeitaufgabe({ seed: 1, gegnerart: 'wyvern', eigen: { ...NPC_ARTWERTE.glutdrache, konstitution: w, panzerung: w } }).eigen.werte.lp;
+    expect(lp(90)).toBe(KAMPF_ECHTZEIT.lp.grund + 90 * (KAMPF_ECHTZEIT.lp.jeKonstitution + KAMPF_ECHTZEIT.lp.jePanzerung));
+    expect(lp(20)).toBeLessThan(lp(90));
+  });
+
+  it('die Wertung passt zu kampfwertung: Nur der Sieger steht über dem Aufschlag; bessere Führung gibt einen höheren Bezug', () => {
+    for (const [i, art] of SPIEL_ARTEN.entries()) {
+      const a = aufgabe(art, art, i + 1, 0.6);
+      for (const p of [0, 0.6, 1]) {
+        const z = ek.echtzeitBeiP(a, p);
+        const w = ek.echtzeitWertung(a, z);
+        for (const seite of ek.KAMPFSEITEN) {
+          expect(kampfwertung(w[seite]).sieg).toBe(z.sieger === seite);
+          if (z.sieger !== seite) expect(w[seite]).toBeLessThan(KAMPF_PUNKTE.sieg);
+        }
+      }
+      const b = ek.echtzeitBezug(a);
+      expect(b.null).toBeLessThanOrEqual(b.sauber);
+      expect(b.sauber).toBeLessThan(b.ideal);
     }
   });
 
@@ -169,7 +206,7 @@ describe('Echtzeit-Kampf', () => {
         const ende = alle.findIndex((z, i) => i > 0 && z[seite].haltung.art === 'frei' && alle[i - 1]![seite].haltung.art === 'schutz');
         return alle[ende]![seite].sperreBis - ende;
       };
-      expect(frei({ 0: 'vorstoss', 20: 'abwehr' }, 'gegner', { 15: 'ausweichen' })).toBe(KAMPF_ECHTZEIT.sperre.getaeuscht.gegner * S);
+      expect(frei({ 0: 'vorstoss', 20: 'abwehr' }, 'gegner', { 15: 'ausweichen' })).toBe(KAMPF_ECHTZEIT.sperre.getaeuscht * S);
       expect(frei({}, 'gegner', { 15: 'ausweichen' })).toBe(KAMPF_ECHTZEIT.sperre.normal * S);
     });
 
@@ -181,7 +218,7 @@ describe('Echtzeit-Kampf', () => {
           let n = 0, vorher = false;
           ek.spieleEchtzeit(b, (z) => {
             const h = z.eigen.haltung;
-            if (h.art === 'frei') return ek.pruefeEingabe(z, 'eigen', 'vorstoss') === null ? 'vorstoss' : null;
+            if (h.art === 'frei') return ek.pruefeEingabe(b, z, 'eigen', 'vorstoss') === null ? 'vorstoss' : null;
             if (h.art === 'anlauf' && z.schritt - h.beginn === 20 && (immer || n === 0)) { n++; finten++; return 'abwehr'; }
             return null;
           }, ek.gegnerPilot(b), (z) => {
@@ -216,7 +253,7 @@ describe('Echtzeit-Kampf', () => {
     it('geht nur so oft, wie der Drache es hat, und auch im eigenen Anlauf', () => {
       const alle = ablauf(mitAuge, { 0: 'vorstoss', 5: 'ruhigesAuge' }, {}, 10);
       expect(alle.at(-1)!.eigen).toMatchObject({ augeUebrig: 0, haltung: { art: 'anlauf' } });
-      expect(ek.pruefeEingabe(alle.at(-1)!, 'eigen', 'ruhigesAuge')).toBe('verbraucht');
+      expect(ek.pruefeEingabe(mitAuge, alle.at(-1)!, 'eigen', 'ruhigesAuge')).toBe('verbraucht');
     });
   });
 

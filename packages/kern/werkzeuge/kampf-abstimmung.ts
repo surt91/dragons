@@ -23,7 +23,6 @@ const SEEDS = zahl('--seeds', 60);
 const FUEHRUNG = zahl('--fuehrung', 0.6);
 const KREUZ = process.argv.includes('--kreuz');
 const LIGA = process.argv.includes('--liga');
-const KO = process.argv.includes('--ko');
 const PILOTEN = ['zufall', 'sauber', 'aufmerksam', 'ideal'] as const;
 type Pilotname = (typeof PILOTEN)[number];
 
@@ -50,7 +49,6 @@ function messe(eigen: SpielArt, gegner: SpielArt, faktor = 1): Record<Pilotname,
   for (let seed = 1; seed <= anzahl; seed++) {
     const a = probeKampfaufgabe({
       seed, eigen: schwaecher(NPC_ARTWERTE[eigen], faktor), gegnerart: gegner, fuehrung: FUEHRUNG,
-      ...(KO ? { art: 'ko' as const } : {}),
     });
     for (const p of PILOTEN) {
       const z = kampf.simuliereKampf(a, pilot(p, seed * 7 + 1));

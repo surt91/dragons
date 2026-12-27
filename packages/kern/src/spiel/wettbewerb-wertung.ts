@@ -24,17 +24,19 @@ import {
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
 import { type Veranstaltung, rennart, rennformatVon, schauformatVon, schiessformatVon, zielbahnVon } from './festtage.ts';
-import { type Handhabung, KAMPF, type Rennformat, type Schauformat, type Schiessformat } from './daten/minispiele.ts';
+import { type Handhabung, type Rennformat, type Schauformat, type Schiessformat } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import { type Leistungsbezug, pAusLeistung } from './minispiele/fuehrung.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, erzeugeGegnerPilot, fahrwerte, gegnerStartY, rennzeit, simuliere } from './minispiele/rennlauf.ts';
 import { type Bezugspunkte, erzeugeGegnerSchuetze, erzeugeStand, meisterScheibe, simuliere as simuliereSchiessen } from './minispiele/schiessstand.ts';
 import {
-  type Kampfaufgabe, type Kampfbezug, type Kampfzustand, type KampfZug, type Pilot, erzeugePilot, kampfZuEnde, kampfartVon, kampfbezug, pruefeZuege, simuliereKampf,
+  type Kampfaufgabe, type Kampfbezug, type Kampfzustand, type KampfZug, erzeugePilot, kampfZuEnde, kampfbezug, simuliereKampf,
 } from './minispiele/kampf.ts';
+import { type Echtzeitaufgabe, type Echtzeitzug, type Echtzeitzustand, echtzeitBeiP, echtzeitBezug, echtzeitWertung, spieleNach } from './minispiele/echtzeitkampf.ts';
 import {
-  type KampfNpc, eigeneKampfaufgabe, eigenerAnsager, gastkaempfer, npcAnsager, kampfBasiswert, kampfattributeVon, kampfwerte, ligaFeld,
+  type JedeKampfaufgabe, type KampfNpc, type Kampfgegnerdaten, eigeneKampfaufgabe, eigenerGegner, gastkaempfer, npcGegner, kampfBasiswert,
+  kampfattributeVon, kampfdauer, kampfreflexe, kampfwerte, ligaFeld,
 } from './wettbewerb-kampf.ts';
 import { type Ligateam, istGesetztImKampf, ligaMitglieder, ligaPaarungen, spieltagIndex } from './kampfliga-plan.ts';
 import { gestuetVerweis, kampfwertung, rundeErgebnis } from './wettbewerb-einheit.ts';
@@ -959,7 +961,7 @@ export type Minispielaufgabe =
     readonly gegnerFeld?: readonly SchiessGegner[];
   }
   | {
-    readonly disziplin: 'kampf'; readonly aufgabe: Kampfaufgabe; readonly bezug: Kampfbezug;
+    readonly disziplin: 'kampf'; readonly aufgabe: JedeKampfaufgabe; readonly bezug: Kampfbezug;
     /** Der Gegner (Gestüt, Art, gezogener Name); Name und Aussehen eines Aushängeschilds liefert die Startvorbereitung. */
     readonly gegner: { readonly name: string; readonly gestuet: string; readonly art: SpielArt };
   };
@@ -1015,8 +1017,8 @@ export function startbedingungen(
       const werte = startKampfwerte(basis, d, woche, o, ph);
       const g = kampfwahl(seed, v, woche, w, kampf);
       const art = v.kampfart ?? (WETTBEWERBSMODUS[v.modus].ko ? 'ko' : 'baender');
-      const aufgabe = eigeneKampfaufgabe(seed, schuetze, werte, basis.handhabung, g.ansager, art);
-      return { basis, korridor: null, aufgabe: { disziplin: 'kampf', aufgabe, bezug: kampfbezug(aufgabe), gegner: g.gegner } };
+      const aufgabe = eigeneKampfaufgabe(seed, schuetze, { werte, handhabung: basis.handhabung, reflexe: kampfreflexe(kampfwesen(d, woche, ph)) }, g.daten, art);
+      return { basis, korridor: null, aufgabe: { disziplin: 'kampf', aufgabe, bezug: bezugDesKampfs(aufgabe), gegner: g.gegner } };
     }
     default: return v.disziplin satisfies never;
   }
@@ -1038,21 +1040,34 @@ export type Kampfgegnerwahl =
     readonly anzeigeArt: SpielArt;
   };
 
-/** Der Gegner eines Kampfs als ansagender Kämpfer und wie er heißt. */
+/** Was außer der Wucht zählt: Aggression und Gelassenheit (Wesen) und die Wendigkeit für die Reflexe. */
+function kampfwesen(d: Drache, woche: number, ph: Phaenotyp): { readonly aggression: number; readonly gelassenheit: number; readonly wendigkeit: number } {
+  return { aggression: ph.potenzial.aggression, gelassenheit: ph.potenzial.gelassenheit, wendigkeit: kampfattributeVon(d, woche, ph).wendigkeit };
+}
+
+function bezugDesKampfs(a: JedeKampfaufgabe): Kampfbezug {
+  switch (a.art) {
+    case 'baender': return kampfbezug(a);
+    case 'ko': return echtzeitBezug(a);
+    default: return a satisfies never;
+  }
+}
+
+/** Der Gegner eines Kampfs und wie er heißt. */
 function kampfwahl(
   seed: number, v: Veranstaltung, woche: number, w: Stellwerte, wahl: Kampfgegnerwahl,
-): { readonly ansager: Kampfaufgabe['gegner']; readonly gegner: { readonly name: string; readonly gestuet: string; readonly art: SpielArt } } {
+): { readonly daten: Kampfgegnerdaten; readonly gegner: { readonly name: string; readonly gestuet: string; readonly art: SpielArt } } {
   switch (wahl.art) {
     case 'los': {
       const g = kampfgegner(seed, v, w);
       return {
-        ansager: npcAnsager(seed, g.npc, gegnerFuehrungHoechstens(w), wahl.mitTagesform),
+        daten: npcGegner(seed, g.npc, gegnerFuehrungHoechstens(w), wahl.mitTagesform),
         gegner: { name: g.starter.name, gestuet: g.starter.rivale.name, art: g.starter.art },
       };
     }
     case 'npc':
       return {
-        ansager: npcAnsager(seed, wahl.npc, gegnerFuehrungHoechstens(w), wahl.mitTagesform),
+        daten: npcGegner(seed, wahl.npc, gegnerFuehrungHoechstens(w), wahl.mitTagesform),
         gegner: { name: wahl.name, gestuet: wahl.gestuet, art: wahl.artId },
       };
     case 'eigen': {
@@ -1062,9 +1077,8 @@ function kampfwahl(
       const werte = startKampfwerte(basis, d, woche, verschiebung(wahl.einfluesse), ph);
       // Geführt wie der Gastkämpfer der Liga (ein mittlerer Coach), nicht besser, als der Grad Gegner führen lässt
       const fuehrung = Math.min(gegnerFuehrungHoechstens(w), kampfGast(seed, v, w).p);
-      const wesen = { aggression: ph.potenzial.aggression, gelassenheit: ph.potenzial.gelassenheit };
       return {
-        ansager: eigenerAnsager(seed, `${v.id}:${d.id}`, werte, basis.handhabung, wesen, fuehrung),
+        daten: eigenerGegner(seed, `${v.id}:${d.id}`, werte, basis.handhabung, kampfwesen(d, woche, ph), fuehrung),
         gegner: { name: d.rufname, gestuet: wahl.gestuet, art: wahl.anzeigeArt },
       };
     }
@@ -1118,33 +1132,32 @@ export function direktesErgebnis(
       return { ergebnis: objekt.punkte, p: pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', a.bezug), objekt.punkte) };
     }
     case 'kampf': {
-      const k = kampfAusZuegen(a, ausfuehrung);
-      return { ergebnis: k.ergebnis, p: k.p };
+      const k = kampfAusEingaben(a, ausfuehrung);
+      return { ergebnis: k.eigen, p: k.p };
     }
     default: return a satisfies never;
   }
 }
 
 /**
- * Ergebnis eines Kampfs aus den Kommandos des Spielers (`{ zuege }`), geprüft: die eigene Wertung, die des Gegners, der
- * Rückstand in Bändern und die Führungsgüte p. p misst die Kampfpunkte ohne den Sieg am Bezug desselben Kampfs, damit
- * eine knappe, gut geführte Niederlage nicht „schwach“ heißt.
+ * Ergebnis eines Kampfs aus den Eingaben des Spielers (`{ zuege }` im Bänderkampf, `{ eingaben }` im K.-o.-Kampf),
+ * geprüft, mit der Führungsgüte p. p misst die Kampfpunkte ohne den Sieg am Bezug desselben Kampfs, damit nicht allein
+ * der Ausgang zählt.
  */
-export function kampfAusZuegen(
-  a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>, ausfuehrung: unknown,
-): {
-  readonly ergebnis: number; readonly p: number; readonly gegner: number; readonly sieger: 'eigen' | 'gegner' | 'keiner';
-  readonly rueckstand: number; readonly baender: Kampfausgang['baender']; readonly lp?: Kampfausgang['lp']; readonly gaenge: number;
-} {
+export function kampfAusEingaben(a: Kampfminispiel, ausfuehrung: unknown): Kampfausgang & { readonly p: number } {
   const objekt = typeof ausfuehrung === 'object' && ausfuehrung !== null ? ausfuehrung : {};
-  if (!('zuege' in objekt)) throw new Spielfehler('falscheWertung', 'Im Kampf zählen die Kommandos.');
-  const grund = pruefeZuege(a.aufgabe, objekt.zuege);
-  if (grund) throw new Spielfehler('ungueltigeWertung', grund);
-  const k = kampfMitZuegen(a, objekt.zuege as readonly KampfZug[]);
-  return {
-    ergebnis: k.eigen, p: kampfFuehrung(a.bezug, k.eigen), gegner: k.gegner, sieger: k.sieger, rueckstand: k.rueckstand,
-    baender: k.baender, ...(k.lp ? { lp: k.lp } : {}), gaenge: k.gaenge,
-  };
+  const k = ((): Kampfausgang => {
+    switch (a.aufgabe.art) {
+      case 'baender':
+        if (!('zuege' in objekt)) throw new Spielfehler('falscheWertung', 'Im Kampf zählen die Kommandos.');
+        return kampfMitZuegen(a.aufgabe, objekt.zuege as readonly KampfZug[]);
+      case 'ko':
+        if (!('eingaben' in objekt)) throw new Spielfehler('falscheWertung', 'Im Kampf zählen die Kommandos.');
+        return echtzeitausgang(a.aufgabe, spieleNach(a.aufgabe, objekt.eingaben as readonly Echtzeitzug[]));
+      default: return a.aufgabe satisfies never;
+    }
+  })();
+  return { ...k, p: kampfFuehrung(a.bezug, k.eigen) };
 }
 
 /** Führungsgüte eines Kampfs: Punkte ohne Sieg, gemessen an den Punkten der Bezugspiloten im selben Kampf. */
@@ -1154,57 +1167,58 @@ function kampfFuehrung(bezug: Kampfbezug, wertung: number): number {
   return pAusLeistung(punkte(wertung), { null: Math.min(b.null, b.sauber), sauber: b.sauber, ideal: Math.max(b.sauber, b.ideal) });
 }
 
+type Kampfminispiel = Extract<Minispielaufgabe, { disziplin: 'kampf' }>;
+
 /**
- * Spielt einen Kampf mit den Kommandos des Spielers nach. Fehlen Gänge (die App wurde geschlossen, der Spieler hat
+ * Spielt einen Bänderkampf mit den Kommandos des Spielers nach. Fehlen Gänge (die App wurde geschlossen, der Spieler hat
  * aufgegeben), führt der Assistenzmodus sie zu Ende (`ASSISTENZ_P`); so gibt es immer ein Ergebnis.
  */
-export function kampfMitZuegen(a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>, zuege: readonly KampfZug[]): Kampfausgang {
-  return kampfausgang(a.aufgabe, kampfZuEnde(a.aufgabe, zuege, erzeugePilot(ASSISTENZ_P, a.aufgabe.seed)));
+function kampfMitZuegen(a: Kampfaufgabe, zuege: readonly KampfZug[]): Kampfausgang {
+  return baenderausgang(kampfZuEnde(a, zuege, erzeugePilot(ASSISTENZ_P, a.seed)));
 }
 
 /** Kampf mit einem simulierten Piloten der Führungsgüte p (Personal, Assistenzmodus, Startaussicht). */
-export function kampfBeiP(a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>, p: number, pilot: Pilot = erzeugePilot(p, a.aufgabe.seed)): Kampfausgang {
-  return kampfausgang(a.aufgabe, simuliereKampf(a.aufgabe, pilot));
+export function kampfBeiP(a: Kampfminispiel, p: number, seed = a.aufgabe.seed): Kampfausgang {
+  switch (a.aufgabe.art) {
+    case 'baender': return baenderausgang(simuliereKampf(a.aufgabe, erzeugePilot(p, seed)));
+    case 'ko': return echtzeitausgang(a.aufgabe, echtzeitBeiP(a.aufgabe, p, seed));
+    default: return a.aufgabe satisfies never;
+  }
 }
 
-/** Ausgang eines Kampfs für die Wertung: beide Wertungen, Sieger, Rückstand (für die Blessur) sowie Bänder bzw. LP. */
+/** Womit ein Kampf endete: Bänder, die beide noch tragen, oder Lebenspunkte und Dauer (s). */
+export type Kampfende =
+  | { readonly art: 'baender'; readonly baender: { readonly eigen: number; readonly gegner: number } }
+  | {
+    readonly art: 'ko'; readonly dauer: number;
+    readonly lp: { readonly eigen: number; readonly gegner: number; readonly eigenMax: number; readonly gegnerMax: number };
+  };
+
+/** Ausgang eines Kampfs für die Wertung: beide Wertungen, der Sieger und das Ende. */
 export interface Kampfausgang {
   readonly eigen: number;
   readonly gegner: number;
   readonly sieger: 'eigen' | 'gegner' | 'keiner';
-  /** Rückstand auf Bänder-Skala (für die Blessur: im Bänderkampf Bänder-Differenz, im K.-o.-Kampf aus Gegner-Rest-LP). */
-  readonly rueckstand: number;
-  /** Bänder, die beide am Ende noch tragen (Bänderkampf). */
-  readonly baender: { readonly eigen: number; readonly gegner: number };
-  /** Lebenspunkte am Ende (nur im K.-o.-Kampf, ADR 0036). */
-  readonly lp?: { readonly eigen: number; readonly gegner: number; readonly eigenMax: number; readonly gegnerMax: number };
-  readonly gaenge: number;
+  readonly ende: Kampfende;
 }
 
-function kampfausgang(a: Kampfaufgabe, z: Kampfzustand): Kampfausgang {
+function baenderausgang(z: Kampfzustand): Kampfausgang {
   const e = z.ergebnis!;
-  const art = kampfartVon(a);
-  switch (art) {
-    case 'baender':
-      return {
-        eigen: rundeErgebnis('kampf', e.wertung.eigen), gegner: rundeErgebnis('kampf', e.wertung.gegner), sieger: e.sieger,
-        rueckstand: z.gegner.baender - z.eigen.baender,
-        baender: { eigen: z.eigen.baender, gegner: z.gegner.baender },
-        gaenge: z.gaenge.length,
-      };
-    case 'ko': {
-      const eigenMax = a.eigen.werte.lp;
-      const gegnerMax = a.gegner.werte.lp;
-      return {
-        eigen: rundeErgebnis('kampf', e.wertung.eigen), gegner: rundeErgebnis('kampf', e.wertung.gegner), sieger: e.sieger,
-        rueckstand: 0,
-        baender: { eigen: z.eigen.baender, gegner: z.gegner.baender },
-        lp: { eigen: z.eigen.lp, gegner: z.gegner.lp, eigenMax, gegnerMax },
-        gaenge: z.gaenge.length,
-      };
-    }
-    default: return art satisfies never;
-  }
+  return {
+    eigen: rundeErgebnis('kampf', e.wertung.eigen), gegner: rundeErgebnis('kampf', e.wertung.gegner), sieger: e.sieger,
+    ende: { art: 'baender', baender: { eigen: z.eigen.baender, gegner: z.gegner.baender } },
+  };
+}
+
+function echtzeitausgang(a: Echtzeitaufgabe, z: Echtzeitzustand): Kampfausgang {
+  const w = echtzeitWertung(a, z);
+  return {
+    eigen: rundeErgebnis('kampf', w.eigen), gegner: rundeErgebnis('kampf', w.gegner), sieger: z.sieger!,
+    ende: {
+      art: 'ko', dauer: kampfdauer(z.schritt),
+      lp: { eigen: z.eigen.lp, gegner: z.gegner.lp, eigenMax: a.eigen.werte.lp, gegnerMax: a.gegner.werte.lp },
+    },
+  };
 }
 
 /** Bezug einer Aufgabe als Leistung (größer = besser); `null` in der Schau. */

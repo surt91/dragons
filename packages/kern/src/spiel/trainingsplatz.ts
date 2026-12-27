@@ -16,7 +16,7 @@
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE, PERSONAL_ENTWICKLUNG } from './daten/wirtschaft.ts';
 import { DISZIPLIN_NAMEN, RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE, ZIELBAHN_REIHENFOLGE } from './daten/wettbewerb.ts';
 import { SPIEL_ARTEN, type SpielArt } from './daten/arten.ts';
-import type { KampfZug } from './minispiele/kampf.ts';
+import { alsZweispieler } from './wettbewerb-kampf.ts';
 import { stellwerte } from './stellwerte.ts';
 import { LEHRAUFTRAG, TECHNIK, TECHNIKEN, type TechnikDef } from './daten/zuwendung.ts';
 import { lehrauftragFuer, technikLernGrund, wirkungText } from './besondere-tage.ts';
@@ -27,7 +27,7 @@ import {
   anlagenStufe, anlagenTrainingsFaktor, darfInRennklasse, fuelleText, gebaeudeStufe, idNummer, istEigen, lebensphase, mitDrache, phaenotypVon, rennklasseVon, stallDrachen,
 } from './grundlagen.ts';
 import {
-  type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, kampfAusZuegen, korridorEinfluesse, schauErgebnis, startbedingungen,
+  type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, kampfAusEingaben, korridorEinfluesse, schauErgebnis, startbedingungen,
 } from './wettbewerb-wertung.ts';
 import {
   ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Kampfart, type Korridor, type Personal, type Rennklasse,
@@ -318,7 +318,7 @@ export function uebungslauf(stand: Spielstand, drachenId: string, ziel: Uebungsz
   if (aufgabe.disziplin === 'kampf') {
     switch (fuehrung) {
       case 'ki': break;
-      case 'selbst': aufgabe = { ...aufgabe, aufgabe: { ...aufgabe.aufgabe, zweispieler: true as const } }; break;
+      case 'selbst': aufgabe = { ...aufgabe, aufgabe: alsZweispieler(aufgabe.aufgabe) }; break;
       default: fuehrung satisfies never;
     }
   }
@@ -371,8 +371,8 @@ export function uebungsErgebnis(
     case 'zielschiessen':
       return direktesErgebnis(a, ausfuehrung);
     case 'kampf': {
-      const k = kampfAusZuegen(a, ausfuehrung);
-      return { ergebnis: k.ergebnis, p: k.p, gegner: k.gegner };
+      const k = kampfAusEingaben(a, ausfuehrung);
+      return { ergebnis: k.eigen, p: k.p, gegner: k.gegner };
     }
     default: return a satisfies never;
   }

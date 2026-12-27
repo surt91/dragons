@@ -65,7 +65,7 @@ export const EINLADUNG = {
       kruege: 'Am Schießstand warten diesmal Tonkrüge, und das Scheppern hört man bis ins Dorf.',
     },
     kampf: 'Im Kampfring steht wieder ein Spieltag der Kampfliga an. Die Bänder sind schon genäht.',
-    kampfturnier: 'Im Kampfring steht diesmal das große K.-o.-Turnier an – ganz ohne Bänder, bis zum letzten Gang.',
+    kampfturnier: 'Im Kampfring steht diesmal das große K.-o.-Turnier an – ganz ohne Bänder und ohne Pause, bis einer zu Boden sinkt.',
   },
   schluss: [
     'Wir freuen uns auf dich und deine Drachen.',

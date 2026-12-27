@@ -523,8 +523,8 @@ export const FEINE_ZEICHEN = {
  * `satz` erklärt die Paarung einem Menschen in einem Satz; beide Richtungen tragen denselben Satz.
  */
 export type PaarungDef =
-  | { readonly art: 'ruhe'; readonly satz: string; readonly satzKo?: string }
-  | { readonly art: 'vergleich'; readonly vorteil: 'ich' | 'er' | 'keiner'; readonly satz: string; readonly satzKo?: string };
+  | { readonly art: 'ruhe'; readonly satz: string }
+  | { readonly art: 'vergleich'; readonly vorteil: 'ich' | 'er' | 'keiner'; readonly satz: string };
 
 const SATZ = {
   vorstossVorstoss: 'Zwei Vorstöße prallen aufeinander: Die größere Wucht gewinnt.',
@@ -539,12 +539,6 @@ const SATZ = {
   odemOdem: 'Zwei Flammen treffen sich: Die stärkere Glut gewinnt.',
 } as const;
 
-const SATZ_KO = {
-  vorstossAusweichen: 'Wer ausweicht, lässt den Vorstoß ins Leere laufen und setzt im Vorbeigehen nach: Wendigkeit gegen Wucht, das Ausweichen im Vorteil.',
-  abwehrAbwehr: 'Beide decken sich und warten ab: Kein Treffer fällt, beide schöpfen Kraft.',
-  ausweichenAusweichen: 'Beide umkreisen sich und suchen eine Lücke: Der Flinkere gewinnt.',
-} as const;
-
 /**
  * Tafel der Auflösung (vorläufig, abzunehmen): ein Kreis. Ausweichen schlägt Vorstoß, Vorstoß schlägt Abwehr, Abwehr
  * schlägt Odem, Odem schlägt Ausweichen; die Gegenüber im Kreis (Vorstoß und Odem, Abwehr und Ausweichen) und gleiche
@@ -556,19 +550,19 @@ export const AUFLOESUNG = {
   vorstoss: {
     vorstoss: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.vorstossVorstoss },
     abwehr: { art: 'vergleich', vorteil: 'ich', satz: SATZ.vorstossAbwehr },
-    ausweichen: { art: 'vergleich', vorteil: 'er', satz: SATZ.vorstossAusweichen, satzKo: SATZ_KO.vorstossAusweichen },
+    ausweichen: { art: 'vergleich', vorteil: 'er', satz: SATZ.vorstossAusweichen },
     odem: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.vorstossOdem },
   },
   abwehr: {
     vorstoss: { art: 'vergleich', vorteil: 'er', satz: SATZ.vorstossAbwehr },
-    abwehr: { art: 'ruhe', satz: SATZ.abwehrAbwehr, satzKo: SATZ_KO.abwehrAbwehr },
+    abwehr: { art: 'ruhe', satz: SATZ.abwehrAbwehr },
     ausweichen: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.abwehrAusweichen },
     odem: { art: 'vergleich', vorteil: 'ich', satz: SATZ.abwehrOdem },
   },
   ausweichen: {
-    vorstoss: { art: 'vergleich', vorteil: 'ich', satz: SATZ.vorstossAusweichen, satzKo: SATZ_KO.vorstossAusweichen },
+    vorstoss: { art: 'vergleich', vorteil: 'ich', satz: SATZ.vorstossAusweichen },
     abwehr: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.abwehrAusweichen },
-    ausweichen: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.ausweichenAusweichen, satzKo: SATZ_KO.ausweichenAusweichen },
+    ausweichen: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.ausweichenAusweichen },
     odem: { art: 'vergleich', vorteil: 'er', satz: SATZ.ausweichenOdem },
   },
   odem: {
@@ -632,44 +626,24 @@ export const KAMPFART_REGEL = {
   },
   ko: {
     name: KAMPFART_NAMEN.ko,
-    kurz: 'Ohne Bänder – gekämpft wird bis 0 LP.',
+    kurz: 'Ohne Bänder und in Echtzeit – gekämpft wird bis 0 LP.',
     mitBaendern: false,
   },
 } as const satisfies Readonly<Record<Kampfart, KampfartRegelDef>>;
-
-/**
- * Stellwerte des K.-o.-Kampfs mit Lebenspunkten (ADR 0036, Entscheidungen des Auftraggebers 2026-12-01):
- * - `lp`: maximale Lebenspunkte = `grund + Konstitution · jeKonstitution + Panzerung · jePanzerung` (~100–130 LP).
- * - `schaden`: Treffer bei gewonnenem Gang = `clamp(basis + (v − KAMPF.patt) · steigung, min, max) · kommandoFaktor[k]`.
- * - `streifschaden`: bei `standgehalten` skaliert der Streifschaden mit der wirksamen Angriffsstärke geteilt durch den
- *   passenden Verteidigungswert des Ziels (`abwehrWert`); reine `abwehr` ist Deckung (Faktor 0).
- * - `maxGaenge`: Sicherheits-Obergrenze; danach entscheidet der höhere verbleibende LP-Anteil.
- * - `wertung`: Nicht-Sieg-Punkte in `[0, KAMPF_PUNKTE.sieg − 1]`, damit `kampfwertung` (`>= 100` = Sieg) bruchfrei bleibt.
- */
-export const KAMPF_KO = {
-  lp: { grund: 80, jeKonstitution: 0.4, jePanzerung: 0.2 },
-  schaden: { basis: 22, steigung: 32, min: 16, max: 52 },
-  kommandoFaktor: { vorstoss: 1.08, abwehr: 0.88, ausweichen: 0.96, odem: 1.08 } as const satisfies Readonly<Record<Kommando, number>>,
-  streifschaden: {
-    basis: 6,
-    min: 2,
-    max: 12,
-    abwehrWert: { vorstoss: 'abwehr', abwehr: 'abwehr', ausweichen: 'ausweichen', odem: 'abwehr' } as const satisfies Readonly<Record<Kommando, Kommando>>,
-    kommandoFaktor: { vorstoss: 1.0, abwehr: 0, ausweichen: 0.75, odem: 1.0 } as const satisfies Readonly<Record<Kommando, number>>,
-  },
-  maxGaenge: 15,
-  wertung: { schadenAnteil: 60, restLpAnteil: 35 },
-} as const;
 
 /** Kommandos des Echtzeit-Kampfs nach ihrer Rolle: Angriffe brauchen Anlauf, Abwehr wirkt sofort. */
 export type Angriffskommando = Extract<Kommando, 'vorstoss' | 'odem'>;
 export type Schutzkommando = Exclude<Kommando, Angriffskommando>;
 
 /**
- * Stellwerte des Echtzeit-Kampfs (ADR 0061, Prototyp; Startwerte aus design/vorschlaege/echtzeit-kampf.md). Zeiten in
+ * Stellwerte des K.-o.-Kampfs in Echtzeit (ADR 0061). Zeiten in
  * Sekunden, je Schritt gerundet; Wertepaare `[grund, je]` des Piloten gelten als `grund + je · Führungsgüte`.
  */
 export const KAMPF_ECHTZEIT = {
+  /** Lebenspunkte aus Konstitution und Panzerung (etwa 100–130). */
+  lp: { grund: 80, jeKonstitution: 0.4, jePanzerung: 0.2 },
+  /** Punkte ohne Sieg für angerichteten Schaden und eigene Rest-LP; zusammen unter `KAMPF_PUNKTE.sieg` (`kampfwertung`). */
+  wertung: { schadenAnteil: 60, restLpAnteil: 35 },
   schritteJeSekunde: 60,
   /** Danach entscheidet der höhere Anteil der Lebenspunkte. */
   hoechstdauer: 120,
@@ -682,10 +656,10 @@ export const KAMPF_ECHTZEIT = {
   reflexwirkung: { exponent: 0.4, grenzen: [0.7, 1.45] as const },
   halten: { ausweichen: 0.45, abwehr: 0.7 } as const satisfies Readonly<Record<Schutzkommando, number>>,
   /**
-   * Nach einer Abwehr, die nichts gekontert hat, geht so lange keine neue. `getaeuscht`: Sie galt einer Finte. Länger
-   * vorerst nur für den Gegner, der Spieler hat es gegen starke Gegner schon schwer genug (Auftraggeber 2026-12-27).
+   * Nach einer Abwehr, die nichts gekontert hat, geht so lange keine neue. `getaeuscht`: Sie galt einer Finte und der
+   * Kämpfer büßt dafür (`EchtzeitKaempfer.buesst`); der Spieler gegen den Computer nicht (Auftraggeber 2026-12-27).
    */
-  sperre: { normal: 0.35, getaeuscht: { eigen: 0.35, gegner: 0.9 } },
+  sperre: { normal: 0.35, getaeuscht: 0.9 },
   /** `gekontert` (Auftraggeber 2026-12-27: etwas länger): Bei gleichen Reflexen sitzt ein Vorstoß, der gleich nach dem Konter beginnt; der langsamere Odem noch nicht. */
   nachlauf: { normal: 0.5, gekontert: 1.15 },
   schaden: { basis: 22, exponent: 0.5, grenzen: [8, 45] as const },
@@ -855,7 +829,8 @@ export type ProbenAufgabeDef =
     readonly windstill: boolean;
     readonly wertung: SchiessProbenWertung;
   }
-  | { readonly disziplin: 'kampf'; readonly art: Kampfart };
+  /** Kampf bis zum K. o.; `finte`: wie oft der Gegner täuscht. */
+  | { readonly disziplin: 'kampf'; readonly finte: number };
 
 /** Disziplinen, in denen es eine kurze Probe gibt (abgeleitet aus `ProbenAufgabeDef`). */
 export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
@@ -891,11 +866,11 @@ export const PROBEN_KULISSEN = {
   ranken: { name: 'Ranken wegbrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
   eiche: { name: 'Die Höhlung freibrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
   laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },
-  steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
+  steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', finte: 0.22 }, versuchsErleichterung: true },
   brandung: { name: 'Über die Brandung', aufgabe: BRANDUNG_AUFGABE, versuchsErleichterung: true },
   hafenausfahrt: { name: 'Dem Kutter nach', aufgabe: BRANDUNG_AUFGABE, versuchsErleichterung: true },
   firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'liegend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
-  gruft: { name: 'Vor dem Fahlen bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
+  gruft: { name: 'Vor dem Fahlen bestehen', aufgabe: { disziplin: 'kampf', finte: 0.28 }, versuchsErleichterung: false },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;
 
 /**

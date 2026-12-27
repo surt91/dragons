@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ABENTEUER, BESONDERE_FUNDSTUECKE, GRAUSCHWINGE_ART_MASS, GRAUSCHWINGE_STAERKE, KAMPF_PUNKTE, LOESBARE_BANNSTUECKE,
+  ABENTEUER, BESONDERE_FUNDSTUECKE, GRAUSCHWINGE_ART_MASS, GRAUSCHWINGE_STAERKE, LOESBARE_BANNSTUECKE,
   SPIEL_ARTEN, type FundstueckDef, type SpielArt, type Spielstand, ausflugsProbe, beendeWoche,
   besitztFundstueck, fertige, geheGeruechtNach, geloesteBannstuecke, grauschwingeStaerke, grauschwingeZurRuhe,
-  kampf, laufenderAusflug, neuesSpiel, pruefeFertigen, pruefeGeruechtNachgehen, trophaeenzimmer, waechterhalleOffen, waehleImAusflug, werkbank,
+  echtzeitkampf, laufenderAusflug, neuesSpiel, pruefeFertigen, pruefeGeruechtNachgehen, trophaeenzimmer, waechterhalleOffen, waehleImAusflug, werkbank,
   AUSFLUG_SZENEN, erinnerungen, szenenBild, szenenText,
 } from '../../src/index.ts';
 import { WARTET_AUF } from '../../src/spiel/daten/abenteuerketten.ts';
@@ -66,6 +66,12 @@ function trainierterDrache(stand: Spielstand, dracheId: string): Spielstand {
       },
     },
   };
+}
+
+/** Eingaben eines bestmöglichen Kampfs, der gewonnen wird; `null`, wenn keiner von zehn gelingt. */
+function siegreicheEingaben(a: echtzeitkampf.Echtzeitaufgabe): echtzeitkampf.Echtzeitzug[] | null {
+  for (let i = 0; i < 10; i++) if (echtzeitkampf.echtzeitBeiP(a, 1, i).sieger === 'eigen') return echtzeitkampf.echtzeitEingaben(a, 1, i);
+  return null;
 }
 
 describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
@@ -196,12 +202,10 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     const probe = ausflugsProbe(s, 0);
     if (probe?.art !== 'disziplin' || probe.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');
 
-    const verlauf = kampf.spieleKampf(probe.aufgabe, kampf.erzeugePilot('ideal', probe.seed));
-    expect(verlauf.ergebnis?.wertung.eigen ?? 0).toBeGreaterThanOrEqual(KAMPF_PUNKTE.sieg);
-    expect(verlauf.gegner.lp).toBe(0);
-    const zuege = verlauf.gaenge.map((g) => ({ kommando: g.kommando, ...(g.auge ? { auge: true as const } : {}) }));
+    const eingaben = siegreicheEingaben(probe.aufgabe)!;
+    expect(eingaben).not.toBeNull();
 
-    const nachKampf = waehleImAusflug(s, 0, { zuege });
+    const nachKampf = waehleImAusflug(s, 0, { eingaben });
     expect(nachKampf.ergebnis.probe?.gelungen).toBe(true);
     expect(nachKampf.stand.drachen[dracheId]?.beiname).toBe('waechterfreund');
     expect(nachKampf.stand.zuwendung.ausflug?.szene).toBe('gruft-ruhe');
@@ -230,10 +234,9 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
       const g = waehleImAusflug(geheGeruechtNach(s, dracheId, 'gruft', 'ruinen').stand, 0).stand;
       const p = ausflugsProbe(g, 0);
       if (p?.art !== 'disziplin' || p.disziplin !== 'kampf') continue;
-      const v = kampf.spieleKampf(p.aufgabe, kampf.erzeugePilot('ideal', p.seed));
-      if ((v.ergebnis?.wertung.eigen ?? 0) >= KAMPF_PUNKTE.sieg) {
-        const zuege = v.gaenge.map((x) => ({ kommando: x.kommando, ...(x.auge ? { auge: true as const } : {}) }));
-        const nachKampf = waehleImAusflug(g, 0, { zuege }).stand;
+      const eingaben = siegreicheEingaben(p.aufgabe);
+      if (eingaben) {
+        const nachKampf = waehleImAusflug(g, 0, { eingaben }).stand;
         gewonnen = waehleImAusflug(nachKampf, 0).stand; // gruft-ruhe → gruft-epilog
       }
     }
@@ -293,16 +296,14 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
         const g0 = waehleImAusflug(geheGeruechtNach(s0, dracheId, 'gruft', 'ruinen').stand, 0).stand;
         const p0 = ausflugsProbe(g0, 0);
         if (p0?.art === 'disziplin' && p0.disziplin === 'kampf') {
-          const v0 = kampf.spieleKampf(p0.aufgabe, kampf.erzeugePilot('ideal', p0.seed));
-          if ((v0.ergebnis?.wertung.eigen ?? 0) >= KAMPF_PUNKTE.sieg) siege0++;
+          if (echtzeitkampf.echtzeitBeiP(p0.aufgabe, 1).sieger === 'eigen') siege0++;
         }
 
         const s6 = trainierterDrache(loeseBannstuecke(basis, dracheId, 6), dracheId);
         const g6 = waehleImAusflug(geheGeruechtNach(s6, dracheId, 'gruft', 'ruinen').stand, 0).stand;
         const p6 = ausflugsProbe(g6, 0);
         if (p6?.art === 'disziplin' && p6.disziplin === 'kampf') {
-          const v6 = kampf.spieleKampf(p6.aufgabe, kampf.erzeugePilot('ideal', p6.seed));
-          if ((v6.ergebnis?.wertung.eigen ?? 0) >= KAMPF_PUNKTE.sieg) siege6++;
+          if (echtzeitkampf.echtzeitBeiP(p6.aufgabe, 1).sieger === 'eigen') siege6++;
         }
       }
       expect(siege0, `${art} bei 0 Bannstücken`).toBeLessThanOrEqual(1);

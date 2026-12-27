@@ -20,7 +20,7 @@ import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwert
 import type {
   Drache, GespieltesTurnierMatch, Liga, Platzierung, Spielstand, TurnierErgebnis, TurnierMatch, TurnierStand, TurnierTeilnehmer, TurnierVerlaufEintrag,
 } from './typen.ts';
-import { type KampfNpc, gastkaempfer, npcKampf } from './wettbewerb-kampf.ts';
+import { type KampfNpc, gastkaempfer, npcEchtzeitkampf } from './wettbewerb-kampf.ts';
 import { gestuetsName } from './wettbewerb-einheit.ts';
 import {
   type Basiswert, type KorridorEinfluss, type Minispielaufgabe, erwartungP, kampfNpcFuerRivale, startbedingungen,
@@ -151,8 +151,8 @@ function npcFuerTeilnehmer(seed: number, v: Veranstaltung, w: Stellwerte, t: Tur
 
 /** Ein Kampf des fertigen Turnierbaums; jeder ist ausgetragen, sonst ist der Baum kaputt. */
 function gespielt(m: TurnierMatch): GespieltesTurnierMatch {
-  if (m.sieger === undefined || !m.lp || !m.lpMax || m.gaenge === undefined) throw new Error(`Turnierkampf ${m.runde}/${m.paarung} nicht ausgetragen.`);
-  return { ...m, sieger: m.sieger, lp: m.lp, lpMax: m.lpMax, gaenge: m.gaenge };
+  if (m.sieger === undefined || !m.lp || !m.lpMax) throw new Error(`Turnierkampf ${m.runde}/${m.paarung} nicht ausgetragen.`);
+  return { ...m, sieger: m.sieger, lp: m.lp, lpMax: m.lpMax };
 }
 
 /** Simuliert ein einzelnes NPC-gegen-NPC-Turniermatch im K.-o.-Kampfmodus (LP-Leiste, Setz-Tie-Break). */
@@ -164,20 +164,10 @@ export function simuliereNpcTurnierMatch(
   const tB = teilnehmer[idxB]!;
   const npcA = npcFuerTeilnehmer(seed, v, w, tA);
   const npcB = npcFuerTeilnehmer(seed, v, w, tB);
-  const res = npcKampf(
-    seed, `${v.id}:turnier:${runde}:${paarung}`, npcA, npcB,
-    gegnerFuehrungHoechstens(w), true, { antwortetHoeherGesetzt: idxA < idxB },
+  const { dauer, lp, lpMax, sieger } = npcEchtzeitkampf(
+    seed, `${v.id}:turnier:${runde}:${paarung}`, [npcA, npcB], gegnerFuehrungHoechstens(w), idxA < idxB,
   );
-  if (!res.lp || !res.lpMax) throw new Error(`Turnierkampf ${v.id} ohne Lebenspunkte.`);
-  return {
-    runde,
-    paarung,
-    teilnehmer: [idxA, idxB],
-    sieger: res.sieger === 'antwortet' ? 0 : 1,
-    lp: [res.lp.antwortet, res.lp.sagtAn],
-    lpMax: [res.lpMax.antwortet, res.lpMax.sagtAn],
-    gaenge: res.gaenge,
-  };
+  return { runde, paarung, teilnehmer: [idxA, idxB], sieger, lp, lpMax, dauer };
 }
 
 function naechsteTurnierrunde(r: Turnierrunde): Turnierrunde | null {
@@ -246,15 +236,13 @@ export function turnierRangliste(
 }
 
 export interface RundenAusgang {
-  readonly eigenBaender: number;
-  readonly gegnerBaender: number;
   readonly lp: {
     readonly eigen: number;
     readonly gegner: number;
     readonly eigenMax: number;
     readonly gegnerMax: number;
   };
-  readonly gaenge: number;
+  readonly dauer: number;
   readonly sieger: 'eigen' | 'gegner';
   readonly p: number;
   readonly wertung: number;
@@ -288,7 +276,7 @@ export function schliesseTurnierRunde(
       const l = ausgang.lp;
       const lp: readonly [number, number] = aktiv.eigenSide === 0 ? [l.eigen, l.gegner] : [l.gegner, l.eigen];
       const lpMax: readonly [number, number] = aktiv.eigenSide === 0 ? [l.eigenMax, l.gegnerMax] : [l.gegnerMax, l.eigenMax];
-      return { ...m, sieger: siegerSide, lp, lpMax, gaenge: ausgang.gaenge };
+      return { ...m, sieger: siegerSide, lp, lpMax, dauer: ausgang.dauer };
     }
     if (m.runde === turnier.runde && m.sieger === undefined) {
       return simuliereNpcTurnierMatch(seed, v, w, turnier.teilnehmer, m.runde, m.paarung, m.teilnehmer[0], m.teilnehmer[1]);
@@ -301,10 +289,8 @@ export function schliesseTurnierRunde(
     {
       runde: turnier.runde,
       gegner: aktiv.gegnerIdx,
-      eigenBaender: ausgang.eigenBaender,
-      gegnerBaender: ausgang.gegnerBaender,
       lp: ausgang.lp,
-      gaenge: ausgang.gaenge,
+      dauer: ausgang.dauer,
       p: ausgang.p,
       wertung: ausgang.wertung,
       gegnerWertung: ausgang.gegnerWertung,

@@ -1,7 +1,7 @@
 /**
- * Füllende Spielbühne (ADR 0058; läuft mit der Oberflächenprüfung): Im Lauf der Ringvorführung nimmt die Bühne fast den
- * ganzen Bildschirm ein, Fenstertitel und Leiste ruhen; vor und nach dem Lauf steht der gewohnte Rahmen. Die übrigen
- * Minispiele behalten ihn auch im Lauf.
+ * Füllende Spielbühne (ADR 0058; läuft mit der Oberflächenprüfung): Im Lauf der Ringvorführung und des Rennens nimmt die
+ * Bühne fast den ganzen Bildschirm ein, Fenstertitel und Leiste ruhen; vor und nach dem Lauf steht der gewohnte Rahmen.
+ * Der Kampf behält ihn auch im Lauf.
  */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
@@ -35,6 +35,7 @@ function lage(page: Page) {
       bedecktUnten: (Math.max(0, bild.bottom - unten.top) * 540) / bild.height,
       ausserhalb: Math.max(-oben.top, unten.bottom - innerHeight, -bild.left, bild.right - innerWidth),
       titel: kasten('[data-fenstertitel]').height,
+      bandOben: oben.height / parseFloat(getComputedStyle(document.documentElement).fontSize),
       bandUnten: unten.height / parseFloat(getComputedStyle(document.documentElement).fontSize),
     };
   });
@@ -155,14 +156,101 @@ test('Ringvorführung: Die Bühne springt im Lauf nicht, danach steht der Rahmen
   expect(abschluss.titel, 'Fenstertitel wieder da').toBeGreaterThan(10);
 });
 
-for (const [name, adresse] of [
-  ['Kampf', '/?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7'],
-  ['Rennen', '/?demo=lindwurm#/stadt?fenster=minispiel:erster&test=gut&halt=4'],
+/** Im Rennen etwas weniger als in der Ringvorführung: Unter den Bändern läge sonst der tiefste Lauf (BEDECKBAR in RennSpiel.svelte). */
+const ANTEILE_RENNEN = [
+  { breite: 1280, hoehe: 720, mindestens: 70 },
+  { breite: 1440, hoehe: 900, mindestens: 85 },
+  { breite: 1920, hoehe: 1080, mindestens: 80 },
+] as const;
+
+/** Höchste Höhe des oberen Bandes im Rennen in rem: eine Zeile Anzeigen. */
+const BAND_OBEN_RENNEN = 3.4;
+
+// Ohne Eingaben fliegt der Drache geradeaus: Nach 22 s steht alles im oberen Band, was dort stehen kann (Hochrechnung,
+// verpasste Tore bzw. gestreifte Brocken). `abzeichen` zählt die Abzeichen für Tore und Gelände.
+for (const [name, adresse, abzeichen] of [
+  ['Flugrennen', '/?demo=himmelsdrache#/stadt?fenster=minispiel:erster&halt=22', 2],
+  ['Bodenrennen', '/?demo=lindwurm#/stadt?fenster=minispiel:erster&halt=22', 1],
+  ['Renn-Probe', '/?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=probe:0&test=gut&halt=6', 0],
 ] as const) {
-  test(`${name} behält den Rahmen im Lauf`, async ({ page }) => {
+  test(`${name}: Die Bühne füllt den Bildschirm`, async ({ page }) => {
     const s = new Spieler(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
     await s.gehe(adresse);
-    await expect(page.locator('[data-minispiel][data-angehalten="ja"]')).toBeVisible({ timeout: s.ms(60_000) });
-    await rahmenSteht(page, name);
+    if (abzeichen > 0) await page.locator(START).click({ timeout: s.ms(60_000) });
+    await expect(page.locator('[data-minispiel="rennen"][data-angehalten="ja"]')).toBeVisible({ timeout: s.ms(60_000) });
+    await expect(page.locator('[data-leiste]')).toBeHidden();
+    await expect(page.locator('[data-hindernis]')).toHaveCount(abzeichen);
+    for (const gross of [false, true]) {
+      await page.evaluate((g) => (document.documentElement.dataset['schrift'] = g ? 'gross' : 'normal'), gross);
+      for (const { breite, hoehe, mindestens } of ANTEILE_RENNEN) {
+        const wo = `${breite} × ${hoehe}${gross ? ', große Schrift' : ''}`;
+        await page.setViewportSize({ width: breite, height: hoehe });
+        await s.ruhe();
+        const l = await lage(page);
+        expect(l.anteil, `${wo}: Anteil der Bühne`).toBeGreaterThanOrEqual(mindestens);
+        expect(l.format, `${wo}: Seitenverhältnis`).toBeCloseTo(960 / 540, 2);
+        // Mehr verdeckte Tore, Brocken oder den tiefsten Flug (BEDECKBAR in RennSpiel.svelte)
+        expect(l.bedecktOben, `${wo}: oberes Band über dem Bild`).toBeLessThanOrEqual(0.5);
+        expect(l.bedecktUnten, `${wo}: unteres Band über dem Bild`).toBeLessThanOrEqual(8.5);
+        expect(l.ausserhalb, `${wo}: alles auf dem Bildschirm`).toBeLessThanOrEqual(0.5);
+        expect(l.bandOben, `${wo}: Höhe des oberen Bandes in rem`).toBeLessThanOrEqual(BAND_OBEN_RENNEN);
+        expect(l.bandUnten, `${wo}: Höhe des unteren Bandes in rem`).toBeLessThanOrEqual(BAND_UNTEN);
+        for (const taste of ['↑', '↓', 'Leertaste']) {
+          await expect(page.locator('[data-band="unten"] kbd').getByText(taste, { exact: true }), `${wo}: Taste ${taste}`).toBeInViewport({ ratio: 1 });
+        }
+        for (const haken of ['[data-uhr]', '[data-strecke]', ...(abzeichen > 0 ? ['[data-kurs]', '[data-hindernis]'] : [])]) {
+          await expect(page.locator(haken).last(), `${wo}: ${haken}`).toBeInViewport({ ratio: 0.99 });
+        }
+        const knoepfe = await page.locator('[data-band="unten"] button').evaluateAll((alle) => alle.map((k) => k.getBoundingClientRect().height));
+        expect(Math.min(...knoepfe), `${wo}: Trefffläche`).toBeGreaterThanOrEqual(44);
+      }
+    }
   });
 }
+
+test('Rennen: Zustände erscheinen, wenn sie gelten; nichts springt, danach steht der Rahmen wieder', async ({ page }) => {
+  const s = new Spieler(page);
+  // Je Bild festhalten: sichtbare Zustände und die Lagen von Bild, Uhr, Hochrechnung, erstem Tor-Abzeichen und Zuständen
+  await page.addInitScript(() => {
+    const w = window as unknown as { __zustaende: Set<string>; __lagen: Record<string, string[]> };
+    w.__zustaende = new Set();
+    w.__lagen = {};
+    const sieh = (): void => {
+      if (document.querySelector('[data-minispiel="rennen"]')) {
+        const an = [...document.querySelectorAll<HTMLElement>('[data-zustand]')].filter((z) => getComputedStyle(z).visibility === 'visible');
+        w.__zustaende.add(an.map((z) => z.dataset['zustand']).join('+'));
+        const teile = ['canvas', '[data-uhr]', '[data-kurs]', '[data-hindernis]', '[data-band="oben"]', '[data-band="unten"]', ...an.map((z) => `[data-zustand="${z.dataset['zustand']}"]`)];
+        for (const teil of teile) {
+          const k = document.querySelector(`[data-minispiel="rennen"] ${teil}`)?.getBoundingClientRect();
+          if (!k) continue;
+          const lage = `${Math.round(k.x)} ${Math.round(k.y)}`;
+          const lagen = (w.__lagen[teil] ??= []);
+          if (!lagen.includes(lage)) lagen.push(lage);
+        }
+      }
+      requestAnimationFrame(sieh);
+    };
+    requestAnimationFrame(sieh);
+  });
+  await s.gehe('/?demo=himmelsdrache#/stadt?fenster=minispiel:erster&test=gut');
+  await expect(page.locator('[data-minispiel="rennen"]')).toBeVisible({ timeout: s.ms(60_000) });
+  await expect(page.locator('[data-minispiel="rennen"]')).toHaveCount(0, { timeout: s.ms(100_000) });
+  const { zustaende, lagen } = await page.evaluate(() => {
+    const w = window as unknown as { __zustaende: Set<string>; __lagen: Record<string, string[]> };
+    return { zustaende: [...w.__zustaende], lagen: w.__lagen };
+  });
+  expect(zustaende, 'zeitweise gilt nichts').toContain('');
+  for (const art of ['sprint', 'windschatten', 'thermik']) {
+    expect(zustaende.some((z) => z.split('+').includes(art)), `${art} erscheint`).toBe(true);
+  }
+  for (const [teil, orte] of Object.entries(lagen)) expect(orte, `${teil} bleibt stehen`).toHaveLength(1);
+  await rahmenSteht(page, 'nach dem Rennen');
+});
+
+test('Kampf behält den Rahmen im Lauf', async ({ page }) => {
+  const s = new Spieler(page);
+  await s.gehe('/?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7');
+  await expect(page.locator('[data-minispiel][data-angehalten="ja"]')).toBeVisible({ timeout: s.ms(60_000) });
+  await rahmenSteht(page, 'Kampf');
+});

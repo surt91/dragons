@@ -3,7 +3,9 @@
   `eiInfo` zeigt: Schale (ohne Gerät lesbar), Schierlampe (Geschlecht, Schlupfchance, Element), Besonderheit,
   Zuchtziele des Standards, Gene je Gerät (Pigmentprisma, Musterlinse, Skelettspiegel), Potenzial (Knochenleuchte) und
   Erbkrankheiten (Blutprobenkasten). Fehlt ein Gerät, nennt die Zeile, welches Gerät den Bereich öffnen würde.
-  Je Ei die Entscheidung: selbst ausbrüten oder an einen Halter geben.
+  Je Ei steht die Entscheidung im Kopf der Spalte unter dem Bild: selbst ausbrüten oder an einen Halter geben, danach
+  was daraus wurde. Der Kopf bleibt beim Scrollen stehen, das Bild wird dabei kleiner (Haken: `data-ei-kopf`,
+  `data-ei-spalte`, `data-ei-entschieden`).
   Kein Ei wird verworfen – was nicht zu Hause brütet, schlüpft bei einem Halter (Schlupfbrief).
 -->
 <script lang="ts">
@@ -13,7 +15,7 @@
     WUNSCHZIEL_ART_NAME, wunschText, wunschziele, wunschzielStandEi,
   } from '@drachen/kern';
   import { WUNSCHZIEL_ZEICHEN } from '../lib/wunschziele.ts';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import EiBild from '../lib/komponenten/EiBild.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -34,12 +36,26 @@
   const s = $derived(spiel.stand);
   /** Das Gelege beim Öffnen (Eier, die währenddessen an einen Halter gehen, bleiben als Spalte stehen). */
   const anfang = untrack(() => gelegeVon(spiel.stand, eiId));
-  /** Abgegebene Eier dieses Fensters: an wen. */
+  /** Abgegebene Eier dieses Fensters: an wen („Name in Ort“). */
   let abgegeben = $state<Record<string, string>>({});
   const spalten = $derived(anfang.map((alt) => ({ id: alt.id, info: s.eier[alt.id] ? eiInfo(s, alt.id) : alt, da: s.eier[alt.id] !== undefined })));
   const erstes = $derived(spalten.find((x) => x.da)?.info ?? anfang[0]);
   const mehrere = anfang.length > 1;
   let nurUnterschiede = $state(anfang.length > 1);
+
+  /** Höhe des Eibilds (px): oben groß, im stehenden Kopf klein. */
+  const BILD = mehrere ? 104 : 140;
+  const BILD_KLEIN = 44;
+  let kopf = $state<HTMLElement | null>(null);
+  // Tastatur und Bild-ab: Nichts, was angesprungen wird, soll unter dem stehenden Kopf liegen
+  $effect(() => {
+    const k = kopf;
+    const koerper = k?.closest<HTMLElement>('[data-schnitt]');
+    if (!k || !koerper) return;
+    const beob = new ResizeObserver(() => (koerper.style.scrollPaddingTop = `${k.offsetHeight - (BILD - BILD_KLEIN)}px`));
+    beob.observe(k);
+    return () => beob.disconnect();
+  });
 
   const schierlampe = $derived(s.geraete.includes('schierlampe'));
   const amEi = $derived(new Set<GeraetId>(erstes?.geraete ?? []));
@@ -97,14 +113,20 @@
   /** Genotyp-Geräte, die am Ei ihren Bereich zeigen (abgeleitet aus `GERAET_LOCI`). */
   const GEN_GERAETE = (Object.keys(GERAET_LOCI) as GeraetId[]).filter((g) => GERAETE[g].amEi && (GERAET_LOCI[g]?.length ?? 0) > 0);
 
-  /** Wohin das Ei bei der Abgabe ginge, in Spielworten. */
+  /** Wohin das Ei bei der Abgabe ginge und was sie einbringt, in Spielworten. */
   function halterBrief(eiId: string): string {
     const h = halterFuerEi(s, eiId);
-    return `Geht an ${h.name} in ${h.ort}. Du bekommst einen Brief, wenn es schlüpft.`;
+    return `Geht an ${h.name} in ${h.ort}, Erlös ${formatGold(eiPreis(s, eiId))}. Du bekommst einen Brief, wenn es schlüpft.`;
+  }
+
+  /** Was aus dem Ei wurde (Kopf der Spalte, statt der Knöpfe); `null`: noch zu entscheiden. */
+  function entschieden(e: EiInfo, da: boolean): string | null {
+    if (!da) return abgegeben[e.id] ? `Ging an ${abgegeben[e.id]}` : 'Nicht mehr da';
+    return e.zustand === 'nest' ? 'Liegt im Nest' : null;
   }
 
   function zustand(e: EiInfo, da: boolean): string {
-    if (!da) return abgegeben[e.id] ?? 'nicht mehr da';
+    if (!da) return abgegeben[e.id] ? `an ${abgegeben[e.id]} abgegeben` : 'nicht mehr da';
     if (e.zustand === 'nest') return `im Nest bei ${e.brutmodus ? BRUT.modi[e.brutmodus].temperatur : '–'} °C, schlüpft ${e.schlupfWoche !== null ? wochen(e.schlupfWoche - s.woche) : '–'}`;
     return `in der Eierkiste, geht ${e.verfaelltWoche !== null ? wochen(e.verfaelltWoche - s.woche - 1) : 'bald'} an ${halterFuerEi(s, e.id).name}`;
   }
@@ -116,6 +138,7 @@
       titel: 'Am Ei zu sehen', zeichen: 'ei', fehlt: null, filtern: false,
       zeilen: [
         { name: 'Zustand', info: 'eierkiste', werte: spalten.map((x) => zustand(x.info, x.da)) },
+        ...(anfang.some((e) => e.zustand === 'gelagert') ? [{ name: 'Halter', info: 'halter' as const, werte: spalten.map((x) => (entschieden(x.info, x.da) === null ? halterBrief(x.id) : '–')) }] : []),
         { name: 'Schale', info: 'schale', werte: eier.map((e) => schaleText(e.aussehen)) },
         { name: 'Art', ...(eier.some((e) => e.mischung) ? { info: 'hybrid' as const } : {}), werte: eier.map((e) => (e.mischung ? `${e.art} · ${e.mischung}` : e.art)) },
       ],
@@ -201,9 +224,21 @@
   const gleich = (z: Zeile): boolean => z.werte.every((w) => w === z.werte[0]);
   const sichtbar = (a: Abschnitt): readonly Zeile[] => (nurUnterschiede && mehrere && a.filtern ? a.zeilen.filter((z) => !gleich(z)) : a.zeilen);
 
+  /** Die Knöpfe sind weg: Der Fokus geht auf das, was dort jetzt steht; Tab führt von da zum nächsten Ei. */
+  async function fokusNachEntscheidung(id: string): Promise<void> {
+    await tick();
+    kopf?.querySelector<HTMLElement>(`[data-ei-entschieden="${id}"]`)?.focus({ preventScroll: true });
+  }
+
+  function ausbrueten(id: string): void {
+    spiel.tue((st) => bruteAus(st, id), 'Das Ei liegt jetzt im Nest.');
+    void fokusNachEntscheidung(id);
+  }
+
   function abgeben(id: string): void {
     const r = spiel.tueMit((st) => gibEiAb(st, id), (r) => `Das Ei ging an ${r.halter.name} in ${r.halter.ort}, Erlös ${formatGold(r.erloes)}.`);
-    if (r) abgegeben = { ...abgegeben, [id]: `an ${r.halter.name} in ${r.halter.ort} abgegeben` };
+    if (r) abgegeben = { ...abgegeben, [id]: `${r.halter.name} in ${r.halter.ort}` };
+    void fokusNachEntscheidung(id);
   }
 </script>
 
@@ -212,59 +247,47 @@
     {#if mehrere}
       <label class="schalter klein kopfzeile"><input type="checkbox" bind:checked={nurUnterschiede} /> <span>Nur Unterschiede zeigen</span></label>
     {/if}
-    <div class="vergleich-rahmen">
-      <table class="vergleich" style:--spalten={anfang.length}>
-        <thead>
-          <tr>
-            <th scope="col" class="leer"><span class="unsichtbar">Merkmal</span></th>
-            {#each spalten as x, i (x.id)}
-              <th scope="col" class:gewaehlt={x.id === eiId} class:weg={!x.da} data-ei-spalte={x.id}>
-                <EiBild ei={x.info.aussehen} hoehe={mehrere ? 104 : 140} alt="Ei {i + 1}: {schaleText(x.info.aussehen)}" />
-                <span class="ei-name">Ei {i + 1}{x.id === eiId && mehrere ? ' · angeklickt' : ''}</span>
-              </th>
-            {/each}
-          </tr>
-        </thead>
-        {#each abschnitte as a (a.titel)}
-          {@const zeilen = sichtbar(a)}
-          <tbody>
-            <tr class="abschnitt"><th scope="colgroup" colspan={anfang.length + 1}><Piktogramm name={a.zeichen} /> {a.titel}{#if a.info}<Info von={a.info} />{/if}</th></tr>
-            {#if a.fehlt}
-              <tr class="fehlt"><td colspan={anfang.length + 1}><Piktogramm name={a.fehltZeichen ?? 'kolben'} /> {a.fehlt}</td></tr>
-            {:else if zeilen.length === 0 && a.zeilen.length > 0}
-              <tr class="fehlt"><td colspan={anfang.length + 1}>Bei allen Eiern gleich.</td></tr>
-            {/if}
-            {#each zeilen as z (z.name)}
-              <tr class:unterschied={mehrere && !gleich(z)}>
-                <th scope="row">{z.name}{#if z.info}<Info von={z.info} />{/if}{#if z.zusatz}<span class="zusatz">{z.zusatz}</span>{/if}</th>
-                {#each z.werte as w, i (i)}
-                  <td class:weg={!spalten[i]?.da} class:bester={z.beste?.includes(i)}>{#if z.beste?.includes(i)}<span class="stern" aria-label="höchster Wert">★ </span>{/if}{w}</td>
-                {/each}
-              </tr>
-            {/each}
-          </tbody>
-        {/each}
-        <tfoot>
-          <tr>
-            <th scope="row">Entscheidung<Info von="halter" /></th>
-            {#each spalten as x (x.id)}
-              <td class="entscheidung">
-                {#if !x.da}
-                  <span class="klein leise">{abgegeben[x.id] ?? 'versorgt'}</span>
-                {:else if x.info.zustand === 'gelagert'}
-                  <Aktionsknopf art="klein" grund={pruefeAusbrueten(s, x.id)} onclick={() => spiel.tue((st) => bruteAus(st, x.id), 'Das Ei liegt jetzt im Nest.')}><Piktogramm name="ei" /> Selbst ausbrüten</Aktionsknopf>
-                  <Aktionsknopf art="leise klein" grund={pruefeEiAbgabe(s, x.id)} onclick={() => abgeben(x.id)}><Piktogramm name="person" /> An einen Halter</Aktionsknopf>
-                  <span class="klein leise">{halterBrief(x.id)}</span>
-                  <span class="klein leise">Erlös {formatGold(eiPreis(s, x.id))}</span>
+    <table class="vergleich" style:--spalten={anfang.length} style:--namensspalte={anfang.length > 2 ? '9.5rem' : '13rem'} style:--bild="{BILD}px" style:--bild-klein="{BILD_KLEIN}px">
+      <thead data-ei-kopf bind:this={kopf}>
+        <tr>
+          <th scope="col" class="leer"><span class="unsichtbar">Merkmal</span></th>
+          {#each spalten as x, i (x.id)}
+            {@const ergebnis = entschieden(x.info, x.da)}
+            <th scope="col" class:gewaehlt={x.id === eiId && mehrere} data-ei-spalte={x.id}>
+              <span class="ei-bild" class:weg={!x.da}><EiBild ei={x.info.aussehen} hoehe={BILD} alt="Ei {i + 1}: {schaleText(x.info.aussehen)}" /></span>
+              <span class="ei-name">Ei {i + 1}{x.id === eiId && mehrere ? ' · angeklickt' : ''}</span>
+              <span class="ei-entscheidung">
+                {#if ergebnis !== null}
+                  <span class="ei-ergebnis" tabindex="-1" data-ei-entschieden={x.id}><Piktogramm name={x.da ? 'ei' : 'person'} /> {ergebnis}</span>
                 {:else}
-                  <span class="klein leise">Brütet im Nest</span>
+                  <Aktionsknopf art={mehrere ? 'leise klein' : 'klein'} grund={pruefeAusbrueten(s, x.id)} onclick={() => ausbrueten(x.id)}><Piktogramm name="ei" /> Selbst ausbrüten</Aktionsknopf>
+                  <Aktionsknopf art="leise klein" grund={pruefeEiAbgabe(s, x.id)} onclick={() => abgeben(x.id)}><Piktogramm name="person" /> An einen Halter</Aktionsknopf>
                 {/if}
-              </td>
-            {/each}
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+              </span>
+            </th>
+          {/each}
+        </tr>
+      </thead>
+      {#each abschnitte as a (a.titel)}
+        {@const zeilen = sichtbar(a)}
+        <tbody>
+          <tr class="abschnitt"><th scope="colgroup" colspan={anfang.length + 1}><Piktogramm name={a.zeichen} /> {a.titel}{#if a.info}<Info von={a.info} />{/if}</th></tr>
+          {#if a.fehlt}
+            <tr class="fehlt"><td colspan={anfang.length + 1}><Piktogramm name={a.fehltZeichen ?? 'kolben'} /> {a.fehlt}</td></tr>
+          {:else if zeilen.length === 0 && a.zeilen.length > 0}
+            <tr class="fehlt"><td colspan={anfang.length + 1}>Bei allen Eiern gleich.</td></tr>
+          {/if}
+          {#each zeilen as z (z.name)}
+            <tr class:unterschied={mehrere && !gleich(z)}>
+              <th scope="row">{z.name}{#if z.info}<Info von={z.info} />{/if}{#if z.zusatz}<span class="zusatz">{z.zusatz}</span>{/if}</th>
+              {#each z.werte as w, i (i)}
+                <td class:weg={!spalten[i]?.da} class:bester={z.beste?.includes(i)}>{#if z.beste?.includes(i)}<span class="stern" aria-label="höchster Wert">★ </span>{/if}{w}</td>
+              {/each}
+            </tr>
+          {/each}
+        </tbody>
+      {/each}
+    </table>
     {#snippet fuss()}
       <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'temperatur' })}><Piktogramm name="temperatur" /> Brut: {BRUT.modi[s.bruthaus.modus].kurz}</button>
       <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
@@ -284,27 +307,74 @@
     align-items: center;
     margin-bottom: 0.4rem;
   }
-  .vergleich-rahmen {
-    overflow-x: auto;
-  }
+  /* Getrennte Ränder: Bei `collapse` blieben die Linien des stehenden Kopfs beim Scrollen zurück. Die Mindestbreite hält
+     je Spalte einen Knopf; im schmalen Fenster scrollt der Körper samt Kopf waagrecht. */
   .vergleich {
     width: 100%;
-    border-collapse: collapse;
+    min-width: calc(var(--namensspalte) + var(--spalten) * 11.5rem);
+    border-collapse: separate;
+    border-spacing: 0;
     table-layout: fixed;
     font-size: 0.92em;
+    view-timeline: --gelege block;
+    view-timeline-inset: 0px;
+  }
+  /* Der Kopf rückt beim Scrollen so weit nach oben hinaus, wie das Bild kleiner wird (`ei-schrumpfen`), und bleibt dann
+     stehen. Seine Höhe ändert sich dabei nicht, der Inhalt darunter springt also nicht. Browser ohne Animation am
+     Bildlauf schneiden das Bild stattdessen oben ab. Der Innenabstand des Fensterkörpers (0.75rem) zählt mit. */
+  .vergleich thead {
+    position: sticky;
+    z-index: 3;
+    top: calc(var(--bild-klein) - var(--bild) - 0.75rem);
+    background: var(--papier);
   }
   .vergleich thead th.leer {
-    width: 13rem;
+    width: var(--namensspalte);
   }
   .vergleich thead th {
-    vertical-align: bottom;
+    vertical-align: top;
     text-align: center;
-    padding: 0.2rem 0.4rem 0.4rem;
+    padding: 0 0.2rem 0.3rem;
     border-bottom: 2px solid rgb(110 80 40 / 0.35);
   }
   .vergleich thead th.gewaehlt {
     background: rgb(248 232 190 / 0.55);
     border-radius: 8px 8px 0 0;
+  }
+  .ei-bild {
+    display: block;
+    height: var(--bild);
+    transform-origin: bottom;
+    animation: ei-schrumpfen linear both;
+    animation-timeline: --gelege;
+    animation-range: exit-crossing 0% exit-crossing calc(var(--bild) - var(--bild-klein));
+  }
+  @keyframes ei-schrumpfen {
+    to { transform: scale(calc(var(--bild-klein) / var(--bild))); }
+  }
+  .ei-entscheidung {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.2rem;
+  }
+  /* Drei Eier bei großer Schrift: ohne Zeichen passen beide Knöpfe nebeneinander, der stehende Kopf bleibt flach */
+  @container (max-width: 19rem) {
+    .ei-entscheidung :global(.knopf) {
+      padding-inline: 0;
+    }
+    .ei-entscheidung :global(.knopf svg) {
+      display: none;
+    }
+  }
+  .ei-ergebnis {
+    font-weight: 400;
+  }
+  .ei-ergebnis :global(svg) {
+    vertical-align: -0.2em;
   }
   .ei-name {
     display: block;
@@ -322,8 +392,7 @@
   .abschnitt :global(svg) {
     vertical-align: -0.2em;
   }
-  .vergleich tbody th[scope='row'],
-  .vergleich tfoot th {
+  .vergleich tbody th[scope='row'] {
     text-align: left;
     font-weight: 600;
     padding: 0.25rem 0.6rem 0.25rem 0;
@@ -355,17 +424,5 @@
     font-style: italic;
     font-size: 0.92em;
     border-bottom: 1px dashed rgb(110 80 40 / 0.3);
-  }
-  .entscheidung {
-    display: table-cell;
-    padding-top: 0.6rem !important;
-    border-bottom: 0 !important;
-  }
-  .entscheidung :global(.aktion) {
-    margin: 0 0 0.35rem;
-    display: grid;
-  }
-  tfoot th {
-    padding-top: 0.6rem !important;
   }
 </style>

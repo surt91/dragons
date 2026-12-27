@@ -79,14 +79,25 @@ export const PRUEFEN = `(() => {
       linien.push({ el, x0: Math.max(r.left, clip.l), x1: Math.min(r.right, clip.r), y0, y1: y0 + breite, pfad: pfad(el) });
     }
   }
+  // Stehender Kopf (position: sticky) mit deckendem Grund, in dem der Text steht: Was darunter durchscrollt, ist verdeckt
+  const stehenderKopf = (el) => {
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.position === 'sticky' && /^rgb\\(/.test(s.backgroundColor)) return a;
+    }
+    return null;
+  };
   const verstoesse = [];
   for (const t of texte) {
     if (!t.oben) continue;
+    const kopf = stehenderKopf(t._el);
     for (const li of linien) {
       if (li.el.contains(t._el)) continue;
       const waag = Math.min(li.x1, t.x + t.b) - Math.max(li.x0, t.x);
       const senk = Math.min(li.y1, t.y + t.h - 2) - Math.max(li.y0, t.y + 2);
-      if (waag > 2 && senk > 0) verstoesse.push({ text: t.text, textPfad: t.el, linie: li.pfad, y: Math.round(li.y0) });
+      if (!(waag > 2 && senk > 0)) continue;
+      if (kopf && !kopf.contains(li.el) && kopf.contains(document.elementFromPoint(Math.max(li.x0, t.x) + waag / 2, (li.y0 + li.y1) / 2))) continue;
+      verstoesse.push({ text: t.text, textPfad: t.el, linie: li.pfad, y: Math.round(li.y0) });
     }
   }
   // Mauszeiger

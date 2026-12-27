@@ -103,11 +103,12 @@ export const PRUEFEN = `(() => {
       linien.push({ el, x0: Math.max(r.left, clip.l), x1: Math.min(r.right, clip.r), y0, y1: y0 + breite, pfad: pfad(el) });
     }
   }
-  // Stehender Kopf (position: sticky) mit deckendem Grund, in dem der Text steht: Was darunter durchscrollt, ist verdeckt
+  // Stehender Kopf (position: sticky) oder Zettel darüber (position: fixed) mit deckendem Grund, in dem der Text steht:
+  // Was darunter liegt oder durchscrollt, ist verdeckt
   const stehenderKopf = (el) => {
     for (let a = el; a && a !== document.body; a = a.parentElement) {
       const s = getComputedStyle(a);
-      if (s.position === 'sticky' && /^rgb\\(/.test(s.backgroundColor)) return a;
+      if ((s.position === 'sticky' || s.position === 'fixed') && /^rgb\\(/.test(s.backgroundColor)) return a;
     }
     return null;
   };
@@ -318,8 +319,8 @@ export const PRUEFEN = `(() => {
     }
   }
   // Rahmen, Schatten und Fokusringe werden vom Fensterkörper (Scrollbereich) nicht seitlich abgeschnitten
-  // Füllt eine Spielbühne den Bildschirm (ADR 0058), reichen sie und ihre Bänder gewollt von Rand zu Rand (der Fokusring
-  // liegt innen); was darin steht, wird gemessen wie sonst
+  // Füllt eine Spielbühne den Bildschirm (ADR 0058), liegen sie, ihre Bänder, das Bild und die Spalte daneben gewollt
+  // bündig am Bildschirmrand (der Fokusring liegt innen); was darin steht, wird gemessen wie sonst
   const abgeschnitten = [];
   for (const k of document.querySelectorAll('[data-fensterart] > [data-schnitt]')) {
     const kr = k.getBoundingClientRect();
@@ -340,8 +341,10 @@ export const PRUEFEN = `(() => {
       if (ausserhalb(el, k)) continue;
       const r = el.getBoundingClientRect();
       if (!r.width || r.right < links || r.left > rechts) continue;
-      if (k.closest('[data-fuellend]') && r.left <= links && r.right >= rechts) continue;
-      if (r.left - extra < links - 0.5 || r.right + extra > rechts + 0.5) {
+      const buendig = !!k.closest('[data-fuellend]');
+      const ueberLinks = r.left - extra < links - 0.5 && !(buendig && Math.abs(r.left - links) <= 0.5);
+      const ueberRechts = r.right + extra > rechts + 0.5 && !(buendig && Math.abs(r.right - rechts) <= 0.5);
+      if (ueberLinks || ueberRechts) {
         abgeschnitten.push({ el: pfad(el), r: [r.left, r.top, r.right, r.bottom].map(Math.round), extra: Math.round(extra), koerper: [Math.round(links), Math.round(rechts)] });
       }
     }

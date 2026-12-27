@@ -1,7 +1,6 @@
 /**
- * Füllende Spielbühne (ADR 0058; läuft mit der Oberflächenprüfung): Im Lauf der Ringvorführung, des Rennens und des
- * Zielschießens nimmt die Bühne fast den ganzen Bildschirm ein, Fenstertitel und Leiste ruhen; vor und nach dem Lauf steht der gewohnte Rahmen.
- * Der Kampf behält ihn auch im Lauf.
+ * Füllende Spielbühne (ADR 0058; läuft mit der Oberflächenprüfung): Im Lauf der Ringvorführung, des Rennens, des
+ * Zielschießens und des Kampfs nimmt die Bühne fast den ganzen Bildschirm ein, Fenstertitel und Leiste ruhen; vor und nach dem Lauf steht der gewohnte Rahmen.
  */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
@@ -354,9 +353,116 @@ test('Schießmeisterschaft: Die Zwischenwertung ist ganz zu sehen und mit der Ta
   await expect(page.locator('[data-minispiel="zielschiessen"]')).toBeFocused();
 });
 
-test('Kampf behält den Rahmen im Lauf', async ({ page }) => {
+/** Im Kampf steht die Spalte mit den Kommandos neben dem Bild; der Bericht liegt im Band darunter, wo auf 16:9 Platz übrig ist. */
+const ANTEILE_KAMPF = [
+  { breite: 1280, hoehe: 720, mindestens: 60 },
+  { breite: 1440, hoehe: 900, mindestens: 57 },
+  { breite: 1920, hoehe: 1080, mindestens: 72 },
+] as const;
+
+/** Höchste Höhe der Bänder im Kampf in rem: oben eine Zeile, unten vier Zeilen Bericht. */
+const BAENDER_KAMPF = { oben: 3.4, unten: 5.5 } as const;
+
+for (const [name, adresse] of [
+  ['Kampf', '/?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=5'],
+  ['Kampf-Probe', '/?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=5'],
+  ['Zweispieler-Kampf', '/?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-baender~D4~selbst&test=gut&halt=6'],
+] as const) {
+  test(`${name}: Die Bühne füllt den Bildschirm, Kommandos und Bericht stehen ganz da`, async ({ page }) => {
+    const s = new Spieler(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await s.gehe(adresse);
+    await expect(page.locator('[data-minispiel="kampf"][data-angehalten="ja"]')).toBeVisible({ timeout: s.ms(90_000) });
+    await expect(page.locator('[data-leiste]')).toBeHidden();
+    await expect(page.locator('[data-gangbericht]')).not.toHaveAttribute('data-gangbericht', 'keiner');
+    await expect(page.locator('[data-minispiel="kampf"]')).toHaveCSS('border-top-width', '0px');
+    for (const gross of [false, true]) {
+      await page.evaluate((g) => (document.documentElement.dataset['schrift'] = g ? 'gross' : 'normal'), gross);
+      for (const { breite, hoehe, mindestens } of ANTEILE_KAMPF) {
+        const wo = `${breite} × ${hoehe}${gross ? ', große Schrift' : ''}`;
+        await page.setViewportSize({ width: breite, height: hoehe });
+        await s.ruhe();
+        const l = await lage(page);
+        expect(l.anteil, `${wo}: Anteil der Bühne`).toBeGreaterThanOrEqual(mindestens);
+        expect(l.format, `${wo}: Seitenverhältnis`).toBeCloseTo(960 / 540, 2);
+        expect(Math.max(l.bedecktOben, l.bedecktUnten), `${wo}: Bänder über dem Bild`).toBeLessThanOrEqual(0.5);
+        expect(l.ausserhalb, `${wo}: alles auf dem Bildschirm`).toBeLessThanOrEqual(0.5);
+        expect(l.bandOben, `${wo}: Höhe des oberen Bandes in rem`).toBeLessThanOrEqual(BAENDER_KAMPF.oben);
+        expect(l.bandUnten, `${wo}: Höhe des unteren Bandes in rem`).toBeLessThanOrEqual(BAENDER_KAMPF.unten);
+        for (const e of [...await page.locator('[data-kommando]').all(), page.locator('[data-gangbericht]'), page.locator('[data-gangzahl]'), page.locator('kbd').getByText('Leertaste')]) {
+          await expect(e, `${wo}: ganz zu sehen`).toBeInViewport({ ratio: 0.99 });
+        }
+        // Die Spalte scrollt nicht und lässt dem Rahmen des gewählten Kommandos (4 px) rundum Platz
+        const spalte = await page.locator('[data-minispiel] [data-schnitt]').evaluate((e) => {
+          const [k, r] = [[...e.querySelectorAll('[data-kommando]')].map((x) => x.getBoundingClientRect()), e.getBoundingClientRect()];
+          return {
+            ueberlauf: e.scrollHeight - e.clientHeight,
+            rand: Math.min(...k.map((x) => Math.min(x.left - r.left, x.top - r.top, r.right - x.right, r.bottom - x.bottom))),
+          };
+        });
+        expect(spalte.ueberlauf, `${wo}: Spalte ohne Scrollen`).toBeLessThanOrEqual(0);
+        expect(spalte.rand, `${wo}: Platz für den Rahmen am Kommando`).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+}
+
+test('Kampf: Nichts springt beim Wechsel der Phasen und mit dem Spickzettel, danach steht der Rahmen wieder', async ({ page }) => {
   const s = new Spieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __lagen: Record<string, string[]>; __gesehen: string[] };
+    w.__lagen = {};
+    w.__gesehen = [];
+    const merke = (liste: string[], wert: string): void => void (liste.includes(wert) || liste.push(wert));
+    const sieh = (): void => {
+      const spiel = document.querySelector<HTMLElement>('[data-minispiel="kampf"]');
+      if (spiel) {
+        merke(w.__gesehen, `${spiel.dataset['phase']}${spiel.querySelector('[data-spickzettel]') ? '+Spickzettel' : ''}`);
+        for (const teil of ['canvas', '[data-band="oben"]', '[data-band="unten"]', '[data-gangzahl]', '[data-kommando="vorstoss"]', '[data-kommando="odem"]']) {
+          const k = spiel.querySelector(teil)?.getBoundingClientRect();
+          if (k) merke((w.__lagen[teil] ??= []), [k.x, k.y, k.width, k.height].map(Math.round).join(' '));
+        }
+      }
+      requestAnimationFrame(sieh);
+    };
+    requestAnimationFrame(sieh);
+  });
+  await s.gehe('/?demo=kampf#/stadt?fenster=minispiel:erster&test=gut');
+  const spiel = page.locator('[data-minispiel="kampf"]');
+  await expect(spiel).toHaveAttribute('data-gang', '2', { timeout: s.ms(60_000) });
+  await page.keyboard.press('h');
+  await expect(spiel).toHaveCount(0, { timeout: s.ms(100_000) });
+  const { lagen, gesehen } = await page.evaluate(() => {
+    const w = window as unknown as { __lagen: Record<string, string[]>; __gesehen: string[] };
+    return { lagen: w.__lagen, gesehen: w.__gesehen };
+  });
+  // Der Spickzettel steht, solange die Ansage zu deuten ist, und gibt das Bild frei, wenn die Drachen kämpfen
+  expect(gesehen).toEqual(expect.arrayContaining(['ansage', 'wahl', 'ansage+Spickzettel', 'wahl+Spickzettel', 'ausfuehrung', 'treffer', 'ende']));
+  expect(gesehen).not.toContain('treffer+Spickzettel');
+  for (const [teil, orte] of Object.entries(lagen)) expect(orte, `${teil} bleibt stehen`).toHaveLength(1);
+  await rahmenSteht(page, 'nach dem Kampf');
+});
+
+test('Kampf: Der Spickzettel ist ganz zu sehen und lässt den Gegner frei', async ({ page }) => {
+  const s = new Spieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await s.gehe('/?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7');
-  await expect(page.locator('[data-minispiel][data-angehalten="ja"]')).toBeVisible({ timeout: s.ms(60_000) });
-  await rahmenSteht(page, 'Kampf');
+  await expect(page.locator('[data-minispiel="kampf"][data-angehalten="ja"]')).toBeVisible({ timeout: s.ms(60_000) });
+  await page.keyboard.press('h');
+  const zettel = page.locator('[data-spickzettel]').filter({ visible: true });
+  for (const schrift of ['normal', 'gross']) {
+    await page.evaluate((x) => (document.documentElement.dataset['schrift'] = x), schrift);
+    await s.ruhe();
+    const [z, bild] = [(await zettel.boundingBox())!, (await page.locator('[data-minispiel] canvas').boundingBox())!];
+    expect(z.y, `${schrift}: im Bild`).toBeGreaterThan(bild.y);
+    // Links vom Pult des Richters und in der oberen Hälfte: Der Gegner steht rechts, auch der größte bleibt frei
+    expect(z.x + z.width, `${schrift}: linke Seite`).toBeLessThan(bild.x + bild.width * 0.42);
+    expect(z.y + z.height, `${schrift}: obere Hälfte`).toBeLessThan(bild.y + bild.height * 0.5);
+  }
+  // Auf schmaler Fläche steht er unter den Kommandos statt über dem kleinen Bild
+  await page.setViewportSize({ width: 760, height: 900 });
+  await s.ruhe();
+  await expect(zettel).toHaveCount(1);
+  expect((await zettel.boundingBox())!.y).toBeGreaterThan((await page.locator('[data-kommando="odem"]').boundingBox())!.y);
 });

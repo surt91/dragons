@@ -247,7 +247,7 @@
     justify-content: center;
     gap: var(--spiel-abstand);
     min-height: 0;
-    container-type: inline-size;
+    container: spielbuehne / inline-size;
     padding: var(--a3);
     border-radius: var(--rund-gross);
     background: var(--pergament);
@@ -406,6 +406,24 @@
     flex: 1 1 0;
     max-height: none;
     min-height: min(9rem, calc(100cqw * var(--leinwand-hoehe) / var(--leinwand-breite)));
+  }
+  /* Spalte neben dem Bild: eigenes Papier mit Kante, volle Höhe zwischen den Bändern, schmal, damit das Bild groß bleibt */
+  .fuellend .spielbuehne-mitte {
+    gap: 0;
+  }
+  .fuellend .spielbuehne-neben {
+    --fenstergrund: var(--papier-hell);
+    flex: 0 0 15rem;
+    padding: var(--a2);
+    background: var(--fenstergrund);
+    border-left: var(--rand);
+    box-shadow: var(--schatten-hoch);
+  }
+  @container (max-width: 52rem) {
+    .fuellend .spielbuehne-neben {
+      flex: 0 0 auto;
+      border-left: 0;
+    }
   }
   .fuellend .spielbuehne-flaeche {
     max-height: none;

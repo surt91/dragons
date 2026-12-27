@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BESONDERE_TAGE, KAMPF_TECHNIK, TECHNIK, TECHNIKEN, besondereTage, festtageImJahr, pruefeBesondererTag,
-  pruefeTechnik, pruefeTechnikUeben, pruefeVergessen, sichtbareInfo, technikInfo, technikWirkung, uebeTechnik, vergesseTechnik,
+  pruefeTechnik, pruefeTechnikUeben, sichtbareInfo, technikInfo, technikWirkung, uebeTechnik,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
 
@@ -61,14 +61,10 @@ describe('Techniken', () => {
     expect(sichtbareInfo(mitAlt, a).techniken.map((x) => x.id)).toEqual(['rammstoss']);
   });
 
-  it('höchstens vier aktive Techniken; Vergessen macht Platz', () => {
+  it('beliebig viele Techniken je Drache, aber keine zu jungen Schüler', () => {
     const { s, a } = gestuet(6);
-    const mitVier = aendereDrache(s, a, { techniken: { rammstoss: 3, kurzerAtem: 3, grosserAuftritt: 3, ruhigesAuge: 3 } });
-    expect(pruefeTechnik(mitVier, a, 'schweiffinte')).toMatch(/schon 4 Techniken/);
-    expect(pruefeVergessen(mitVier, a, 'schweiffinte')).toMatch(/kennt diese Technik nicht/);
-    const weniger = vergesseTechnik(mitVier, a, 'rammstoss');
-    expect(pruefeTechnik(weniger, a, 'schweiffinte')).toBeNull();
-    expect(besondereTage(weniger).uebrig).toBe(3);
+    const mitVielen = aendereDrache(s, a, { techniken: { rammstoss: 3, kurzerAtem: 3, grosserAuftritt: 3, langeGlut: 3, ruhigesAuge: 3 } });
+    expect(pruefeTechnik(mitVielen, a, 'schweiffinte')).toBeNull();
     const jung = fuegeTierHinzu(s, { geschlecht: 'maennlich', alter: 3 });
     expect(pruefeTechnik(jung.stand, jung.id, 'rammstoss')).toMatch(/zu jung/);
   });
@@ -77,8 +73,8 @@ describe('Techniken', () => {
     const { s, a } = gestuet(6);
     expect(pruefeTechnikUeben(s, a)).toBeNull();
     expect(pruefeTechnikUeben(aendereDrache(s, a, { techniken: { rammstoss: 3 } }), a)).toBeNull();
-    const mitVier = aendereDrache(s, a, { techniken: { rammstoss: 3, kurzerAtem: 3, grosserAuftritt: 3, ruhigesAuge: 3 } });
-    expect(pruefeTechnikUeben(mitVier, a)).toMatch(/schon 4 Techniken/);
+    const mitVielen = aendereDrache(s, a, { techniken: { rammstoss: 3, kurzerAtem: 3, grosserAuftritt: 3, langeGlut: 3, ruhigesAuge: 3 } });
+    expect(pruefeTechnikUeben(mitVielen, a)).toBeNull();
     expect(pruefeTechnikUeben(aendereDrache(s, a, { techniken: { rammstoss: 3, kurzerAtem: 3, schweiffinte: 3 } }), a)).toMatch(/schon alle Kampftechniken/);
   });
 });

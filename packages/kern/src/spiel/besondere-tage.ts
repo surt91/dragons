@@ -206,14 +206,10 @@ export interface TechnikInfo {
   /** Ruheständler, der die Technik beherrscht und das Üben verkürzt (Rufname), sonst `null`. */
   readonly mentor: string | null;
   readonly gelernt: boolean;
-  /** Begonnen oder gelernt (zählt zu den höchstens vier aktiven Techniken). */
+  /** Begonnen oder gelernt. */
   readonly aktiv: boolean;
   /** Warum gerade nicht geübt werden kann, oder `null`. Meistertechniken übt man nicht: Sie lehrt ein Coach. */
   readonly grund: string | null;
-}
-
-function aktiveTechniken(d: Pick<Drache, 'techniken'>): number {
-  return Object.entries(d.techniken ?? {}).filter(([id, t]) => t > 0 && Boolean(TECHNIKEN[id])).length;
 }
 
 /**
@@ -226,11 +222,6 @@ export function lehrauftragFuer(stand: Spielstand, drachenId: string): { coach: 
     if (coach.lehrauftrag?.drachenId === drachenId) return { coach, auftrag: coach.lehrauftrag };
   }
   return null;
-}
-
-/** Plätze der höchstens vier Techniken, die ein Drache belegt: begonnene, gelernte und eine, die ihm gerade gelehrt wird. */
-export function belegteTechnikPlaetze(stand: Spielstand, d: Pick<Drache, 'id' | 'techniken'>): number {
-  return aktiveTechniken(d) + (lehrauftragFuer(stand, d.id) ? 1 : 0);
 }
 
 /**
@@ -264,9 +255,6 @@ export function technikLernGrund(stand: Spielstand, drachenId: string, def: Tech
   if (gelehrt) {
     const t = TECHNIKEN[gelehrt.auftrag.technikId];
     return `${gelehrt.coach.name} lehrt ${d.rufname} gerade ${t?.name ?? 'eine Technik'}.`;
-  }
-  if (fortschritt === 0 && belegteTechnikPlaetze(stand, d) >= TECHNIK.maxAktiv) {
-    return `Erst eine vergessen: ${d.rufname} hat schon ${TECHNIK.maxAktiv} Techniken.`;
   }
   return null;
 }
@@ -366,21 +354,4 @@ export function uebeTechnik(stand: Spielstand, drachenId: string, technikId: str
 /** Zeile zur Wirkung einer gelernten Technik. */
 function gelerntZeile(def: TechnikDef): string {
   return `${def.name} gelernt, bei ${def.anwendungText}: ${wirkungText(def)}`;
-}
-
-/** Prüft, ob eine Technik vergessen werden kann (um Platz für eine neue zu machen); Grund oder `null`. */
-export function pruefeVergessen(stand: Spielstand, drachenId: string, technikId: string): string | null {
-  const d = eigenerImStall(stand, drachenId);
-  if (typeof d === 'string') return d;
-  if (!(d.techniken?.[technikId])) return `${d.rufname} kennt diese Technik nicht.`;
-  return null;
-}
-
-/** Vergisst eine (gelernte oder begonnene) Technik – kein besonderer Tag nötig. */
-export function vergesseTechnik(stand: Spielstand, drachenId: string, technikId: string): Spielstand {
-  const grund = pruefeVergessen(stand, drachenId, technikId);
-  if (grund) throw new Spielfehler('vergessenNichtMoeglich', grund);
-  const d = stand.drachen[drachenId]!;
-  const { [technikId]: _, ...techniken } = d.techniken ?? {};
-  return mitDrache(stand, { ...d, techniken });
 }

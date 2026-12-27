@@ -177,8 +177,6 @@ export const TECHNIK = {
   tage: 3,
   /** Übungstage, wenn ein älterer Ruheständler des Gestüts die Technik beherrscht und als Mentor hilft (ADR 0022). */
   tageMitMentor: 2,
-  /** Höchstens so viele Techniken (gelernt oder begonnen) je Drache. */
-  maxAktiv: 4,
   /** Erfahrung in der Disziplin je Übungstag (vor der Dämpfung zur Obergrenze). */
   erfahrung: 0.5,
   /** Erschöpfung je Übungstag. */

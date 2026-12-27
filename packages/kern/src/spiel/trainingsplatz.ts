@@ -9,7 +9,7 @@
  *   mit seinem Bezug, ohne Gegnerfeld (im Übungskampf gegen einen zweiten eigenen Drachen), ohne Start und ohne Änderung am Stand – kein Lohn, kein verbrauchter Tag, keine
  *   Erfahrung, keine Bindung (das hält ADR 0014 ein: Minispiele mit Folgen bleiben die seltenen Höhepunkte).
  * - **Lehrauftrag:** Ein Coach der Disziplin lehrt einem Drachen nebenher eine Meistertechnik, einen Drachen zur Zeit,
- *   `LEHRAUFTRAG.wochen` Wochen lang. Der Auftrag belegt beim Drachen einen der vier Technikplätze. Er endet ohne
+ *   `LEHRAUFTRAG.wochen` Wochen lang. Er endet ohne
  *   Technik, wenn der Coach entlassen wird (der Auftrag hängt am Coach) oder der Drache den Stall verlässt (Verkauf,
  *   Vermittlung, Ruhestand, Abschied); das meldet der Wochenlauf.
  */
@@ -389,7 +389,7 @@ function coachVon(stand: Spielstand, coachId: string): Personal | string {
 /**
  * Prüft einen Lehrauftrag: Ein Coach der Disziplin (nicht der Stallbursche) lehrt einem Drachen eine Meistertechnik,
  * wenn die Anlage der Disziplin die nötige Stufe hat, er gerade niemanden sonst lehrt und der Drache die Technik lernen
- * kann (Alter, Rennklasse, freier Technikplatz). Grund oder `null`.
+ * kann (Alter, Rennklasse, nicht schon gelernt). Grund oder `null`.
  */
 export function pruefeLehrauftrag(stand: Spielstand, coachId: string, drachenId: string, technikId: string): string | null {
   const coach = coachVon(stand, coachId);

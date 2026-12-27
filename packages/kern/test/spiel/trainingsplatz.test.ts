@@ -178,8 +178,9 @@ describe('Meistertechniken: Lehrauftrag', () => {
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'langerAtem')).toBeNull();
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', laeufer, 'sogflug')).toMatch(/nur im Flugrennen/);
     expect(pruefeLehrauftrag(s, 'niemand', flieger, 'sogflug')).toMatch(/nicht angestellt/);
-    const voll = aendereDrache(s, flieger, { techniken: { rammstoss: 3, kurzerAtem: 3, schweiffinte: 3, grosserAuftritt: 3 } });
-    expect(pruefeLehrauftrag(voll, 'flugjockey-wendel', flieger, 'sogflug')).toMatch(/Erst eine vergessen/);
+    // Keine Grenze je Drache (ADR 0060)
+    const vielKoenner = aendereDrache(s, flieger, { techniken: { rammstoss: 3, kurzerAtem: 3, schweiffinte: 3, grosserAuftritt: 3 } });
+    expect(pruefeLehrauftrag(vielKoenner, 'flugjockey-wendel', flieger, 'sogflug')).toBeNull();
     expect(pruefeLehrauftrag(mitTechnik(s, flieger, 'sogflug'), 'flugjockey-wendel', flieger, 'sogflug')).toMatch(/beherrscht/);
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'sogflug')).toBeNull();
     // Ein Coach lehrt einen Drachen zur Zeit.
@@ -188,13 +189,12 @@ describe('Meistertechniken: Lehrauftrag', () => {
     expect(() => beginneLehrauftrag(s, 'flugjockey-wendel', laeufer, 'langerAtem')).toThrow(/lehrt schon/);
   });
 
-  it('nach einer Jahreszeit gelernt, ohne besondere Tage; der Auftrag belegt einen Technikplatz', () => {
+  it('nach einer Jahreszeit gelernt, ohne besondere Tage; solange übt der Drache nichts anderes', () => {
     let { s, laeufer } = gestuet(7);
     s = baue(stellePersonalEin(s, 'flugjockey-wendel'), 'flugparcours', 2);
     s = aendereDrache(s, laeufer, { techniken: { rammstoss: 3, kurzerAtem: 3, grosserAuftritt: 3 } });
     s = beginneLehrauftrag(s, 'flugjockey-wendel', laeufer, 'langerAtem');
     const tage = s.zuwendung.tage;
-    // Vier Plätze: drei Techniken und der Lehrauftrag.
     expect(pruefeTechnik(s, laeufer, 'schweiffinte')).toMatch(/lehrt Wurm gerade Langer Atem/);
     expect(lehrauftraege(s)).toMatchObject([{ drache: 'Wurm', technik: 'Langer Atem', wochen: 0, gesamt: LEHRAUFTRAG.wochen }]);
     s = wochen(s, LEHRAUFTRAG.wochen - 1);

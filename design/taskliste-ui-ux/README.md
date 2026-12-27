@@ -5,7 +5,7 @@ Quelle: [UI/UX-Review 2026-12-26](../reviews/2026-12-26-ui-ux-review.md). Der Au
 | Block | Inhalt | Stand |
 |---|---|---|
 | [1 – Wege und Fenster](1-wege-und-fenster.md) | U1, U8, U11, U3, U4, U2, U6, U7, U9, U10, U5, U13, A8-Knöpfe, A6 | gebaut, (abzunehmen) offen |
-| [2 – Minispiele](2-minispiele.md) | M1, M2, M3, M4, A5, A8-Richter | offen |
+| [2 – Minispiele](2-minispiele.md) | M1, M2, M3, M4, A5, A8-Richter | gebaut |
 | [3 – Bilder](3-bilder.md) | A1, A2, A3, A4, A8-Stall, A8-Karte, A8-Pfeile | gebaut, (abzunehmen) offen |
 
 U12 (Tutorial) entfällt: bleibt, wie es ist (Auftraggeber 2026-12-26).

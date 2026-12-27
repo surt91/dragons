@@ -41,7 +41,7 @@
   let importVorschau = $state.raw<{ paket: GelesenesPaket; dateiname: string } | null>(null);
   const zeit = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const atelierPortraets = $derived(reiter === 'spielstand' ? Object.keys(ladePortraets()).length : 0);
-  const atelierDekos = $derived(Object.keys(atelierDeko.datensaetze).length);
+  const atelierDekos = $derived(Object.values(atelierDeko.datensaetze).filter((d) => d.fassungen.length > 0).length);
 
   /** Alle eigenen Drachen nach Wohnort, in der Reihenfolge, in der auch Box und Steckbrief blättern. */
   const wohnorte = $derived(reiter !== 'funktionen' ? [] : drachenNachWohnort(s).map(({ ort, drachen }) => ({

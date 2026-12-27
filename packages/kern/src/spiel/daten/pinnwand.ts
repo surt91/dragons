@@ -110,6 +110,7 @@ export const PINNWAND_BRIEF = {
   ehreneinladung: false,
   // hat einen eigenen Eintrag (`besuch`)
   besuch: false,
+  atelier: false,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /** Anlass eines Zeitungsausschnitts über das Aushängeschild eines Rivalen. */

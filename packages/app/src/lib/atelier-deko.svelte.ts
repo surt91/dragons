@@ -6,7 +6,7 @@
  */
 import {
   type BildDekoDatensatz, type MusterbuchFassung, ersetzeAlleDekos, ladeAlleDekos, loescheFassung, setzeAktiveFassung,
-  speichereFassung,
+  speichereEntwuerfe, speichereFassung, type WartendeEntwuerfe,
 } from './atelier-speicher.ts';
 
 class AtelierDekoZustand {
@@ -60,6 +60,11 @@ class AtelierDekoZustand {
   async uebernehmeFassung(fassung: MusterbuchFassung): Promise<void> {
     const satz = await speichereFassung(fassung);
     this.aktualisiere(fassung.bildId, satz);
+  }
+
+  /** Entwürfe zur Wahl bereitlegen bzw. mit `null` verwerfen. */
+  async setzeEntwuerfe(bildId: string, entwuerfe: WartendeEntwuerfe | null): Promise<void> {
+    this.aktualisiere(bildId, await speichereEntwuerfe(bildId, entwuerfe));
   }
 
   async waehleFassung(bildId: string, fassungId: string | null): Promise<void> {

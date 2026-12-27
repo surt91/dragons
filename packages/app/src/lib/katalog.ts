@@ -243,7 +243,7 @@ export const KATALOG = {
   schierlampe: e('labor', 'Schierlampe', 'Leuchtet ins Ei: Geschlecht, Vitalität und Elementanlage. Mit ihr zeigen die Laborgeräte ihren Bereich schon im Ei.'),
   wissenschaftler: e('labor', 'Wissenschaftler', 'Ersetzen Laborgeräte und bringen dauerhafte Gestüts-Vorteile: Talentspäher beim Training, Tierärztin bei Erholung und Schonung, Farbkundler bei Glanz und Präsentation, Anatomin bei Brut und Wachstum.'),
   codex: e('labor', 'Codex', 'Das Sammelbuch deines Labors. Es hält alle Arten, Hybride, Farbschläge, erforschten Anlagen und Mutationen fest, die dein Gestüt bisher kennengelernt hat.'),
-  atelier: e('gestuet', 'Atelier der Malerin', 'Die Malerin malt gegen Gold dein Wappen neu. Mit einem eigenen Bildserver erstellt sie zudem Drachen-Porträts und neue Raumgestaltungen. Nach einem Ausbau malt sie kostenlos nach; das Original bleibt abrufbar.'),
+  atelier: e('gestuet', 'Atelier der Malerin', 'Die Malerin ändert dein Wappen, mit eigenem Bildserver malt sie auch Porträts und Räume. Du kannst dabei weiterspielen: Ist sie fertig, schreibt sie dir. Nach einem Ausbau malt sie den Raum kostenlos neu; das Original bleibt abrufbar.'),
 
   // ------------------------------------------------------------ Gestüt und Geld
   gold: e('gestuet', 'Gold', 'Dein Geld liegt in der Truhe. Futter, Unterhalt und Personal kosten jede Woche.'),

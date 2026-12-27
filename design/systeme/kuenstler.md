@@ -18,7 +18,7 @@ Ohne Server ist das Spiel vollständig: Dann ist die Malerin „Auf Reisen“, u
    - Alles, was eine Spielwirkung hat, gibt es auch ohne Künstler. Ein Beispiel ist das Porträt in der Ahnengalerie: Ohne Künstler ist es ein gerendertes Porträt im Rahmen.
    - Kunst ist damit eine freiwillige Geldsenke für wohlhabende Gestüte.
 2. **Treu zu den Genen.** Bilder eigener Drachen entstehen immer mit dem gerenderten Drachen als Referenz bzw. Strukturvorlage. Eine automatische Prüfung stellt sicher, dass Silhouette und Farben zum Drachen passen.
-3. **Die Spielwelt verdeckt die Wartezeit.** Ein Auftrag wird sofort im Hintergrund erzeugt, geliefert wird mit der Post der nächsten Woche. Ist der Server bei Lieferung nicht erreichbar, heißt es: „Die Farbe ist noch nicht trocken.“ Geliefert wird später.
+3. **Die Spielwelt verdeckt die Wartezeit.** Ein Auftrag wird sofort im Hintergrund gemalt, der Spieler kann das Atelier verlassen und weiterspielen. Sind die Bilder fertig, schreibt die Malerin einen Brief ([ADR 0010](../entscheidungen/0010-kuenstler-bilder-zur-laufzeit.md), Nachtrag 2026-12-27).
 4. **Der Spieler behält die Wahl.** Bei vielen Aufträgen legt die Malerin 2–3 Entwürfe vor, und der Spieler wählt einen aus. Jedes Bild lässt sich ablehnen (einmal kostenlos neu malen) und jederzeit durch das Original ersetzen.
 5. **Die Simulation bleibt unberührt.** Bilder werden getrennt vom Spielstand gespeichert. Ein Spielstand ohne Bilder bleibt gültig und zeigt dann die Standardbilder.
 

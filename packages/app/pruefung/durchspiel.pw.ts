@@ -39,6 +39,8 @@
  *   (unterwegs, das Fernrohr von der Werkbank fehlt) → Planung gesperrt → Box leer und Steckbrief „unterwegs“ → eine Woche:
  *   Brief von unterwegs, am Anschlagbrett nicht nennbar → Rückkehr als Halt mit Brief, Buch „gelungen“ → Fernrohr
  *   fertigen → Himmelsgletscher planen und aufbrechen → Wochen weiter bis zur Rückkehr → Buch.
+ * - Atelier (ADR 0010) mit nachgestelltem Bildserver: Lupe auf der Ansicht → Auftrag → Fenster zu und Seite neu geladen,
+ *   während sie malt → Brief der Malerin → „Ins Atelier“ → Lupe auf einem Entwurf → nach erneutem Laden noch da → übernehmen.
  * - Horn-Abenteuer (ADR 0032) im Vorführstand `horn`: Gerücht im Abenteuerbuch → Gerücht nachgehen auf den Wolkenkamm
  *   (Wolkenwand → Windscharte am selben Tag, 1. Probe allein misslingt, 2. am nächsten Tag gelingt → Kessel → Prüfung →
  *   Geschenk am dritten Tag mit geöffneten Wesenswahlen) → Beiname im Steckbrief, Fundstück in Buch und Vitrine, Wandkarte.
@@ -2625,6 +2627,98 @@ test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsab
     return { portraets: Object.keys(portraets).length, dekos: alle.length };
   });
   pruefe(wieder.portraets === 1 && wieder.dekos === 1, `Atelier-Bilder wiederhergestellt (${JSON.stringify(wieder)})`);
+});
+
+test('Atelier: Die Malerin malt weiter, wenn man geht, und schreibt, sobald die Entwürfe fertig sind', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const j = new Jahr(s);
+
+  // Nachgestellter Bildserver: nimmt alles an, malt aber erst fertig, wenn `trocken` gilt
+  let trocken = false;
+  let auftraege = 0;
+  let gemalt = '';
+  /** Lädt die Seite wirklich neu (nicht nur den Teil hinter `#`); der Stand kommt aus dem Browserspeicher. */
+  const ladeNeu = async (adresse: string): Promise<void> => {
+    await page.goto('about:blank');
+    await s.gehe(adresse);
+  };
+  const kopf = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  await page.route('http://localhost:8188/**', async (route) => {
+    const pfad = new URL(route.request().url()).pathname;
+    const json = (inhalt: unknown) => route.fulfill({ headers: kopf, json: inhalt });
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: kopf });
+    if (pfad.startsWith('/object_info')) return json({ TextEncodeQwenImage21: {} });
+    if (pfad === '/upload/image') return json({ name: 'vorlage.webp' });
+    if (pfad === '/prompt') return json({ prompt_id: `p${++auftraege}` });
+    if (pfad.startsWith('/history/')) {
+      const id = pfad.split('/').at(-1)!;
+      return json(trocken ? { [id]: { outputs: { speichern: { images: [{ filename: `${id}.png` }] } } } } : {});
+    }
+    return route.fulfill({ headers: kopf, contentType: 'image/png', body: Buffer.from(gemalt, 'base64') });
+  });
+
+  await j.neuesSpiel();
+  await ladeNeu('/#/stadt?fenster=atelier');
+  pruefe(await s.klickeSelektor('[data-atelier-speichern]'), 'Bildserver eingetragen');
+  pruefe(await s.klickeSelektor('[data-atelier-reiter="umdekorieren"]'), 'Reiter Umdekorieren');
+  await s.bilderFertig();
+  // Der „gemalte“ Entwurf: die Ansicht umgefärbt, so besteht er die Strukturprüfung
+  gemalt = await page.locator('.atelier-deko-bild').evaluate((bild) => {
+    const i = bild as HTMLImageElement;
+    const c = document.createElement('canvas');
+    c.width = i.naturalWidth / 2;
+    c.height = i.naturalHeight / 2;
+    const g = c.getContext('2d')!;
+    g.filter = 'hue-rotate(120deg) saturate(2.5)';
+    g.drawImage(i, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png').split(',')[1]!;
+  });
+
+  const gross = page.locator('[data-grossansicht]');
+  await page.locator('[data-atelier-umdekorieren] [data-lupe]').first().click();
+  await expect(gross.locator('img')).toBeVisible();
+  await s.foto('atelier-lupe-ansicht');
+  await page.keyboard.press('Escape');
+  await expect(gross).toHaveCount(0);
+  await expect(page.locator('[data-atelier-umdekorieren]')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Kupfer & Buntglas' }).click();
+  await page.getByRole('button', { name: /^Entwürfe malen/ }).click();
+  await expect(page.locator('[data-atelier-auftrag="kontor"]')).toBeVisible();
+  await s.foto('atelier-malt');
+
+  // Weggehen ohne Rückfrage, dann die Seite neu laden: Der bezahlte Auftrag läuft weiter
+  await page.keyboard.press('Escape');
+  pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'Atelier schließt ohne Rückfrage');
+  await expect.poll(() => auftraege).toBeGreaterThan(0);
+  const vorher = auftraege;
+  await ladeNeu('/#/hof');
+  await expect.poll(() => auftraege).toBeGreaterThan(vorher);
+  trocken = true;
+  pruefe((await s.warteAufMeldung('Die Entwürfe für dein Kontor sind fertig', 30000)).includes('sind fertig'), 'Meldung: Entwürfe fertig');
+
+  // Brief → Ins Atelier
+  await ladeNeu('/#/kontor?fenster=post');
+  await page.getByRole('button', { name: /Deine Entwürfe sind fertig/ }).click();
+  await s.bilderFertig();
+  await s.ruhe();
+  await s.foto('atelier-brief');
+  await page.locator('[data-ins-atelier]').click();
+  const karten = page.locator('[data-atelier-entwuerfe] .atelier-entwurf-karte');
+  await expect(karten).toHaveCount(3);
+  await s.bilderFertig();
+  await s.foto('atelier-entwuerfe');
+  await karten.nth(1).locator('[data-lupe]').click();
+  await expect(gross.getByRole('img', { name: /^Entwurf 2/ })).toBeVisible();
+  await s.foto('atelier-lupe-entwurf');
+  await page.keyboard.press('Escape');
+
+  // Die Entwürfe warten auch nach einem Neuladen, bis einer gewählt ist
+  await ladeNeu('/#/stadt?fenster=atelier');
+  await expect(karten).toHaveCount(3);
+  await karten.first().getByRole('button', { name: /übernehmen/ }).click();
+  await expect(karten).toHaveCount(0);
+  await expect(page.locator('[data-atelier-musterbuch]')).toContainText('Kupfer');
 });
 
 test('Mehrere Gestüte: alten Einzelstand übernehmen, zweites gründen, wechseln, umbenennen, löschen', async ({ page }) => {

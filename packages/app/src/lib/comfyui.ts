@@ -163,16 +163,19 @@ export async function pruefeQwenFaehigkeit(
   }
 }
 
+/** Geduld je Bild (Schritte zu 1,2 s, gut 15 Minuten): Der Server malt vielleicht erst anderes, und niemand muss davor warten. */
+const WARTESCHRITTE = 800;
+
 /** Führt einen ComfyUI-Workflow aus und liefert das erzeugte Bild als `Blob`. */
 export async function fuehreComfyWorkflowAus(
   konfig: BildserverKonfig,
   workflow: Record<string, unknown>,
   clientId: string,
-  optionen: { readonly fetchFn?: typeof fetch; readonly warteMs?: number; readonly maxSchritte?: number } = {},
+  optionen: { readonly fetchFn?: typeof fetch; readonly warteMs?: number; readonly maxSchritte?: number; readonly signal?: AbortSignal } = {},
 ): Promise<Blob> {
   const fetchFn = optionen.fetchFn ?? fetch;
   const warteMs = optionen.warteMs ?? 1200;
-  const maxSchritte = optionen.maxSchritte ?? 60;
+  const maxSchritte = optionen.maxSchritte ?? WARTESCHRITTE;
   const url = serverBasisUrl(konfig.adresse);
   const headers = { ...serverHeader(konfig), 'Content-Type': 'application/json' };
 
@@ -186,9 +189,14 @@ export async function fuehreComfyWorkflowAus(
   const h = serverHeader(konfig);
   for (let i = 0; i < maxSchritte; i++) {
     if (warteMs > 0) await new Promise((r) => setTimeout(r, warteMs));
+    optionen.signal?.throwIfAborted();
     const hist = await fetchFn(`${url}/history/${daten.prompt_id}`, { headers: h });
     if (!hist.ok) continue;
-    const eintrag = (await hist.json()) as Record<string, { outputs?: Record<string, { images?: { filename: string; subfolder?: string; type?: string }[] }> }>;
+    const eintrag = (await hist.json()) as Record<string, {
+      status?: { status_str?: string };
+      outputs?: Record<string, { images?: { filename: string; subfolder?: string; type?: string }[] }>;
+    }>;
+    if (eintrag[daten.prompt_id]?.status?.status_str === 'error') throw new Error('Der Bildserver konnte das Bild nicht malen.');
     const ausgabe = eintrag[daten.prompt_id]?.outputs;
     if (!ausgabe) continue;
     for (const knoten of Object.values(ausgabe)) {

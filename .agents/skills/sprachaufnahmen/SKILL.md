@@ -28,6 +28,7 @@ Wünsche in die Beschreibung übersetzen, zum Beispiel:
 | „tiefer Märchenonkel“ | „very deep warm bass voice, slowly telling a fairy tale by the fireplace“ |
 | „monoton“ | lebendigere Vorlage, nicht andere Modelleinstellungen |
 | schnelleres Tempo | Vorlage mit `ffmpeg -af atempo=1.2` straffen; Qwen hat beim Klonen keinen Tempo-Regler |
+| Stimme gerät ins Rufen (Grundton um 300 Hz, auch bei Männern) | Vorlagentext ohne Ausrufezeichen, Beschreibung mit „low pitch“ und „speaking calmly“ statt „loud“ oder „commanding“ |
 | seltsame Betonung | mehrere Fassungen mit anderem Seed, die beste wählen lassen |
 
 ## Texte aufnehmen

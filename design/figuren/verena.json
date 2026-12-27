@@ -1,0 +1,116 @@
+{
+  "$schema": "./schema.json",
+  "id": "verena",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Verena",
+  "anrede": "Anatomin",
+  "rufname": "Verena",
+  "rolle": "Labor-Anatomin für Körperbau, Kopf-, Flügel- und Potenzial-Genetik",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 45,
+    "wirkung": "pragmatisch, bodenständig-gelehrt, Mitte vierzig"
+  },
+  "ort": "Eigenes Gestüt (Labor, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (Bewerberin)",
+    "Labor (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)"
+  ],
+  "kennungen": {
+    "stimme": "verena",
+    "personal": "anatomin-verena",
+    "portraetSchluessel": "portraets/anatomin",
+    "figurSchluessel": "labor/anatomin"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/anatomin.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/labor/anatomin.webp"
+  },
+  "aussehen": {
+    "statur": "kräftig-praktisch, unprätentiös",
+    "gesicht": "rundliches, sommersprossiges Gesicht mit ruhigen grauen Augen und nüchtern-aufmerksamem Ausdruck",
+    "haare": "kurzes, praktisches dunkelblondes Haar",
+    "merkmale": [
+      "Zeichenbleistift hinter dem rechten Ohr",
+      "graue Leinenschürze mit zwei Taschen über dunkelblauem Hemd",
+      "Lupe an Messingkette und offenes Anatomie-Skizzenbuch in den Händen"
+    ],
+    "kleidung": "dunkelblaues Arbeitshemd mit gekrempelten Ärmeln, graue Leinenschürze, dunkelbrauner Wollrock über dunkler Hose, derbe braune Schnürstiefel",
+    "farbpalette": [
+      "Stahlblau",
+      "Leinengrau",
+      "Dunkelbraun",
+      "Dunkelblond"
+    ],
+    "requisiten": [
+      "Bleistift hinterm Ohr",
+      "Lupe an Kette",
+      "Leder-Skizzenbuch mit Drachen-Anatomie"
+    ],
+    "haltung": "ruhig, sachlich beobachtend, hält ihr Skizzenbuch griffbereit"
+  },
+  "charakter": {
+    "wesen": [
+      "nüchtern",
+      "scharfsinnig",
+      "trocken humorvoll",
+      "praktisch",
+      "sorgfältig"
+    ],
+    "staerken": [
+      "erkennt verdeckte Flügel-, Körperbau- und Potenzialanlagen schon am Wuchs",
+      "zeichnet und dokumentiert jede anatomische Besonderheit akribisch"
+    ],
+    "eigenheiten": [
+      "vertraut Knochen mehr als Menschenworten",
+      "streut völlig ernst trockene Pointen ein (z. B. wo ein Drache kitzlig ist)"
+    ],
+    "hintergrund": "Eine erfahrene Naturforscherin ohne Standesdünkel, die lieber im Arbeitshemd am Tier untersucht als vom Katheder herab redet.",
+    "drachenbezug": "Geht unsentimental, aber respektvoll und kundig mit Drachen um – kennt jeden Wirbel und jeden Flügelansatz."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "nüchtern, gleichmäßig, sachlich mit trockenem Humor",
+    "satzbau": "klare, knappe Beobachtungssätze mit unerwartet trockener Pointe",
+    "wortschatz": [
+      "Knochenbau",
+      "Flügelanlagen",
+      "Wirbel",
+      "Wuchs",
+      "Potenzial"
+    ],
+    "musterzitate": [
+      "Knochen lügen nicht. Sie reden nur leise.",
+      "Halt ihn bitte kurz fest. Er ist kitzlig hinter dem dritten Wirbel."
+    ],
+    "stilgrenzen": [
+      "kein Überschwang und kein Pathos",
+      "nicht schrill oder aufgeregt",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "tiefer, nüchterner Alt",
+    "klang": "klar, geerdet und trocken",
+    "tempo": "gleichmäßig, unaufgeregt",
+    "spielweise": "nüchtern, gleichmäßig, trockener Humor",
+    "abgrenzung": "trockener und augenzwinkernder als die strengere Marga; weniger warm-weich als Hella; ruhiger als Rieke"
+  },
+  "beziehungen": [
+    {
+      "zu": "lorenz",
+      "art": "Labor-Kollege; bildet mit ihrer Nüchternheit das Gegenstück zu seiner Farbbegeisterung"
+    },
+    {
+      "zu": "spieler",
+      "art": "angestellte Anatomin im Labor"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "packages/app/src/raeume/bilder/labor/anatomin.herkunft.json"
+  ]
+}

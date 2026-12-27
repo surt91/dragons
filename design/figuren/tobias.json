@@ -1,0 +1,34 @@
+{
+  "$schema": "./schema.json",
+  "id": "tobias",
+  "tiefe": "randfigur",
+  "gruppe": "auftraggeber",
+  "name": "Tobias",
+  "anrede": "Malermeister",
+  "rolle": "Malermeister in Kupfertal und Zuchtauftraggeber",
+  "geschlecht": "maennlich",
+  "ort": "Kupfertal (Werkstatt)",
+  "auftritte": [
+    "Briefe: Zuchtaufträge (sucht einen Drachen mit ganz besonderem Erscheinungsbild für seine Werkstatt)"
+  ],
+  "kennungen": {
+    "auftraggeber": "malermeister"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "freundlich, farbfroh und kunstinteressiert",
+    "brief": {
+      "gruss": "Mit bunten Grüßen",
+      "unterschrift": "Malermeister Tobias"
+    },
+    "musterzitate": [
+      "Für meine Werkstatt suche ich einen Drachen mit ganz besonderem Aussehen."
+    ],
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

@@ -78,7 +78,7 @@
     "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 4; nur in Stichproben gehört"
   },
   "handlerin": {
-    "figur": "Schau-Handlerin Ammerland", "spielweise": "gelassen, fließend, anspruchsvoll, aber freundlich",
+    "figur": "Schau-Handlerin Helene Ammerland", "spielweise": "gelassen, fließend, anspruchsvoll, aber freundlich",
     "text": "Kopf hoch, Schultern zurück, und jetzt langsam an den Richtern vorbei. Sehr schön! Siehst du, wie das Licht auf den Schuppen spielt? Genau so gewinnt man.",
     "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German ballet-mistress type, woman of thirty-five, silky low mezzo, composed, flowing pace, demanding but kind, native German speaker." },
     "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"

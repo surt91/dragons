@@ -213,7 +213,7 @@ export const GERAETE: Readonly<Record<GeraetId, GeraetDef>> = {
   pigmentprisma: { id: 'pigmentprisma', name: 'Pigmentprisma', preis: 400, zeigt: 'die Gene für Farbe und Schimmer', ort: 'labor', stellplaetze: 2, amEi: true },
   blutprobenkasten: { id: 'blutprobenkasten', name: 'Blutprobenkasten', preis: 350, zeigt: 'wer Erbkrankheiten verdeckt trägt', ort: 'labor', stellplaetze: 1, amEi: true },
   erbfolgeAbakus: { id: 'erbfolgeAbakus', name: 'Erbfolge-Abakus', preis: 600, zeigt: 'mögliche Kinder einer Verpaarung', ort: 'labor', stellplaetze: 2, amEi: false },
-  schierlampe: { id: 'schierlampe', name: 'Schierlampe', preis: 250, zeigt: 'Geschlecht, Vitalität und Element schon im Ei', ort: 'bruthaus', stellplaetze: 0, amEi: true },
+  schierlampe: { id: 'schierlampe', name: 'Schierlampe', preis: 250, zeigt: 'Geschlecht, Lebenskraft und Element schon im Ei', ort: 'bruthaus', stellplaetze: 0, amEi: true },
   knochenleuchte: { id: 'knochenleuchte', name: 'Knochenleuchte', preis: 450, zeigt: 'das Potenzial eines Drachen', ort: 'labor', stellplaetze: 2, amEi: true },
   musterlinse: { id: 'musterlinse', name: 'Musterlinse', preis: 350, zeigt: 'die Gene für das Muster', ort: 'labor', stellplaetze: 1, amEi: true },
   skelettspiegel: { id: 'skelettspiegel', name: 'Skelettspiegel', preis: 400, zeigt: 'die Gene für Körperbau und Kopf, auch verdeckte', ort: 'labor', stellplaetze: 2, amEi: true },
@@ -282,7 +282,7 @@ export const FACHGEBIETE = {
   },
   anatomin: {
     name: 'Anatomin', deckt: ['skelettspiegel', 'knochenleuchte'], geraetText: 'der Skelettspiegel und die Knochenleuchte',
-    dauerBonusText: 'Stärkt die Vitalität neuer Gelege und schützt Jungtiere im Wachstum.',
+    dauerBonusText: 'Stärkt die Lebenskraft neuer Gelege und schützt Jungtiere im Wachstum.',
   },
 } as const satisfies Readonly<Record<WissenschaftlerFach, FachgebietDef>>;
 
@@ -324,7 +324,7 @@ export const STALLBURSCHE: PersonalKandidat = {
 export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
   { id: 'flugjockey-wendel', name: 'Flugjockey Wendel', rolle: 'coach', disziplin: 'rennen', stufe: 3, gehalt: 15, handgeld: 100 },
   { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, gehalt: 30, handgeld: 300 },
-  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 15, handgeld: 100 },
+  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Helene Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 15, handgeld: 100 },
   { id: 'schiessmeister-konrad', name: 'Schießmeister Konrad', rolle: 'coach', disziplin: 'zielschiessen', stufe: 3, gehalt: 15, handgeld: 100 },
   // Name vorläufig, abzunehmen.
   { id: 'arenameister-bruno', name: 'Arenameister Bruno', rolle: 'coach', disziplin: 'kampf', stufe: 3, gehalt: 15, handgeld: 100 },

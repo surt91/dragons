@@ -10,6 +10,8 @@ import { type BesondereTage, besondereTage } from './besondere-tage.ts';
 import { type Verborgenes, bindungsZuwachs, deckeAuf, mitBindung, mitLebensbuch, saisonSchluessel, verborgenes } from './drachenleben.ts';
 import { eigeneDrachen, festerZufall, fuelleText, halterDef, hebeGlanz, idNummer, istEigen, kannFliegen, JAHRESZEIT_NAMEN, kalender, lebensphase, mitDrache, phaenotypVon } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichVorhaben } from './sprechtexte.ts';
 import {
   type Brief, type Drache, type EntfallenesVorhaben, type Ereignis, type GewaehltesVorhaben, type Jahreszeit, type Lebensphase,
   type Spielstand, Spielfehler,
@@ -191,6 +193,7 @@ export function schliesseVorhabenAb(stand: Spielstand): { stand: Spielstand; ere
   const d = v.ziel ? (s.drachen[v.ziel] ?? null) : null;
   const halter = d?.beiHalter ? halterDef(d.beiHalter.id).name : '';
   const ereignisse: Ereignis[] = [];
+  let geheimnis: Parameters<typeof sprichVorhaben>[1] = null;
   const absaetze = [fuelleText(def.abschluss.text, d, { halter })];
   if (d && def.fuer === 'vermittelter') {
     s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'besuch', text: fuelleText(VORHABEN_TEXTE.besuchLebensbuch, d, { gestuet: s.gestuet.name }) }));
@@ -200,13 +203,17 @@ export function schliesseVorhabenAb(stand: Spielstand): { stand: Spielstand; ere
       const r = deckeAuf(d, was, s.woche, 'vorhaben');
       s = mitDrache(s, r.drache);
       ereignisse.push(r.ereignis);
+      geheimnis = 'entdeckt';
       absaetze.push(fuelleText(VORHABEN_TEXTE.entdeckt, d, { entdeckung: r.ereignis.text }));
-    } else if (def.deckAuf) absaetze.push(fuelleText(VORHABEN_TEXTE.nichtsNeues, d));
+    } else if (def.deckAuf) {
+      geheimnis = 'nichtsNeues';
+      absaetze.push(fuelleText(VORHABEN_TEXTE.nichtsNeues, d));
+    }
   }
   if (def.ruf) s = { ...s, gestuet: { ...s.gestuet, ruf: Math.min(100, s.gestuet.ruf + def.ruf) } };
   const betreff = fuelleText(def.abschluss.betreff, d);
   s = schreibeBrief(s, {
-    art: 'vorhaben', absender: ABSENDER.stallbursche, betreff, text: absaetze.join('\n\n'),
+    art: 'vorhaben', absender: ABSENDER.stallbursche, betreff, text: absaetze.join('\n\n'), aufnahmen: aufnahmen(sprichVorhaben(v.id, geheimnis)),
     folgen: [...def.abschluss.folgen.map((f) => fuelleText(f, d)), ...(def.ruf ? [`Ruf +${def.ruf}`] : [])], ...(d ? { drachenId: d.id } : {}),
   });
   ereignisse.unshift({ art: 'vorhaben', text: `${def.name}: ${betreff}.`, ...(d ? { drachenId: d.id } : {}) });

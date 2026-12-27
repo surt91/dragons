@@ -13,13 +13,13 @@ export const bienenwachs = {
       nichtIm: 'winter', // Bienen fliegen nicht, der Schwarm hängt im Grünen
       mindestPhase: 'halbstarker',
       titel: 'Imker Bodes Bienenstand',
-      text: 'Am sonnigen Waldrand vor Lindenau stehen Imker Bodes geflochtene Strohkörbe. Er prüft den steifen Reiterhandschuh. „Mein Bienenwachs-Sattelfett macht selbst hundertjähriges Leder wieder weich – doch mein stärkstes Volk ist geschwärmt und hängt hoch in einer Linde über dem Bach.“',
+      text: 'Am sonnigen Waldrand vor Lindenau stehen Imker Bodes geflochtene Strohkörbe. Er prüft den steifen Reiterhandschuh. „Mein Bienenwachs-Sattelfett macht selbst hundertjähriges Leder wieder weich. Aber mein stärkstes Volk ist geschwärmt. Es hängt hoch in einer Linde über dem Bach.“',
       passtZu: { wesen: ['gelassen', 'vorsichtig'] },
       wahl: [
         {
           text: 'Dem Imker beim Einfangen helfen',
           ergebnis: {
-            text: 'Bode reicht dir den leichten Fangkasten und den Raucher. „Wenn dein Drache ruhig bleibt, bekommen wir den Schwarm heil in den Korb.“',
+            text: 'Bode reicht dir den leichten Fangkasten und den Rauchbläser. „Wenn dein Drache ruhig bleibt, bekommen wir den Schwarm heil in den Korb.“',
             bindung: 1.5, schliesstAb: true,
           },
         },
@@ -66,7 +66,7 @@ export const bienenwachs = {
           },
         },
         {
-          text: 'Mit dem Raucher beruhigen',
+          text: 'Mit dem Rauchbläser beruhigen',
           ergebnis: {
             text: 'Du lässt den Rauch langsam aufsteigen, bis das Summen leiser wird und der Schwarm in den Korb sinkt. Bode schenkt dir Sattelfett und erzählt von sieben stummen Eichen, unter denen ein Namensband ruht.',
             bindung: 2.5, gegenstand: 'sattelfett', geruecht: 'namensband', schliesstAb: true,

@@ -1,0 +1,31 @@
+{
+  "$schema": "./schema.json",
+  "id": "mechthild",
+  "tiefe": "randfigur",
+  "gruppe": "tauschzuechter",
+  "name": "Mechthild",
+  "anrede": "Züchterin",
+  "rolle": "Züchterin vom Drachenhof Rosental (Deckanfragen)",
+  "geschlecht": "weiblich",
+  "ort": "Drachenhof Rosental (Rosental)",
+  "auftritte": [
+    "Briefe: Deckanfragen für eigene Männchen des Spielers"
+  ],
+  "kennungen": {
+    "deckAnfrager": "rosental"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "herzlich und züchterisch-kollegial",
+    "brief": {
+      "gruss": "Herzliche Grüße aus dem Rosental",
+      "unterschrift": "Züchterin Mechthild"
+    },
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

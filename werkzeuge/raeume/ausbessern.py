@@ -43,7 +43,7 @@ BILDER = Path("packages/app/src/raeume/bilder")
 WERKZEUG = "werkzeuge/raeume/ausbessern.py"
 VORHER = "23527f27"
 #: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht
-NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175"}
+NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175", "trophaeenzimmer/vitrine-2": "d71dd885"}
 GUETE = {1: 85, 2: 80}      # wie nachbessern.py
 
 Punkt = tuple[float, float]
@@ -415,7 +415,30 @@ def _wegrand(ref: Image.Image) -> Image.Image:
     return Image.fromarray((b * (1 - w[..., None]) + stueck * w[..., None]).round().clip(0, 255).astype(np.uint8))
 
 
+# Vitrine Stufe 2: Beim Zusammensetzen mit der Wandvorlage wurden Beine und Tischkante beschnitten. Das Rohbild hat sie ganz,
+# aber nur in 1×; das Modell zieht sie in 2× nach.
+_VITRINE_KASTEN: Kasten = (96, 656, 704, 864)
+_VITRINE_ROH = PAPIER / "abschnitte/trophaeenzimmer-2/vitrine/s21-roh.png"
+_VITRINE_PROMPT = (
+    "Upscale and refine this hand-coloured pen drawing of the lower part of a glass display case on a low wooden table in front of a "
+    "panelled wall to crisp high resolution. Keep every object, line, moulding, wood grain, proportion, colour and tone 100% identical "
+    "in the exact same position. The dark wooden table has one straight board and four complete, straight, solid wooden legs with "
+    "clean ink outlines: two in front, two behind, all standing firmly on the floorboards. Behind and below the table the wall panelling, "
+    "the skirting board and the floorboards run straight and level, in soft shadow. Add nothing new, no text. ") + STIL
+
+
+def _vitrine_fuesse(ref: Image.Image) -> Image.Image:
+    roh = Image.open(_VITRINE_ROH).convert("RGB").resize((1600, 1800), Image.LANCZOS).crop(_mal(_VITRINE_KASTEN, 2))
+    m = Image.new("L", ref.size, 0)
+    ImageDraw.Draw(m).rectangle((92, 1464 - 1312, 1164, 1692 - 1312), fill=255)
+    aus = ref.copy()
+    aus.paste(roh, (0, 0), m.filter(ImageFilter.GaussianBlur(2)))
+    return aus
+
+
 STELLEN: dict[str, Stelle] = {
+    "vitrine-fuesse": Stelle("trophaeenzimmer/vitrine-2", _VITRINE_KASTEN, (((153, 722), (648, 722), (648, 835), (153, 835)),),
+                             _VITRINE_PROMPT, seed=1, weich=4, vorarbeit=_vitrine_fuesse),
     **{f"weg-{j}": Stelle(f"hof/hof-{j}", _WEG_KASTEN, (((1005, 758), (1112, 758), (1112, 875), (1005, 875)),), None, seed=0, weich=4, vorarbeit=_wegrand) for j in ("fruehling", "sommer", "herbst")},
     "tuer-1": _tuer(1, None, 2), "tuer-2": _tuer(2, 502, 2), "tuer-3": _tuer(3, 502, 3, hoch=40),
     "eingang-1": _eingang(1), "eingang-2": _eingang(2),

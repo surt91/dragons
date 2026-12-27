@@ -1,0 +1,90 @@
+{
+  "$schema": "./schema.json",
+  "id": "hollerbusch",
+  "tiefe": "nebenfigur",
+  "gruppe": "halter",
+  "name": "Hanne Hollerbusch",
+  "rufname": "Hanne Hollerbusch",
+  "rolle": "Kräutergärtnerin in Kaltfurt und warmherzige Drachenhalterin",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 65,
+    "wirkung": "freundlich-altmodisch, ländlich, Mitte sechzig"
+  },
+  "ort": "Kaltfurt (Kräutergarten)",
+  "auftritte": [
+    "Halter-Briefe: Schlupfbriefe, Erfolgsbriefe und Abschiedsbriefe"
+  ],
+  "kennungen": {
+    "stimme": "hollerbusch",
+    "halter": "hollerbusch"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "gemütlich",
+      "liebevoll",
+      "naturverbunden",
+      "behutsam",
+      "altmodisch-herzlich"
+    ],
+    "staerken": [
+      "bietet jungen und ruhigen Drachen ein friedliches Zuhause im Kräutergarten"
+    ],
+    "eigenheiten": [
+      "belohnt ihre Drachen mit frischer Minze und Sonnenplätzen zwischen Lavendel und Holunder"
+    ],
+    "hintergrund": "Pflegt in Kaltfurt einen großen, duftenden Kräutergarten, in dem ihre Drachen ohne jeden Turnierdruck zwischen den Beeten schlafen.",
+    "drachenbezug": "Hält Drachen als Familientiere ohne Wettbewerbs-Vorliebe; wichtig sind ihr Wärme, Ruhe und gute Pflege."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "warm, behaglich, leicht altmodisch und freundlich",
+    "satzbau": "gemütliche, bildhafte Sätze aus dem Gartenalltag",
+    "wortschatz": [
+      "Kräutergarten",
+      "Lavendel",
+      "Salbei",
+      "Minze",
+      "Holunder",
+      "Beete"
+    ],
+    "brief": {
+      "stil": "liebevoll und beschaulich",
+      "gruss": "Herzliche Grüße aus dem Kräutergarten",
+      "unterschrift": "Hanne Hollerbusch"
+    },
+    "musterzitate": [
+      "Schon jetzt schläft er am liebsten zwischen dem Lavendel.",
+      "Zur Belohnung gab es frische Minze und Sonne im Kräutergarten."
+    ],
+    "stilgrenzen": [
+      "kein sportlicher Ehrgeiz und keine Härte",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "weiche, leicht brüchige ältere Frauenstimme",
+    "klang": "freundlich, ländlich und leicht singend",
+    "tempo": "langsam, gemächlich",
+    "spielweise": "langsam, leicht singend, freundlich brüchig",
+    "abgrenzung": "wärmer, ländlicher und singender als die nachdenkliche, tiefere Odila"
+  },
+  "beziehungen": [
+    {
+      "zu": "ricarda",
+      "art": "wohnt wie sie in Kaltfurt, lebt aber das genaue Gegenstück zu Ricardas sportlichem Ehrgeiz"
+    },
+    {
+      "zu": "spieler",
+      "art": "treue Halterin für Eier und vermittelte Drachen"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/zucht.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

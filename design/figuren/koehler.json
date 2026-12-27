@@ -1,0 +1,84 @@
+{
+  "$schema": "./schema.json",
+  "id": "koehler",
+  "tiefe": "nebenfigur",
+  "gruppe": "welt",
+  "name": "Der alte Köhler",
+  "rufname": "der alte Köhler",
+  "rolle": "Eigenbrötlerischer Köhler tief im Bergwald, Hüter des Meilers und der Buchenasche",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 78,
+    "wirkung": "hochbetagt, verwittert, Ende siebzig"
+  },
+  "ort": "Lichtung tief im Bergwald (Kohlenmeiler)",
+  "auftritte": [
+    "Abenteuerkette 'Meilerasche' (steinei-meiler: bittet um Hilfe gegen den Wind am Meiler und schenkt feine warme Buchenasche für das Steinei)"
+  ],
+  "kennungen": {
+    "stimme": "koehler"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "eigenbrötlerisch",
+      "wachsam",
+      "dankbar",
+      "naturkundig",
+      "knorrig"
+    ],
+    "staerken": [
+      "hört am Knistern und Rauch seines Meilers sofort, ob die Glut ruhig schläft oder durchbricht"
+    ],
+    "eigenheiten": [
+      "bekommt selten Besuch im Wald und brummt erst, taut bei echter Hilfe aber ehrlich auf",
+      "kann in Gefahr plötzlich dringlich werden, sonst murmelt er langsam vor sich hin"
+    ],
+    "hintergrund": "Lebt allein an seinem lehmbedeckten Kohlenmeiler tief im Bergwald. Seine feine, milde Buchenasche ist die einzige Wärme, die das eisige Steinei behutsam bis in den Kern lösen kann.",
+    "drachenbezug": "Staunt mit ehrlichem Respekt, wenn ein Drache sich ruhig gegen die Böen vor seinen Meiler stellt."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "knorrig, schlicht, brummig-dankbar, im Notfall plötzlich dringlich",
+    "satzbau": "einfache, kurze, teils gemurmelte Sätze",
+    "wortschatz": [
+      "Meiler",
+      "Wind",
+      "Mantel",
+      "Buchenasche",
+      "Rauch",
+      "glüht"
+    ],
+    "musterzitate": [
+      "Wenn der Wind durchbricht, brennt mir alles ab. Hilf mir, dann bekommst du die feinste Buchenasche aus dem Herz!",
+      "So eine Hilfe hatte ich noch nie."
+    ],
+    "stilgrenzen": [
+      "kein gebildeter Stadt- oder Amtston",
+      "keine langen Reden",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "sehr alte, raue, brüchige Männerstimme",
+    "klang": "brüchig, rau, murmelnd mit plötzlicher Dringlichkeit",
+    "tempo": "langsam, bedächtig, kann bei Gefahr kurz anziehen",
+    "spielweise": "sehr alt, brüchig, langsam, murmelnd",
+    "abgrenzung": "viel älter, brüchiger und murmelnder als Bertram; viel tiefer und schwerer als der helle, quirlige Meister Zahnrad"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "dankbarer Waldeinsiedler, der dem Gestüt für das Steinei hilft"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/abenteuerketten/meilerasche.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/steinernes-ei.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "werkzeuge/stimmen/rollen.json"
+  ]
+}

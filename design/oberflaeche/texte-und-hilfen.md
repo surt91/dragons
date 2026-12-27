@@ -27,6 +27,7 @@ Hat ein Brief eine Folge für das Spiel, steht sie als eigene kurze Zeile unter 
 - Aktiv, Gegenwart.
 - Ein Wort je Sache (siehe [feste Begriffe](#feste-begriffe)). Ein Begriff des Spiels steht nie ohne Info-Zeichen in seiner Nähe.
 - Keine Klammern, keine Schachtelsätze, keine Aufzählung im Fließtext.
+- **Leicht verständlich, auch für jüngere Spieler:** einfache, klare Alltagswörter statt veralteter Fremdwörter oder Behördendeutsch, besonders bei bodenständigen Figuren. Gedankenstriche (`–`) und komplexerer Satzbau bleiben wenigen ausgewählten Figuren vorbehalten (etwa Gräfin Adelheid, Dr. Ottilie, Odila, Verband und Hofmarschallamt); alle anderen sprechen in kurzen, klaren Sätzen mit Punkt und Komma.
 - Zahlen nur, wenn der Spieler damit entscheidet.
 - Ein gesperrter Knopf nennt in einem Satz, was fehlt: „Kein freies Nest.“ Der Satz erscheint als Zettel, sobald man über den Knopf fährt, damit gesperrte Knöpfe in der Reihe stehen bleiben (Auftraggeber, 2026-12-11).
 - Die Statuszeile bleibt kurz: Sie sagt, was ein Klick tut.
@@ -76,7 +77,7 @@ Beispiel Alltag:
 
 ## Figurenstimmen
 
-Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme – in der Oberfläche und in Alltagsbriefen im „du“-Ton (ohne „Ihrzen“), nur der Verband und amtliche Urkunden siezen gehoben. Jede Figur hat auch eine hörbare Stimme, und Briefe und Abenteuer werden vorgelesen ([ADR 0059](../entscheidungen/0059-sprachausgabe-stimmen.md)): Texte so schreiben, dass sie laut gelesen gut klingen, und nach einer Änderung neu aufnehmen (Skill `sprachaufnahmen`).
+Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme – in der Oberfläche und in Alltagsbriefen im „du“-Ton (ohne „Ihrzen“), nur der Verband und amtliche Urkunden siezen gehoben. Die verbindlichen Steckbriefe aller Figuren (Charakter, Aussehen, Sprachstil, Stilgrenzen, Stimmprofil) liegen im [Figurenverzeichnis](../figuren/README.md) (`design/figuren/<id>.json`). Bei neuen Figuren, neuen Textgruppen (Briefserien, Sprüche, Abenteuerketten) und vor neuen Sprachaufnahmen werden alle betroffenen Texte zusammen mit dem Steckbrief einem schreibfreien Prüfunteragenten zur Konsistenz-, Register- und Stilprüfung vorgelegt (Fakten wie Alter/Lebenswelt, Verständlichkeit, Satzbau, Stilgrenzen). Jede Figur hat auch eine hörbare Stimme, und Briefe und Abenteuer werden vorgelesen ([ADR 0059](../entscheidungen/0059-sprachausgabe-stimmen.md)): Texte so schreiben, dass sie laut gelesen gut klingen, und nach einer Änderung neu aufnehmen (Skill `sprachaufnahmen`).
 
 - **Stallbursche Jost:** bodenständig, warm, hilfsbereit („Die Tröge sind voll …“, „Herzliche Grüße aus dem Stall“).
 - **Verband der Drachenzüchter & Festkomitee:** amtliche Schreiben gehoben im „Sie“-Ton (`AMTLICHER_GRUSS`); Festtags-Einladungen herzlich im „du“-Ton ohne Regeln oder Zahlen.
@@ -84,7 +85,7 @@ Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme 
 - **Die neun Halter (`daten/zucht.ts`):** jeder mit eigenem Schlupf-Akzent, Erfolgs-Akzent und Briefgruß passend zu Beruf und Ort (Kräutergarten, Imkerei, Schmiede, Pfarrgarten, Hof Moosgrund, Salzhafen, Schloss Rosenhag, Schule Birkenried, Post Wegscheid).
 - **Kundschafterin Merle (`daten/expeditionen.ts`):** trocken-praktisch, scharfblickend, besonnen gegenüber Wetter und Gefahren.
 - **Odila vom Bergsee & Autor des Abenteuerbuchs:** Odila ruhig, chronistisch, mit Blick für alte Geschichten; der Buchautor schreibt knappe Vermutungen in der Ich-Form, keine Spielhinweise.
-- **Personal & Stadtfiguren (`PersonFenster`, Stadt-Fenster, Atelier):** jedes Mitglied des Personals (alle elf Angestellten), Drachenhändlerin Rieke, Krämer Kaspar, Meister Zahnrad, Vermittlerin Agathe, Frau Siegelmann und die Malerin sprechen in je drei eigenen, kurzen Sätzen im „du“-Ton, die sich abwechseln (`lib/sprueche.ts` in der App).
+- **Personal & Stadtfiguren (`PersonFenster`, Stadt-Fenster, Atelier):** jedes Mitglied des Personals (alle elf Angestellten), Drachenhändlerin Rieke, Krämer Kaspar, Meister Zahnrad, Vermittlerin Agathe, Frau Siegelmann und Malerin Flora sprechen in je drei eigenen, kurzen Sätzen im „du“-Ton, die sich abwechseln (`lib/sprueche.ts` in der App).
 
 ## Erklärungen bei Bedarf: das Info-Zeichen
 

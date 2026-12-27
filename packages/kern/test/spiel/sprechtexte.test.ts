@@ -42,6 +42,7 @@ describe('Aufnahmeliste', () => {
       });
     }
     expect(genannt.size).toBeGreaterThan(20);
+    expect([...genannt.values()].some((ort) => ort.startsWith('vorhaben:'))).toBe(true);
     expect([...genannt].filter(([id]) => !bekannt.has(id))).toEqual([]);
   }, 60000);
 

@@ -31,7 +31,7 @@ export const burgbrunnen = {
           text: 'Die Laterne hinablassen',
           voraussetzungen: [{ art: 'gegenstand', gegenstand: 'laterne' }, { art: 'gegenstand', gegenstand: 'seil' }],
           ergebnis: {
-            text: 'Im Lichtkegel zeigt sich ein Nestloch in der Mauer mit zwei empörten Uhuküken – tiefer auf einem Sims sitzt ein drittes und schreit.',
+            text: 'Im Lichtkegel zeigt sich ein Nestloch in der Mauer mit zwei empörten Uhuküken. Tiefer auf einem Sims sitzt ein drittes und schreit.',
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
@@ -39,7 +39,7 @@ export const burgbrunnen = {
           text: '{name} hineinsehen lassen',
           oeffnetDurch: { art: 'wesen', zug: 'mutig' },
           ergebnis: {
-            text: '{name} schiebt den Kopf bis zu den Schultern in den Schacht. Nach lautem Gezeter fährt {er} zurück – auf der Nase klebt eine Feder.',
+            text: '{name} schiebt den Kopf bis zu den Schultern in den Schacht. Nach lautem Gezeter fährt {er} zurück. Auf der Nase klebt eine Feder.',
             bindung: 2, stimmung: 2, schliesstAb: true,
           },
         },

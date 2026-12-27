@@ -1,0 +1,121 @@
+{
+  "$schema": "./schema.json",
+  "id": "ottilie",
+  "tiefe": "hauptfigur",
+  "gruppe": "rivale",
+  "name": "Ottilie Silberquell",
+  "anrede": "Dr.",
+  "rufname": "Dr. Ottilie Silberquell",
+  "rolle": "Rivalin – forschende Gelehrte von Gestüt Silberquell (Regionalliga, Zielschießen)",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 60,
+    "wirkung": "gelehrt, wach, freundlich-forschend, um die sechzig"
+  },
+  "ort": "Gestüt Silberquell",
+  "auftritte": [
+    "Rivalen-Übersicht und RivaleFenster (Porträt, Charakterprofil, Verhältnis)",
+    "Vorstellungsszenen und Rivalen-Briefe",
+    "Hofbesuche (BesuchFenster)",
+    "Wettbewerbe (Aushängeschilder im Zielschießen, Regionalliga)"
+  ],
+  "kennungen": {
+    "stimme": "ottilie",
+    "rivale": "silberquell",
+    "portraetSchluessel": "portraets/zuechter-silberquell"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/zuechter-silberquell.webp",
+    "ganzkoerper": null,
+    "siegel": [
+      "packages/app/src/stil/papier/siegel-silberquell.webp"
+    ]
+  },
+  "aussehen": {
+    "statur": "schlank, aufrecht, professoral-gepflegt",
+    "gesicht": "freundliches, kluges Gesicht mit feinen Fältchen, wachen Augen hinter runder Messingbrille und interessiertem Lächeln",
+    "haare": "silberweißes Haar mit Mittelscheitel ordentlich im Nacken zum Knoten gebunden",
+    "merkmale": [
+      "runde Messingbrille",
+      "silberweißes, mittelgescheiteltes Haar",
+      "schiefergraue hochgeschlossene Jacke mit weichem weißem Halstuch"
+    ],
+    "kleidung": "schiefergraue, ordentlich geknöpfte Gelehrten-Jacke mit dezent gepufften Schultern über einem locker geschlungenen weißen Seidentuch",
+    "farbpalette": [
+      "Schiefergrau",
+      "Silberweiß",
+      "Cremeweiß",
+      "Messing"
+    ],
+    "requisiten": [
+      "runde Messingbrille",
+      "Zuchttabellen und Abhandlungen"
+    ],
+    "haltung": "aufmerksam zugewandt, blickt forschend über und durch die Brille"
+  },
+  "charakter": {
+    "wesen": [
+      "neugierig",
+      "gelehrt",
+      "kollegial",
+      "genau",
+      "wissbegierig"
+    ],
+    "staerken": [
+      "züchtet systematisch nach Tabellen und wertet jede Generation aus",
+      "freut sich aufrichtig über spannende Zuchtergebnisse – auch bei Konkurrenten"
+    ],
+    "eigenheiten": [
+      "denkt oft laut und stellt sofort Nachfragen nach Linien, Eltern und Gründen",
+      "schreibt über jedes Gelege eine kleine Abhandlung"
+    ],
+    "hintergrund": "Eine promovierte Naturforscherin, die Gestüt Silberquell wie ein lebendiges Forschungslabor führt. Ein Sieg interessiert sie weniger als das 'Warum' dahinter.",
+    "drachenbezug": "Fasziniert von Erbgängen, Schimmer und Präzision im Zielschießen; nennt ihre Tiere Lichtzirkel, Silberblick oder Funkenschrift."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "lebhaft neugierig, kollegial, genau und laut denkend",
+    "satzbau": "abwechslungsreich mit eingestreuten Rückfragen und kurzen Gedankenpausen vor wichtigen Begriffen",
+    "wortschatz": [
+      "Linie",
+      "Generationen",
+      "Tabellen",
+      "Abhandlung",
+      "untersuchen",
+      "interessant"
+    ],
+    "brief": {
+      "stil": "kollegial, wissbegierig, fragt nach Gründen und Abstammung",
+      "gruss": "Mit kollegialem Gruß",
+      "unterschrift": "Dr. Ottilie Silberquell"
+    },
+    "musterzitate": [
+      "Interessant, höchst interessant! Siehst du diese Linie hier?",
+      "Warum nur? Das müssen wir genauer untersuchen."
+    ],
+    "stilgrenzen": [
+      "nie gehässig oder neidisch auf Siege",
+      "nie trocken-abweisend wie eine Bürokratin",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "warme, mittlere Frauenstimme",
+    "klang": "lebhaft, gebildet und freundlich-forschend",
+    "tempo": "lebendig mit kleinen Pausen vor wichtigen Wörtern",
+    "spielweise": "lebhaft neugierig, denkt laut",
+    "abgrenzung": "viel lebhafter und wärmer als Gräfin Adelheid oder Marga; forscher und gebildeter als Hanne Hollerbusch"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "kollegiale Rivalin im Zielschießen; schätzt fachlichen Austausch auf Augenhöhe"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/rivalen.ts",
+    "packages/kern/src/spiel/daten/besuch.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "design/oberflaeche/texte-und-hilfen.md"
+  ]
+}

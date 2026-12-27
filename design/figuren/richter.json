@@ -1,0 +1,59 @@
+{
+  "$schema": "./schema.json",
+  "id": "richter",
+  "tiefe": "randfigur",
+  "gruppe": "institution",
+  "name": "Turnierrichter",
+  "rolle": "Unbenannter männlicher Wertungsrichter bei Schau- und Turnierwettbewerben",
+  "geschlecht": "maennlich",
+  "ort": "Festplatz (Richterpult im Schauring)",
+  "auftritte": [
+    "Minispiel Schau / Ringvorführung (steht als Ganzkörperfigur hinter dem Richterpult)"
+  ],
+  "kennungen": {
+    "figurSchluessel": "figuren/richter"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/richter.webp"
+  },
+  "aussehen": {
+    "merkmale": [
+      "schwarzer Zylinder mit rotem Hutband",
+      "runde Messingbrille und grauer gezwirbelter Schnurrbart",
+      "dunkelgrüner Gehrock und hölzernes Klemmbrett in beiden Händen"
+    ],
+    "kleidung": "dunkelgrüner Gehrock über olivbrauner Weste und weißem Halstuch, grau gestreifte Hose, schwarze Lackschuhe",
+    "farbpalette": [
+      "Tannengrün",
+      "Schwarz",
+      "Karmesinrot",
+      "Steingrau"
+    ],
+    "requisiten": [
+      "Zylinder mit rotem Band",
+      "Klemmbrett"
+    ]
+  },
+  "sprache": {
+    "register": "sie",
+    "ton": "stumm im Bild; steht als Offizieller für die sachliche Wertung des Festkomitees",
+    "stilgrenzen": [
+      "tritt nicht als redender Dialogpartner auf"
+    ]
+  },
+  "beziehungen": [
+    {
+      "zu": "verband",
+      "art": "Wertungsrichter im Auftrag des Verbands und Festkomitees"
+    },
+    {
+      "zu": "richterin",
+      "art": "Kollegin am Richterpult"
+    }
+  ],
+  "quellen": [
+    "packages/app/src/raeume/README.md",
+    "packages/app/src/raeume/bilder/figuren/richter.herkunft.json"
+  ]
+}

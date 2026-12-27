@@ -578,7 +578,7 @@ export const EHRENGAST = {
       + 'Wir laden Sie beide herzlich als Ehrengäste zu den Königlichen Wettbewerben ein.\n\nMit vorzüglicher Hochachtung\nDas Hofmarschallamt',
     folgen: [
       '{name} darf in der Königlichen Liga starten: Schau, Rennen und Zielschießen',
-      'Dort bringt {name} schon ein Platz in der oberen Hälfte Ruf',
+      'Dort bringt dir mit {name} schon ein Platz in der oberen Hälfte Ruf',
     ],
   },
 } as const satisfies {
@@ -624,11 +624,11 @@ export const FESTTAGE: readonly FesttagDef[] = [
   { wocheImJahr: 14, name: 'Erntefest', kampf: 'spieltag',
     einladung: 'Die Scheunen sind voll, und auf dem Festplatz duftet es nach frischem Brot. Sei unser Gast beim Erntefest.' },
   { wocheImJahr: 17, name: 'Herbstmarkt', meisterschaft: 'zielschiessen', kampf: 'spieltag',
-    einladung: 'Händler aus dem ganzen Tal bauen ihre Stände auf, und zwischen den Buden ist Platz für die Drachen. Wir laden dich zum Herbstmarkt ein: Es geht um die Schießmeisterschaft.' },
+    einladung: 'Händler aus dem ganzen Tal bauen ihre Stände auf. Zwischen den Buden ist Platz für die Drachen. Wir laden dich zum Herbstmarkt ein: Es geht um die Schießmeisterschaft.' },
   { wocheImJahr: 20, name: 'Lichterfest', kampf: 'spieltag',
-    einladung: 'Wenn die Tage kurz werden, hängen wir Laternen in alle Bäume. Komm zum Lichterfest, es wird ein heller Abend.' },
+    einladung: 'Wenn die Tage kurz werden, hängen wir Laternen in alle Bäume. Komm zum Lichterfest! Es wird ein heller Abend.' },
   { wocheImJahr: 23, name: 'Wintersonnwende', meisterschaft: 'kampf', kampf: 'turnier',
-    einladung: 'Zur Wintersonnwende feiern wir die Wiederkehr des Lichts, mit heißem Würzwein und warmen Ställen für die Drachen. Komm vorbei: Es geht um die Kampfmeisterschaft.' },
+    einladung: 'Zur Wintersonnwende feiern wir die Rückkehr des Lichts, mit heißem Würzpunsch und warmen Ställen für die Drachen. Komm vorbei: Es geht um die Kampfmeisterschaft.' },
 ];
 
 /** Meisterschaft (je Disziplin ein Festtag im Jahr, ADR 0041): höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */

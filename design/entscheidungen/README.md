@@ -65,7 +65,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0059](0059-sprachausgabe-stimmen.md) | Sprachausgabe: feste Aufnahmen mit Qwen3-TTS, eine Stimme je Figur, wörtliche Rede wie im Hörspiel, Vorlesen von selbst mit dauerhafter Stummschaltung | angenommen |
 | [0060](0060-techniken-ohne-grenze.md) | Beliebig viele Techniken je Drache, kein Vergessen (ändert 0013 und 0022) | angenommen | 2026-12-27 |
 | [0061](0061-echtzeit-kampf.md) | Echtzeit-Kampf mit Lebensleiste: Anlauf und sofortige Abwehr, abgeleitete Reflexe, ersetzt den rundenweisen K.-o.-Kampf (ändert 0036) | umgesetzt, Spieltest abgenommen | 2026-12-27 |
-| [0062](0062-vorhaben-der-jahreszeit.md) | Ein Vorhaben je Jahreszeit statt fünf Schwerpunkten (ändert 0013 und 0037) | angenommen; Zahlen und Texte abzunehmen | 2026-12-27 |
+| [0062](0062-vorhaben-der-jahreszeit.md) | Ein Vorhaben je Jahreszeit statt fünf Schwerpunkten (ändert 0013 und 0037) | angenommen | 2026-12-27 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

@@ -126,5 +126,16 @@
         "saum": 24.3
       }
     ]
+  },
+  "naehte_geschlossen": {
+    "werkzeug": "werkzeuge/raeume/naehte.py",
+    "vorlage_revision": "224f4140",
+    "geliefert": "2026-12-27",
+    "laeufe": [
+      {
+        "naht": "eingang|ehrenhalle",
+        "seed": 1
+      }
+    ]
   }
 }

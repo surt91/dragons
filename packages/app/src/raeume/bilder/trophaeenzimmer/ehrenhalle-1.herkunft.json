@@ -102,5 +102,20 @@
   },
   "geliefert": "2026-11-16 13:24",
   "webp_qualitaet": 82,
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py",
+  "naehte_geschlossen": {
+    "werkzeug": "werkzeuge/raeume/naehte.py",
+    "vorlage_revision": "224f4140",
+    "geliefert": "2026-12-27",
+    "laeufe": [
+      {
+        "naht": "eingang|ehrenhalle",
+        "seed": 1
+      },
+      {
+        "naht": "ehrenhalle|vitrine",
+        "seed": 1
+      }
+    ]
+  }
 }

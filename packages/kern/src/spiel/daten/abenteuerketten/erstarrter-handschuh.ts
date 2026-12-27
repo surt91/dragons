@@ -95,14 +95,14 @@ export const erstarrterHandschuh = {
       id: 'handschuh-fund',
       ziel: 'bergsee',
       titel: 'Der Reiterhandschuh',
-      text: 'Auf dem Felsabsatz liegt der steif gefrorene Reiterhandschuh des letzten Drachenreiters. Das Leder ist so hart und brüchig wie Glas – biegt man es jetzt, zerreißt es.',
+      text: 'Auf dem Felsabsatz liegt der steif gefrorene Reiterhandschuh des letzten Drachenreiters. Das Leder ist so hart und brüchig wie Glas. Biegt man es jetzt, zerreißt es.',
       amSelbenTag: true,
       passtZu: { wesen: ['neugierig', 'gelassen'] },
       wahl: [
         {
           text: 'Den Handschuh behutsam bergen',
           ergebnis: {
-            text: 'Du wickelst den erstarrten Handschuh vorsichtig in ein Tuch. Gewöhnliches Fett reicht hier nicht – Imker Bode in Lindenau am Waldrand macht das beste Bienenwachs-Sattelfett der Gegend.',
+            text: 'Du wickelst den erstarrten Handschuh vorsichtig in ein Tuch. Gewöhnliches Fett reicht hier nicht. Imker Bode in Lindenau am Waldrand macht das beste Bienenwachs-Sattelfett der Gegend.',
             bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckHandschuh', geruecht: 'bienenwachs', schliesstAb: true,
           },
         },
@@ -110,14 +110,14 @@ export const erstarrterHandschuh = {
           text: 'Die alte Prägung prüfen',
           oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
           ergebnis: {
-            text: 'Auf der Stulpe prangt ein geprägtes Eichenblatt, das Zeichen des letzten Reiters. {name} schnuppert leise am steifen Leder; Imker Bode am Waldrand kennt das rechte Bienenwachs-Sattelfett dafür.',
+            text: 'Auf dem breiten Rand des Handschuhs ist ein Eichenblatt eingeprägt, das Zeichen des letzten Reiters. {name} schnuppert am Leder. Imker Bode am Waldrand kennt das rechte Bienenwachs-Sattelfett.',
             bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckHandschuh', geruecht: 'bienenwachs', schliesstAb: true,
           },
         },
         {
           text: 'Den Absatz erst absuchen',
           ergebnis: {
-            text: 'Außer dem Handschuh liegt nur Eis auf dem Fels. Du schlägst ihn behutsam in ein Tuch. Imker Bode in Lindenau am Waldrand hat vielleicht das Fett, das solches Leder rettet.',
+            text: 'Außer dem Handschuh liegt nur Eis auf dem Fels. Du wickelst ihn behutsam in ein Tuch. Imker Bode in Lindenau am Waldrand hat vielleicht das Fett, das solches Leder rettet.',
             bindung: 2.5, besonderesFundstueck: 'bannstueckHandschuh', geruecht: 'bienenwachs', schliesstAb: true,
           },
         },

@@ -1,0 +1,89 @@
+{
+  "$schema": "./schema.json",
+  "id": "ole",
+  "tiefe": "nebenfigur",
+  "gruppe": "halter",
+  "name": "Ole",
+  "anrede": "Hofgärtner",
+  "rufname": "Hofgärtner Ole",
+  "rolle": "Würdevoller Hofgärtner von Schloss Rosenhag und Halter für Schaudrachen",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 65,
+    "wirkung": "würdevoll, gepflegt, Mitte sechzig"
+  },
+  "ort": "Schloss Rosenhag (Schlossgarten)",
+  "auftritte": [
+    "Halter-Briefe: Schlupfbriefe, Erfolgsbriefe (Schau) und Abschiedsbriefe"
+  ],
+  "kennungen": {
+    "stimme": "ole",
+    "halter": "gaertner-ole"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "höflich",
+      "sorgfältig",
+      "geduldig",
+      "würdevoll",
+      "gepflegt"
+    ],
+    "staerken": [
+      "pflegt die Schlossdrachen mit derselben ruhigen Hingabe wie seine edlen Rosen"
+    ],
+    "eigenheiten": [
+      "behält auch im persönlichen 'du' einen feinen, beinahe höfischen Tonfall bei",
+      "vergleicht die Geduld in der Drachenpflege gern mit dem Schnitt von Rosen"
+    ],
+    "hintergrund": "Ein langjähriger, kultivierter Hofdiener und Gärtner auf Schloss Rosenhag, dem Ästhetik, Ruhe und gute Haltung über alles gehen.",
+    "drachenbezug": "Achtet auf stattliche Erscheinung, Haltung und Glanz – seine Schützlinge sind der Rosenbeete von Schloss Rosenhag würdig."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "höflich, gediegen, gleichmäßig und fein-förmlich im 'du'",
+    "satzbau": "gepflegte, wohlgesetzte Sätze ohne Eile",
+    "wortschatz": [
+      "Rosenbeete",
+      "stattlich",
+      "würdig",
+      "Haltung",
+      "Glanz",
+      "Schloss Rosenhag"
+    ],
+    "brief": {
+      "stil": "höflich, gepflegt und anerkennend im Alltags-'du'",
+      "gruss": "Mit höflichem Gruß aus Schloss Rosenhag",
+      "unterschrift": "Hofgärtner Ole"
+    },
+    "musterzitate": [
+      "Ein stattliches Tier, würdig der Rosenbeete von Schloss Rosenhag.",
+      "Haltung und Glanz wurden allseits gelobt. Deine Linie macht sich bezahlt."
+    ],
+    "stilgrenzen": [
+      "nie derb, laut oder hastig",
+      "keine Sie-Anrede in Spielbriefen (bleibt beim höflichen 'du')",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "gepflegter, tiefer Bariton",
+    "klang": "fein, ruhig und höflich-förmlich",
+    "tempo": "gleichmäßig, bedacht",
+    "spielweise": "förmlich, gleichmäßig, höflich",
+    "abgrenzung": "höfischer und polierter als Pfarrer Anselm; ruhiger und weniger militärisch als Schießmeister Konrad"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "höflicher Halter und Abnehmer stattlicher Schaudrachen"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/zucht.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

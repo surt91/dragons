@@ -15,7 +15,7 @@ export const geroellEi = {
         {
           text: 'Abstand halten und mitgraben',
           ergebnis: {
-            text: 'Behutsam räumt ihr Stein um Stein beiseite, bis der schmale Eingang der Höhle wieder frei liegt. Die Wilde lässt euch gewähren.',
+            text: 'Behutsam räumt ihr Stein um Stein beiseite, bis der schmale Eingang der Höhle wieder frei liegt. Die Wilde lässt euch ruhig arbeiten.',
             bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
           },
         },
@@ -70,7 +70,7 @@ export const geroellEi = {
           text: '{name} den Sand wärmen',
           oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 40 },
           ergebnis: {
-            text: '{name} haucht sacht im Kreis in den Sand. Die Wilde atmet im gleichen Takt – unter der Schale klopft es leise!',
+            text: '{name} haucht sacht im Kreis in den Sand. Die Wilde atmet im gleichen Takt. Unter der Schale klopft es leise!',
             bindung: 3, stimmung: 2, beiname: 'nesthueter', schliesstAb: true,
           },
         },
@@ -88,7 +88,7 @@ export const geroellEi = {
       id: 'geroell-spuren',
       ziel: 'bergsee',
       titel: 'Spuren bergauf',
-      text: 'Im Morgenlicht ist die Höhle leer. Zwei Spuren führen den Hang hinauf – eine große und eine winzige. Im Sand liegen Schalenreste und das kleine, noch ungeschlüpfte zweite Ei.',
+      text: 'Im Morgenlicht ist die Höhle leer. Zwei Spuren führen den Hang hinauf, eine große und eine winzige. Im Sand liegen Schalenreste und das kleine, noch ungeschlüpfte zweite Ei.',
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
@@ -101,14 +101,14 @@ export const geroellEi = {
         {
           text: 'Spuren folgen, Ei abgeben',
           ergebnis: {
-            text: 'Warm im Mantel nehmt ihr das Ei mit, erspäht Mutter und Junges auf dem Grat und gebt es bei der Talzüchterin ab. Am Nordufer entdeckt ihr einen gefrorenen Reiterhandschuh im Eis.',
+            text: 'Warm im Mantel nehmt ihr das Ei mit und gebt es bei der Talzüchterin ab. Auf dem Grat seht ihr Mutter und Junges. Am Nordufer entdeckt ihr einen gefrorenen Reiterhandschuh im Eis.',
             bindung: 3, stimmung: 2, erschoepfung: 0.03, fundstueck: 'eischale', geruecht: 'handschuh', schliesstAb: true,
           },
         },
         {
           text: 'Das zweite Ei bergen',
           ergebnis: {
-            text: 'Die Mutter ist mit dem Erstgeschlüpften weitergezogen. Behutsam bettest du das verwaiste wilde Lindwurm-Ei warm für euer Bruthaus – und merkst dir die vereiste Felsspalte am Nordufer, aus der ein alter Reiterhandschuh ragt.',
+            text: 'Die Mutter ist mit dem Erstgeschlüpften weitergezogen. Behutsam bettest du das verwaiste Lindwurm-Ei warm für euer Bruthaus. Am Nordufer merkst du dir die vereiste Felsspalte mit dem alten Reiterhandschuh.',
             bindung: 3, stimmung: 2, fundstueck: 'eischale', wildesEi: 'lindwurm', geruecht: 'handschuh', schliesstAb: true,
           },
         },

@@ -84,5 +84,77 @@
   "naehte": {},
   "geliefert": "2026-11-29 11:24",
   "webp_qualitaet": 82,
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "d71dd885",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "vitrine-fuesse",
+        "seed": 1,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Upscale and refine this hand-coloured pen drawing of the lower part of a glass display case on a low wooden table in front of a panelled wall to crisp high resolution. Keep every object, line, moulding, wood grain, proportion, colour and tone 100% identical in the exact same position. The dark wooden table has one straight board and four complete, straight, solid wooden legs with clean ink outlines: two in front, two behind, all standing firmly on the floorboards. Behind and below the table the wall panelling, the skirting board and the floorboards run straight and level, in soft shadow. Add nothing new, no text. Same hand as the rest of the picture: warm brown ink linework, fine hatching, transparent watercolour on cream paper.",
+        "ausschnitt": [
+          96,
+          656,
+          704,
+          864
+        ],
+        "dauer": 12.3,
+        "umriss": [
+          [
+            [
+              153,
+              722
+            ],
+            [
+              648,
+              722
+            ],
+            [
+              648,
+              835
+            ],
+            [
+              153,
+              835
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 1.0066,
+          "massstab_y": 0.9993,
+          "matrix": [
+            [
+              1.00656,
+              0.00198,
+              -4.80936
+            ],
+            [
+              0.0003,
+              0.99928,
+              2.55562
+            ]
+          ]
+        },
+        "saum": 14.2
+      }
+    ]
+  },
+  "naehte_geschlossen": {
+    "werkzeug": "werkzeuge/raeume/naehte.py",
+    "vorlage_revision": "224f4140",
+    "geliefert": "2026-12-27",
+    "laeufe": [
+      {
+        "naht": "ehrenhalle|vitrine",
+        "seed": 1
+      },
+      {
+        "naht": "vitrine|erinnerungen",
+        "seed": 1
+      }
+    ]
+  }
 }

@@ -244,7 +244,7 @@ export const RIVALEN_VORSTELLUNG = {
     podest: {
       titel: 'Auf dem Siegertreppchen',
       text: 'Am Rand des Podests neigt Gräfin Adelheid knapp den Kopf, während {drache|ihr Drache} und {unser|deiner} {imWettbewerb} nebeneinander geehrt werden.\n\n'
-        + '„Haus Ammerland teilt das Podest nicht mit jedem, {gestuet|merk dir das}. Dein {unser} zeigt Haltung – wir werden uns noch oft sehen.“',
+        + '„Haus Ammerland teilt das Podest nicht mit jedem. Dein {unser} von {gestuet|deinem Gestüt} zeigt Haltung – wir werden uns noch oft sehen.“',
     },
     deckdienst: {
       titel: 'Ein Wort zum Stammbuch',
@@ -256,34 +256,34 @@ export const RIVALEN_VORSTELLUNG = {
     zweikampf: {
       titel: 'Am Rand des Rings',
       text: 'Bertram Glutgrund lehnt gelassen am Pfosten, als {unser|dein Drache} und {drache|seiner} {imWettbewerb} den Ring verlassen.\n\n'
-        + '„Guter Gang, {gestuet|ihr beiden}. Ich heiße Bertram Glutgrund. Wer mit meinem {drache|Drachen} die Bänder kreuzt, gehört für mich von heute an dazu.“',
+        + '„Guter Gang von {gestuet|euch beiden}. Ich heiße Bertram Glutgrund. Wer mit meinem {drache|Drachen} die Bänder kreuzt, gehört für mich von heute an dazu.“',
     },
     podest: {
       titel: 'Nach der Ehrung',
       text: 'Als ihr {imWettbewerb} vom Podest steigt, nickt Bertram Glutgrund {unser|deinem Drachen} anerkennend zu und streicht seinem {drache|eigenen} über den Kamm.\n\n'
-        + '„Man sieht selten zwei so ruhige Drachen oben stehen. Ich bin Bertram aus Glutgrund – gut gemacht.“',
+        + '„Man sieht selten zwei so ruhige Drachen oben stehen. Ich bin Bertram aus Glutgrund. Gut gemacht.“',
     },
     deckdienst: {
       titel: 'Gruß vom Brutfeuer',
       text: 'Ein kurzer Zettel in derber Handschrift begleitet den Verbandsvermerk für {drache|den Deckrüden}.\n\n'
-        + '„Bertram Glutgrund hier. Deine {unser|Drachendame} und unser {drache|Drache} passen gut zusammen – halte den Brutofen warm, {gestuet|hörst du}.“',
+        + '„Bertram Glutgrund hier. Deine {unser|Drachendame} und unser {drache|Drache} passen gut zusammen. Halte den Brutofen auf {gestuet|deinem Hof} warm.“',
     },
   },
   ehrgeizig: {
     zweikampf: {
       titel: 'Nach dem Schlussgong',
       text: 'Ricarda Kaltfurt klappt ihr kleines Notizbuch zu und tritt rasch neben deinen Stallplatz {imWettbewerb}.\n\n'
-        + '„Ricarda Kaltfurt. {unser|dein Drache} gegen {drache|meinen} steht jetzt in meinem Buch – ab heute merke ich mir jedes Ergebnis von {gestuet|deinem Gestüt}.“',
+        + '„Ricarda Kaltfurt. {unser|dein Drache} gegen {drache|meinen} steht jetzt in meinem Buch. Ab heute merke ich mir jedes Ergebnis von {gestuet|deinem Gestüt}.“',
     },
     podest: {
       titel: 'Ein Blick nach vorn',
       text: 'Noch während {drache|ihr Drache} und {unser|deiner} {imWettbewerb} ihre Schleifen tragen, zieht Ricarda Kaltfurt ihre Handschuhe fest.\n\n'
-        + '„Starker Auftritt, {gestuet|ihr zwei}. Ich bin Ricarda vom Zwinger Kaltfurt – genießt den Platz, denn beim nächsten Fest stehen wir davor.“',
+        + '„Starker Auftritt von {gestuet|euch beiden}. Ich bin Ricarda vom Zwinger Kaltfurt. Genießt den Platz, denn beim nächsten Fest stehen wir davor.“',
     },
     deckdienst: {
       titel: 'Ein Blutband zwischen den Ställen',
       text: 'Aus Zwinger Kaltfurt erreicht {gestuet|dein Gestüt} eine knappe Nachricht zur Verpaarung mit {drache|ihrem Drachen}.\n\n'
-        + '„Ricarda Kaltfurt hier. Mit {drache|unserem Drachen} bekommst du bestes Blut für {unser|deine Linie} – vergiss nicht, mir zu zeigen, was daraus wird.“',
+        + '„Ricarda Kaltfurt hier. Mit {drache|unserem Drachen} bekommst du bestes Blut für {unser|deine Linie}. Vergiss nicht, mir zu zeigen, was daraus wird.“',
     },
   },
   gelehrt: {
@@ -307,17 +307,17 @@ export const RIVALEN_VORSTELLUNG = {
     zweikampf: {
       titel: 'Handschlag am Ring',
       text: 'Jakob Wolkenweid lacht breit und klopft dir {imWettbewerb} herzlich auf die Schulter.\n\n'
-        + '„Das hat gekracht zwischen {unser|deinem Drachen} und unserem {drache|Drachen}! Ich bin Jakob Wolkenweid – nach so einem Kampf sind wir keine Fremden mehr.“',
+        + '„Das hat gekracht zwischen {unser|deinem Drachen} und unserem {drache|Drachen}! Ich bin Jakob Wolkenweid. Nach so einem Kampf sind wir keine Fremden mehr.“',
     },
     podest: {
       titel: 'Oben auf dem Treppchen',
       text: 'Jakob Wolkenweid strahlt übers ganze Gesicht, als {drache|sein Drache} und {unser|deiner} {imWettbewerb} auf dem Podest stehen.\n\n'
-        + '„Schau einer an, Hof Wolkenweid und {gestuet|dein Gestüt} Seite an Seite! Ich bin der Jakob – beim nächsten Fest trinken wir einen Most darauf.“',
+        + '„Schau einer an, Hof Wolkenweid und {gestuet|dein Gestüt} Seite an Seite! Ich bin der Jakob. Beim nächsten Fest trinken wir einen Most darauf.“',
     },
     deckdienst: {
       titel: 'Gute Nachbarschaft',
       text: 'Aus Hof Wolkenweid kommt mit der Deckbestätigung für {drache|seinen Drachen} ein warmer Gruß nach {gestuet|Hause}.\n\n'
-        + '„Schön, dass deine {unser|Drachendame} sich unseren {drache|Drachen} ausgesucht hat! Ich bin Jakob Wolkenweid – auf prächtige Eier im Nest.“',
+        + '„Schön, dass deine {unser|Drachendame} sich unseren {drache|Drachen} ausgesucht hat! Ich bin Jakob Wolkenweid. Auf prächtige Eier im Nest!“',
     },
   },
 } as const satisfies Readonly<Record<Charakterzug, Readonly<Record<BegegnungsAnlass, VorstellungsVorlage>>>>;
@@ -630,7 +630,7 @@ export const RIVALEN_BRIEFE = {
       {
         betreff: 'Eine Frage zu {unser}',
         text: 'Ich gratuliere zum Sieg {imWettbewerb}. Mich würde brennend interessieren, wie du {unser|deinen Drachen} aufgezogen '
-          + 'hast. Liegt es an der Linie oder an der Ausbildung?\n\nZeigst du mir einmal den Stammbaum, revanchiere ich mich mit meinen Tabellen.',
+          + 'hast. Liegt es an der Linie oder an der Ausbildung?\n\nZeigst du mir einmal den Stammbaum, zeige ich dir im Gegenzug meine Tabellen.',
       },
       {
         betreff: 'Ein bemerkenswerter Befund',
@@ -694,7 +694,7 @@ export const RIVALEN_BRIEFE = {
     tausch: [
       {
         betreff: 'Ein Ei von Hof zu Hof',
-        text: 'Die Enkel haben das Ei von {name|unserer Besten} und {partner|unserem Besten} eigenhändig in Stroh gepackt. Hoffentlich ist es heil bei dir angekommen.\n\n'
+        text: 'Meine Kinder haben das Ei von {name|unserer Besten} und {partner|unserem Besten} selbst in Stroh gepackt. Hoffentlich ist es heil bei dir angekommen.\n\n'
           + 'Deines liegt bei uns am warmen Ofen. Wenn es schlüpft, gibt es Kuchen.',
       },
       {
@@ -706,7 +706,7 @@ export const RIVALEN_BRIEFE = {
     festdank: [
       {
         betreff: 'Was für ein Fest bei dir',
-        text: 'Meine Frau redet noch immer von eurem Kuchen, und die Enkel wollen am liebsten gleich zurück nach {gestuet|Hause zu dir}.\n\n'
+        text: 'Meine Frau redet noch immer von deinem Kuchen, und unsere Kinder wollen am liebsten gleich zurück nach {gestuet|Hause zu dir}.\n\n'
           + 'Danke für den schönen Tag. Bei uns steht immer ein Becher Most für dich bereit.',
       },
       {
@@ -718,12 +718,12 @@ export const RIVALEN_BRIEFE = {
     glueckwunsch: [
       {
         betreff: 'Herzlichen Glückwunsch',
-        text: 'Was für ein Tag {beimFest}. Dein {unser} hat {dieVeranstaltung} gewonnen, und ich habe so laut geklatscht, '
-          + 'dass meine Frau mich ermahnt hat.\n\nKomm beim nächsten Fest auf einen Becher Most vorbei. Ich lade dich ein.',
+        text: 'Was für ein Tag {beimFest}. Dein {unser} hat {dieVeranstaltung} gewonnen. Ich habe so laut geklatscht, '
+          + 'dass meine Frau mich lachend angestoßen hat.\n\nKomm beim nächsten Fest auf einen Becher Most vorbei. Ich lade dich ein.',
       },
       {
         betreff: 'Was für ein Fest',
-        text: 'Dein {unser} hat {imWettbewerb} gewonnen. Meine Enkel haben auf dem ganzen Heimweg davon erzählt.\n\n'
+        text: 'Dein {unser} hat {imWettbewerb} gewonnen. Meine Kinder haben auf dem ganzen Heimweg davon erzählt.\n\n'
           + 'Jetzt wollen sie alle Drachen züchten. Das hast du nun davon.',
       },
       {
@@ -752,7 +752,7 @@ export const RIVALEN_BRIEFE = {
       },
       {
         betreff: 'Beim nächsten Mal',
-        text: 'Dein {unser} hat unseren {gegner|Drachen} {beimFest} geschlagen. {gegner|unser Drache} hat es mit Fassung getragen und gleich eine Extraportion Fisch verlangt.\n\n'
+        text: 'Dein {unser} hat unseren {gegner|Drachen} {beimFest} geschlagen. {gegner|unser Drache} hat es gelassen genommen und gleich eine Extraportion Fisch verlangt.\n\n'
           + 'Glückwunsch vom ganzen Hof.',
       },
     ],
@@ -776,7 +776,7 @@ export const RIVALEN_BRIEFE = {
     vorstellung: [{
       betreff: 'Neu auf Hof Wolkenweid',
       text: 'Unser {name|Drache} ist so weit, ein Nachkomme von {vorgaenger|unserem alten Kämpfer}. {Er} frisst für zwei und ist für jeden Unsinn zu haben.\n\n'
-        + 'In der {liga} siehst du {ihn} bald. Sei nachsichtig mit {ihm}.',
+        + 'In der {liga} siehst du {ihn} bald. Hab Geduld mit {ihm}.',
     }],
   },
 } as const satisfies Readonly<Record<Charakterzug, Readonly<Record<RivalenAnlass, BriefFassungen>>>>;

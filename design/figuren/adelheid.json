@@ -1,0 +1,125 @@
+{
+  "$schema": "./schema.json",
+  "id": "adelheid",
+  "tiefe": "hauptfigur",
+  "gruppe": "rivale",
+  "name": "Adelheid von Ammerland",
+  "anrede": "Gräfin",
+  "rufname": "Gräfin Adelheid",
+  "rolle": "Rivalin – stolze Erbin von Haus Ammerland (Königliche Liga, Schau)",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 60,
+    "wirkung": "vornehm, beherrscht, um die sechzig"
+  },
+  "ort": "Haus Ammerland (ältestes Gestüt im Land)",
+  "auftritte": [
+    "Rivalen-Übersicht und RivaleFenster (Porträt, Charakterprofil, Verhältnis)",
+    "Vorstellungsszenen und Rivalen-Briefe (Zweikampf, Podest, Deckdienst)",
+    "Hofbesuche (BesuchFenster, kommt mit der Kutsche vorbei)",
+    "Wettbewerbe (Aushängeschilder in der Schau, Königliche Liga)"
+  ],
+  "kennungen": {
+    "stimme": "adelheid",
+    "rivale": "ammerland",
+    "portraetSchluessel": "portraets/zuechter-ammerland"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/zuechter-ammerland.webp",
+    "ganzkoerper": null,
+    "siegel": [
+      "packages/app/src/stil/papier/siegel-ammerland.webp"
+    ]
+  },
+  "aussehen": {
+    "statur": "aufrecht, hochherrschaftlich",
+    "gesicht": "schmaler, edler Gesichtsschnitt mit geschwungenen Brauen, grauen Augen, feinen Altersfalten und beherrschtem, leicht überlegenem Lächeln",
+    "haare": "dunkles, an den Schläfen silbergrau meliertes Haar kunstvoll hochgesteckt",
+    "merkmale": [
+      "hochgeschlossenes pflaumenfarbenes Kleid mit feiner Stickerei und weißem Spitzen-Jabot",
+      "silberne Drachenbrosche am Kragen und schlichte Perlenohrringe",
+      "trägt auf Reisen Handschuhe, die sie nur für wirklich außergewöhnliche Drachen abstreift"
+    ],
+    "kleidung": "dunkelpflaumenfarbenes, fein besticktes Stehkragenkleid mit gepufften Schultern und weißem Spitzenjabot",
+    "farbpalette": [
+      "Pflaumenbraun",
+      "Cremeweiß",
+      "Silbergrau",
+      "Perlweiß"
+    ],
+    "requisiten": [
+      "silberne Drachenbrosche",
+      "Perlenohrringe",
+      "Handschuhe"
+    ],
+    "haltung": "leicht erhobenes Kinn, vollendete Haltung, gemessener Blick"
+  },
+  "charakter": {
+    "wesen": [
+      "stolz",
+      "vornehm",
+      "kühl-höflich",
+      "traditionsbewusst",
+      "im Kern anerkennend gegenüber echter Klasse"
+    ],
+    "staerken": [
+      "führt ein vier Generationen altes Stammbuch mit höchstem Anspruch",
+      "verliert mit tadelloser Haltung"
+    ],
+    "eigenheiten": [
+      "spart extrem mit Lob – ein knappes 'Nun, das hätte ich nicht erwartet' ist bei ihr höchster Adel",
+      "verliert nicht gern, verbirgt es aber hinter kühler Höflichkeit"
+    ],
+    "hintergrund": "Erbin von Haus Ammerland, dem ältesten Drachengestüt des Landes. Ihr Stolz speist sich aus Tradition, Reinheit der Linien und Eleganz im Schauring.",
+    "drachenbezug": "Züchtet edle Funkendrachen nach strengem Stammbuch für die Schau in der Königlichen Liga; gibt ihren Aushängeschildern klangvolle Namen wie Adelstern oder Silberkrone."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "vornehm, kühl-höflich, distanziert; Lob stets nur mit feinem Vorbehalt",
+    "satzbau": "gemessene, tadellose Sätze mit spürbarer Eleganz und bewussten Pausen",
+    "wortschatz": [
+      "Stammbuch",
+      "Haltung",
+      "Haus Ammerland",
+      "Generationen",
+      "Umstände"
+    ],
+    "brief": {
+      "stil": "kühl-höflich, gewählt, ohne Überschwang",
+      "gruss": "Mit Grüßen aus Haus Ammerland",
+      "unterschrift": "Adelheid von Ammerland"
+    },
+    "musterzitate": [
+      "Man hat mir von deinem Gestüt berichtet. Unser Stammbuch reicht vier Generationen zurück.",
+      "Um Umstände bitte ich nicht."
+    ],
+    "stilgrenzen": [
+      "niemals grob, laut oder familiär-kumpelhaft",
+      "kein überschwängliches Loben",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "eleganter, tiefer Alt",
+    "klang": "kühl, glatt, gestochen scharf artikuliert",
+    "tempo": "langsam, beherrscht, mit kurzen bewussten Pausen und fast flacher Intonation",
+    "spielweise": "langsam, kühl, sparsam betont",
+    "abgrenzung": "langsamer, vornehmer und kühler als Frau Siegelmann; distanzierter als ihre Verwandte, die Schau-Handlerin Helene Ammerland"
+  },
+  "beziehungen": [
+    {
+      "zu": "handlerin-ammerland",
+      "art": "jüngere Verwandte aus dem Haus Ammerland, die sich als Schau-Handlerin selbstständig gemacht hat"
+    },
+    {
+      "zu": "spieler",
+      "art": "vornehme Rivalin in der Schau; Respekt muss man sich bei ihr mühsam verdienen"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/rivalen.ts",
+    "packages/kern/src/spiel/daten/besuch.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "design/oberflaeche/texte-und-hilfen.md"
+  ]
+}

@@ -34,11 +34,11 @@ export interface AusflugszielDef {
 export const AUSFLUGSZIELE: Readonly<Record<AusflugszielId, AusflugszielDef>> = {
   gestuet: {
     id: 'gestuet', name: 'Gestüt', richtung: 'am Gestüt', reiten: false, amHof: true,
-    beschreibung: 'Auf dem eigenen Hof – im Herrenhaus, im Trophäenzimmer und rund um den Stall.',
+    beschreibung: 'Auf dem eigenen Hof, im Herrenhaus, im Trophäenzimmer und rund um den Stall.',
   },
   wald: { id: 'wald', name: 'Wald', richtung: 'in den Wald', reiten: false, amHof: false, beschreibung: 'Moos, Pilze und alte Eichen gleich hinter der Koppel.' },
   kueste: { id: 'kueste', name: 'Küste', richtung: 'an die Küste', reiten: false, amHof: false, beschreibung: 'Wind, Salz und weiter Strand, einen halben Tag zu Fuß.' },
-  bergsee: { id: 'bergsee', name: 'Bergsee', richtung: 'an den Bergsee', reiten: false, amHof: false, beschreibung: 'Klares, kaltes Wasser zwischen Geröll und Latschen.' },
+  bergsee: { id: 'bergsee', name: 'Bergsee', richtung: 'an den Bergsee', reiten: false, amHof: false, beschreibung: 'Klares, kaltes Wasser zwischen Geröll und Bergkiefern.' },
   ruinen: { id: 'ruinen', name: 'Ruinen', richtung: 'zu den Ruinen', reiten: false, amHof: false, beschreibung: 'Die alte Burg auf dem Hügel, wo früher Drachenreiter lebten.' },
   wolkenkamm: {
     id: 'wolkenkamm', name: 'Wolkenkamm', richtung: 'zum Wolkenkamm', reiten: true, amHof: false,
@@ -392,7 +392,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'wald-eichhoernchen', ziel: 'wald', titel: 'Ein frecher Gast',
-    text: 'Ein Eichhörnchen keift {name|deinen Drachen} von einem Ast aus an. {name} legt den Kopf schief und schaut fragend zu dir.',
+    text: 'Ein Eichhörnchen schimpft {name|deinen Drachen} von einem Ast aus an. {name} legt den Kopf schief und schaut fragend zu dir.',
     passtZu: { eigenheiten: ['schmetterlingsjaeger', 'draufgaenger'], beschaeftigung: ['spielen'] },
     wahl: [
       {
@@ -420,7 +420,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Einen anderen Weg suchen',
         ergebnis: {
-          text: 'Der Umweg führt an einer verlassenen Köhlerhütte vorbei. Der Förster kommt des Wegs und erzählt, die alte Köhlerin habe etwas im Wald vergraben. Im Bachkies findet {name} grünes Glas.',
+          text: 'Der Umweg führt an einer verlassenen Köhlerhütte vorbei. Der Förster kommt vorbei und erzählt, die alte Köhlerin habe etwas im Wald vergraben. Im Bachkies findet {name} grünes Glas.',
           fundstueck: 'bachglas', bindung: 1, geruecht: 'koehlerin',
         },
       },
@@ -688,7 +688,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'ruinen-dohlen', ziel: 'ruinen', titel: 'Dohlen im Glockenstuhl',
-    text: 'Oben im zerbrochenen Giebel der Burgkapelle hängt eine große, stumme Glocke. Zwei schwarze Dohlen hüpfen über das Balkenwerk und keckern auf {name|deinen Drachen} hinab.',
+    text: 'Oben im zerbrochenen Giebel der Burgkapelle hängt eine große, stumme Glocke. Zwei schwarze Dohlen hüpfen über das Balkenwerk und krächzen auf {name|deinen Drachen} hinab.',
     passtZu: { wesen: ['neugierig', 'gelassen'], eigenheiten: ['sternengucker'] },
     wahl: [
       {
@@ -710,7 +710,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Höher steigen',
         ergebnis: {
-          text: '{name} schraubt sich höher, bis dir die Ohren knacken. Tief unten liegen die Ruinen, und im alten Burggraben zeigt sich ein Muster, das man vom Boden aus nie sähe.',
+          text: '{name} schraubt sich höher, bis dir die Ohren knacken. Tief unten liegen die Ruinen, und im alten Burggraben zeigt sich ein Muster, das man vom Boden aus nie sieht.',
           bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.05, geruecht: 'burggraben',
         },
       },
@@ -740,7 +740,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'wolkenkamm-abdruck', ziel: 'wolkenkamm', titel: 'Abdruck im Schnee',
-    text: 'Auf einem sonnigen Firnfeld hinter dem Grat liegt ein gewaltiger Abdruck im Schnee, vier tiefe Krallen, größer als ein ganzer Tisch. {name} tritt staunend an den Rand.',
+    text: 'Auf einem sonnigen Schneefeld hinter dem Grat liegt ein gewaltiger Abdruck. Vier tiefe Krallen, größer als ein ganzer Tisch. {name} tritt staunend an den Rand.',
     passtZu: { wesen: ['mutig', 'neugierig'], beschaeftigung: ['fliegen'] },
     wahl: [
       {
@@ -760,12 +760,12 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     ],
   }),
   S({
-    id: 'wolkenkamm-aufwind', ziel: 'wolkenkamm', titel: 'Thermik an der Steilwand',
+    id: 'wolkenkamm-aufwind', ziel: 'wolkenkamm', titel: 'Aufwind an der Steilwand',
     text: 'Die Mittagssonne wärmt die helle Felswand. Warme Luft steigt wie ein unsichtbarer Fluss am Grat hinauf, und {name} spürt den warmen Auftrieb unter sich.',
     passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
     wahl: [
       {
-        text: 'In der Thermik kreisen',
+        text: 'Im Aufwind kreisen',
         ergebnis: { text: 'Ohne Hast trägt euch die warme Luft immer höher am Grat entlang. {name} legt sich elegant in jede Kurve.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 } },
       },
       {
@@ -828,14 +828,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Vorsichtig tiefer gehen',
         ergebnis: {
-          text: '{name} landet sanft neben einem alten Steinkreis. Auf dem größten Stein sind eine Krone und die Sterne über einer Klamm eingeritzt – wie am Wolkenkamm. Du klopfst {ihm} den Hals.',
+          text: '{name} landet sanft neben einem alten Steinkreis. Auf dem größten Stein sind eine Krone und die Sterne über einer Klamm eingeritzt, wie am Wolkenkamm. Du klopfst {ihm} den Hals.',
           bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, geruecht: 'steinkreis',
         },
       },
       {
         text: 'Über den Nebel steigen',
         ergebnis: {
-          text: 'Über dem Nebel ragen die Inseln aus dem Weiß. Auf der größten steht ein Steinkreis – dir fällt die Sage von der Krone der Nebelkönigin und der Sternkarte am Wolkenkamm ein.',
+          text: 'Über dem Nebel ragen die Inseln aus dem Weiß. Auf der größten steht ein Steinkreis. Dir fällt die Sage von der Krone der Nebelkönigin und der Sternkarte am Wolkenkamm ein.',
           stimmung: 2, bindung: 1.5, geruecht: 'steinkreis',
         },
       },
@@ -922,7 +922,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Im Lichtstrahl verweilen',
-        ergebnis: { text: 'Die Schuppen von {name|deinem Drachen} leuchten im plötzlichen Licht wie Edelsteine. Selbst nach dem Zuziehen des Nebels hält die gute Stimmung an.', stimmung: 2, erfahrung: { disziplin: 'schau', wert: 1 }, bindung: 1.5 },
+        ergebnis: { text: 'Die Schuppen von {name|deinem Drachen} leuchten im plötzlichen Licht wie Edelsteine. Selbst als der Nebel wieder dicht wird, hält die gute Stimmung an.', stimmung: 2, erfahrung: { disziplin: 'schau', wert: 1 }, bindung: 1.5 },
       },
       {
         text: 'Fische in der Bucht fangen',
@@ -951,7 +951,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Den Ziegen Platz machen',
         ergebnis: {
-          text: 'Im Vorbeigehen nickt die Hirtin dir dankbar zu und deutet zum Burghof. „Wenn es dämmert, jammert es aus dem alten Brunnen – bleibt lieber weg!“',
+          text: 'Im Vorbeigehen nickt die Hirtin dir dankbar zu und deutet zum Burghof. „Wenn es dämmert, jammert es aus dem alten Brunnen. Bleibt lieber weg!“',
           bindung: 1.5, geruecht: 'burgbrunnen',
         },
       },
@@ -988,14 +988,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: '{name} ziehen lassen',
         ergebnis: {
-          text: 'Ein Ruck, und der Karren steht wieder fest. Der Bote reicht dir eine alte Posttasche mit drei Briefen: „Forsthaus, Sennhütte, Salzhafen – Fritz meint, das sei Arbeit für einen Drachen!“',
+          text: 'Ein Ruck, und der Karren steht wieder fest. Der Bote reicht dir eine alte Posttasche mit drei Briefen: „Forsthaus, Sennhütte, Salzhafen. Fritz meint, das sei Arbeit für einen Drachen!“',
           bindung: 1.5, stimmung: 1, geruecht: 'drachenpost',
         },
       },
       {
         text: 'Die Säcke umladen helfen',
         ergebnis: {
-          text: 'Ihr tragt die Säcke ans Trockene. Der Bote steckt drei Briefe in eine lederne Posttasche und reicht sie dir: „Forsthaus, Sennhütte, Salzhafen – nur ein Drache kommt überall hin.“',
+          text: 'Ihr tragt die Säcke ans Trockene. Der Bote steckt drei Briefe in eine lederne Posttasche und reicht sie dir: „Forsthaus, Sennhütte, Salzhafen. Nur ein Drache kommt überall hin.“',
           bindung: 1, stimmung: 1, geruecht: 'drachenpost',
         },
       },
@@ -1031,7 +1031,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Durchs Fernrohr schauen',
         ergebnis: {
-          text: '„In klaren Nächten fallen die Sterne“, erklärt ein Mädchen stolz. „Manche kommen bis herunter – vom Wolkenkamm aus sieht man genau, wo!“',
+          text: '„In klaren Nächten fallen die Sterne“, erklärt ein Mädchen stolz. „Manche kommen bis herunter. Vom Wolkenkamm aus sieht man genau, wo!“',
           bindung: 1, stimmung: 1, geruecht: 'gefallenerStern',
         },
       },
@@ -1052,14 +1052,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Mit dem Fischer plaudern',
         ergebnis: {
-          text: '„In windstillen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer“, sagt er. „Jeder Ruderschlag brennt. Ich fahre dann nicht hinaus – zu schön zum Arbeiten.“',
+          text: '„In windstillen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer“, sagt er. „Jeder Ruderschlag brennt. Ich fahre dann nicht hinaus. Es ist zu schön zum Arbeiten.“',
           bindung: 1, stimmung: 1, geruecht: 'meeresleuchten',
         },
       },
       {
         text: 'Beim Boot helfen',
         ergebnis: {
-          text: 'Zusammen zieht ihr den Kahn trocken. Zum Dank verrät er: „Fliegt an einem ruhigen Abend zu den Nebelinseln – dort brennt das Meer in blauem Licht!“',
+          text: 'Zusammen zieht ihr den Kahn trocken. Zum Dank verrät er: „Fliegt an einem ruhigen Abend zu den Nebelinseln. Dort brennt das Meer in blauem Licht!“',
           bindung: 1.5, geruecht: 'meeresleuchten',
         },
       },
@@ -1073,7 +1073,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Die Hirtin fragen',
         ergebnis: {
-          text: '„Seit dem letzten Steinschlag scharrt dort oben jede Nacht etwas im Geröll“, sagt sie leise. „Es klingt wie ein Tier, das etwas sucht – und wird jede Nacht leiser.“',
+          text: '„Seit dem letzten Steinschlag scharrt dort oben jede Nacht etwas im Geröll“, sagt sie leise. „Es klingt wie ein Tier, das etwas sucht, und wird jede Nacht leiser.“',
           bindung: 1, stimmung: 1, geruecht: 'geroellEi',
         },
       },
@@ -1101,7 +1101,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Am Ufer ausruhen',
         ergebnis: {
-          text: 'Das Mädchen erzählt vom Winter am Bergsee: „In der längsten Nacht brennen hundert Lichter auf dem Eis – eins für jeden, der fehlt.“',
+          text: 'Das Mädchen erzählt vom Winter am Bergsee: „In der längsten Nacht brennen hundert Lichter auf dem Eis. Eins für jeden, der fehlt.“',
           bindung: 1.5, geruecht: 'lichterfest',
         },
       },
@@ -1115,7 +1115,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Die Kinder begrüßen',
         ergebnis: {
-          text: '„So einen brauchen wir!“, ruft das eine. „Sobald Schnee liegt, bauen wir am Waldhang die längste Schlittenbahn der Welt – uns fehlt nur wer zum Hochziehen!“',
+          text: '„So einen brauchen wir!“, ruft das eine. „Sobald Schnee liegt, bauen wir am Waldhang die längste Schlittenbahn der Welt. Uns fehlt nur wer zum Hochziehen!“',
           bindung: 1, stimmung: 1, geruecht: 'schlittenbahn',
         },
       },

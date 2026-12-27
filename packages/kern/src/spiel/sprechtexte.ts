@@ -15,6 +15,7 @@ import { AMTLICHER_GRUSS, EINLADUNG, JOST_BRIEF } from './daten/post.ts';
 import { type BriefFassungen, RIVALEN_BRIEFE, RIVALEN_VORSTELLUNG, ZUECHTER, type ZuechterDef } from './daten/rivalen.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { BRIEF_SPRECHFASSUNG as B, type StimmeId } from './daten/stimmen.ts';
+import { VORHABEN, VORHABEN_TEXTE, type VorhabenId } from './daten/vorhaben.ts';
 import { BRIEF_ODILA_AUFBRUCH } from './daten/werkbank.ts';
 import { EHRENGAST, FESTTAGE } from './daten/wettbewerb.ts';
 import { HALTER, type HalterDef } from './daten/zucht.ts';
@@ -40,6 +41,12 @@ export function sprichWillkommen(weg: 'klassisch' | 'werkstatt' | 'markt' | 'sze
 }
 export const sprichAbschied = (): Sprechtext[] => [...sagt('jost', ...B.abschied), gruss('jost', JOST_BRIEF.abschied, JOST_BRIEF.name)];
 export const sprichHoffest = (): Sprechtext[] => [...sagt('jost', B.hoffest), gruss('jost', JOST_BRIEF.gruss, JOST_BRIEF.name)];
+
+/** Brief zum Ende eines Vorhabens; `geheimnis`: ob dabei etwas über den Drachen herauskam oder nichts mehr offen war. */
+export const sprichVorhaben = (id: VorhabenId, geheimnis: 'entdeckt' | 'nichtsNeues' | null): Sprechtext[] => {
+  const zusatz = { entdeckt: B.vorhabenEntdeckt, nichtsNeues: VORHABEN_TEXTE.nichtsNeues };
+  return sagt('jost', VORHABEN[id].abschluss.text, ...(geheimnis ? [zusatz[geheimnis]] : []));
+};
 
 export function sprichHalterbrief(h: HalterDef, anlass: keyof typeof B.halter): Sprechtext[] {
   const akzent = { schlupf: h.schlupfSatz, erfolg: h.erfolgSatz, taub: '', abschied: '' }[anlass];
@@ -126,6 +133,7 @@ export function alleSprechtexte(): readonly SprechtextEintrag[] {
   for (const weg of ['klassisch', 'werkstatt', 'markt', 'szenario'] as const) for (const nest of ['ei', 'paar', 'leer'] as const) dazu(`willkommen/${weg}`, sprichWillkommen(weg, nest));
   dazu('brief/abschied', sprichAbschied());
   dazu('brief/hoffest', sprichHoffest());
+  for (const id of Object.keys(VORHABEN) as VorhabenId[]) for (const g of ['entdeckt', 'nichtsNeues'] as const) dazu(`vorhaben/${id}`, sprichVorhaben(id, g));
   dazu('brief/siegerurkunde', sprichSiegerurkunde());
   dazu('brief/ehreneinladung', sprichEhreneinladung());
   const h = EINLADUNG.hoehepunkt;

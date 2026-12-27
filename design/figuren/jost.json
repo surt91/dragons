@@ -1,0 +1,102 @@
+{
+  "$schema": "./schema.json",
+  "id": "jost",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Jost",
+  "anrede": "Stallbursche",
+  "rufname": "Jost",
+  "rolle": "Stallbursche auf dem Gestüt und erste Hilfe bei Stallarbeit und Starts",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 23,
+    "wirkung": "jung, offen und zupackend, wirkt wie Anfang zwanzig"
+  },
+  "ort": "Eigenes Gestüt (Stall)",
+  "auftritte": [
+    "Stall (steht sichtbar im Raum, anklickbar für Sprüche und PersonFenster)",
+    "Briefe: Willkommensbrief, Zeitraum- und Vorhabenberichte, Hoffest-Einladung, Abschiedsbriefe",
+    "Wettbewerbe: übernimmt Starts als Grund-Coach für alle Disziplinen",
+    "Tutorial: zeigt dem Spieler, wo etwas auf dem Hof ist"
+  ],
+  "kennungen": {
+    "stimme": "jost",
+    "personal": "stallbursche",
+    "absender": ["Stallbursche Jost"],
+    "portraetSchluessel": "portraets/stallbursche",
+    "figurSchluessel": "figuren/stallbursche"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/stallbursche.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/stallbursche.webp"
+  },
+  "aussehen": {
+    "statur": "schlank bis kräftig, zupackender Hofarbeiter",
+    "gesicht": "offenes, freundliches Gesicht mit warmen braunen Augen, hellen Wangen und ruhigem Lächeln",
+    "haare": "strubbeliges, mittelkurzes blondes Haar mit lockerer Stirnsträhne",
+    "merkmale": [
+      "strubbeliges blondes Haar",
+      "fleckige braune Lederschürze mit Brusttasche und Gürtel",
+      "aufrechte Mistgabel in der rechten Hand"
+    ],
+    "kleidung": "cremefarbenes Leinenhemd mit offenem Kragen und hochgekrempelten Ärmeln, abgetragene braune Lederschürze mit Metallschnallen und schmalem Lederriemen um die Taille, schlichte graubraune Arbeitshose, kniehohe braune Lederstiefel mit Umschlag",
+    "farbpalette": ["Creme", "Warmbraun", "Strohblond", "Graubraun"],
+    "requisiten": ["hölzerne Mistgabel mit vier Zinken", "kleiner Lederbeutel am Gürtel"],
+    "haltung": "aufrecht und entspannt auf Augenhöhe, offener Blick zum Gegenüber, freundlich lächelnd"
+  },
+  "charakter": {
+    "wesen": ["bodenständig", "warmherzig", "zuverlässig", "hilfsbereit", "unaufgeregt"],
+    "staerken": [
+      "hat immer den Überblick über Stall, Futter und Alltag auf dem Hof",
+      "nimmt neuen Spielern und nervösen Drachen durch seine ruhige Art die Hektik"
+    ],
+    "eigenheiten": [
+      "misst gute Tage daran, ob Heu und Stroh trocken und alle Tiere satt sind",
+      "bleibt selbst bei schweren Abschieden still und gefasst statt pathetisch"
+    ],
+    "hintergrund": "Gehört von Anfang an zum Hof. Er kennt jede Box, den Geruch von frischem Heu und den Ablauf der Jahreszeiten – kein großer Gelehrter, aber die gute Seele des Gestüts.",
+    "drachenbezug": "Geht selbstverständlich, geduldig und liebevoll mit allen Drachenarten um. Sieht in ihnen zuerst Lebewesen im Stall, erst danach Turnierstarter."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "herzlich, bodenständig, ruhig und ermutigend",
+    "satzbau": "kurze, natürliche Hauptsätze ohne Umstände",
+    "wortschatz": ["Stroh", "Heu", "Tröge", "Box", "Hof", "frisch eingestreut"],
+    "brief": {
+      "stil": "persönlich, knapp und zugewandt; bei Abschieden still und würdevoll",
+      "gruss": "Herzliche Grüße aus dem Stall",
+      "abschiedsgruss": "In stiller Trauer",
+      "unterschrift": "Jost"
+    },
+    "musterzitate": [
+      "Alle satt, alle trocken. So mag ich den Stall am liebsten.",
+      "Ich habe frisches Stroh eingestreut. Sag mir, womit wir anfangen."
+    ],
+    "stilgrenzen": [
+      "keine Umgangssprache ('super', 'okay', 'kriegen')",
+      "kein belehrender Fachjargon und kein steifes Siezen",
+      "kein übertriebenes Pathos, auch nicht bei Abschieden"
+    ]
+  },
+  "stimme": {
+    "lage": "weicher, jugendlicher Bariton",
+    "klang": "warm, gemütlich und natürlich",
+    "tempo": "mittleres, ruhiges Tempo mit gemäßigter Betonung",
+    "spielweise": "jung, gemütlich, mittleres Tempo",
+    "abgrenzung": "wärmer und ruhiger als der flinke, leicht unsichere Rudi; entspannter und weniger gehetzt als Wendel"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "treuer Stallbursche und erste Bezugsperson auf dem Hof; spricht auf Augenhöhe im vertrauten 'du'"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/kern/src/spiel/daten/post.ts",
+    "packages/kern/src/spiel/daten/stimmen.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "design/oberflaeche/texte-und-hilfen.md"
+  ]
+}

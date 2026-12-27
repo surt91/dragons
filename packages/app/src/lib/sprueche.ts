@@ -23,7 +23,7 @@ export const STADT_SPRUECHE = {
   kaspar: {
     stimme: 'kaspar',
     saetze: [
-      'Laterne, Seil, Spaten – alles für unterwegs, fest und wetterfest.',
+      'Laterne, Seil, Spaten. Alles für unterwegs, fest und wetterfest.',
       'Wer ohne Seil loszieht, kommt mit Geschichten zurück. Oder gar nicht.',
       'Stöbere ruhig. Das Beste liegt immer ganz unten.',
     ],
@@ -39,7 +39,7 @@ export const STADT_SPRUECHE = {
   siegelmann: {
     stimme: 'siegelmann',
     saetze: [
-      'Willkommen im Verbandshaus, womit kann ich dir heute helfen?',
+      'Willkommen im Verbandshaus. Womit kann ich dir heute helfen?',
       'Alles hat seine Ordnung. Auch deine Linie steht bei mir im Regal.',
       'Der Stempel ist trocken, die Feder ist spitz. Was darf ich eintragen?',
     ],
@@ -84,7 +84,7 @@ export const PERSONAL_SPRUECHE: Readonly<Record<string, Figurensprueche>> = {
   'flugjockey-ilka': {
     stimme: 'ilka',
     saetze: [
-      'Ich fliege nur auf Bestzeit – gib mir deine schnellsten Tiere.',
+      'Ich fliege nur auf Bestzeit. Gib mir deine schnellsten Tiere.',
       'Bremsen? Das ist etwas für die anderen.',
       'Wer als Zweiter landet, putzt die Sättel. Ich putze selten.',
     ],
@@ -92,7 +92,7 @@ export const PERSONAL_SPRUECHE: Readonly<Record<string, Figurensprueche>> = {
   'handlerin-ammerland': {
     stimme: 'handlerin',
     saetze: [
-      'Haltung, Gang und Glanz entscheiden im Ring – ich mache deine Drachen vorzeigbar.',
+      'Haltung, Gang und Glanz entscheiden im Ring. Ich mache deine Drachen vorzeigbar.',
       'Kopf hoch, langsam gehen. Das gilt für Drachen und für Züchter.',
       'Ein Drache, der sich schön findet, sieht auch schön aus.',
     ],
@@ -100,7 +100,7 @@ export const PERSONAL_SPRUECHE: Readonly<Record<string, Figurensprueche>> = {
   'schiessmeister-konrad': {
     stimme: 'konrad',
     saetze: [
-      'Ruhig atmen, sauber anlegen – am Schießstand zählt jeder Funke.',
+      'Ruhig atmen, sauber anlegen. Am Schießstand zählt jeder Funke.',
       'Erst schauen, dann feuern. Andersherum wird es teuer.',
       'Ein guter Schuss ist leise. Den Krach macht der Krug.',
     ],
@@ -116,7 +116,7 @@ export const PERSONAL_SPRUECHE: Readonly<Record<string, Figurensprueche>> = {
   'talentspaeher-rudi': {
     stimme: 'rudi',
     saetze: [
-      'Ich schaue mir deine Drachen genau an – ein paar Stufen erkenne ich immer.',
+      'Ich schaue mir deine Drachen genau an. Ein paar Stufen erkenne ich immer.',
       'Der Kleine da hinten, der hat etwas! Glaube ich jedenfalls.',
       'Ich habe mir schon Notizen gemacht. Wo ist bloß der Zettel?',
     ],
@@ -140,7 +140,7 @@ export const PERSONAL_SPRUECHE: Readonly<Record<string, Figurensprueche>> = {
   'farbkundler-lorenz': {
     stimme: 'lorenz',
     saetze: [
-      'Jeder Schimmer verrät sich in den Schuppen – ich lese Farbe und Muster ab.',
+      'Jeder Schimmer verrät sich in den Schuppen. Ich lese Farbe und Muster ab.',
       'Rot ist nicht gleich Rot! Komm, ich zeige dir elf davon.',
       'Hast du sie heute früh in der Sonne gesehen? Dieses Gold!',
     ],

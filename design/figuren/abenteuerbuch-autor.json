@@ -1,0 +1,29 @@
+{
+  "$schema": "./schema.json",
+  "id": "abenteuerbuch-autor",
+  "tiefe": "randfigur",
+  "gruppe": "welt",
+  "name": "Autor des Abenteuerbuchs",
+  "rolle": "Unbekannter Chronist, dessen Notizen im Abenteuerbuch Vermutungen über offene Geheimnisse festhalten",
+  "geschlecht": "divers",
+  "ort": "Abenteuerbuch im Kontor",
+  "auftritte": [
+    "AbenteuerbuchFenster (kurze Randbemerkungen in der Ich-Form, wenn an einem Ziel noch etwas zu entdecken ist)"
+  ],
+  "sprache": {
+    "register": "du",
+    "ton": "neugierig-chronistisch, knapp, in der Ich-Form",
+    "musterzitate": [
+      "Ich denke, hier gibt es noch mehr zu entdecken."
+    ],
+    "stilgrenzen": [
+      "niemals direkte Spielhinweise oder Regelbegriffe",
+      "keine langen Erklärungen"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/abenteuer.ts",
+    "packages/app/src/fenster/AbenteuerbuchFenster.svelte",
+    "design/oberflaeche/texte-und-hilfen.md"
+  ]
+}

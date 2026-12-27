@@ -176,7 +176,7 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
   }),
   scharfschuetze: E({
     id: 'scharfschuetze', name: 'Scharfschütze', satz: 'ist ein Scharfschütze', bereich: 'zielschiessen', neigung: { intelligenz: 1, gelassenheit: 0.6 }, ausschluss: ['lampenfieber'],
-    beschreibung: 'Hält die Luft an und zielt noch auf den letzten Span.', wirkung: 'Zeigt im Zielschießen etwas mehr.',
+    beschreibung: 'Hält die Luft an und zielt selbst auf das kleinste Ziel.', wirkung: 'Zeigt im Zielschießen etwas mehr.',
   }),
   kaempferherz: E({
     id: 'kaempferherz', name: 'Kämpferherz', satz: 'hat ein Kämpferherz', bereich: 'kampf', neigung: { mut: 1, aggression: 0.8 }, ausschluss: ['lampenfieber'],
@@ -188,7 +188,7 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
   }),
   sonnenanbeter: E({
     id: 'sonnenanbeter', name: 'Sonnenanbeter', satz: 'ist ein Sonnenanbeter', bereich: 'stimmung', neigung: { gelassenheit: 0.6 }, ausschluss: ['winterkind'],
-    beschreibung: 'Liegt am liebsten in der Sonne.', wirkung: 'Im Sommer gut gelaunt, im Winter eher missmutig.',
+    beschreibung: 'Liegt am liebsten in der Sonne.', wirkung: 'Im Sommer gut gelaunt, im Winter eher schlecht gelaunt.',
   }),
   winterkind: E({
     id: 'winterkind', name: 'Winterkind', satz: 'ist ein Winterkind', bereich: 'stimmung', neigung: { gelassenheit: 0.4, mut: 0.4 }, ausschluss: ['sonnenanbeter'],
@@ -197,12 +197,12 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
   gesellig: E({
     id: 'gesellig', name: 'Gesellig', satz: 'ist gesellig', bereich: 'stimmung', neigung: { aggression: -1 }, ausschluss: ['einzelgaenger'],
     beschreibung: 'Braucht Gesellschaft im Stall.',
-    wirkung: 'Froh mit vielen Drachen im Stall, allein missmutig.',
+    wirkung: 'Froh mit vielen Drachen im Stall, allein eher schlecht gelaunt.',
   }),
   einzelgaenger: E({
     id: 'einzelgaenger', name: 'Einzelgänger', satz: 'ist ein Einzelgänger', bereich: 'stimmung', neigung: { gelassenheit: 0.5, aggression: 0.6 }, ausschluss: ['gesellig'],
     beschreibung: 'Hat am liebsten seine Ruhe in der Box.',
-    wirkung: 'Allein im Stall gelassen, in einem vollen Stall eher unruhig.',
+    wirkung: 'Allein im Stall entspannt, in einem vollen Stall eher unruhig.',
   }),
   genuegsam: E({
     id: 'genuegsam', name: 'Genügsam', satz: 'ist genügsam', bereich: 'stimmung', neigung: { gelassenheit: 1 }, ausschluss: ['naschkatze'],
@@ -415,11 +415,11 @@ export const BLESSUR = {
 
 /** Texte zur Blessur (Platzhalter wie bei den Ausflügen, dazu `{woche}`, `{anlass}`, `{tieraerztin}`). */
 export const BLESSUR_TEXTE = {
-  schonung: '{name} hat eine Blessur und wird geschont; ab Woche {woche} ist {er} wieder einsatzbereit.',
+  schonung: '{name} hat eine Blessur und wird bis Woche {woche} geschont.',
   lebensbuch: 'Blessur {anlass}: {er} wird ein paar Wochen geschont.',
-  ereignis: '{name} hat {anlass} eine Blessur erlitten; einsatzbereit ab Woche {woche}.',
-  ereignisVersorgt: '{name} hat {anlass} eine Blessur; {tieraerztin} versorgt {ihn} bis Woche {woche}.',
-  versorgt: '{tieraerztin} versorgt die Blessur von {name}; ab Woche {woche} ist {er} wieder einsatzbereit.',
+  ereignis: '{name} hat {anlass} eine Blessur, Pause bis Woche {woche}.',
+  ereignisVersorgt: '{name} hat {anlass} eine Blessur, {tieraerztin} hilft bis Woche {woche}.',
+  versorgt: '{tieraerztin} versorgt die Blessur von {name} bis Woche {woche}.',
   geheilt: '{name} ist wieder ganz gesund.',
 } as const;
 

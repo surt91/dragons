@@ -1,0 +1,112 @@
+{
+  "$schema": "./schema.json",
+  "id": "hella",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Hella",
+  "anrede": "Tierärztin",
+  "rufname": "Hella",
+  "rolle": "Drachen-Tierärztin für Blutprüfung, Erbkrankheiten und Pflege",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 32,
+    "wirkung": "zugewandt, kompetent, Anfang dreißig"
+  },
+  "ort": "Eigenes Gestüt (Stall / Labor, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (Bewerberin)",
+    "Stall / Labor (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)"
+  ],
+  "kennungen": {
+    "stimme": "hella",
+    "personal": "tieraerztin-hella",
+    "portraetSchluessel": "portraets/tieraerztin-hella",
+    "figurSchluessel": "figuren/tieraerztin-hella"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/tieraerztin-hella.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/tieraerztin-hella.webp"
+  },
+  "aussehen": {
+    "statur": "mittelgroß, schlank und ruhig wirkend",
+    "gesicht": "offenes, warmes Gesicht mit freundlichen braunen Augen und herzlichem, strahlendem Lächeln",
+    "haare": "hellbraunes, welliges Haar locker im Nacken hochgesteckt mit weichen Strähnen am Gesicht",
+    "merkmale": [
+      "lange braune Lederschürze mit zwei großen Taschen und Gürtel",
+      "Messing-Hörrohr an einer Kordel um den Hals",
+      "braune Leder-Arzttasche in der linken Hand"
+    ],
+    "kleidung": "cremefarbene Bluse mit hochgekrempelten Ärmeln, lange braune Lederschürze über weitem cremefarbenem Rock, braune geschnürte Lederstiefel",
+    "farbpalette": [
+      "Creme",
+      "Warmbraun",
+      "Messing",
+      "Hellbraun"
+    ],
+    "requisiten": [
+      "Messing-Hörrohr",
+      "braune Leder-Arzttasche"
+    ],
+    "haltung": "offen, ruhig und einladend, direkt auf Augenhöhe"
+  },
+  "charakter": {
+    "wesen": [
+      "fürsorglich",
+      "ruhig",
+      "ermutigend",
+      "fachkundig",
+      "geduldig"
+    ],
+    "staerken": [
+      "erkennt verdeckte Erbkrankheiten im Blut",
+      "beruhigt verletzte oder unruhige Drachen mit sanfter Hand"
+    ],
+    "eigenheiten": [
+      "redet mit verletzten Drachen leise und tröstend wie mit großen Kindern",
+      "vertraut auf Ruhe und Geduld ebenso sehr wie auf ihre Arzttasche"
+    ],
+    "hintergrund": "Eine junge, aber sehr sichere Tierärztin, die medizinische Gründlichkeit mit warmer Zuwendung verbindet.",
+    "drachenbezug": "Sieht die Zähigkeit und Verletzlichkeit von Drachen gleichermaßen; stellt ihr Wohl immer an erste Stelle."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "ruhig, warm, zugewandt und aufmunternd",
+    "satzbau": "sanfte, klare Sätze, die Sorgen nehmen",
+    "wortschatz": [
+      "Blut",
+      "Blessuren",
+      "Geduld",
+      "warme Hand",
+      "Medizin",
+      "zäh"
+    ],
+    "musterzitate": [
+      "Keine Sorge, das wird wieder. Drachen sind zäher, als sie tun.",
+      "Eine warme Hand und etwas Geduld, das ist die halbe Medizin."
+    ],
+    "stilgrenzen": [
+      "nie kaltherzig, zynisch oder hektisch",
+      "keine unverständliche Fachsprache ohne Wärme",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "klarer, weicher Mezzosopran",
+    "klang": "sanft, natürlich und beruhigend",
+    "tempo": "ruhig, gleichmäßig und ermutigend",
+    "spielweise": "ruhig, zugewandt, aufmunternd",
+    "abgrenzung": "sanfter und wärmer als die kühle Verena oder die trockene Merle; ruhiger als die verspielte Malerin Flora"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "angestellte Tierärztin und vertrauensvolle Begleiterin für die Gesundheit des Stalls"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "design/grafik/bilder-offen.md"
+  ]
+}

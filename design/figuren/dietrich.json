@@ -1,0 +1,31 @@
+{
+  "$schema": "./schema.json",
+  "id": "dietrich",
+  "tiefe": "randfigur",
+  "gruppe": "tauschzuechter",
+  "name": "Dietrich",
+  "anrede": "Meister",
+  "rolle": "Züchter vom Zwinger Tannenhang (Deckanfragen)",
+  "geschlecht": "maennlich",
+  "ort": "Zwinger Tannenhang (Tannenhang)",
+  "auftritte": [
+    "Briefe: Deckanfragen für eigene Männchen des Spielers"
+  ],
+  "kennungen": {
+    "deckAnfrager": "tannenhang"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "freundlich und handwerklich-kollegial",
+    "brief": {
+      "gruss": "Freundliche Grüße vom Tannenhang",
+      "unterschrift": "Meister Dietrich"
+    },
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

@@ -472,7 +472,7 @@ describe('Karte lesen (Logik im Kern)', () => {
     expect(g.notizen).toEqual([g.zeiger]);
     expect(notiere(a, g).notizen).toEqual([]);
     expect(pruefeGrabung(a, g, { spalte: 99, zeile: 0 })).toMatch(/nicht auf der Karte/);
-    expect(pruefeGrabung(a, g, k.landmarken[0]!.lage)).toMatch(/Landmarke/);
+    expect(pruefeGrabung(a, g, k.landmarken[0]!.lage)).toMatch(/Wahrzeichen/);
     expect(pruefeGrabung(a, g, a.ausgeschlossen[0]!)).toMatch(/Spürnase/);
     expect(grabe(a, g, k.landmarken[0]!.lage)).toEqual(g);
     const ziel = moeglicheStellen(a)[0]!;

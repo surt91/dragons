@@ -35,7 +35,7 @@ export const GEGENSTAENDE = {
     herkunft: { art: 'haendler', preis: 40 },
   },
   seil: {
-    name: 'Seil', beschreibung: 'Zwanzig Klafter Hanfseil mit eisernem Haken.',
+    name: 'Seil', beschreibung: 'Zwanzig Meter Hanfseil mit eisernem Haken.',
     herkunft: { art: 'haendler', preis: 30 },
   },
   spaten: {
@@ -64,7 +64,7 @@ export const GEGENSTAENDE = {
   },
   // Teil 3: Funde der Expeditionen und der eisernen Truhe, und was die Werkbank daraus macht.
   bruchschluessel: {
-    name: 'Zerbrochener Schlüssel', beschreibung: 'Ein schwerer Eisenschlüssel aus einem Nest an den Nordklippen, der Bart ist abgebrochen.',
+    name: 'Zerbrochener Schlüssel', beschreibung: 'Ein schwerer Eisenschlüssel mit abgebrochenem Schlüsselbart aus einem Nest an den Nordklippen.',
     herkunft: { art: 'fund' },
   },
   rohgranat: {
@@ -89,11 +89,11 @@ export const GEGENSTAENDE = {
   },
   // L4 (ADR 0032, überarbeitet 2026-12-12): Materialien zum Lösen der Bannstücke an der Werkbank.
   glockenbronze: {
-    name: 'Echte Glockenspeise', beschreibung: 'Ein grüner Bronzebarren aus Odilas alter Gießhütte am Bergsee – das richtige Metall für einen neuen Klöppel.',
+    name: 'Echte Glockenbronze', beschreibung: 'Ein grüner Bronzebarren aus Odilas alter Gießhütte am Bergsee, genau richtig für einen neuen Klöppel.',
     herkunft: { art: 'fund' },
   },
   bernsteinoel: {
-    name: 'Bernstein-Harzöl', beschreibung: 'Goldenes Küstenharz mit Bernsteinsplittern – es brennt selbst bei Sturm und Frost ruhig und warm.',
+    name: 'Bernstein-Harzöl', beschreibung: 'Goldenes Küstenharz mit Bernsteinsplittern, das selbst bei Sturm und Frost ruhig und warm brennt.',
     herkunft: { art: 'fund' },
   },
   // L5 (Katalog-Abenteuer, Paket 2):
@@ -102,7 +102,7 @@ export const GEGENSTAENDE = {
     herkunft: { art: 'fund' },
   },
   magnetangel: {
-    name: 'Magnetangel', beschreibung: 'Ein starkes Seil mit eingefasstem Sternsplitter – holt Eisen auch aus tiefsten Schächten.',
+    name: 'Magnetangel', beschreibung: 'Ein starkes Seil mit eingefasstem Sternsplitter, das Eisen auch aus tiefsten Schächten holt.',
     herkunft: { art: 'werkbank' },
   },
   // Skelettdrachen-Quest (überarbeitet 2026-12-12): Materialien zum Lösen der Bannstücke 3–6.
@@ -111,15 +111,15 @@ export const GEGENSTAENDE = {
     herkunft: { art: 'fund' },
   },
   sattelfett: {
-    name: 'Bienenwachs-Sattelfett', beschreibung: 'Eine Zinnkruke mit wohlriechendem Bienenwachs-Sattelfett von Imker Bode aus Lindenau für erstarrtes Leder.',
+    name: 'Bienenwachs-Sattelfett', beschreibung: 'Eine Zinndose mit wohlriechendem Bienenwachs-Sattelfett von Imker Bode aus Lindenau für erstarrtes Leder.',
     herkunft: { art: 'fund' },
   },
   polierkreide: {
-    name: 'Feine Schlämmkreide', beschreibung: 'Reine weiße Kreide von den Kreideklippen an der Küste, die angelaufenes Messing behutsam blank reibt.',
+    name: 'Feine Polierkreide', beschreibung: 'Reine weiße Kreide von den Kreideklippen an der Küste, die angelaufenes Messing behutsam blank reibt.',
     herkunft: { art: 'fund' },
   },
   glutasche: {
-    name: 'Feine Meilerasche', beschreibung: 'Silbergraue Buchenasche aus dem Herz eines Kohlenmeilers – sie hält die Hitze der Esse lange und gleichmäßig.',
+    name: 'Feine Meilerasche', beschreibung: 'Silbergraue Buchenasche aus dem Herz eines Kohlenmeilers, die die Hitze der Esse lange hält.',
     herkunft: { art: 'fund' },
   },
 } as const satisfies Readonly<Record<string, GegenstandDef>>;
@@ -214,10 +214,10 @@ export const GERUECHTE = {
   },
   // Grauschwinge-Überarbeitung (entschieden 2026-12-12): Gewölbe-Quest & Materialbeschaffung je Bannstück.
   gewoelbe: {
-    text: 'Odila las in ihrer Chronik, dass unser Herrenhaus auf einer alten Nebenwarte der Drachenreiter steht – mit einem vergessenen Gewölbe darunter.',
+    text: 'Odila las in ihrer Chronik von unserem Herrenhaus. Es steht auf einer alten Nebenwarte der Drachenreiter, mit einem vergessenen Gewölbe darunter.',
   },
   glockenklang: {
-    text: 'Ohne Klöppel bleibt die Glocke stumm. Odila am Bergsee hat sie einst gegossen und weiß, wo noch echte Glockenspeise liegt.',
+    text: 'Ohne Klöppel bleibt die Glocke stumm. Odila am Bergsee hat sie einst gegossen und weiß, wo noch echte Glockenbronze liegt.',
   },
   harzoel: {
     text: 'Normales Öl gefriert in der Sturmlaterne sofort wieder. Kapitänin Wiebke in Salzhafen kennt das Harzöl der alten Küstenwache.',

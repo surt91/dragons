@@ -138,7 +138,7 @@
   /** Wiederkehrende Briefabsender mit eigenem Porträt (Daten statt Fallunterscheidung). */
   const ABSENDER_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
     'Odila vom Bergsee': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
-    'Die Malerin': { bild: 'portraets/malerin', name: 'Malerin', rolle: 'Atelier in der Stadt' },
+    'Die Malerin': { bild: 'portraets/malerin', name: 'Malerin Flora', rolle: 'Atelier in der Stadt' },
   };
   const absenderPortraet = $derived(brief ? (ABSENDER_PORTRAET[brief.absender] ?? null) : null);
   /** Urkunden und Ehrungen stehen als Urkundenblatt mit Rahmen, Überschrift und Siegel im Brief. */

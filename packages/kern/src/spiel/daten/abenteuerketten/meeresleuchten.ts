@@ -30,7 +30,7 @@ export const meeresleuchten = {
           text: '{name} hineinspringen lassen',
           oeffnetDurch: { art: 'wesen', zug: 'ungestuem' },
           ergebnis: {
-            text: 'Mit einem gewaltigen Satz wirft sich {name} in die Brandung – eine Fontäne aus blauem Licht regnet über euch beide herab!',
+            text: 'Mit einem gewaltigen Satz wirft sich {name} in die Brandung. Eine Fontäne aus blauem Licht regnet über euch beide herab!',
             bindung: 2, stimmung: 3, schliesstAb: true,
           },
         },

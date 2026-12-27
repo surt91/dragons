@@ -174,13 +174,13 @@ export const BESONDERE_FUNDSTUECKE = {
   silberglocke: {
     name: 'Silberne Stallglocke',
     seltenheit: 'ungewoehnlich',
-    beschreibung: 'Eine kleine Handglocke mit hellem Klang, gestiftet aus Dankbarkeit für einen wohlgeratenen Drachen.',
+    beschreibung: 'Eine kleine Handglocke mit hellem Klang, geschenkt aus Dank für einen prächtigen Drachen.',
     herkunft: 'brief',
   },
   dankesschild: {
     name: 'Geschnitzter Dankesschild',
     seltenheit: 'selten',
-    beschreibung: 'Ein kleines Eichenwappen mit eingeschnitztem Drachenprofil, als Zeichen der Verbundenheit überreicht.',
+    beschreibung: 'Ein kleines Eichenwappen mit geschnitztem Drachenkopf, als Zeichen der Freundschaft geschenkt.',
     herkunft: 'brief',
     wand: 'auch',
   },
@@ -188,7 +188,7 @@ export const BESONDERE_FUNDSTUECKE = {
   posttasche: {
     name: 'Posttasche der ersten Drachenpost',
     seltenheit: 'ungewoehnlich',
-    beschreibung: 'Eine derbe Ledertasche mit Messingschnallen und geprägtem Posthorn. Postmeister Fritz hat sie deinem Drachen vermacht.',
+    beschreibung: 'Eine derbe Ledertasche mit Messingschnallen und geprägtem Posthorn. Postmeister Fritz hat sie deinem Drachen geschenkt.',
     herkunft: 'abenteuer',
   },
   sternenstein: {
@@ -201,14 +201,14 @@ export const BESONDERE_FUNDSTUECKE = {
   bannstueckGlocke: {
     name: 'Stumme Glocke',
     seltenheit: 'kostbar',
-    beschreibung: 'Eine alte Bronzeglocke ohne Klöppel aus der Burgkapelle. Selbst im Sommer schlägt sich feiner Reif an ihrem Rand nieder.',
+    beschreibung: 'Eine alte Bronzeglocke ohne Klöppel aus der Burgkapelle. Selbst im Sommer bildet sich feiner Reif an ihrem Rand.',
     herkunft: 'abenteuer',
     bannstueck: {
       nr: 1,
       bildBasis: 'bannstueck-glocke',
       loesungRezept: 'glockenKloeppel',
       geloestName: 'Glocke der Burgkapelle',
-      geloestBeschreibung: 'Mit dem neu geschmiedeten Klöppel hat sie wieder geläutet. Ihr Klang ist warm und klar; der Frost ist gewichen.',
+      geloestBeschreibung: 'Mit dem neu geschmiedeten Klöppel hat sie wieder geläutet. Ihr Klang ist warm und klar. Der Frost ist verschwunden.',
     },
   },
   bannstueckLaterne: {
@@ -234,7 +234,7 @@ export const BESONDERE_FUNDSTUECKE = {
       bildBasis: 'bannstueck-windharfe',
       loesungRezept: 'windharfeStimmen',
       geloestName: 'Gestimmte Windharfe',
-      geloestBeschreibung: 'Mit neuen Messingsaiten bespannt und gestimmt singt sie nur noch im echten Wind – klar, warm und friedlich.',
+      geloestBeschreibung: 'Sie hat neue, gestimmte Messingsaiten. Jetzt singt sie nur noch im echten Wind, klar, warm und friedlich.',
     },
   },
   // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Bannstücke 4–7 für 1.0.
@@ -274,13 +274,13 @@ export const BESONDERE_FUNDSTUECKE = {
       bildBasis: 'bannstueck-steinei',
       loesungRezept: 'steineiWaermen',
       geloestName: 'Warmes Erinnerungs-Ei',
-      geloestBeschreibung: 'In der Esse durchwärmt hält der Stein nun milde, beständige Wärme wie ein geborgenes Nest.',
+      geloestBeschreibung: 'In der Esse gewärmt bleibt der Stein nun angenehm warm wie ein geborgenes Nest.',
     },
   },
   bannstueckHolzkugel: {
     name: 'Holzkugel des Wächters',
     seltenheit: 'sagenhaft',
-    beschreibung: 'Das allererste Hortstück des alten Wächters – eine abgegriffene, von Klauen glatt geriebene Spielkugel aus altem Eichenholz. Er hat sie freiwillig zurückgelassen, als er Ruhe fand.',
+    beschreibung: 'Das allererste Hortstück des alten Wächters: eine Spielkugel aus altem Eichenholz, von Klauen glatt gerieben. Er hat sie freiwillig zurückgelassen, als er Ruhe fand.',
     herkunft: 'abenteuer',
     bannstueck: {
       nr: 7,

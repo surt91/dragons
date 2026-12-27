@@ -1,0 +1,116 @@
+{
+  "$schema": "./schema.json",
+  "id": "rudi",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Rudi",
+  "anrede": "Talentspäher",
+  "rufname": "Rudi",
+  "rolle": "Junger Talentspäher mit gutem Auge, aber noch etwas chaotischer Arbeitsweise",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 20,
+    "wirkung": "jugendlich, eifrig, gerade zwanzig"
+  },
+  "ort": "Eigenes Gestüt (Stall / Labor, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (günstiger Einstiegs-Wissenschaftler)",
+    "Stall / Labor (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)"
+  ],
+  "kennungen": {
+    "stimme": "rudi",
+    "personal": "talentspaeher-rudi",
+    "portraetSchluessel": "portraets/talentspaeher-rudi",
+    "figurSchluessel": "figuren/talentspaeher-rudi"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/talentspaeher-rudi.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/talentspaeher-rudi.webp"
+  },
+  "aussehen": {
+    "statur": "schlank, schmal und jugendlich",
+    "gesicht": "helles, aufmerksames Jungengesicht mit großen braunen Augen und freundlichem, leicht fragendem Lächeln",
+    "haare": "wuscheliges braunes Haar unter einer ockerfarbenen Schiebermütze",
+    "merkmale": [
+      "ockerfarbene Schiebermütze",
+      "Maßband locker um den Hals gelegt",
+      "kleine Messinglupe an der grünen Weste und Notizblock mit Bleistift in den Händen"
+    ],
+    "kleidung": "cremefarbenes Hemd mit gekrempelten Ärmeln, olivgrüne geknöpfte Weste, braune Stoffhose, schlichte braune Schnürschuhe",
+    "farbpalette": [
+      "Olivgrün",
+      "Ocker",
+      "Creme",
+      "Mittelbraun"
+    ],
+    "requisiten": [
+      "Maßband",
+      "angesteckte Lupe",
+      "Spiral-Notizblock",
+      "Bleistift"
+    ],
+    "haltung": "eifrig nach vorn ausgerichtet, schreibbereit mit Block in der Hand"
+  },
+  "charakter": {
+    "wesen": [
+      "neugierig",
+      "begeisterungsfähig",
+      "eifrig",
+      "etwas zerstreut",
+      "bescheiden"
+    ],
+    "staerken": [
+      "entdeckt mit frischem Blick grobe Anlagen schon früh und günstig",
+      "lernt fleißig dazu und lässt sich nicht entmutigen"
+    ],
+    "eigenheiten": [
+      "verlegt ständig seine Notizzettel",
+      "relativiert seine eigenen Urteile gern mit einem 'glaube ich jedenfalls'"
+    ],
+    "hintergrund": "Ein junger Nachwuchs-Talentspäher am Anfang seiner Laufbahn, der mit Maßband und Block über den Hof wuselt und für kleines Gehalt hilft.",
+    "drachenbezug": "Beobachtet jeden Drachen mit staunender Neugier und hält jede Kleinigkeit auf Zetteln fest."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "lebhaft, freundlich, neugierig und leicht unsicher",
+    "satzbau": "flotte, manchmal leicht sprunghafte Sätze mit Rückfragen und Nachsätzen",
+    "wortschatz": [
+      "Notizen",
+      "Zettel",
+      "Stufen",
+      "hat etwas",
+      "glaube ich"
+    ],
+    "musterzitate": [
+      "Der Kleine da hinten, der hat etwas! Glaube ich jedenfalls.",
+      "Ich habe mir schon Notizen gemacht. Wo ist bloß der Zettel?"
+    ],
+    "stilgrenzen": [
+      "nie arrogant oder abgebrüht",
+      "klingt nicht nach trockenem Akademiker",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "heller, jugendlicher Tenor",
+    "klang": "frisch, klar und munter",
+    "tempo": "flott, etwas sprunghaft und fragend",
+    "spielweise": "jung, flott, neugierig, etwas unsicher",
+    "abgrenzung": "heller, schneller und nervöser als der gemütliche Jost; weniger ernst und gespannt als Wendel"
+  },
+  "beziehungen": [
+    {
+      "zu": "marga",
+      "art": "die erfahrene Meisterin in seinem eigenen Fach – er schaut mit Respekt zu ihrer Genauigkeit auf"
+    },
+    {
+      "zu": "spieler",
+      "art": "angestellter Nachwuchs-Talentspäher auf dem Gestüt"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

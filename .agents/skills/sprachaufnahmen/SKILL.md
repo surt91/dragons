@@ -11,7 +11,7 @@ Der Klang ist Sache des Auftraggebers. Ein Agent kann Aufnahmen nicht hören, nu
 
 ## Eine Stimme für eine neue Figur
 
-1. **Figur nachlesen:** [Figurenstimmen](../../../design/oberflaeche/texte-und-hilfen.md#figurenstimmen), ihre Texte und ihr Porträt. Alter und Wesen müssen zum Bild passen.
+1. **Figur nachlesen:** Steckbrief in [`design/figuren/`](../../../design/figuren/README.md) (`<id>.json`: Alter, Wesen, Stimmprofil, Abgrenzung), [Figurenstimmen](../../../design/oberflaeche/texte-und-hilfen.md#figurenstimmen), ihre Texte und ihr Porträt. Alter und Wesen müssen zum Bild passen.
 2. **Beschreibung schreiben,** auf Englisch: Alter, Stimmlage, Tempo, Stärke der Betonung, Haltung, am Ende „native German speaker“. Tempo und Betonung sollen die Figur von den anderen unterscheiden. Keine echte Person nachahmen.
 3. **Vorlagentext so schreiben, wie die Figur redet,** 8 bis 15 Sekunden mit Ausruf, Frage oder Pause. Die Vorlage bestimmt Tempo und Ausdruck aller späteren Aufnahmen: Klingt sie brav, klingt alles brav.
 4. **Drei bis vier Entwürfe** mit verschiedenen Beschreibungen erzeugen und mit jedem denselben echten Spieltext sprechen lassen. Beurteilt wird dieser Spieltext, nicht die Vorlage.
@@ -33,7 +33,7 @@ Wünsche in die Beschreibung übersetzen, zum Beispiel:
 
 ## Texte aufnehmen
 
-1. **Texte des Spiels kommen aus den Spieldaten.** `auftrag.ts` sammelt, was noch keine Aufnahme hat, samt Sprechfassung (aus dem Namen wird „dein Drache“, die Anrede entfällt); Befehle in der README, Abschnitt „Ein Text hat sich geändert“. Klingt die Sprechfassung schief, den Platzhalter beugen (`{name|deinem Drachen}`), nicht den Auftrag von Hand ändern.
+1. **Texte des Spiels kommen aus den Spieldaten.** Vor neuen Aufnahmen bei neuen Figuren oder größeren Textänderungen zuerst die betroffenen Texte zusammen mit `design/figuren/<id>.json` einem Prüfunteragenten auf Konsistenz, Verständlichkeit und Stil vorlegen (`design/oberflaeche/texte-und-hilfen.md`). `auftrag.ts` sammelt danach, was noch keine Aufnahme hat, samt Sprechfassung (aus dem Namen wird „dein Drache“, die Anrede entfällt); Befehle in der README, Abschnitt „Ein Text hat sich geändert“. Klingt die Sprechfassung schief, den Platzhalter beugen (`{name|deinem Drachen}`), nicht den Auftrag von Hand ändern.
 2. **Neuer Spruch oder neues Personal:** Sätze in `packages/app/src/lib/sprueche.ts` eintragen, je Figur mindestens drei.
 3. **Wichtige Sätze in drei Fassungen** (Seeds 1 bis 3). Fassungen mit Wortfehlern fallen weg, sofern sich nicht nur die Spracherkennung verhört, ebenso alle mit „ENDE ABGESCHNITTEN“.
 4. **Lange Texte am Stück sprechen,** nicht Satz für Satz, damit Stimme und Satzmelodie zusammenhängen.

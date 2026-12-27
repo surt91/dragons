@@ -84,5 +84,20 @@
   "naehte": {},
   "geliefert": "2026-12-24 17:27",
   "webp_qualitaet": 82,
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py",
+  "naehte_geschlossen": {
+    "werkzeug": "werkzeuge/raeume/naehte.py",
+    "vorlage_revision": "224f4140",
+    "geliefert": "2026-12-27",
+    "laeufe": [
+      {
+        "naht": "ehrenhalle|vitrine",
+        "seed": 1
+      },
+      {
+        "naht": "vitrine|erinnerungen",
+        "seed": 1
+      }
+    ]
+  }
 }

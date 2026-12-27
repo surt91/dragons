@@ -206,7 +206,7 @@
 </script>
 
 <Fenster breite="breit" titel="Atelier der Malerin" untertitel={konfig ? 'Geöffnet' : 'Verschlossen – auf Reisen'} aufnahmen={konfig ? spruch.aufnahmen : undefined} onschliessen={schliessen}>
-  {#snippet portraet()}<Portraet name="Malerin" rolle={konfig ? 'Atelier in der Stadt' : 'Auf Reisen'} bild="portraets/malerin" />{/snippet}
+  {#snippet portraet()}<Portraet name="Malerin Flora" rolle={konfig ? 'Atelier in der Stadt' : 'Auf Reisen'} bild="portraets/malerin" />{/snippet}
 
   {#if !konfig}
     <div class="atelier-reisen" data-atelier-zustand="verschlossen">

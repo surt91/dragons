@@ -139,9 +139,9 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
     beschreibung: 'Sich im Zeitrennen vom Sog des Schrittmachers bis dicht an seinen Schwanz ziehen lassen.',
     lernweg: {
       weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
-      gelernt: '{name} hängt sich hinter den Schrittmacher und lässt sich ziehen. {coach} lacht: Der Sogflug sitzt.',
+      gelernt: '{name} hängt sich hinter den Vorausflieger und lässt sich ziehen. {coach} lacht: Der Sogflug sitzt.',
     },
-    wirkung: { art: 'handhabung', handhabung: { sog: MEISTERTECHNIK.sog }, text: 'Im Windschatten rückt er dicht an den Schrittmacher heran; in Proben fliegt keiner mit.' },
+    wirkung: { art: 'handhabung', handhabung: { sog: MEISTERTECHNIK.sog }, text: 'Im Windschatten rückt er dicht an den Vorausflieger heran, außer bei Ausflugsproben.' },
   },
   langerAtem: {
     id: 'langerAtem', name: 'Langer Atem', anwendung: { disziplin: 'rennen', rennklasse: 'boden' }, anwendungText: 'jedem Bodenrennen',
@@ -154,16 +154,16 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
   },
   langeGlut: {
     id: 'langeGlut', name: 'Lange Glut', anwendung: { disziplin: 'zielschiessen' }, anwendungText: 'jedem Zielschießen',
-    beschreibung: 'Die volle Ladung im Schlund halten, ohne dass die Hand unruhig wird.',
+    beschreibung: 'Die volle Ladung im Rachen halten, ohne beim Zielen zu zittern.',
     lernweg: {
       weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
       gelernt: '{name} hält die Glut, bis {coach} das Zeichen gibt, und trifft die Mitte. Die Lange Glut sitzt.',
     },
-    wirkung: { art: 'handhabung', handhabung: { haltezeit: MEISTERTECHNIK.haltezeit }, text: 'Die volle Ladung hält länger, die Hand bleibt dabei ruhiger.' },
+    wirkung: { art: 'handhabung', handhabung: { haltezeit: MEISTERTECHNIK.haltezeit }, text: 'Die volle Ladung hält länger, und das Zielen bleibt ruhiger.' },
   },
   ruhigesAuge: {
     id: 'ruhigesAuge', name: 'Ruhiges Auge', anwendung: { disziplin: 'kampf' }, anwendungText: 'jedem Kampf',
-    beschreibung: 'Den Gegner ansehen, nicht seinen Körper, und erkennen, was er wirklich vorhat.',
+    beschreibung: 'Dem Gegner in die Augen sehen statt auf seinen Körper, um zu erkennen, was er vorhat.',
     lernweg: {
       weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
       gelernt: '{name} sieht {coach} in die Augen und weicht dem Hieb aus, bevor er kommt. Das Ruhige Auge sitzt.',

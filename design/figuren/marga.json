@@ -1,0 +1,114 @@
+{
+  "$schema": "./schema.json",
+  "id": "marga",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Marga",
+  "anrede": "Talentspäherin",
+  "rufname": "Marga",
+  "rolle": "Erfahrene Spitzen-Talentspäherin für punktgenaue Einschätzungen",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 55,
+    "wirkung": "souverän, erfahren, Mitte fünfzig mit silbergrauem Haar"
+  },
+  "ort": "Eigenes Gestüt (Stall / Labor, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (erfahrene Wissenschaftlerin)",
+    "Stall / Labor (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)"
+  ],
+  "kennungen": {
+    "stimme": "marga",
+    "personal": "talentspaeherin-marga",
+    "portraetSchluessel": "portraets/talentspaeherin-marga",
+    "figurSchluessel": "figuren/talentspaeherin-marga"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/talentspaeherin-marga.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/talentspaeherin-marga.webp"
+  },
+  "aussehen": {
+    "statur": "schlank, gerade, respekteinflößend",
+    "gesicht": "klare, erfahrene Züge mit feinen Lach- und Denkfalten, prüfendem Blick und knappem, wissendem Lächeln",
+    "haare": "silbergraues Haar ordentlich zu einem hohen Dutt hochgesteckt, einzelne feine Strähnen an den Schläfen",
+    "merkmale": [
+      "silbergrauer Dutt",
+      "langer schieferblauer Mantel mit breitem Gürtel",
+      "Klemmbrett in der Hand und Messing-Fernglas am Gürtel"
+    ],
+    "kleidung": "langer schieferblauer zweireihiger Mantel über olivbrauner Bluse und dunklem Rock, brauner Ledergürtel, braune Schnürstiefel, schlichte kleine Ohrringe",
+    "farbpalette": [
+      "Schieferblau",
+      "Silbergrau",
+      "Olivbraun",
+      "Messing"
+    ],
+    "requisiten": [
+      "Klemmbrett",
+      "Messing-Fernglas"
+    ],
+    "haltung": "ruhig, prüfend, unbestechlich aufrecht"
+  },
+  "charakter": {
+    "wesen": [
+      "sachlich",
+      "genau",
+      "trocken",
+      "souverän",
+      "unbestechlich"
+    ],
+    "staerken": [
+      "nennt jeden Wert auf den Punkt ohne langes Raten",
+      "sieht kleinste Fehler in Bewegung und Atem auf den ersten Blick"
+    ],
+    "eigenheiten": [
+      "verlässt sich nie auf Bauchgefühl, sondern immer auf Nachmessen",
+      "sagt unangenehme Wahrheiten über ein Tier ohne Beschönigung"
+    ],
+    "hintergrund": "Eine erfahrene Gutachterin mit Jahrzehnten Praxis im Blick. Sie weiß, was ihre Arbeit wert ist, und liefert dafür kompromisslose Genauigkeit.",
+    "drachenbezug": "Betrachtet Drachen mit respektvollem, nüchtern-scharfem Expertenblick – Schulter, Atem, Schwingenzug entgehen ihr nie."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "sachlich, genau, trocken und selbstbewusst",
+    "satzbau": "knappe, präzise Aussagen ohne Füllwörter",
+    "wortschatz": [
+      "auf den Punkt",
+      "nachmessen",
+      "Schätzung",
+      "hinsehen",
+      "Licht"
+    ],
+    "musterzitate": [
+      "Gefühl ist gut. Nachmessen ist besser.",
+      "Einmal hinsehen genügt mir. Zweimal, wenn das Licht schlecht ist."
+    ],
+    "stilgrenzen": [
+      "keine vagen Vermutungen oder Schmeicheleien",
+      "nicht schrill oder hektisch",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "fester, tiefer Alt",
+    "klang": "klar, sachlich und trocken",
+    "tempo": "ruhig, bestimmt und akkurat",
+    "spielweise": "sachlich, genau, trocken",
+    "abgrenzung": "kühler und nüchterner als die herzliche Gerda; weniger förmlich-amtlich als Frau Siegelmann; trockener als Verena mit ihrem Humor"
+  },
+  "beziehungen": [
+    {
+      "zu": "rudi",
+      "art": "der junge Kollege im selben Fach – sie hält seine Schätzungen für ausbaufähig"
+    },
+    {
+      "zu": "spieler",
+      "art": "angestellte Spitzen-Talentspäherin auf dem Gestüt"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

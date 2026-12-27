@@ -132,7 +132,7 @@ export const EXPEDITIONEN = {
       bindung: 3, gegenstaende: ['bruchschluessel', 'rohgranat'], geruecht: 'kristallhoehlen',
     },
     glanz: { text: 'Auf dem Rückweg fanden wir in einer Fischerhütte ein Sturmglas, und der Fischer schenkte es uns.', gluecksbringer: 'sturmglas' },
-    misserfolg: 'Der Seesturm hat uns die Klippen verwehrt, die Seile waren glatt wie Eis. {name} ist erschöpft, aber heil – beim nächsten Mal warten wir ruhigeres Wetter ab.',
+    misserfolg: 'Der Seesturm ließ uns nicht an die Klippen. Die Seile waren glatt wie Eis. {name} ist erschöpft, aber heil. Beim nächsten Mal warten wir ruhigeres Wetter ab.',
   },
   kristallhoehlen: {
     name: 'Die Kristallhöhlen', region: 'bergsee',
@@ -146,7 +146,7 @@ export const EXPEDITIONEN = {
       bindung: 3, gegenstaende: ['glaslinse'], geruecht: 'wildweiden',
     },
     glanz: { text: 'Ein Splitter vom Höhlenkristall glomm noch lange in der Tasche. {name} will ihn nicht mehr hergeben.', gluecksbringer: 'kristallsplitter' },
-    misserfolg: 'Ein Gang lag unter losem Geröll, da drehe ich lieber um, als ein Tier zu riskieren. {name} braucht Ruhe, doch ich habe den Nebenstollen schon markiert.',
+    misserfolg: 'Ein Gang lag unter losem Geröll. Da drehe ich lieber um, als ein Tier zu riskieren. {name} braucht Ruhe, doch ich habe den Nebenstollen schon markiert.',
   },
   himmelsgletscher: {
     name: 'Der Himmelsgletscher', region: 'wolkenkamm',
@@ -154,13 +154,13 @@ export const EXPEDITIONEN = {
     bekannt: [{ art: 'geruecht', geruecht: 'gletscher' }],
     braucht: ['fernrohr', 'proviant', 'seil'], reiten: true, wochen: [3, 4], kosten: 60,
     probe: { werte: ['ausdauer', 'geschwindigkeit', 'konstitution'], wesen: ['mutig', 'ehrgeizig'], schwierigkeit: 42 },
-    unterwegs: 'Mit dem Fernrohr sehen wir den Weg über den Gletscher. {name} fliegt ruhig durch die kalte Luft, ich sitze warm zwischen den Flügeln.',
+    unterwegs: 'Mit dem Fernrohr sehen wir den Weg über den Gletscher. {name} fliegt ruhig durch die kalte Luft, und ich sitze warm zwischen den Flügeln.',
     erfolg: {
       text: 'Ganz oben, wo das Eis blau wird, wuchs eine Blüte aus Eis. {name} hat sie vorsichtig gelöst. Sie schmilzt nicht.',
       bindung: 4, besonderesFundstueck: 'gletscherkristall',
     },
     glanz: { text: 'Am Rand des Gletschers lag eine Schuppe aus blauem Eis. {name} hat sie für den Hort mitgenommen.', fundstueck: 'eisschuppe' },
-    misserfolg: 'Dichter Nebel lag über dem blauen Eis, ohne Sicht fliegt niemand über Spalten. {name} trägt mich sicher heim – mit klarer Luft holen wir das nach.',
+    misserfolg: 'Dichter Nebel lag über dem blauen Eis. Ohne Sicht fliegt niemand über Spalten. {name} trägt mich sicher heim. Bei klarer Luft holen wir das nach.',
   },
   // Muster eines Wildfangs (Wunsch des Auftraggebers vom 2026-11-17: „Wildfänge zu fangen kann auch einen Drachen
   // benötigen“): einmalig; ein junger wilder Wyvern kommt mit, scheu wie die Wildfänge des Händlers.

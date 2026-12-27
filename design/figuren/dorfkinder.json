@@ -1,0 +1,48 @@
+{
+  "$schema": "./schema.json",
+  "id": "dorfkinder",
+  "tiefe": "randfigur",
+  "gruppe": "welt",
+  "name": "Lene, Till und die Dorfkinder",
+  "rufname": "Lene, Till und die anderen",
+  "rolle": "Neugierige Kinder aus dem Dorf, die das Gestüt besuchen",
+  "geschlecht": "gruppe",
+  "ort": "Dorf im Umland",
+  "auftritte": [
+    "Hofbesuche (Briefe mit Besuchswunsch und Besuchsszenen in BesuchFenster)"
+  ],
+  "kennungen": {
+    "besuchGast": "dorfkinder",
+    "portraetSchluessel": "portraets/dorfkinder"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "kindlich-begeistert, höflich-bittend und staunend",
+    "brief": {
+      "gruss": "Viele Grüße aus dem Dorf",
+      "unterschrift": "Lene, Till und die anderen"
+    },
+    "musterzitate": [
+      "Wir sind auch ganz leise und fassen nichts an, außer wir dürfen.",
+      "Ganz warm!"
+    ],
+    "stilgrenzen": [
+      "keine altklugen Erwachsenensätze",
+      "keine Umgangssprache"
+    ]
+  },
+  "beziehungen": [
+    {
+      "zu": "mathilde",
+      "art": "gehen im Umland zur Dorfschule und malen dort Drachen"
+    },
+    {
+      "zu": "spieler",
+      "art": "begeisterte kleine Gäste auf dem Gestüt"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/besuch.ts",
+    "werkzeuge/stimmen/rollen.json"
+  ]
+}

@@ -31,7 +31,7 @@ export const lichterfest = {
           text: '{name} Blöcke aushöhlen',
           oeffnetDurch: { art: 'wert', attribut: 'praezision', ab: 55 },
           ergebnis: {
-            text: 'Mit feinem, genauem Hauch formt {name} glasglatte Kerzenmulden in jeden Block – schöner als jede Handsäge.',
+            text: 'Mit feinem, genauem Hauch formt {name} glasglatte Kerzenmulden in jeden Block, schöner als jede Handsäge.',
             bindung: 3, stimmung: 2, schliesstAb: true,
           },
         },
@@ -41,7 +41,7 @@ export const lichterfest = {
       id: 'lichterfest-spirale',
       ziel: 'bergsee',
       titel: 'Hundert Lichter',
-      text: 'In der blauen Winterdämmerung windet sich eine weite Spirale aus Eislaternen über den See. Kinder tragen Kienspäne, und der alte Hirte Korbinian hält zwei Laternen bereit.',
+      text: 'In der blauen Winterdämmerung windet sich eine weite Spirale aus Eislaternen über den See. Kinder tragen kleine Fackeln, und der alte Hirte Korbinian hält zwei Laternen bereit.',
       amSelbenTag: true,
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [

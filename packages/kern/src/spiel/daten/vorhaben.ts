@@ -3,7 +3,8 @@
  * Jahreszeit zur Wahl, der Spieler nimmt sich eines vor. Es wirkt jede Woche bis zum Ende der Jahreszeit und schließt
  * mit einem Brief. Ein neues Vorhaben ist ein Eintrag in dieser Tabelle, solange die vorhandenen Wirkungen reichen.
  *
- * Platzhalter in den Texten: `{name}` und `{er}`/`{ihn}`/`{ihm}` des Drachen (`fuelleText`), beim Winterbesuch `{halter}`.
+ * Platzhalter in den Texten: `{name}` und `{er}`/`{ihn}`/`{ihm}` des Drachen (`fuelleText`), beim Winterbesuch `{halter}`. Hinter `|`
+ * steht, was die Aufnahme sagt (`SPRECHWORTE`).
  * Zahlen: Startwerte, abgestimmt mit der Langzeit-Probe.
  */
 import type { Beschaeftigung, Jahreszeit } from '../typen.ts';
@@ -66,7 +67,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
     jeWoche: { bindung: 6, stimmung: 1 }, deckAuf: true,
     abschluss: {
       betreff: 'Zeit mit {name}',
-      text: 'Du hast {name} in den letzten Wochen oft besucht, manchmal nur, um zuzusehen. Jetzt merkt {er} schon am Schritt, dass du kommst.',
+      text: 'Du hast {name|deinen Drachen} in den letzten Wochen oft besucht, manchmal nur, um zuzusehen. Jetzt merkt {er} schon am Schritt, dass du kommst.',
       folgen: ['Mehr Bindung mit {name}'],
     },
   },
@@ -82,7 +83,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   },
   jungenzeit: {
     id: 'jungenzeit', name: 'Zeit für die Jungen', jahreszeit: 'fruehling', fuer: 'junge',
-    beschreibung: 'Kümmere dich um alle Jungtiere, das bindet sie an dich und prägt ihr Wesen.',
+    beschreibung: 'Kümmere dich um alle Jungtiere, um sie an dich zu binden und ihr Wesen zu prägen.',
     jeWoche: { bindung: 5, stimmung: 1, praegung: 1.2 },
     abschluss: {
       betreff: 'Die Jungen laufen dir nach',
@@ -102,7 +103,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   },
   badetage: {
     id: 'badetage', name: 'Badetage', jahreszeit: 'sommer', fuer: 'drache',
-    beschreibung: 'Geh oft mit einem Drachen an den See, das bringt viel Bindung, besonders wenn er gern schwimmt.',
+    beschreibung: 'Geh oft mit einem Drachen an den See für viel Bindung, besonders wenn er gern schwimmt.',
     jeWoche: { bindung: 13, stimmung: 1 }, vorliebe: { beschaeftigung: 'schwimmen', faktor: 1.5 },
     abschluss: {
       betreff: 'Ein Sommer am See mit {name}',
@@ -112,11 +113,11 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   },
   flugsommer: {
     id: 'flugsommer', name: 'Flugsommer', jahreszeit: 'sommer', fuer: 'flieger',
-    beschreibung: 'Flieg oft mit einem Drachen, dann wirkt sein Training stärker, besonders wenn er gern fliegt.',
+    beschreibung: 'Flieg oft mit einem Drachen für stärkeres Training, besonders wenn er gern fliegt.',
     jeWoche: { bindung: 5, stimmung: 1 }, training: 0.3, vorliebe: { beschaeftigung: 'fliegen', faktor: 1.5 },
     abschluss: {
       betreff: 'Ein Sommer über den Feldern',
-      text: 'Die Bauern grüßen schon, wenn dein Schatten und der von {name} über die Felder ziehen. {Er} ist in diesem Sommer kräftiger geworden.',
+      text: 'Die Bauern grüßen schon, wenn dein Schatten und der von {name|deinem Drachen} über die Felder ziehen. {Er} ist in diesem Sommer kräftiger geworden.',
       folgen: ['Mehr Fortschritt im Training für {name}'],
     },
   },
@@ -126,7 +127,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
     jeWoche: { bindung: 5, stimmung: 1, glanz: { zuwachs: 0.08, bis: 1.15 }, praesentation: 0.02 },
     abschluss: {
       betreff: '{name} glänzt',
-      text: 'Wir haben {name} so oft poliert, dass sich die Hühner in den Schuppen spiegeln. {Er} hält inzwischen von selbst still, sobald ich mit der Bürste komme.',
+      text: 'Wir haben {name|deinen Drachen} so oft poliert, dass sich die Hühner in den Schuppen spiegeln. {Er} hält inzwischen von selbst still, sobald ich mit der Bürste komme.',
       folgen: ['Hochglanz für ein paar Wochen', 'Mehr Präsentation für {name}'],
     },
   },
@@ -136,7 +137,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
     jeWoche: { bindung: 4, stimmung: 1 }, spur: true, vorliebe: { beschaeftigung: 'graben', faktor: 1.5 },
     abschluss: {
       betreff: 'Immer der Nase nach',
-      text: '{name} hat dich in diesem Herbst auf Wege geführt, die ich seit dreißig Jahren nicht kenne. Eure Spuren reichen bis hinter den Wald.',
+      text: '{name} hat dich in diesem Herbst auf Wege geführt, die ich noch nie gesehen habe. Eure Spuren reichen bis hinter den Wald.',
       folgen: ['Mehr Bindung mit {name}'],
     },
   },
@@ -152,11 +153,11 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   },
   winterbesuch: {
     id: 'winterbesuch', name: 'Winterbesuch', jahreszeit: 'winter', fuer: 'vermittelter',
-    beschreibung: 'Besuche einen Drachen, der bei einem Halter lebt, das spricht sich herum und bringt etwas Ruf.',
+    beschreibung: 'Besuche einen Drachen bei einem Halter und mach dir damit einen Namen.',
     jeWoche: {}, ruf: 1,
     abschluss: {
       betreff: 'Wiedersehen mit {name}',
-      text: '{name} hat dich schon am Tor erkannt und wollte dich gar nicht mehr gehen lassen. {halter} lässt dich grüßen und hat dir diesen Brief mitgegeben, damit du an den Tag denkst.',
+      text: '{name} hat dich schon am Tor erkannt und wollte dich gar nicht mehr gehen lassen. {halter|Sein Halter} lässt dich grüßen und hat dir diesen Brief mitgegeben, damit du an den Tag denkst.',
       folgen: [],
     },
   },

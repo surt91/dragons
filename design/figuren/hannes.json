@@ -1,0 +1,34 @@
+{
+  "$schema": "./schema.json",
+  "id": "hannes",
+  "tiefe": "randfigur",
+  "gruppe": "auftraggeber",
+  "name": "Hannes",
+  "anrede": "Wirt",
+  "rolle": "Gastwirt im Gasthof zum Goldenen Krug und Zuchtauftraggeber",
+  "geschlecht": "maennlich",
+  "ort": "Gasthof zum Goldenen Krug",
+  "auftritte": [
+    "Briefe: Zuchtaufträge (sucht einen beeindruckenden Hofdrachen, den seine Gäste schon von weitem bewundern)"
+  ],
+  "kennungen": {
+    "auftraggeber": "wirt"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "herzlich, gastfreundlich und unkompliziert",
+    "brief": {
+      "gruss": "Mit herzlichem Gruß",
+      "unterschrift": "Wirt Hannes"
+    },
+    "musterzitate": [
+      "Für den Hof unseres Gasthofs suche ich einen Drachen, den unsere Gäste schon von weitem bewundern."
+    ],
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

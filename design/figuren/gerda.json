@@ -1,0 +1,86 @@
+{
+  "$schema": "./schema.json",
+  "id": "gerda",
+  "tiefe": "nebenfigur",
+  "gruppe": "halter",
+  "name": "Gerda",
+  "anrede": "Schmiedin",
+  "rufname": "Gerda",
+  "rolle": "Dorfschmiedin in Eisenbach, Drachenhalterin und Handwerkerin für besondere Schmiedearbeiten",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 45,
+    "wirkung": "kräftig, erfahren, mitten im Leben"
+  },
+  "ort": "Eisenbach (Schmiede am Waldrand beim Hammerbach)",
+  "auftritte": [
+    "Halter-Briefe: Schlupfbriefe, Erfolgsbriefe (Rennen) und Abschiedsbriefe",
+    "Abenteuerkette 'Vergessenes Gewölbe': schmiedet den Vierkantschlüssel mithilfe der Drachenglut",
+    "Abenteuerkette 'Windharfe': zieht feine Messingsaiten nach Odilas Maßen im Tausch gegen Hilfe am Schleusenrad"
+  ],
+  "kennungen": {
+    "stimme": "gerda",
+    "halter": "schmiedin-gerda"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": ["direkt", "zupackend", "verlässlich", "trocken herzlich", "handwerksstolz"],
+    "staerken": [
+      "beherrscht sowohl grobe Schmiedearbeit als auch feinstes Glockenmessing-Drahtziehen",
+      "hält ihr Wort ohne Umschweife"
+    ],
+    "eigenheiten": [
+      "fordert klare Gegenleistung und tatkräftiges Anpacken statt leerer Dankesworte",
+      "lacht laut und anerkennend, wenn ein Drache oder Mensch sauber arbeitet"
+    ],
+    "hintergrund": "Schwingt seit zwanzig Jahren den Hammer in ihrer Schmiede in Eisenbach am Waldrand, gespeist vom Hammerbach. Ihre Drachen wärmen ihr die Esse und starten im Herbst bei Rennen.",
+    "drachenbezug": "Schätzt kräftige Flügel, ruhige, gleichmäßige Glut und Ausdauer. Für sie sind Drachen tatkräftige Arbeits- und Renngefährten, die vor der warmen Esse zu Hause sind."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "direkt, ruhig, ungekünstelt und trocken herzlich",
+    "satzbau": "knapp, klar und kräftig, oft mit praktischen Anweisungen",
+    "wortschatz": ["Esse", "Glut", "Hammer", "Glockenmessing", "Herbstrennen", "Schläge"],
+    "brief": {
+      "stil": "kurz, handfest und stolz auf gute Arbeit",
+      "gruss": "Kräftige Grüße aus Eisenbach",
+      "unterschrift": "Schmiedin Gerda"
+    },
+    "musterzitate": [
+      "Kräftige Flügel und ein gutes Feuer, genau nach meinem Geschmack.",
+      "Einen alten Wachtschlüssel schmiede ich dir, wenn dein Drache mir die Glut ruhig hält."
+    ],
+    "stilgrenzen": [
+      "keine blumigen Floskeln oder Ziererei",
+      "kein Jammern und kein aufgesetztes Schwärmen",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "sehr tiefe Bruststimme",
+    "klang": "tief, ruhig und bodenständig mit trockener Wärme",
+    "tempo": "ruhig, bestimmt, nie gehetzt",
+    "spielweise": "tief, direkt, ruhig, trocken herzlich",
+    "abgrenzung": "ruhiger und trockener als die flotte, marktschreierische Rieke; bodenständiger und weniger langsam-rollend als die ältere Kapitänin Wiebke"
+  },
+  "beziehungen": [
+    {
+      "zu": "odila",
+      "art": "gegenseitige handwerkliche Achtung; Odila vertraut nur Gerda das Ziehen feiner Messingsaiten an"
+    },
+    {
+      "zu": "spieler",
+      "art": "verlässliche Halterin aus dem Umland und pragmatische Helferin bei Abenteuer-Werkstücken"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/zucht.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/vergessenes-gewoelbe.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/odila-harfe.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "werkzeuge/stimmen/rollen.json"
+  ]
+}

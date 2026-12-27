@@ -1,0 +1,35 @@
+{
+  "$schema": "./schema.json",
+  "id": "ruprecht",
+  "tiefe": "randfigur",
+  "gruppe": "auftraggeber",
+  "name": "Ruprecht",
+  "anrede": "Baumeister",
+  "rolle": "Zunftbaumeister in Steinbach und Zuchtauftraggeber",
+  "geschlecht": "maennlich",
+  "ort": "Steinbach (Bauhütte)",
+  "auftritte": [
+    "Briefe: Zuchtaufträge (sucht einen stattlichen Drachen als Wappentier für das neue Rathaus)"
+  ],
+  "kennungen": {
+    "auftraggeber": "baumeister"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "freundlich, sachlich und stolz auf sein Handwerk",
+    "brief": {
+      "gruss": "Beste Grüße aus der Bauhütte",
+      "unterschrift": "Baumeister Ruprecht"
+    },
+    "musterzitate": [
+      "Unsere Zunft möchte dem neuen Rathaus einen stattlichen Drachen als Wappentier schenken."
+    ],
+    "stilgrenzen": [
+      "keine Umgangssprache",
+      "kein amtliches Siezen (Alltagsbrief)"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

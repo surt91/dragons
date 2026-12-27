@@ -9,13 +9,13 @@ export const steinernesEi = {
       id: 'steinei-grat',
       ziel: 'wolkenkamm',
       titel: 'Der Reifgrat',
-      text: 'Hoch über dem Nebelmeer ragt ein vergessener Wachposten der alten Drachenreiter aus dem Grat. Eisiger Wind pfeift über eine flache, von Firn überzogene Steinkuhle.',
+      text: 'Hoch über dem Nebelmeer ragt ein vergessener Wachposten der alten Drachenreiter aus dem Grat. Eisiger Wind pfeift über eine flache, von hartem Schnee überzogene Steinkuhle.',
       passtZu: { wesen: ['mutig', 'gelassen'] },
       wahl: [
         {
           text: 'Auf dem Grat landen',
           ergebnis: {
-            text: '{name} setzt sicher und leichtfüßig auf dem schmalen Grat auf. In der Steinkuhle liegt eine dicke Firndecke über etwas Rundem.',
+            text: '{name} setzt sicher und leichtfüßig auf dem schmalen Grat auf. In der Steinkuhle liegt eine dicke Eisschicht über etwas Rundem.',
             bindung: 1.5, schliesstAb: true,
           },
         },
@@ -30,7 +30,7 @@ export const steinernesEi = {
         {
           text: 'Erst über dem Grat kreisen',
           ergebnis: {
-            text: 'Ihr zieht zwei weite Kreise, bis der Wind kurz nachlässt. Dann setzt {name} neben der Steinkuhle auf. Unter dem Firn zeichnet sich etwas Rundes ab.',
+            text: 'Ihr zieht zwei weite Kreise, bis der Wind kurz nachlässt. Dann setzt {name} neben der Steinkuhle auf. Unter dem harten Schnee zeichnet sich etwas Rundes ab.',
             bindung: 1.5, erschoepfung: 0.02, schliesstAb: true,
           },
         },
@@ -40,14 +40,14 @@ export const steinernesEi = {
       id: 'steinei-firn',
       ziel: 'wolkenkamm',
       titel: 'Das vereiste Nest',
-      text: 'Der jahrzehntealte Firn über dem Horst ist hart wie Glas. Darunter schimmert die glatte Rundung eines steinernen Eis.',
+      text: 'Die jahrzehntealte Eisschicht über dem Horst ist hart wie Glas. Darunter schimmert die glatte Rundung eines steinernen Eis.',
       amSelbenTag: true,
       passtZu: { wesen: ['ehrgeizig', 'mutig'] },
       ausklang: {
         id: 'steinei-firn-ausklang',
         titel: 'Im Windschatten',
         bild: 'steinei-grat',
-        misslungen: 'Hinter einem Felsen lässt der Wind endlich nach. Der Firn liegt noch über dem Horst, hart wie Glas. Von Hand ließe er sich am Rand vielleicht abtragen.',
+        misslungen: 'Hinter einem Felsen lässt der Wind endlich nach. Die Eisschicht liegt noch über dem Horst, hart wie Glas. Von Hand ließe sie sich am Rand vielleicht abtragen.',
         wahl: [
           {
             text: 'Vorsichtig hinabfliegen',
@@ -61,7 +61,7 @@ export const steinernesEi = {
       },
       wahl: [
         {
-          text: 'Den Firn gezielt schmelzen',
+          text: 'Das Eis gezielt schmelzen',
           probe: { art: 'disziplin', kulisse: 'firn', schwierigkeit: 42 },
           ergebnis: {
             text: '{name} taut die harte Eiskruste rund um den Horst sauber auf, bis das steinerne Ei frei im trockenen Steinkranz liegt.',
@@ -73,7 +73,7 @@ export const steinernesEi = {
           },
         },
         {
-          text: 'Den Firn vorsichtig abtragen',
+          text: 'Das Eis vorsichtig abtragen',
           ergebnis: {
             text: 'Mit Geduld und klammen Fingern löst ihr die Eisplatte am Rand, bis sich der gesamte Deckel vom Horst heben lässt.',
             bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
@@ -83,7 +83,7 @@ export const steinernesEi = {
           text: 'Das Eis mit Odem schmelzen',
           oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 45 },
           ergebnis: {
-            text: 'Ein einziger, gleichmäßig heißer Odemstoß von {name|deinem Drachen} lässt den Firn zu silbernen Bächen schmelzen.',
+            text: 'Ein einziger, gleichmäßig heißer Odemstoß von {name|deinem Drachen} lässt den harten Schnee zu silbernen Bächen schmelzen.',
             bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
         },
@@ -93,14 +93,14 @@ export const steinernesEi = {
       id: 'steinei-fund',
       ziel: 'wolkenkamm',
       titel: 'Das steinerne Ei',
-      text: 'Im aufgetauten Horst ruht ein schweres, spiegelglattes Steinei – kalt bis in den Kern, ein stummes Abbild eines Geleges, das nie geschlüpft ist. Offenes Feuer würde den Stein sprengen.',
+      text: 'Im aufgetauten Horst ruht ein schweres, spiegelglattes Steinei. Es ist kalt bis in den Kern und nie geschlüpft. Offenes Feuer würde den Stein sprengen.',
       amSelbenTag: true,
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
           text: 'Das Steinei behutsam bergen',
           ergebnis: {
-            text: 'Du hebst das eisige Steinei in deine Tasche. Um es langsam bis in den Kern zu wärmen, braucht es feine Meilerasche – im Wald raucht noch ein alter Kohlenmeiler, dessen Köhler Rat weiß.',
+            text: 'Du hebst das eisige Steinei in deine Tasche. Um es langsam bis in den Kern zu wärmen, brauchst du feine Meilerasche. Im Wald raucht noch ein alter Kohlenmeiler, dessen Köhler Rat weiß.',
             bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckSteinei', geruecht: 'meilerasche', schliesstAb: true,
           },
         },

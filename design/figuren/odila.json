@@ -1,0 +1,130 @@
+{
+  "$schema": "./schema.json",
+  "id": "odila",
+  "tiefe": "hauptfigur",
+  "gruppe": "welt",
+  "name": "Odila vom Bergsee",
+  "rufname": "Odila",
+  "rolle": "Ehemalige Glockengießerin, Chronistin der Drachenreiter und Schlüssel-Figur der Grauschwinge-Questlinie",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 70,
+    "wirkung": "weise, still und würdevoll, um die siebzig"
+  },
+  "ort": "Hütte über dem Bergsee (nahe ihrer alten Gießhütte am Bergsee-Bach)",
+  "auftritte": [
+    "Ausflugs- und Abenteuerketten rund um Grauschwinge und die sechs Bannstücke (Odilas Stube, Gießhütte, Windharfe, Reiterregister, Gruft-Epilog)",
+    "Briefe: Aufbruchs- und Dankesbriefe (BriefFenster mit eigenem Porträt)",
+    "AusflugFenster (eigenes Porträt bei Begegnungen)"
+  ],
+  "kennungen": {
+    "stimme": "odila",
+    "absender": ["Odila vom Bergsee"],
+    "portraetSchluessel": "portraets/odila"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/odila.webp",
+    "ganzkoerper": null,
+    "szenen": [
+      "packages/app/src/raeume/bilder/ausfluege/odila-pfad.webp",
+      "packages/app/src/raeume/bilder/ausfluege/odila-stube.webp",
+      "packages/app/src/raeume/bilder/ausfluege/odila-harfe.webp",
+      "packages/app/src/raeume/bilder/ausfluege/odila-name.webp"
+    ]
+  },
+  "aussehen": {
+    "statur": "schmal, still-würdevoll",
+    "gesicht": "sanftes, von vielen feinen Falten geprägtes Gesicht mit gütigen graubraunen Augen und ruhigem, leicht melancholischem Lächeln",
+    "haare": "silbergraues Haar weich zu einem hohen Knoten gesteckt mit losen Strähnen an den Schläfen",
+    "merkmale": [
+      "zahme schwarz-graue Dohle auf ihrer linken Schulter",
+      "kleine gegossene Bronzeglocke an einer Lederkordel um den Hals",
+      "warmbrauner Wollumhang über schlichtem anthrazitgrauem Kleid"
+    ],
+    "kleidung": "schlichtes dunkles anthrazitfarbenes Wollkleid unter einem warmen ockerbraunen Schulterumhang",
+    "farbpalette": [
+      "Anthrazit",
+      "Warmbraun",
+      "Silbergrau",
+      "Bronze"
+    ],
+    "requisiten": [
+      "kleine Bronzeglocke am Hals",
+      "zahme Dohle",
+      "altes Reiterregister"
+    ],
+    "haltung": "ruhig, gesammelt, zuhörend und zugewandt"
+  },
+  "charakter": {
+    "wesen": [
+      "ruhig",
+      "chronistisch",
+      "weise",
+      "mitfühlend",
+      "behutsam"
+    ],
+    "staerken": [
+      "hütet das alte Wissen und die Register der einstigen Drachenreiter",
+      "kennt Handwerkskunst wie Glockenguss und alte Stücke bis ins Detail"
+    ],
+    "eigenheiten": [
+      "wird fast immer von ihrer aufmerksamen Dohle begleitet",
+      "erzählt schwere Geschichten leise am Feuer statt mit großen Gesten"
+    ],
+    "hintergrund": "Einst Glockengießerin am Bergsee-Bach, heute Chronistin der alten Drachenreiter. Sie bewahrt die Erinnerung an den alten Wächter Grauschwinge und führt das Gestüt auf dem Weg, die sechs Bannstücke zu lösen.",
+    "drachenbezug": "Begegnet Drachen mit tiefer Ehrfurcht und leiser Zuneigung – spürt das Wesen alter Geschichten in ihnen und glaubt an Frieden statt Gewalt."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "ruhig, leise, bildhaft, chronistisch mit einem Hauch Melancholie",
+    "satzbau": "bedächtige, klangvolle Sätze mit feiner Erzählmelodie",
+    "wortschatz": [
+      "Glockenspeise",
+      "Bannstücke",
+      "Dohle",
+      "Drachenreiter",
+      "Klang",
+      "Ruhe"
+    ],
+    "brief": {
+      "stil": "feierlich-still, bildhaft und tief dankbar",
+      "gruss": "In tiefer Dankbarkeit",
+      "unterschrift": "Odila vom Bergsee"
+    },
+    "musterzitate": [
+      "Manche Geschichten werden nur leise erzählt.",
+      "Ihr habt dem alten Wächter den Frieden wiedergegeben."
+    ],
+    "stilgrenzen": [
+      "nie laut, hastig oder spöttisch",
+      "keine trockenen Spielhinweise oder Zahlen",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "tiefer, leiser Alt mit sanfter Rauheit",
+    "klang": "warm, brüchig-zart und nachdenklich",
+    "tempo": "gemächlich, unbeeilt, mit sanften Pausen",
+    "spielweise": "ruhig, leise, nachdenklich",
+    "abgrenzung": "viel sanfter, nachdenklicher und erzählerischer als die resolute Marga oder die kühle Adelheid; weniger singend als Hanne Hollerbusch"
+  },
+  "beziehungen": [
+    {
+      "zu": "gerda",
+      "art": "gegenseitige handwerkliche Achtung; verweist den Spieler für feine Messingsaiten gezielt an Gerda in Eisenbach"
+    },
+    {
+      "zu": "spieler",
+      "art": "weise Ratgeberin und Chronistin auf dem Weg durch die Grauschwinge-Questlinie"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/abenteuer.ts",
+    "packages/kern/src/spiel/daten/werkbank.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/glockenklang.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/odila-harfe.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/ruhe-des-fahlen.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "werkzeuge/stimmen/rollen.json"
+  ]
+}

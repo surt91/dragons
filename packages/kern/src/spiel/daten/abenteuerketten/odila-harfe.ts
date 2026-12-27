@@ -32,7 +32,7 @@ export const odilaHarfe = {
         {
           text: 'Nach dem Harfenlied fragen',
           ergebnis: {
-            text: 'Odila summt eine alte, langsame Weise, und {name} hört mit schiefem Kopf zu. Dann schreibt sie dir die Maße der Saiten für Schmiedin Gerda in Eisenbach auf.',
+            text: 'Odila summt eine alte, langsame Melodie, und {name} hört mit schiefem Kopf zu. Dann schreibt sie dir die Maße der Saiten für Schmiedin Gerda in Eisenbach auf.',
             bindung: 2.5, schliesstAb: true,
           },
         },
@@ -43,7 +43,7 @@ export const odilaHarfe = {
       ziel: 'wald',
       braucht: ['seil'],
       titel: 'Messingdraht in Eisenbach',
-      text: 'In Eisenbach am Waldrand mustert Schmiedin Gerda Odilas Saitenmaße und das schwere Drahtzieheisen. „Feines Glockenmessing habe ich da“, sagt sie. „Hilf mir erst, das klemmende Schleusenrad am Hammerbach zu lösen – dann ziehe ich dir ein reines Bündel Saiten.“',
+      text: 'In Eisenbach am Waldrand mustert Schmiedin Gerda Odilas Saitenmaße und das schwere Drahtzieheisen. „Feines Glockenmessing habe ich da“, sagt sie. „Hilf mir erst, das klemmende Schleusenrad am Hammerbach zu lösen. Dann ziehe ich dir ein reines Bündel Saiten.“',
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
       wahl: [
         {

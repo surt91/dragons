@@ -402,6 +402,7 @@ TROPHAEEN = {
     'ehrenhalle-2': leuchter(2, LEUCHTER_BREIT, 214, 794),
     'ehrenhalle-3': leuchter(3, LEUCHTER_GROSS, 214, 794),
     'vitrine-1': leuchter(1, LEUCHTER_KLEIN, 402),
+    'vitrine-2': leuchter(2, LEUCHTER_BREIT, 402),
     'vitrine-3': leuchter(3, LEUCHTER_GROSS, 402),
     'waechtertuer-3': [kristall_neutral([(380, 0, 625, 300)])],
 }

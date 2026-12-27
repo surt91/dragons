@@ -1,0 +1,34 @@
+{
+  "$schema": "./schema.json",
+  "id": "gunther",
+  "tiefe": "randfigur",
+  "gruppe": "auftraggeber",
+  "name": "Gunther",
+  "anrede": "Schmied",
+  "rolle": "Schmied in Eisengrund und Zuchtauftraggeber",
+  "geschlecht": "maennlich",
+  "ort": "Eisengrund (Schmiede)",
+  "auftritte": [
+    "Briefe: Zuchtaufträge (sucht einen kräftigen, glutliebenden Drachen für seine Schmiede)"
+  ],
+  "kennungen": {
+    "auftraggeber": "schmied"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "kräftig, direkt und handfest",
+    "brief": {
+      "gruss": "Kräftige Grüße aus der Esse",
+      "unterschrift": "Schmied Gunther"
+    },
+    "musterzitate": [
+      "In meiner Schmiede ist immer Platz für einen kräftigen Drachen, der die Glut liebt."
+    ],
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

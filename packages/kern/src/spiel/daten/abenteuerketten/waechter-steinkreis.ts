@@ -9,14 +9,14 @@ export const waechterSteinkreis = {
     {
       id: 'steinkreis-nebel',
       ziel: 'nebelinseln',
-      titel: 'Nebel um die Menhire',
-      text: 'Aus dem blassen Morgennebel der Insel ragen die hohen, bemoosten Steine des Kreises. Dazwischen klirren leise Saiten – und auf einem Felsen regt sich ein mächtiger Flügel.',
+      titel: 'Nebel um die Steinsäulen',
+      text: 'Aus dem blassen Morgennebel der Insel ragen die hohen, bemoosten Steine des Kreises. Dazwischen klirren leise Saiten, und auf einem Felsen regt sich ein mächtiger Flügel.',
       passtZu: { wesen: ['vorsichtig', 'mutig'] },
       wahl: [
         {
           text: 'Leise in den Kreis treten',
           ergebnis: {
-            text: 'Ihr schreitet zwischen den beiden größten Menhiren hindurch. Auf dem Moosfelsen rechts hebt ein wilder, grauer Wyvern den Kopf.',
+            text: 'Ihr schreitet zwischen den beiden größten Steinsäulen hindurch. Auf dem Moosfelsen rechts hebt ein wilder, grauer Wyvern den Kopf.',
             bindung: 1.5, schliesstAb: true,
           },
         },
@@ -69,7 +69,7 @@ export const waechterSteinkreis = {
             bindung: 3, erfahrung: { disziplin: 'kampf', wert: 1.5 }, schliesstAb: true,
           },
           misslungen: {
-            text: 'Der wilde Wyvern drängt {name|deinen Drachen} mit scharfen Finten zurück. Ihr weicht aus dem Kreis zurück und kehrt ein andermal wieder.',
+            text: 'Der wilde Wyvern drängt {name|deinen Drachen} mit schnellen Scheinangriffen zurück. Ihr weicht aus dem Kreis zurück und kehrt ein andermal wieder.',
             bindung: 0.5, erschoepfung: 0.05,
           },
         },
@@ -94,14 +94,14 @@ export const waechterSteinkreis = {
       id: 'steinkreis-harfe',
       ziel: 'nebelinseln',
       titel: 'Die Windharfe im Kreis',
-      text: 'Der Nebel lichtet sich über den stillen Steinen. Genau zwischen zwei hohen Menhiren steht eine alte Windharfe aus Treibholz und Messing. Die meisten ihrer Saiten sind gerissen und vom Frost zerfressen.',
+      text: 'Der Nebel lichtet sich über den stillen Steinen. Genau zwischen zwei hohen Steinsäulen steht eine alte Windharfe aus Treibholz und Messing. Die meisten ihrer Saiten sind gerissen und vom Frost zerfressen.',
       amSelbenTag: true,
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
           text: 'Die Windharfe behutsam bergen',
           ergebnis: {
-            text: 'Du hebst die stumme Windharfe vorsichtig aus dem Kreis. Ohne neue Saiten bleibt sie kalt – du solltest sie Odila am Bergsee zeigen, sie kennt die alten Stücke der Drachenreiter und weiß, was zur Reparatur fehlt.',
+            text: 'Du hebst die stumme Windharfe vorsichtig aus dem Kreis. Ohne neue Saiten bleibt sie kalt. Zeig sie Odila am Bergsee, sie kennt die alten Stücke der Drachenreiter und weiß, was fehlt.',
             bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckWindharfe', geruecht: 'odilaHarfe', schliesstAb: true,
           },
         },

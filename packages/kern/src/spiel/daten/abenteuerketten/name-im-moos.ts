@@ -40,7 +40,7 @@ export const nameImMoos = {
       id: 'namensband-wurzel',
       ziel: 'wald',
       titel: 'Unter der alten Eiche',
-      text: 'Ein dichtes Geflecht aus bereiften Dornenranken sperrt den Zugang zur Stammhöhlung. Dahinter schimmert mattes, grün angelaufenes Messing.',
+      text: 'Ein dichtes Geflecht aus vereisten Dornenranken sperrt den Zugang zur Stammhöhlung. Dahinter schimmert mattes, grün angelaufenes Messing.',
       amSelbenTag: true,
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
       ausklang: {
@@ -83,7 +83,7 @@ export const nameImMoos = {
           text: 'Das Wurzelgeflecht beiseite stemmen',
           oeffnetDurch: { art: 'wert', attribut: 'staerke', ab: 48 },
           ergebnis: {
-            text: '{name} stemmt die Schulter gegen das verknorzte Geflecht, bis die Ranken nachgeben und die Höhlung offen vor euch liegt.',
+            text: '{name} stemmt die Schulter gegen das knorrige Geflecht, bis die Ranken nachgeben und die Höhlung offen vor euch liegt.',
             bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'kampf', wert: 1 }, schliesstAb: true,
           },
         },
@@ -93,14 +93,14 @@ export const nameImMoos = {
       id: 'namensband-fund',
       ziel: 'wald',
       titel: 'Das Messingschild',
-      text: 'Im hohlen Stamm liegt ein altes Lederband mit einem schweren Messingschild. Dicker Grünspan überzieht die Platte – man spürt geprägte Buchstaben darunter, doch lesen kann man sie nicht.',
+      text: 'Im hohlen Stamm liegt ein altes Lederband mit einem schweren Messingschild. Dicker Grünspan überzieht die Platte. Man spürt geprägte Buchstaben darunter, doch lesen kann man sie nicht.',
       amSelbenTag: true,
       passtZu: { wesen: ['neugierig', 'gelassen'] },
       wahl: [
         {
           text: 'Das Namensband bergen',
           ergebnis: {
-            text: 'Du hebst das angelaufene Namensband aus dem Moos. Grober Sand würde die Gravur zerkratzen – nur feine weiße Schlämmkreide von den Kreideklippen an der Küste legt die Schrift behutsam frei.',
+            text: 'Du hebst das angelaufene Namensband aus dem Moos. Grober Sand würde die Schrift zerkratzen. Nur feine weiße Polierkreide von den Kreideklippen legt sie behutsam frei.',
             bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckNamensband', geruecht: 'kreideklippe', schliesstAb: true,
           },
         },

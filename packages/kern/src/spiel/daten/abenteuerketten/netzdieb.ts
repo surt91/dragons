@@ -29,7 +29,7 @@ export const netzdieb = {
         {
           text: 'Heimgehen, es wird kalt',
           ergebnis: {
-            text: 'Die Nachtluft beißt. Ihr kehrt um – der Dieb wird auch in der nächsten Nacht wiederkommen.',
+            text: 'Die Nachtluft beißt. Ihr kehrt um. Der Dieb wird auch in der nächsten Nacht wiederkommen.',
             bindung: 0.5, stimmung: 1,
           },
         },
@@ -116,7 +116,7 @@ export const netzdieb = {
       id: 'netzdieb-grotte',
       ziel: 'kueste',
       titel: 'Die Gezeitengrotte',
-      text: 'Bei Ebbe steht die Grotte offen. Im Laternenlicht hängen die gestohlenen Netze voller grüner Glasschwimmer an der Decke. Im Becken spielt ein junger Seedrache mit einer Kugel – es ging ihm nie um die Netze.',
+      text: 'Bei Ebbe steht die Grotte offen. Im Laternenlicht hängen die gestohlenen Netze voller grüner Glasschwimmer an der Decke. Im Becken spielt ein junger Seedrache mit einer Kugel. Es ging ihm nie um die Netze.',
       braucht: ['laterne'],
       passtZu: { wesen: ['neugierig', 'gelassen'] },
       wahl: [

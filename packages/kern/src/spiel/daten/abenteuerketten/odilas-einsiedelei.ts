@@ -10,7 +10,7 @@ export const odilasEinsiedelei = {
       id: 'odila-pfad',
       ziel: 'bergsee',
       titel: 'Der Pfad zur Einsiedelei',
-      text: 'Am sonnigen Ufer des Bergsees windet sich der schmale Pfad hinauf zur Steinhütte. Auf einem niedrigen Steinmännchen sitzt eine schwarze Dohle und blickt {name|deinem Drachen} wachsam entgegen. An der Schwelle stutzt Odila über den Namen deines Gestüts: Dein Herrenhaus steht auf einer alten Nebenwarte der Drachenreiter – mit einem vergessenen Gewölbe darunter.',
+      text: 'Am sonnigen Ufer des Bergsees windet sich der schmale Pfad hinauf zur Steinhütte. Auf einem niedrigen Steinmännchen sitzt eine schwarze Dohle und blickt {name|deinem Drachen} wachsam entgegen. An der Schwelle stutzt Odila über den Namen deines Gestüts. Dein Herrenhaus steht auf einer alten Nebenwarte der Drachenreiter. Darunter liegt ein vergessenes Gewölbe.',
       erzaehlt: 'gewoelbe',
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
@@ -51,7 +51,7 @@ export const odilasEinsiedelei = {
         {
           text: 'Nach dem Fahlen fragen',
           ergebnis: {
-            text: '„Er ist kein Feind“, sagt Odila, „nur ein alter Wächter der Drachenwarte. Sieben erstarrte Stücke halten ihn im Frost – jedes an der Werkbank gelöste bringt ihn der Ruhe näher.“',
+            text: '„Er ist kein Feind“, sagt Odila, „nur ein alter Wächter der Drachenwarte. Sieben erstarrte Stücke halten ihn im Frost – jedes Stück, das du aus dem Frost löst, bringt ihn der Ruhe näher.“',
             bindung: 2, stimmung: 1, fundstueck: 'chronikAbschrift', schliesstAb: true,
           },
         },
@@ -66,7 +66,7 @@ export const odilasEinsiedelei = {
         {
           text: 'Nach der Werkbank fragen',
           ergebnis: {
-            text: 'Odila zeichnet dir auf, wie Frost aus altem Metall und Leder weicht. „Mit dem rechten Stoff und Geduld“, sagt sie, „bringst du jedes der sieben Stücke zurück.“',
+            text: 'Odila zeichnet dir auf, wie Frost aus altem Metall und Leder weicht. „Mit dem rechten Stoff und Geduld“, sagt sie, „bringst du die erstarrten Stücke zurück.“',
             bindung: 2, stimmung: 1, fundstueck: 'bannstueckZeichnung', schliesstAb: true,
           },
         },

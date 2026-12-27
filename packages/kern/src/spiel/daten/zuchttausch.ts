@@ -20,7 +20,7 @@ export const TAUSCH_GRUENDE = {
   verhaeltnis: 'Tauscht erst, wenn euer Verhältnis „{stufe}“ ist.',
   ruf: 'Eier dieser seltenen Art gibt es erst ab Ruf {ruf}.',
   schonGetauscht: 'Ihr habt dieses Jahr schon getauscht.',
-  jahresgrenze: 'Mehr als {anzahl} Tausche im Jahr gehen nicht.',
+  jahresgrenze: 'Du kannst höchstens {anzahl} Mal im Jahr tauschen.',
   keinAngebot: 'Dieses Ei steht nicht zum Tausch.',
   eiFehlt: 'Dieses Ei gibt es nicht mehr.',
   imNest: 'Das Ei liegt schon im Nest.',

@@ -1,0 +1,119 @@
+{
+  "$schema": "./schema.json",
+  "id": "flora",
+  "tiefe": "hauptfigur",
+  "gruppe": "stadt",
+  "name": "Flora",
+  "anrede": "Malerin",
+  "rufname": "Flora",
+  "rolle": "Künstlerin im Stadt-Atelier (Wappen, Drachenporträts und Raum-Umdekorationen)",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 30,
+    "wirkung": "kreativ, lebendig, um die dreißig"
+  },
+  "ort": "Stadt (Atelier der Malerin / AtelierFenster)",
+  "auftritte": [
+    "AtelierFenster (Porträt, Sprüche, Wappen ändern, Porträts und Raum-Umdekorationen beauftragen)",
+    "Briefe: Atelier-Briefe zu fertigen Entwürfen und Porträts"
+  ],
+  "kennungen": {
+    "stimme": "malerin",
+    "stadtfigur": "malerin",
+    "absender": ["Die Malerin"],
+    "portraetSchluessel": "portraets/malerin"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/malerin.webp",
+    "ganzkoerper": null
+  },
+  "aussehen": {
+    "statur": "schlank, bewegt",
+    "gesicht": "warmes, verspieltes Gesicht mit fröhlichem Lächeln und lebhaften haselnussbraunen Augen",
+    "haare": "welliges bis lockiges kupferrotes Haar, locker unter dem Barett hervorquellend",
+    "merkmale": [
+      "weinrotes Künstler-Barett",
+      "cremefarbener Malkittel mit bunten Aquarell-Farbklecksen am Revers",
+      "zwei feine Holzpinsel in der Brusttasche"
+    ],
+    "kleidung": "senfgelbe Bluse unter einem hellen, farbbeklecksten Malkittel mit Revers und Brusttasche",
+    "farbpalette": [
+      "Kupferrot",
+      "Weinrot",
+      "Senfgelb",
+      "Cremeweiß"
+    ],
+    "requisiten": [
+      "Malkittel",
+      "zwei Pinsel",
+      "Barett"
+    ],
+    "haltung": "offen, leicht verträumt-schmunzelnd, immer mit Blick fürs Licht"
+  },
+  "charakter": {
+    "wesen": [
+      "verträumt",
+      "verspielt",
+      "künstlerisch-anspruchsvoll",
+      "warmherzig",
+      "beobachtend"
+    ],
+    "staerken": [
+      "fängt Licht, Farbe und Charakter von Drachen und Räumen meisterhaft ein",
+      "gibt keinen Entwurf aus der Hand, mit dem sie nicht selbst zufrieden ist"
+    ],
+    "eigenheiten": [
+      "verteilt nasse Farben gern auch auf dem Boden ('Tritt nicht auf das Blau!')",
+      "ist ab und zu auf Reisen, wenn kein Bildserver eingerichtet ist"
+    ],
+    "hintergrund": "Eine freie Malerin mit kleinem Atelier in der Stadt, die Wappen entwirft und – wenn sie nicht gerade auf Reisen ist – Porträts und Räume für das Gestüt malt.",
+    "drachenbezug": "Liebt es, wie das Licht auf Schuppen spielt, und nimmt es gelassen, wenn ein Drache beim Porträtieren blinzelt."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "verträumt, verspielt, herzlich und künstlerisch",
+    "satzbau": "lebendig und leicht unregelmäßig im Rhythmus, oft mit bildhaften Farbwörtern",
+    "wortschatz": [
+      "Licht",
+      "Ocker",
+      "Gold",
+      "trocken",
+      "Entwürfe",
+      "Wappen",
+      "Blau"
+    ],
+    "brief": {
+      "stil": "persönlich, bildhaft und ehrlich, auch wenn ein Entwurf mal nicht gelang",
+      "gruss": "Herzliche Grüße aus dem Atelier",
+      "unterschrift": "Malerin Flora"
+    },
+    "musterzitate": [
+      "Tritt nicht auf das Blau! Das trocknet noch.",
+      "Heute ist das Licht so weich. Da malt sich alles fast von selbst."
+    ],
+    "stilgrenzen": [
+      "nie steif, trocken oder technokratisch",
+      "spricht nicht über Computer oder Server, sondern übers Malen und Reisen",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "warmer Mezzosopran",
+    "klang": "lächelnd, leicht verträumt und spielerisch",
+    "tempo": "unregelmäßiger, künstlerischer Rhythmus mit kleinen Gedankenpausen",
+    "spielweise": "verträumt, verspielt, unregelmäßiger Rhythmus",
+    "abgrenzung": "verspielter und luftiger als die geerdete Hella; viel weicher und träumerischer als Ilka oder Merle"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "Haus- und Hofmalerin für Wappen, Porträts und Raumgestaltung"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/atelier.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "packages/app/src/fenster/AtelierFenster.svelte",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "./schema.json",
+  "id": "agathe",
+  "tiefe": "hauptfigur",
+  "gruppe": "stadt",
+  "name": "Agathe",
+  "anrede": "Vermittlerin",
+  "rufname": "Agathe",
+  "rolle": "Leiterin der Gesindebörse (Vermittlung von Coaches und Wissenschaftlern)",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 38,
+    "wirkung": "klug, gewandt, Ende dreißig"
+  },
+  "ort": "Stadt (Gesindebörse / GesindeFenster)",
+  "auftritte": [
+    "GesindeFenster (Porträt, Sprüche, Anwerben von Personal)"
+  ],
+  "kennungen": {
+    "stimme": "agathe",
+    "stadtfigur": "agathe",
+    "portraetSchluessel": "portraets/vermittlerin"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/vermittlerin.webp",
+    "ganzkoerper": null
+  },
+  "aussehen": {
+    "statur": "gepflegt, aufrecht",
+    "gesicht": "freundliches, kluges Gesicht mit dunklen Augen hinter schmaler Brille und gewinnendem Lächeln",
+    "haare": "volles kastanienbraunes Haar sauber zu einem hohen Dutt aufgesteckt",
+    "merkmale": [
+      "schmale dunkle Brille",
+      "tannengrüne Bluse mit hellem weißem Kragen",
+      "hoher brauner Dutt und kleine goldene Ohrstecker"
+    ],
+    "kleidung": "tannengrüne, sauber geknöpfte Bluse mit kontrastierendem cremefarbenem Kragen",
+    "farbpalette": [
+      "Tannengrün",
+      "Cremeweiß",
+      "Kastanienbraun",
+      "Gold"
+    ],
+    "requisiten": [
+      "Brille"
+    ],
+    "haltung": "zugewandt, leicht geneigter Kopf, aufmerksam und überzeugend"
+  },
+  "charakter": {
+    "wesen": [
+      "klug",
+      "warmherzig",
+      "überzeugend",
+      "menschenkundig",
+      "organisiert"
+    ],
+    "staerken": [
+      "kennt die Stärken jedes Coaches und Gelehrten im Umland",
+      "bringt die richtigen Fachleute zum richtigen Gestüt"
+    ],
+    "eigenheiten": [
+      "vergleicht gute Fachleute gern augenzwinkernd mit guten Drachen",
+      "setzt vor entscheidenden Argumenten saubere, wirkungsvolle Pausen"
+    ],
+    "hintergrund": "Eine gewandte Vermittlerin mit feinem Gespür für Talente, die in der Stadt die Gesindebörse führt.",
+    "drachenbezug": "Schätzt gute Züchterarbeit aus der Ferne und weiß genau, welche Fachkraft ein Gestüt voranbringt."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "warm, klug, überzeugend und verbindlich",
+    "satzbau": "wohlgeformte, klare Sätze mit sauberen Pausen",
+    "wortschatz": [
+      "Coaches",
+      "Gelehrte",
+      "finden",
+      "fleißig",
+      "pünktlich"
+    ],
+    "musterzitate": [
+      "Gute Leute sind wie gute Drachen: Man muss sie finden, ehe es ein anderer tut.",
+      "Sag mir, was dir fehlt, und ich sage dir, wer es kann."
+    ],
+    "stilgrenzen": [
+      "nie aufdringlich wie eine Marktschreierin",
+      "nie kühl-bürokratisch wie Frau Siegelmann",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "weicher, warmer Mezzosopran",
+    "klang": "glatt, verbindlich und gewinnend",
+    "tempo": "mittleres Tempo mit sauberen, wohlgesetzten Pausen",
+    "spielweise": "warm, überzeugend, saubere Pausen",
+    "abgrenzung": "geschäftsmäßiger und redegewandter als Hella; deutlich wärmer und zugänglicher als Frau Siegelmann"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "Vermittlerin für das Personal des Gestüts"
+    }
+  ],
+  "quellen": [
+    "packages/app/src/lib/sprueche.ts",
+    "packages/app/src/fenster/GesindeFenster.svelte",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "./schema.json",
+  "id": "alma",
+  "tiefe": "randfigur",
+  "gruppe": "tauschzuechter",
+  "name": "Alma",
+  "anrede": "Züchterin",
+  "rolle": "Züchterin von Gestüt Birkengrund (Deckanfragen)",
+  "geschlecht": "weiblich",
+  "ort": "Gestüt Birkengrund (Birkengrund)",
+  "auftritte": [
+    "Briefe: Deckanfragen für eigene Männchen des Spielers"
+  ],
+  "kennungen": {
+    "deckAnfrager": "birkengrund"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "kollegial und sachlich-freundlich",
+    "brief": {
+      "gruss": "Mit Züchtergruß",
+      "unterschrift": "Züchterin Alma"
+    },
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

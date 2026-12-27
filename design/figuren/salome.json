@@ -1,0 +1,40 @@
+{
+  "$schema": "./schema.json",
+  "id": "salome",
+  "tiefe": "randfigur",
+  "gruppe": "auftraggeber",
+  "name": "Salome",
+  "anrede": "Apothekerin",
+  "rolle": "Apothekerin in Heiligenbronn und Zuchtauftraggeberin",
+  "geschlecht": "weiblich",
+  "ort": "Heiligenbronn (Apotheke)",
+  "auftritte": [
+    "Briefe: Zuchtaufträge (wünscht sich einen ruhigen Hofdrachen für ihren Kräutergarten)"
+  ],
+  "kennungen": {
+    "auftraggeber": "apothekerin"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "ruhig, herzlich und bedacht",
+    "brief": {
+      "gruss": "Herzliche Grüße aus der Apotheke",
+      "unterschrift": "Apothekerin Salome"
+    },
+    "musterzitate": [
+      "Seit Jahren wünsche ich mir einen ruhigen Hofdrachen, der mir im Kräutergarten Gesellschaft leistet."
+    ],
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "beziehungen": [
+    {
+      "zu": "anselm",
+      "art": "lebt wie er in Heiligenbronn"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

@@ -8,9 +8,7 @@ Stand: 2026-12-27. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 - **Labor-Bilder (Auftraggeber 2026-12-26):** Acht Geräte neu, Papierreste an Figuren und Porträts gelöst. Offen: Werkecke (Esse, Rückwand, Pfosten), Resonator, vier Figuren, Porträt Wolkenweid; Prompts oben in der [Bilderliste](grafik/bilder-offen.md), Rohbilder lokal unter `input/*-2026-12-26/`.
 
-- **Sprachausgabe (Auftraggeber 2026-12-27: vor 1.0):** Vorlesen, Stummschaltung und Sprüche sind eingebaut ([ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md)), Aufnahmelauf für alle Texte läuft; Rohaufnahmen lokal unter `input/stimmen-2026-12-27/spiel1/`. Danach ausliefern (`werkzeuge/stimmen/README.md`), Abschlussprüfung, Push.
-
-- **Vorgezogene Features (Auftraggeber 2026-12-27):** ADR 0049, 0051–0056 und 0062 (Vorhaben der Jahreszeit) sind eingebaut. Der Auftraggeber nimmt sie ab ([Block G](abnahme-1-0-devserver.md)); Befunde danach umsetzen. Der Fotomodus bleibt auf seinem Zweig `post-1.0/fotomodus`.
+- **Vorgezogene Features (Auftraggeber 2026-12-27):** ADR 0049, 0051–0056, 0059 (Sprachausgabe) und 0062 (Vorhaben der Jahreszeit) sind eingebaut. Der Auftraggeber nimmt sie ab ([Block G](abnahme-1-0-devserver.md)); Befunde danach umsetzen. Der Fotomodus bleibt auf seinem Zweig `post-1.0/fotomodus`.
 
 ## Hier weitermachen
 

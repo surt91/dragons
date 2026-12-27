@@ -25,7 +25,7 @@ node werkzeuge/stimmen/auftrag.ts input/stimmen-alle.auftrag.json --alle
 python3 werkzeuge/stimmen/ausliefern.py input/stimmen-alle.auftrag.json input/stimmen-neu --aufraeumen
 ```
 
-Vor dem Ausliefern `pruefung.json` ansehen: Aufnahmen mit vielen Wortfehlern oder abgeschnittenem Ende mit anderem `seed` im Auftrag wiederholen. Die letzten beiden Zeilen löschen, was kein Text mehr braucht. Einen einzelnen Text neu sprechen: seine Datei löschen, dann von vorn.
+Vor dem Ausliefern `pruefung.json` ansehen: Aufnahmen mit vielen Wortfehlern, abgeschnittenem Ende oder einem Grundton weit neben dem der übrigen Aufnahmen dieser Stimme mit anderem `seed` im Auftrag wiederholen (im ersten Lauf 7 von 963). Ein Wort, das die Stimme mal so, mal so ausspricht, bekommt in `auftrag.ts` (`zumSprechen`) eine Schreibung nach Gehör, etwa „Wiwern“ für „Wyvern“; die Kennung der Aufnahme ändert sich dadurch nicht. Die letzten beiden Zeilen löschen, was kein Text mehr braucht. Einen einzelnen Text neu sprechen: seine Datei löschen, dann von vorn.
 
 ## Auftrag
 

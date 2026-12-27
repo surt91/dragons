@@ -7,8 +7,9 @@
  * - E, Mauszeiger: Jedes sichtbare Element der Fensterschicht und der Leiste hat einen Zeiger im Stil (`cursor` mit
  *   `url(…)`), auch gesperrte Knöpfe und Textfelder. Kein Systemzeiger.
  * - Bühne: Bedienelemente ganz sichtbar und nicht überdeckt, Schiebepfeile nur in Panoramen.
- * - Bücher und Fensterkörper: nichts über den Falz, nichts seitlich abgeschnitten, hängender Einzug, keine halb
- *   angeschnittene Zeile an der Unterkante, keine halb leere Sicht.
+ * - Bücher und Fensterkörper: nichts über den Falz, nichts seitlich abgeschnitten, hängender Einzug. An der Unterkante
+ *   ist nur angeschnitten, was unter einem Verlauf ausblendet, und je Spalte bleibt höchstens eine Zeilenhöhe leer,
+ *   solange ihr Inhalt weiterläuft.
  * - Knopffarben: höchstens ein roter Knopf (Haupthandlung) je Fenster, auch außerhalb des Sichtfelds; die Knöpfe im
  *   Minispiel selbst zählen nicht.
  * - Kontrast: Lage, Farbe und Deckkraft jeder sichtbaren Textzeile; `kontrast.ts` rechnet daraus mit einem Bild des
@@ -26,6 +27,25 @@ export const PRUEFEN = `(() => {
   // weder beschnitten noch gescrollt
   const ausserhalb = (el, k) => { for (let a = el; a && a !== k; a = a.parentElement) { const pos = getComputedStyle(a).position; if ((pos === 'absolute' || pos === 'fixed') && !(a.offsetParent && k.contains(a.offsetParent))) return true; } return false; };
   const pfad = (el) => { const t = []; for (let a = el; a && t.length < 4 && a !== document.body; a = a.parentElement) t.unshift(a.tagName.toLowerCase() + (a.classList.length ? '.' + [...a.classList].slice(0, 2).join('.') : '')); return t.join(' > '); };
+  // Scrollbereiche der Fenster (Fensterkörper, einzeln scrollende Buchseite: Haken data-schnitt, schnittkante.ts) und
+  // wie ihre Spalten unten enden (Haken data-abdeckung daneben): Papier verdeckt den Rest unter der Kante, ein Verlauf
+  // blendet bis zur Unterkante aus. Als Verlauf gilt nur, was wirklich gemalt ist und eine Zeile hoch bis dorthin reicht
+  const bereiche = [...document.querySelectorAll('[data-fensterschicht] [data-schnitt]')].filter((k) => getComputedStyle(k).overflowY !== 'hidden').map((k) => {
+    const kr = k.getBoundingClientRect();
+    const oben = kr.top + k.clientTop, unten = oben + k.clientHeight, links = kr.left + k.clientLeft, rechts = links + k.clientWidth, mitte = (links + rechts) / 2;
+    const zeile = parseFloat(getComputedStyle(k).lineHeight);
+    const deckel = [...(k.parentElement?.querySelectorAll(':scope > * > [data-abdeckung]') ?? [])].map((el) => ({ el, art: el.dataset.abdeckung, r: el.getBoundingClientRect() }))
+      // bis ganz an die Unterkante, sonst schaut darunter ein Streifen Inhalt hervor (waagrechte Bildlaufleiste abgezogen)
+      .filter((d) => d.r.bottom >= kr.bottom - (k.offsetHeight - k.clientHeight) - 0.1);
+    const deckelVon = (q, art) => { const x = (q.left + q.right) / 2; return deckel.find((d) => d.art === art && x >= d.r.left - 1 && x < d.r.right + 1); };
+    const verlaeuft = (d) => { const c = getComputedStyle(d.el); return sichtbar(d.el) && c.maskImage.startsWith('linear-gradient') && c.backgroundColor.startsWith('rgb(') && +c.opacity === 1 && d.r.height >= zeile - 1; };
+    const kanteVon = (q) => deckelVon(q, 'papier')?.r.top ?? unten;
+    const verlaufVon = (q) => { const d = deckelVon(q, 'verlauf'); return d && verlaeuft(d) ? d.r : null; };
+    const spalten = k.dataset.schnitt === 'buch' ? [{ name: 'Seite links', l: links, r: mitte }, { name: 'Seite rechts', l: mitte, r: rechts }]
+      : k.dataset.schnitt === 'spalten' ? [...k.querySelectorAll('[data-schnittspalte]')].map((el, i) => { const r = el.getBoundingClientRect(); return { name: 'Spalte ' + (i + 1), l: r.left, r: r.right }; })
+      : [{ name: 'Sicht', l: links, r: rechts }];
+    return { k, oben, unten, zeile, spalten, kanteVon, verlaufVon, weiter: k.scrollTop + k.clientHeight < k.scrollHeight - 2 };
+  });
   // Textzeilen
   const texte = [];
   for (const wurzel of bereich) {
@@ -43,9 +63,12 @@ export const PRUEFEN = `(() => {
       let alpha = 1;
       for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); alpha *= +s.opacity; const m = /opacity\\(([\\d.]+)\\)/.exec(s.filter); if (m) alpha *= +m[1]; }
       const cs = getComputedStyle(el);
+      // unter Papier und Verlauf an der Unterkante eines Scrollbereichs gilt eine Zeile nicht als lesbar
+      const bereichVon = bereiche.find((b) => b.k.contains(el) && !ausserhalb(el, b.k));
       const r = document.createRange(); r.selectNodeContents(n);
       for (const q of r.getClientRects()) {
-        const l = Math.max(q.left, clip.l), o = Math.max(q.top, clip.t), re = Math.min(q.right, clip.r), u = Math.min(q.bottom, clip.b);
+        const ende = bereichVon ? bereichVon.verlaufVon(q)?.top ?? bereichVon.kanteVon(q) : Infinity;
+        const l = Math.max(q.left, clip.l), o = Math.max(q.top, clip.t), re = Math.min(q.right, clip.r), u = Math.min(q.bottom, clip.b, ende);
         if (re - l < 3 || u - o < 0.8 * q.height || q.height < 6) continue;
         const hit = document.elementFromPoint((l + re) / 2, (o + u) / 2);
         const oben = !!hit && (hit === el || el.contains(hit) || hit.contains(el));
@@ -99,6 +122,9 @@ export const PRUEFEN = `(() => {
       const senk = Math.min(li.y1, t.y + t.h - 2) - Math.max(li.y0, t.y + 2);
       if (!(waag > 2 && senk > 0)) continue;
       if (kopf && !kopf.contains(li.el) && kopf.contains(document.elementFromPoint(Math.max(li.x0, t.x) + waag / 2, (li.y0 + li.y1) / 2))) continue;
+      // ebenso die eigene Unterkante des Kopfs: Die Zeile scrollt darunter durch, die Linie deckt sie zu
+      const deckend = stehenderKopf(li.el);
+      if (deckend && !deckend.contains(t._el) && li.y1 >= deckend.getBoundingClientRect().bottom - 1 && t.y < li.y0) continue;
       verstoesse.push({ text: t.text, textPfad: t.el, linie: li.pfad, y: Math.round(li.y0) });
     }
   }
@@ -186,26 +212,10 @@ export const PRUEFEN = `(() => {
       if (links < rand - 3) { einzug.push({ el: pfad(el) + ' „' + el.textContent.trim().slice(0, 40) + '“', einzug: Math.round(rand), zeile: Math.round(links) }); break; }
     }
   }
-  // Scrollbereiche der Fenster (Fensterkörper, einzeln scrollende Buchseite: Haken data-schnitt, schnittkante.ts) und
-  // ihre Sicht: Im Buch und bei Spalten endet sie je Spalte an der Oberkante ihrer Abdeckung, sonst an der Innenkante
-  // des Bereichs
-  const bereiche = [...document.querySelectorAll('[data-fensterschicht] [data-schnitt]')].filter((k) => getComputedStyle(k).overflowY !== 'hidden').map((k) => {
-    const kr = k.getBoundingClientRect();
-    const oben = kr.top + k.clientTop, unten = oben + k.clientHeight, mitte = kr.left + k.clientLeft + k.clientWidth / 2;
-    const buch = k.dataset.schnitt === 'buch';
-    const deckel = [...k.querySelectorAll(':scope > [data-schnittabdeckung] > *')].map((d) => d.getBoundingClientRect()).filter((d) => d.height >= 1);
-    const kanteVon = (q) => { const x = (q.left + q.right) / 2; return deckel.find((d) => x >= d.left && x < d.right)?.top ?? unten; };
-    const seiteVon = (q) => (!buch || (q.left + q.right) / 2 < mitte ? 'links' : 'rechts');
-    // Höhe, die der Bereich ohne Schnitt hätte (der Außenabstand unten kürzt eine Spalte bis zur Schnittkante)
-    const raum = k.clientHeight + (parseFloat(k.style.marginBottom) || 0);
-    return { k, kr, oben, unten, buch, seiteVon, kanteVon, raum, weiter: k.scrollTop + k.clientHeight < k.scrollHeight - 2 };
-  });
-  // Keine halb angeschnittene Zeile am unteren Rand der Sicht: Textzeilen und kleine Einheiten (bis drei Zeilen hoch:
-  // Porträts, Abzeichen, Knöpfe) enden nie an der Kante. Höhere Bilder und Karten dürfen angeschnitten sein, wenn
-  // „weiter unten“ darauf hinweist – so wie schnittkante.ts im Notfall schneidet (sonst bliebe bei hohen Karten zweier
-  // Seiten kaum etwas stehen). Läuft der Inhalt weiter, muss der Hinweis zu sehen sein.
+  // An der Unterkante der Sicht ist nichts hart angeschnitten: Textzeilen, Bilder und Knöpfe enden darüber oder blenden
+  // unter einem Verlauf aus. Läuft der Inhalt weiter, muss der Hinweis zu sehen sein.
   const angeschnitten = [];
-  for (const { k, kanteVon, weiter } of bereiche) {
+  for (const { k, kanteVon, verlaufVon, weiter } of bereiche) {
     if (k.scrollHeight > k.clientHeight + 2 && weiter && !k.parentElement?.querySelector(':scope > [data-mehr-hinweis="sichtbar"]')) {
       angeschnitten.push({ el: pfad(k) + ' (läuft weiter ohne Hinweis)', kante: Math.round(kanteVon({ left: 0, right: 0 })), zeile: null });
     }
@@ -215,29 +225,32 @@ export const PRUEFEN = `(() => {
       // unsichtbare Namen (nur für Bildschirmleser) und das Daumenregister neben dem Körper zählen nicht
       if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true }) || n.parentElement.closest('.unsichtbar') || ausserhalb(n.parentElement, k)) continue;
       const r = document.createRange(); r.selectNodeContents(n);
-      const z = [...r.getClientRects()].find((q) => { const unten = kanteVon(q); const luft = Math.max(2, q.height / 8 + 1); return q.width > 1 && q.top < unten - luft && q.bottom > unten + luft; });
+      const z = [...r.getClientRects()].find((q) => { const unten = kanteVon(q); const luft = Math.max(2, q.height / 8 + 1); return q.width > 1 && q.top < unten - luft && q.bottom > unten + luft && !verlaufVon(q); });
       if (z) { angeschnitten.push({ el: pfad(n.parentElement) + ' „' + n.data.trim().slice(0, 40) + '“', kante: Math.round(kanteVon(z)), zeile: Math.round(z.top) }); break; }
     }
-    const klein = 3 * parseFloat(getComputedStyle(k).fontSize);
     for (const b of k.querySelectorAll('img, canvas, svg, .drachenbild, button, select, input')) {
       const q = b.getBoundingClientRect(); const unten = kanteVon(q);
-      if (q.height > 1 && q.height <= klein && b.checkVisibility() && !ausserhalb(b, k) && q.top < unten - 2 && q.bottom > unten + 2) { angeschnitten.push({ el: pfad(b) + ' (Bild oder Knopf)', kante: Math.round(unten), zeile: Math.round(q.top) }); break; }
+      if (q.height > 1 && b.checkVisibility() && !ausserhalb(b, k) && q.top < unten - 2 && q.bottom > unten + 2 && !verlaufVon(q)) { angeschnitten.push({ el: pfad(b) + ' (Bild oder Knopf)', kante: Math.round(unten), zeile: Math.round(q.top) }); break; }
     }
   }
-  // Sicht mehr als zur Hälfte leer, obwohl Inhalt folgt (Zuchtbuch mit großer Schrift zeigte fast leere Seiten): je
-  // Seite des Buchs bzw. für die Spalte, gemessen gegen die Höhe, die der Bereich ohne Schnitt hätte. Im Buch zählt
-  // auch, wenn die eine Seite kurz bleibt, während der Inhalt in Spalten drüben weiterläuft.
+  // Leere über der Unterkante, obwohl Inhalt folgt: je Spalte höchstens eine Zeilenhöhe unter dem letzten sichtbaren
+  // Inhalt, solange sie selbst weiterläuft. Fließt der Inhalt eines Buchs in Spalten von links nach rechts, hätte eine
+  // zu weniger als der Hälfte gefüllte Seite außerdem Platz für das, was drüben weiterläuft; stehen eigene Seiten
+  // nebeneinander (.seiten, .zwei-spalten), zählt das nicht.
   const halbleer = [];
-  for (const { k, kr, oben, buch, seiteVon, kanteVon, raum, weiter } of bereiche) {
-    const seite = { links: { unten: oben, weiter: false }, rechts: { unten: oben, weiter: false } };
-    const clipVon = (el) => { for (let a = el; a; a = a.parentElement) { if (a === k || /auto|scroll|hidden/.test(getComputedStyle(a).overflowY)) { const r = a.getBoundingClientRect(); return { oben: r.top + a.clientTop, unten: r.top + a.clientTop + a.clientHeight }; } } return { oben, unten }; };
+  for (const { k, oben, unten, zeile, spalten, kanteVon, weiter } of bereiche) {
+    if (!weiter) continue;
+    const stand = spalten.map((sp) => ({ ...sp, unten: oben, weiter: false }));
+    const clipVon = (el) => { for (let a = el; a && a !== k; a = a.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(a).overflowY)) { const r = a.getBoundingClientRect(); return r.top + a.clientTop + a.clientHeight; } return Infinity; };
     const zaehle = (q, el) => {
       const x = (q.left + q.right) / 2;
-      if (q.width < 1 || q.height < 1 || x < kr.left || x > kr.right) return;
-      const name = seiteVon(q), s = seite[name], c = clipVon(el);
-      const sicht = Math.min(c.unten, kanteVon(q));
-      if (q.top >= sicht - 2) s.weiter = true;
-      else if (q.bottom > c.oben) s.unten = Math.max(s.unten, Math.min(q.bottom, sicht));
+      if (q.width < 1 || q.height < 1) return;
+      const kante = kanteVon(q), sicht = Math.min(kante, clipVon(el));
+      for (const sp of stand) {
+        if (x < sp.l || x >= sp.r) continue;
+        if (q.top >= kante - 2) sp.weiter = true;
+        else sp.unten = Math.max(sp.unten, Math.min(q.bottom, sicht));
+      }
     };
     const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
     let n;
@@ -246,15 +259,14 @@ export const PRUEFEN = `(() => {
       const r = document.createRange(); r.selectNodeContents(n);
       for (const q of r.getClientRects()) zaehle(q, n.parentElement);
     }
-    for (const b of k.querySelectorAll('img, canvas, .drachenbild, select, input')) if (b.checkVisibility()) zaehle(b.getBoundingClientRect(), b);
-    // Fließt der Inhalt in Spalten von links nach rechts, hätte die kurze Seite Platz für das, was drüben weiterläuft;
-    // stehen eigene Seiten nebeneinander (.seiten, .zwei-spalten), zählt nur, ob die kurze Seite selbst weiterliefe
+    for (const b of k.querySelectorAll('img, canvas, svg, .drachenbild, .abzeichen, button, select, input')) if (b.checkVisibility() && !ausserhalb(b, k)) zaehle(b.getBoundingClientRect(), b);
     const inhalt = k.querySelector(':scope > [data-fensterinhalt]');
-    const fluss = buch && inhalt && getComputedStyle(inhalt).columnCount !== 'auto' && !inhalt.querySelector(':scope > :is(.seiten, .zwei-spalten)');
-    for (const [hier, dort] of buch ? [['links', 'rechts'], ['rechts', 'links']] : [['links', null]]) {
-      const gefuellt = (seite[hier].unten - oben) / raum;
-      const folgt = seite[hier].weiter || (fluss && seite[dort].weiter);
-      if (gefuellt < 0.5 && weiter && folgt) halbleer.push({ el: pfad(k.closest('[data-fensterart]') ?? k) + ': ' + (buch ? 'Seite ' + hier : 'Sicht') + ' nur zu ' + Math.round(gefuellt * 100) + ' % gefüllt, ' + (seite[hier].weiter ? 'der Inhalt läuft weiter' : dort + ' geht es weiter') });
+    const fluss = k.dataset.schnitt === 'buch' && inhalt && getComputedStyle(inhalt).columnCount !== 'auto' && !inhalt.querySelector(':scope > :is(.seiten, .zwei-spalten)');
+    for (const sp of stand) {
+      const leer = unten - sp.unten;
+      const wo = pfad(k.closest('[data-fensterart]') ?? k) + ': ' + sp.name;
+      if (sp.weiter && leer > zeile + 2) halbleer.push({ el: wo + ' unten ' + Math.round(leer) + ' px leer (Zeile ' + Math.round(zeile) + ' px), der Inhalt läuft weiter' });
+      else if (fluss && sp.unten - oben < 0.5 * k.clientHeight && stand.some((d) => d.weiter)) halbleer.push({ el: wo + ' weniger als halb gefüllt, gegenüber geht es weiter' });
     }
   }
   // Schiebepfeile nur in Panoramen (Kern breiter als 1600); Räume ohne Panorama stehen mittig

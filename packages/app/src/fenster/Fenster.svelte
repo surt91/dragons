@@ -6,8 +6,8 @@
   - buch: aufgeschlagenes Buch mit Leineneinband (Steckbrief, Zuchtbuch, Handbuch, Notizbuch, Kataloge)
   Mit `portraet` wird es ein Dialog: links das Porträt der Figur, rechts Text und Antworten. Titel stehen in
   Kapitälchen, außer sie enthalten „ß“. Scrollt der Inhalt, zeigt der Körper das an: kräftigere Bildlaufleiste und
-  „weiter unten ▾“; die Sicht endet über einer ganzen Zeile, im Buch je Seite, mit `schnitt="spalten"` je markierter
-  Spalte (`data-schnittspalte`, schnittkante.ts).
+  „weiter unten ▾“; unten endet er über einer ganzen Zeile oder blendet ins Papier aus, im Buch je Seite, mit
+  `schnitt="spalten"` je markierter Spalte (`data-schnittspalte`, schnittkante.ts).
   `onschliessen` meldet das Fenster beim Aufbau an (`oberflaeche.meldeSchliessweg`): Schließkreuz, Esc und Klick daneben
   gehen alle über `oberflaeche.schliesseOberstes` und tun deshalb dasselbe. Hat das Fenster einen ungespeicherten Entwurf
   (`oberflaeche.meldeEntwurf`), steht dann statt des Fußes die Frage „Entwurf verwerfen?“, der Rest ruht. Haken: `data-entwurf-frage`.
@@ -16,7 +16,8 @@
   import { onMount, tick, type Snippet } from 'svelte';
   import Rueckfrage from '../lib/komponenten/Rueckfrage.svelte';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
-  import { ABDECKEN, SCHNITT_LEER, type Schnittart, type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
+  import { SCHNITT_LEER, type Schnittart, type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
+  import Schnittrand from '../lib/komponenten/Schnittrand.svelte';
   import { fensterSchluessel } from '../lib/fenster.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
 
@@ -72,8 +73,7 @@
     };
   });
 
-  // Scrollzustand des Körpers: Läuft der Inhalt unten weiter, endet die Sicht über einer ganzen Zeile (im Buch je
-  // Spalte unter einer Abdeckung), darunter steht „weiter unten ▾“ (schnittkante.ts)
+  // Scrollzustand des Körpers: ob er weiterläuft und wie er unten endet (schnittkante.ts, Schnittrand.svelte)
   const schnitt = $derived(schnittWahl ?? SCHNITT[art]);
   let koerper = $state<HTMLElement | null>(null);
   let zustand = $state<Schnittzustand>(SCHNITT_LEER);
@@ -92,18 +92,11 @@
     {#if untertitel}<p class="untertitel" class:unsichtbar={fuellend}>{untertitel}</p>{/if}
     <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={() => oberflaeche.schliesseOberstes()}><span aria-hidden="true">×</span></button>
   </header>
-  <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={schnitt} inert={gefragt} bind:this={koerper}>
+  <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} data-schnitt={schnitt} inert={gefragt} bind:this={koerper}>
     {#if portraet}<aside class="portraet-spalte">{@render portraet()}</aside>{/if}
     <div class="fenster-inhalt" data-fensterinhalt>{@render children()}</div>
-    {#if ABDECKEN[schnitt]}
-      <div class="schnitt-abdeckung" aria-hidden="true" data-schnittabdeckung>
-        {#each zustand.abdeckung as d, i (i)}
-          <span style:left="{d.links}px" style:width="{d.breite}px" style:height="{d.hoehe}px"></span>
-        {/each}
-      </div>
-    {/if}
   </div>
-  {#if zustand.ueberlauf}<div class="mehr-hinweis" class:sichtbar={zustand.mehrUnten} data-mehr-hinweis={zustand.mehrUnten ? 'sichtbar' : 'verborgen'} aria-hidden="true">weiter unten ▾</div>{/if}
+  <Schnittrand {zustand} />
   {#if frage !== null}
     <div data-entwurf-frage>
       <Rueckfrage frage="Entwurf verwerfen?" text={frage}>

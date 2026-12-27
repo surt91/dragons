@@ -169,6 +169,16 @@ python3 -I werkzeuge/raeume/einmalen.py liefern kontor-1=s3 kontor-2=s3 kontor-3
   mehr, deshalb im Bogen auf die Geometrie achten (Kontor: s3 in allen Stufen). Ausbeute: 9 von 9 ohne Versatz
   (Phasenkorrelation 0 px), Farbdrift um −4 Grauwerte.
 
+### Nähte zwischen den Abschnitten des Trophäenzimmers (2026-12-27, `naehte.py`)
+
+Am Stoß zweier Abschnitte sprangen Leisten, Tapete und Maserung um einige Pixel. Je Naht malt Qwen Turbo einen durchgehenden
+Streifen der Wandvorlage in 2× nach; er wird auf beide Bilder gerichtet und über die Naht gelegt. Fallen:
+
+- **Zuletzt laufen lassen:** `nachbessern.py`, `ausbessern.py` und `abschnitte.py` setzen die Nähte eines Abschnitts zurück. Danach
+  committen, die Revision in `naehte.py` (`VORHER`) eintragen und `liefern`.
+- Der Versatz geht gerade von einer Seite zur anderen über; läuft er zur Mitte auf null aus, bekommen Leisten und Dielenfugen eine
+  Welle. In x wird er über viele Zeilen gemittelt, sonst zittern die senkrechten Rahmen.
+
 ### Ausbessern: Schadstellen in fertigen Raumbildern (2026-12-27, `ausbessern.py`)
 
 Je Eintrag in `STELLEN` ein Ausschnitt der 2×-Fassung, eine Vorarbeit und ein Umriss mit weichem Rand; Ausgang ist die Git-Revision

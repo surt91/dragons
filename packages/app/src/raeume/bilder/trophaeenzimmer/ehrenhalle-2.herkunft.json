@@ -122,7 +122,7 @@
   "nachgebessert": "werkzeuge/raeume/nachbessern.py",
   "naehte_geschlossen": {
     "werkzeug": "werkzeuge/raeume/naehte.py",
-    "vorlage_revision": "2e617a7e",
+    "vorlage_revision": "e39bb66f",
     "geliefert": "2026-12-27",
     "laeufe": [
       {

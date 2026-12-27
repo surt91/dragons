@@ -4,12 +4,12 @@ Jeder Abschnitt ist für sich nach derselben Wandvorlage gemalt und auf 2× gebr
 deshalb um einige Pixel. Je Naht malt Qwen-Image (Turbo) einen durchgehenden Streifen Wand aus der Vorlage in 2× nach. Er wird
 örtlich auf beide Bilder gerichtet, im Ton an sie gebunden und über die Naht gelegt; alles weiter weg bleibt Pixel für Pixel stehen.
 
-Ausgang ist immer die Git-Revision `VORHER`. Wer einen Abschnitt neu liefert (abschnitte.py, nachbessern.py, ausbessern.py), committet
-ihn, trägt die Revision hier ein und liefert die Nähte neu.
+Ausgang ist immer die Git-Revision `VORHER` (bzw. `NEU_GELIEFERT`). Wer einen Abschnitt neu liefert (abschnitte.py, nachbessern.py, ausbessern.py), committet
+ihn, trägt die Revision in `NEU_GELIEFERT` ein und liefert die Nähte neu.
 
     python3 -I werkzeuge/raeume/naehte.py erzeugen [--seeds=1,2]
     python3 -I werkzeuge/raeume/naehte.py bogen          # probebilder/naehte-<stufe>.jpg
-    python3 -I werkzeuge/raeume/naehte.py liefern
+    python3 -I werkzeuge/raeume/naehte.py liefern [--stufen=2]
 
 Rohbilder: roh/papier/naehte/<stufe>-<links>-<rechts>/ (nicht versioniert).
 """
@@ -33,6 +33,8 @@ import ausbessern  # noqa: E402
 
 RAUM = "trophaeenzimmer"
 VORHER = "224f4140"
+#: Seither neu gelieferte Abschnitte (noch ohne geschlossene Nähte): Revision, von der sie ausgehen
+NEU_GELIEFERT: dict[str, str] = {"ehrenhalle-2": "e39bb66f"}
 STUFEN = (1, 2, 3)
 ABSCHNITTE = ("eingang", "ehrenhalle", "vitrine", "erinnerungen", "waechtertuer")
 ORDNER = ausbessern.PAPIER / "naehte"
@@ -51,9 +53,13 @@ PROMPT = (
     "perfectly straight, level and unbroken from the left edge to the right edge. Add nothing new, no furniture, no text. ") + ausbessern.STIL
 
 
+def revision(abschnitt: str, stufe: int) -> str:
+    return NEU_GELIEFERT.get(f"{abschnitt}-{stufe}", VORHER)
+
+
 def stand(abschnitt: str, stufe: int, faktor: int) -> Image.Image:
     pfad = ausbessern.BILDER / f"{RAUM}/{abschnitt}-{stufe}{'@2x' if faktor == 2 else ''}.webp"
-    roh = subprocess.run(["git", "show", f"{VORHER}:{pfad}"], cwd=ausbessern.WURZEL, capture_output=True, check=True).stdout
+    roh = subprocess.run(["git", "show", f"{revision(abschnitt, stufe)}:{pfad}"], cwd=ausbessern.WURZEL, capture_output=True, check=True).stdout
     return Image.open(BytesIO(roh)).convert("RGB")
 
 
@@ -161,14 +167,15 @@ def liefern(stufe: int) -> None:
         ziel = ausbessern.WURZEL / ausbessern.BILDER / f"{RAUM}/{a}-{stufe}.webp"
         herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
         ausbessern.herkunft_schreiben(ziel, {**herkunft, "naehte_geschlossen": {
-            "werkzeug": "werkzeuge/raeume/naehte.py", "vorlage_revision": VORHER, "geliefert": time.strftime("%Y-%m-%d"), "laeufe": laeufe[a]}})
+            "werkzeug": "werkzeuge/raeume/naehte.py", "vorlage_revision": revision(a, stufe), "geliefert": time.strftime("%Y-%m-%d"), "laeufe": laeufe[a]}})
     print(f"Stufe {stufe} geliefert")
 
 
 def main() -> None:
     befehl = next((a for a in sys.argv[1:] if not a.startswith("--")), "")
     seeds = [int(x) for x in next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--seeds=")), "1,2").split(",")]
-    for stufe in STUFEN:
+    stufen = [int(x) for x in next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--stufen=")), ",".join(map(str, STUFEN))).split(",")]
+    for stufe in stufen:
         if befehl == "erzeugen":
             for n in naehte(stufe):
                 erzeugen(*n, seeds)

@@ -177,7 +177,7 @@ class Papier:
     zart: tuple[tuple[int, int, int, int], ...] = ()            # Kästen: Kiefern oder ferner Dunst, dort gelten ZART_FEST, ZART_ANTEIL
 
 
-HELL_FEST = 22
+HELL_FEST = 15
 ZART_FEST, ZART_ANTEIL = 60, 0.6
 TUSCHE = 190        # Abstand satter Tusche zum Papier; ein blasser Strich ist ein dünner dunkler, kein breiter grauer
 PAPIER_TIEFE = 25   # px: weiter innen wird nichts mehr angerührt

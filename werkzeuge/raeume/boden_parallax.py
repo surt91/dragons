@@ -500,8 +500,9 @@ EBENEN |= {
         was_freistellen="",
         beschreibung="Naher Felsgrund der Klamm am Wolkenkamm (unten, transparent, nahtlos kachelbar)",
         papier=Papier(
-            heller_fels=((275, 150, 440, 256), (485, 145, 730, 256), (1330, 190, 1512, 256), (1690, 212, 1800, 226)),
-            zart=((730, 150, 810, 222), (1512, 150, 1700, 211), (1800, 150, 1900, 220))),
+            heller_fels=((275, 150, 440, 256), (485, 145, 730, 256), (1330, 190, 1497, 256), (1490, 208, 1522, 256),
+                         (1690, 212, 1800, 226)),
+            zart=((730, 150, 810, 222), (1497, 150, 1700, 211), (1800, 150, 1900, 220))),
         zeilen=(129, 256),
         prompt=(
             "Wide horizontal foreground border strip along the bottom edge showing low dark slate rock ledges, "

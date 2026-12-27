@@ -1,8 +1,7 @@
 # 0052 – Gestütschronik: je Jahr eine Doppelseite
 
-- Status: angenommen (Auftraggeber am 2026-12-24: Feature und Doppelseite, nach 1.0); Auswahl der Momente, Ort und Texte sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24: Feature und Doppelseite, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Auswahl der Momente, Ort und Texte sind abzunehmen
 - Datum: 2026-12-24
-- Stand: Das Festhalten der Zahlen (Entscheidung 2 und 3) ist vor 1.0 auf `main` (Auftraggeber 2026-12-26), die Seite selbst kommt nach 1.0
 - Betrifft: [Drachenleben](../systeme/drachenleben.md), [Wettbewerbe](../systeme/wettbewerbe.md)
 
 ## Kontext

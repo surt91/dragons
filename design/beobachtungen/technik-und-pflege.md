@@ -12,6 +12,8 @@ Code-Struktur, Spielstand und Migration, Prüfungen (Abschlussprüfung, Playwrig
 | Mehrere Gestüte: Das offene Gestüt liegt samt gemalter Porträts im `localStorage` (etwa 5 MB). Viele Porträts und ein später Stand (bis 1,6 MB) können ihn allein füllen; dann scheitern Speichern und Wechseln mit Meldung. | ADR 0050, 2026-12-24 | beobachten | Porträts wie die Raumbilder in IndexedDB legen |
 | Mehrere Gestüte: Ein Export aller Gestüte in einer Datei fehlt. Der Browser wird gebeten, die Daten zu behalten (`dauerspeicher.ts`), kann das aber ablehnen | ADR 0050, 2026-12-24 | offen | eine Datei mit allen Gestüten |
 | Mehrere Gestüte: Liegt derselbe Stand im `localStorage` und in der Ablage, gelten beim Öffnen auch Porträts, Bericht und Lehrjahr aus der Ablage; ein danach gemaltes Porträt könnte fehlen (`datenVon`) | Fehlersuche, 2026-12-25 | offen, nicht nachgestellt | Nachstellen: Porträt malen, ohne dass sich der Stand ändert, dann wechseln |
+| Zuchttausch: Die fremden Partner werden nie archiviert; nach 20 Jahren mit 40 Täuschen ist der Stand 313 KB groß statt 127 KB | Fehlersuche, 2026-12-25 ([ADR 0053](../entscheidungen/0053-zuchttausch-mit-rivalen.md)) | beobachten | Wenn es stört: Tiere ohne lebende Nachkommen in `archiviereDrachen` aufnehmen, Stammbaum dabei erhalten |
+| „Laden und ersetzen“ tauscht zuerst die Atelier-Bilder und speichert dann den Stand: Bei vollem Browserspeicher bleibt der alte Stand mit den Bildern des neuen zurück. Die Sicherung vor dem Ersetzen wird nicht abgewartet (beides schon vor ADR 0050 so) | ADR 0050, 2026-12-24 | offen | Erst sichern und Stand speichern, dann Bilder; „Als weiteres Gestüt“ ist nicht betroffen |
 
 ## Leistung
 

@@ -17,18 +17,21 @@
 import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { AUSFLUGSZIELE, type AusflugszielId } from './daten/ausfluege.ts';
+import { CHRONIK } from './daten/chronik.ts';
 import {
   AUSSCHNITT_TEXTE, type AusschnittAnlass, PINNWAND, PINNWAND_ART, PINNWAND_BRIEF, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_TEXTE,
   type PinnwandArt, type PinnwandGruppe, type Zettelform,
 } from './daten/pinnwand.ts';
 import { LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, type RivaleId, WETTBEWERBSMODUS } from './daten/wettbewerb.ts';
+import { besuchInfo } from './besuch.ts';
+import { szenarioInfo } from './szenario.ts';
 import { FARBSCHLAG } from './daten/zucht.ts';
 import { eigeneLiga, eigeneZeile, ligatabelle, naechsterSpieltag } from './kampfliga.ts';
 import { SPIELTAG_WOCHEN } from './kampfliga-plan.ts';
 import { turnierStatusImJahr } from './kampfturnier.ts';
 import { angenommeneLieferauftraege, auftragWuenscheText, passendeDrachenFuerAuftrag } from './auftraege.ts';
 import { type EintragZustand, abenteuerbuch } from './abenteuerbuch.ts';
-import { type Veranstaltung, festtageImJahr, imWettbewerb, ligaImDativ, mitFesttag, naechsterFesttag, wettbewerbImAkkusativ } from './festtage.ts';
+import { type Veranstaltung, festtageImJahr, imWettbewerb, ligaImDativ, mitFesttag, naechsterFesttagFuer, wettbewerbImAkkusativ } from './festtage.ts';
 import { naechstesZiel } from './naechstes-ziel.ts';
 import { rufDeckelText } from './wettbewerb-ruf.ts';
 import { absoluteWoche, eigeneDrachen, fuelleText, kalender } from './grundlagen.ts';
@@ -54,7 +57,10 @@ export type PinnwandZiel =
   | { readonly art: 'person'; readonly personalId: string }
   | { readonly art: 'ei'; readonly eiId: string }
   | { readonly art: 'brief'; readonly briefId: string }
+  | { readonly art: 'besuch' }
+  | { readonly art: 'szenario' }
   | { readonly art: 'dossier'; readonly rivale: RivaleId }
+  | { readonly art: 'chronik'; readonly jahr: number }
   | { readonly art: 'farbschlag'; readonly artId: ArtId }
   | { readonly art: 'ehrengast'; readonly drachenId: string };
 
@@ -121,7 +127,7 @@ const SCHATZSUCHE_ART = {
 } as const satisfies Readonly<Record<EintragZustand, 'geruecht' | 'schatzsuche' | null>>;
 
 
-/** Hinweise aus dem Abenteuerbuch: offene Schatzsuchen und Abenteuer (Gerücht oder begonnen) und unversuchte Expeditionen. */
+/** Hinweise aus dem Abenteuerbuch: offene Schatzsuchen und Abenteuer (Gerücht oder begonnen) und unversuchte einmalige Expeditionen. */
 function ausDemBuch(stand: Spielstand, art: 'geruecht' | 'schatzsuche' | 'expedition'): Roh[] {
   const liste: Roh[] = [];
   for (const seite of abenteuerbuch(stand).seiten) {
@@ -141,7 +147,8 @@ function ausDemBuch(stand: Spielstand, art: 'geruecht' | 'schatzsuche' | 'expedi
           break;
         }
         case 'expedition': {
-          if (art !== 'expedition' || e.zustand !== 'geruecht' || e.versuche > 0 || e.unterwegs !== null) break;
+          // Wildfang-Reisen sind ein Angebot, keine Aufgabe (ADR 0051).
+          if (art !== 'expedition' || e.wiederholbar || e.zustand !== 'geruecht' || e.versuche > 0 || e.unterwegs !== null) break;
           const zeilen = e.fehlt.length > 0 ? [text(PINNWAND_TEXTE.fehlt, { liste: e.fehlt.join(', ') })] : [PINNWAND_TEXTE.bereit];
           liste.push({ art, schluessel: e.schluessel, signatur: e.signatur, frist: null, titel: e.name, zeilen, ziel });
           break;
@@ -205,7 +212,7 @@ function unterwegsQuelle(stand: Spielstand): Roh[] {
 }
 
 function festtagQuelle(stand: Spielstand): Roh[] {
-  const f = naechsterFesttag(stand.woche);
+  const f = naechsterFesttagFuer(stand);
   const bis = f.woche - stand.woche;
   const zeilen: string[] = [bis === 0 ? PINNWAND_TEXTE.festtagHeute : text(PINNWAND_TEXTE.festtagIn, { wochen: wochen(bis) })];
   let signatur = String(bis === 0);
@@ -297,11 +304,48 @@ function schonungQuelle(stand: Spielstand): Roh[] {
     }));
 }
 
+/** Ziel und Restzeit, solange das Szenario läuft. */
+function szenarioQuelle(stand: Spielstand): Roh[] {
+  const s = szenarioInfo(stand);
+  if (!s || s.ausgang) return [];
+  return [{
+    art: 'szenario', schluessel: `szenario:${s.id}`, signatur: '', frist: s.fristWoche,
+    titel: text(PINNWAND_TEXTE.szenarioTitel, { name: s.name }),
+    zeilen: [s.ziel, text(PINNWAND_TEXTE.szenarioFrist, { wochen: wochen(s.restWochen) })],
+    ziel: { art: 'szenario' },
+  }];
+}
+
+function besuchQuelle(stand: Spielstand): Roh[] {
+  const b = besuchInfo(stand);
+  if (b?.status !== 'offen') return [];
+  const bis = b.bis - stand.woche;
+  return [{
+    art: 'besuch', schluessel: `besuch:${b.woche}`, signatur: '', frist: b.bis,
+    titel: text(PINNWAND_TEXTE.besuchTitel, { name: b.name }),
+    zeilen: [
+      text(b.rivale ? PINNWAND_TEXTE.besuchWunsch : PINNWAND_TEXTE.besuchWunschMehrere, { wunsch: b.wunsch }),
+      bis === 0 ? PINNWAND_TEXTE.besuchFristJetzt : text(PINNWAND_TEXTE.besuchFrist, { wochen: wochen(bis) }),
+    ],
+    ziel: { art: 'besuch' },
+  }];
+}
+
 function briefQuelle(stand: Spielstand): Roh[] {
   return stand.post.filter((b) => !b.gelesen && PINNWAND_BRIEF[b.art]).map((b) => ({
     art: 'brief', schluessel: `brief:${b.id}`, signatur: '', frist: null, titel: b.betreff,
     zeilen: [text(PINNWAND_TEXTE.briefVon, { absender: b.absender })], ziel: { art: 'brief', briefId: b.id },
   }));
+}
+
+/** Am Jahresanfang die neue Seite der Gestütschronik (ADR 0052). */
+function chronikQuelle(stand: Spielstand): Roh[] {
+  const { jahr, wocheImJahr } = kalender(stand.woche);
+  if (jahr === 1 || wocheImJahr > CHRONIK.zettelWochen) return [];
+  return [{
+    art: 'chronik', schluessel: `chronik:${jahr - 1}`, signatur: '', frist: null, titel: PINNWAND_TEXTE.chronikTitel,
+    zeilen: [text(PINNWAND_TEXTE.chronik, { jahr: String(jahr - 1) })], ziel: { art: 'chronik', jahr: jahr - 1 },
+  }];
 }
 
 // ---------------------------------------------------------------- Zeitungsausschnitte
@@ -437,9 +481,12 @@ const QUELLEN = {
   fortbildung: fortbildungQuelle,
   schlupf: schlupfQuelle,
   schonung: schonungQuelle,
+  besuch: besuchQuelle,
+  szenario: szenarioQuelle,
   brief: briefQuelle,
   ziel: zielQuelle,
   ausschnitt: ausschnittQuelle,
+  chronik: chronikQuelle,
 } as const satisfies Readonly<Record<PinnwandArt, (stand: Spielstand) => readonly Roh[]>>;
 
 // ---------------------------------------------------------------- Abfrage und Aktion

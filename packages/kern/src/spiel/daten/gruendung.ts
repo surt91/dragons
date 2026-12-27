@@ -12,6 +12,7 @@ export const GRUENDUNGSWEG_NAME = {
   klassisch: 'Klassischer Start',
   markt: 'Gründungsmarkt',
   werkstatt: 'Gründerwerkstatt',
+  szenario: 'Szenario',
 } as const satisfies Readonly<Record<Gruendungsweg, string>>;
 
 /**
@@ -23,6 +24,7 @@ export const GRUENDUNG_START_EI = {
   klassisch: true,
   markt: false,
   werkstatt: false,
+  szenario: false,
 } as const satisfies Readonly<Record<Gruendungsweg, boolean>>;
 
 /** Die Startwege in der Reihenfolge der Wahl (aus `GRUENDUNGSWEG_NAME`, also vollständig). */

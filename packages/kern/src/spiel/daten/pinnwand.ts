@@ -26,6 +26,7 @@ export const PINNWAND_GRUPPE = {
  * Eintrag hier und eine Quelle dort.
  *
  * - `auftrag`: angenommener Lieferauftrag mit Frist (ADR 0035).
+ * - `szenario`: Ziel und Restzeit eines laufenden Szenarios (ADR 0056).
  * - `geruecht`: eine Schatzsuche, von der das Gestüt nur ein Gerücht kennt.
  * - `schatzsuche`: eine begonnene Schatzsuche mit ihrem nächsten Schritt.
  * - `expedition`: eine bekannte Expedition, die noch niemand versucht hat.
@@ -34,12 +35,14 @@ export const PINNWAND_GRUPPE = {
  * - `lehrauftrag`: ein laufender Lehrauftrag.
  * - `schlupf`: ein Ei kurz vor dem Schlupf.
  * - `schonung`: ein Drache, der nach einer Blessur geschont wird (ersetzt den Verband an der Box, Spieltest 10, Nr. 8).
+ * - `besuch`: ein Gast, der einen Drachen sehen möchte (ADR 0054), bis zum Ende der Frist.
  * - `brief`: ein ungelesener Brief, der etwas verlangt (`PINNWAND_BRIEF`).
  * - `ziel`: das nächste langfristige Ziel, höchstens eines (`naechstes-ziel.ts`).
  * - `ausschnitt`: Zeitungsausschnitt über einen Rivalen (`AUSSCHNITT_ANLAESSE`).
+ * - `chronik`: am Jahresanfang die neue Seite der Gestütschronik (ADR 0052, `CHRONIK.zettelWochen`).
  */
 export const PINNWAND_ARTEN = [
-  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'brief', 'ziel', 'ausschnitt',
+  'auftrag', 'szenario', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'besuch', 'brief', 'ziel', 'ausschnitt', 'chronik',
 ] as const;
 export type PinnwandArt = (typeof PINNWAND_ARTEN)[number];
 
@@ -53,6 +56,7 @@ export type Zettelform = (typeof ZETTELFORMEN)[number];
  */
 export const PINNWAND_ART = {
   auftrag: { gruppe: 'auftraege', form: 'brief', dringlichkeit: 60 },
+  szenario: { gruppe: 'auftraege', form: 'brief', dringlichkeit: 50 },
   geruecht: { gruppe: 'hinweise', form: 'zettel', dringlichkeit: 20 },
   schatzsuche: { gruppe: 'hinweise', form: 'zettel', dringlichkeit: 30 },
   expedition: { gruppe: 'hinweise', form: 'zettel', dringlichkeit: 15 },
@@ -62,9 +66,11 @@ export const PINNWAND_ART = {
   fortbildung: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 25 },
   schlupf: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 45 },
   schonung: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 30 },
+  besuch: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 25 },
   brief: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 35 },
   ziel: { gruppe: 'ziel', form: 'zettel', dringlichkeit: 5 },
   ausschnitt: { gruppe: 'zeitung', form: 'ausschnitt', dringlichkeit: 10 },
+  chronik: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 20 },
 } as const satisfies Readonly<Record<PinnwandArt, { readonly gruppe: PinnwandGruppe; readonly form: Zettelform; readonly dringlichkeit: number }>>;
 
 /**
@@ -102,6 +108,8 @@ export const PINNWAND_BRIEF = {
   urkunde: false, ehrung: false, einladung: false, schlupfbrief: false, halterbrief: false, abschied: false, zeitraum: false,
   mitteilung: false, bindungsmoment: false, unterwegs: false, rivale: false, abenteuerbrief: false,
   ehreneinladung: false,
+  // hat einen eigenen Eintrag (`besuch`)
+  besuch: false,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /** Anlass eines Zeitungsausschnitts über das Aushängeschild eines Rivalen. */
@@ -125,12 +133,16 @@ export const AUSSCHNITT_TEXTE = {
 /** Zeilen der Einträge (Zustände, kurz; design/oberflaeche/texte-und-hilfen.md). Vorläufig, abzunehmen. */
 export const PINNWAND_TEXTE = {
   fehlt: 'Fehlt: {liste}.',
+  chronikTitel: 'Gestütschronik',
+  chronik: 'Die Seite für Jahr {jahr} ist fertig.',
   /** Erste Zeile einer Schatzsuche je Art: wohin der nächste Schritt führt. */
   ort: { geruecht: 'Gerücht: {ort}.', schatzsuche: 'Weiter: {ort}.' },
   spurOffen: 'Die Spur ist noch offen.',
   bereit: 'Bereit zum Aufbruch.',
   unterwegsTitel: '{name} auf Expedition',
   deckdienstTitel: '{name} zum Decken auswärts',
+  szenarioTitel: 'Szenario: {name}',
+  szenarioFrist: 'Noch {wochen}.',
   auftragTitel: 'Auftrag: {kunde}',
   auftragFrist: 'Noch {wochen} (bis Woche {woche}, Jahr {jahr}).',
   auftragFristJetzt: 'Letzte Woche der Frist.',
@@ -158,6 +170,11 @@ export const PINNWAND_TEXTE = {
   /** Schonung (A5): Wortlaut vom Auftraggeber abgenommen, 2026-12-04. */
   schonungTitel: '{name} wird geschont',
   schonung: 'Einsatzbereit ab Woche {woche}.',
+  besuchTitel: 'Besuch: {name}',
+  besuchWunsch: 'Möchte {wunsch} sehen.',
+  besuchWunschMehrere: 'Möchten {wunsch} sehen.',
+  besuchFrist: 'Noch {wochen}.',
+  besuchFristJetzt: 'Nur noch diese Woche.',
   briefVon: 'Von {absender}.',
   /** Nächstes Ziel (G8), vorläufig, abzunehmen. */
   zielLigaTitel: 'Noch {fehlt} Ruf bis zur {liga}',

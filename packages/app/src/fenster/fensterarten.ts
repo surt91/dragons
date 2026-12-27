@@ -9,6 +9,10 @@ import { spiel } from '../lib/spiel.svelte.ts';
 import AbschiedFenster from './AbschiedFenster.svelte';
 import AbenteuerbuchFenster from './AbenteuerbuchFenster.svelte';
 import AktenschrankFenster from './AktenschrankFenster.svelte';
+import BesuchFenster from './BesuchFenster.svelte';
+import SzenarioFenster from './SzenarioFenster.svelte';
+import HoffestFenster from './HoffestFenster.svelte';
+import ZuchttauschFenster from './ZuchttauschFenster.svelte';
 import TrainingFenster from './TrainingFenster.svelte';
 import AnlageFenster from './AnlageFenster.svelte';
 import AnschlagbrettFenster from './AnschlagbrettFenster.svelte';
@@ -18,6 +22,7 @@ import AusflugFenster from './AusflugFenster.svelte';
 import BauplaeneFenster from './BauplaeneFenster.svelte';
 import BindungsmomentFenster from './BindungsmomentFenster.svelte';
 import BriefFenster from './BriefFenster.svelte';
+import ChronikFenster from './ChronikFenster.svelte';
 import CodexFenster from './CodexFenster.svelte';
 import DeckkatalogFenster from './DeckkatalogFenster.svelte';
 import EiFenster from './EiFenster.svelte';
@@ -133,7 +138,8 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   abschied: (f, schliessen) => zeige(AbschiedFenster, { briefId: f.briefId, schliessen }),
   kinderstube: (f, schliessen) => zeige(KinderstubeFenster, { drachenId: f.drachenId, schliessen }),
   standardtafel: (f, schliessen) => zeige(StandardtafelFenster, { artId: f.artId, drachenId: f.drachenId, schliessen }),
-  jahreswertung: (_, schliessen) => zeige(JahreswertungFenster, { schliessen }),
+  jahreswertung: (f, schliessen) => zeige(JahreswertungFenster, { jahr: f.jahr, schliessen }),
+  chronik: (f, schliessen) => zeige(ChronikFenster, { jahr: f.jahr, schliessen }),
   ei: (f, schliessen) => zeige(EiFenster, { eiId: f.eiId, schliessen }),
   eierkiste: (_, schliessen) => zeige(EierkisteFenster, { schliessen }),
   temperatur: (_, schliessen) => zeige(TemperaturFenster, { schliessen }),
@@ -179,6 +185,10 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   rivalenVorstellung: (f, schliessen) => zeige(RivalenVorstellungFenster, { rivaleId: f.rivaleId, schliessen }),
   pinnwand: (_, schliessen) => zeige(PinnwandFenster, { schliessen }),
   aktenschrank: (_, schliessen) => zeige(AktenschrankFenster, { schliessen }),
+  hoffest: (_, schliessen) => zeige(HoffestFenster, { schliessen }),
+  zuchttausch: (f, schliessen) => zeige(ZuchttauschFenster, { rivaleId: f.rivaleId, schliessen }),
+  besuch: (_, schliessen) => zeige(BesuchFenster, { schliessen }),
+  szenario: (_, schliessen) => zeige(SzenarioFenster, { schliessen }),
   training: (_, schliessen) => zeige(TrainingFenster, { schliessen }),
   sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),
   menue: (_, schliessen) => zeige(MenueFenster, { schliessen }),

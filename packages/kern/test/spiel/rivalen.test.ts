@@ -46,7 +46,7 @@ describe('Züchter und Tabellen', () => {
     const werte = {
       vorgaenger: 'Altstern', unser: 'Funke', gestuet: 'Aschenhorst', dieVeranstaltung: 'die Dorfschau',
       imWettbewerb: 'in der Dorfschau', beimFest: 'beim Frühlingsfest', liga: 'Dorfliga', gegner: 'Rotwind',
-      drache: 'Wolkenkind',
+      drache: 'Wolkenkind', partner: 'Windsang',
     };
     for (const vorlagen of Object.values(RIVALEN_BRIEFE)) {
       for (const v of Object.values(vorlagen).flat()) {

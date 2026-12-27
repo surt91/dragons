@@ -108,6 +108,9 @@
   /** Stand einer Expedition: bekannt, versucht, gelungen. */
   const EXPEDITION = { geruecht: 'bekannt', erlebt: 'versucht', abgeschlossen: 'gelungen' } as const satisfies Record<EintragZustand, string>;
 
+  /** Eine Wildfang-Reise geht immer wieder und ist nie abgeschlossen (ADR 0051). */
+  const WILDFANG_REISE = { geruecht: 'bekannt', erlebt: 'bereist', abgeschlossen: 'bereist' } as const satisfies Record<EintragZustand, string>;
+
   /** Marke an der Ausrüstung: Gefertigtes ist als solches erkennbar. */
   const HERKUNFT_MARKE = { haendler: null, fund: null, werkbank: 'gefertigt' } as const satisfies Record<GegenstandHerkunft['art'], string | null>;
 
@@ -211,13 +214,13 @@
                 <section class="eintrag expedition" data-eintrag={e.schluessel} data-zustand={e.zustand}>
                   <h4>
                     <Piktogramm name="karte" />
-                    {e.name}<Info von="expedition" />
-                    {@render eintragAbzeichen(e, EXPEDITION[e.zustand], null)}
+                    {e.name}<Info von={e.wiederholbar ? 'wildfangReise' : 'expedition'} />
+                    {@render eintragAbzeichen(e, (e.wiederholbar ? WILDFANG_REISE : EXPEDITION)[e.zustand], null)}
                   </h4>
                   <p class="klein">{e.beschreibung}</p>
                   {#if e.unterwegs}<p class="unterwegs" data-unterwegs>{e.unterwegs} ist unterwegs.</p>{/if}
-                  {#if e.versuche > 0 && e.zustand !== 'abgeschlossen'}<p class="klein leise">{anzahl(e.versuche, 'Versuch', 'Versuche')}, zuerst {e.erstesMal ? erstesMalText(e.erstesMal) : ''}</p>{/if}
-                  {#if e.gelungen !== null}<p class="klein" data-gelungen data-guete={e.guete}>{e.guete ? GUETE_NAMEN[e.guete] : ''}<Info von="guete" /> {datumText(e.gelungen)}{e.erstesMal?.drache ? `, zuerst mit ${e.erstesMal.drache}` : ''}</p>{/if}
+                  {#if e.versuche > 0 && e.zustand !== 'abgeschlossen'}<p class="klein leise">{e.wiederholbar ? anzahl(e.versuche, 'Reise', 'Reisen') : anzahl(e.versuche, 'Versuch', 'Versuche')}, zuerst {e.erstesMal ? erstesMalText(e.erstesMal) : ''}</p>{/if}
+                  {#if e.gelungen !== null}<p class="klein" data-gelungen data-guete={e.guete}>{e.wiederholbar ? 'Zuletzt ' : ''}{e.guete ? GUETE_NAMEN[e.guete] : ''}<Info von="guete" /> {datumText(e.gelungen)}{!e.wiederholbar && e.erstesMal?.drache ? `, zuerst mit ${e.erstesMal.drache}` : ''}</p>{/if}
                   {#if e.fehltText}
                     <p class="fehlt" data-fehlt>{e.fehltText}</p>
                     {#if e.werkbankText}<p class="klein anmerkung" data-werkbank-hinweis>{e.werkbankText}<Info von="werkbank" /></p>{/if}

@@ -1,7 +1,7 @@
 <!--
   Gestüt gründen (ADR 0031): Urkunde ausfüllen (Name, Züchter, Kennzeichen, Wappen, Voreinstellung) → Startweg wählen →
-  Gründungsmarkt bzw. Gründerwerkstatt → siegeln. Neben einem laufenden Gestüt legt das Siegel ein weiteres an
-  (ADR 0050). Beim ersten Start geht es nach dem Schließen klassisch weiter (Einstieg); der Knopf auf der Urkunde heißt
+  Gründungsmarkt, Gründerwerkstatt oder Szenario (ADR 0056) → siegeln. Neben einem laufenden Gestüt legt das Siegel ein
+  weiteres an (ADR 0050). Beim ersten Start geht es nach dem Schließen klassisch weiter (Einstieg); der Knopf auf der Urkunde heißt
   dann „Klassisch beginnen“ statt „Abbrechen“. Schließkreuz und Esc tun in jedem Schritt dasselbe wie dieser Knopf, fragen nach
   Eingaben aber erst nach (`oberflaeche.meldeEntwurf`); ein Klick neben das Fenster schließt nicht (`WEGKLICKBAR`).
   Prüfungen kommen aus dem Kern (`pruefeUrkunde`, `pruefeNeuesSpiel`). Haken: `data-gruenden` (Schritt),
@@ -10,13 +10,14 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import {
-    GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, SCHWIERIGKEIT_NAME, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, START, URKUNDE,
+    GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, SZENARIEN, SZENARIO_IDS, SCHWIERIGKEIT_NAME, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, START, URKUNDE,
     WAPPEN_VORGABE, gestuetKuerzel, gruenderNamenVorschlag, gruendungsmarkt, pruefeNeuesSpiel, pruefeUrkunde, wildtypEntwurf,
-    type GruenderPaar, type Gruenderwahl, type Gruendungsweg, type NeuesSpielOptionen, type Schwierigkeit, type Wappen,
+    type GruenderPaar, type Gruenderwahl, type Gruendungsweg, type NeuesSpielOptionen, type Schwierigkeit, type SzenarioId, type Wappen,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import GruendungsmarktTeil from './GruendungsmarktTeil.svelte';
   import SpielstandImportTeil from './SpielstandImportTeil.svelte';
+  import SzenarioWahlTeil from './SzenarioWahlTeil.svelte';
   import WappenWahlTeil from './WappenWahlTeil.svelte';
   import WerkstattTeil from './WerkstattTeil.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -40,7 +41,7 @@
   let schritt = $state<GruendenSchritt>(untrack(() => schrittStart ?? 'urkunde'));
   let grad = $state<Schwierigkeit>(untrack(() => gradStart ?? SCHWIERIGKEIT_OHNE_WAHL));
   /** Startweg, den ein aufgeschlagener Schritt schon voraussetzt. */
-  const WEG_DES_SCHRITTS = { urkunde: 'klassisch', start: 'klassisch', markt: 'markt', werkstatt: 'werkstatt' } as const satisfies Record<GruendenSchritt, Gruendungsweg>;
+  const WEG_DES_SCHRITTS = { urkunde: 'klassisch', start: 'klassisch', markt: 'markt', werkstatt: 'werkstatt', szenario: 'szenario' } as const satisfies Record<GruendenSchritt, Gruendungsweg>;
   let weg = $state<Gruendungsweg>(untrack(() => WEG_DES_SCHRITTS[schrittStart ?? 'urkunde']));
   let name = $state<string>(START.gestuetName);
   let zuechter = $state('');
@@ -74,17 +75,23 @@
     ];
   });
 
+  let szenario = $state<SzenarioId>(SZENARIO_IDS[0]);
+  /** Ein Szenario bringt Weltsamen und Voreinstellung mit. */
+  const welt = $derived(weg === 'szenario' ? SZENARIEN[szenario].weltsamen : seed);
+  const gewaehlterGrad = $derived(weg === 'szenario' ? SCHWIERIGKEIT_OHNE_WAHL : grad);
+
   const urkundenGrund = $derived(pruefeUrkunde({ name, zuechter, kuerzel, wappen }));
   const wahl = $derived.by((): Gruenderwahl => {
     switch (weg) {
       case 'klassisch': return { weg: 'klassisch' };
       case 'markt': return { weg: 'markt', angebote: gewaehlt, wuerfe };
       case 'werkstatt': return { weg: 'werkstatt', paar };
+      case 'szenario': return { weg: 'szenario', szenario };
       default: return weg satisfies never;
     }
   });
   const optionen = $derived<NeuesSpielOptionen>({
-    gestuetName: name.trim(), kuerzel, zuechter: zuechter.trim(), wappen, schwierigkeit: grad, gruender: wahl,
+    gestuetName: name.trim(), kuerzel, zuechter: zuechter.trim(), wappen, schwierigkeit: gewaehlterGrad, gruender: wahl,
     ...(ohneAbschied ? { ohneAbschied: true } : {}),
   });
   // Entwurf: Urkunde, Startweg und Gründer weichen vom Anfang ab (der Schritt zählt nicht)
@@ -96,32 +103,32 @@
   ));
   let gruendet = $state(false);
   const daneben = spiel.gruendetDaneben;
-  const grund = $derived((daneben ? weiteresGestuetGrund() : null) ?? pruefeNeuesSpiel(seed, optionen));
+  const grund = $derived((daneben ? weiteresGestuetGrund() : null) ?? pruefeNeuesSpiel(welt, optionen));
 
   const TITEL = {
-    urkunde: 'Gestüt gründen', start: 'Wie beginnt dein Gestüt?', markt: 'Gründungsmarkt', werkstatt: 'Gründerwerkstatt',
+    urkunde: 'Gestüt gründen', start: 'Wie beginnt dein Gestüt?', markt: 'Gründungsmarkt', werkstatt: 'Gründerwerkstatt', szenario: 'Szenario wählen',
   } as const satisfies Record<GruendenSchritt, string>;
-  const BREITE = { urkunde: 'voll', start: 'breit', markt: 'voll', werkstatt: 'voll' } as const satisfies Record<GruendenSchritt, 'breit' | 'voll'>;
+  const BREITE = { urkunde: 'voll', start: 'breit', markt: 'voll', werkstatt: 'voll', szenario: 'breit' } as const satisfies Record<GruendenSchritt, 'breit' | 'voll'>;
 
   /** Der Knopf rechts unten: weiter zum nächsten Schritt oder siegeln. */
   function fussKnopf(sch: GruendenSchritt, w: Gruendungsweg): 'weiter' | 'siegeln' {
     switch (sch) {
       case 'urkunde': return 'weiter';
       case 'start': return GRUENDUNGSWEG_EIGENER_SCHRITT[w] ? 'weiter' : 'siegeln';
-      case 'markt': case 'werkstatt': return 'siegeln';
+      case 'markt': case 'werkstatt': case 'szenario': return 'siegeln';
       default: return sch satisfies never;
     }
   }
   const knopf = $derived(fussKnopf(schritt, weg));
   /** Was „Weiter“ sperrt: auf der Urkunde ihre Prüfung, sonst nichts. */
-  const WEITER_GRUND = { urkunde: true, start: false, markt: false, werkstatt: false } as const satisfies Record<GruendenSchritt, boolean>;
+  const WEITER_GRUND = { urkunde: true, start: false, markt: false, werkstatt: false, szenario: false } as const satisfies Record<GruendenSchritt, boolean>;
   const weiterGrund = $derived(WEITER_GRUND[schritt] ? urkundenGrund : null);
 
   function zurueck(): void {
     switch (schritt) {
       case 'urkunde': abbrechen(); return;
       case 'start': schritt = 'urkunde'; return;
-      case 'markt': case 'werkstatt': schritt = 'start'; return;
+      case 'markt': case 'werkstatt': case 'szenario': schritt = 'start'; return;
       default: schritt satisfies never;
     }
   }
@@ -135,7 +142,7 @@
         else void siegeln();
         return;
       }
-      case 'markt': case 'werkstatt': void siegeln(); return;
+      case 'markt': case 'werkstatt': case 'szenario': void siegeln(); return;
       default: schritt satisfies never;
     }
   }
@@ -145,11 +152,11 @@
     if (daneben) {
       // Gelingt es, lädt die Seite mit dem neuen Gestüt neu und zeigt den Einstieg
       gruendet = true;
-      gruendet = await gruendeWeiteres(seed, optionen, mitTutorial ? neuesTutorial(seed) : null);
+      gruendet = await gruendeWeiteres(welt, optionen, mitTutorial ? neuesTutorial(welt) : null);
       return;
     }
-    if (!spiel.gruende(seed, optionen)) return;
-    if (mitTutorial) tutorial.starte(seed);
+    if (!spiel.gruende(welt, optionen)) return;
+    if (mitTutorial) tutorial.starte(welt);
     else tutorial.beende();
     // betreten schließt alle Fenster, auch dieses
     oberflaeche.betrete('hof');
@@ -160,7 +167,7 @@
   function zurueckText(sch: GruendenSchritt): string {
     switch (sch) {
       case 'urkunde': return spiel.gruendungAnbieten ? 'Klassisch beginnen' : 'Abbrechen';
-      case 'start': case 'markt': case 'werkstatt': return 'Zurück';
+      case 'start': case 'markt': case 'werkstatt': case 'szenario': return 'Zurück';
       default: return sch satisfies never;
     }
   }
@@ -181,12 +188,12 @@
   }
 
   /** Startwege mit eigenem Schritt; der klassische Start wird gleich gesiegelt. */
-  const GRUENDUNGSWEG_EIGENER_SCHRITT = { klassisch: null, markt: 'markt', werkstatt: 'werkstatt' } as const satisfies Record<Gruendungsweg, GruendenSchritt | null>;
+  const GRUENDUNGSWEG_EIGENER_SCHRITT = { klassisch: null, markt: 'markt', werkstatt: 'werkstatt', szenario: 'szenario' } as const satisfies Record<Gruendungsweg, GruendenSchritt | null>;
   /** Für das erste Spiel empfohlen. */
-  const EMPFOHLEN = { klassisch: true, markt: false, werkstatt: false } as const satisfies Record<Gruendungsweg, boolean>;
+  const EMPFOHLEN = { klassisch: true, markt: false, werkstatt: false, szenario: false } as const satisfies Record<Gruendungsweg, boolean>;
 </script>
 
-<Fenster art="blatt" titel={TITEL[schritt]} breite={BREITE[schritt]} untertitel={schritt === 'urkunde' ? undefined : `${name.trim() || '…'} · ${SCHWIERIGKEIT_NAME[grad]}`} onschliessen={abbrechen}>
+<Fenster art="blatt" titel={TITEL[schritt]} breite={BREITE[schritt]} untertitel={schritt === 'urkunde' ? undefined : `${name.trim() || '…'} · ${SCHWIERIGKEIT_NAME[gewaehlterGrad]}`} onschliessen={abbrechen}>
   <div data-gruenden={schritt} data-voreinstellung={grad} data-startweg={weg}>
     {#if importVorschau}
       <SpielstandImportTeil
@@ -233,7 +240,7 @@
             </label><Info von="tutorial" />
           </span>
         </div>
-        <div><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} {grad} {weg} /></div>
+        <div><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} grad={gewaehlterGrad} {weg} /></div>
       </div>
     {:else if schritt === 'start'}
       <p>Für dein erstes Spiel genügt der klassische Start.</p>
@@ -251,6 +258,8 @@
       <GruendungsmarktTeil {grad} {angebote} bind:gewaehlt bind:wuerfe />
     {:else if schritt === 'werkstatt'}
       <WerkstattTeil {grad} {seed} bind:paar />
+    {:else if schritt === 'szenario'}
+      <SzenarioWahlTeil bind:gewaehlt={szenario} />
     {/if}
   </div>
   <input bind:this={dateiFeld} class="unsichtbar" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" onchange={dateiGewaehlt} />

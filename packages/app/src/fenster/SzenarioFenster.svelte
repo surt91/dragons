@@ -1,0 +1,69 @@
+<!--
+  Das Szenario dieses Gestüts (ADR 0056): Ziel und Restzeit, solange es läuft, danach der Ausgang (geschafft oder Frist
+  vorbei) als Schlussfenster. Es öffnet sich am Halt, von der Pinnwand und aus dem Menü. Alles kommt aus dem Kern
+  (`szenarioInfo`). Haken: `data-szenario` (`offen`, `geschafft`, `verfehlt`, `keines`).
+-->
+<script lang="ts">
+  import { SZENARIO_STUFEN, szenarioInfo } from '@drachen/kern';
+  import Fenster from './Fenster.svelte';
+  import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { spiel } from '../lib/spiel.svelte.ts';
+  import { datumText } from '../lib/texte.ts';
+  import { anzahl, drachenAussehen } from '../raeume/hilfen.ts';
+
+  let { schliessen }: { schliessen: () => void } = $props();
+  const s = $derived(spiel.stand);
+  const z = $derived(szenarioInfo(s));
+  /** Der Drache, der das Ziel erfüllt hat, solange der Stand ihn kennt. */
+  const held = $derived(z?.ausgang?.art === 'geschafft' ? s.drachen[z.ausgang.drachenId] : undefined);
+</script>
+
+{#if z}
+  <Fenster titel={z.name} untertitel="Szenario · {SZENARIO_STUFEN[z.stufe]}" onschliessen={schliessen}>
+    <div class="szenario-stand" data-szenario={z.ausgang?.art ?? 'offen'}>
+      {#if z.ausgang === null}
+        <p>{z.lage}</p>
+        <p><Piktogramm name="stern" /> <strong>{z.ziel}</strong><Info von="szenario" /></p>
+        <p><Piktogramm name="uhr" /> Noch {anzahl(z.restWochen, 'Woche', 'Wochen')}, bis zum Ende von Jahr {z.jahre}.</p>
+      {:else if z.ausgang.art === 'geschafft'}
+        <p class="szenario-schluss"><Piktogramm name="stern" /> Geschafft!</p>
+        {#if held}
+          <figure><DrachenBild aussehen={drachenAussehen(s, held.id)} alt={held.rufname} groesse="mittel" grund="aquarell" /></figure>
+          <p><strong>{held.rufname}</strong> hat dich ans Ziel gebracht.</p>
+        {/if}
+        <p>{z.ziel}</p>
+        <p class="klein"><Piktogramm name="haken" /> Erreicht: {datumText(z.ausgang.woche)}, Frist {anzahl(z.jahre, 'Jahr', 'Jahre')}</p>
+      {:else if z.ausgang.art === 'verfehlt'}
+        <p class="szenario-schluss"><Piktogramm name="uhr" /> Die Frist ist vorbei.</p>
+        <p>{z.ziel}</p>
+        <p class="leise">Dein Gestüt bleibt dir, es geht ohne Frist weiter.</p>
+      {:else}
+        {z.ausgang satisfies never}
+      {/if}
+    </div>
+    {#snippet fuss()}
+      {#if z.ausgang}<button class="knopf leise" type="button" data-szenario-neu onclick={() => oberflaeche.oeffne({ art: 'gruenden', schritt: 'szenario' })}><Piktogramm name="neu" /> Szenario gründen …</button>{/if}
+      <button class="knopf leise" type="button" onclick={schliessen}>{z.ausgang ? 'Weiterspielen' : 'Schließen'}</button>
+    {/snippet}
+  </Fenster>
+{:else}
+  <Fenster titel="Szenario" breite="schmal" onschliessen={schliessen}><p class="leise" data-szenario="keines">Dieses Gestüt hat kein Szenario.</p></Fenster>
+{/if}
+
+<style>
+  .szenario-stand {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .szenario-stand p,
+  .szenario-stand figure {
+    margin: 0;
+  }
+  .szenario-schluss {
+    font-family: var(--schrift-titel);
+    font-size: 1.3em;
+  }
+</style>

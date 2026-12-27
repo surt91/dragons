@@ -72,27 +72,38 @@
  *   weitergespielt, bis eine erwachsene Himmelsdrachen-Stute und ein junger Himmelsdrache vom Händler im Stall stehen;
  *   die Stute hat mit dem Himmelsdrachen-Rüden des Deckkatalogs ein Ei gelegt, das im Nest liegt. Bei der Händlerin
  *   steht ein weiterer Himmelsdrache; am Festtag ist die Stute für das Flugrennen genannt und tritt selbst an
+ * - `wildfang`: der Stand `ausgebaut` mit Wildfang-Reisen (ADR 0051; nachgetragen: die wilden Weiden sind gelungen,
+ *   Ausrüstung, Ruf, Gold und ein fertig trainierter Begleiter). Ein Glutdrache aus den Glutklüften steht im Stall, die
+ *   Region ruht; die anderen Reisen sind frei
  * - `kontor`: der Stand `rivalen` mit voller Pinnwand und Aktenschrank (ADR 0030): Zeitungsausschnitte über Rivalen
  *   (Jahreswechsel und letzter Festtag), heute Festtag mit offenem Selbst-Führen, ein laufender Lehrauftrag, ein Drache
  *   auf Expedition zu den Kristallhöhlen, der Himmelsgletscher bekannt und das Wrack als Gerücht (nachgetragen: die
  *   Gerüchte; das Seil fehlt). Einem Rivalen mit Züchter ist das Gestüt noch nicht begegnet: Ergebnisse aus Feldern mit
  *   ihm sind weggelassen (nachgetragen), er hat noch keine Akte. Die Pinnwand ist ungesehen (alle Zettel neu)
+ * - `hoffest`: der Stand `rivalen` in der Woche des eigenen Hoffests (ADR 0049), Zielschießen mit zwei Gästen; noch
+ *   ist niemand angemeldet
+ * - `zuchttausch`: der Stand `rivalen`, mit Ammerland befreundet und von Wolkenweid geschätzt (ADR 0053); in der
+ *   Eierkiste liegt ein eigenes Gelege
+ * - `besuch`: der Stand `rivalen`, weitergespielt, bis sich der erste Züchter zu Besuch ankündigt (ADR 0054)
+ * - `besuchMoment`: ebenso mit den Dorfkindern, denen sich schon ein Drache gezeigt hat
+ * - `szenario`, `szenarioGeschafft`, `szenarioVerfehlt`: ein laufendes, ein geschafftes und ein verfehltes Szenario (ADR 0056)
+ * - `kraemer`: der Stand `ausgebaut` mit gekaufter Ausrüstung und einer Portion von dem, was Krämer Kaspar sucht (ADR 0055)
  */
 import {
   LEBEN, WOCHEN_JE_JAHR,
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, rivaleVon, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
-  freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
+  freieZuchtbuchPlaetze, gibEiAb, verkaufeDrache, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
-  absoluteWoche, meisterschaftsWoche, naechsteMeisterschaft,
+  absoluteWoche, meisterschaftsWoche, naechsteMeisterschaft, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis, besuchInfo, zeigeBesuch, gegenstandsAngebot, kraemerGesuch, SZENARIEN, type SzenarioId,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'schiessmeisterschaft', 'schaumeisterschaft', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege',
+  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchMoment', 'kraemer', 'szenario', 'szenarioGeschafft', 'szenarioVerfehlt',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -768,6 +779,19 @@ function abenteuerDemo(): Demo {
   return { stand: s, bericht };
 }
 
+function kraemerDemo(): Demo {
+  const { stand, bericht } = ausgebaut();
+  let s = stand;
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  s = reich(s, 400);
+  for (const g of gegenstandsAngebot(s)) s = versuche(s, (x) => kaufeGegenstand(x, g.id));
+  const { ziel } = kraemerGesuch(s);
+  const drache = eigeneDrachen(s).find((d) => pruefeAusflug(s, d.id, ziel) === null);
+  if (!drache) return { stand: s, bericht };
+  const r = ausflugMit(s, drache.id, ziel);
+  return { stand: r.stand, bericht: r.bericht ?? bericht };
+}
+
 /** Wochen weiter, bis `fertig` gilt (höchstens `max`). */
 function bisDahin(d: Demo, fertig: (s: Spielstand) => boolean, max = 12): Demo {
   let r = d;
@@ -827,6 +851,34 @@ function expeditionDemo(): Demo {
     ({ stand: s, bericht } = woche(s));
   }
   return { stand: s, bericht };
+}
+
+function wildfangDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  s = reich(s, 9000);
+  for (let i = 0; i < 2; i++) s = versuche(s, (x) => baueAus(x, 'stall'));
+  const a = eigeneDrachen(s).filter((d) => d.status === 'stall' && lebensphase(d, s.woche) === 'adult').sort((x, y) => y.bindung - x.bindung)[0];
+  if (!a) return { stand: s, bericht };
+  const trainiert = (x: Spielstand): Spielstand => {
+    const d = x.drachen[a.id]!;
+    return { ...x, drachen: { ...x.drachen, [a.id]: { ...d, erschoepfung: 0, entwicklung: { ...d.entwicklung, staerke: 1, geschwindigkeit: 1, ausdauer: 1, wendigkeit: 1 } } } };
+  };
+  s = {
+    ...s, gestuet: { ...s.gestuet, ruf: Math.max(s.gestuet.ruf, 45) },
+    ausfluege: { ...s.ausfluege, gegenstaende: [...new Set([...s.ausfluege.gegenstaende, 'seil' as const, 'proviant' as const, 'laterne' as const, 'fernrohr' as const])] },
+    expeditionen: { ...s.expeditionen, erlebt: { ...s.expeditionen.erlebt, wildweiden: { versuche: 1, ersteWoche: s.woche, ersterDrache: a.id, gelungen: s.woche, guete: 'gelungen' } } },
+  };
+  for (let i = 0; i < 6 && s.expeditionen.erlebt.glutkluefte?.gelungen === undefined; i++) {
+    ({ stand: s, bericht } = bisDahin({ stand: trainiert(s), bericht }, (x) => pruefeExpedition(trainiert(x), 'glutkluefte', a.id, 5) === null));
+    const vorher = s;
+    s = versuche(trainiert(s), (x) => brecheAuf(x, 'glutkluefte', a.id, 5));
+    if (!istUnterwegs(s, a.id)) return { stand: vorher, bericht };
+    ({ stand: s, bericht } = bisDahin({ stand: s, bericht }, (x) => !istUnterwegs(x, a.id)));
+  }
+  // Unbenannte Jungtiere sind inzwischen erwachsen und füllen den Stall: verkauft, damit eine Box für die nächste Reise frei ist
+  for (const d of eigeneDrachen(s).filter((x) => !x.benannt)) s = versuche(s, (x) => verkaufeDrache(x, d.id).stand);
+  return { stand: trainiert(s), bericht };
 }
 
 function probenDemo(): Demo {
@@ -912,6 +964,52 @@ function rivalenDemo(): Demo {
     const v = d ? f.veranstaltungen.find((x) => pruefeStart(s, x.id, d.id) === null) : undefined;
     if (d && v) s = versuche(s, (x) => bereiteStartVor(x, v.id, d.id, { fuehrung: 'selbst' }).stand);
   }
+  return { stand: s, bericht };
+}
+
+function hoffestDemo(): Demo {
+  const { stand } = rivalenDemo();
+  let s = richteFestAus({ ...stand, gestuet: { ...stand.gestuet, geld: 6000, ruf: Math.max(stand.gestuet.ruf, 30) } }, {
+    stufe: 'mittel', art: 'zielschiessen', gaeste: ['ammerland', 'wolkenweid'],
+  });
+  let bericht: Zeitraumbericht | null = null;
+  while (s.woche < s.eigenesFest!.woche) ({ stand: s, bericht } = woche(s));
+  return { stand: s, bericht };
+}
+
+function zuchttauschDemo(): Demo {
+  const { stand, bericht } = rivalenDemo();
+  let s = mitVerhaeltnis(mitVerhaeltnis(stand, 'ammerland', VERHAELTNIS_STUFE.befreundet.ab), 'wolkenweid', VERHAELTNIS_STUFE.geschaetzt.ab);
+  for (const m of stuten(s)) {
+    const r = gelege(s, m, ['eigen', 'deckrued']);
+    s = r.stand;
+    if (r.eier.length > 0) break;
+  }
+  return { stand: s, bericht };
+}
+
+/** Spielt weiter, bis ein Gast da ist: ein Züchter oder (`dorf`) die Dorfkinder. */
+function besuchDemo(dorf: boolean): Demo {
+  let { stand: s, bericht } = rivalenDemo();
+  for (let i = 0; i < 240; i++) {
+    const b = besuchInfo(s);
+    if (b?.status === 'offen' && (b.rivale === null) === dorf) break;
+    ({ stand: s, bericht } = woche(s));
+  }
+  return { stand: s, bericht };
+}
+
+function besuchMomentDemo(): Demo {
+  const { stand, bericht } = besuchDemo(true);
+  const wahl = besuchInfo(stand)?.kandidaten.find((k) => k.grund === null);
+  return { stand: wahl ? zeigeBesuch(stand, wahl.drachenId) : stand, bericht };
+}
+
+/** Ein Szenario nach so vielen Wochen; `vor` ändert den Start (etwa ein schon erreichtes Ziel). */
+function szenarioDemo(szenario: SzenarioId, vor: (s: Spielstand) => Spielstand, wochen: number): Demo {
+  let s = vor(bestaetigeZuwendung(neuesSpiel(SZENARIEN[szenario].weltsamen, { gestuetName: 'Aschenhorst', gruender: { weg: 'szenario', szenario } })));
+  let bericht: Demo['bericht'] = null;
+  for (let i = 0; i < wochen; i++) ({ stand: s, bericht } = woche(s));
   return { stand: s, bericht };
 }
 
@@ -1166,8 +1264,10 @@ export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   schiessmeisterschaft: () => bisMeisterschaft(zielschiessen(), 'zielschiessen'), schaumeisterschaft: () => bisMeisterschaft(ausgebaut(), 'schau'),
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
-  expedition: expeditionDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
-  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo,
+  expedition: expeditionDemo, wildfang: wildfangDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
+  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo, besuch: () => besuchDemo(false), besuchMoment: besuchMomentDemo, kraemer: kraemerDemo,
+  szenario: () => szenarioDemo('maerchengeweih', (s) => s, 5), szenarioVerfehlt: () => szenarioDemo('schleife', (s) => s, 24),
+  szenarioGeschafft: () => szenarioDemo('vertrauen', (s) => ({ ...s, drachen: { ...s.drachen, D1: { ...s.drachen.D1!, bindung: 60 } } }), 3),
 };
 
 /**

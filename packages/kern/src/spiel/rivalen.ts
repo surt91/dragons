@@ -21,7 +21,7 @@ import { erzeugeNachkomme } from '../genetik/vererbung.ts';
 import type { Geschlecht } from '../genetik/typen.ts';
 import type { SpielArt } from './daten/arten.ts';
 import {
-  AUSHAENGESCHILD, BEGEGNUNG_LABEL, LAUFBAHN, type Laufbahnphase, RIVALEN_VORSTELLUNG, ZUECHTER, type ZuechterDef,
+  AUSHAENGESCHILD, BEGEGNUNG_LABEL, LAUFBAHN, RIVALEN_MIT_GESICHT, type Laufbahnphase, RIVALEN_VORSTELLUNG, ZUECHTER, type ZuechterDef,
 } from './daten/rivalen.ts';
 import { ERGEBNIS_ARCHIV, type Ligaausgang, RIVALEN, RIVALEN_IDS, type RivaleId, type RivalenGestuetDef } from './daten/wettbewerb.ts';
 import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
@@ -35,8 +35,7 @@ import { feldBesetzung, gegnerfeld } from './wettbewerb-wertung.ts';
 
 // ---------------------------------------------------------------- Züchter
 
-/** Die Rivalen-Gestüte mit Züchter, in der Reihenfolge von `RIVALEN`. */
-export const RIVALEN_MIT_GESICHT: readonly RivaleId[] = RIVALEN_IDS.filter((id) => ZUECHTER[id] !== null);
+export { RIVALEN_MIT_GESICHT };
 
 export function istRivaleId(x: string): x is RivaleId {
   return (RIVALEN_IDS as readonly string[]).includes(x);

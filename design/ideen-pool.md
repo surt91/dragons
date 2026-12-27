@@ -31,7 +31,7 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 ## Aus dem Konzept-Review (2026-11-06)
 
 - **Erbgelehrte als Schlussfolgerungsmaschine**: Statt nur Gene zu enthüllen, berechnet sie aus Stammbaum und Aussehen Wahrscheinlichkeiten für unbekannte Allele (Bayes über den Stammbaum). Damit unterscheiden sich Wissenschaftler qualitativ von Geräten. Aufwand: hoch.
-- **Szenario-/Rätselmodus**: vorgegebenes Start-Gestüt und ein Ziel in N Jahren („Züchte einen weißen Vierhörner“). Dient zugleich als Tutorial-Leiter und als Endgame-Inhalt. → in der [Roadmap](roadmap.md), nach 1.0.
+- **Szenario-/Rätselmodus**: vorgegebenes Start-Gestüt und ein Ziel in N Jahren („Züchte einen weißen Vierhörner“). Dient zugleich als Tutorial-Leiter und als Endgame-Inhalt. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
 - **Lebendes Rassebuch**: Standards driften mit den Moden; geschlossene Zuchtbücher erzeugen Inzuchtdruck und erfordern beantragte Einkreuzprogramme.
 - ~~**Vermächtnis**~~ → übernommen in [Drachenleben](systeme/drachenleben.md#alter-abschied-und-vermächtnis).
 - **New Game+**: Die eigene anerkannte Rasse wird in der nächsten Partie zur Wildpopulation oder Grundart.
@@ -47,7 +47,7 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
     - Risiko Grafik: Jedes Stück muss an allen Arten, Hornformen, Altersstufen und Posen sitzen und darf Farben und Muster nicht verdecken. Zuerst ein Spike mit einem Halsreif an allen Arten.
 - ~~**Gestütswappen**~~: zu Beginn Farben und Symbol wählen; erscheint auf Bannern, Briefsiegeln und Rosetten. → umgesetzt mit die Gründungsurkunde ([Spielstart](systeme/spielstart.md#gründungsurkunde)); siehe auch das eigene Siegel unten.
 - **Zeitung**: Der „Drachenkurier“ berichtet wöchentlich über Turniere, Moden und Rivalen – auch über Drachen aus eigener Zucht. Nachrichten über die eigene Nachzucht kommen inzwischen als Schlupfbriefe und Briefe der Halter ([ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md)); die Zeitung selbst bleibt eine Idee.
-- **Besuch**: Rivalen, die Gräfin oder Kinder aus dem Dorf besuchen das Gestüt und wollen einen bestimmten Drachen sehen. → in der [Roadmap](roadmap.md), nach 1.0.
+- **Besuch**: Rivalen, die Gräfin oder Kinder aus dem Dorf besuchen das Gestüt und wollen einen bestimmten Drachen sehen. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
 - **Fotoalbum**: Schnappschüsse besonderer Momente (erster Sieg, Schlupf) für das Lebensbuch. → teilweise geplant: Momente und die erste Schleife hängen an der [Erinnerungswand](systeme/trophaeenzimmer.md#trophäenzimmer-als-ort).
 - **Wunschbilder mit Bezug zum Spiel**: Die Malerin schlägt von sich aus Motive vor, wenn etwas Besonderes passiert („Darf ich Glimmers ersten Sieg malen?“).
 - **Galerie-Abend**: Ab der Ausbaustufe Galerie lädt man Rivalen und Gäste zur Ausstellung ein; rein kosmetisches Ereignis mit Briefen und Kommentaren.
@@ -70,14 +70,14 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 ## Vom Auftraggeber (2026-11-25)
 
-- **Dinge beim Krämer verkaufen:** Beim Krämer Kaspar in der Stadt künftig nicht nur Abenteuerausrüstung kaufen, sondern auch bestimmte Funde, Andenken oder überschüssige Gegenstände verkaufen können (gibt dem Krämerladen auch nach dem Kauf der vier Grundausrüstungen dauerhaft einen Zweck). → in der [Roadmap](roadmap.md), nach 1.0.
+- **Dinge beim Krämer verkaufen:** Beim Krämer Kaspar in der Stadt künftig nicht nur Abenteuerausrüstung kaufen, sondern auch bestimmte Funde, Andenken oder überschüssige Gegenstände verkaufen können (gibt dem Krämerladen auch nach dem Kauf der vier Grundausrüstungen dauerhaft einen Zweck). → gebaut nach [ADR 0055](entscheidungen/0055-verkauf-beim-kraemer.md).
 
 ## Vom Auftraggeber (2026-12-01)
 
 - **Unterirdisches Gewölbe- und Höhlensystem unter dem Gestüt (Ausbau nach 1.0 / „DLC“-Idee):** Vom alten Fundamentgewölbe hinter dem Trophäenzimmer (Halle des Wächters) zweigen verschlossene Bögen und Durchgänge ab. Bei späteren Erkundungen und epischen Abenteuern entdeckt man, dass natürliche, teils erschlossene Höhlen direkt anschließen – jede freigeschaltete Nebenkammer kann als eigener Raum die große Monumental-Trophäe ihres jeweiligen Abenteuers aufnehmen.
 - **Verborgenes altes Büro / Studierkammer mit Tagebuch:** In einer Nebenkammer des Gewölbes bzw. der anschließenden Höhlen lässt sich ein kleines, verlassenes Büro früherer Drachenhüter entdecken – mit einem Tagebuch, das nach und nach Hintergrund-Lore über die Geschichte des Gestüts, Grauschwinge und die alte Drachenwelt enthüllt.
 - **Magie als spätere Erweiterung („DLC“):** Das unterirdische Gewölbe, die natürlichen Höhlen und das gefundene Tagebuch bilden einen stimmigen erzählerischen Übergang, um nach 1.0 optional Magie als eigene Erweiterung einzuführen, ohne den bodenständigen Naturforscher-Ton von 1.0 zu brechen.
-- **Wiederholbare Wildfang-Expeditionen („Frisches Blut suchen“, nach 1.0):** Statt generischer Loot-/Gold-Expeditionen gezielte wiederholbare Wildfang-Reisen nach Region, um frisches Blut gegen Inzucht und seltene Allele ins Gestüt zu holen ([Wildfänge](systeme/arten-und-hybride.md#wildfänge)). Hohe Kosten als Spätspiel-Geldsenke (nicht profitabel weiterverkaufbar), setzt einen gut trainierten Begleitdrachen voraus (ohne unbegrenzten Fehlversuchs-Bonus); technisch muss der Zufallsstrom `wildfang:<id>` dafür am Versuch hängen ([Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md)). → in der [Roadmap](roadmap.md), nach 1.0.
+- **Wiederholbare Wildfang-Expeditionen („Frisches Blut suchen“, nach 1.0):** Statt generischer Loot-/Gold-Expeditionen gezielte wiederholbare Wildfang-Reisen nach Region, um frisches Blut gegen Inzucht und seltene Allele ins Gestüt zu holen ([Wildfänge](systeme/arten-und-hybride.md#wildfänge)). Hohe Kosten als Spätspiel-Geldsenke (nicht profitabel weiterverkaufbar), setzt einen gut trainierten Begleitdrachen voraus (ohne unbegrenzten Fehlversuchs-Bonus); der Zufallsstrom hängt am Versuch. → gebaut, [ADR 0051](entscheidungen/0051-wiederholbare-wildfang-reisen.md).
 
 ## Aus der Aufräumrunde der Beobachtungen (2026-12-06)
 
@@ -88,9 +88,9 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 Vorschläge des Agenten, nach Nutzen geordnet:
 
-- **Eigener Festtag auf dem Gestüt:** Einmal im Jahr lädt das Gestüt ein: Disziplin, Preisgeld und Gäste wählen, Rivalen kommen zu Besuch. Gibt dem Spätspiel ein Ziel und dem Gold einen Zweck, mit Räumen, Rivalen und Minispielen, die es schon gibt. → in der [Roadmap](roadmap.md), nach 1.0.
-- **Zuchttausch mit Rivalen:** ein Ei gegen ein Ei, abhängig vom Verhältnis. Frisches Blut mit Geschichte statt aus dem Katalog. → in der [Roadmap](roadmap.md), nach 1.0.
-- **Gestütschronik:** zum Jahresende eine Doppelseite mit Geburten, Abschieden, Siegen und schönsten Momenten. Vieles davon steht schon in den Lebensbüchern. → in der [Roadmap](roadmap.md), nach 1.0.
+- **Eigener Festtag auf dem Gestüt:** Einmal im Jahr lädt das Gestüt ein: Disziplin, Preisgeld und Gäste wählen, Rivalen kommen zu Besuch. Gibt dem Spätspiel ein Ziel und dem Gold einen Zweck, mit Räumen, Rivalen und Minispielen, die es schon gibt. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
+- **Zuchttausch mit Rivalen:** ein Ei gegen ein Ei, abhängig vom Verhältnis. Frisches Blut mit Geschichte statt aus dem Katalog. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
+- **Gestütschronik:** zum Jahresende eine Doppelseite mit Geburten, Abschieden, Siegen und schönsten Momenten. Vieles davon steht schon in den Lebensbüchern. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
 - **Mehrere Gestüte nebeneinander:** benannte Plätze für Spielstände. Die automatischen Sicherungen decken bisher nur das Zurückholen ab. → umgesetzt, vorgezogen vor 1.0 (Auftraggeber 2026-12-26, [ADR 0050](entscheidungen/0050-mehrere-gestuete.md)).
 
 ## Vorhaben der Jahreszeit (2026-12-26)

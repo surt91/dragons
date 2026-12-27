@@ -10,7 +10,7 @@
  * führt im Zettel zum Handbuch.
  */
 
-import { type AuspraegungArt, KAMPFLIGA, type LocusId, SPIELTAG_WOCHEN, type SpielArt, type WerkstattGen } from '@drachen/kern';
+import { type AuspraegungArt, KAMPFLIGA, type LocusId, SPIELTAG_WOCHEN, type SpielArt, WILDFANGREISE, type WerkstattGen } from '@drachen/kern';
 import { aufzaehlung, punkteText, wirkungText, zahlwort } from './texte.ts';
 
 export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'gruendung' | 'bedienung';
@@ -114,8 +114,13 @@ export const KATALOG = {
   gastgestuet: e('festtage', 'Gastgestüt', 'Gestüte aus dem Felsengrund laufen ab der Regionalliga mit ihren Lindwürmern im Bodenrennen mit und stellen Lindwurm-Deckrüden. Gestüte der Wolkenterrasse stellen Himmelsdrachen-Deckrüden. In der Jahreswertung stehen sie nicht.', ['jahreswertung', 'lindwurm', 'himmelsdrache']),
   rivalen: e('festtage', 'Rivalen', 'Fünf Gestüte kennst du beim Namen, sobald du ihnen im Zweikampf, gemeinsam auf dem Podest oder über einen Deckrüden begegnet bist. Danach liegt ihre Akte im Aktenschrank und ihre Züchter schreiben dir hin und wieder.', ['aushaengeschild', 'rivalenBilanz', 'dossier', 'jahreswertung']),
   dossier: e('festtage', 'Dossier', 'Im Aktenschrank liegt zu jedem Rivalen, dem du im Zweikampf, auf dem Podest oder im Deckdienst begegnet bist, eine Akte: Züchter, Aushängeschild und eure Bilanz. Wer dir noch nicht begegnet ist, über den weißt du nichts.', ['rivalen', 'aushaengeschild']),
+  chronik: e('gestuet', 'Gestütschronik', 'Am Ende jedes Jahres kommt eine Doppelseite dazu: Geburten, Abschiede, die größten Erfolge und die schönsten Momente. Du findest sie im Menü und in der Jahreswertung.', ['jahreswertung', 'lebensbuch', 'ahnengalerie']),
   pinnwand: e('gestuet', 'Pinnwand', 'Hier hängt, was gerade läuft: Hinweise, Drachen unterwegs, der nächste Festtag, dein nächstes Ziel und Nachrichten aus der Zeitung. Die dringendsten Zettel hängen im Raum, alles andere steht in der Übersicht.', ['dossier']),
   aushaengeschild: e('festtage', 'Aushängeschild', 'Der Drache, mit dem ein Rivale Jahr für Jahr antritt. Nach einigen Jahren tritt er ab, und ein Nachkomme folgt ihm. Er ist so stark wie die anderen Drachen seiner Liga.', ['rivalen']),
+  verhaeltnis: e('festtage', 'Verhältnis', 'Zeigt, wie gern ein Züchter mit dir zu tun hat. Es wächst durch dein Hoffest, durch getauschte Eier und wenn du ihm bei einem Besuch einen Drachen zeigst. Mit der Bilanz hat es nichts zu tun.', ['hoffest', 'zuchttausch', 'besuch', 'rivalen']),
+  besuch: e('gestuet', 'Besuch', 'Ab und zu möchte ein Gast einen bestimmten Drachen sehen. Zeigst du ihm einen, stärkt das eure Bindung und bei Züchtern auch das Verhältnis. Absagen oder verpassen schadet nie.', ['bindung', 'verhaeltnis', 'pinnwand']),
+  hoffest: e('festtage', 'Hoffest', 'Einmal im Jahr lädst du bekannte Rivalen zu einem Wettbewerb auf dein Gestüt ein. Du stiftest das Preisgeld, deine Drachen dürfen es selbst gewinnen. Nach dem Fest steigen dein Ruf und das Verhältnis zu den Gästen.', ['verhaeltnis', 'ruf', 'festtag']),
+  zuchttausch: e('zucht', 'Zuchttausch', 'Ein Züchter, der dich schätzt, gibt ein Ei aus seiner Linie gegen eines aus deiner Zucht. Je Züchter geht das einmal im Jahr. Eier vom selben Züchter sind miteinander verwandt.', ['verhaeltnis', 'inzucht', 'eierkiste']),
   rivalenBilanz: e('festtage', 'Bilanz', 'Wie oft dein bester Drache bei einem Start vor oder hinter dem Drachen dieses Rivalen lag. Gezählt werden alle Starts, bei denen ihr im selben Feld wart.', ['rivalen']),
   zielschiessen: e('festtage', 'Zielschießen', 'Dein Drache trifft mit seinem Odem Ziele auf einer Bahn. Es zählen Präzision, ein kräftiger, weit tragender Odem und eine ruhige Hand. Alle Arten schießen gegeneinander.', ['zielbahn', 'schiessmeister']),
   zielbahn: e('festtage', 'Zielbahn', 'An jedem Festtag eine andere: Scheiben verlangen Genauigkeit, Weitziele einen weit tragenden Odem, Tonkrüge zerspringen nur unter einem kräftigen.', ['zielschiessen', 'schiesstechnik']),
@@ -159,6 +164,7 @@ export const KATALOG = {
   beiname: e('abenteuer', 'Beiname', 'Ein besonderer Name aus einem Abenteuer, der im Steckbrief und im Lebensbuch steht. Verdient ein Drache mehrere Beinamen, lässt sich im Steckbrief frei wechseln.', ['abenteuer']),
   schatzsuche: e('abenteuer', 'Schatzsuche', 'Sie führt über mehrere Ausflüge: vom Gerücht über ein Kartenstück bis zur Grabung. Oft brauchst du dafür Ausrüstung. Der Schatz kommt in die Vitrine.', ['ausruestung', 'karteLesen', 'vitrine']),
   ausruestung: e('abenteuer', 'Ausrüstung', 'Laterne, Seil, Spaten und Proviant gehören dem Gestüt. Jeder Drache hat sie auf dem Ausflug dabei, und sie nutzen sich nicht ab. Du kaufst sie beim Krämer in der Stadt.', ['schatzsuche']),
+  kraemerAnkauf: e('abenteuer', 'Ankauf beim Krämer', 'In jeder Jahreszeit sucht Kaspar eine andere einfache Ware. Jeder Ausflug an den genannten Ort bringt nebenbei eine Portion mit, bis er genug hat. Er nimmt sie auch noch in der nächsten Jahreszeit.', ['ausflug', 'ausruestung']),
   probe: e('abenteuer', 'Probe', 'Manche Wahl verlangt eine kurze Probe im Minispiel, im Rennen ohne Tore und Schrittmacher. Eine Flugprobe geht nur mit einem Drachen, der fliegt. Du spielst selbst oder lässt ihn allein; misslingt sie, hilft die Erfahrung beim nächsten Mal.', ['probenEinschaetzung', 'probeAlleZiele']),
   probeAlleZiele: e('abenteuer', 'Alle Ziele treffen', 'In Schießproben zählen keine Punkte: Alle Ziele müssen fallen, ob Ranke, Laterne oder Eisstück. Erst ein Treffer ab dem Mindest-Ring wirkt, schwächere hinterlassen nur Spuren. Die leeren Plättchen unten rechts sind deine übrigen Schüsse.', ['probe']),
   probenEinschaetzung: e('abenteuer', 'Leicht, machbar, schwer', 'So geht die Probe aus, wenn dein Drache sie allein versucht. Leicht schafft er sicher, machbar knapp, schwer nicht. Selbst gespielt kannst du mehr erreichen.', ['probe']),
@@ -168,7 +174,8 @@ export const KATALOG = {
   werkbank: e('abenteuer', 'Werkbank', 'An der Werkbank im Labor machst du aus Gefundenem ein Einzelstück, etwa einen Schlüssel. Jedes Rezept gibt es nur einmal. Die Zutaten werden dabei umgearbeitet.', ['esse', 'ausruestung']),
   esse: e('abenteuer', 'Esse', 'Manche Rezepte brauchen Feuer. Die Esse heizt ein anwesender Drache mit Odem, dann ist das Stück sofort fertig.', ['werkbank']),
   expedition: e('abenteuer', 'Expedition', 'Ein Drache zieht mit Kundschafterin Merle für einige Wochen los. So lange ist er nicht im Gestüt. Zur Halbzeit kommt ein Brief, danach kehrt er zurück.', ['expeditionEinschaetzung', 'ausruestung']),
-  expeditionEinschaetzung: e('abenteuer', 'Aussicht der Expedition', 'Es zählen die Werte und das Wesen deines Drachen, mehr Zeit und frühere Versuche. Leicht, machbar oder schwer fasst das zusammen.', ['expedition', 'kundschafterin', 'guete']),
+  expeditionEinschaetzung: e('abenteuer', 'Aussicht der Expedition', 'Es zählen die Werte und das Wesen deines Drachen, mehr Zeit und, außer bei Wildfang-Reisen, frühere Versuche. Leicht, machbar oder schwer fasst das zusammen.', ['expedition', 'kundschafterin', 'guete']),
+  wildfangReise: e('abenteuer', 'Wildfang-Reise', `Das Tier ist mit keinem deiner Drachen verwandt und trägt seltene Merkmale verborgen. Danach ruht die Region ${zahlwort(WILDFANGREISE.pauseWochen)} Wochen, gelungen oder nicht. Ein Verkauf deckt die Reisekosten nie.`, ['expedition', 'expeditionEinschaetzung', 'inzucht']),
   kundschafterin: e('abenteuer', 'Kundschafterin', 'Kundschafterin Merle begleitet jeden Drachen fest auf Expedition. Ihr Honorar ist in den Expeditionskosten enthalten, ein Wochengehalt fällt nicht an.', ['expedition']),
   gluecksbringer: e('abenteuer', 'Glücksbringer', 'Ein besonderes Andenken wie das vierblättrige Kleeblatt oder das Sturmglas. Es ruht als Erinnerung im Hort des Drachen oder am Gestüt.', ['expedition']),
   guete: e('abenteuer', 'Knapp, gelungen, glänzend', 'Wie gut eine Expedition gelingt. Glänzend bringt eine Zugabe und mehr Bindung, knapp kostet mehr Kraft. Was die Expedition sicher bringt, gibt es immer.', ['expedition']),
@@ -274,6 +281,7 @@ export const KATALOG = {
   voreinstellung: e('gruendung', 'Voreinstellung', 'Normal oder Sandbox legt deine Gründungspunkte fest. In der Sandbox ist alles erlaubt, auch seltene Arten. Preise und Gegner sind in beiden gleich.', ['gruendungspunkte']),
   klassischerStart: e('gruendung', 'Klassischer Start', 'Zwei Funkendrachen und ihr erstes Ei. An ihnen lernst du die Zucht kennen. Für dein erstes Spiel genügt dieser Start.'),
   gruendungsmarkt: e('gruendung', 'Gründungsmarkt', 'Du wählst zwei oder drei Drachen aus einem Angebot. Jeder kostet Gründungspunkte nach seinen Anlagen. Du siehst nur, was man mit bloßem Auge erkennt, und die Zertifikate.', ['gruendungspunkte', 'zertifikat']),
+  szenario: e('gruendung', 'Szenario', 'Ein vorgegebenes Gestüt mit einem Ziel und einer Frist. Schaffst du es bis zum Ende der Frist, bekommt das Gestüt einen Stern in der Liste. Danach spielst du in jedem Fall ohne Frist weiter.', ['mehrereGestuete', 'pinnwand']),
   gruenderwerkstatt: e('gruendung', 'Gründerwerkstatt', 'Du stellst dein Gründerpaar selbst zusammen, Gen für Gen. Jede Abweichung vom Wildtyp kostet Gründungspunkte. Sie nützt vor allem, wenn du das Spiel schon kennst.', ['gruendungspunkte', 'wildtyp', 'idealAllel']),
   gruendungspunkte: e('gruendung', 'Gründungspunkte', 'Damit bezahlst du deine Gründer. Seltene Anlagen und Ideal-Allele kosten mehr, Nachteile geben Punkte zurück.', ['rueckgabe', 'voreinstellung']),
   wildtyp: e('gruendung', 'Wildtyp', 'Ein gewöhnliches Tier der Art: an jedem Gen die häufigste Anlage. Er kostet keine Punkte.'),

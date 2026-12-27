@@ -3,7 +3,7 @@
  * auswerten, füttern, wachsen, trainieren, Bindung und Stimmung, Eigenheiten beim Halbstarken, Kinderstube,
  * Entdeckungen, Kosten, Brut (Schlupf), Halter (abgelaufene Eier, Schlupfbriefe), Abschied am Lebensende (auch bei
  * Haltern), Lehraufträge der Coaches, Jahreswechsel (Verbands- und Zuchtbuchgebühr), Briefe der Halter, Markt, Bindungsmomente, Einladung,
- * Briefe der Rivalen,
+ * Briefe der Rivalen, Besuch auf dem Gestüt,
  * Archiv (alte Ranglisten gekürzt, alte Einladungen entfernt).
  *
  * `beendeWoche` ist der Rechenschritt einer Woche. Die App nutzt `weiter` bzw. `naechsteWoche` (`zeit.ts`): Sie
@@ -41,6 +41,9 @@ import { archiviereDrachen } from './archiv.ts';
 import { mitChronikEintrag } from './chronik.ts';
 import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
+import { beendeEigenesFest, meldeEigenesFest } from './eigenes-fest.ts';
+import { besuchImWochenwechsel } from './besuch.ts';
+import { szenarioImWochenwechsel } from './szenario.ts';
 import { rivalenPost } from './rivalen-post.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
@@ -457,14 +460,22 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const finanzen: Finanzen = { futter, unterhalt, personal, notunterbringung, verbandsgebuehr, ausgaben, kontostand: s.gestuet.geld };
   const fest = festtagInWoche(s.woche);
   if (fest) s = schreibeBrief(s, einladung(fest));
+  s = meldeEigenesFest(s);
   // Briefe der Rivalen nach dem Festtag der beendeten Woche bzw. zum Jahreswechsel (eigener Zufallsstrom, ADR 0027).
   s = rivalenPost(s, stand.woche);
+  // Nach dem eigenen Hoffest: Ruf, Verhältnis zu den Gästen, Dankesbrief (ADR 0049).
+  s = beendeEigenesFest(s, stand.woche);
+  // Vielleicht kündigt sich ein Besuch an (eigener Zufallsstrom, eigener Briefstapel, ADR 0054).
+  s = besuchImWochenwechsel(s);
 
   // 9. Zuwendung: neue Jahreszeit – neue besondere Tage.
   if (neu.jahreszeit !== datum.jahreszeit) s = { ...s, zuwendung: { ...s.zuwendung, tage: { saison: saisonSchluessel(s.woche), genutzt: [] } } };
 
   // Gestütschronik (ADR 0052): Zahlen des alten Jahres festhalten, bevor das Archiv Tiere entfernt.
   s = mitChronikEintrag(s);
+
+  // Szenario (ADR 0056): Ziel erreicht oder Frist vorbei? Vor dem Archiv, ohne Zufall.
+  s = szenarioImWochenwechsel(s);
 
   // 10. Archiv (Speicherplatz): Ranglisten älter als ein Spieljahr kürzen, Einladungen zu lange vergangenen Festtagen entfernen, lange Lebensbücher und unreferenzierte verabschiedete Tiere bereinigen.
   s = archiviereDrachen(raeumeEinladungenAuf(archiviereWettbewerb(s)));

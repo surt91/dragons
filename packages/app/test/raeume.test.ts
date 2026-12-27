@@ -95,6 +95,17 @@ describe('Raumdaten', () => {
     }
   });
 
+  it('Stall: Beim ersten Betreten ist die erste Box ganz im Bild', () => {
+    for (const v of STALL_VARIANTEN) {
+      const links = v.blickStart! - 800;
+      expect(links, v.id).toBe(0);
+      for (const [x] of v.flaechen['tuer-1']!) {
+        expect(x, v.id).toBeGreaterThanOrEqual(links);
+        expect(x, v.id).toBeLessThanOrEqual(links + 1600);
+      }
+    }
+  });
+
   it('Stall von vorn in Drachenmaß: etwa vier Boxen je Bildschirm, Menschen ≈ 230 px, Trog und Rosetten an der Tür', () => {
     for (const v of STALL_VARIANTEN) {
       expect(v.drachen, v.id).toBe('nah');

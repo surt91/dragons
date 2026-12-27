@@ -1,6 +1,6 @@
 # 0058 – Die Spielbühne füllt im Lauf den Bildschirm
 
-- Status: angenommen (Auftraggeber am 2026-12-26); Ringvorführung gebaut, Abnahme durch den Auftraggeber offen, die übrigen Spiele folgen danach
+- Status: angenommen (Auftraggeber am 2026-12-26); Ringvorführung am 2026-12-27 abgenommen mit zwei Änderungen (kein Rahmen um die ganze Bühne, flacheres unteres Band), die übrigen Spiele folgen
 - Datum: 2026-12-27
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [ADR 0046](0046-kein-zweiter-versuch.md) (Aufgeben mit Rückfrage bleibt)
 

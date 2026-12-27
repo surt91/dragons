@@ -102,6 +102,8 @@ function stall(m: StallFront): Variante {
     id: m.id,
     hintergrund: { standard: `stall/${m.id}` },
     breite: m.breite,
+    // Beim ersten Betreten steht die erste Box im Bild (Auftraggeber 2026-12-27); der Holzstall ist kein Panorama
+    blickStart: 800,
     // Menschen und Architektur: Mensch 1,8 m = 180 E (Weltbild 1 E ≈ 1 cm) ≈ 244 px; Drachen: Raumklasse `nah`
     weltmassstab: 1.36,
     drachen: 'nah',

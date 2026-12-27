@@ -1,9 +1,10 @@
 /**
- * Ablauf des Echtzeit-Kampfs in der App (ADR 0061, Prototyp), ohne DOM: führt die Schritte des Kerns der Spielzeit nach,
+ * Ablauf des K.-o.-Kampfs in der App (ADR 0061), ohne DOM: führt die Schritte des Kerns der Spielzeit nach,
  * merkt sich kurz zu früh gedrückte Kommandos und sagt, was die Figuren gerade zeigen. Gerechnet wird im Kern
  * (`echtzeitkampf`); hier entstehen nur Bilder und die Liste der angenommenen Kommandos.
  */
 import { type Angriffskommando, KAMPF_ECHTZEIT, type Zeichen, echtzeitkampf as ek } from '@drachen/kern';
+import type { Kampfklang } from '../../../lib/klang.ts';
 import { type Bewegungswunsch, HOEHEPUNKT } from '../figur.ts';
 
 /** Stellwerte der Darstellung und Bedienung, in Sekunden. */
@@ -22,12 +23,6 @@ export const ECHTZEIT_BILD = {
 } as const;
 
 const HZ = KAMPF_ECHTZEIT.schritteJeSekunde;
-
-export type Kampftempo = 'ruhig' | 'normal' | 'flott';
-/** Uhr des ganzen Kampfs; die Regeln bleiben gleich. */
-export const KAMPFTEMPO: Readonly<Record<Kampftempo, { readonly name: string; readonly faktor: number }>> = {
-  ruhig: { name: 'ruhig', faktor: 0.65 }, normal: { name: 'normal', faktor: 1 }, flott: { name: 'flott', faktor: 1.25 },
-};
 
 /** Eine Bewegung, die nach ihrem Anlass zu Ende läuft: `t` der Bewegung im Schritt `ab`. */
 interface Nachklang {
@@ -60,33 +55,53 @@ export interface EchtzeitAblauf {
   /** Spielzeit des letzten Bilds und der Bruchteil eines Schritts, der noch nicht gerechnet ist. */
   readonly zeit: number;
   readonly rest: number;
-  readonly wunsch: { readonly eingabe: ek.Spielereingabe; readonly bis: number } | null;
+  /** Gedrückt, aber noch nicht angenommen. */
+  readonly wunsch: Readonly<Record<ek.Kampfseite, { readonly eingabe: ek.Spielereingabe; readonly bis: number } | null>>;
   readonly nachklang: Readonly<Record<ek.Kampfseite, Nachklang | null>>;
   /** Letzter Treffer auf jede Seite. */
   readonly getroffen: Readonly<Record<ek.Kampfseite, ek.Treffer | null>>;
   readonly letzter: ek.Treffer | null;
-  /** Bis zu diesem Schritt kann der getäuschte Gegner nicht abwehren. */
-  readonly getaeuschtBis: number;
+  /** Bis zu diesem Schritt kann, wer auf eine Finte hereinfiel, nicht abwehren. */
+  readonly getaeuschtBis: Readonly<Record<ek.Kampfseite, number>>;
   readonly zaehler: Zaehler;
 }
 
+/** Wer die Drachen führt: ein Pilot oder (`null`) ein Mensch an den Tasten. */
+export type Fuehrung = Readonly<Record<ek.Kampfseite, ek.Echtzeitpilot | null>>;
+
 export function beginne(a: ek.Echtzeitaufgabe): EchtzeitAblauf {
   return {
-    zustand: ek.beginneEchtzeit(a), zuege: [], zeit: 0, rest: 0, wunsch: null, nachklang: { eigen: null, gegner: null },
-    getroffen: { eigen: null, gegner: null }, letzter: null, getaeuschtBis: 0,
+    zustand: ek.beginneEchtzeit(a), zuege: [], zeit: 0, rest: 0, wunsch: { eigen: null, gegner: null }, nachklang: { eigen: null, gegner: null },
+    getroffen: { eigen: null, gegner: null }, letzter: null, getaeuschtBis: { eigen: 0, gegner: 0 },
     zaehler: { gekontert: 0, falsch: 0, offen: 0, durchgekommen: 0, eigeneAngriffe: 0, reaktionen: [], finten: 0, hereingefallen: 0, eigeneFinten: 0, gelungen: 0 },
   };
 }
 
 /** Kommando des Spielers vormerken; es gilt ab dem nächsten Schritt, in dem es geht. */
-export function druecke(ab: EchtzeitAblauf, eingabe: ek.Spielereingabe): EchtzeitAblauf {
-  return { ...ab, wunsch: { eingabe, bis: ab.zustand.schritt + Math.round(ECHTZEIT_BILD.puffer * HZ) } };
+export function druecke(ab: EchtzeitAblauf, eingabe: ek.Spielereingabe, seite: ek.Kampfseite = 'eigen'): EchtzeitAblauf {
+  return { ...ab, wunsch: { ...ab.wunsch, [seite]: { eingabe, bis: ab.zustand.schritt + Math.round(ECHTZEIT_BILD.puffer * HZ) } } };
 }
 
-function einSchritt(a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, gegner: ek.Echtzeitpilot, selbst: ek.Echtzeitpilot | null): EchtzeitAblauf {
+/** Was davon der Kern zum Nachspielen braucht: die Eingaben der Spieler. Finten als eigene Eingabe gibt nur ein Pilot. */
+function zuegeAus(a: ek.Echtzeitaufgabe, schritt: number, eingaben: ek.Eingaben): ek.Echtzeitzug[] {
+  const { eigen, gegner } = eingaben;
+  return [
+    ...(typeof eigen === 'string' ? [{ schritt, eingabe: eigen }] : []),
+    ...(a.zweispieler && typeof gegner === 'string' ? [{ schritt, eingabe: gegner, gegner: true as const }] : []),
+  ];
+}
+
+function einSchritt(a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, fuehrung: Fuehrung): EchtzeitAblauf {
   const z = ab.zustand;
-  const eingabe = selbst ? selbst(z) : ab.wunsch && ek.pruefeEingabe(z, 'eigen', ab.wunsch.eingabe) === null ? ab.wunsch.eingabe : null;
-  const neu = ek.echtzeitSchritt(a, z, { eigen: eingabe, gegner: gegner(z) });
+  const eingabeVon = (seite: ek.Kampfseite): ek.Eingabe | null => {
+    const pilot = fuehrung[seite];
+    if (pilot) return pilot(z);
+    const w = ab.wunsch[seite];
+    return w && ek.pruefeEingabe(a, z, seite, w.eingabe) === null ? w.eingabe : null;
+  };
+  const eingaben = { eigen: eingabeVon('eigen'), gegner: eingabeVon('gegner') };
+  const eingabe = eingaben.eigen;
+  const neu = ek.echtzeitSchritt(a, z, eingaben);
   const nachklang = { ...ab.nachklang };
   const getroffen = { ...ab.getroffen };
   let n = ab.zaehler;
@@ -100,14 +115,16 @@ function einSchritt(a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, gegner: ek.Echtze
   if (er.art !== 'abbruch' && neu.gegner.haltung.art === 'abbruch') {
     n = { ...n, finten: n.finten + 1, hereingefallen: n.hereingefallen + (neu.eigen.haltung.art === 'schutz' ? 1 : 0) };
   }
-  let getaeuschtBis = ab.getaeuschtBis;
-  const schutz = neu.gegner.haltung;
-  if (schutz.art === 'schutz' && schutz.getaeuscht) {
-    if (!(er.art === 'schutz' && er.getaeuscht)) n = { ...n, gelungen: n.gelungen + 1 };
-    getaeuschtBis = schutz.ende + ek.sperreNach(schutz, 'gegner');
+  const getaeuschtBis = { ...ab.getaeuschtBis };
+  for (const seite of ek.KAMPFSEITEN) {
+    const vorher = z[seite].haltung, schutz = neu[seite].haltung;
+    if (schutz.art === 'schutz' && schutz.getaeuscht && a[seite].buesst) {
+      if (seite === 'gegner' && !(vorher.art === 'schutz' && vorher.getaeuscht)) n = { ...n, gelungen: n.gelungen + 1 };
+      getaeuschtBis[seite] = schutz.ende + ek.sperreNach(schutz, a[seite]);
+    }
+    // Hat er doch gekontert, ist er wieder frei
+    if (neu.treffer.some((t) => t.angreifer !== seite)) getaeuschtBis[seite] = 0;
   }
-  // Hat er doch gekontert, ist er wieder frei
-  if (neu.treffer.some((t) => t.angreifer === 'eigen')) getaeuschtBis = 0;
   // Eine Abwehr ohne Treffer läuft als Bewegung aus
   for (const seite of ek.KAMPFSEITEN) {
     const h = z[seite].haltung;
@@ -127,23 +144,26 @@ function einSchritt(a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, gegner: ek.Echtze
     const ziel = ek.andereSeite(t.angreifer);
     if (t.antwort !== 'gekontert' && !neu.treffer.some((x) => x.angreifer === ziel)) nachklang[ziel] = { wunsch: { art: 'getroffen' }, ab: neu.schritt, t: 0 };
   }
+  const offen = (seite: ek.Kampfseite) => {
+    const w = ab.wunsch[seite];
+    return eingaben[seite] || (w && neu.schritt > w.bis) ? null : w;
+  };
   return {
     ...ab, zustand: neu, nachklang, getroffen, letzter: neu.treffer.at(-1) ?? ab.letzter, getaeuschtBis, zaehler: n,
-    // Finten gibt nur ein Pilot, sie gehören nicht zu den Eingaben des Spielers
-    zuege: typeof eingabe === 'string' ? [...ab.zuege, { schritt: z.schritt, eingabe }] : ab.zuege,
-    wunsch: eingabe || (ab.wunsch && neu.schritt > ab.wunsch.bis) ? null : ab.wunsch,
+    zuege: [...ab.zuege, ...zuegeAus(a, z.schritt, eingaben)],
+    wunsch: { eigen: offen('eigen'), gegner: offen('gegner') },
   };
 }
 
-/** Rechnet bis zur Spielzeit `zeit` (s, ohne Vorlauf) weiter. `selbst`: ein Pilot führt den eigenen Drachen (Prüfläufe). */
+/** Rechnet bis zur Spielzeit `zeit` (s, ohne Vorlauf) weiter. */
 export function weiter(
-  a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, zeit: number, tempo: number, gegner: ek.Echtzeitpilot, selbst: ek.Echtzeitpilot | null = null,
+  a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, zeit: number, tempo: number, fuehrung: Fuehrung,
 ): EchtzeitAblauf {
   const dt = Math.min(ECHTZEIT_BILD.nachholen, Math.max(0, zeit - ab.zeit));
   let offen = ab.rest + dt * tempo * HZ;
   let neu: EchtzeitAblauf = { ...ab, zeit };
   while (offen >= 1 && neu.zustand.sieger === null) {
-    neu = einSchritt(a, neu, gegner, selbst);
+    neu = einSchritt(a, neu, fuehrung);
     offen -= 1;
   }
   return { ...neu, rest: neu.zustand.sieger === null ? offen : 0 };
@@ -156,6 +176,25 @@ export interface Anlaufring {
   readonly rest: number;
   /** `erkannt`: Das Ruhige Auge sieht eine Finte kommen; `zersprungen`: Sie ist gerade abgebrochen. */
   readonly finte: 'erkannt' | 'zersprungen' | null;
+}
+
+/**
+ * Was zwischen zwei Bildern zu hören ist. Angriffe des Gegners klingen schon im Anlauf (im Zweispieler-Kampf die beider
+ * Seiten), denn daran erkennt man sie auch mit geschlossenen Augen; der eigene Anlauf bleibt stumm.
+ */
+export function klaenge(vorher: EchtzeitAblauf, neu: EchtzeitAblauf, beide: boolean): Kampfklang[] {
+  const liste: Kampfklang[] = [];
+  for (const seite of ek.KAMPFSEITEN) {
+    const alt = vorher.zustand[seite].haltung, h = neu.zustand[seite].haltung;
+    if (h.art === 'abbruch' && alt.art !== 'abbruch') liste.push('finte');
+    if (h.art === 'anlauf' && !(alt.art === 'anlauf' && alt.beginn === h.beginn) && (beide || seite === 'gegner')) {
+      liste.push(h.kommando === 'odem' ? 'anlaufOdem' : 'anlaufVorstoss');
+    }
+    const t = neu.getroffen[seite];
+    if (t && t !== vorher.getroffen[seite]) liste.push(t.antwort === 'gekontert' ? 'konter' : 'treffer');
+  }
+  if (neu.zustand.sieger !== null && vorher.zustand.sieger === null) liste.push('ko');
+  return liste;
 }
 
 export function anlaufRing(ab: EchtzeitAblauf, seite: ek.Kampfseite): Anlaufring | null {
@@ -172,9 +211,9 @@ export function anlaufRing(ab: EchtzeitAblauf, seite: ek.Kampfseite): Anlaufring
   }
 }
 
-/** Ist der Gegner gerade auf eine Finte hereingefallen und ohne Abwehr? */
-export function getaeuscht(ab: EchtzeitAblauf): boolean {
-  return ab.zustand.sieger === null && ab.zustand.schritt < ab.getaeuschtBis;
+/** Ist er gerade auf eine Finte hereingefallen und ohne Abwehr? */
+export function getaeuscht(ab: EchtzeitAblauf, seite: ek.Kampfseite): boolean {
+  return ab.zustand.sieger === null && ab.zustand.schritt < ab.getaeuschtBis[seite];
 }
 
 /** So viele Sekunden wirkt das Ruhige Auge des Spielers noch. */
@@ -193,7 +232,8 @@ export function figurBild(ab: EchtzeitAblauf, seite: ek.Kampfseite, uhr: number,
   const jetzt = z.schritt + ab.rest;
   switch (z.sieger) {
     case null: break;
-    case 'keiner': return { wunsch: { art: 'niedergesunken' }, t: seitEnde };
+    // Beide zugleich k. o. oder die Zeit ist um
+    case 'keiner': return { wunsch: { art: z[seite].lp > 0 ? 'verbeugen' : 'niedergesunken' }, t: seitEnde };
     case 'eigen': case 'gegner': return { wunsch: { art: z.sieger === seite ? 'jubel' : 'niedergesunken' }, t: seitEnde };
     default: z.sieger satisfies never;
   }

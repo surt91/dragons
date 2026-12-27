@@ -197,11 +197,7 @@
   <main class="entwicklerseite">
     <p><a href="#/hof">◄ Zurück zum Gestüt</a></p>
     <!-- Entwicklerseite: erst bei Bedarf geladen (eigener Bundle-Teil) -->
-    {#if route.abfrage['prototyp'] === 'echtzeit'}
-      {#await import('./seiten/EchtzeitKampf.svelte') then m}<m.default abfrage={route.abfrage} />{/await}
-    {:else}
-      {#await import('./seiten/Minispiele.svelte') then m}<m.default abfrage={route.abfrage} />{/await}
-    {/if}
+    {#await import('./seiten/Minispiele.svelte') then m}<m.default abfrage={route.abfrage} />{/await}
   </main>
 {/if}
 

@@ -379,7 +379,6 @@ const BAENDER_KAMPF = { oben: 3.4, unten: 5.5 } as const;
 
 for (const [name, adresse] of [
   ['Kampf', '/?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=5'],
-  ['Kampf-Probe', '/?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=5'],
   ['Zweispieler-Kampf', '/?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-baender~D4~selbst&test=gut&halt=6'],
 ] as const) {
   test(`${name}: Die Bühne füllt den Bildschirm, Kommandos und Bericht stehen ganz da`, async ({ page }) => {
@@ -416,6 +415,42 @@ for (const [name, adresse] of [
         });
         expect(spalte.ueberlauf, `${wo}: Spalte ohne Scrollen`).toBeLessThanOrEqual(0);
         expect(spalte.rand, `${wo}: Platz für den Rahmen am Kommando`).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+}
+
+/** K.-o.-Kampf in Echtzeit: Steuerkreuz und Bericht liegen im Band unter der Bühne, das deshalb höher ist als beim Bänderkampf. */
+const ANTEILE_ECHTZEIT = [
+  { breite: 1280, hoehe: 720, mindestens: 40 },
+  { breite: 1440, hoehe: 900, mindestens: 50 },
+  { breite: 1920, hoehe: 1080, mindestens: 50 },
+] as const;
+
+for (const [name, adresse, kommandos] of [
+  ['Kampf bis zum K. o.', '/?demo=turnier#/stadt?fenster=minispiel:erster&test=gut&halt=6', 4],
+  ['Kampf bis zum K. o. zu zweit', '/?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-ko~D4~selbst&test=gut&halt=6', 8],
+] as const) {
+  test(`${name}: Die Bühne steht frei, Kommandos und Bericht stehen ganz da`, async ({ page }) => {
+    const s = new Spieler(page);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await s.gehe(adresse);
+    await expect(page.locator('[data-minispiel="kampf"][data-angehalten="ja"]')).toBeVisible({ timeout: s.ms(90_000) });
+    await expect(page.locator('[data-kommando]')).toHaveCount(kommandos);
+    for (const gross of [false, true]) {
+      await page.evaluate((g) => (document.documentElement.dataset['schrift'] = g ? 'gross' : 'normal'), gross);
+      for (const { breite, hoehe, mindestens } of ANTEILE_ECHTZEIT) {
+        const wo = `${breite} × ${hoehe}${gross ? ', große Schrift' : ''}`;
+        await page.setViewportSize({ width: breite, height: hoehe });
+        await s.ruhe();
+        const l = await lage(page);
+        expect.soft(l.anteil, `${wo}: Anteil der Bühne`).toBeGreaterThanOrEqual(mindestens);
+        expect(l.format, `${wo}: Seitenverhältnis`).toBeCloseTo(960 / 540, 2);
+        expect.soft(Math.max(l.bedecktOben, l.bedecktUnten), `${wo}: Bänder über dem Bild`).toBeLessThanOrEqual(0.5);
+        expect.soft(l.ausserhalb, `${wo}: alles auf dem Bildschirm`).toBeLessThanOrEqual(0.5);
+        for (const e of [...await page.locator('[data-kommando]').all(), page.locator('[data-bericht]')]) {
+          await expect(e, `${wo}: ganz zu sehen`).toBeInViewport({ ratio: 0.99 });
+        }
       }
     }
   });

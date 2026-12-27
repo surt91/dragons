@@ -15,6 +15,7 @@
   import SicherungenTeil from './SicherungenTeil.svelte';
   import SpielstandImportTeil from './SpielstandImportTeil.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import Kampftempowahl from '../lib/komponenten/Kampftempowahl.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
   import { ladePortraets } from '../lib/bildserver.ts';
@@ -148,6 +149,7 @@
           <strong>Zeichen im Kampf ansagen</strong>
         </label><Info von="kampfAnsage" />
       </span>
+      <Kampftempowahl />
       <span class="einstellung tutorial-zeile">
         <label class="schalter" data-einstellung="tutorial">
           <input type="checkbox" checked={tutorial.aktiv} onchange={(e) => tutorial.setzeAktiv(e.currentTarget.checked, s.zufall.seed)} />

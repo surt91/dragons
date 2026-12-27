@@ -68,7 +68,7 @@
                   </div>
                 {/if}
               {/each}
-              {#if m.gaenge}<p class="turnier-nv klein leise">{m.gaenge} {m.gaenge === 1 ? 'Gang' : 'Gänge'}</p>{/if}
+              {#if m.dauer}<p class="turnier-nv klein leise">{Math.round(m.dauer)} s</p>{/if}
             </article>
           {:else}
             <article class="turnier-match offen" data-turnier-match="{runde}:{i}">

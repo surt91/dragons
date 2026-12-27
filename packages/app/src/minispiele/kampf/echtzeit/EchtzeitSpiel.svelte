@@ -1,55 +1,77 @@
 <!--
-  Laufender Echtzeit-Kampf (ADR 0061, Prototyp): Der Kern rechnet in festen Schritten, `ablauf.ts` führt sie der Spielzeit
-  nach, gezeichnet wird auf der Bühne des rundenweisen Kampfs (`zeichnen.ts`). Pfeiltasten oder WASD geben die Kommandos,
-  die Knöpfe darunter liegen wie die Pfeiltasten. Ein Kommando wirkt beim Drücken, nicht beim Loslassen.
+  Laufender K.-o.-Kampf in Echtzeit (ADR 0061): Der Kern rechnet in festen Schritten, `ablauf.ts` führt sie der Spielzeit
+  nach, gezeichnet wird auf der Bühne des Bänderkampfs (`zeichnen.ts`). Pfeiltasten oder WASD geben die Kommandos, die
+  Knöpfe liegen wie die Tasten. Ein Kommando wirkt beim Drücken, nicht beim Loslassen. Im Zweispieler-Kampf führt WASD den
+  linken und die Pfeiltasten den rechten Drachen; „vor“ ist für beide zum Gegner hin.
 
-  Haken: `data-phase` (vorlauf, kampf, ende), `data-lp-eigen`, `data-lp-gegner`, `data-haltung-gegner`, `data-angriff-gegner`, `data-kommando`.
+  Haken: `data-phase` (vorlauf, kampf, ende), `data-lp-eigen`, `data-lp-gegner`, `data-haltung-eigen`, `data-haltung-gegner`,
+  `data-angriff-gegner`, `data-finte-gegner`, `data-getaeuscht`; an den Knöpfen `data-kommando` in `data-kreuz` (eigen, gegner).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { KAMPF_ECHTZEIT, KOMMANDO, KOMMANDOS, type Kommando, echtzeitkampf as ek } from '@drachen/kern';
+  import { KAMPF_ECHTZEIT, KOMMANDO, KOMMANDOS, type Kommando, echtzeitkampf as ek, kampfdauer, rundeErgebnis } from '@drachen/kern';
   import Piktogramm from '../../../lib/komponenten/Piktogramm.svelte';
-  import { bewegungReduziert } from '../../../lib/einstellungen.svelte.ts';
+  import { bewegungReduziert, einstellungen } from '../../../lib/einstellungen.svelte.ts';
+  import { KAMPFTEMPO } from '../../../lib/kampftempo.ts';
+  import { klang } from '../../../lib/klang.ts';
   import type { BildId } from '../../../raeume/typen.ts';
+  import { ausstieg } from '../../ausstieg.svelte.ts';
+  import type { RichterBild } from '../../richterpult.ts';
   import Spielbuehne from '../../Spielbuehne.svelte';
   import { Spielschleife, canvasAnpassen } from '../../spielschleife.svelte.ts';
+  import type { MinispielErgebnis, Testmodus } from '../../typen.ts';
+  import { TEST_P } from '../ablauf.ts';
   import type { Kampfpaar } from '../figur.ts';
   import type { KampfGegner } from '../gegner.ts';
-  import { KAMPF_BREITE, KAMPF_HOEHE, OHNE_FIGUR_ABSTAND, zeichneKampf } from '../zeichnen.ts';
-  import { ECHTZEIT_BILD, type EchtzeitAblauf, anlaufRing, augeRest, getaeuscht, beginne, druecke, figurBild, weiter } from './ablauf.ts';
+  import { KAMPFAUSGANG, endTafel } from '../texte.ts';
+  import { KAMPF_BREITE, KAMPF_HOEHE, OHNE_FIGUR_ABSTAND, RING_DEKO_KO, zeichneKampf } from '../zeichnen.ts';
+  import { ECHTZEIT_BILD, type EchtzeitAblauf, type Fuehrung, anlaufRing, augeRest, getaeuscht, beginne, druecke, figurBild, klaenge, weiter } from './ablauf.ts';
 
   interface Props {
     aufgabe: ek.Echtzeitaufgabe;
     drache: string;
     gegner: KampfGegner;
     paar: Kampfpaar | null;
+    /** Richter im Turnier (`null` bei einer Abenteuer-Probe). */
+    richter: { readonly name: string; readonly bild: RichterBild | null } | null;
     kulisseBild: BildId | null;
-    /** Faktor auf die Uhr des Kampfs. */
-    tempo: number;
-    /** Ringe über den Angreifern zeigen. */
-    ringe: boolean;
-    /** Führungsgüte eines Piloten, der statt des Spielers kämpft (Prüfläufe). */
-    selbstlauf?: number;
+    /** Ein Pilot kämpft statt der Spieler (Prüfungen, Bildschirmfotos). */
+    testmodus?: Testmodus;
     haltBei?: number;
-    onfertig: (ergebnis: EchtzeitAblauf) => void;
+    onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { aufgabe, drache, gegner, paar, kulisseBild, tempo, ringe, selbstlauf, haltBei, onfertig }: Props = $props();
+  let { aufgabe, drache, gegner, paar, richter, kulisseBild, testmodus, haltBei, onfertig }: Props = $props();
 
   const HZ = KAMPF_ECHTZEIT.schritteJeSekunde;
-  const TASTEN: Readonly<Record<string, ek.Spielereingabe>> = {
-    ' ': 'ruhigesAuge',
-    arrowright: 'vorstoss', d: 'vorstoss', arrowup: 'odem', w: 'odem', arrowleft: 'ausweichen', a: 'ausweichen', arrowdown: 'abwehr', s: 'abwehr',
-  };
-  const KNOPF: Readonly<Record<Kommando, { readonly pfeil: string; readonly taste: string; readonly gegen: string }>> = {
-    odem: { pfeil: 'pfeilHoch', taste: 'W', gegen: 'Angriff' },
-    ausweichen: { pfeil: 'pfeilLinks', taste: 'A', gegen: 'gegen Vorstoß' },
-    vorstoss: { pfeil: 'pfeilRechts', taste: 'D', gegen: 'Angriff' },
-    abwehr: { pfeil: 'pfeilRunter', taste: 'S', gegen: 'gegen Odem' },
-  };
+  const zweispieler = untrack(() => !!aufgabe.zweispieler);
+  const voll = ausstieg() !== null;
 
-  const mitAuge = $derived(aufgabe.eigen.auge > 0);
+  /** Steuerkreuz eines Spielers: Beschriftung je Kommando und wo es liegt. */
+  interface Kreuz {
+    readonly seite: ek.Kampfseite;
+    readonly knoepfe: Readonly<Record<Kommando, { readonly pfeil?: string; readonly taste?: string }>>;
+    readonly gespiegelt: boolean;
+  }
+  const WASD = { odem: 'W', ausweichen: 'A', vorstoss: 'D', abwehr: 'S' } as const satisfies Readonly<Record<Kommando, string>>;
+  const KREUZE: readonly Kreuz[] = zweispieler
+    ? [
+      { seite: 'eigen', gespiegelt: false, knoepfe: { odem: { taste: WASD.odem }, ausweichen: { taste: WASD.ausweichen }, vorstoss: { taste: WASD.vorstoss }, abwehr: { taste: WASD.abwehr } } },
+      // Der rechte Drache schaut nach links: Sein Vorstoß geht nach links
+      { seite: 'gegner', gespiegelt: true, knoepfe: { odem: { pfeil: 'pfeilHoch' }, ausweichen: { pfeil: 'pfeilRechts' }, vorstoss: { pfeil: 'pfeilLinks' }, abwehr: { pfeil: 'pfeilRunter' } } },
+    ]
+    : [{
+      seite: 'eigen', gespiegelt: false, knoepfe: {
+        odem: { pfeil: 'pfeilHoch', taste: WASD.odem }, ausweichen: { pfeil: 'pfeilLinks', taste: WASD.ausweichen },
+        vorstoss: { pfeil: 'pfeilRechts', taste: WASD.vorstoss }, abwehr: { pfeil: 'pfeilRunter', taste: WASD.abwehr },
+      },
+    }];
+  const PFEILTASTE: Readonly<Record<string, string>> = { arrowup: 'pfeilHoch', arrowdown: 'pfeilRunter', arrowleft: 'pfeilLinks', arrowright: 'pfeilRechts' };
+  const GEGEN = { odem: 'Angriff', ausweichen: 'gegen Vorstoß', vorstoss: 'Angriff', abwehr: 'gegen Odem' } as const satisfies Readonly<Record<Kommando, string>>;
+
+  const mitAuge = untrack(() => aufgabe.eigen.auge > 0);
   const komma = (x: number): string => x.toFixed(1).replace('.', ',');
+  const ringDeko = $derived(richter ? RING_DEKO_KO[Math.abs(aufgabe.seed) % RING_DEKO_KO.length]! : null);
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ab = $state.raw<EchtzeitAblauf>(untrack(() => beginne(aufgabe)));
@@ -57,13 +79,30 @@
   let phase = $state<'vorlauf' | 'kampf' | 'ende'>('vorlauf');
   let countdown = $state(3);
   let endeAb = 0;
-  const pilot = untrack(() => ek.gegnerPilot(aufgabe));
-  const selbst = untrack(() => (selbstlauf === undefined ? null : ek.erzeugeEchtzeitpilot(aufgabe, 'eigen', selbstlauf, aufgabe.seed)));
+  const fuehrung = untrack((): Fuehrung => {
+    // Im Zweispieler-Kampf gibt es nur Eingaben, wie sie ein Mensch hat: Der Prüflauf fintet dort nicht
+    const pilot = (): ek.Echtzeitpilot => ek.gegnerPilot(zweispieler ? { ...aufgabe, gegner: { ...aufgabe.gegner, finte: 0 } } : aufgabe);
+    return {
+      eigen: testmodus ? ek.erzeugeEchtzeitpilot(aufgabe, 'eigen', TEST_P[testmodus], aufgabe.seed) : null,
+      gegner: zweispieler && !testmodus ? null : pilot(),
+    };
+  });
   const schleife = new Spielschleife(bild, { haltBei: untrack(() => haltBei) });
 
+  const schluss = $derived.by((): string => {
+    const s = ab.zustand.sieger;
+    if (s === null) return '';
+    return zweispieler && s !== 'keiner' ? `${s === 'eigen' ? drache : gegner.name} gewinnt durch K. o.!` : KAMPFAUSGANG.ko[s].ende;
+  });
   const bericht = $derived.by((): string => {
-    if (phase === 'vorlauf') return 'Schau auf den Gegner: Duckt er sich, weich aus. Holt er Luft, wehr ab.';
-    if (getaeuscht(ab)) return `${gegner.name} ist auf deine Finte hereingefallen: Jetzt angreifen!`;
+    if (phase === 'ende') return schluss;
+    if (phase === 'vorlauf') {
+      return zweispieler
+        ? `${drache} kämpft mit W, A, S und D, ${gegner.name} mit den Pfeiltasten.`
+        : 'Schau auf den Gegner: Duckt er sich, weich aus. Holt er Luft, wehr ab.';
+    }
+    if (getaeuscht(ab, 'gegner')) return `${gegner.name} ist auf ${zweispieler ? 'die' : 'deine'} Finte hereingefallen: Jetzt angreifen!`;
+    if (getaeuscht(ab, 'eigen')) return `${drache} ist auf die Finte hereingefallen: Jetzt angreifen!`;
     const t = ab.letzter;
     if (!t) return 'Der Kampf läuft.';
     const wer = t.angreifer === 'eigen' ? drache : gegner.name;
@@ -77,20 +116,33 @@
     }
   });
 
+  function fertig(): void {
+    schleife.beenden();
+    const { zustand: z, zaehler: n } = ab;
+    const w = ek.echtzeitWertung(aufgabe, z);
+    onfertig({
+      ausfuehrung: { eingaben: ab.zuege }, ergebnis: rundeErgebnis('kampf', w.eigen), assistenz: false, dauer: kampfdauer(z.schritt),
+      teilwerte: {
+        gegner: rundeErgebnis('kampf', w.gegner), sieg: z.sieger === 'eigen' ? 1 : z.sieger === 'gegner' ? -1 : 0, lpEigen: z.eigen.lp, lpGegner: z.gegner.lp,
+        gekontert: n.gekontert, falsch: n.falsch, offen: n.offen, eigeneAngriffe: n.eigeneAngriffe, durchgekommen: n.durchgekommen,
+        finten: n.finten, hereingefallen: n.hereingefallen, eigeneFinten: n.eigeneFinten, gelungen: n.gelungen,
+      },
+    });
+  }
+
   function bild(spielzeit: number): void {
     const t = spielzeit - ECHTZEIT_BILD.vorlauf;
     if (t < 0) countdown = Math.max(1, Math.ceil(-t / (ECHTZEIT_BILD.vorlauf / 3)));
     else if (phase !== 'ende') {
       phase = 'kampf';
-      ab = weiter(aufgabe, ab, t, tempo, pilot, selbst);
+      const neu = weiter(aufgabe, ab, t, KAMPFTEMPO[einstellungen.kampftempo].faktor, fuehrung);
+      for (const k of klaenge(ab, neu, zweispieler)) klang.spiele(k, einstellungen.ton);
+      ab = neu;
       if (ab.zustand.sieger !== null) {
         phase = 'ende';
         endeAb = spielzeit;
       }
-    } else if (spielzeit - endeAb >= ECHTZEIT_BILD.ende && !schleife.beendet) {
-      schleife.beenden();
-      onfertig(ab);
-    }
+    } else if (spielzeit - endeAb >= ECHTZEIT_BILD.ende && !schleife.beendet) fertig();
     const ctx = canvas?.getContext('2d');
     if (canvas && ctx) zeichne(ctx, canvasAnpassen(canvas, KAMPF_BREITE), spielzeit);
   }
@@ -102,28 +154,41 @@
       return {
         figur: paar?.[s] ?? null, wunsch: f.wunsch, t: f.t, baender: [], verloren: 0, abriss: null, ohneBaender: true,
         schaden: g ? {
-          wert: g.schaden, streif: g.antwort === 'gekontert', t: phase === 'ende' ? spielzeit - endeAb : (ab.zustand.schritt + ab.rest - g.schritt) / HZ,
+          wert: g.schaden, streif: g.antwort === 'gekontert', t: (ab.zustand.schritt + ab.rest - g.schritt) / HZ + (phase === 'ende' ? spielzeit - endeAb : 0),
           ...(g.antwort === 'gekontert' ? { wort: 'Gekontert' } : {}),
         } : null,
-        keucht: ab.zustand[s].kraft < KAMPF_ECHTZEIT.kosten.vorstoss, anlauf: ringe ? anlaufRing(ab, s) : null, getaeuscht: s === 'gegner' && getaeuscht(ab),
+        keucht: ab.zustand[s].kraft < aufgabe[s].kosten.vorstoss, anlauf: anlaufRing(ab, s), getaeuscht: getaeuscht(ab, s),
       };
     };
+    const { sieger } = ab.zustand;
     zeichneKampf(ctx, massstab, {
-      ringDeko: null, zeit: spielzeit, bewegung: !bewegungReduziert(), richter: null, kulisseBild, tafel: null,
+      ringDeko, zeit: spielzeit, bewegung: !bewegungReduziert(), richter, kulisseBild,
+      tafel: phase === 'ende' && sieger ? { inhalt: endTafel(sieger, { eigen: drache, gegner: gegner.name }), t: spielzeit - endeAb, senken: Infinity } : null,
       abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND, versatz: paar?.versatz ?? 0, eigen: seite('eigen'), gegner: seite('gegner'),
     });
   }
 
-  function befehl(k: ek.Spielereingabe): void {
-    if (phase !== 'kampf' || schleife.pausiert || selbst) return;
-    ab = druecke(ab, k);
+  function befehl(k: ek.Spielereingabe, seite: ek.Kampfseite = 'eigen'): void {
+    if (phase !== 'kampf' || schleife.pausiert || fuehrung[seite]) return;
+    ab = druecke(ab, k, seite);
   }
 
   function taste(e: KeyboardEvent, gedrueckt: boolean): void {
-    const k = TASTEN[e.key.toLowerCase()];
-    if (!k) return;
-    e.preventDefault();
-    if (gedrueckt && !e.repeat) befehl(k);
+    // Leertaste auf einem Knopf gehört dem Knopf
+    if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
+    const t = e.key.toLowerCase();
+    if (t === ' ') {
+      e.preventDefault();
+      if (gedrueckt && !e.repeat && mitAuge) befehl('ruhigesAuge');
+      return;
+    }
+    for (const { seite, knoepfe } of KREUZE) {
+      const k = KOMMANDOS.find((x) => knoepfe[x].taste?.toLowerCase() === t || (knoepfe[x].pfeil !== undefined && knoepfe[x].pfeil === PFEILTASTE[t]));
+      if (!k) continue;
+      e.preventDefault();
+      if (gedrueckt && !e.repeat) befehl(k, seite);
+      return;
+    }
   }
 </script>
 
@@ -140,9 +205,9 @@
     <span class="kraftzeile" title="Kraft">
       <Piktogramm name="blitz" />
       <!-- Der Strich zeigt, ab wann ein Angriff geht -->
-      <span class="balken kraft" class:knapp={s.kraft < KAMPF_ECHTZEIT.kosten.vorstoss}>
+      <span class="balken kraft" class:knapp={s.kraft < aufgabe[seite].kosten.vorstoss}>
         <span style:width="{100 * s.kraft / max.kraft}%"></span>
-        <i style:left="{100 * KAMPF_ECHTZEIT.kosten.vorstoss / max.kraft}%"></i>
+        <i style:left="{100 * aufgabe[seite].kosten.vorstoss / max.kraft}%"></i>
       </span>
       {#if mut !== 0 && s.lp > 0}
         <span class="klein mut" data-mut={mut} title="Mut: Bei wenig Lebenspunkten füllt sich die Kraft {mut > 0 ? 'schneller' : 'langsamer'}">
@@ -153,19 +218,53 @@
   </div>
 {/snippet}
 
+{#snippet steuerkreuz({ seite, knoepfe, gespiegelt }: Kreuz)}
+  <div class="kreuz" class:gespiegelt role="group" aria-label="Kommandos{zweispieler ? ` für ${seite === 'eigen' ? drache : gegner.name}` : ''}" data-kreuz={seite}>
+    {#each KOMMANDOS as k (k)}
+      {@const abbruch = ek.istAbbruch(ab.zustand, seite, k)}
+      {@const zuWenig = !abbruch && ab.zustand[seite].kraft < aufgabe[seite].kosten[k]}
+      {@const { pfeil, taste: buchstabe } = knoepfe[k]}
+      <!-- Drücken zählt sofort; `click` ohne Zeiger (detail 0) kommt von der Tastatur auf dem Knopf -->
+      <button
+        type="button" class="knopf leise" style:grid-area={k} class:blass={zuWenig} data-kommando={k}
+        onpointerdown={(e) => { e.preventDefault(); befehl(k, seite); }}
+        onclick={(e) => { if (e.detail === 0) befehl(k, seite); }}
+      >
+        <span>{#if pfeil}<Piktogramm name={pfeil} />{/if} {#if buchstabe}<span class="taste">{buchstabe}</span>{/if} <strong>{KOMMANDO[k].name}</strong></span>
+        <span class="klein">{abbruch ? 'antäuschen' : zuWenig ? (ek.istAngriff(k) ? 'zu wenig Kraft' : 'wirkt halb') : GEGEN[k]}</span>
+      </button>
+    {/each}
+    {#if mitAuge}
+      {@const uebrig = ab.zustand.eigen.augeUebrig > 0}
+      <button
+        type="button" class="knopf leise" style:grid-area="auge" class:blass={!uebrig} data-ruhiges-auge
+        onpointerdown={(e) => { e.preventDefault(); befehl('ruhigesAuge'); }}
+        onclick={(e) => { if (e.detail === 0) befehl('ruhigesAuge'); }}
+      >
+        <span><Piktogramm name="auge" /> <strong>Ruhiges Auge</strong></span>
+        <span class="klein">{auge > 0 ? 'wirkt' : uebrig ? 'Leertaste · einmal' : 'verbraucht'}</span>
+      </button>
+    {/if}
+  </div>
+{/snippet}
+
 <Spielbuehne
   {schleife}
   minispiel="kampf"
-  beschreibung="Echtzeit-Kampf gegen {gegner.name}. Pfeil rechts oder D Vorstoß, Pfeil hoch oder W Odem, Pfeil links oder A Ausweichen, Pfeil runter oder S Abwehr, eine Abwehr früh im eigenen Angriff macht daraus eine Finte{mitAuge ? ', Leertaste Ruhiges Auge' : ''}, Escape pausiert."
-  bild="Kampfring: links {drache}, rechts {gegner.name}."
-  ansage={phase === 'ende' ? bericht : ''}
+  beschreibung={zweispieler
+    ? `Kampf bis zum K. o. für zwei: ${drache} mit W Odem, A Ausweichen, S Abwehr, D Vorstoß; ${gegner.name} mit Pfeil hoch Odem, rechts Ausweichen, runter Abwehr, links Vorstoß. Eine Abwehr früh im eigenen Angriff macht daraus eine Finte. Escape pausiert.`
+    : `Kampf bis zum K. o. gegen ${gegner.name}. Pfeil rechts oder D Vorstoß, Pfeil hoch oder W Odem, Pfeil links oder A Ausweichen, Pfeil runter oder S Abwehr. Eine Abwehr früh im eigenen Angriff macht daraus eine Finte.${mitAuge ? ' Leertaste Ruhiges Auge.' : ''} Escape pausiert.`}
+  bild="{richter ? 'Kampfring' : 'Kampfplatz'}: links {drache}, rechts {gegner.name}{richter ? '; hinten der Richter am Pult' : ''}."
+  ansage={schluss}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-pfeil)"
   format={{ breite: KAMPF_BREITE, hoehe: KAMPF_HOEHE }}
+  fuellend={{ oben: 0, unten: 0 }}
   ontaste={taste}
+  data-kampfart={aufgabe.art}
   data-phase={phase}
   data-finte-gegner={anlaufRing(ab, 'gegner')?.finte ?? undefined}
-  data-getaeuscht={getaeuscht(ab) ? '' : undefined}
+  data-getaeuscht={getaeuscht(ab, 'gegner') ? '' : undefined}
   data-haltung-eigen={ab.zustand.eigen.haltung.art}
   data-lp-eigen={ab.zustand.eigen.lp}
   data-lp-gegner={ab.zustand.gegner.lp}
@@ -173,7 +272,7 @@
   data-angriff-gegner={ab.zustand.gegner.haltung.art === 'anlauf' ? ab.zustand.gegner.haltung.kommando : undefined}
 >
   {#snippet oben(pause)}
-    <div class="kopf">
+    <div class="kopf" class:voll>
       {@render leiste('eigen', drache)}
       {@render pause()}
       {@render leiste('gegner', gegner.name)}
@@ -189,32 +288,9 @@
   {/snippet}
 
   {#snippet unten()}
-    <p class="bericht" data-bericht>{bericht}</p>
-    <div class="kreuz" role="group" aria-label="Kommandos">
-      {#each KOMMANDOS as k (k)}
-        {@const abbruch = ek.istAbbruch(ab.zustand, 'eigen', k)}
-        {@const zuWenig = !abbruch && ab.zustand.eigen.kraft < KAMPF_ECHTZEIT.kosten[k]}
-        <!-- Drücken zählt sofort; `click` ohne Zeiger (detail 0) kommt von der Tastatur auf dem Knopf -->
-        <button
-          type="button" class="knopf leise" style:grid-area={k} class:blass={zuWenig} data-kommando={k}
-          onpointerdown={(e) => { e.preventDefault(); befehl(k); }}
-          onclick={(e) => { if (e.detail === 0) befehl(k); }}
-        >
-          <span><Piktogramm name={KNOPF[k].pfeil} /> {KNOPF[k].taste} · <strong>{KOMMANDO[k].name}</strong></span>
-          <span class="klein">{abbruch ? 'antäuschen' : zuWenig ? (ek.istAngriff(k) ? 'zu wenig Kraft' : 'wirkt halb') : KNOPF[k].gegen}</span>
-        </button>
-      {/each}
-      {#if mitAuge}
-        {@const uebrig = ab.zustand.eigen.augeUebrig > 0}
-        <button
-          type="button" class="knopf leise" style:grid-area="auge" class:blass={!uebrig} data-ruhiges-auge
-          onpointerdown={(e) => { e.preventDefault(); befehl('ruhigesAuge'); }}
-          onclick={(e) => { if (e.detail === 0) befehl('ruhigesAuge'); }}
-        >
-          <span><Piktogramm name="auge" /> <strong>Ruhiges Auge</strong></span>
-          <span class="klein">{auge > 0 ? 'wirkt' : uebrig ? 'Leertaste · einmal' : 'verbraucht'}</span>
-        </button>
-      {/if}
+    <div class="steuerung" class:voll class:zwei={zweispieler}>
+      {#each KREUZE as k (k.seite)}{@render steuerkreuz(k)}{/each}
+      <p class="bericht" data-bericht>{bericht}</p>
     </div>
   {/snippet}
 </Spielbuehne>
@@ -315,18 +391,54 @@
     white-space: nowrap;
     pointer-events: none;
   }
+  .steuerung {
+    display: grid;
+    gap: var(--a1) var(--a4);
+    align-items: center;
+    justify-content: center;
+  }
+  .steuerung.zwei {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .bericht {
+    grid-column: 1 / -1;
     margin: 0;
     max-width: none;
     min-height: 1.5em;
     text-align: center;
   }
+  /* Füllende Bühne: Der Bericht steht neben den Kommandos (bei zweien dazwischen), damit das Band flach bleibt */
+  .steuerung.voll {
+    grid-template-columns: minmax(0, 34rem) minmax(0, 20rem);
+  }
+  .steuerung.voll.zwei {
+    grid-template-columns: minmax(0, 32rem) minmax(6rem, 12rem) minmax(0, 32rem);
+  }
+  .steuerung.voll .bericht {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: left;
+  }
+  .steuerung.voll.zwei .bericht {
+    text-align: center;
+  }
   .kreuz {
     display: grid;
     grid-template-areas: '. odem auge' 'ausweichen abwehr vorstoss';
-    grid-template-columns: repeat(3, minmax(0, 13rem));
+    grid-template-columns: repeat(3, minmax(0, 11rem));
     gap: var(--a1);
     justify-content: center;
+  }
+  .kreuz.gespiegelt {
+    grid-template-areas: '. odem .' 'vorstoss abwehr ausweichen';
+  }
+  .taste {
+    display: inline-block;
+    min-width: 1.3em;
+    border: 1px solid currentcolor;
+    border-radius: var(--rund-klein);
+    font-size: 0.85em;
+    text-align: center;
   }
   .kreuz button {
     display: grid;
@@ -338,8 +450,24 @@
     line-height: 1.15;
     white-space: normal;
     touch-action: manipulation;
+    user-select: none;
   }
+  /* Daumen brauchen mehr Fläche */
+  @media (pointer: coarse) {
+    .kreuz button {
+      min-height: 3.2rem;
+    }
+  }
+  /* Zu wenig Kraft: zurückgenommen, aber lesbar; der Grund steht im Knopf */
   .kreuz button.blass {
-    opacity: 0.55;
+    opacity: 0.75;
+    filter: none;
+  }
+  /* Zu zweit ist weniger Platz: Ein Umbruch machte das Band höher und die Bühne kleiner */
+  .zwei .kreuz button {
+    padding: 0;
+    font-size: 0.95em;
+    letter-spacing: 0;
+    white-space: nowrap;
   }
 </style>

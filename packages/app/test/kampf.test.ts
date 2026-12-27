@@ -11,7 +11,7 @@ import { BAND_ORTE, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_ZEICHEN } from '
 import { DEMOS } from '../src/lib/demo.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 import type { Objekt } from '../src/raeume/typen.ts';
-import { BAND_REIHENFOLGE, ansageText, ausgangText, endTafel, fallendesBand, finteText, gangTafel, haengendeBaender, siegerDesKampfs, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
+import { BAND_REIHENFOLGE, ansageText, ausgangText, endTafel, fallendesBand, finteText, gangTafel, haengendeBaender, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
 import { uebungszielAusText, uebungszielName, uebungszielText } from '../src/lib/trainingsplatz.ts';
 
 function aufgabe(seed: number, auge = false, finte?: number): Kampfaufgabe {
@@ -163,19 +163,7 @@ describe('Texte des Kampfs', () => {
     }
   });
 
-  it('K.-o.-Kampf (Vorführstand „turnier“): LP-Verlauf, bänderfreie Texte, Übungskampf-Kurztext und Vorrunde', { timeout: 60_000 }, () => {
-    const koAufgabe: Kampfaufgabe = { ...aufgabe(5), art: 'ko' };
-    expect(kampfVerlauf(koAufgabe, []).gaenge).toEqual([]);
-    const zuege = testZuege(koAufgabe, 'gut', 5);
-    const fertig = kampfVerlauf(koAufgabe, zuege);
-    expect(fertig.vorbei).toBe(true);
-    expect(siegerDesKampfs(koAufgabe, fertig)).toBe(fertig.ergebnis!.sieger);
-    for (const g of fertig.gaenge) {
-      const t = ausgangText(g, 'Brocken', { eigen: 3, gegner: 3 }, undefined, 'ko');
-      expect(t).not.toMatch(/Band/i);
-      if (g.ausgang === 'gewonnen' || g.ausgang === 'verloren') expect(t).toMatch(/\d+ LP/);
-      expect(g.satz).not.toMatch(/Band/i);
-    }
+  it('K.-o.-Kampf: Übungsziel als Kurztext und Vorrunde im Vorführstand „turnier“', { timeout: 60_000 }, () => {
     const koZiel = uebungszielAusText('kampf-ko~D2~selbst')!;
     expect(koZiel).toEqual({ disziplin: 'kampf', art: 'ko', gegnerId: 'D2', fuehrung: 'selbst' });
     expect(uebungszielName(koZiel)).toBe('K.-o.-Kampf');
@@ -240,19 +228,15 @@ describe('Kennungen von Kern und Darstellung', () => {
 
 describe('Tafel des Richters', () => {
   const namen = { eigen: 'Aschklaue', gegner: 'Sturmschweif' };
-  const ohne = { eigen: 0, gegner: 0 };
 
   it('nennt nach jedem Gang den Drachen, der den Punkt bekommt, bei Namen (auch im Zweispieler-Kampf nie „dich“)', () => {
-    expect(gangTafel({ ausgang: 'gewonnen', schaden: ohne }, namen, 'baender')).toEqual({ fuer: 'eigen', titel: 'Punkt für', wert: 'Aschklaue' });
-    expect(gangTafel({ ausgang: 'verloren', schaden: ohne }, namen, 'baender')).toEqual({ fuer: 'gegner', titel: 'Punkt für', wert: 'Sturmschweif' });
-    expect(gangTafel({ ausgang: 'verloren', schaden: { eigen: 40, gegner: 0 } }, namen, 'ko')).toEqual({ fuer: 'gegner', titel: 'Treffer für', wert: 'Sturmschweif' });
+    expect(gangTafel({ ausgang: 'gewonnen' }, namen)).toEqual({ fuer: 'eigen', titel: 'Punkt für', wert: 'Aschklaue' });
+    expect(gangTafel({ ausgang: 'verloren' }, namen)).toEqual({ fuer: 'gegner', titel: 'Punkt für', wert: 'Sturmschweif' });
   });
 
-  it('sagt ohne Punkt, was geschah; gab es Streifschaden, heißt es nicht „Kein Treffer“', () => {
-    expect(gangTafel({ ausgang: 'standgehalten', schaden: ohne }, namen, 'baender')).toEqual({ fuer: 'keiner', titel: 'Kein Punkt', wert: 'Beide halten stand' });
-    expect(gangTafel({ ausgang: 'standgehalten', schaden: { eigen: 5, gegner: 7 } }, namen, 'ko')).toEqual({ fuer: 'keiner', titel: 'Schlagabtausch', wert: 'Beide halten stand' });
-    expect(gangTafel({ ausgang: 'standgehalten', schaden: { eigen: 0, gegner: 7 } }, namen, 'ko').titel).toBe('Streiftreffer');
-    expect(gangTafel({ ausgang: 'abgewartet', schaden: ohne }, namen, 'ko')).toEqual({ fuer: 'keiner', titel: 'Kein Treffer', wert: 'Beide warten ab' });
+  it('sagt ohne Punkt, was geschah', () => {
+    expect(gangTafel({ ausgang: 'standgehalten' }, namen)).toEqual({ fuer: 'keiner', titel: 'Kein Punkt', wert: 'Beide halten stand' });
+    expect(gangTafel({ ausgang: 'abgewartet' }, namen)).toEqual({ fuer: 'keiner', titel: 'Kein Punkt', wert: 'Beide warten ab' });
   });
 
   it('nennt am Ende den Sieger oder das Unentschieden', () => {

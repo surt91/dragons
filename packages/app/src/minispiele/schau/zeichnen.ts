@@ -7,6 +7,7 @@ import { MERKMAL_INFO, type Programm, type RichterFigur, SCHAU, type SchauMerkma
 import type { BildId } from '../../raeume/typen.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import { zeichnePult } from '../richterpult.ts';
+import { schriftImBild } from '../schrift.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
@@ -243,7 +244,7 @@ function zeichneRichter(ctx: CanvasRenderingContext2D, b: SchauBild): void {
     abgerundet(ctx, x - schildB / 2, boden - 32, schildB, 26, 5);
     ctx.fill();
     ctx.fillStyle = '#2a1f16';
-    ctx.font = `700 ${mehr ? 12 : 14}px "Atkinson Hyperlegible Next Variable", sans-serif`;
+    ctx.font = schriftImBild('schild', mehr ? 12 : 14);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(r.name, x, boden - 19, schildB - 10);
@@ -254,7 +255,7 @@ function zeichneRichter(ctx: CanvasRenderingContext2D, b: SchauBild): void {
 
 /** Das gerade gezeigte Schild hält der Richter links neben sich hoch; der Stab endet hinter dem Pult. */
 const HALTEN = { x: 398, mitteY: 70, breite: 104, hoehe: 74, hand: 168 };
-const SUMME = { breite: 132, hoehe: 90 };
+const SUMME = { breite: 132, hoehe: 90, kleinsteHoehe: 90 };
 /** Bewertete Teile steckt er links vor dem Pult in einer Reihe in den Boden. */
 const REIHE = { von: 72, abstand: 60, unten: 196, breite: 56, hoehe: 40, pflock: 16 };
 /** Das Pult des Gremiums reicht fast über die ganze Breite: Dort steckt die Reihe mittig vor dem Pult, nicht dahinter. */
@@ -270,6 +271,8 @@ interface Schild {
   readonly mitteY: number;
   readonly breite: number;
   readonly hoehe: number;
+  /** Kleinste Höhe, die das Schild im Lauf hat (in der Reihe): danach richtet sich die Schrift des Titels. */
+  readonly kleinsteHoehe: number;
   /** Unteres Ende des Stabs. */
   readonly stabBis: number;
   readonly titel: string;
@@ -277,6 +280,9 @@ interface Schild {
   readonly deckkraft: number;
   readonly hervor: boolean;
 }
+
+/** Schriftgröße des Titels auf einem Schild dieser Höhe. */
+const titelGroesse = (hoehe: number): number => Math.round(hoehe * 0.21);
 
 function papptafel(ctx: CanvasRenderingContext2D, s: Schild, bewegung: boolean, zeit: number): void {
   if (s.deckkraft <= 0) return;
@@ -313,10 +319,10 @@ function papptafel(ctx: CanvasRenderingContext2D, s: Schild, bewegung: boolean, 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#55432f';
-  ctx.font = `600 ${Math.round(h * 0.21)}px "Atkinson Hyperlegible Next Variable", sans-serif`;
+  ctx.font = schriftImBild('schild', titelGroesse(h), titelGroesse(s.kleinsteHoehe));
   ctx.fillText(s.titel, 0, -h * 0.27, b - 8);
   ctx.fillStyle = s.hervor ? '#a1261b' : '#2a1f16';
-  ctx.font = `700 ${Math.round(h * 0.44)}px "Fraunces Variable", Georgia, serif`;
+  ctx.font = schriftImBild('anzeige', Math.round(h * 0.48));
   ctx.fillText(s.wert, 0, h * 0.15, b - 8);
   ctx.restore();
 }
@@ -328,7 +334,7 @@ function uebergang(zeit: number, ab: number, bewegung: boolean): number {
 }
 
 /** Ein hochgehaltenes Schild: hebt sich ab `ab` aus dem Pult, senkt sich ab `senken` wieder. */
-function hochgehalten(zeit: number, ab: number, senken: number, bewegung: boolean, groesse: { breite: number; hoehe: number }, titel: string, wert: string): Schild {
+function hochgehalten(zeit: number, ab: number, senken: number, bewegung: boolean, groesse: { breite: number; hoehe: number; kleinsteHoehe: number }, titel: string, wert: string): Schild {
   const hoch = Math.min(uebergang(zeit, ab, bewegung), 1 - uebergang(zeit, senken, bewegung));
   return {
     x: HALTEN.x, mitteY: HALTEN.mitteY + (1 - hoch) * 60, ...groesse, stabBis: HALTEN.hand,
@@ -356,7 +362,7 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
       const wert = punkteText(t.punkte);
       if (zeit < ab) continue;
       if (zeit < fertig) {
-        gehalten.push(hochgehalten(zeit, ab, Infinity, bewegung, HALTEN, titel, wert));
+        gehalten.push(hochgehalten(zeit, ab, Infinity, bewegung, { ...HALTEN, kleinsteHoehe: reihe.hoehe }, titel, wert));
         continue;
       }
       // Vom Halten in die Reihe: Lage und Größe gleiten hinüber
@@ -365,7 +371,7 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
       const zielY = reihe.unten - reihe.pflock - reihe.hoehe / 2;
       const mix = (a: number, z: number) => a + (z - a) * u;
       gesteckt.push({
-        x: mix(HALTEN.x, zielX), mitteY: mix(HALTEN.mitteY, zielY), breite: mix(HALTEN.breite, reihe.breite), hoehe: mix(HALTEN.hoehe, reihe.hoehe),
+        x: mix(HALTEN.x, zielX), mitteY: mix(HALTEN.mitteY, zielY), breite: mix(HALTEN.breite, reihe.breite), hoehe: mix(HALTEN.hoehe, reihe.hoehe), kleinsteHoehe: reihe.hoehe,
         stabBis: mix(HALTEN.hand, reihe.unten), titel, wert, deckkraft: 1 - weg, hervor: false,
       });
     }
@@ -381,7 +387,7 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
     if (programm.gremium.length > 1 && einzel && einzel.length === programm.gremium.length) {
       einzel.forEach((pkt, idx) => {
         const rx = GREMIUM_X[idx] ?? 480;
-        const schild = hochgehalten(zeit, von + idx * 0.08, bis - HEBEN - 0.2, bewegung, { breite: 102, hoehe: 74 }, `Runde ${pause.runde + 1}`, punkteText(pkt, true));
+        const schild = hochgehalten(zeit, von + idx * 0.08, bis - HEBEN - 0.2, bewegung, { breite: 102, hoehe: 74, kleinsteHoehe: 74 }, `Runde ${pause.runde + 1}`, punkteText(pkt, true));
         gehalten.push({ ...schild, x: rx - 46 });
       });
     } else {
@@ -595,7 +601,7 @@ function funkeln(ctx: CanvasRenderingContext2D, x: number, y: number, r: number,
 // ------------------------------------------------------------------ Sprechblase
 
 function sprechblase(ctx: CanvasRenderingContext2D, x: number, y: number, text: string): void {
-  ctx.font = '600 17px "Atkinson Hyperlegible Next Variable", sans-serif';
+  ctx.font = schriftImBild('schild', 17);
   const b = Math.min(360, ctx.measureText(text).width + 28);
   const h = 38;
   ctx.fillStyle = 'rgba(251, 246, 234, 0.97)';
@@ -679,7 +685,7 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.fillStyle = '#5b4936';
-  ctx.font = '600 12px "Atkinson Hyperlegible Next Variable", sans-serif';
+  ctx.font = schriftImBild('schild', 12);
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.fillText('Takt', L.ziel - 32, mitteY);
@@ -729,7 +735,7 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
     const a = 1 - (zeit - b.rueckmeldung.zeit) / 0.7;
     const y = L.y - 26 - (b.bewegung ? (1 - a) * 10 : 0);
     ctx.globalAlpha = Math.min(1, a * 1.5);
-    ctx.font = '700 20px "Fraunces Variable", Georgia, serif';
+    ctx.font = schriftImBild('anzeige', 20);
     const text = b.rueckmeldung.gut ? `${b.rueckmeldung.text}!` : b.rueckmeldung.text;
     const breite = ctx.measureText(text).width + 26;
     ctx.fillStyle = 'rgba(251, 246, 234, 0.95)';
@@ -791,7 +797,7 @@ function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild, vorn: b
       ctx.restore();
     }
     // Kompaktes Namensfähnchen über dem Finalgegner
-    ctx.font = '700 12px "Atkinson Hyperlegible Next Variable", sans-serif';
+    ctx.font = schriftImBild('schild', 12);
     const tw = Math.min(130, ctx.measureText(g.name).width + 16);
     ctx.fillStyle = 'rgba(251, 246, 234, 0.9)';
     ctx.strokeStyle = 'rgba(74, 50, 28, 0.6)';
@@ -846,7 +852,7 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
   const bisTakt = zeit >= programm.erscheinung.ende && zeit < ersterTakt ? ersterTakt - zeit : pause?.naechsterTakt ? pause.rest : null;
   if (bisTakt !== null) {
     const rest = Math.ceil(bisTakt - 1e-6);
-    ctx.font = '700 84px "Fraunces Variable", Georgia, serif';
+    ctx.font = schriftImBild('anzeige', 84);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(251, 246, 234, 0.92)';

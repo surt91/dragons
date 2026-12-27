@@ -16,6 +16,7 @@ export const RING_DEKO_KO: readonly RingDeko[] = ['kreidekreis', 'feuerschalen']
 import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type FigurenPlatz, type Kampffigur } from './figur.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import { zeichnePult } from '../richterpult.ts';
+import { schriftImBild } from '../schrift.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 export const KAMPF_BREITE = 960;
@@ -405,7 +406,7 @@ function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: Kam
   const text = `−${sch.wert}`;
   ctx.save();
   ctx.globalAlpha = deckkraft;
-  ctx.font = sch.streif ? '700 22px Georgia, serif' : '700 30px Georgia, serif';
+  ctx.font = schriftImBild('anzeige', sch.streif ? 22 : 30);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const breite = Math.max(sch.streif ? 54 : 68, ctx.measureText(text).width + 22);

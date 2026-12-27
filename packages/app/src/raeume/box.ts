@@ -1,10 +1,11 @@
 /**
  * Boxansicht eines eigenen Drachen: der Drache groß (Pose nach Zustand, Raumklasse `box` in drachenmassstab.ts), Porträt im Rahmen, Namensschild mit
- * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste und Ball für die Zuwendung (Schwerpunkte der Jahreszeit
- * und besondere Tage: Bürste – Pflegen, Ball – Spielen und Ausflug), Sattel für die Techniken,
+ * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste und Ball als kleine Gesten ohne Wirkung (`lib/gesten.ts`, ADR 0061);
+ * der Drache selbst führt zur Zuwendung (Ausflug, Technik), der Sattel für die Techniken,
  * Trog mit dem Futterplan. Pfeile am Namensschild führen zum vorigen und nächsten Drachen (lib/blaettern.ts). Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
-import { type Drache, type SchwerpunktArt, ehrentitel, lebensphase, pokale, pruefeTechnikUeben, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
+import { type Drache, ehrentitel, lebensphase, pokale, pruefeTechnikUeben, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
+import type { Geste } from '../lib/gesten.ts';
 import { blaetterziele } from '../lib/blaettern.ts';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
@@ -102,9 +103,8 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   });
 
   const info = sichtbareInfo(s, d.id);
-  const zuwendung = (taetigkeit: SchwerpunktArt, text: string) => ({
-    text,
-    aktion: fenster({ art: 'zuwendung', zielId: d.id, taetigkeit }), zeiger: 'benutzen' as const,
+  const geste = (welche: Geste, text: string) => ({
+    text, aktion: { art: 'geste', geste: welche, drachenId: d.id } as const, zeiger: 'benutzen' as const,
   });
   const gegenstand = (id: 'pergament' | 'lebensbuch' | 'buerste' | 'ball' | 'sattel', hotspot: Objekt['hotspot']) => {
     const a = anker(v, id);
@@ -116,8 +116,8 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   gegenstand('pergament', { text: `Steckbrief von ${name}`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' });
   gegenstand('lebensbuch', { text: `Lebensbuch von ${name}`, aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'lebensbuch' }), zeiger: 'ansehen' });
   if (eigen) {
-    gegenstand('buerste', zuwendung('pflegen', 'Bürste: Pflegen'));
-    gegenstand('ball', zuwendung('spielen', 'Ball: Spielen, Ausflug'));
+    gegenstand('buerste', geste('buerste', `Bürste: ${name} bürsten`));
+    gegenstand('ball', geste('ball', `Ball: mit ${name} spielen`));
     // Der Sattel führt immer zu den Techniken; geht Üben gerade nicht, sagt er schon hier, warum
     const grund = pruefeTechnikUeben(s, d.id);
     gegenstand('sattel', { text: `Sattel: Kampftechnik üben${grund ? ` – ${grund}` : ''}`, aktion: fenster({ art: 'technik', drachenId: d.id }), zeiger: 'benutzen' });

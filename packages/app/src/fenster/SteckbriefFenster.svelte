@@ -190,7 +190,7 @@
           <WertZeile name="Stufe: {info.bindung.name}" wert={{ art: 'exakt', wert: info.bindung.wert }} />
           <p class="klein">{info.bindung.naechsteStufeAb !== null ? `Nächste Stufe ab ${info.bindung.naechsteStufeAb}.` : 'Seelenband, die höchste Stufe.'}</p>
           <p class="klein">Stimmung<Info von="stimmung" />: <strong>{info.stimmung.name}</strong></p>
-          <p class="klein">Schwerpunkte<Info von="schwerpunkt" />: <strong>{info.schwerpunkte.length ? info.schwerpunkte.join(', ') : 'keiner'}</strong>{info.reitbar ? ' · lässt sich reiten' : ''}{info.begleiter ? ' · begleitet dich auf dem Hof' : ''}</p>
+          <p class="klein">Vorhaben<Info von="vorhaben" />: <strong>{info.vorhaben ?? 'keines'}</strong>{info.reitbar ? ' · lässt sich reiten' : ''}{info.begleiter ? ' · begleitet dich auf dem Hof' : ''}</p>
           <h3>Eigenheiten<Info von="eigenheit" /></h3>
           {#if !info.eigenheiten.festgelegt}
             <p class="klein leise">Noch unbekannt.</p>

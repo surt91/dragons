@@ -119,7 +119,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   }),
   steckbrief: (f, schliessen) => zeige(SteckbriefFenster, { drachenId: f.drachenId, reiter: f.reiter, schliessen }),
   vergleich: (f, schliessen) => zeige(VergleichFenster, { drachenId: f.drachenId, mit: f.mit, schliessen }),
-  zuwendung: (f, schliessen) => zeige(ZuwendungFenster, { zielId: f.zielId, taetigkeit: f.taetigkeit, schliessen }),
+  zuwendung: (f, schliessen) => zeige(ZuwendungFenster, { zielId: f.zielId, schliessen }),
   name: (f, schliessen) => zeige(NameFenster, { drachenId: f.drachenId, schliessen }),
   futterplan: (f, schliessen) => zeige(FutterplanFenster, { drachenId: f.drachenId, schliessen }),
   plaene: (_, schliessen) => zeige(PlaeneFenster, { schliessen }),

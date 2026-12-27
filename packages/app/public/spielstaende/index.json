@@ -2,7 +2,7 @@
   {
     "datei": "jahr-3-fruehling.json",
     "titel": "Jahr 3, Frühling",
-    "beschreibung": "Die ersten eigenen Jungtiere sind erwachsen. 4 Drachen im Stall, Ruf 25.",
+    "beschreibung": "Die ersten eigenen Jungtiere sind erwachsen. 3 Drachen im Stall, Ruf 25.",
     "jahr": 3,
     "jahreszeit": "Frühling",
     "woche": 1
@@ -10,7 +10,7 @@
   {
     "datei": "jahr-8-fruehling.json",
     "titel": "Jahr 8, Frühling",
-    "beschreibung": "Das Gestüt ist gewachsen. 6 Drachen im Stall, Ruf 34.",
+    "beschreibung": "Das Gestüt ist gewachsen. 6 Drachen im Stall, Ruf 47.",
     "jahr": 8,
     "jahreszeit": "Frühling",
     "woche": 1
@@ -18,9 +18,9 @@
   {
     "datei": "vor-dem-abschied.json",
     "titel": "Vor dem Abschied (Jahr 31)",
-    "beschreibung": "Kupferflug ist 33 Jahre alt und nimmt in 4 Wochen Abschied. 8 Drachen im Stall, 4 auf der Sonnenwiese, Ruf 60.",
+    "beschreibung": "Kupferflug ist 33 Jahre alt und nimmt in 2 Wochen Abschied. 10 Drachen im Stall, 4 auf der Sonnenwiese, Ruf 100.",
     "jahr": 31,
     "jahreszeit": "Sommer",
-    "woche": 8
+    "woche": 10
   }
 ]

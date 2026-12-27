@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, bereiteStartVor, bestaetigeZuwendung, eigeneDrachen, festtagInWoche, haltInfo, kalender, neuesSpiel,
-  nennungen, pruefeStart, weiter, werteStartAus,
+  type Spielstand, bereiteStartVor, eigeneDrachen, festtagInWoche, haltInfo, kalender, neuesSpiel,
+  nennungen, pruefeStart, pruefeVorhaben, waehleVorhaben, weiter, werteStartAus,
 } from '@drachen/kern';
 import { haltKurz, haltZiel, istOffen, leistenAnlass, offeneHalte, rueckfragen } from '../src/lib/halte.ts';
 import { RAUM_IDS, danebenSchliesst, fensterAusText, wegklickbar } from '../src/lib/fenster.ts';
@@ -26,19 +26,19 @@ function festtagSpielen(s0: Spielstand): Spielstand {
 const stand0 = neuesSpiel(1);
 
 describe('Halte in der Oberfläche', () => {
-  it('Spielstart: Plan der Jahreszeit ist offen, „Weiter“ fragt nach – nach der Bestätigung nicht mehr', () => {
+  it('Spielstart: Plan der Jahreszeit ist offen, „Weiter“ fragt nach – mit einem Vorhaben nicht mehr', () => {
     const s = neuesSpiel(7);
     const offen = offeneHalte(s);
     expect(offen.map((h) => h.art)).toContain('jahreszeit');
     expect(haltZiel(s, offen.find((h) => h.art === 'jahreszeit')!).fenster).toEqual({ art: 'jahreszeit' });
     expect(rueckfragen(s).map((r) => r.halt.art)).toEqual(['jahreszeit']);
-    const b = bestaetigeZuwendung(s);
+    const b = waehleVorhaben(s, 'wanderzeit');
     expect(offeneHalte(b)).toHaveLength(0);
     expect(rueckfragen(b)).toHaveLength(0);
   });
 
   it('ein ganzes Jahr: jeder Halt führt an einen gültigen Ort, Festtage sind nach dem Austragen erledigt', () => {
-    let s = bestaetigeZuwendung(neuesSpiel(11));
+    let s = waehleVorhaben(neuesSpiel(11), 'wanderzeit');
     const arten = new Set<string>();
     let festtage = 0;
     for (let i = 0; i < 60 && kalender(s.woche).jahr === 1; i++) {
@@ -69,7 +69,7 @@ describe('Halte in der Oberfläche', () => {
         expect(anlass.text).toMatch(/ (nächste Woche|in \d+ Wochen)$/);
         expect(anlass.ziel.fenster?.art).toBe('anschlagbrett');
       }
-      s = bestaetigeZuwendung(s);
+      if (pruefeVorhaben(s, 'wanderzeit') === null) s = waehleVorhaben(s, 'wanderzeit');
     }
     expect(kalender(s.woche).jahr).toBe(2);
     expect(festtage).toBe(8);

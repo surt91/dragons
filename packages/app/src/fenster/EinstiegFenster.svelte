@@ -60,7 +60,7 @@
     {#if szenario}<p data-einstieg-szenario><strong>{szenario.ziel}</strong><Info von="szenario" /></p>{/if}
     {#if lehrgen}<p>Ihre Jungen werden bernsteinfarben, golden oder zitronengelb.<Info von="grundton" /></p>{/if}
     <ol class="schritte">
-      <li><strong>Plan der Jahreszeit</strong><Info von="planDerJahreszeit" />: Verteile deine fünf Schwerpunkte<Info von="schwerpunkt" />.</li>
+      <li><strong>Plan der Jahreszeit</strong><Info von="planDerJahreszeit" />: Nimm dir etwas für den Frühling vor<Info von="vorhaben" />.</li>
       <li><strong>Weiter</strong><Info von="weiter" />: Die Zeit läuft bis zum nächsten Halt<Info von="halt" />.</li>
       <li><strong>Festtag</strong><Info von="festtag" />: Melde deine Drachen am Anschlagbrett in der Stadt an.</li>
     </ol>

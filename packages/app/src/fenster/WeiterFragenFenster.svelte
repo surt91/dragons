@@ -4,7 +4,7 @@
   laufen, „Noch nicht“ schließt nur.
 -->
 <script lang="ts">
-  import { bestaetigeZuwendung, offenerSelbstStart } from '@drachen/kern';
+  import { offenerSelbstStart } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -19,12 +19,10 @@
   let { einzel, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const fragen = $derived(rueckfragen(s));
-  const planOffen = $derived(fragen.some((f) => f.halt.art === 'jahreszeit'));
 
   // Werte vor dem Schließen festhalten: danach gibt es die Eigenschaften des Fensters nicht mehr.
-  function weiter(planBestaetigen: boolean): void {
+  function weiter(): void {
     const nurEine = einzel;
-    if (planBestaetigen) spiel.tue((st) => bestaetigeZuwendung(st));
     schliessen();
     oberflaeche.weiter(nurEine, true);
   }
@@ -49,8 +47,7 @@
     {/each}
   </ul>
   {#snippet fuss()}
-    {#if planOffen}<button class="knopf moos" type="button" onclick={() => weiter(true)}><Piktogramm name="haken" /> Bestätigen, weiter</button>{/if}
-    <button class="knopf leise" type="button" onclick={() => weiter(false)}><Piktogramm name="pfeilRechts" /> Trotzdem weiter</button>
+    <button class="knopf leise" type="button" onclick={weiter}><Piktogramm name="pfeilRechts" /> Trotzdem weiter</button>
     <button class="knopf leise" type="button" onclick={schliessen}>Noch nicht</button>
   {/snippet}
 </Fenster>

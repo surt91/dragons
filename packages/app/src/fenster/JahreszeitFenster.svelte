@@ -1,132 +1,150 @@
 <!--
   Plan der Jahreszeit (Wandkalender, Schiefertafel, Leiste, Taste J; öffnet sich beim Halt zu Beginn jeder Jahreszeit):
-  die fünf Schwerpunkte der Zuwendung – je Drache und Tätigkeit (Pflegen, Spielen; ADR 0037) mit + und − verteilt –,
-  Hinweise auf frei gewordene Schwerpunkte, die besonderen Tage der Jahreszeit und die Bestätigung. „Ausflug …“ und
-  „Technik …“ führen je Drache gleich zur Wahl; ein begonnener Ausflug wird hier fortgesetzt. Die Schwerpunkte wirken jede
-  Woche, bis man sie umstellt. Futterpläne und Training (ADR 0039) haben eigene Fenster.
+  Rückblick auf das vorige Vorhaben, die Wahl des neuen (ADR 0061: zwei feste, zwei der Jahreszeit, meist mit einem
+  Drachen) und die besonderen Tage. „Ausflug …“ und „Technik …“ führen je Drache gleich zur Wahl; ein begonnener Ausflug
+  wird hier fortgesetzt. In der Woche der Wahl lässt sie sich noch ändern. Regeln, Gründe und Texte: `jahreszeitplan`.
+  Haken: `data-vorhaben` (Karte), `data-vorhaben-gewaehlt`, `data-vorhaben-drache`, `data-plan-drache`.
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import {
-    type BesondererTagArt, type MoeglicherSchwerpunkt, type Schwerpunkt, type SchwerpunktArt, bestaetigeZuwendung, bindungsstufeDef, eigeneDrachen,
-    kalender, laufenderAusflug, lebensphase, moeglicheZuwendung, schwerpunktText, setzeSchwerpunkt, zuwendungsplan,
+    type BesondererTagArt, type VorhabenAngebot, type VorhabenId, bindungsstufeDef, eigeneDrachen, jahreszeitplan, kalender, laufenderAusflug,
+    lebensphase, moeglicheTage, waehleVorhaben,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import type { FensterAuftrag } from '../lib/fenster.ts';
-  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { kurzname } from '../raeume/hilfen.ts';
+  import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { jahreszeitName, phaseName } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
-  const plan = $derived(zuwendungsplan(s));
+  const plan = $derived(jahreszeitplan(s));
   const datum = $derived(kalender(s.woche));
   const tage = $derived(plan.besondereTage);
-  const drachen = $derived(eigeneDrachen(s).map((d) => ({ d, ...moeglicheZuwendung(s, d.id) })));
+  const drachen = $derived(eigeneDrachen(s).map((d) => ({ d, tage: moeglicheTage(s, d.id) })));
   /** Drache, dessen begonnener Ausflug noch auf eine Wahl wartet. */
   const unterwegs = $derived(laufenderAusflug(s)?.drachenId);
   const eierImNest = $derived(Object.values(s.eier).filter((e) => e.zustand === 'nest'));
-  const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
   const restWochen = $derived(tage.letzteWoche - s.woche + 1);
-  /** Erklärung je Tätigkeit (Pflegen, Spielen). */
-  const TAETIGKEIT_INFO: Readonly<Record<SchwerpunktArt, InfoSchluessel>> = { pflegen: 'pflegen', spielen: 'spielen' };
-  /** Spalten in der Reihenfolge des Kerns (`moeglicheZuwendung`: Pflegen, Spielen). */
-  const SPALTEN = $derived((drachen[0]?.schwerpunkte ?? []).map((m): { name: string; info: InfoSchluessel } => ({
-    name: m.name, info: TAETIGKEIT_INFO[m.schwerpunkt.taetigkeit],
-  })));
+
+  let aendern = $state(false);
+  let auswahl = $state<VorhabenId | null>(null);
+  let ziel = $state<string | null>(null);
+  let drachenwahl: HTMLElement | undefined = $state();
+  const zeigtWahl = $derived(plan.vorhaben === null || (aendern && plan.festGrund === null));
+  const gewaehlt = $derived(plan.angebot.find((a) => a.id === auswahl) ?? null);
+  /** Warum sich die Auswahl noch nicht vornehmen lässt. */
+  const fehlt = $derived(!gewaehlt ? 'Wähle ein Vorhaben.' : gewaehlt.kandidaten.length > 0 && !ziel ? 'Wähle einen Drachen.' : null);
+
+  /** Symbol je Vorhaben. */
+  const SYMBOL: Readonly<Record<VorhabenId, string>> = {
+    kennenlernen: 'auge', wanderzeit: 'karte', jungenzeit: 'ei', fruehjahrsputz: 'stall', badetage: 'herz', flugsommer: 'fluegel',
+    grosseSchau: 'pokal', spurensuche: 'schatz', feuergeschichten: 'buch', winterbesuch: 'person',
+  };
+
+  function waehle(a: VorhabenAngebot): void {
+    if (a.grund !== null || auswahl === a.id) return;
+    auswahl = a.id;
+    const frei = a.kandidaten.filter((k) => k.grund === null);
+    ziel = frei.length === 1 ? frei[0]!.drachenId : null;
+    // In niedrigen Fenstern liegt die Wahl des Drachen sonst unter dem Rand
+    void tick().then(() => drachenwahl?.scrollIntoView({ block: 'nearest' }));
+  }
+
+  function vornehmen(): void {
+    if (!gewaehlt || fehlt) return;
+    const { id } = gewaehlt;
+    const mit = ziel;
+    const drache = gewaehlt.kandidaten.find((k) => k.drachenId === mit);
+    const was = `${gewaehlt.name}${drache ? ` mit ${drache.name}` : ''}`;
+    if (spiel.tue((st) => waehleVorhaben(st, id, mit), `Dein Vorhaben für den ${jahreszeitName(plan.jahreszeit)}: ${was}.`)) schliessen();
+  }
 
   /** Knopf je Art des besonderen Tags; `fortsetzen` heißt er, solange dieser Drache damit unterwegs ist. */
   const TAG_KNOPF = {
     ausflug: { text: 'Ausflug …', fortsetzen: 'Fortsetzen', zeichen: 'fluegel', fenster: (drachenId) => ({ art: 'ausflug', drachenId }) },
     technik: { text: 'Technik …', fortsetzen: null, zeichen: 'blitz', fenster: (drachenId) => ({ art: 'technik', drachenId }) },
   } as const satisfies Readonly<Record<BesondererTagArt, { text: string; fortsetzen: string | null; zeichen: string; fenster: (drachenId: string) => FensterAuftrag }>>;
-
-  const gleich = (a: Schwerpunkt, b: Schwerpunkt) => a.ziel === b.ziel && a.taetigkeit === b.taetigkeit;
-
-  function plus(m: MoeglicherSchwerpunkt, name: string): void {
-    if (freierPlatz === undefined) return;
-    spiel.tue((st) => setzeSchwerpunkt(st, freierPlatz, m.schwerpunkt), `${name}: ${m.name} eingeplant.`);
-  }
-  function minus(sp: Schwerpunkt): void {
-    const p = [...plan.plaetze].reverse().find((x) => x.schwerpunkt && gleich(x.schwerpunkt, sp));
-    if (p) spiel.tue((st) => setzeSchwerpunkt(st, p.platz, null));
-  }
-  const plusGrund = (m: MoeglicherSchwerpunkt): string | null => m.grund ?? (freierPlatz === undefined ? 'Alle fünf Schwerpunkte sind vergeben – nimm erst einen heraus.' : null);
-
-  function bestaetigen(): void {
-    spiel.tue((st) => bestaetigeZuwendung(st), `Plan für den ${jahreszeitName(plan.jahreszeit)} bestätigt.`);
-    schliessen();
-  }
 </script>
 
-<Fenster
-  breite="breit"
-  titel="Plan der Jahreszeit"
-  untertitel="{jahreszeitName(plan.jahreszeit)}, Jahr {datum.jahr} · {plan.bestaetigt ? 'bestätigt' : 'noch offen'}"
-  onschliessen={schliessen}
->
-  <h3 class="erste">Schwerpunkte<Info von="schwerpunkt" /> <span class="klein leise">{plan.frei} von 5 frei</span></h3>
-  {#each plan.hinweise as h (h.platz)}
-    <p class="klein"><Piktogramm name="warnung" /> Frei geworden: {h.name}, {schwerpunktText(h.vorher)} – {h.grund}</p>
-  {/each}
+<Fenster breite="breit" titel="Plan der Jahreszeit" untertitel="{jahreszeitName(plan.jahreszeit)}, Jahr {datum.jahr}" onschliessen={schliessen}>
+  {#if plan.rueckblick}
+    {@const brief = plan.rueckblick}
+    <p class="rueckblick" data-rueckblick>
+      <Piktogramm name="brief" /> <span><strong>{brief.betreff}</strong></span>
+      <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: brief.id })}>Brief lesen</button>
+    </p>
+  {/if}
 
-  <ol class="plaetze" aria-label="Die fünf Schwerpunkte">
-    {#each plan.plaetze as p (p.platz)}
-      <li class:frei={!p.schwerpunkt} class:wirkt-nicht={p.grund !== null} data-schwerpunktplatz={p.schwerpunkt ? 'belegt' : 'frei'}>
-        <span class="nummer" aria-hidden="true">{p.platz + 1}</span>
-        <span class="text">{p.schwerpunkt ? p.text : 'frei'}{#if p.grund}<span class="unsichtbar"> – wirkt gerade nicht: {p.grund}</span>{/if}</span>
-        {#if p.grund}<span class="warnung" title={p.grund} aria-hidden="true"><Piktogramm name="warnung" /></span>{/if}
-        {#if p.schwerpunkt}
-          <button class="weg" type="button" title="Freigeben" aria-label="Schwerpunkt {p.platz + 1} freigeben" onclick={() => spiel.tue((st) => setzeSchwerpunkt(st, p.platz, null))}>
-            <span aria-hidden="true">×</span>
+  <h3 class="erste">Vorhaben<Info von="vorhaben" /></h3>
+  {#if plan.entfallen}<p class="klein"><Piktogramm name="warnung" /> {plan.entfallen.grund} Du kannst dir etwas Neues vornehmen.</p>{/if}
+
+  {#if zeigtWahl}
+    <ul class="vorhaben" aria-label="Vorhaben zur Wahl">
+      {#each plan.angebot as a (a.id)}
+        <li>
+          <button
+            class="karte" class:gewaehlt={auswahl === a.id} type="button" aria-pressed={auswahl === a.id} aria-disabled={a.grund !== null}
+            data-vorhaben={a.id} onclick={() => waehle(a)}
+          >
+            <span class="symbol"><Piktogramm name={auswahl === a.id ? 'haken' : SYMBOL[a.id]} groesse="1.6rem" /></span>
+            <span class="inhalt">
+              <strong>{a.name}</strong>
+              <span class="klein">{a.beschreibung}</span>
+              {#if a.grund}<span class="klein leise">⚠ {a.grund}</span>{/if}
+            </span>
           </button>
-        {/if}
-      </li>
-    {/each}
-  </ol>
-  {#each plan.plaetze.filter((p) => p.grund) as p (p.platz)}
-    <p class="klein"><Piktogramm name="warnung" /> {p.text} wirkt gerade nicht: {p.grund}</p>
-  {/each}
+        </li>
+      {/each}
+    </ul>
+    {#if gewaehlt && gewaehlt.kandidaten.length > 0}
+      <p class="mit-wem" id="mit-wem">{gewaehlt.name}: mit wem?</p>
+      <div class="kandidaten" bind:this={drachenwahl} role="group" aria-labelledby="mit-wem">
+        {#each gewaehlt.kandidaten as k (k.drachenId)}
+          <button
+            class="kandidat" class:gewaehlt={ziel === k.drachenId} type="button" aria-pressed={ziel === k.drachenId} disabled={k.grund !== null}
+            title={k.grund ?? undefined} data-vorhaben-drache={k.drachenId} onclick={() => (ziel = k.drachenId)}
+          >
+            <DrachenKopf aussehen={drachenAussehen(s, k.drachenId)} groesse={40} gedaempft={k.grund !== null} />
+            <span>{#if ziel === k.drachenId}<Piktogramm name="haken" /> {/if}{k.name}{#if k.gern}<br /><span class="klein"><Piktogramm name="herz" /> tut das gern</span>{/if}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
+  {:else if plan.vorhaben}
+    {@const v = plan.vorhaben}
+    <div class="karte gewaehlt fest" data-vorhaben-gewaehlt={v.id}>
+      {#if v.ziel}<DrachenKopf aussehen={drachenAussehen(s, v.ziel)} groesse={56} />{:else}<span class="symbol"><Piktogramm name={SYMBOL[v.id]} groesse="1.6rem" /></span>{/if}
+      <span class="inhalt">
+        <strong>{v.name}{v.zielName ? ` mit ${v.zielName}` : ''}</strong>
+        <span class="klein">{v.beschreibung}</span>
+      </span>
+      {#if plan.festGrund === null}<button class="knopf leise klein" type="button" onclick={() => (aendern = true)}>Ändern</button>{/if}
+    </div>
+  {/if}
 
+  <h3><Piktogramm name="stern" /> Besondere Tage<Info von="besondererTag" /></h3>
+  <p>
+    Noch <strong>{tage.uebrig} von {tage.gesamt}</strong>,
+    {restWochen <= 1 ? 'nur noch diese Woche.' : `gültig bis Woche ${kalender(tage.letzteWoche).wocheImJahr}.`}
+  </p>
   <table class="tabelle verteilung">
-    <thead>
-      <tr><th scope="col">Drache</th>{#each SPALTEN as sp (sp.name)}<th scope="col">{sp.name}{#if sp.info}<Info von={sp.info} />{/if}</th>{/each}<th scope="col">Besondere Tage</th></tr>
-    </thead>
     <tbody>
-      {#each drachen as { d, schwerpunkte, besondereTage } (d.id)}
+      {#each drachen as { d, tage: moeglich } (d.id)}
         <tr data-plan-drache={d.id}>
           <th scope="row">
             {kurzname(d)}
             <span class="klein leise meta">{d.status === 'ruhestand' ? 'Ruhestand' : phaseName(lebensphase(d, s.woche))}{d.kinderstube ? ' · Kinderstube' : ''} · {bindungsstufeDef(d.bindung).name}</span>
           </th>
-          {#each schwerpunkte as m (m.name)}
-            <td>
-              {#if m.grund && m.imPlan === 0}
-                <span class="leise" title={m.grund}>–<span class="unsichtbar">{m.name} für {kurzname(d)} geht nicht: {m.grund}</span></span>
-              {:else}
-                <span class="zaehler">
-                  <button class="knopf leise klein rund" type="button" disabled={m.imPlan === 0} aria-label="{m.name} für {kurzname(d)}: einen weniger" onclick={() => minus(m.schwerpunkt)}>−</button>
-                  <strong class="ziffern" aria-label="{m.imPlan} × {m.name}">{m.imPlan}</strong>
-                  <button
-                    class="knopf leise klein rund"
-                    type="button"
-                    disabled={plusGrund(m) !== null}
-                    title={plusGrund(m) ?? `${m.name} für ${kurzname(d)} einplanen`}
-                    data-plan-mehr={m.schwerpunkt.taetigkeit}
-                    aria-label="{m.name} für {kurzname(d)}: einen mehr{plusGrund(m) ? ` (geht nicht: ${plusGrund(m)})` : ''}"
-                    onclick={() => plus(m, kurzname(d))}
-                  >+</button>
-                </span>
-              {/if}
-            </td>
-          {/each}
           <td>
             <span class="tagesknoepfe">
-              {#each besondereTage as t (t.art)}
+              {#each moeglich as t (t.art)}
                 {@const knopf = TAG_KNOPF[t.art]}
                 {@const fortsetzen = unterwegs === d.id ? knopf.fortsetzen : null}
                 <Aktionsknopf art="leise klein" grund={fortsetzen ? null : t.grund} onclick={() => oberflaeche.oeffne(knopf.fenster(d.id))}>
@@ -139,12 +157,6 @@
       {/each}
     </tbody>
   </table>
-
-  <h3><Piktogramm name="stern" /> Besondere Tage<Info von="besondererTag" /></h3>
-  <p>
-    Noch <strong>{tage.uebrig} von {tage.gesamt}</strong>,
-    {restWochen <= 1 ? 'nur noch diese Woche.' : `gültig bis Woche ${kalender(tage.letzteWoche).wocheImJahr}.`}
-  </p>
   {#if tage.genutzt.length > 0}
     <ul class="klein">{#each tage.genutzt as t, i (i)}<li>Woche {kalender(t.woche).wocheImJahr}: {t.text}</li>{/each}</ul>
   {/if}
@@ -158,77 +170,98 @@
 
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}><Piktogramm name="futter" /> Futterpläne</button>
-    {#if plan.bestaetigt}
-      <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
+    {#if zeigtWahl}
+      <button class="knopf leise" type="button" onclick={schliessen}>Später</button>
+      <Aktionsknopf grund={fehlt} onclick={vornehmen}><Piktogramm name="haken" /> Vornehmen</Aktionsknopf>
     {:else}
-      <button class="knopf" type="button" onclick={bestaetigen}><Piktogramm name="haken" /> Plan bestätigen</button>
+      <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
     {/if}
   {/snippet}
 </Fenster>
 
 <style>
-  .plaetze {
+  .rueckblick {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0 0 0.8rem;
+  }
+  .vorhaben {
     list-style: none;
     margin: 0.6rem 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 0.6rem;
   }
-  .plaetze li {
-    display: flex;
-    gap: 0.35rem;
-    align-items: center;
-    min-height: 2.6rem;
-    padding: 0.3rem 0.4rem;
-    border-radius: 2px;
-    border: 2px solid var(--rote-tinte);
-    background: rgb(248 232 190 / 0.75);
-    font-size: 0.92em;
-    font-weight: 600;
-  }
-  .plaetze li.frei {
-    border-style: dashed;
-    background: rgb(255 250 238 / 0.3);
-    font-weight: 400;
-    font-style: italic;
-    color: var(--tinte-leise);
-  }
-  .plaetze li.wirkt-nicht {
-    border-style: dotted;
-  }
-  .nummer {
-    flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 50%;
+  .vorhaben li {
     display: grid;
-    place-items: center;
-    background: var(--tinte);
-    color: var(--papier-hell);
-    font-size: 0.8rem;
-    font-style: normal;
   }
-  .text {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    line-height: 1.2;
+  .karte {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.8rem;
+    align-items: center;
+    padding: 0.6rem 0.8rem;
+    border: 2px solid var(--tinte-leise);
+    border-radius: 2px;
+    background: rgb(255 250 238 / 0.4);
+    color: inherit;
+    font: inherit;
+    text-align: left;
   }
-  .warnung {
-    color: var(--glut-tief);
-  }
-  .weg {
-    flex: none;
-    border: 0;
-    background: none;
-    font-size: 1.3rem;
-    line-height: 1;
-    color: var(--tinte-leise);
+  button.karte,
+  .kandidat {
     cursor: var(--zeiger-benutzen);
   }
-  .weg:hover {
+  button.karte:not([aria-disabled='true']):hover,
+  .kandidat:not(:disabled):hover {
+    border-color: var(--rote-tinte);
+  }
+  .karte[aria-disabled='true'] {
+    border-style: dashed;
+    cursor: var(--zeiger-gesperrt);
+  }
+  .karte.gewaehlt,
+  .kandidat.gewaehlt {
+    border-color: var(--rote-tinte);
+    background: rgb(248 232 190 / 0.85);
+  }
+  .karte.fest {
+    margin: 0.6rem 0;
+  }
+  .symbol {
     color: var(--glut-tief);
+  }
+  .inhalt {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .mit-wem {
+    margin: 0.8rem 0 0.4rem;
+    font-weight: 700;
+  }
+  .kandidaten {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .kandidat {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.3rem 0.7rem 0.3rem 0.3rem;
+    border: 2px solid var(--tinte-leise);
+    border-radius: 2px;
+    background: rgb(255 250 238 / 0.4);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  .kandidat:disabled {
+    border-style: dashed;
+    color: var(--tinte-leise);
+    cursor: var(--zeiger-gesperrt);
   }
   .verteilung th[scope='row'] {
     font-weight: 700;
@@ -240,29 +273,14 @@
   .verteilung td {
     vertical-align: middle;
   }
-  .zaehler {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .zaehler strong {
-    min-width: 1ch;
-    text-align: center;
-  }
   .tagesknoepfe {
     display: inline-flex;
     gap: 0.45rem;
   }
-  .rund {
-    min-width: 2rem;
-    min-height: 2rem !important;
-    padding: 0;
-    font-size: 1.1rem;
-  }
   h3 {
     display: flex;
     gap: 0.4rem;
-    align-items: baseline;
+    align-items: center;
   }
   h3.erste {
     margin-top: 0;

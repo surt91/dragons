@@ -90,6 +90,7 @@
     deckanfrage: { ...STANDARD, tierBild: true },
     abenteuerbrief: STANDARD,
     besuch: { ...STANDARD, besuch: true },
+    vorhaben: { ...STANDARD, tierBild: true },
     ehreneinladung: { ...STANDARD, tierBild: true, urkunde: { titel: 'Einladung an den Hof', farbe: 'hof' } },
   } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
 

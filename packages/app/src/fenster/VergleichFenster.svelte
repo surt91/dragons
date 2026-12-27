@@ -89,7 +89,7 @@
   const LEBEN: readonly (readonly [string, (i: SichtbareInfo) => string])[] = [
     ['Alter', (i) => `${phaseName(i.lebensphase)}, ${alterText(i.alterWochen)}${i.zuchtreif ? ', zuchtreif' : ''}`],
     ['Bindung', (i) => `${i.bindung.name} (${i.bindung.wert})`],
-    ['Schwerpunkte', (i) => i.schwerpunkte.join(', ') || 'keiner'],
+    ['Vorhaben', (i) => i.vorhaben ?? 'keines'],
     ['Eigenheiten', eigenheiten],
     ['Inzucht', (i) => `${formatAnteil(i.inzucht)}, ${inzuchtStufe(i.inzucht).text}`],
     ['Erbkrankheiten', krankheiten],

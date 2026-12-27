@@ -92,11 +92,11 @@
 import {
   LEBEN, WOCHEN_JE_JAHR,
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
-  RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, rivaleVon, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
+  RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, rivaleVon, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, verkaufeDrache, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
-  neuesSpiel, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
+  neuesSpiel, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
-  kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
+  kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, pruefeVorhaben, waehleVorhaben, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
   absoluteWoche, meisterschaftsWoche, naechsteMeisterschaft, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis, besuchInfo, zeigeBesuch, gegenstandsAngebot, kraemerGesuch, SZENARIEN, type SzenarioId,
 } from '@drachen/kern';
@@ -131,9 +131,16 @@ interface Demo {
   bericht: Zeitraumbericht | null;
 }
 
-/** Eine Woche weiter (wie „Nur eine Woche“); der Plan der Jahreszeit wird vorher bestätigt. */
+/** Mit einem Vorhaben für die Jahreszeit: „Kennenlernen“ mit Funkel (er führt durch die Abenteuer), sonst mit dem ersten möglichen Drachen. */
+function vorgenommen(s: Spielstand): Spielstand {
+  const moeglich = stallDrachen(s).filter((x) => pruefeVorhaben(s, 'kennenlernen', x.id) === null);
+  const d = moeglich.find((x) => x.rufname === 'Funkel') ?? moeglich[0];
+  return s.zuwendung.vorhaben === null && d ? waehleVorhaben(s, 'kennenlernen', d.id) : s;
+}
+
+/** Eine Woche weiter (wie „Nur eine Woche“); vorher ist etwas für die Jahreszeit vorgenommen. */
 function woche(s: Spielstand): { stand: Spielstand; bericht: Zeitraumbericht } {
-  const r = naechsteWoche(bestaetigeZuwendung(s));
+  const r = naechsteWoche(vorgenommen(s));
   return { stand: r.stand, bericht: r.bericht };
 }
 
@@ -142,7 +149,7 @@ function start(): Demo {
 }
 
 function schlupf(seed: number = DEMO_SEED): Demo {
-  const s = bestaetigeZuwendung(neuesSpiel(seed));
+  const s = neuesSpiel(seed);
   let r = woche(s);
   r = woche(r.stand);
   return { stand: r.stand, bericht: r.bericht };
@@ -162,10 +169,8 @@ function benenne(s0: Spielstand): Spielstand {
 function kinderstube(): Demo {
   let { stand: s } = schlupf();
   s = benenne(s);
-  // ein freier Schwerpunkt für den Schlüpfling: spielen
-  const jung = stallDrachen(s).find((d) => lebensphase(d, s.woche) === 'schluepfling');
-  const frei = zuwendungsplan(s).plaetze.find((p) => !p.schwerpunkt);
-  if (jung && frei) s = versuche(s, (x) => setzeSchwerpunkt(x, frei.platz, { taetigkeit: 'spielen', ziel: jung.id }));
+  // Zeit für die Jungen
+  if (pruefeVorhaben(s, 'jungenzeit') === null) s = waehleVorhaben(s, 'jungenzeit');
   let r = woche(s);
   r = woche(r.stand);
   return { stand: r.stand, bericht: r.bericht };
@@ -202,9 +207,7 @@ function ausgebaut(): Demo {
   for (let i = 0; i < 40 && s.woche < 16; i++) {
     s = reich(s, 4000);
     s = festtag(s);
-    const jung = stallDrachen(s).find((d) => lebensphase(d, s.woche) !== 'adult');
-    const frei = zuwendungsplan(s).plaetze.find((p) => !p.schwerpunkt);
-    if (jung && frei) s = versuche(s, (x) => setzeSchwerpunkt(x, frei.platz, { taetigkeit: 'spielen', ziel: jung.id }));
+    if (pruefeVorhaben(s, 'jungenzeit') === null) s = waehleVorhaben(s, 'jungenzeit');
     const r = woche(s);
     s = r.stand;
     bericht = r.bericht;
@@ -289,6 +292,29 @@ function gelegeMit(s0: Spielstand, mutter: string, v: string, mindestens = 1): {
   return { stand: s0, eier: [] };
 }
 
+/**
+ * Verschiebt den Zufallszähler, bis `gelingt` zutrifft (deterministisch), damit eine Vorführung nicht am Würfel hängt.
+ * Gelingt es nie, bleibt der Stand.
+ */
+function mitGlueck(s: Spielstand, gelingt: (s: Spielstand) => boolean): Spielstand {
+  for (let versuch = 0; versuch < 30; versuch++) {
+    const t: Spielstand = { ...s, zufall: { ...s.zufall, zaehler: s.zufall.zaehler + versuch } };
+    if (gelingt(t)) return t;
+  }
+  return s;
+}
+
+/** Stand `zucht`, in dem die nächste Verpaarung mit jedem Deckrüden einer verbreiteten Art mindestens zwei Eier bringt. */
+function zuchtVorfuehrung(): Demo {
+  const { stand, bericht } = zucht();
+  const rueden = deckkatalog(stand).filter((d) => {
+    const art = standardArtVon(d.artanteile);
+    return art !== null && SPIEL_ART[art].verbreitung.art === 'verbreitet';
+  });
+  const paare = stuten(stand).flatMap((m) => rueden.map((r) => [m, r.id] as const)).filter(([m, r]) => pruefeVerpaarung(stand, m, r) === null);
+  return { stand: mitGlueck(stand, (t) => paare.every(([m, r]) => verpaareDrachen(t, m, r).ergebnis.eier.length >= 2)), bericht };
+}
+
 /** Zuchtreife eigene Weibchen im Stall. */
 const stuten = (s: Spielstand): string[] =>
   stallDrachen(s).filter((d) => d.geschlecht === 'weiblich' && !d.kinderstube && istZuchtreif(d, s.woche)).map((d) => d.id);
@@ -356,9 +382,7 @@ function zucht(): Demo {
       s = behalten ? versuche(s, (x) => behalteJungtier(x, t.drachenId)) : versuche(s, (x) => vermittleDrache(x, t.drachenId).stand);
     }
     s = schlupfbriefeEintragen(s, ZIEL - 3);
-    const jung = stallDrachen(s).find((d) => lebensphase(d, s.woche) !== 'adult');
-    const frei = zuwendungsplan(s).plaetze.find((p) => !p.schwerpunkt);
-    if (jung && frei) s = versuche(s, (x) => setzeSchwerpunkt(x, frei.platz, { taetigkeit: 'spielen', ziel: jung.id }));
+    if (pruefeVorhaben(s, 'jungenzeit') === null) s = waehleVorhaben(s, 'jungenzeit');
     const r = woche(s);
     s = r.stand;
     bericht = r.bericht;
@@ -1007,7 +1031,7 @@ function besuchMomentDemo(): Demo {
 
 /** Ein Szenario nach so vielen Wochen; `vor` ändert den Start (etwa ein schon erreichtes Ziel). */
 function szenarioDemo(szenario: SzenarioId, vor: (s: Spielstand) => Spielstand, wochen: number): Demo {
-  let s = vor(bestaetigeZuwendung(neuesSpiel(SZENARIEN[szenario].weltsamen, { gestuetName: 'Aschenhorst', gruender: { weg: 'szenario', szenario } })));
+  let s = vor(neuesSpiel(SZENARIEN[szenario].weltsamen, { gestuetName: 'Aschenhorst', gruender: { weg: 'szenario', szenario } }));
   let bericht: Demo['bericht'] = null;
   for (let i = 0; i < wochen; i++) ({ stand: s, bericht } = woche(s));
   return { stand: s, bericht };
@@ -1261,7 +1285,7 @@ function grauschwingeDemo(): Demo {
 }
 
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
-  start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
+  start, schlupf, kinderstube, erwachsen, ausgebaut, zucht: zuchtVorfuehrung, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   schiessmeisterschaft: () => bisMeisterschaft(zielschiessen(), 'zielschiessen'), schaumeisterschaft: () => bisMeisterschaft(ausgebaut(), 'schau'),
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
   expedition: expeditionDemo, wildfang: wildfangDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,

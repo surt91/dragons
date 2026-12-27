@@ -160,7 +160,7 @@ const BRUTHAUS_3: Variante = {
     ...ausstattung(STUFE_3),
     // zwei versetzte Reihen zwischen Eierkiste und Pult (Auftraggeber 2026-12-11: Nest 6 stand im Pult); der Schwanz
     // eines Schlüpflings in Nest 1 bleibt rechts der Kiste (test/raum-belegt.test.ts)
-    'nest-1': { x: 680, y: 790, b: 200, h: 95 },
+    'nest-1': { x: 690, y: 790, b: 200, h: 95 },
     'nest-2': { x: 895, y: 790, b: 200, h: 95 },
     'nest-3': { x: 1110, y: 790, b: 200, h: 95 },
     'nest-4': { x: 785, y: 880, b: 200, h: 95 },

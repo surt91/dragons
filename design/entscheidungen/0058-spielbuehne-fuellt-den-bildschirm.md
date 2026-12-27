@@ -46,7 +46,7 @@ In der Ringvorführung nahm das Bild 16 % des Bildschirms ein (1280 × 720), bei
 
 ## Weitere Spiele
 
-Ein Spiel folgt, indem es `fuellend` angibt und seine Anzeigen und Steuerung in schmale Bänder bringt. Proben und Übungsläufe folgen damit von selbst, denn ihre Fenster reichen die Angabe schon weiter. Ohne Fenster (Entwicklerseite) bleibt die Bühne, wie sie ist.
+Ein Spiel folgt, indem es `fuellend` angibt und seine Anzeigen und Steuerung in schmale Bänder bringt. Proben und Übungsläufe folgen damit von selbst, denn ihre Fenster reichen die Angabe schon weiter. Ohne Fenster (Entwicklerseite) bleibt die Bühne, wie sie ist. „Karte lesen“ hat keine Spielbühne und bleibt im Fenster (Auftraggeber 2026-12-27).
 
 ## Verworfen
 

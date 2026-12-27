@@ -42,6 +42,7 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 | U13 „+1“ | Schlichter Knopf „1 Woche“ |
 | U13 Sonnenwiese | Bleibt auf der Übersicht ohne eigenes Bild, kein Gatter (gegen den Vorschlag, 2026-12-27) |
 | M2 Spielfläche | Die Bühne füllt das Fenster; kein eigener Vollbildmodus. Nach der Ringvorführung folgen alle Minispiele und Proben, ohne Rahmen um die ganze Bühne und mit flacherem unteren Band (2026-12-27) |
+| M2 „Karte lesen“ | Bleibt im Fenster: ein ruhiges Rätsel, Karte und Hinweise passen ganz hinein (2026-12-27) |
 | Stall | Beim ersten Betreten beginnt der Blick links bei der ersten Box (2026-12-27) |
 | „Ausflug planen“ | Bleibt auf der Wandkarte und im leeren Abenteuerbuch (2026-12-27) |
 | M3 Rennen | Kein Umriss um den eigenen Drachen, er ist gut genug zu erkennen; keine Schilder an Thermik, Sonnenstein, Schrittmacher und Toren (beides gegen den Vorschlag) |

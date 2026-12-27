@@ -22,5 +22,17 @@
     "text": "Na, wen haben wir denn da? Komm näher, anschauen kostet nichts! Der kleine Grüne hat Feuer im Blut, und der Große, der frisst dir aus der Hand! Also, welcher darf es sein?",
     "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 3, "beschreibung": "A sturdy German market woman around fifty, deep full chest voice, hearty and direct, brisk pace, lively emphasis but low pitch, native German speaker." },
     "gewaehlt": "Auftraggeber 2026-12-27, Runde 3"
+  },
+  "odila": {
+    "figur": "Odila vom Bergsee", "spielweise": "ruhig, leise, nachdenklich",
+    "text": "Setz dich zu mir ans Feuer, mein Kind. Diese alte Glocke habe ich gegossen, als der Schnee noch bis zum Fenster stand. Hör gut hin. Manche Geschichten werden nur leise erzählt.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "An old German bell founder, woman around seventy, low quiet alto with a gentle rasp, unhurried, thoughtful, a trace of melancholy, native German speaker." },
+    "gewaehlt": "Auftraggeber 2026-12-27, Runde 4"
+  },
+  "bode": {
+    "figur": "Imker Bode", "spielweise": "herzlich, gemächlich, etwas rau",
+    "text": "Grüß dich! Bleib ruhig stehen, die Bienen tun dir nichts. Ein bisschen Rauch, ein bisschen Geduld, dann läuft das schon. Schau, da vorne sitzt die Königin!",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German village beekeeper, man around sixty, friendly rustic baritone, hearty and unhurried, a little raspy, chuckling warmth, native German speaker." },
+    "gewaehlt": "Auftraggeber 2026-12-27, Runde 4"
   }
 }

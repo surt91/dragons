@@ -30,7 +30,7 @@ Dauer: rund eine Minute Vorlauf und Prüfung (fehlen die Modelle, einmalig fünf
 
 ## Fallen
 
-- **Nur CPU, neben ComfyUI.** Auf der Grafikkarte wäre es etwa fünf- bis achtmal so schnell, dafür müsste das Bildmodell vorher entladen werden (Messung in `design/vorschlaege/sprachausgabe.md`). `CUDA_VISIBLE_DEVICES` bleibt leer, sonst fehlt der Bilderzeugung der Speicher.
+- **Nur CPU, neben ComfyUI.** Auf der Grafikkarte wäre es gegenüber den drei Prozessen zusammen etwa doppelt so schnell, dafür müsste das Bildmodell vorher entladen werden (Messung in `design/vorschlaege/sprachausgabe.md`). `CUDA_VISIBLE_DEVICES` bleibt leer, sonst fehlt der Bilderzeugung der Speicher.
 - **Kontingent:** `/tmp` fasst je Nutzer rund 25 GB, für alle Prozesse zusammen. Deshalb liegen die Gewichte (rund 11 GB) in `~/drachen-sprachmodelle` auf der Platte (Auftraggeber, 2026-12-27) und nicht dort. Ist `/tmp` voll, kann auch ComfyUI dort nicht mehr schreiben.
 - **Speicher:** Der Lauf hat eine Grenze von 18 GB. Andere Modelle brauchen beim Laden oft doppelt so viel wie ihre Datei (VoxCPM2: 8 GB statt 5).
 - **Whisper und torch** nicht im selben Prozess, und `librosa.yin` meiden: Beides stürzt ab.

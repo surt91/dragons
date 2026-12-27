@@ -75,7 +75,7 @@ Aufnahmen und Hörseiten der vier Runden liegen lokal unter `input/stimmen-2026-
 
 ## Offen
 
-- **Vorlesedienst auf der Grafikkarte:** Platz ist da (gemessen am 2026-12-27 mit Qwen3-TTS 1.7B in bfloat16, Bilder 1920 × 576). Qwen belegt rund 5 GB und braucht 1,2 bis 1,3 s je Sekunde Ton, ein Brief von 16 s also etwa 21 s; rechnen gleichzeitig Bilder, 1,9 s. Ein Bild dauert neben dem ruhenden Qwen 3,9 statt 3,7 s, neben dem rechnenden rund 5 s.
+- **Vorlesedienst auf der Grafikkarte:** Platz ist da (gemessen am 2026-12-27 mit Qwen3-TTS 1.7B in bfloat16, Bilder 1920 × 576). Qwen belegt rund 5 GB und braucht 1,2 bis 1,3 s je Sekunde Ton, ein Brief von 16 s also etwa 21 s; rechnen gleichzeitig Bilder, 1,9 s (einmal gemessen; vermutlich lief dabei auch eine Abschlussprüfung auf der Karte, also eher ein schlechter Fall). Ein Bild dauert neben dem ruhenden Qwen 3,9 statt 3,7 s, neben dem rechnenden rund 5 s.
   - **Die Reihenfolge zählt:** Ist das Bildmodell schon geladen, bleiben nur 3 bis 4 GB, und Qwen scheitert beim Laden. ComfyUI macht nicht von selbst Platz. Erst `POST /free` mit `{"unload_models": true, "free_memory": true}`, dann Qwen laden; das Bildmodell lädt beim nächsten Auftrag in rund 5 s nach und kommt mit dem Rest aus. Der Auftraggeber hat das Entladen freigegeben (2026-12-27).
   - **Langsamer als Echtzeit:** Texte mit Namen vorab rechnen, sobald der Brief ankommt, nicht erst beim Klick; sonst läuft die feste Aufnahme.
   - **Offen:** Wer den Dienst startet und ob er geladen bleibt, größere Bildformate daneben, schnelleres Rechnen (FlashAttention, Übersetzen des Modells).

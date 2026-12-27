@@ -1,6 +1,7 @@
 # 0036 – K.-o.-Kampfmodus mit Lebenspunkten und variablem Schaden (Turnier & Abenteuer)
 
 - Status: umgesetzt (alle Entscheidungen vom Auftraggeber am 2026-12-01 abgenommen und auf `main` implementiert)
+- Geändert durch [ADR 0061](0061-echtzeit-kampf.md): Der K.-o.-Kampf läuft in Echtzeit statt in Gängen.
 - Datum: 2026-12-01
 - Geändert durch: [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) – was dort entschieden ist, gilt vor diesem ADR
 - Ergänzt: [ADR 0028](0028-kampf-baenderkampf.md), [ADR 0032](0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), [ADR 0034](0034-kampfturnier.md)

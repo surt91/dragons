@@ -6,7 +6,7 @@ Stand: 2026-12-27. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **Echtzeit-Kampf** (nur auf diesem Zweig `post-1.0/echtzeit-kampf`, [ADR 0061](entscheidungen/0061-echtzeit-kampf.md)): Prototyp spielbar unter `#/minispiele?prototyp=echtzeit`. Wartet auf das Probespiel des Auftraggebers; danach Schritt 2 der [Roadmap](roadmap.md).
+- **Echtzeit-Kampf** (nur auf diesem Zweig `post-1.0/echtzeit-kampf`, [ADR 0061](entscheidungen/0061-echtzeit-kampf.md)): fertig gebaut, wartet auf das Probespiel des Auftraggebers (`?demo=turnier`, `?demo=grauschwinge`, Übungskampf zu zweit). Danach entscheidet er über das Zusammenführen.
 - **Labor-Bilder (Auftraggeber 2026-12-26):** Acht Geräte neu, Papierreste an Figuren und Porträts gelöst. Offen: Werkecke (Esse, Rückwand, Pfosten), Resonator, vier Figuren, Porträt Wolkenweid; Prompts oben in der [Bilderliste](grafik/bilder-offen.md), Rohbilder lokal unter `input/*-2026-12-26/`.
 
 ## Hier weitermachen

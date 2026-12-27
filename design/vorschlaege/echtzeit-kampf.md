@@ -1,8 +1,8 @@
 # Echtzeit-Kampf mit Lebensleiste
 
-- Status: angenommen (Auftraggeber 2026-12-27, E1 bis E4 nach Empfehlung); Prototyp auf dem Zweig `post-1.0/echtzeit-kampf`, danach Probespiel des Auftraggebers
+- Status: angenommen (Auftraggeber 2026-12-27, E1 bis E4 nach Empfehlung); umgesetzt auf dem Zweig `post-1.0/echtzeit-kampf`, Abnahme offen; gültiger Stand: [ADR 0061](../entscheidungen/0061-echtzeit-kampf.md), Zahlen in `KAMPF_ECHTZEIT`
 - Anlass: Wunsch des Auftraggebers vom 2026-12-27
-- Ändert mit dem Einbau: [ADR 0036](../entscheidungen/0036-ko-kampf-lebenspunkte.md) (K.-o.-Kampf, bisher rundenweise)
+- Ändert: [ADR 0036](../entscheidungen/0036-ko-kampf-lebenspunkte.md) (K.-o.-Kampf, bisher rundenweise)
 
 ## Worum es geht
 

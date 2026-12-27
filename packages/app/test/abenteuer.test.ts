@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUSFLUG_SZENEN, AUSFLUGSZIELE, type AusflugszielId, BESONDERE_FUNDSTUECKE, type FundstueckId, SELTENHEIT, type Spielstand, abenteuerbuch, abenteuerbuchSeite,
-  ausflugsProbe, ausruestung, baueAus, beginneAusflug, besondereTage, besitztFundstueck, gebaeudeStufe, geheGeruechtNach, geruechtSpuren, kalender, kartelesen, karte,
+  ausflugsProbe, ausflugsziele, ausruestung, baueAus, beginneAusflug, besondereTage, besitztFundstueck, eigeneDrachen, gebaeudeStufe, geheGeruechtNach, geruechtSpuren, kalender, kartelesen, karte,
   laufenderAusflug, moeglicheLagen, neuesSpiel, nimmFundstueckAuf, sichtbareInfo, stelleAuf, trophaeenzimmer, waehleImAusflug, zuchtnotizbuch,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
@@ -82,14 +82,30 @@ describe('Fensteradressen', () => {
 });
 
 describe('Wandkarte und Kontor', () => {
-  it('unbekannte Ziele bleiben verborgen, bekannte stehen nach dem Kern auf der Karte', () => {
-    const orte = karte(stand0);
-    expect(Object.values(orte).map(kartenAnsicht).every((a) => a === 'verborgen')).toBe(true);
+  it('neues Spiel: genau die Ziele des Ausflugsfensters stehen als noch nicht besucht auf der Karte, auch die im Flug', () => {
+    const neu = neuesSpiel(4711);
+    const orte = karte(neu);
+    const unbesucht = (Object.keys(orte) as (keyof typeof orte)[]).filter((id) => kartenAnsicht(orte[id]) === 'unbesucht');
+    const id = eigeneDrachen(neu)[0]!.id;
+    expect(unbesucht).toEqual(ausflugsziele(neu, id).map((z) => z.id));
+    expect(unbesucht).toContain('wolkenkamm');
+    expect(kartenAnsicht(orte.gestuet)).toBe('verborgen');
+    // die Karte verrät nur das Ziel, nicht was dort wartet
+    for (const z of unbesucht) {
+      expect(orte[z]).toEqual({ zustand: 'unbekannt', angeboten: true, gehoben: [], offen: false, expeditionen: [] });
+      expect(abenteuerbuchSeite(neu, z)).toBeNull();
+    }
+    const danach = karte(waehleImAusflug(beginneAusflug(neu, id, 'wald').stand, 0).stand);
+    expect(['besucht', 'gehoert', 'abgeschlossen']).toContain(kartenAnsicht(danach.wald));
+    expect(danach.wald.zustand).not.toBe('unbekannt');
+  });
+
+  it('bekannte Ziele stehen nach dem Kern auf der Karte', () => {
     const k = karte(abenteuer);
     expect(kartenAnsicht(k.wald)).toBe('abgeschlossen');
     expect(kartenAnsicht(k.kueste)).toBe('gehoert');
     expect(kartenAnsicht(k.bergsee)).toBe('besucht');
-    expect(kartenAnsicht(k.wolkenkamm)).toBe('verborgen');
+    expect(kartenAnsicht(k.wolkenkamm)).toBe('unbesucht');
   });
 
   it('Lagen im Bild; die gemalte Karte entstand mit denselben (werkzeuge/raeume/layout.py, KARTE)', () => {

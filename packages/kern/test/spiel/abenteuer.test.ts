@@ -779,7 +779,7 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
     });
     // Mit dem Wrack kennt das Gestüt die Expedition zu den Nordklippen (Teil 3); sie steht auf der Karte an der Küste.
     expect(karte(s).kueste).toEqual({
-      zustand: 'abgeschlossen', gehoben: ['wrack'], offen: false,
+      zustand: 'abgeschlossen', angeboten: true, gehoben: ['wrack'], offen: false,
       expeditionen: [{ id: 'nordklippen', name: 'Die Nordklippen', zustand: 'geruecht', unterwegs: false, offen: true }],
     });
     // Danach kommt der Schritt nicht wieder; die Küste bietet wieder Alltägliches.
@@ -893,7 +893,7 @@ describe('Abenteuerbuch', () => {
     s = waehleImAusflug(inSzene(s, a, 'nebelinseln-landung'), 1).stand;
     expect(abenteuerbuchSeite(s, 'nebelinseln')).toMatchObject({ besucht: true });
     expect(karte(s).nebelinseln).toMatchObject({ zustand: 'besucht', offen: true });
-    expect(karte(s).ruinen).toEqual({ zustand: 'unbekannt', gehoben: [], offen: false, expeditionen: [] });
+    expect(karte(s).ruinen).toEqual({ zustand: 'unbekannt', angeboten: true, gehoben: [], offen: false, expeditionen: [] });
   });
 
   it('Speichern und Laden: Gerüchte, Gegenstände und Gelesenes bleiben; fehlt das Gelesene, ist alles neu', () => {

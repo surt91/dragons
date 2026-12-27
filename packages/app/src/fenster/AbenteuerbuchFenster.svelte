@@ -10,7 +10,8 @@
   `ausruestung`); gefertigte Ausrüstung ist als „gefertigt“ markiert.
 
   Lesen: Wird eine Seite aufgeschlagen, liest der Kern sie (`liesAbenteuerbuchSeite`); die Marke „neu“ bleibt auf der
-  offenen Seite stehen, bis man umblättert. Zu erreichen über die Wandkarte im Kontor, im Menü und mit Taste E.
+  offenen Seite stehen, bis man umblättert. Zu erreichen über die Wandkarte im Kontor, im Menü und mit Taste E. Das leere Buch führt mit
+  „Ausflug planen“ zum ersten Ausflug.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -22,6 +23,7 @@
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import AusflugPlanen from '../lib/komponenten/AusflugPlanen.svelte';
   import Buchseite from '../lib/komponenten/Buchseite.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -117,6 +119,7 @@
 <Fenster art="buch" breite="breit" klasse="seitenweise" titel="Abenteuerbuch" untertitel={buch.neu > 0 ? `${buch.neu} ${buch.neu === 1 ? 'neuer Eintrag' : 'neue Einträge'}` : undefined} onschliessen={schliessen}>
   {#if buch.seiten.length === 0}
     <p data-abenteuerbuch-leer>Noch ist nichts eingetragen<Info von="abenteuerbuch" />.</p>
+    <AusflugPlanen />
   {:else}
     <div class="seiten">
       <Buchseite name="Inhalt und Ausrüstung">
@@ -253,7 +256,7 @@
   {/if}
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'karte' })}><Piktogramm name="karte" /> Wandkarte</button>
-    <button class="knopf" type="button" onclick={schliessen}>Zuklappen</button>
+    <button class="knopf" class:leise={buch.seiten.length === 0} type="button" onclick={schliessen}>Zuklappen</button>
   {/snippet}
 </Fenster>
 

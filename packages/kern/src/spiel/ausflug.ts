@@ -109,13 +109,19 @@ export function pruefeAusflug(stand: Spielstand, drachenId: string, zielId: stri
   return pruefeAufbruch(stand, drachenId, zielId);
 }
 
+/**
+ * Ziele, die das Spiel von Anfang an als Ausflug anbietet, auch die nur im Flug erreichbaren. Quelle für die Reisekarte
+ * (`ausflugsziele`) und die Karte im Kontor (`karte`).
+ */
+export function angeboteneZiele(): readonly AusflugszielDef[] {
+  return Object.values(AUSFLUGSZIELE).filter((z) => !z.amHof);
+}
+
 /** Ausflugsziele für einen Drachen (Reisekarte der freien Ausflüge) mit Grund, warum eines nicht geht. */
 export function ausflugsziele(stand: Spielstand, drachenId: string): AusflugszielInfo[] {
-  return Object.values(AUSFLUGSZIELE)
-    .filter((z: AusflugszielDef) => !z.amHof)
-    .map((z: AusflugszielDef) => ({
-      id: z.id, name: z.name, beschreibung: z.beschreibung, reiten: z.reiten, amHof: z.amHof, grund: pruefeAusflug(stand, drachenId, z.id),
-    }));
+  return angeboteneZiele().map((z) => ({
+    id: z.id, name: z.name, beschreibung: z.beschreibung, reiten: z.reiten, amHof: z.amHof, grund: pruefeAusflug(stand, drachenId, z.id),
+  }));
 }
 
 /** Wie gut eine Szene zum Drachen passt (Zahl der Treffer). */

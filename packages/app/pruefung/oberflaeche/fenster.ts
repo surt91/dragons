@@ -158,6 +158,7 @@ export const FENSTER: Eintrag[] = [
   ['59e-abenteuerbuch-leer', '?demo=start#/kontor?fenster=abenteuerbuch'],
   ['59f-wandkarte', '?demo=abenteuer#/kontor?fenster=karte'],
   ['59g-wandkarte-1280', '?demo=abenteuer#/kontor?fenster=karte', [1280, 720]],
+  ['59g2-wandkarte-neu', '?demo=start#/kontor?fenster=karte', [1280, 720], { klick: '[data-karte-ziel="wald"]' }],
   ['59h-kontor-abenteuer-hotspots', '?demo=abenteuer#/kontor?hotspots'],
   ['59i-ausflug-karte-lesen', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=ausflug:D1'],
   ['59i2-ausflug-szenenbild-wachturm', '?demo=abenteuer&ausflug=D1:ruinen:ruinen-turm#/box/D1?fenster=ausflug:D1'],

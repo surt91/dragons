@@ -103,7 +103,7 @@ class Jahr {
     pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'kein Fenster mehr offen');
   }
 
-  /** In einen Raum über die Leiste (Tasten 1–6). */
+  /** In einen Raum über die Leiste (Tasten 1–7). */
   async raum(taste: string, ziel: string): Promise<boolean> {
     const s = this.s;
     await s.taste('Escape');
@@ -324,7 +324,7 @@ class Jahr {
     const s = this.s;
     await s.schliesseAlles();
     const vorher = (await s.zustand()).woche;
-    pruefe(await s.klickeSelektor(einzel ? '[data-weiter="eine-woche"]' : '[data-weiter="bis-halt"]'), einzel ? '„+1“ (nur eine Woche)' : '„Weiter“');
+    pruefe(await s.klickeSelektor(einzel ? '[data-weiter="eine-woche"]' : '[data-weiter="bis-halt"]'), einzel ? '„1 Woche“ (nur eine Woche)' : '„Weiter“');
     // entweder die Rückfrage oder die Woche läuft (Sanduhr) und danach steht das Halt-Fenster
     const gelaufen = `(() => { const s = document.querySelector('[data-raum]')?.dataset ?? {}; return s.beschaeftigt === 'nein' && (s.fenster === 'weiterFragen' || Number(s.woche) !== ${vorher}); })()`;
     await s.warteAuf(gelaufen, 10000);
@@ -815,7 +815,7 @@ test('Erstes Spieljahr', async ({ page }, info) => {
       await j.weiter(einzel);
       if (einzel) {
         einzelGetestet = true;
-        pruefe((await s.datum()) !== vorher, `„+1“: eine Woche weiter (${await s.datum()})`);
+        pruefe((await s.datum()) !== vorher, `„1 Woche“: eine Woche weiter (${await s.datum()})`);
       }
       nr++;
       await j.behandleHalt(nr);
@@ -1922,11 +1922,11 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
   await s.gehe('/?demo=expedition#/labor');
   pruefe(await s.raumBereit(), 'Labor bereit');
 
-  /** „+1“: eine Woche weiter; fragt das Spiel nach (Festtag, Plan), geht es trotzdem weiter. */
+  /** „1 Woche“: eine Woche weiter; fragt das Spiel nach (Festtag, Plan), geht es trotzdem weiter. */
   const einWoche = async (): Promise<void> => {
     await s.schliesseAlles();
     const vorher = (await s.zustand()).woche;
-    pruefe(await s.klickeSelektor('[data-weiter="eine-woche"]'), '„+1“');
+    pruefe(await s.klickeSelektor('[data-weiter="eine-woche"]'), '„1 Woche“');
     await s.warteAuf(`(() => { const z = document.querySelector('[data-raum]')?.dataset ?? {}; return z.beschaeftigt === 'nein' && (z.fenster === 'weiterFragen' || Number(z.woche) !== ${vorher}); })()`, 10000);
     if ((await s.zustand()).fenster === 'weiterFragen' && !(await s.klickeKnopf('Bestätigen, weiter'))) await s.klickeKnopf('Trotzdem weiter');
     await s.warteAuf(`(() => { const z = document.querySelector('[data-raum]')?.dataset ?? {}; return z.beschaeftigt === 'nein' && Number(z.woche) !== ${vorher}; })()`, 10000);

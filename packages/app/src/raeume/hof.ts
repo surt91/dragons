@@ -1,7 +1,7 @@
 /**
  * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe (gebaut wird am Bautisch im Kontor; ein ungebautes Gebäude wie
- * das Labor zu Spielbeginn fehlt), Trainingsplatz ab der ersten Anlage, Sonnenwiese mit Ruheständlern (ohne Schild),
- * Drache mit Seelenband, Tor zur Stadt. Briefe liegen im Kontor auf dem Tisch; einen Briefkasten gibt es nicht mehr
+ * das Labor zu Spielbeginn fehlt), Trainingsplatz ab der ersten Anlage, Sonnenwiese mit Ruheständlern,
+ * Drache mit Seelenband, Tor zur Stadt. Namen stehen nur da, solange alle Hotspots gezeigt werden (Taste H). Briefe liegen im Kontor auf dem Tisch; einen Briefkasten gibt es nicht mehr
  * (Spieltest 2, Nr. 9).
  */
 import {
@@ -12,7 +12,9 @@ import { erstesBild, gibtBild } from './bilder.ts';
 import { HOF } from './daten/hof.ts';
 import { anker, anzahl, drachenAussehen, flaeche, grundSzene, jahreszeitVon, kurzname } from './hilfen.ts';
 import { waehlePose } from './posen.ts';
-import type { Flaeche, Objekt, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
+import { STADT_RAUM } from './stadt.ts';
+import { TRAININGSPLATZ_RAUM } from './trainingsplatz.ts';
+import type { Anker, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Gebäude auf der Übersicht und der Raum dahinter. */
 /**
@@ -29,12 +31,20 @@ export const HOF_GEBAEUDE: readonly { id: Exclude<GebaeudeId, 'sonnenwiese' | An
   { id: 'kontor', raum: 'kontor' },
 ];
 
+/** So weit (Bühnenpixel) unter dem Fußpunkt eines Gebäudes liegt die Mitte seines Ortsschilds. */
+const SCHILD_UNTER_FUSS = 18;
+
+/** Ortsschild der Übersicht; nur mit Taste H, ohne eigenen Hotspot (der Klick gilt dem Ort dahinter). */
+const ortsschild = (id: string, text: string, x: number, y: number): Schild => ({ id: `ort-${id}`, text, x, y, nurMitHotspots: true });
+
 function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const jahreszeit = jahreszeitVon(s);
   const winter = jahreszeit === 'winter';
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];
+  const schilder: Schild[] = [];
+  const beschildere = (id: string, text: string, a: Anker): void => void schilder.push(ortsschild(id, text, a.x, a.y + SCHILD_UNTER_FUSS));
 
   for (const g of HOF_GEBAEUDE) {
     const info = gebaeudeInfo(s, g.id);
@@ -58,6 +68,7 @@ function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       // Schatten-Ebene aus dem Grundriss (Manifest; werkzeuge/raeume/gebaeudeschatten.py)
       hotspot: { text: `${info.stufenName}${belegung} – betreten`, aktion: zumRaum(g.raum), zeiger: 'gehen' },
     });
+    beschildere(g.id, info.name, a);
   }
 
   // Trainingsplatz (ADR 0022): erscheint mit der ersten gebauten Anlage; nutzt Jahreszeitenbilder, sobald vorhanden.
@@ -71,6 +82,7 @@ function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       art: 'bild', id: 'trainingsplatz', anker: ankerId, bild: bildId, x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
       schatten: false, hotspot: { text: 'Trainingsplatz – betreten', aktion: zumRaum('trainingsplatz'), zeiger: 'gehen' },
     });
+    beschildere('trainingsplatz', TRAININGSPLATZ_RAUM.name, a);
   }
 
   // Sonnenwiese mit Ruheständlern (ab Stufe 2 „Große Sonnenwiese“ mit Unterstand)
@@ -120,10 +132,14 @@ function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   }
 
   flaechen.push({ id: 'tor', punkte: flaeche(v, 'tor'), hotspot: { text: 'Zur Stadt', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
+  for (const [id, text] of [['sonnenwiese', wiese.name], ['tor', STADT_RAUM.name]] as const) {
+    const a = anker(v, `schild-${id}`);
+    schilder.push(ortsschild(id, text, a.x, a.y));
+  }
 
   return {
     ...grundSzene('hof', v, s, `Gestüt ${s.gestuet.name}`),
-    objekte, flaechen, schilder: [],
+    objekte, flaechen, schilder,
   };
 }
 

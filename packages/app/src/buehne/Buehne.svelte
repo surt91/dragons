@@ -185,6 +185,7 @@
 
   // Raumtitel: weicht Namensschildern, Beschriftungen und Pfeilen aus (oben Mitte, oben links, oben rechts, unten
   // links, unten rechts, unten Mitte); er liegt nie über einem anderen Bedienelement der Bühne.
+  const schilder = $derived(szene.schilder.filter((s) => !s.nurMitHotspots || oberflaeche.hotspotsZeigen));
   let titelEl = $state<HTMLElement | null>(null);
   let titelLage = $state<{ x: number; y: number } | null>(null);
   const HINDERNISSE = '[data-buehne-schild], [data-buehne-rosetten], [data-buehne-beschriftung], [data-buehne-platzhalter]';
@@ -225,6 +226,7 @@
     void blick;
     void skala;
     void szene;
+    void schilder;
     let n = 0;
     // nach dem Aufbau (Schilder, Bilder mit Beschriftung) und wenn spät geladene Bilder die Lage ändern
     const lauf = () => {
@@ -541,18 +543,19 @@
     </svg>
 
     <div class="ebene schilder">
-      {#each szene.schilder as s (s.id)}
+      {#each schilder as s (s.id)}
         <svelte:element
           this={s.hotspot ? 'button' : 'div'}
           type={s.hotspot ? 'button' : undefined}
           class="schild {s.art ?? 'messing'}"
           class:aktiv={istAktiv('schild', s.id)}
-          data-buehne-schild
+          data-buehne-schild={s.id}
           data-hotspot={s.hotspot ? '' : undefined}
           aria-label={s.hotspot?.text}
           style:left="clamp(calc(var(--sicht-seite, 0px) + 90px), {s.x}px, calc(var(--welt-breite) - var(--sicht-seite, 0px) - 90px))"
           style:top="clamp(calc(var(--sicht-oben, 0px) + 36px), {s.y}px, calc(900px - var(--sicht-unten, 0px) - 36px))"
           role={s.hotspot ? undefined : 'presentation'}
+          aria-hidden={s.nurMitHotspots}
           onpointerenter={() => schildAktiv(s, true)}
           onpointerleave={() => schildAktiv(s, false)}
           onfocus={() => schildAktiv(s, true)}

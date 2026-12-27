@@ -98,6 +98,28 @@ function* alleStufen(n: number): Generator<number[]> {
   for (const rest of alleStufen(n - 1)) for (const s of STUFEN) yield [...rest, s];
 }
 
+/** Größe eines Ortsschilds (Bühnenpixel, aufgerundet; `.schild` in stil/spiel.css) und Platz des Raumtitels, auch vierzeilig. */
+const SCHILD = { hoehe: 52, mindestens: 156, rand: 48, zeichen: 11 };
+const TITEL = { x0: 788 - 145, x1: 788 + 145, y0: 10, y1: 152 };
+
+describe('Übersicht: Ortsschilder (Taste H)', () => {
+  it('verdecken weder einander noch den Raumtitel, in jeder Kombination der Ausbaustufen und jeder Jahreszeit', () => {
+    const fehler = new Set<string>();
+    for (const woche of Object.values(WOCHEN)) for (const stufen of alleStufen(HOF_GEBAEUDE.length)) {
+      const kaesten = szeneFuer('hof', stand(stufen, woche)).schilder.map((s) => {
+        const b = Math.max(SCHILD.mindestens, SCHILD.rand + SCHILD.zeichen * s.text.length);
+        return { id: s.id, x0: s.x - b / 2, x1: s.x + b / 2, y0: s.y - SCHILD.hoehe / 2, y1: s.y + SCHILD.hoehe / 2 };
+      });
+      expect(kaesten).toHaveLength(HOF_GEBAEUDE.length + 3);
+      const alle = [{ id: 'titel', ...TITEL }, ...kaesten];
+      for (const [i, a] of alle.entries()) for (const b of alle.slice(i + 1)) {
+        if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) fehler.add(`${a.id} / ${b.id}`);
+      }
+    }
+    expect([...fehler]).toEqual([]);
+  });
+});
+
 describe('Übersicht: Bildteile überdecken einander nicht', () => {
   it('die Umrisse gehören zu den gelieferten Bildern (sonst: python3 -I werkzeuge/raeume/umrisse.py)', () => {
     interface Fs { readFileSync(pfad: URL): Uint8Array }

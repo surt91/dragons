@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, GEBAEUDE, type GebaeudeId, type GeraetId, PERSONAL_KANDIDATEN, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
+  DISZIPLINEN, GEBAEUDE, type GebaeudeId, type GeraetId, PERSONAL_KANDIDATEN, type Spielstand, baueAus, beendeWoche, gebaeudeInfo, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
   stellePersonalEin, PINNWAND, pinnwand, sehePinnwandAn, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, istPlatzhalter, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
@@ -12,6 +12,7 @@ import { BRUTHAUS_VARIANTEN } from '../src/raeume/daten/bruthaus.ts';
 import { BOX_NEST, BOX_STALL } from '../src/raeume/daten/box.ts';
 import { LABOR_VARIANTEN } from '../src/raeume/daten/labor.ts';
 import { HOF } from '../src/raeume/daten/hof.ts';
+import { HOF_GEBAEUDE } from '../src/raeume/hof.ts';
 import { LABOR_GERAETE } from '../src/raeume/labor.ts';
 import { ueberlappungen } from '../src/raeume/ebenen.ts';
 import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geometrie.ts';
@@ -192,11 +193,14 @@ describe('Szenen aus dem Spielstand', () => {
     expect(sz.flaechen.find((f) => f.id === 'tor')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'stadt' });
   });
 
-  it('Übersicht ohne Briefkasten und ohne Schild an der Sonnenwiese (Spieltest 2, Nr. 9)', () => {
+  it('Übersicht ohne Briefkasten; Ortsschilder nur mit Taste H, mit den Namen der Leiste (Spieltest 2, Nr. 9; U2)', () => {
     const sz = szeneFuer('hof', start);
     expect(ungelesenePost(start)).toBeGreaterThan(0);
     expect(ids(sz)).not.toContain('briefkasten');
-    expect(sz.schilder).toEqual([]);
+    expect(sz.schilder.map((x) => x.text)).toEqual(['Stall', 'Bruthaus', 'Kontor', 'Sonnenwiese', 'Stadt']);
+    expect(sz.schilder.every((x) => x.nurMitHotspots && !x.hotspot)).toBe(true);
+    // Der Kern nennt die Gebäude, die Raumdefinition die Orte der Leiste: gleiche Namen
+    for (const g of HOF_GEBAEUDE) expect(gebaeudeInfo(start, g.id).name).toBe(RAEUME[g.raum].name);
   });
 
   it('Stall: Stallbursche und Coaches stehen im Gang vor dem Wandfuß, keiner vor einer Tür (Spieltest 2, Nr. 8)', () => {

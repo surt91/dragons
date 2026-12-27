@@ -48,11 +48,11 @@ export const RENN_KULISSE = {
     thermik: 'Thermik', hindernis: { art: 'tore', tor: 'Tor', tore: 'Tore', ohneTore: 'Keine Tore: Es zählt nur, ob du in der Zeit durchkommst' }, figur: 'flug', technikInfo: null,
     bild: {
       mit: {
-        mit: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen, Thermiksäulen und dem Schrittmacher.',
+        mit: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen, warmen, aufsteigenden Luftschlieren (Thermik) und dem Schrittmacher.',
         ohne: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen und dem Schrittmacher.',
       },
       ohne: {
-        mit: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen und Thermiksäulen.',
+        mit: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen und warmen, aufsteigenden Luftschlieren (Thermik).',
         ohne: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen.',
       },
     },

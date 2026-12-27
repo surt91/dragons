@@ -9,9 +9,70 @@
     512
   ],
   "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "nacharbeit": {
+    "werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
+    "inseln": [
+      {
+        "name": "a",
+        "kasten": [
+          0,
+          140,
+          400,
+          330
+        ],
+        "seed": 1,
+        "hinter": null
+      },
+      {
+        "name": "b",
+        "kasten": [
+          380,
+          150,
+          840,
+          330
+        ],
+        "seed": 2,
+        "hinter": "c"
+      },
+      {
+        "name": "c",
+        "kasten": [
+          740,
+          140,
+          1400,
+          345
+        ],
+        "seed": 1,
+        "hinter": null
+      },
+      {
+        "name": "d",
+        "kasten": [
+          1380,
+          200,
+          1600,
+          310
+        ],
+        "seed": 1,
+        "hinter": "e"
+      },
+      {
+        "name": "e",
+        "kasten": [
+          1540,
+          150,
+          1920,
+          345
+        ],
+        "seed": 1,
+        "hinter": null
+      }
+    ],
+    "prompt": "Redraw this small picture of pale sandstone sea cliffs as a clean, crisp, high-resolution hand-drawn illustration: delicate continuous warm brown ink contour lines, fine hatching and smooth transparent watercolour washes of warm pale sandstone and grey-brown, dry green scrub on top. No dots, no halftone screen, no pixel pattern, no noise. The rocks keep exactly their shape, size, position and colours, with one clean outline on top. Remove the faint ghostly pale duplicate shapes behind the hills. The rocks are completely solid down to the waterline, where each one ends in a short, narrow, uneven line of white surf foam. Remove the sea and the sky completely: everything around the rocks, above, below and between them, is one completely flat, uniform pure green (#00FF00). No shadow, no glow, no haze."
+  },
   "beschreibung": "Ferne Sandsteinklippen und Landzungen der Brandung (unten, transparent, nahtlos kachelbar)",
   "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, fresh seaside daylight palette of warm pale sandstone, weathered grey-brown rock, soft turquoise and teal sea green and bright white foam, illustrated storybook style. Wide horizontal side-view strip of a continuous row of distant pale sandstone sea cliffs, headlands and low rocky islets rising from the bottom edge, unbroken and filling the full width from the very left edge to the very right edge, cut off by both side edges, at uneven but similar low height, misty and faint, with small patches of dry green scrub on top and thin white surf at their feet, delicate ink hatching, resting solidly along the bottom edge, against a completely plain flat pure white empty background above. No sky colour, no clouds, no buildings. No seagulls, no birds, no fish, no creatures, no animals, no people, no boats, no text.",
-  "datum": "2026-12-08",
+  "datum": "2026-12-27",
   "groesse": [
     1920,
     172

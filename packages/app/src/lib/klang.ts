@@ -124,6 +124,30 @@ class Klangwerk {
     }
   }
 
+  /**
+   * Spielt eine Sprachaufnahme ab (`vorleser.ts`) und wartet, bis sie zu Ende oder abgebrochen ist. Ohne vorherige
+   * Benutzergeste bleibt es still, wie bei jedem Klang.
+   */
+  async sprich(daten: ArrayBuffer, abbruch: AbortSignal): Promise<void> {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const puffer = await ctx.decodeAudioData(daten);
+    if (abbruch.aborted || ctx.state !== 'running') return;
+    const quelle = ctx.createBufferSource();
+    const pegel = ctx.createGain();
+    quelle.buffer = puffer;
+    quelle.connect(pegel).connect(ctx.destination);
+    await new Promise<void>((fertig) => {
+      quelle.onended = () => fertig();
+      // kurz ausblenden statt abreißen
+      abbruch.addEventListener('abort', () => {
+        pegel.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+        quelle.stop(ctx.currentTime + 0.15);
+      }, { once: true });
+      quelle.start();
+    });
+  }
+
   /** Stellt den leisen Raumklang für den aktuellen Raum ein (oder blendet ihn sanft aus). */
   setzeRaum(raum: RaumId | null, winter: boolean, aktiv: boolean): void {
     this.aktiverRaum = raum;

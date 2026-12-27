@@ -134,6 +134,10 @@
         <input type="checkbox" bind:checked={einstellungen.raumklang} />
         <strong>Raumklang</strong>
       </label>
+      <label class="schalter" data-einstellung="stimmen">
+        <input type="checkbox" bind:checked={einstellungen.stimmen} />
+        <strong>Stimmen und Vorlesen</strong>
+      </label>
       <label class="schalter">
         <input type="checkbox" bind:checked={einstellungen.grosseSchrift} />
         <strong>Große Schrift</strong>

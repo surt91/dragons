@@ -127,6 +127,7 @@
     klasse={szenenbild ? 'szene' : ''}
     titel={szene ? szene.titel : `Ausflug mit ${kurzname(d)}`}
     untertitel={szene ? `${szene.name} · ${szene.ziel.name}${szene.ziel.reiten ? ' (im Flug)' : ''}` : `Reisekarte · noch ${anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig`}
+    aufnahmen={szene?.aufnahmen}
     onschliessen={schliessen}
   >
     <div class="aufbau" class:mit-szene={szenenbild !== null}>

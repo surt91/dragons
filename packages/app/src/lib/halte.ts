@@ -23,7 +23,7 @@ const BRIEF_LESEN = {
   schlupfbrief: 'Schlupfbrief lesen', auftrag: 'Auftrag lesen', deckanfrage: 'Anfrage lesen', einladung: 'Einladung lesen',
   urkunde: 'Urkunde ansehen', zeitraum: 'Brief lesen', verband: 'Brief lesen', ehrung: 'Brief lesen', abschied: 'Brief lesen',
   mitteilung: 'Brief lesen', halterbrief: 'Brief lesen', bindungsmoment: 'Brief lesen', unterwegs: 'Brief lesen',
-  rueckkehr: 'Brief lesen', rivale: 'Brief lesen', abenteuerbrief: 'Brief lesen', ehreneinladung: 'Einladung lesen',
+  rueckkehr: 'Brief lesen', rivale: 'Brief lesen', abenteuerbrief: 'Brief lesen', ehreneinladung: 'Einladung lesen', atelier: 'Brief lesen',
 } as const satisfies Record<BriefArt, string>;
 
 const name = (stand: Spielstand, id: string | undefined): string => {

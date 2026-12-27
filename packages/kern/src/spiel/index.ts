@@ -357,10 +357,14 @@ export {
   stellePersonalEin, pruefeEntlassen, entlassePersonal, personalKandidaten, personalAusgelernt, personalErfahrungSchwelle, personalAbwesend,
   personalStatus, fortbildungPreis, pruefeFortbildung, schickeAufFortbildung, setzeAssistenzmodus, setzeOhneAbschied,
   wappenAendernPreis, pruefeWappenAenderung, aendereWappen,
-  DEKO_RAUM_GEBAEUDE, dekoRaumStufe, istUmdekorierenKostenlosNachAusbau, umdekorierPreis, pruefeUmdekorieren,
-  beauftrageUmdekorieren, erstatteUmdekorieren,
   type GebaeudeInfo, type PersonalEntwicklungInfo,
 } from './gestuet.ts';
+/** Atelier der Malerin (ADR 0010): Umdekorieren als laufender Auftrag, Briefe der Malerin. */
+export {
+  DEKO_RAUM_GEBAEUDE, dekoRaumStufe, istUmdekorierenKostenlosNachAusbau, umdekorierPreis, pruefeUmdekorieren,
+  beauftrageUmdekorieren, liefereEntwuerfe, erstatteUmdekorieren, meldePortraet,
+} from './atelier.ts';
+export { DEKO_RAUM_AKKUSATIV } from './daten/atelier.ts';
 /** Stellwerte eines Schwierigkeitsgrads (Code-Review F13): die eine Stelle für Startgold, Preise und Gegnerstärke. */
 export {
   STELLGROESSEN, SCHWIERIGKEITEN, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, SCHWIERIGKEIT_NAME, type Stellgroesse, type Stellwerte,

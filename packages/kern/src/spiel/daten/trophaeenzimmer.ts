@@ -368,6 +368,7 @@ export const ERINNERUNGSWUERDIGER_BRIEF = {
   abenteuerbrief: true,
   ehreneinladung: true,
   besuch: false,
+  vorhaben: true,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /**

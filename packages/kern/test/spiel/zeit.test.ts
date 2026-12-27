@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HALTE, POST_MAX, type Spielstand, ZEITRAUM_BRIEFE_MAX, benenneDrache, bereiteStartVor, bestaetigeZuwendung, deserialisiere,
-  festtagErledigt, festtagNennbar, haltInfo, naechsteWoche, nennungen, neuesSpiel, offenerSelbstStart, serialisiere, setzeZuwendung,
+  HALTE, POST_MAX, type Spielstand, ZEITRAUM_BRIEFE_MAX, benenneDrache, bereiteStartVor, deserialisiere,
+  festtagErledigt, festtagNennbar, haltInfo, naechsteWoche, nennungen, neuesSpiel, offenerSelbstStart, serialisiere,
   veranstaltungFuer, verpaareDrachen, weiter, werteStartAus,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
+import { mitVorhaben, aendereDrache, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
 /** Drückt „Weiter“, bis die Woche erreicht ist; liefert Stand und alle Halte (Woche, Arten). */
 function bis(s0: Spielstand, woche: number): { stand: Spielstand; halte: { woche: number; arten: string[] }[] } {
@@ -48,13 +48,13 @@ describe('Weiter bis zum nächsten Halt', () => {
     }
   });
 
-  it('Spielstart hält mit dem Plan der Jahreszeit; Bestätigen erledigt den Halt', () => {
+  it('Spielstart hält mit dem Plan der Jahreszeit; ein Vorhaben erledigt den Halt', () => {
     const s = neuesSpiel(1);
     const info = haltInfo(s);
     expect(info.halte.map((h) => [h.art, h.ort, h.entscheidung])).toEqual([['jahreszeit', 'jahreszeitplan', true]]);
-    expect(info.halt!.text).toMatch(/Jahr 1 beginnt.*Schwerpunkte/);
-    expect(haltInfo(bestaetigeZuwendung(s)).halte[0]!.erledigt).toBe(true);
-    expect(haltInfo(bestaetigeZuwendung(s)).halt).toBeNull();
+    expect(info.halt!.text).toMatch(/Jahr 1 beginnt.*vor/);
+    expect(haltInfo(mitVorhaben(s, 'wanderzeit')).halte[0]!.erledigt).toBe(true);
+    expect(haltInfo(mitVorhaben(s, 'wanderzeit')).halt).toBeNull();
   });
 
   it('hält am Festtag, schreibt den Brief über den Zeitraum und nennt den Ort für die App', () => {
@@ -77,7 +77,7 @@ describe('Weiter bis zum nächsten Halt', () => {
   it('der Festtag ist erledigt, wenn niemand mehr nennbar ist und kein selbst geführter Start mehr wartet – auch mit freien Nennungen', () => {
     // Zwei startfähige Drachen, drei Nennungen: Nach beiden Nennungen bleibt eine frei.
     const { s: s0, w, m } = paar(8);
-    const r = weiter(bestaetigeZuwendung(s0));
+    const r = weiter(mitVorhaben(s0, 'wanderzeit'));
     const f = r.halt!.festtagId!;
     expect(r.halt).toMatchObject({ art: 'festtag' });
     expect(festtagNennbar(r.stand, f)).toBe(true);
@@ -127,7 +127,7 @@ describe('Weiter bis zum nächsten Halt', () => {
 
   it('ein ruhiges Vierteljahr braucht wenige Klicks: Festtage und der Beginn der nächsten Jahreszeit', () => {
     const { s } = paar(5);
-    const lauf = bis(setzeZuwendung(s, []), 6);
+    const lauf = bis(s, 6);
     expect(lauf.halte.map((h) => [h.woche, h.arten.join('+')])).toEqual([[1, 'festtag'], [4, 'festtag'], [6, 'jahreszeit']]);
     // Ohne einen startfähigen Drachen hält auch kein Festtag.
     const jung = fuegeTierHinzu(leeresGestuet(6), { geschlecht: 'weiblich', alter: 0, aenderung: { benannt: true } });
@@ -146,7 +146,7 @@ describe('Weiter bis zum nächsten Halt', () => {
     const lauf = bis(s, 6);
     expect(lauf.halte.flatMap((h) => h.arten).filter((x) => x === 'warnung')).toHaveLength(1);
     // Bindungsmoment.
-    s = setzeZuwendung(aendereDrache(s0, m, { bindung: 49.9 }), [{ taetigkeit: 'spielen', ziel: m }]);
+    s = mitVorhaben(aendereDrache(s0, m, { bindung: 49.9 }), 'kennenlernen', m);
     r = weiter(s);
     expect(r.halt).toMatchObject({ art: 'bindungsmoment', drachenId: m, ort: 'post' });
     expect(r.halt!.text).toBe('Glut und du: Verbunden.');

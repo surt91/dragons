@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AELTESTE_LADBARE_VERSION, MIGRATIONEN, leseSpielstand, SPIELSTAND_VERSION, Spielfehler, beendeWoche, belegteBoxen, bereiteStartVor,
   bruthausInfo, deserialisiere, genotyp, gestuetKuerzel, hauptart, istZuchtreif, kapazitaet, kaufeDrache, lebensphase,
-  deckkatalog, gibEiAb, migriere, neuesSpiel, phaenotypVon, setzeSchwerpunkt, serialisiere, stallDrachen, unterbringung, veranstaltungenInWoche,
+  deckkatalog, gibEiAb, migriere, neuesSpiel, phaenotypVon, waehleVorhaben, serialisiere, stallDrachen, unterbringung, veranstaltungenInWoche,
   verpaareDrachen, zufallsstrom,
 } from '../../src/index.ts';
 import { tiefFrieren, wochen } from './hilfen.ts';
@@ -73,7 +73,7 @@ describe('Neues Spiel', () => {
   it('gleicher Seed → gleicher Spielverlauf, anderer Seed → anderer', () => {
     const lauf = (seed: number) => {
       let s = neuesSpiel(seed);
-      s = setzeSchwerpunkt(s, 4, { taetigkeit: 'spielen', ziel: 'D1' });
+      s = waehleVorhaben(s, 'kennenlernen', 'D1');
       return wochen(s, 6);
     };
     expect(lauf(7)).toEqual(lauf(7));
@@ -85,7 +85,7 @@ describe('Neues Spiel', () => {
     const angebot = s.markt.angebot[0]!;
     expect(() => beendeWoche(s)).not.toThrow();
     expect(() => kaufeDrache(s, angebot.id)).not.toThrow();
-    expect(() => setzeSchwerpunkt(s, 4, { taetigkeit: 'pflegen', ziel: 'D1' })).not.toThrow();
+    expect(() => waehleVorhaben(s, 'kennenlernen', 'D1')).not.toThrow();
     const spaeter = tiefFrieren(wochen(neuesSpiel(3), 12));
     expect(() => verpaareDrachen(spaeter, 'D1', 'D2')).not.toThrow();
     const schau = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau');
@@ -120,10 +120,10 @@ describe('Speichern und Laden', () => {
 
   it('Spielstand übersteht Serialisierung verlustfrei, auch fürs Weiterspielen', () => {
     let s = neuesSpiel(11);
-    s = setzeSchwerpunkt(s, 4, { taetigkeit: 'spielen', ziel: 'D2' });
+    s = waehleVorhaben(s, 'kennenlernen', 'D2');
     s = wochen(s, 14);
     s = verpaareDrachen(s, 'D1', 'D2').stand;
-    s = setzeSchwerpunkt(s, 4, { taetigkeit: 'pflegen', ziel: 'D1' });
+    s = waehleVorhaben(s, 'kennenlernen', 'D1');
     const text = serialisiere(s);
     const geladen = deserialisiere(text);
     expect(geladen).toEqual(s);

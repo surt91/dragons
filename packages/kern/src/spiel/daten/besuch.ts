@@ -73,7 +73,7 @@ export interface BesuchsBrief {
 }
 
 export interface BesuchsGastDef {
-  /** Zuneigung des gezeigten Drachen (Grundwert wie bei `TAETIGKEITEN`). */
+  /** Zuneigung des gezeigten Drachen (Grundwert wie bei `TAG_ARTEN`). */
   readonly bindung: number;
   /** Punkte im Verhältnis; bei Gästen ohne Gestüt 0. */
   readonly verhaeltnis: number;

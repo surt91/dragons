@@ -83,7 +83,7 @@ export const WESEN_ZUG_NAMEN = {
 
 export interface AusflugErgebnisDef {
   readonly text: string;
-  /** Zusätzliche Bindung (Grundwert vor Phasen- und Dämpfungsfaktor; der Ausflug selbst bringt `TAETIGKEITEN.ausflug.bindung`). */
+  /** Zusätzliche Bindung (Grundwert vor Phasen- und Dämpfungsfaktor; der Ausflug selbst bringt `TAG_ARTEN.ausflug.bindung`). */
   readonly bindung?: number;
   /** Stimmungspunkte für diese Woche. */
   readonly stimmung?: number;

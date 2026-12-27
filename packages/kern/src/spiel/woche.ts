@@ -1,6 +1,6 @@
 /**
- * Wochenabschluss (ADR 0003, ADR 0007, ADR 0012, ADR 0013): offene Starts auflösen, Schwerpunkte der Zuwendung
- * auswerten, füttern, wachsen, trainieren, Bindung und Stimmung, Eigenheiten beim Halbstarken, Kinderstube,
+ * Wochenabschluss (ADR 0003, ADR 0007, ADR 0012, ADR 0013, ADR 0061): offene Starts auflösen, Pflege durch das
+ * Personal und Vorhaben der Jahreszeit auswerten, füttern, wachsen, trainieren, Bindung und Stimmung, Eigenheiten beim Halbstarken, Kinderstube,
  * Entdeckungen, Kosten, Brut (Schlupf), Halter (abgelaufene Eier, Schlupfbriefe), Abschied am Lebensende (auch bei
  * Haltern), Lehraufträge der Coaches, Jahreswechsel (Verbands- und Zuchtbuchgebühr), Briefe der Halter, Markt, Bindungsmomente, Einladung,
  * Briefe der Rivalen, Besuch auf dem Gestüt,
@@ -26,7 +26,8 @@ import { marktWoche } from './markt.ts';
 import { personalAbwesend, personalImWochenwechsel } from './gestuet.ts';
 import { stellwerte } from './stellwerte.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
-import { type Zuwendung, eigenheitErschoepfungsFaktor, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
+import { schliesseVorhabenAb, vorhabenTrainingsFaktor } from './vorhaben.ts';
+import { eigenheitErschoepfungsFaktor, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { ladeEhrengaesteEin } from './ehrengast.ts';
 import { saisonSchluessel } from './drachenleben.ts';
@@ -84,13 +85,13 @@ interface Umfeld {
 /** Stimmungswert der Woche (gestrafft auf klare, sichtbare Faktoren, ADR 0037) – daraus die Stimmungsstufe. */
 function stimmungsWert(
   d: Drache, planFutter: Plan['futter'], zustand: { uebertrainiert: boolean; verdauung: boolean },
-  krank: boolean, z: Zuwendung | undefined, u: Umfeld, woche: number,
+  krank: boolean, zuwendung: number, u: Umfeld, woche: number,
 ): number {
   let w = 0;
   const imPlan = (f: FutterId) => (planFutter[f] ?? 0) > 0;
   if (imPlan(d.vorlieben.lieblingsfutter)) w += STIMMUNG.lieblingsfutter * (hatEigenheit(d, 'naschkatze') ? 2 : 1);
   if (imPlan(d.vorlieben.abneigung) && !hatEigenheit(d, 'genuegsam')) w += STIMMUNG.abneigung;
-  if (z) w += Math.min(STIMMUNG.zuwendungMax, z.stimmung * STIMMUNG.zuwendung);
+  w += Math.min(STIMMUNG.zuwendungMax, zuwendung * STIMMUNG.zuwendung);
   if (zustand.uebertrainiert) w += STIMMUNG.uebertrainiert;
   else if (d.erschoepfung >= STIMMUNG.erschoepftAb) w += STIMMUNG.erschoepft;
   if (krank) w += STIMMUNG.krank;
@@ -233,9 +234,8 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     ereignisse.push(...e.ereignisse);
   }
 
-  // 2. Zuwendung: die Schwerpunkte der Jahreszeit wirken wie früher fünf Tagewerke.
-  const tagewerkStrom = zufallsstrom(s);
-  const tw = werteZuwendungAus(tagewerkStrom.stand, tagewerkStrom.zufall);
+  // 2. Zuwendung: Pflege durch das Personal, Vorhaben der Jahreszeit, besondere Tage dieser Woche (ADR 0061).
+  const tw = werteZuwendungAus(s);
   s = tw.stand;
   ereignisse.push(...tw.ereignisse);
 
@@ -272,7 +272,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     const coach = training ? besterCoach(s, training) : null;
     const imStall = d0.status === 'stall' && !istUnterwegs(s, d0.id);
     const r = entwickleDrache(d0, plan, phase, s.woche, ph, stellwerte(s), {
-      trainingsFaktor: (1 + COACH_TRAINING_JE_SKILL * (coach?.stufe ?? 0)) * eigenheitTrainingsFaktor(d0) * (JUNG.has(phase) ? mentorFaktor : 1)
+      trainingsFaktor: (1 + COACH_TRAINING_JE_SKILL * (coach?.stufe ?? 0)) * eigenheitTrainingsFaktor(d0) * vorhabenTrainingsFaktor(s, d0) * (JUNG.has(phase) ? mentorFaktor : 1)
         * (training ? anlagenTrainingsFaktor(s, training) : 1) * spaeherFaktor,
       erschoepfungsFaktor: eigenheitErschoepfungsFaktor(d0),
       erholungsFaktor,
@@ -284,12 +284,11 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     futter += r.kosten;
     ereignisse.push(...r.ereignisse);
     let d = r.drache;
-    const z = tw.zuwendung.get(d.id);
+    const zuwendung = tw.stimmung.get(d.id) ?? 0;
 
-    // Bindung: Sockel durch das Personal, langsamer Rückgang ohne Zuwendung, Lieblingsfutter, Mentoren.
+    // Bindung: Sockel durch das Personal, Lieblingsfutter, Mentoren.
     let b = d.bindung;
     if (b < BINDUNG.sockel) b = Math.min(BINDUNG.sockel, b + BINDUNG.personalJeWoche);
-    else if (!z && (phase === 'adult' || phase === 'alt')) b = Math.max(BINDUNG.sockel, b - BINDUNG.verfallJeWoche);
     if ((plan.futter[d.vorlieben.lieblingsfutter] ?? 0) > 0) {
       b += bindungsZuwachs(d, phase, BINDUNG.lieblingsfutter * (hatEigenheit(d, 'naschkatze') ? 2 : 1));
     }
@@ -304,7 +303,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     if (gebunden.ereignis) ereignisse.push(gebunden.ereignis);
 
     // Stimmung der Woche.
-    d = { ...d, stimmung: stimmungAusWert(stimmungsWert(d, plan.futter, r.zustand, ph.erkrankungen.length > 0, z, umfeld, s.woche)) };
+    d = { ...d, stimmung: stimmungAusWert(stimmungsWert(d, plan.futter, r.zustand, ph.erkrankungen.length > 0, zuwendung, umfeld, s.woche)) };
 
     // Prägung in der Jugend (Abwechslung, Futter), Phasenwechsel, Zuchtreife, Eigenheiten und Lieblingsfutter ab dem Halbstarken.
     const alterNeu = alterInWochen(d, s.woche + 1);
@@ -468,8 +467,13 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   // Vielleicht kündigt sich ein Besuch an (eigener Zufallsstrom, eigener Briefstapel, ADR 0054).
   s = besuchImWochenwechsel(s);
 
-  // 9. Zuwendung: neue Jahreszeit – neue besondere Tage.
-  if (neu.jahreszeit !== datum.jahreszeit) s = { ...s, zuwendung: { ...s.zuwendung, tage: { saison: saisonSchluessel(s.woche), genutzt: [] } } };
+  // 9. Zuwendung: neue Jahreszeit – das Vorhaben schließt ab, neue besondere Tage.
+  if (neu.jahreszeit !== datum.jahreszeit) {
+    const r = schliesseVorhabenAb(s);
+    s = r.stand;
+    ereignisse.push(...r.ereignisse);
+    s = { ...s, zuwendung: { ...s.zuwendung, tage: { saison: saisonSchluessel(s.woche), genutzt: [] } } };
+  }
 
   // Gestütschronik (ADR 0052): Zahlen des alten Jahres festhalten, bevor das Archiv Tiere entfernt.
   s = mitChronikEintrag(s);

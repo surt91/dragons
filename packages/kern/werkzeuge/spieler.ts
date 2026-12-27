@@ -43,15 +43,15 @@
  * Wettbewerbe?).
  */
 import {
-  type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
+  type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga,
   type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, beginneLehrauftrag, pruefeEntlassen, pruefeLehrauftrag, idealstandardVon, LIGEN, personalKandidaten, geraetPreis, STANDARD_MERKMALE, TECHNIKEN,
   alterInWochen, angebotsInfo, laborSperre, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
-  beginneAusflug, bekannteGenotypen, benenneDrache, bereiteStartVor, besondereTage, bestaetigeZuwendung,
+  beginneAusflug, bekannteGenotypen, benenneDrache, bereiteStartVor, besondereTage, aktivesVorhaben,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
   FEST_ARTEN, FEST_STUFE, FEST_STUFEN, festRuf, festkosten, festtagDerWoche, moeglicheGaeste, pruefeEigenesFest, richteFestAus, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
   istZuchtreif, kalender, kapazitaet, kaufeDrache, kaufeGeraet, kinderstubenTiere, lebensphase, meldeFarbschlagAn,
   nennungen, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeEintragung, pruefeFarbschlag,
-  istEhrengastBei, pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart,
+  istEhrengastBei, pruefeKauf, pruefeName, pruefeRuhestand, pruefeVorhaben, waehleVorhaben, type VorhabenId, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, waehleTraining, pruefeTrainingswahl, weisePlanZu, weiter, werteStartAus,
@@ -82,6 +82,8 @@ export interface Spielerprofil {
   readonly ohneKampf?: boolean;
   /** Lädt jedes Jahr zum eigenen Hoffest, sobald es geht (ADR 0049); sonst nie. */
   readonly hoffest?: boolean;
+  /** Diese Vorhaben zuerst, statt der Reihenfolge der Haltung (Vergleich der Vorhaben, ADR 0061). */
+  readonly vorhaben?: readonly VorhabenId[];
   /** Zeigt jedem Besuch den ersten passenden Drachen (ADR 0054); sonst lässt er die Frist verstreichen. */
   readonly besuche?: boolean;
   /**
@@ -253,8 +255,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     let s = stand;
     const h: Handlung[] = [];
     const tue: Tue = (art, weiteres = {}) => h.push({ art, woche: s.woche, ...weiteres });
-    const neuPlanen = s.zuwendung.bestaetigt === null || s.zuwendung.frei.length > 0
-      || halte.some((x) => ['jahreszeit', 'schlupf', 'abschied', 'kinderstube'].includes(x.art));
+    const neuPlanen = aktivesVorhaben(s) === null;
 
     // 1. Namen geben.
     for (const d of eigeneDrachen(s).filter((x) => !x.benannt)) {
@@ -293,13 +294,12 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     s = zuchtbuchPflegen(s, tue, ziel);
     s = farbschlag(s, tue);
 
-    // 5. Zuwendung der Jahreszeit.
+    // 5. Vorhaben der Jahreszeit.
     if (neuPlanen) {
-      const vorher = JSON.stringify(s.zuwendung.schwerpunkte);
-      s = planeZuwendung(s);
-      if (JSON.stringify(s.zuwendung.schwerpunkte) !== vorher) tue('plan');
+      const vorher = s;
+      s = nimmDirVor(s);
+      if (s !== vorher) tue('plan');
     }
-    if (halte.some((x) => x.art === 'jahreszeit')) s = bestaetigeZuwendung(s);
 
     // 6. Festtag und besondere Tage.
     if (!profil.ohneKampf) s = ligakampf(s, tue, true);
@@ -677,37 +677,27 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
 
   // -------------------------------------------------------------- Zuwendung
 
-  function planeZuwendung(s: Spielstand): Spielstand {
-    const plan: Schwerpunkt[] = [];
-    const dazu = (sp: Schwerpunkt) => {
-      if (plan.length < 5 && pruefeSchwerpunktZiel(s, sp) === null && !plan.some((x) => x.ziel === sp.ziel && x.taetigkeit === sp.taetigkeit)) plan.push(sp);
-    };
-    const imStall = stallDrachen(s);
-    const jung = imStall.filter((d) => ['schluepfling', 'jungdrache', 'halbstarker'].includes(lebensphase(d, s.woche)))
-      .sort((a, b) => b.geschluepft - a.geschluepft);
-    const erwachsene = imStall.filter((d) => ['adult', 'alt'].includes(lebensphase(d, s.woche)));
+  /**
+   * Vorhaben der Jahreszeit nach der Haltung: Die Zucht bereitet im Herbst ihr bestes Schautier vor und nutzt sonst, was
+   * ihren Startern hilft; die Bindung nimmt, was die meisten Drachen näherbringt, zuerst wer noch kein Seelenband hat.
+   */
+  function nimmDirVor(s: Spielstand): Spielstand {
     const stamm = stammstarter(s);
-    // Schautiere pflegen (Glanz), alle anderen spielen für Bindung.
-    const pflege = (d: Drache): Schwerpunkt => ((disziplin.get(d.id) ?? 'schau') === 'schau'
-      ? { taetigkeit: 'pflegen', ziel: d.id } : { taetigkeit: 'spielen', ziel: d.id });
-    if (zucht) {
-      const starter = erwachsene.filter((d) => stamm.has(d.id))
-        .sort((a, b) => standardvergleich(s, b.id).standardtreue - standardvergleich(s, a.id).standardtreue);
-      for (const d of starter) dazu(pflege(d));
-      for (const d of jung.slice(0, 2)) dazu({ taetigkeit: 'spielen', ziel: d.id });
-      for (const d of starter) dazu({ taetigkeit: 'spielen', ziel: d.id });
-      for (const d of erwachsene) dazu({ taetigkeit: 'spielen', ziel: d.id });
-    } else {
-      for (const d of jung) dazu({ taetigkeit: 'spielen', ziel: d.id });
-      const nachBindung = [...erwachsene].sort((a, b) => a.bindung - b.bindung);
-      for (const d of nachBindung.filter((x) => x.bindung < 80)) dazu({ taetigkeit: 'spielen', ziel: d.id });
-      for (const d of erwachsene.filter((x) => stamm.has(x.id))) dazu(pflege(d));
-      for (const d of nachBindung) dazu({ taetigkeit: 'spielen', ziel: d.id });
-      for (const d of ruhestaendler(s)) dazu({ taetigkeit: 'spielen', ziel: d.id });
+    const nachBindung = stallDrachen(s).filter((d) => ['adult', 'alt'].includes(lebensphase(d, s.woche)))
+      .sort((a, b) => (Number(b.bindung < 80) - Number(a.bindung < 80)) || b.bindung - a.bindung);
+    const starter = nachBindung.filter((d) => stamm.has(d.id));
+    const schau = starter.filter((d) => (disziplin.get(d.id) ?? 'schau') === 'schau')
+      .sort((a, b) => standardvergleich(s, b.id).standardtreue - standardvergleich(s, a.id).standardtreue);
+    const reihe: readonly VorhabenId[] = [...(profil.vorhaben ?? []), ...(zucht
+      ? ['grosseSchau', 'fruehjahrsputz', 'flugsommer', 'feuergeschichten', 'kennenlernen', 'wanderzeit'] as const
+      : ['badetage', 'jungenzeit', 'spurensuche', 'feuergeschichten', 'kennenlernen', 'wanderzeit'] as const)];
+    for (const id of reihe) {
+      const kandidaten = id === 'grosseSchau' ? schau : id === 'winterbesuch' ? Object.values(s.drachen) : [...starter, ...nachBindung];
+      for (const ziel of [null, ...kandidaten.map((d) => d.id)]) {
+        if (pruefeVorhaben(s, id, ziel) === null) return waehleVorhaben(s, id, ziel);
+      }
     }
-    const liste: (Schwerpunkt | null)[] = [...plan];
-    while (liste.length < 5) liste.push(null);
-    return { ...s, zuwendung: { ...s.zuwendung, schwerpunkte: liste, frei: [] } };
+    return s;
   }
 
   // -------------------------------------------------------------- Festtag

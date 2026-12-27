@@ -645,7 +645,8 @@ describe('Ein gespielter Stand (version-7.json)', () => {
     expect(z.pokalschrank.stuecke.length).toBeGreaterThan(0);
     const podeste = z.ehrenplaetze.filter((x) => x !== null).length;
     expect(z.pokalschrank.stuecke.length + z.truhe.filter((x) => x.art === 'trophaee').length + podeste).toBe(trophaeen(s).length);
-    expect(z.vitrine.stuecke).toEqual([]);
+    // Fundstücke stellt das Spiel beim Finden selbst in die Vitrine
+    expect(z.vitrine.stuecke.map((x) => x.art)).toEqual(s.trophaeenzimmer.vitrine.map(() => 'fundstueck'));
     const arten = new Set(z.schubladenschrank.map((e) => e.art));
     for (const a of ['bildnis', 'moment', 'schleife', 'jahresbild'] as const) expect(arten.has(a), a).toBe(true);
     expect(z.schubladenschrank.filter((e) => e.art === 'jahresbild')).toHaveLength(Math.floor((s.woche - 23) / 24) + 1);

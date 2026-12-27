@@ -17,7 +17,7 @@ import { EXPEDITIONEN, type ExpeditionDef, type ExpeditionId } from './daten/exp
 import { NAMEN_HINTEN, NAMEN_VORNE } from './daten/namen.ts';
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE, GERAETE, TRAININGSANLAGE } from './daten/wirtschaft.ts';
 import { BODENLAEUFER, RENNEN, RENNKLASSE_REIHENFOLGE, RENNKLASSEN } from './daten/wettbewerb.ts';
-import { KINDERSTUBE } from './daten/zucht.ts';
+import { HALTER, type HalterDef, KINDERSTUBE } from './daten/zucht.ts';
 import {
   type Disziplin, DISZIPLINEN, type Drache, type Ereignis, type GebaeudeId, type GeraetId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensabschnitt, type Lebensphase,
   type Leistungsattribut, type Plan, type Rennklasse, type Spielstand, Spielfehler,
@@ -582,25 +582,27 @@ export function gleicheEntwicklung(wert: number): Record<Leistungsattribut, numb
   return Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, wert])) as Record<Leistungsattribut, number>;
 }
 
-// ---------------------------------------------------------------- Zuwendung: frei werdende Schwerpunkte
+// ---------------------------------------------------------------- Zuwendung: Ziel fällt weg
 
 /**
- * Fällt ein Ziel weg (verkauft, vermittelt, Abschied; beim Ruhestand nur das Training), werden seine Schwerpunkte
- * frei. Das Spiel merkt sich einen Hinweis (`stand.zuwendung.frei`), bis der Spieler den Platz neu vergibt.
- * Auch ein laufender Ausflug mit diesem Drachen entfällt (der besondere Tag bleibt verbraucht).
+ * Fällt ein Drache weg (verkauft, vermittelt, Expedition, Abschied), endet ein Vorhaben, das ihm galt. Das Spiel merkt
+ * sich einen Hinweis (`stand.zuwendung.entfallen`), und der Spieler kann für den Rest der Jahreszeit neu wählen. Auch ein
+ * laufender Ausflug mit diesem Drachen entfällt (der besondere Tag bleibt verbraucht).
  */
 export function gibZuwendungFrei(stand: Spielstand, drachenId: string, grund: string): Spielstand {
   const z = stand.zuwendung;
-  const d = stand.drachen[drachenId];
-  const frei = [...z.frei];
-  const schwerpunkte = z.schwerpunkte.map((sp, platz) => {
-    if (!sp || sp.ziel !== drachenId) return sp;
-    frei.push({ platz, vorher: sp, name: d?.rufname ?? drachenId, grund, woche: stand.woche });
-    return null;
-  });
+  const v = z.vorhaben;
+  // `?.` deckt auch Stände von vor ADR 0061 ab, denen das Feld fehlt
+  const endet = v?.ziel === drachenId;
   const ausflug = z.ausflug?.drachenId === drachenId ? null : z.ausflug;
-  if (frei.length === z.frei.length && ausflug === z.ausflug) return stand;
-  return { ...stand, zuwendung: { ...z, schwerpunkte, frei, ausflug } };
+  if (!endet && ausflug === z.ausflug) return stand;
+  return {
+    ...stand,
+    zuwendung: {
+      ...z, ausflug,
+      ...(endet ? { vorhaben: null, entfallen: { id: v.id, ziel: drachenId, grund, woche: stand.woche } } : {}),
+    },
+  };
 }
 
 // ---------------------------------------------------------------- Texte und Zeitraum
@@ -624,6 +626,13 @@ export function fuelleText(
     ...extra,
   };
   return text.replace(/\{(\w+)\}/g, (ganz, k: string) => werte[k] ?? ganz);
+}
+
+/** Halter zu einer ID. */
+export function halterDef(id: string): HalterDef {
+  const h = HALTER.find((x) => x.id === id);
+  if (!h) throw new Spielfehler('unbekannterHalter', `Halter ${id} gibt es nicht.`);
+  return h;
 }
 
 /** Merkt ein Ereignis aus einer Aktion des Spielers (z. B. einem besonderen Tag) für den Brief über den Zeitraum. */

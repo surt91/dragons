@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ABENTEUER, ABENTEUER_TEXTE, AMTLICHER_GRUSS, AUSFLUG_SZENEN, GEGENSTAENDE, GERUECHTE, KARTE_LESEN_GRUENDE, PROBEN_KULISSEN, SCHATZSUCHEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE,
   BRIEF_ANREDE, BRIEF_TON, type Brief, type BriefArt, EIGENHEITEN, GEBAEUDE, GERAETE, HALT_TEXTE, HALTER, type Spielstand,
-  type StartErgebnis, TAETIGKEITEN, TECHNIKEN, beendeWoche, briefAnrede, briefTon, eigeneDrachen,
+  type StartErgebnis, TAG_ARTEN, VORHABEN, TECHNIKEN, beendeWoche, briefAnrede, briefTon, eigeneDrachen,
   festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, neuesSpiel, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
   pruefeBehalten, pruefeBesondererTag, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
@@ -31,7 +31,7 @@ function saetze(text: string): number {
 
 const BRIEF_WOERTER: Readonly<Record<BriefArt, number>> = {
   zeitraum: 70, einladung: 65, urkunde: 50, verband: 60, ehrung: 50, abschied: 70, mitteilung: 65,
-  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60, auftrag: 75, deckanfrage: 65, abenteuerbrief: 80, ehreneinladung: 70, besuch: 60,
+  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60, auftrag: 75, deckanfrage: 65, abenteuerbrief: 80, ehreneinladung: 70, besuch: 60, vorhaben: 60,
 };
 const FOLGE_WOERTER = 15;
 const BERICHT_ZEILEN = 7;
@@ -195,7 +195,8 @@ describe('Textregeln (ADR 0016)', () => {
   it('Beschreibungen in den Daten: ein Satz, was etwas ist oder tut', () => {
     const texte: string[] = [
       ...Object.values(EIGENHEITEN).flatMap((e) => [e.beschreibung, ...(e.wirkung ? [e.wirkung] : [])]),
-      ...Object.values(TAETIGKEITEN).map((t) => t.beschreibung),
+      ...Object.values(TAG_ARTEN).map((t) => t.beschreibung),
+      ...Object.values(VORHABEN).map((v) => v.beschreibung),
       ...Object.values(GEBAEUDE).flatMap((g) => g.stufen.map((x) => x.beschreibung)),
       ...Object.values(GERAETE).map((g) => g.zeigt),
       ...HALTER.map((h) => h.profil),

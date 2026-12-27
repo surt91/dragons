@@ -166,7 +166,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     markt: { angebot: [], saettigung: {}, aufgefrischt: 0 },
     wettbewerb: { offeneStarts: [], ergebnisse: [], begegnungen: {}, ehrungen: [] },
     zuwendung: {
-      schwerpunkte: [null, null, null, null, null], bestaetigt: null, frei: [], tage: { saison: '1-fruehling', genutzt: [] },
+      vorhaben: null, entfallen: null, tage: { saison: '1-fruehling', genutzt: [] },
       ausflug: null, szenen: [], stimmung: {},
     },
     zeit: { gesehen: {}, halte: [], zeitraum: leererZeitraum(0, geld) },
@@ -241,20 +241,6 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
   // wenn es ein Paar derselben Art gibt. Sonst kann der Spieler das Paar gleich in der ersten Woche verpaaren.
   const paar = erstesPaar(stand, ids);
   const mitEi = paar !== null && GRUENDUNG_START_EI[wahl.weg];
-  if (paar) {
-    const [mutter, vater] = paar;
-    // Vorschlag für die erste Jahreszeit: beide spielen und pflegen; ein Platz bleibt für den Schlüpfling frei.
-    stand = {
-      ...stand,
-      zuwendung: {
-        ...stand.zuwendung,
-        schwerpunkte: [
-          { taetigkeit: 'spielen', ziel: mutter }, { taetigkeit: 'spielen', ziel: vater },
-          { taetigkeit: 'pflegen', ziel: mutter }, { taetigkeit: 'pflegen', ziel: vater }, null,
-        ],
-      },
-    };
-  }
   if (paar && mitEi) {
     const [mutter, vater] = paar;
     const gelege = legeEier(stand, mutter, vater, 1, z);

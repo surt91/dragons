@@ -4,10 +4,11 @@
  * Coach am Trainingsplatz). Der Ausflug (zwei Schritte) steht in `ausflug.ts`. Jeder Tag liefert einen kurzen Text
  * (`TagErgebnis`), den die App als Szene zeigt.
  */
-import { TAETIGKEITEN } from './daten/drachenleben.ts';
+import { TAG_ARTEN } from './daten/drachenleben.ts';
 import {
   BESONDERE_TAGE, TAG_TEXTE, TECHNIK, TECHNIKEN, type TechnikDef, type TechnikLernweg,
 } from './daten/zuwendung.ts';
+import { VORHABEN } from './daten/vorhaben.ts';
 import { type Handhabung, KEINE_HANDHABUNG } from './daten/minispiele.ts';
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE } from './daten/wirtschaft.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
@@ -52,10 +53,13 @@ function genutzteTage(stand: Spielstand): readonly GenutzterTag[] {
 export function besondereTage(stand: Spielstand): BesondereTage {
   const k = kalender(stand.woche);
   const genutzt = genutzteTage(stand);
+  const vorhaben = stand.zuwendung.vorhaben;
+  const mehr = vorhaben?.saison === saisonSchluessel(stand.woche) ? (VORHABEN[vorhaben.id].besondereTage ?? 0) : 0;
+  const gesamt = BESONDERE_TAGE.jeJahreszeit + mehr;
   const ersteWoche = stand.woche - ((k.wocheImJahr - 1) % (WOCHEN_JE_JAHR / 4));
   return {
-    saison: saisonSchluessel(stand.woche), jahreszeit: k.jahreszeit, gesamt: BESONDERE_TAGE.jeJahreszeit,
-    uebrig: Math.max(0, BESONDERE_TAGE.jeJahreszeit - genutzt.length), genutzt, letzteWoche: ersteWoche + WOCHEN_JE_JAHR / 4 - 1,
+    saison: saisonSchluessel(stand.woche), jahreszeit: k.jahreszeit, gesamt,
+    uebrig: Math.max(0, gesamt - genutzt.length), genutzt, letzteWoche: ersteWoche + WOCHEN_JE_JAHR / 4 - 1,
     ausflugLaeuft: stand.zuwendung.ausflug !== null,
   };
 }
@@ -331,7 +335,7 @@ export function uebeTechnik(stand: Spielstand, drachenId: string, technikId: str
     erschoepfung: Math.min(1, Math.round((d.erschoepfung + TECHNIK.erschoepfung) * 10000) / 10000),
   };
   if (gelernt) d = mitLebensbuch(d, { woche: stand.woche, art: 'technik', text: `Technik gelernt: ${def.name}.`, bezug: def.id });
-  const b = tagesBindung(d, stand.woche, TAETIGKEITEN.technik.bindung);
+  const b = tagesBindung(d, stand.woche, TAG_ARTEN.technik.bindung);
   let s = mitTagesStimmung(mitDrache(stand, b.drache), d.id, 0.5);
   s = nutzeTag(s, 'technik', d.id, gelernt ? `${d.rufname} hat ${def.name} gelernt.` : `${d.rufname} übt ${def.name}, Tag ${geuebt} von ${tage}.`, d.id);
   const fertig = abschliessen(s);

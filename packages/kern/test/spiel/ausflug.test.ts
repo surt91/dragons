@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALLTAGSSZENEN, AUSFLUGSZIELE, AUSFLUG_SZENEN, BINDUNGSMOMENTE, type Ausflugsstand, type Drache, ausflugsziele, beendeWoche, beginneAusflug, bindungsmomentInfo,
-  hofbegleiter, laufenderAusflug, naechsteWoche, pruefeAusflug, pruefeAusflugswahl, pruefeWeiter, reitGrund, setzeZuwendung,
+  hofbegleiter, laufenderAusflug, naechsteWoche, pruefeAusflug, pruefeAusflugswahl, pruefeWeiter, reitGrund, 
   sichtbareInfo, szenenText, waehleImAusflug,
 } from '../../src/index.ts';
 import { szeneMoeglich, vermerkeSzene, voraussetzungErfuellt, waehleSzene } from '../../src/spiel/ausflug.ts';
 import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { fuelleText, zufallsstrom } from '../../src/spiel/grundlagen.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
+import { aendereDrache, mitVorhaben, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
 function gestuet(seed = 1, aenderung: Partial<Drache> = {}) {
   const s0 = leeresGestuet(seed);
@@ -132,7 +132,7 @@ describe('Ausflug in zwei Schritten', () => {
 describe('Bindungsmomente', () => {
   it('beim ersten Erreichen von „Verbunden“: Szene als Brief, passend zum Wesen, und Reiten als neue Möglichkeit', () => {
     const { s: s0, a } = gestuet(5, { bindung: 49.9 });
-    const s = setzeZuwendung(s0, [{ taetigkeit: 'spielen', ziel: a }]);
+    const s = mitVorhaben(s0, 'kennenlernen', a);
     const r = beendeWoche(s);
     const brief = r.stand.post.find((b) => b.art === 'bindungsmoment')!;
     expect(brief).toMatchObject({ drachenId: a, betreff: 'Asche und du: Verbunden', absender: 'Aus dem Lebensbuch' });
@@ -146,19 +146,19 @@ describe('Bindungsmomente', () => {
     expect(wieder.post.filter((b) => b.art === 'bindungsmoment')).toHaveLength(1);
     // Ein Drache, der schon verbunden ist, bekommt ohne Übergang keinen Moment.
     const schon = gestuet(6, { bindung: 60 });
-    expect(beendeWoche(setzeZuwendung(schon.s, [{ taetigkeit: 'spielen', ziel: schon.a }])).stand.post.some((b) => b.art === 'bindungsmoment')).toBe(false);
+    expect(beendeWoche(mitVorhaben(schon.s, 'kennenlernen', schon.a)).stand.post.some((b) => b.art === 'bindungsmoment')).toBe(false);
   });
 
   it('„Seelenband“: der Drache begleitet den Züchter auf dem Hof; Jungtiere reiten erst später', () => {
     const { s: s0, a } = gestuet(7, { bindung: 79.95 });
-    const r = beendeWoche(setzeZuwendung(s0, [{ taetigkeit: 'spielen', ziel: a }]));
+    const r = beendeWoche(mitVorhaben(s0, 'kennenlernen', a));
     const brief = r.stand.post.find((b) => b.art === 'bindungsmoment')!;
     expect(brief.betreff).toBe('Asche und du: Seelenband');
     expect(brief.folgen).toEqual(['Asche begleitet dich auf dem Hof']);
     expect(hofbegleiter(r.stand)).toEqual([a]);
     expect(sichtbareInfo(r.stand, a).begleiter).toBe(true);
     const jung = fuegeTierHinzu(s0, { geschlecht: 'maennlich', alter: 4, aenderung: { bindung: 49.9, rufname: 'Funke' } });
-    const j = beendeWoche(setzeZuwendung(jung.stand, [{ taetigkeit: 'spielen', ziel: jung.id }])).stand;
+    const j = beendeWoche(mitVorhaben(jung.stand, 'kennenlernen', jung.id)).stand;
     expect(j.post.find((b) => b.art === 'bindungsmoment' && b.drachenId === jung.id)!.folgen?.[0]).toMatch(/Reiten, sobald Funke erwachsen ist/);
   });
 });

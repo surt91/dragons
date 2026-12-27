@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SCHWERPUNKTE_JE_JAHRESZEIT, beendeWoche, bestaetigeZuwendung, moeglicheZuwendung, neuesSpiel, pruefeSchwerpunkt,
-  pruefeZuwendung, schickeInRuhestand, setzeSchwerpunkt, setzeZuwendung, sichtbareInfo, verkaufeDrache,
-  vermittleDrache, zuwendungsplan, WOCHEN_JE_JAHR, lebensendeAlter,
+  BESONDERE_TAGE, JAHRESZEIT_NAMEN, type Jahreszeit, type Spielstand, VORHABEN, type VorhabenId, WOCHEN_JE_JAHR, aktivesVorhaben, beendeWoche,
+  besondereTage, chronikJahre, deserialisiere, jahreszeitplan, lebensendeAlter, moeglicheTage, neuesSpiel, pruefeVorhaben, schickeInRuhestand, serialisiere,
+  sichtbareInfo, verborgenes, verkaufeDrache, vermittleDrache, waehleTraining, waehleVorhaben, AUSFLUG_SZENEN, erzeugeZufall,
 } from '../../src/index.ts';
-import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
+import { waehleSzene } from '../../src/spiel/ausflug.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, mitAnlage, mitVorhaben, wochen } from './hilfen.ts';
 
-function gestuet(seed = 1) {
-  let s = leeresGestuet(seed);
+const IDS = Object.keys(VORHABEN) as VorhabenId[];
+const ERSTE_WOCHE: Readonly<Record<Jahreszeit, number>> = { fruehling: 0, sommer: 6, herbst: 12, winter: 18 };
+
+function gestuet(seed = 1, woche = 0) {
+  let s: Spielstand = { ...leeresGestuet(seed), woche };
   const a = fuegeTierHinzu(s, { geschlecht: 'weiblich', aenderung: { bindung: 30, eigenheiten: [], rufname: 'Asche' } });
   const b = fuegeTierHinzu(a.stand, { geschlecht: 'maennlich', aenderung: { bindung: 30, eigenheiten: [], rufname: 'Glut' } });
   const klein = fuegeTierHinzu(b.stand, { geschlecht: 'maennlich', alter: 0, aenderung: { bindung: 22 } });
@@ -15,123 +19,150 @@ function gestuet(seed = 1) {
   return { s, a: a.id, b: b.id, klein: klein.id };
 }
 
-describe('Schwerpunkte planen', () => {
-  it('fünf Plätze; Prüffunktion nennt den Grund; setzen, freigeben, ganzen Plan ersetzen, bestätigen', () => {
-    let { s, a, b, klein } = gestuet();
-    expect(SCHWERPUNKTE_JE_JAHRESZEIT).toBe(5);
-    expect(zuwendungsplan(s).frei).toBe(5);
-    expect(pruefeSchwerpunkt(s, 5, { taetigkeit: 'spielen', ziel: a })).toMatch(/Platz 1 bis 5/);
-    expect(pruefeSchwerpunkt(s, 0, { taetigkeit: 'spielen', ziel: 'D999' })).toMatch(/gehört nicht/);
-    expect(pruefeSchwerpunkt(s, 0, { taetigkeit: 'ausflug' as 'spielen', ziel: a })).toMatch(/kein Schwerpunkt/);
-    expect(pruefeSchwerpunkt(s, 0, { taetigkeit: 'spielen', ziel: klein })).toBeNull();
-    expect(pruefeSchwerpunkt(s, 0, null)).toBeNull();
-
-    s = setzeSchwerpunkt(s, 0, { taetigkeit: 'pflegen', ziel: a });
-    s = setzeSchwerpunkt(s, 3, { taetigkeit: 'spielen', ziel: b });
-    const plan = zuwendungsplan(s);
-    expect(plan.frei).toBe(3);
-    expect(plan.plaetze[0]).toMatchObject({ text: 'Asche: Pflegen', grund: null });
-    expect(plan.plaetze[3]!.text).toBe('Glut: Spielen');
-    expect(plan.jeDrache).toEqual([
-      { drachenId: a, name: 'Asche', schwerpunkte: ['Pflegen'] }, { drachenId: b, name: 'Glut', schwerpunkte: ['Spielen'] },
-    ]);
-    expect(sichtbareInfo(s, a).schwerpunkte).toEqual(['Pflegen']);
-    s = setzeSchwerpunkt(s, 0, null);
-    expect(zuwendungsplan(s).frei).toBe(4);
-
-    expect(pruefeZuwendung(s, Array(6).fill(null))).toMatch(/Höchstens 5/);
-    s = setzeZuwendung(s, [{ taetigkeit: 'pflegen', ziel: a }, { taetigkeit: 'spielen', ziel: klein }]);
-    expect(s.zuwendung.schwerpunkte).toEqual([{ taetigkeit: 'pflegen', ziel: a }, { taetigkeit: 'spielen', ziel: klein }, null, null, null]);
-    expect(zuwendungsplan(s).bestaetigt).toBe(false);
-    expect(zuwendungsplan(bestaetigeZuwendung(s)).bestaetigt).toBe(true);
-    // Neue Jahreszeit: nicht mehr bestätigt.
-    expect(zuwendungsplan({ ...bestaetigeZuwendung(s), woche: 6 }).bestaetigt).toBe(false);
+describe('Vorhaben wählen', () => {
+  it('jede Jahreszeit bietet zwei feste und zwei eigene Vorhaben, und eines davon geht immer', () => {
+    for (const [jahreszeit, woche] of Object.entries(ERSTE_WOCHE)) {
+      const plan = jahreszeitplan(gestuet(1, woche).s);
+      expect(plan.jahreszeit).toBe(jahreszeit);
+      expect(plan.angebot.map((x) => x.derJahreszeit)).toEqual([false, false, true, true]);
+      expect(plan.angebot.some((x) => x.grund === null)).toBe(true);
+    }
   });
 
-  it('der Plan wirkt jede Woche, bis der Spieler ihn umstellt', () => {
-    const { s, a } = gestuet(3);
-    let t = setzeZuwendung(s, [{ taetigkeit: 'spielen', ziel: a }]);
-    const b0 = t.drachen[a]!.bindung;
-    t = wochen(t, 1);
-    const b1 = t.drachen[a]!.bindung;
-    t = wochen(t, 1);
-    expect(b1).toBeGreaterThan(b0);
-    expect(t.drachen[a]!.bindung).toBeGreaterThan(b1);
-    expect(t.zuwendung.schwerpunkte[0]).toEqual({ taetigkeit: 'spielen', ziel: a });
+  it('prüft Jahreszeit, Drachen und Eignung', () => {
+    const { s, a, b, klein } = gestuet();
+    expect(pruefeVorhaben(s, 'badetage', a)).toBe(`Das geht nur im ${JAHRESZEIT_NAMEN.sommer}.`);
+    expect(pruefeVorhaben(s, 'kennenlernen')).toMatch(/Wähle einen Drachen/);
+    expect(pruefeVorhaben(s, 'kennenlernen', 'D999')).toMatch(/gehört nicht/);
+    expect(pruefeVorhaben(s, 'wanderzeit', a)).toMatch(/keinem einzelnen/);
+    expect(pruefeVorhaben(s, 'jungenzeit')).toBeNull();
+    const ohneJunge = verkaufeDrache(s, klein).stand;
+    expect(pruefeVorhaben(ohneJunge, 'jungenzeit')).toMatch(/keine Jungtiere/);
+    const herbst = { ...s, woche: ERSTE_WOCHE.herbst };
+    const kind = aendereDrache(herbst, klein, { geschluepft: herbst.woche });
+    expect(pruefeVorhaben(kind, 'grosseSchau', klein)).toMatch(/zu jung/);
+    const winter = { ...s, woche: ERSTE_WOCHE.winter };
+    expect(pruefeVorhaben(winter, 'winterbesuch', b)).toMatch(/noch keinen Drachen/);
+    expect(pruefeVorhaben(vermittleDrache(winter, b).stand, 'winterbesuch', b)).toBeNull();
+    expect(() => waehleVorhaben(s, 'badetage', a)).toThrow();
   });
 
-  it('das neue Spiel schlägt einen Plan vor: beide Gründer spielen und pflegen, ein Platz bleibt frei', () => {
-    const s = neuesSpiel(4);
-    expect(s.zuwendung.schwerpunkte).toEqual([
-      { taetigkeit: 'spielen', ziel: 'D1' }, { taetigkeit: 'spielen', ziel: 'D2' },
-      { taetigkeit: 'pflegen', ziel: 'D1' }, { taetigkeit: 'pflegen', ziel: 'D2' }, null,
-    ]);
-    const willkommen = s.post[0]!;
-    expect(willkommen.art).toBe('mitteilung');
-    for (const id of ['D1', 'D2']) expect(willkommen.text).toContain(s.drachen[id]!.rufname);
+  it('lässt sich in der Woche der Wahl noch ändern, danach nicht mehr', () => {
+    const { s, a, b } = gestuet();
+    const gewaehlt = waehleVorhaben(waehleVorhaben(s, 'kennenlernen', a), 'kennenlernen', b);
+    expect(aktivesVorhaben(gewaehlt)).toMatchObject({ id: 'kennenlernen', ziel: b });
+    expect(sichtbareInfo(gewaehlt, b).vorhaben).toBe('Kennenlernen');
+    expect(pruefeVorhaben(beendeWoche(gewaehlt).stand, 'wanderzeit')).toMatch(/schon etwas vorgenommen/);
+    expect(deserialisiere(serialisiere(gewaehlt))).toEqual(gewaehlt);
   });
 
-  it('Boxansicht: Schwerpunkte (Pflegen, Spielen) und besondere Tage (Ausflug, Technik) mit Grund (ADR 0037)', () => {
-    const { s, a, klein } = gestuet(2);
-    const m = moeglicheZuwendung(s, a);
-    expect(m.schwerpunkte.map((x) => x.name)).toEqual(['Pflegen', 'Spielen']);
-    expect(m.schwerpunkte.every((x) => x.grund === null)).toBe(true);
-    expect(m.besondereTage.map((x) => [x.art, x.grund === null])).toEqual([['ausflug', true], ['technik', true]]);
-    const k = moeglicheZuwendung(s, klein);
-    expect(k.schwerpunkte.filter((x) => x.grund === null).map((x) => x.name)).toEqual(['Pflegen', 'Spielen']);
-    expect(k.besondereTage.find((x) => x.art === 'ausflug')!.grund).toMatch(/zu klein/);
-    const start = neuesSpiel(3);
-    expect(moeglicheZuwendung(start, 'D3')).toEqual({ schwerpunkte: [], besondereTage: [] });
-  });
-});
-
-describe('Schwerpunkte wirken jede Woche', () => {
-  it('pflegen hebt Glanz und Stimmung; Eitle profitieren doppelt', () => {
-    const { s, a } = gestuet(6);
-    const ohne = beendeWoche(s).stand.drachen[a]!;
-    const gepflegt = eineWoche(s, [{ taetigkeit: 'pflegen', ziel: a }]).stand.drachen[a]!;
-    expect(gepflegt.glanz).toBeGreaterThan(ohne.glanz);
-    const eitel = aendereDrache(s, a, { eigenheiten: [{ id: 'eitel', aufgedeckt: null }] });
-    const eitelGepflegt = eineWoche(eitel, [{ taetigkeit: 'pflegen', ziel: a }]).stand.drachen[a]!;
-    expect(eitelGepflegt.glanz - ohne.glanz).toBeGreaterThan(1.5 * (gepflegt.glanz - ohne.glanz));
-  });
-
-  it('spielen mit dem Schlüpfling prägt und bindet stark; der Wochenbericht nennt die Zuwendung', () => {
-    const { s, klein, a } = gestuet(7);
-    const r = eineWoche(s, [{ taetigkeit: 'spielen', ziel: klein }, { taetigkeit: 'spielen', ziel: a }]);
-    expect(r.stand.drachen[klein]!.bindung - 22).toBeGreaterThan(2 * (r.stand.drachen[a]!.bindung - 30));
-    expect(r.stand.drachen[klein]!.praegung.zuwendung).toBe(s.drachen[klein]!.praegung.zuwendung + 1);
-    expect(r.bericht.ereignisse[0]).toMatchObject({ art: 'tagewerk' });
-    expect(r.bericht.ereignisse[0]!.text).toMatch(/^Zuwendung: .*gespielt/);
-  });
-});
-
-describe('Frei werdende Schwerpunkte', () => {
-  it('Verkauf, Vermittlung und Abschied geben alle Schwerpunkte frei; im Ruhestand bleiben Pflegen und Spielen bestehen', () => {
+  it('fällt der Drache weg, endet das Vorhaben mit Hinweis, und eine neue Wahl ist möglich; im Ruhestand bleibt es', () => {
     const { s: s0, a, b } = gestuet(9);
-    let s = setzeZuwendung(s0, [
-      { taetigkeit: 'spielen', ziel: a }, { taetigkeit: 'pflegen', ziel: b }, { taetigkeit: 'spielen', ziel: b },
-    ]);
-    const verkauft = verkaufeDrache(s, a).stand;
-    expect(verkauft.zuwendung.schwerpunkte[0]).toBeNull();
-    expect(zuwendungsplan(verkauft).hinweise).toEqual([expect.objectContaining({ platz: 0, name: 'Asche', grund: 'Asche wurde verkauft.' })]);
-    // Neu vergeben löscht den Hinweis.
-    expect(zuwendungsplan(setzeSchwerpunkt(verkauft, 0, { taetigkeit: 'spielen', ziel: b })).hinweise).toEqual([]);
-    const vermittelt = vermittleDrache(s, b).stand;
-    expect(vermittelt.zuwendung.schwerpunkte.slice(1, 3)).toEqual([null, null]);
-    expect(zuwendungsplan(vermittelt).hinweise.map((h) => h.grund)).toEqual([expect.stringMatching(/lebt jetzt bei/), expect.stringMatching(/lebt jetzt bei/)]);
+    const s = beendeWoche(waehleVorhaben(s0, 'kennenlernen', a)).stand;
+    for (const weg of [verkaufeDrache(s, a).stand, vermittleDrache(s, a).stand]) {
+      expect(aktivesVorhaben(weg)).toBeNull();
+      expect(jahreszeitplan(weg).entfallen).toMatchObject({ id: 'kennenlernen', ziel: a });
+      expect(jahreszeitplan(waehleVorhaben(weg, 'kennenlernen', b)).entfallen).toBeNull();
+    }
+    const alt = aendereDrache(s, a, { geschluepft: s.woche - 17 * WOCHEN_JE_JAHR });
+    expect(aktivesVorhaben(schickeInRuhestand(alt, a))?.ziel).toBe(a);
+    const greis = beendeWoche(aendereDrache(s, a, { geschluepft: s.woche - lebensendeAlter(s.drachen[a]!) + 1 })).stand;
+    expect(greis.drachen[a]!.status).toBe('verabschiedet');
+    expect(jahreszeitplan(greis).entfallen?.grund).toBe('Asche hat Abschied genommen.');
+  });
+});
 
-    // Ruhestand: Pflegen und Spielen bleiben erhalten.
-    s = aendereDrache(s, b, { geschluepft: s.woche - 17 * WOCHEN_JE_JAHR });
-    const ruhe = schickeInRuhestand(s, b);
-    expect(ruhe.zuwendung.schwerpunkte.slice(1, 3)).toEqual([{ taetigkeit: 'pflegen', ziel: b }, { taetigkeit: 'spielen', ziel: b }]);
+describe('Vorhaben wirken', () => {
+  it('jedes läuft bis zum Ende der Jahreszeit und schließt genau einmal mit einem Brief ohne offene Platzhalter', () => {
+    for (const id of IDS) {
+      const start = ERSTE_WOCHE[VORHABEN[id].jahreszeit ?? 'fruehling'];
+      const { s: s0, a, b } = gestuet(4, start);
+      const s = id === 'winterbesuch' ? vermittleDrache(s0, b).stand : s0;
+      const ziel = [null, a, b].find((z) => pruefeVorhaben(s, id, z) === null);
+      expect(ziel, id).not.toBeUndefined();
+      const ende = wochen(waehleVorhaben(s, id, ziel), 6);
+      const briefe = ende.post.filter((x) => x.art === 'vorhaben');
+      expect(briefe, id).toHaveLength(1);
+      expect(`${briefe[0]!.betreff} ${briefe[0]!.text} ${(briefe[0]!.folgen ?? []).join(' ')}`).not.toMatch(/[{}]|undefined/);
+      expect(aktivesVorhaben(ende)).toBeNull();
+      expect(jahreszeitplan(ende).rueckblick?.id).toBe(briefe[0]!.id);
+      expect(wochen(ende, 6).post.filter((x) => x.art === 'vorhaben')).toHaveLength(1);
+      expect(() => chronikJahre(ende)).not.toThrow();
+    }
+  });
 
-    // Abschied am Lebensende.
-    const greis = aendereDrache(s, a, { geschluepft: s.woche - lebensendeAlter(s.drachen[a]!) + 1 });
-    const danach = beendeWoche(greis).stand;
-    expect(danach.drachen[a]!.status).toBe('verabschiedet');
-    expect(danach.zuwendung.schwerpunkte[0]).toBeNull();
-    expect(zuwendungsplan(danach).hinweise[0]).toMatchObject({ grund: 'Asche hat Abschied genommen.' });
-    expect(zuwendungsplan(bestaetigeZuwendung(danach)).hinweise).toEqual([]);
+  it('Kennenlernen deckt am Ende sicher etwas auf', () => {
+    for (const seed of [1, 2, 3]) {
+      const { s, a } = gestuet(seed);
+      const ende = wochen(waehleVorhaben(s, 'kennenlernen', a), 6);
+      const d = ende.drachen[a]!;
+      const quellen = [...Object.values(d.vorlieben.aufgedeckt), ...d.eigenheiten.map((e) => e.aufgedeckt)].map((x) => x?.quelle);
+      expect(quellen.includes('vorhaben') || verborgenes(d).length === 0).toBe(true);
+    }
+  });
+
+  it('Wanderzeit gibt einen besonderen Tag mehr', () => {
+    const { s } = gestuet();
+    expect(besondereTage(s).gesamt).toBe(BESONDERE_TAGE.jeJahreszeit);
+    expect(besondereTage(waehleVorhaben(s, 'wanderzeit')).gesamt).toBe(BESONDERE_TAGE.jeJahreszeit + 1);
+  });
+
+  it('die Lieblingsbeschäftigung verstärkt Badetage und kommt dabei heraus', () => {
+    const { s: s0, a } = gestuet(3, ERSTE_WOCHE.sommer);
+    const mit = (beschaeftigung: 'schwimmen' | 'graben') => {
+      const s = aendereDrache(s0, a, { vorlieben: { ...s0.drachen[a]!.vorlieben, beschaeftigung } });
+      return wochen(waehleVorhaben(s, 'badetage', a), 6).drachen[a]!;
+    };
+    expect(mit('schwimmen').bindung).toBeGreaterThan(mit('graben').bindung);
+    expect(mit('schwimmen').vorlieben.aufgedeckt.beschaeftigung).not.toBeNull();
+  });
+
+  it('Zeit für die Jungen prägt sie stärker; ohne Vorhaben prägt sie das Personal', () => {
+    const { s, klein, a } = gestuet();
+    const ohne = beendeWoche(s).stand;
+    const mit = beendeWoche(waehleVorhaben(s, 'jungenzeit')).stand;
+    expect(ohne.drachen[klein]!.praegung.zuwendung).toBeGreaterThan(0);
+    expect(mit.drachen[klein]!.praegung.zuwendung).toBeGreaterThan(ohne.drachen[klein]!.praegung.zuwendung);
+    expect(mit.drachen[klein]!.bindung).toBeGreaterThan(ohne.drachen[klein]!.bindung);
+    expect(mit.drachen[a]!.bindung).toBe(ohne.drachen[a]!.bindung);
+  });
+
+  it('Große Schau hebt die Präsentation, Flugsommer das Training', () => {
+    const { s, a } = gestuet();
+    const plus = (id: VorhabenId) => beendeWoche(mitVorhaben(s, id, a)).stand.drachen[a]!;
+    expect(plus('grosseSchau').praesentation).toBeGreaterThan(plus('kennenlernen').praesentation);
+    const t = waehleTraining(mitAnlage(s, 'flugparcours'), a, 'rennen');
+    const tempo = (x: Spielstand) => wochen(x, 3).drachen[a]!.entwicklung.geschwindigkeit;
+    expect(tempo(mitVorhaben(t, 'flugsommer', a))).toBeGreaterThan(tempo(mitVorhaben(t, 'kennenlernen', a)));
+  });
+
+  it('auf Spurensuche führt der Drache zu einer neuen Szene, solange es am Ziel eine gibt', () => {
+    const { s, a, b } = gestuet();
+    const frei = AUSFLUG_SZENEN.filter((x) => x.ziel === 'wald' && !x.vorrang && !x.nurUeberSpur && !x.voraussetzungen);
+    const neu = frei[0]!;
+    const erlebt = Object.fromEntries(frei.slice(1).map((x) => [x.id, { woche: 0, anzahl: 1, ersterDrache: a, wahlen: [] }]));
+    const t = mitVorhaben({ ...s, ausfluege: { ...s.ausfluege, erlebt: erlebt as unknown as Spielstand['ausfluege']['erlebt'] } }, 'spurensuche', a);
+    const gewaehlt = (id: string) => new Set(Array.from({ length: 30 }, (_, i) => waehleSzene(t, t.drachen[id]!, 'wald', erzeugeZufall(i), frei).id));
+    expect([...gewaehlt(a)]).toEqual([neu.id]);
+    expect(gewaehlt(b).size).toBeGreaterThan(1);
+  });
+});
+
+describe('Alltag', () => {
+  it('das Personal pflegt alle; Eitle glänzen mehr', () => {
+    const { s: s0, a } = gestuet();
+    const s = aendereDrache(s0, a, { glanz: 0.2, praesentation: 0.1 });
+    const normal = beendeWoche(s).stand.drachen[a]!;
+    expect(normal.praesentation).toBeGreaterThan(0);
+    const eitel = beendeWoche(aendereDrache(s, a, { eigenheiten: [{ id: 'eitel', aufgedeckt: null }] })).stand.drachen[a]!;
+    expect(eitel.glanz).toBeGreaterThan(normal.glanz);
+  });
+
+  it('nennt die besonderen Tage je Drache mit Grund, am Ei keine', () => {
+    const { s, a } = gestuet();
+    expect(moeglicheTage(s, a).map((t) => t.name)).toEqual(['Ausflug', 'Technik üben']);
+    const start = neuesSpiel(1);
+    expect(moeglicheTage(start, Object.keys(start.eier)[0]!)).toEqual([]);
+    expect(start.zuwendung.vorhaben).toBeNull();
   });
 });

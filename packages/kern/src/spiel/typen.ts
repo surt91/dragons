@@ -2,6 +2,7 @@
  * Spielstand und Spielobjekte (zweiter Vertical Slice, ADR 0007). Alles ist reine, JSON-serialisierbare
  * Datenstruktur; Aktionen liefern immer einen neuen Spielstand und verändern den alten nicht.
  */
+import type { VorhabenId } from './daten/vorhaben.ts';
 import type { HornTyp, RueckenTyp, SchwanzSpitze } from '../aussehen.ts';
 import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
@@ -113,11 +114,11 @@ export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwies
 /** Stimmung, wöchentlich neu bestimmt. */
 export type Stimmung = 'missmutig' | 'ruhig' | 'zufrieden' | 'uebermuetig';
 
-/** Lieblingsbeschäftigung (im Slice wirkt sie beim Schwerpunkt „spielen“). */
+/** Lieblingsbeschäftigung (sie verstärkt passende Vorhaben, `VORHABEN[…].vorliebe`). */
 export type Beschaeftigung = 'spielen' | 'fliegen' | 'schwimmen' | 'graben' | 'sonnenbaden';
 export type VorliebeArt = 'lieblingsfutter' | 'abneigung' | 'beschaeftigung';
 /** Wie etwas aufgedeckt wurde; die Verhaltensforscherin kommt in Phase 5. */
-export type Aufdeckquelle = 'spielen' | 'beobachtung' | 'forscherin' | 'ausflug';
+export type Aufdeckquelle = 'vorhaben' | 'beobachtung' | 'forscherin' | 'ausflug';
 
 /** Zertifikat eines Verkäufers – wahr, aber nur für einen Bereich. */
 export type Zertifikat =
@@ -144,7 +145,7 @@ export interface Vorlieben {
 
 /** Prägung in der Aufzucht (bis zum Halbstarken): Grundlage für Eigenheiten. */
 export interface Praegung {
-  /** Wochen persönlicher Zuwendung je Schwerpunkt in der Jugend. */
+  /** Zuwendung in der Jugend: je Woche ein Grundwert, mehr durch ein Vorhaben (`ZUWENDUNG.praegungJeWoche`, ADR 0061). */
   readonly zuwendung: number;
   /** Wochen mit abwechslungsreichem Futter (mindestens vier Sorten) in der Jugend. */
   readonly abwechslung: number;
@@ -739,23 +740,30 @@ export interface StartErgebnis {
   readonly turnier?: TurnierErgebnis;
 }
 
-/**
- * Persönliche Zuwendung (drachenleben.md, ADR 0013, ADR 0037): Schwerpunkte (Pflegen, Spielen) wirken jede Woche,
- * besondere Tage (Ausflug, Kampftechnik üben) setzt der Spieler einzeln ein.
- */
-export type Taetigkeit = 'pflegen' | 'spielen' | 'technik' | 'ausflug';
-
-/** Tätigkeiten, die als Schwerpunkt jede Woche wirken. */
-export type SchwerpunktArt = 'pflegen' | 'spielen';
-
-/** Besondere Tage (drei je Jahreszeit, verfallen am Ende der Jahreszeit). */
+/** Besondere Tage (`BESONDERE_TAGE` je Jahreszeit, verfallen an ihrem Ende). */
 export type BesondererTagArt = 'ausflug' | 'technik';
 
-/** Ein Schwerpunkt der Zuwendung: wirkt jede Woche wie früher ein Tagewerk, bis der Spieler ihn umstellt. */
-export interface Schwerpunkt {
-  readonly taetigkeit: SchwerpunktArt;
+export type { VorhabenId };
+
+/** Das gewählte Vorhaben der Jahreszeit (ADR 0061). */
+export interface GewaehltesVorhaben {
+  readonly id: VorhabenId;
+  /** Saison („1-fruehling“), für die es gilt. */
+  readonly saison: string;
+  /** Drachen-ID, wenn das Vorhaben einem Drachen gilt, sonst `null`. */
+  readonly ziel: string | null;
+  /** Woche der Wahl; bis zu ihrem Ende lässt sie sich ändern. */
+  readonly woche: number;
+}
+
+/** Ein Vorhaben, dessen Drache weggefallen ist (verkauft, vermittelt, Abschied) – Hinweis, bis der Spieler neu wählt. */
+export interface EntfallenesVorhaben {
+  readonly id: VorhabenId;
   /** Drachen-ID. */
   readonly ziel: string;
+  /** z. B. „Funkel wurde verkauft.“ */
+  readonly grund: string;
+  readonly woche: number;
 }
 
 /** Ein genutzter besonderer Tag dieser Jahreszeit. */
@@ -766,18 +774,6 @@ export interface GenutzterTag {
   readonly woche: number;
   /** Kurzer Satz, z. B. „Ausflug mit Funkel an den Bergsee“. */
   readonly text: string;
-}
-
-/** Ein Schwerpunkt, dessen Ziel weggefallen ist (verkauft, vermittelt, Ruhestand, Abschied) – Hinweis für den Spieler. */
-export interface FreierSchwerpunkt {
-  /** Platz 0–4 im Plan. */
-  readonly platz: number;
-  readonly vorher: Schwerpunkt;
-  /** Rufname des Drachen. */
-  readonly name: string;
-  /** z. B. „Funkel wurde verkauft.“ */
-  readonly grund: string;
-  readonly woche: number;
 }
 
 /** Ein begonnener Ausflug, dessen Wahl noch aussteht. */
@@ -805,7 +801,8 @@ export interface LaufenderAusflug {
  */
 export type BriefArt =
   | 'zeitraum' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
-  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief' | 'ehreneinladung' | 'besuch';
+  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief' | 'ehreneinladung' | 'besuch'
+  | 'vorhaben';
 
 /**
  * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,
@@ -1022,7 +1019,7 @@ export interface Spielstand {
     /** Ehrungen des eigenen Gestüts in der Jahreswertung. */
     readonly ehrungen: readonly Ehrung[];
   };
-  /** Zuwendung (ADR 0013): Schwerpunkte und besondere Tage der Jahreszeit. */
+  /** Zuwendung (ADR 0013, ADR 0061): Vorhaben und besondere Tage der Jahreszeit. */
   readonly zuwendung: Zuwendungsstand;
   /** Zeit im Fluss (ADR 0013): Halte, schon gesehene Anlässe, Zeitraum seit dem letzten Halt. */
   readonly zeit: Zeitstand;
@@ -1112,12 +1109,10 @@ export interface Spielstand {
 
 /** Zuwendung je Jahreszeit (ADR 0013). */
 export interface Zuwendungsstand {
-  /** Fünf Plätze (`SCHWERPUNKTE_JE_JAHRESZEIT`); `null` = frei. */
-  readonly schwerpunkte: readonly (Schwerpunkt | null)[];
-  /** Saison („1-fruehling“), für die der Spieler den Plan bestätigt hat, sonst `null`. */
-  readonly bestaetigt: string | null;
-  /** Frei gewordene Schwerpunkte (Hinweise), bis der Spieler den Platz neu vergibt oder den Plan bestätigt. */
-  readonly frei: readonly FreierSchwerpunkt[];
+  /** Vorhaben der Jahreszeit (ADR 0061), `null`: noch keines gewählt. */
+  readonly vorhaben: GewaehltesVorhaben | null;
+  /** Hinweis auf ein weggefallenes Vorhaben dieser Jahreszeit. */
+  readonly entfallen: EntfallenesVorhaben | null;
   /** Besondere Tage der Saison; aus einer anderen Saison gelten sie als verfallen. */
   readonly tage: { readonly saison: string; readonly genutzt: readonly GenutzterTag[] };
   /** Begonnener Ausflug, dessen Wahl noch aussteht. */
@@ -1416,7 +1411,7 @@ export interface Zeitstand {
 
 export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
-  | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
+  | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'vorhaben' | 'entdeckung' | 'bindung' | 'abschied'
   | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag'
   | 'personal' | 'expedition' | 'werkbank' | 'blessur' | 'auftrag' | 'deckdienst' | 'besuch';
 

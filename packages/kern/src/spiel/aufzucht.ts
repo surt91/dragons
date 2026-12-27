@@ -5,7 +5,6 @@
  * - Futterpläne liefern Nährstoffe; Mangel bremst, im kritischen Wachstumsfenster
  *   (Schlüpfling, Jungdrache) sinkt die Endgröße dauerhaft. Überschuss macht dick.
  * - Training in der gewählten Disziplin (`Drache.training`, ADR 0039; durch Personal) bringt auch etwas Erfahrung.
- *   Ein eigenes „Selbst trainieren“ als Schwerpunkt gibt es seit ADR 0037 nicht mehr.
  */
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { AUFNAHME, AUFZUCHT, BEDARF, FUTTER, NAEHRSTOFF_JE_ATTRIBUT, TRAINING } from './daten/aufzucht.ts';

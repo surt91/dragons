@@ -27,7 +27,7 @@ Genau eine Liste: `SPIEL_ARTEN` (`daten/arten.ts`, Typ `SpielArt`), dazu `SPIEL_
 | `neuesSpiel(seed, { gestuetName?, schwierigkeit?, kuerzel?, zuechter?, wappen?, gruender? })` | Start-Gestüt nach `START` (`daten/wirtschaft.ts`), Startgold nach dem Grad (`startgeld`, siehe „Stellwerte“): die Gründer nach dem Startweg (siehe „Gründung“; ohne `gruender` das klassische Gründerpaar `GRUENDERPAAR`, siehe „Gründerpaar“), ihr erstes Ei im Nest (schlüpft sicher; bei Markt und Werkstatt, wenn ein Paar derselben Art dabei ist), Startgeld, alle Gebäude in ihrer Startstufe (`GEBAEUDE[g].start`: Stufe 1, die Anlagen des Trainingsplatzes 0), Stallbursche, Willkommensbrief, Händlerangebot. Die Mutter hat Legepause. **Vorschlag für den ersten Plan der Zuwendung:** beide Gründer spielen und pflegen. Das Spiel steht am **Halt „Jahreszeit“** (`haltInfo`): Die App zeigt zuerst den Plan des Frühlings. |
 | `weiter(stand, { maxWochen? }) → WeiterErgebnis` | **„Weiter“** (ADR 0013): schließt Wochen nacheinander ab, bis ein Halt erreicht ist (siehe „Zeit im Fluss“). |
 | `naechsteWoche(stand) → WeiterErgebnis` | **„Nur eine Woche weiter“** (Einzelschritt); hält ebenso, wenn ein neuer Anlass entsteht. |
-| `beendeWoche(stand) → { stand, bericht }` | Der **Rechenschritt** einer Woche (für Tests und Werkzeuge; die App nimmt `weiter`/`naechsteWoche`). Reihenfolge: offene Starts (Personal) → in der letzten Woche des Jahres **Ehrung der Jahreswertung** → **Schwerpunkte der Zuwendung** (Stimmungspunkte besonderer Tage dieser Woche zählen mit) → Fütterung/Wachstum/Training → Bindung, Stimmung, Phasenwechsel (**Kinderstube**: Einzug, Erwachsenwerden, Bedenkzeit), Eigenheiten (beim Halbstarken), Entdeckungen → Kosten → neue Woche: Schlupf zu Hause → **Halter** → Abschied am Lebensende (eigene und bei Haltern; Schwerpunkte werden frei) → Jahreswechsel (Verbands- und Zuchtbuchgebühr) → **Briefe der Halter** → Markt → Abrechnung (Gönner) → Zuchtnotizbuch → **Bindungsmomente** (Briefe) → Einladung zum Festtag → **Briefe der Rivalen** (`rivalenPost`) → neue Jahreszeit: neue besondere Tage → Archiv (alte Ranglisten, alte Einladungen) → **Zeitraum** fortschreiben (`stand.zeit.zeitraum`). Wirft `ausflugLaeuft`, solange ein Ausflug auf die Wahl wartet. `bericht.ereignisse`, `bericht.finanzen` (`Finanzen`). |
+| `beendeWoche(stand) → { stand, bericht }` | Der **Rechenschritt** einer Woche (für Tests und Werkzeuge; die App nimmt `weiter`/`naechsteWoche`). Reihenfolge: offene Starts (Personal) → in der letzten Woche des Jahres **Ehrung der Jahreswertung** → **Pflege durch das Personal und Vorhaben** (Stimmungspunkte besonderer Tage dieser Woche zählen mit) → Fütterung/Wachstum/Training → Bindung, Stimmung, Phasenwechsel (**Kinderstube**: Einzug, Erwachsenwerden, Bedenkzeit), Eigenheiten (beim Halbstarken), Entdeckungen → Kosten → neue Woche: Schlupf zu Hause → **Halter** → Abschied am Lebensende (eigene und bei Haltern; ein Vorhaben mit ihnen entfällt) → Jahreswechsel (Verbands- und Zuchtbuchgebühr) → **Briefe der Halter** → Markt → Abrechnung (Gönner) → Zuchtnotizbuch → **Bindungsmomente** (Briefe) → Einladung zum Festtag → **Briefe der Rivalen** (`rivalenPost`) → neue Jahreszeit: neue besondere Tage → Archiv (alte Ranglisten, alte Einladungen) → **Zeitraum** fortschreiben (`stand.zeit.zeitraum`). Wirft `ausflugLaeuft`, solange ein Ausflug auf die Wahl wartet. `bericht.ereignisse`, `bericht.finanzen` (`Finanzen`). |
 | `serialisiere(stand)` / `deserialisiere(text)` | Speichern/Laden mit Formatprüfung, Version und `MIGRATIONEN` (siehe „Spielstand und Migrationen“). |
 | `setzeAssistenzmodus(stand, an)` | Barrierefreiheit: Beim selbst geführten Start gilt `ASSISTENZ_P` (ersetzt das Minispiel, Bindungszuwachs bleibt). |
 
@@ -63,7 +63,7 @@ So verstellt ein Grad einen Wert: seine Zeile in `SCHWIERIGKEITEN` ändern. Ein 
 Die Woche bleibt die Recheneinheit, aber nicht die Zugeinheit. **Ablauf eines Spielerzugs aus Sicht der App:**
 
 1. **Halt ansehen:** `haltInfo(stand)` → `{ woche, halte, halt, zeitraum }`. `halte` sind die Anlässe des letzten Anhaltens (wichtigste zuerst, `HALTE.rang`), jeweils mit `erledigt`; `halt` ist der wichtigste noch offene. Über `ort` und die IDs (`drachenId`, `eiId`, `festtagId`, `briefId`) führt die App an den richtigen Ort. Nach dem Laden liefert `haltInfo` dasselbe.
-2. **Entscheiden:** am Anschlagbrett nennen und starten, Ei wählen, Namen geben, Kinderstube, Plan der Jahreszeit (`bestaetigeZuwendung`), besondere Tage …
+2. **Entscheiden:** am Anschlagbrett nennen und starten, Ei wählen, Namen geben, Kinderstube, Vorhaben der Jahreszeit (`waehleVorhaben`), besondere Tage …
 3. **„Weiter“:** `weiter(stand)` → `WeiterErgebnis` `{ stand, bericht, halte, halt }`. „Nur eine Woche“: `naechsteWoche(stand)`. Vorher `pruefeWeiter(stand)` (Grund: ein begonnener Ausflug wartet auf die Wahl).
 
 | Funktion | Zweck | Prüfung |
@@ -77,7 +77,7 @@ Die Woche bleibt die Recheneinheit, aber nicht die Zugeinheit. **Ablauf eines Sp
 
 | `art` | Wann | `ort` | Anlass (`schluessel`) |
 |---|---|---|---|
-| `jahreszeit` | erste Woche jeder Jahreszeit (Plan der Zuwendung bestätigen; nennt freie Schwerpunkte) | `jahreszeitplan` | je Saison; erledigt mit `bestaetigeZuwendung` |
+| `jahreszeit` | erste Woche jeder Jahreszeit (Vorhaben wählen) | `jahreszeitplan` | je Saison; erledigt mit `waehleVorhaben` |
 | `festtag` | Festtagswoche, wenn ein eigener Drache starten kann (oder schon genannt ist) | `anschlagbrett` | je Festtag; erledigt (`festtagErledigt`), wenn kein weiterer eigener Drache mehr nennbar ist und kein selbst geführter Start mehr auf das Minispiel wartet |
 | `verpaarung` | legebereites Weibchen mit möglichem Partner (aus `offeneEntscheidungen`) | `box` | je Weibchen **und Legepause** (`letztesGelege`) – also nicht jede Woche |
 | `gelege` | ungebrütetes Ei wartet | `bruthaus` | je Ei |
@@ -88,7 +88,7 @@ Die Woche bleibt die Recheneinheit, aber nicht die Zugeinheit. **Ablauf eines Sp
 | `brief` | ungelesener Schlupfbrief: ins Zuchtbuch? | `post` | je Brief |
 | `farbschlag` | Farbschlag anmeldbar | `verbandshaus` | je Ausprägung |
 | `warnung` | Geld reicht nur noch wenige Wochen (`HALTE.geldWochen`); Notunterbringung; Gesundheit (Überanstrengung, Verdauung, Mangel, Speck); Gönner | `kontor`/`stall`/`box` | Geld, Notunterbringung und Gönner je Saison, Gesundheit je Drache und Saison |
-| `abschied` | ein eigener Drache nimmt Abschied (Text nennt frei gewordene Schwerpunkte) | `post` | je Drache |
+| `abschied` | ein eigener Drache nimmt Abschied (Text nennt ein entfallenes Vorhaben) | `post` | je Drache |
 | `bindungsmoment` | neuer Bindungsmoment (Brief) | `post` | je Brief |
 
 **Derselbe Anlass hält nur einmal:** Was beim Druck auf „Weiter“ schon ansteht, gilt als gesehen (`stand.zeit.gesehen`, Schlüssel → Woche; Anlässe, die nicht mehr bestehen, vergisst das Spiel nach `HALTE.gedaechtnisWochen`). Dringende Fristen (Ei, Kinderstube) halten nicht noch einmal; `offeneEntscheidungen(stand)` zeigt sie weiter mit `dringend`.
@@ -163,7 +163,7 @@ Ein Coach lehrt einen Drachen zur Zeit. Die Zahl der Techniken je Drache ist nic
 - `eigenheiten: { bekannt: [{ id, name, beschreibung, wirkung }], unbekannt, festgelegt }` – nur Aufgedecktes; `festgelegt: false` vor dem Halbstarken
 - `vorlieben: { lieblingsfutter, abneigung, beschaeftigung, unbekannt }` – `null` = noch unbekannt
 - `lebensbuch: LebensbuchEintrag[]` (`{ woche, art, text, bezug? }`), `pokale` (Plätze 1–3 für die Boxtür)
-- `techniken` (`{ id, name, anwendungText, fortschritt, gelernt }`), `schwerpunkte` (Texte, z. B. „Spielen“, „Training Rennen“), `reitbar` (ab „Verbunden“, erwachsen, flugfähig), `begleiter` (Seelenband)
+- `techniken` (`{ id, name, anwendungText, fortschritt, gelernt }`), `vorhaben` (Name des Vorhabens, das ihm gilt, oder `null`), `reitbar` (ab „Verbunden“, erwachsen, flugfähig), `begleiter` (Seelenband)
 
 ## Drachenleben
 
@@ -171,7 +171,7 @@ Ein Coach lehrt einen Drachen zur Zeit. Die Zahl der Techniken je Drache ist nic
 
 Vier Stufen Scheu, Vertraut, Verbunden, Seelenband (`BINDUNGSSTUFEN`: Bereich, Verschiebung der Korridor-Obergrenze). `bindungsstufe(wert)`, `bindungsstufeDef(wert)`, Stellwerte in `BINDUNG`.
 
-- Zuwachs durch Schwerpunkte, besondere Tage und den selbst geführten Start (nicht durch das Personal): Grundwert · Phasenfaktor (Jungtiere schneller) · Folgefaktor (mehrere Schwerpunkte für denselben Drachen in einer Woche wirken abnehmend) · (1 − Bindung/100)².
+- Zuwachs durch Vorhaben, besondere Tage und den selbst geführten Start (nicht durch das Personal): Grundwert · Phasenfaktor (Jungtiere schneller) · (1 − Bindung/100)².
 - **Sockel „Vertraut“:** Das Personal hebt scheue Tiere langsam bis zur Stufe „Vertraut“. Erwachsene ohne Zuwendung verlieren etwas, nie unter diesen Sockel.
 - Lieblingsfutter im Plan, Mentoren auf der Sonnenwiese und Beschützer im Stall geben kleine Boni. Eine neue, höhere Stufe kommt ins Lebensbuch (Ereignis `bindung`).
 
@@ -200,32 +200,24 @@ Vier Stufen Scheu, Vertraut, Verbunden, Seelenband (`BINDUNGSSTUFEN`: Bereich, V
 | `schickeInRuhestand(stand, id)` | Veteran oder „Alt“ auf die Sonnenwiese: keine Box, kein Training, keine Starts, geringerer Unterhalt, eigener Plan entfällt (`planId = null`, Standardplan der Lebensphase); Mentor-Bonus für Jungtiere | `pruefeRuhestand(stand, id)` |
 | `ahnengalerie(stand)` | Einträge `{ drachenId, name, geschluepft, verabschiedet, titel, siege, rahmen: 'holz' \| 'silber' \| 'gold' }`; das Lebensbuch liefert `sichtbareInfo(stand, drachenId)` | |
 
-`schickeInRuhestand` gibt die **Trainings-Schwerpunkte** des Drachen frei (Pflegen und Spielen bleiben). Am Lebensende nimmt ein Drache in `beendeWoche` Abschied (alle Schwerpunkte werden frei): `status: 'verabschiedet'`, Brief (`art: 'abschied'`), Lebensbuch, Eintrag in der Ahnengalerie (Gold für Champions, Meister und Sieger in der Regional- oder Königlichen Liga, Silber für Sieger).
+`schickeInRuhestand` lässt ein laufendes Vorhaben mit dem Drachen bestehen. Am Lebensende nimmt ein Drache in `beendeWoche` Abschied (ein Vorhaben mit ihm entfällt): `status: 'verabschiedet'`, Brief (`art: 'abschied'`), Lebensbuch, Eintrag in der Ahnengalerie (Gold für Champions, Meister und Sieger in der Regional- oder Königlichen Liga, Silber für Sieger).
 
-## Zuwendung je Jahreszeit (ADR 0013)
+## Zuwendung je Jahreszeit (ADR 0013, ADR 0061)
 
-Je Jahreszeit gibt es `SCHWERPUNKTE_JE_JAHRESZEIT` **Schwerpunkte** und `BESONDERE_TAGE` **besondere Tage**.
+Je Jahreszeit gibt es **ein Vorhaben** und `BESONDERE_TAGE` **besondere Tage**. Die tägliche Pflege macht das Personal (`ZUWENDUNG.personal…`).
 
-### Schwerpunkte
+### Vorhaben
 
-`stand.zuwendung.schwerpunkte`: feste Zahl von Plätzen, je `Schwerpunkt` `{ taetigkeit: SchwerpunktArt, ziel }` (pflegen oder spielen; ein Schwerpunkt „trainieren“ entfiel mit ADR 0037) oder `null` (frei). Jeder wirkt **jede Woche**, bis der Spieler ihn umstellt (jederzeit; wirkt ab dem Ende dieser Woche). Wirkungen: `TAETIGKEITEN`, `ZUWENDUNG`.
-
-| Tätigkeit | Ziel | Wirkung je Woche |
-|---|---|---|
-| `trainieren` (mit `disziplin`) | eigener Drache ab Jungdrache, nicht im Ruhestand | zusätzliche Trainingseinheit, etwas Erschöpfung, Erfahrung, Bindung |
-| `pflegen` | eigener Drache | Glanz (Eitel doppelt), Präsentation, Stimmung, Bindung |
-| `spielen` | eigener Drache (auch Schlüpflinge und Kinderstube) | viel Bindung, Stimmung, Chance zum Aufdecken, Prägung in der Jugend |
+`stand.zuwendung.vorhaben`: `{ id, saison, ziel, woche }` oder `null`. Zur Wahl stehen zwei feste und zwei der Jahreszeit. Was jedes tut, steht als Daten in `VORHABEN` (`daten/vorhaben.ts`): für wen es gilt (`fuer`), Wirkung je Woche, Zusatzwirkungen (Training, Spurensuche, Ruf, zusätzlicher besonderer Tag), Lieblingsbeschäftigung und Abschluss. Ein neues Vorhaben ist ein Eintrag dort und in `VORHABEN_TEXTE`.
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|
-| `setzeSchwerpunkt(stand, platz, schwerpunkt \| null)` | Platz setzen bzw. freigeben (löscht den Hinweis dieses Platzes) | `pruefeSchwerpunkt(stand, platz, sp)`; Ziel allein: `pruefeSchwerpunktZiel` |
-| `setzeZuwendung(stand, liste)` | ganzen Plan ersetzen (Rest frei; löscht alle Hinweise) | `pruefeZuwendung` |
-| `bestaetigeZuwendung(stand)` | Plan der Jahreszeit bestätigen (Halt „Jahreszeit“ erledigt, Hinweise gelöscht) | |
-| `zuwendungsplan(stand)` | **Fenster „Jahreszeit planen“:** `{ jahreszeit, saison, bestaetigt, plaetze: [{ platz, schwerpunkt, name, text, grund }], frei, hinweise, jeDrache, besondereTage }`; `grund` ≠ `null`: der Schwerpunkt wirkt gerade nicht (z. B. Training mit einem Schlüpfling) | |
-| `moeglicheZuwendung(stand, zielId)` | **Boxansicht / Plan der Jahreszeit / Ei-Fenster:** `{ schwerpunkte: [{ schwerpunkt, name, beschreibung, imPlan, grund }], besondereTage: [{ art, name, beschreibung, grund }] }`; am Ei leer | |
-| `schwerpunktText(sp)` | „Training Rennen“, „Pflegen“, „Spielen“ | |
+| `jahreszeitplan(stand)` | **Fenster „Plan der Jahreszeit“:** `{ jahreszeit, vorhaben, festGrund, angebot, entfallen, rueckblick, besondereTage }`; `angebot` nennt je Vorhaben Grund und Kandidaten (`gern`: Lieblingsbeschäftigung) | |
+| `waehleVorhaben(stand, id, ziel?)` | Vorhaben wählen; in der Woche der Wahl noch änderbar | `pruefeVorhaben`; Ziel allein: `pruefeVorhabenZiel` |
+| `vorhabenFuer(stand, drachenId)` | Name des laufenden Vorhabens, wenn es diesem Drachen gilt | |
+| `moeglicheTage(stand, zielId)` | **Boxansicht / Plan der Jahreszeit:** besondere Tage mit Name, Beschreibung und Grund; am Ei leer | |
 
-**Frei werdende Schwerpunkte:** Verkauf, Vermittlung und Abschied geben alle Schwerpunkte des Drachen frei, der Ruhestand nur das Training. Der Hinweis steht in `zuwendungsplan(stand).hinweise` (`FreierSchwerpunkt` `{ platz, vorher, name, grund, woche }`), bis der Platz neu vergeben oder der Plan bestätigt wird; der Halt „Abschied“ bzw. „Jahreszeit“ erwähnt ihn.
+**Abschluss:** Am Ende der Jahreszeit schreibt der Stallbursche einen Brief (`art: 'vorhaben'`), „Kennenlernen“ deckt dabei etwas auf. **Entfallen:** Verlässt der gewählte Drache das Gestüt oder bricht er zu einer Expedition auf, entfällt das Vorhaben (`gibZuwendungFrei`, `stand.zuwendung.entfallen`), und der Spieler darf neu wählen.
 
 ### Besondere Tage
 
@@ -310,7 +302,7 @@ Daten: `ABENTEUER` (`daten/abenteuerketten.ts`, je Abenteuer eine Datei in `date
 
 - **Rezept = Tabelleneintrag:** Zutaten (die erste ist der Ausgangsgegenstand; alle werden umgearbeitet), Gold, `esse` (ein Drache mit Odem heizt; ohne Odem: nicht), Ergebnis Gegenstand (`herkunft: werkbank`), Fundstück für die Vitrine oder Bannstück (die beiden nur mit Esse, im Typ erzwungen). Jedes einmal; sichtbar mit dem Ausgangsgegenstand. Gefertigt wird sofort (ADR 0037).
 - **Expedition = Tabelleneintrag:** Region, Kette `bekannt` (Ausflugs-Voraussetzungen), `braucht`, `reiten`, `wochen`, `kosten`, `probe` (Werte, Wesenszüge, Schwierigkeit), Briefe, Erfolg (Gegenstände, Gerücht, besonderes Fundstück). Gelungen = abgeschlossen. Je Expedition ein Drache, mehrere zugleich.
-- **Abwesenheit** (`unterwegs.ts`): `abwesenheitsGrund(stand, id)` fragen alle Prüfungen, an denen ein Drache handelt (Start, Verpaarung, Ausflug, Schwerpunkt, Technik, Übungslauf, Lehrauftrag, Verkauf, Vermittlung, Ruhestand); der Wochenlauf trainiert ihn nicht; seine Schwerpunkte werden beim Aufbruch frei; Hofbegleiter ist er nicht. Wer eine neue solche Stelle baut, fragt hier. Daneben steht die **Schonung** nach einer Blessur (`schonungsGrund`): Körperliche Einsätze (Start, Übungslauf, Expedition, körperliche Ausflugs-Proben) fragen `einsatzGrund`, das beide bündelt; Training fragt `schonungsGrund`.
+- **Abwesenheit** (`unterwegs.ts`): `abwesenheitsGrund(stand, id)` fragen alle Prüfungen, an denen ein Drache handelt (Start, Verpaarung, Ausflug, Vorhaben, Technik, Übungslauf, Lehrauftrag, Verkauf, Vermittlung, Ruhestand); der Wochenlauf trainiert ihn nicht; ein Vorhaben mit ihm entfällt beim Aufbruch; Hofbegleiter ist er nicht. Wer eine neue solche Stelle baut, fragt hier. Daneben steht die **Schonung** nach einer Blessur (`schonungsGrund`): Körperliche Einsätze (Start, Übungslauf, Expedition, körperliche Ausflugs-Proben) fragen `einsatzGrund`, das beide bündelt; Training fragt `schonungsGrund`.
 - **Wochenlauf** (`expeditionenImWochenwechsel`): zur Halbzeit (aufgerundet) Brief `unterwegs`; nach der Dauer die Rückkehr: Ausgang und Güte aus `festerZufall(seed, 'expedition:<id>:<versuch>')` gegen die Chance (`EXPEDITION`), Bindung, Erschöpfung, Lebensbuch, Funde, bei glänzendem Ausgang die Zugabe (`glanz`), ein Wildfang (`erfolg.wildfang`), Brief `rueckkehr` mit Ausgang und „woran es lag“, Halt `rueckkehr` (`zeit.ts`). Hat der Drache das Gestüt verlassen, endet die Expedition ohne Ergebnis.
 - **Aussicht** = Summe der `EinflussPosten` (Werte gegen Schwierigkeit, Wesen, Dauer, frühere Versuche gedeckelt bei `EXPEDITION.maxVersuchsBonus`); Chance 0,5 + Summe / `spanne`. Güte: glänzend, knapp oder gelungen aus derselben Zufallszahl.
 - **Wildfang-Reisen** (`ExpeditionDef.wiederholbar`, ADR 0051): Expeditionen, die immer wieder gehen; Regeln in `WILDFANGREISE`. Bekannt nach den wilden Weiden, Ruf der Händlerin für seltene Arten, Trainingsstand des Begleiters, Pause nach jeder Rückkehr (`ErlebteExpedition.zuletzt`), keine Hilfe durch frühere Versuche. Im Buch nie `abgeschlossen`. Das Tier kommt aus dem Strom `wildfang:<id>:<versuch>` mit `selteneAllele` je Güte und trägt `Drache.hoechsterloes`, den `verkaufspreis` überall begrenzt. Invariante (Test): Weder Verkauf, Vermittlung noch der höchste Goldlohn eines Lieferauftrags decken die Reisekosten.
@@ -324,7 +316,7 @@ Daten: `ABENTEUER` (`daten/abenteuerketten.ts`, je Abenteuer eine Datei in `date
 | `fertige(stand, rezeptId, drachenId?)` | fertigt (mit dem Drachen an der Esse); `{ stand, text, zeilen }` | `pruefeFertigen` |
 | `expeditionen(stand)` | bekannte Expeditionen: `zustand` (bekannt/versucht/gelungen), `braucht` (`vorhanden`, `werkbank`), `wochen`, `kosten`, `versuche`, `erlebt`, `unterwegs`, `grund` | |
 | `expeditionsPlanung(stand, id, wochen?)` | je eigenem Drachen im Stall `grund`, `einschaetzung` (leicht/machbar/schwer), `hilft`; dazu `werte`, `wesen` in Worten | wirft bei Unbekanntem |
-| `brecheAuf(stand, id, drachenId, wochen)` | Kosten, Schwerpunkte frei, der Drache ist unterwegs | `pruefeExpedition` |
+| `brecheAuf(stand, id, drachenId, wochen)` | Kosten, ein Vorhaben mit ihm entfällt, der Drache ist unterwegs | `pruefeExpedition` |
 | `unterwegs(stand)`, `istUnterwegs`, `abwesenheitsGrund`, `expeditionDes` | wer wohin bis wann (`zurueckText`, `halbzeit`) | |
 | `pruefeVerkauf(stand, id)` | Verkauf an den Händler: eigen, nicht genannt, nicht unterwegs | |
 
@@ -692,7 +684,7 @@ Sperrgründe: `TROPHAEENZIMMER_GRUENDE`; Aktionen werfen `Spielfehler` `trophaee
 | `schlupfbrief` | ein Ei ist beim Halter geschlüpft (`drachenId`, `eiId`, `halterId`) oder war taub (nur `eiId`); Darstellung über `schlupfbriefInfo` | – |
 | `halterbrief` | Erfolg eines eingetragenen Halter-Tiers | Ruf (unter dem Deckel für Zucht und Handel) |
 | `ehrung` | Jahreswertung der Gestüte; nur die eigene Ehrung, die Ranglisten liefert `jahreswertung` | je Ehrung Preisgeld und Ruf |
-| `abschied` | Abschied eines Drachen (bei Haltern nur eingetragene, Absender der Halter) | Porträt, freier Schwerpunkt bzw. freier Platz im Zuchtbuch |
+| `abschied` | Abschied eines Drachen (bei Haltern nur eingetragene, Absender der Halter) | Porträt, entfallenes Vorhaben bzw. freier Platz im Zuchtbuch |
 | `mitteilung` | Willkommensbrief | – |
 | `auftrag` | Lieferauftrag eines Kunden (`auftragId`, ADR 0035); Darstellung über `auftragInfo` | Lohn bei Lieferung |
 | `deckanfrage` | Deckanfrage eines Nachbargestüts für ein eigenes Männchen (`deckanfrageId`); Darstellung über `deckanfrageInfo` | Deckgebühr, eine Woche abwesend |
@@ -738,7 +730,7 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 |---|---|
 | Übersicht | `stand.gebaeude`, `gebaeudeInfo(stand, g)` (Gebäudestufe; Ausbau in den Bauplänen im Kontor), `ruhestaendler` (Sonnenwiese), Hofbegleiter `hofbegleiter(stand)` (Seelenband), `ungelesenePost` (Postbote), `kalender(stand.woche).jahreszeit`, Knöpfe „Weiter“ / „Nur eine Woche“ (`weiter`, `naechsteWoche`, `pruefeWeiter`) |
 | Stall | `unterbringung(stand).boxen` und `.notunterbringung`; je Drache `sichtbareInfo` (Name, Stimmung, Zustand, Pokale), `planVon` (Trog), `aussehenVon` |
-| Boxansicht | `sichtbareInfo` (Steckbrief, Lebensbuch, Eigenheiten, Vorlieben, Bindung, Techniken, Schwerpunkte, `reitbar`), `moeglicheZuwendung` (Schwerpunkte und besondere Tage mit Grund), `benenneDrache` (Namensschild) |
+| Boxansicht | `sichtbareInfo` (Steckbrief, Lebensbuch, Eigenheiten, Vorlieben, Bindung, Techniken, Vorhaben, `reitbar`), `moeglicheTage` (besondere Tage mit Grund), `benenneDrache` (Namensschild) |
 | Bruthaus | `bruthausInfo`, `unterbringung(stand).nester` und `.gelagerteEier`, Schierlampe = `stand.geraete.includes('schierlampe')`, Thermometer `setzeBrutmodus`, Eier bei Haltern `eierBeiHaltern` |
 | **Ei-Fenster** | `eiInfo` (Schale, Schierlampe, `geraete`, `gene`, `potenzial`, `erbkrankheiten`, `zuchtziele` zum Vergleichen, `besonderheit`), Knöpfe `bruteAus` / `pruefeAusbrueten` und `gibEiAb` / `pruefeEiAbgabe` (Erlös `eiPreis`) |
 | **Kinderstube** (beim Bruthaus) | `unterbringung(stand).kinderstube`, `kinderstubeInfo` (Entscheidung, Erlöse), Knöpfe `behalteJungtier` / `pruefeBehalten`, `vermittleDrache` / `pruefeVermittlung`, `verkaufeDrache` |
@@ -752,8 +744,8 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 | **Standardtafel** (Verbandshaus, Kontor) | `rassestandard(art)` (Idealdrache als `Aussehen` zum Zeichnen, Merkmale mit Anzeigenamen und Erbgang), `standardvergleich(stand, drachenId)` (eigener Drache je Merkmal), `SPIEL_ARTEN` |
 | Ahnengalerie | `ahnengalerie(stand)`, `sichtbareInfo(stand, drachenId)` |
 | **Halt** (nach „Weiter“) | `haltInfo(stand)` (Art, Text, `ort`, IDs, `erledigt`), `WeiterErgebnis.bericht` (Zeitraum), Brief `bericht.briefId`; offene Entscheidungen `offeneEntscheidungen(stand)` |
-| **Jahreszeit-Plan** | `zuwendungsplan(stand)` (Plätze, Hinweise, je Drache, besondere Tage), Knöpfe `setzeSchwerpunkt` / `pruefeSchwerpunkt`, `setzeZuwendung` / `pruefeZuwendung`, `bestaetigeZuwendung`; Auswahl je Drache `moeglicheZuwendung` |
-| **Besondere Tage** | `besondereTage(stand)` (übrig, genutzt, verfällt nach `letzteWoche`), `moeglicheZuwendung(stand, id).besondereTage`, Ergebnisfenster `TagErgebnis` |
+| **Jahreszeit-Plan** | `jahreszeitplan(stand)` (Angebot, Wahl, Rückblick, besondere Tage), Knopf `waehleVorhaben`; besondere Tage je Drache `moeglicheTage` |
+| **Besondere Tage** | `besondereTage(stand)` (übrig, genutzt, verfällt nach `letzteWoche`), `moeglicheTage(stand, id)`, Ergebnisfenster `TagErgebnis` |
 | **Ausflug** | Reisekarte `ausflugsziele`, Szene `beginneAusflug` / `laufenderAusflug`, Probe `ausflugsProbe`, Wahl `waehleImAusflug` / `pruefeAusflugswahl`; Daten `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` |
 | **Abenteuerbuch, Karte** | `abenteuerbuch`, `abenteuerbuchSeite`, `liesAbenteuerbuchSeite` / `pruefeAbenteuerbuchSeite`, `karte`; Händler `gegenstandsAngebot`, `kaufeGegenstand` / `pruefeGegenstandkauf`, `ausruestung` |
 | **Techniken** | `technikInfo(stand, id)`, Knöpfe `uebeTechnik` / `pruefeTechnik`; in `sichtbareInfo(...).techniken` und den Einflüssen der Startaussicht; laufender Lehrauftrag: `lehrauftraege(stand)` |

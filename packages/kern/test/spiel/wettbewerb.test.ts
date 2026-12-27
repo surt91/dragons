@@ -540,7 +540,7 @@ describe('Starts und Nennungen je Festtag', () => {
     const drauf = bereiteStartVor(mit([{ id: 'draufgaenger', aufgedeckt: null }]), v.id, id).vorbereitung;
     expect(tempo(drauf)).toBeGreaterThan(ohne);
     expect(drauf.einfluesse).toContainEqual(expect.objectContaining({ text: 'unbekannte Eigenheit', o: 0.02 }));
-    const bekannt = bereiteStartVor(mit([{ id: 'draufgaenger', aufgedeckt: { woche: 0, quelle: 'spielen' } }]), v.id, id).vorbereitung;
+    const bekannt = bereiteStartVor(mit([{ id: 'draufgaenger', aufgedeckt: { woche: 0, quelle: 'vorhaben' } }]), v.id, id).vorbereitung;
     expect(bekannt.einfluesse).toContainEqual(expect.objectContaining({ text: 'Draufgänger' }));
     // Angeber wirkt nur in der Schau.
     expect(tempo(bereiteStartVor(mit([{ id: 'angeber', aufgedeckt: null }]), v.id, id).vorbereitung)).toBe(ohne);

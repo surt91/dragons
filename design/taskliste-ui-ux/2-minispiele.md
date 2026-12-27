@@ -19,7 +19,7 @@ Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen
 - [x] **M3 · Rennen besser lesbar**. Der eigene Drache bekommt keinen Umriss (Auftraggeber 2026-12-26: gut genug zu erkennen). Thermik, Sonnenstein, Schrittmacher und Tore tragen kein Schild mehr, an durchflogenen Toren steht nur ✓ oder ✗ (Auftraggeber 2026-12-26, erledigt). Zustände wie „Spur“ oder „Erschöpft“ erscheinen erst, wenn sie gelten.
 - [ ] **M4 · Kleinigkeiten** (nach M2)
   - [ ] Kampf: Rahmen um das gewählte Kommando nicht mehr abgeschnitten.
-  - [ ] Proben: Statuszeile kürzen, „Erst den Ausflug beenden“.
+  - [x] Proben: Statuszeile kürzen, „Erst den Ausflug beenden“.
   - [x] Ringvorführung: Knopf „Takt“ in normaler Breite, sodass die Taktleiste den Blick führt.
 - [ ] **A5 · Schriften der Oberfläche auf der Leinwand** (nach M2). Eine gemeinsame Tabelle mit IM Fell English und EB Garamond ersetzt die einzelnen `ctx.font`-Angaben mit Atkinson, Fraunces und Georgia. Unter 14 px bleibt Atkinson. Erst zeichnen, wenn die Schriften geladen sind.
 - [x] **A7 · Drachenschwanz im Bild:** entfällt. Der Drache steht in angemessener Größe da und darf dafür am Bildrand angeschnitten sein (Auftraggeber 2026-11-17 und 2026-12-27, `FIGUR_HOECHSTENS_ANGESCHNITTEN`).

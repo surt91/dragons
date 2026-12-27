@@ -60,7 +60,7 @@ describe('Ausflug in zwei Schritten', () => {
     expect(pruefeWeiter(b.stand)).toMatch(/Ausflug/);
     expect(() => naechsteWoche(b.stand)).toThrow(/Ausflug/);
     expect(() => beendeWoche(b.stand)).toThrow(/Ausflug/);
-    expect(pruefeAusflug(b.stand, a, 'wald')).toMatch(/Ausflug zu Ende/);
+    expect(pruefeAusflug(b.stand, a, 'wald')).toMatch(/Ausflug beenden/);
     expect(pruefeAusflugswahl(b.stand, 2)).toMatch(/eine der Möglichkeiten/);
     expect(pruefeAusflugswahl(s, 0)).toMatch(/kein Ausflug/);
 

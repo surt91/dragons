@@ -14,5 +14,15 @@
   "groesse": [
     1920,
     160
-  ]
+  ],
+  "nacharbeit": {
+    "werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
+    "papier": {
+      "fest": 45,
+      "anteil": 0.35,
+      "heller_fels": [],
+      "zart": []
+    },
+    "datum": "2026-12-27"
+  }
 }

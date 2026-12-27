@@ -34,7 +34,7 @@ sys.path.insert(0, str(HIER))
 sys.path.insert(0, str(HIER.parent / "comfyui"))
 from bausteine import PAPIER, SATZ, VERWEIS, WURZEL  # noqa: E402
 import ebenen_nacharbeit as nacharbeit  # noqa: E402
-from ebenen_nacharbeit import Insel  # noqa: E402
+from ebenen_nacharbeit import Insel, Papier  # noqa: E402
 import freistellen as fs  # noqa: E402
 import qwen  # noqa: E402
 
@@ -70,7 +70,9 @@ class Ebene:
     # Nacharbeit (`ebenen_nacharbeit.py`), wo das Freistellen nicht reicht; ihr Ergebnis `kachel-nacharbeit.png` wird geliefert
     inseln: tuple[Insel, ...] = ()
     wolke_seeds: tuple[int, int] | None = None      # Fels ohne Wolken, Wolke davor
+    papier: Papier | None = None                    # Papier aus Farn, Gras und Wurzeln gerechnet (ohne Bildserver)
     zeilen: tuple[int, int] | None = None           # fester Beschnitt (Rohbild-Zeilen), damit die Lage in `ebenen.ts` stimmt
+    ausschnitt: tuple[int, int, int, int] | None = None      # dasselbe für ein Einzelstück (x0, y0, x1, y1)
     wasser_unten_ab: int = 0       # > 0: Wasser am Fuß (kühle/weiße Töne) ab dieser Rohbild-Zeile von unten her
                                    # freistellen und leere Zeilen unten abschneiden, damit die ferne Ebene auf dem
                                    # Meer des Himmels steht statt einen eigenen hellen Wasserstreifen zu zeichnen (Q4)
@@ -81,6 +83,10 @@ class Ebene:
                                    # Einzelstück: Vieleck im Rohbild (px), dessen Inhalt als zweites Stück
                                    # `<schluessel>-vorne` gleicher Größe geliefert wird (vor dem Drachen gezeichnet,
                                    # etwa der vordere Torpfeiler); im Hauptbild bleibt die Stelle leer (Q9)
+
+    @property
+    def nachgearbeitet(self) -> bool:
+        return bool(self.inseln or self.wolke_seeds or self.papier)
 
 
 HIMMEL_STIL = (
@@ -134,6 +140,8 @@ EBENEN: dict[str, Ebene] = {
         transparent_oben=True,
         was_freistellen="",
         beschreibung="Begehbarer Geröllhang für das Bodenrennen (oben gezackte Hangkante, nahtlos kachelbar)",
+        papier=Papier(heller_fels=((0, 0, 1920, 768),), zart=((340, 89, 495, 115), (1395, 130, 1500, 153))),
+        zeilen=(89, 768),
         prompt=(
             "Wide horizontal side-view of a broad, open sunlit alpine mountain scree slope filling the lower 85 percent "
             "of the image from edge to edge, with a slightly jagged rocky ridge line along the top border against a "
@@ -445,6 +453,10 @@ EBENEN |= {
         transparent_oben=True,
         was_freistellen="",
         beschreibung="Ferne Felspfeiler der Klamm am Wolkenkamm (unten, transparent, nahtlos kachelbar)",
+        papier=Papier(
+            anteil=0.3, heller_fels=((0, 230, 150, 384), (155, 212, 207, 384), (300, 140, 468, 384), (1442, 260, 1482, 384)),
+            zart=((470, 230, 562, 335), (1050, 200, 1165, 310), (1330, 150, 1385, 350), (1482, 150, 1540, 365))),
+        zeilen=(106, 384),
         prompt=(
             "Wide horizontal side-view strip of a continuous band of distant weathered slate rock pillars and craggy "
             "gorge ledges rising from the bottom edge, unbroken and filling the full width from the very left edge to "
@@ -466,6 +478,8 @@ EBENEN |= {
         frei_von="unten",
         was_freistellen="",
         beschreibung="Überhängende Felskante der Klamm mit Moos und Wurzeln (oben, transparent, nahtlos kachelbar)",
+        papier=Papier(fest=40, heller_fels=((0, 0, 100, 384), (890, 0, 1920, 384))),
+        zeilen=(0, 366),
         prompt=(
             "Wide horizontal side-view strip of an overhanging dark blue-grey slate rock ledge hanging down from the "
             "top edge, stretching all the way from the left edge to the right edge, with dark moss, small ferns and "
@@ -485,6 +499,11 @@ EBENEN |= {
         transparent_oben=True,
         was_freistellen="",
         beschreibung="Naher Felsgrund der Klamm am Wolkenkamm (unten, transparent, nahtlos kachelbar)",
+        papier=Papier(
+            heller_fels=((275, 150, 440, 256), (485, 145, 730, 256), (1330, 190, 1497, 256), (1490, 208, 1522, 256),
+                         (1690, 212, 1800, 226)),
+            zart=((730, 150, 810, 222), (1497, 150, 1700, 211), (1800, 150, 1900, 220))),
+        zeilen=(129, 256),
         prompt=(
             "Wide horizontal foreground border strip along the bottom edge showing low dark slate rock ledges, "
             "rounded wet grey boulders, dark moss and small tufts of wind-bent cold green grass, stretching cleanly "
@@ -533,6 +552,8 @@ EBENEN |= {
         kachelbar=False,
         was_freistellen="the rock spire together with the big nest of branches on top of it",
         beschreibung="Der alte Horst am Ende der Klamm: Felsnadel mit großem Nest aus alten Ästen (Zielstück, freigestellt)",
+        papier=Papier(heller_fels=((300, 560, 1024, 1024),)),
+        ausschnitt=(241, 108, 748, 1024),
         prompt=(
             "A single natural, irregular, craggy spire of dark blue-grey slate rock seen exactly from the side, rising "
             "from the bottom edge to about two thirds of the height, with cracked weathered ledges, small tufts of dark "
@@ -1157,9 +1178,11 @@ def _erzeuge_ebene(eb: Ebene) -> None:
             kachel = _naht_blenden(Image.open(gerollt_pfad), Image.open(geheilt_pfad))
             kachel.save(kachel_pfad)
 
-    if eb.inseln or eb.wolke_seeds:
+    if eb.nachgearbeitet:
         print(f"Arbeite {eb.id} nach …", flush=True)
-        (nacharbeit.inseln(o, eb.inseln) if eb.inseln else nacharbeit.wolke_vor_fels(o, roh.name, eb.wolke_seeds)
+        (nacharbeit.inseln(o, eb.inseln) if eb.inseln else
+         nacharbeit.papier_loesen(Image.open(kachel_pfad), eb.papier, eb.frei_von) if eb.papier else
+         nacharbeit.wolke_vor_fels(o, roh.name, eb.wolke_seeds)
          ).save(o / "kachel-nacharbeit.png")
         return
 
@@ -1185,7 +1208,7 @@ def _erzeuge_ebene(eb: Ebene) -> None:
 
 def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
     o = ORDNER / eb.id
-    quelle = o / ("kachel-nacharbeit.png" if eb.inseln or eb.wolke_seeds else "kachel-frei.png" if eb.transparent_oben else "kachel.png")
+    quelle = o / ("kachel-nacharbeit.png" if eb.nachgearbeitet else "kachel-frei.png" if eb.transparent_oben else "kachel.png")
     if not quelle.exists():
         raise SystemExit(f"Fehlt: {quelle} – zuerst `erzeugen` ausführen")
 
@@ -1204,6 +1227,9 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         spalten = np.where(maske.any(axis=0))[0]
         if eb.zeilen:
             img = img.crop((0, eb.zeilen[0], img.width, eb.zeilen[1]))
+        elif eb.ausschnitt:
+            img = img.crop(eb.ausschnitt)
+            beschnitt = eb.ausschnitt
         elif not eb.kachelbar and len(zeilen):
             # Einzelstück: ringsum auf den Inhalt beschneiden; die Liefergröße folgt dem Seitenverhältnis
             box = (max(0, int(spalten[0]) - 4), max(0, int(zeilen[0]) - 4),
@@ -1255,8 +1281,9 @@ def _speichere(eb: Ebene, img: Image.Image, schluessel: str, beschreibung: str, 
                       + (" -> Freistellen" if eb.transparent_oben else "")),
         **({"nacharbeit": {"werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
                            **({"inseln": [asdict(i) for i in eb.inseln], "prompt": nacharbeit.INSEL_PROMPT} if eb.inseln else
+                              {"papier": asdict(eb.papier)} if eb.papier else
                               {"seeds": list(eb.wolke_seeds or ()), "prompts": [nacharbeit.FELS_PROMPT, nacharbeit.WOLKEN_PROMPT]})}}
-           if eb.inseln or eb.wolke_seeds else {}),
+           if eb.nachgearbeitet else {}),
         "beschreibung": beschreibung,
         "prompt": f"{eb.stil or (SATZ['aussen'] if eb.stil_aussen else HIMMEL_STIL)} {eb.prompt}",
         "datum": date.today().isoformat(),

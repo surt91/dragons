@@ -9,8 +9,68 @@
     352
   ],
   "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "nacharbeit": {
+    "werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
+    "papier": {
+      "fest": 25,
+      "anteil": 0.3,
+      "heller_fels": [
+        [
+          0,
+          230,
+          150,
+          384
+        ],
+        [
+          155,
+          212,
+          207,
+          384
+        ],
+        [
+          300,
+          140,
+          468,
+          384
+        ],
+        [
+          1442,
+          260,
+          1482,
+          384
+        ]
+      ],
+      "zart": [
+        [
+          470,
+          230,
+          562,
+          335
+        ],
+        [
+          1050,
+          200,
+          1165,
+          310
+        ],
+        [
+          1330,
+          150,
+          1385,
+          350
+        ],
+        [
+          1482,
+          150,
+          1540,
+          365
+        ]
+      ]
+    }
+  },
   "beschreibung": "Ferne Felspfeiler der Klamm am Wolkenkamm (unten, transparent, nahtlos kachelbar)",
-  "datum": "2026-12-07",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool overcast mountain palette of blue-grey slate, cold granite grey, misty white and muted dark moss green, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. Wide horizontal side-view strip of a continuous band of distant weathered slate rock pillars and craggy gorge ledges rising from the bottom edge, unbroken and filling the full width from the very left edge to the very right edge, cut off by both side edges, at uneven but similar height, misty cool blue-grey stone with small tufts of dark moss and a few tiny wind-bent dark pines, delicate ink hatching, resting solidly along the bottom edge, against a completely plain flat pure white empty background above. No sky colour, no buildings, no animals, no birds, no text.",
+  "datum": "2026-12-27",
   "groesse": [
     1920,
     278

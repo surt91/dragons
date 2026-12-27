@@ -4,7 +4,7 @@ Je Stelle (`STELLEN`) geht ein Ausschnitt der 2×-Fassung mit einem Auftrag an Q
 den Ausschnitt gerichtet (`richten.py`), im Ton an den unveränderten Rand gebunden und nur innerhalb von `umriss`
 (weich auslaufend) eingesetzt. Die 1×-Fassung bekommt innen die verkleinerte 2×-Fassung.
 
-Ausgang ist immer die Git-Revision `VORHER`; ein zweiter Lauf bessert deshalb nicht doppelt aus. Alle Stellen eines Bilds
+Ausgang ist immer die Git-Revision `VORHER` (bzw. `NEU_GEMALT`); ein zweiter Lauf bessert deshalb nicht doppelt aus. Alle Stellen eines Bilds
 werden zusammen geliefert, in der Reihenfolge der Tabelle. Stellen ohne `prompt` werden nur gerechnet (`vorarbeit` holt
 unbeschädigte Stücke desselben Raums), `erzeugen` braucht dafür keinen Bildserver. Koordinaten: Pixel der 1×-Fassung (Bild-x, also mit
 Seitenreserve).
@@ -42,6 +42,8 @@ ORDNER = PAPIER / "ausbessern"
 BILDER = Path("packages/app/src/raeume/bilder")
 WERKZEUG = "werkzeuge/raeume/ausbessern.py"
 VORHER = "23527f27"
+#: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht
+NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175"}
 GUETE = {1: 85, 2: 80}      # wie nachbessern.py
 
 Punkt = tuple[float, float]
@@ -406,7 +408,7 @@ STELLEN: dict[str, Stelle] = {
 
 def vorlage(schluessel: str, faktor: int) -> Image.Image:
     pfad = BILDER / f"{schluessel}{'@2x' if faktor == 2 else ''}.webp"
-    roh = subprocess.run(["git", "show", f"{VORHER}:{pfad}"], cwd=WURZEL, capture_output=True, check=True).stdout
+    roh = subprocess.run(["git", "show", f"{NEU_GEMALT.get(schluessel, VORHER)}:{pfad}"], cwd=WURZEL, capture_output=True, check=True).stdout
     return Image.open(BytesIO(roh)).convert("RGB")
 
 
@@ -586,7 +588,7 @@ def liefern(schluessel: str) -> None:
     bild1.save(ziel, quality=GUETE[1], method=6)
     bild2.save(ziel.with_name(f"{ziel.stem}@2x.webp"), quality=GUETE[2], method=6)
     herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
-    herkunft_schreiben(ziel, {**herkunft, "ausgebessert": {"werkzeug": WERKZEUG, "vorlage_revision": VORHER,
+    herkunft_schreiben(ziel, {**herkunft, "ausgebessert": {"werkzeug": WERKZEUG, "vorlage_revision": NEU_GEMALT.get(schluessel, VORHER),
                                                           "geliefert": time.strftime("%Y-%m-%d"), "stellen": laeufe}})
     print(f"{schluessel}: {', '.join(alle)}")
 

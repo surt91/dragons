@@ -11,7 +11,7 @@
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { type Platzierung, RENNLAUF, type Rennklasse, SCHRITTMACHER, STRECKENHILFEN, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
-  import { BREITE, type FeldgegnerBild, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
+  import { BREITE, type FeldgegnerBild, HOEHE, KMH_JE_PX, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
   import { RENN_KULISSE, type RennHindernis } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
   import type { BildId } from '../../raeume/typen.ts';
@@ -72,7 +72,7 @@
 
   // Anzeige (reaktiv, aus dem Simulationszustand abgeleitet)
   let anzeige = $state({
-    zeit: 0, uhr: 0, energie: 1, tempo: 1, fortschritt: 0, tore: 0, verpasst: 0, gestreift: 0,
+    zeit: 0, uhr: 0, energie: 1, tempo: 0, fortschritt: 0, tore: 0, verpasst: 0, gestreift: 0,
     zustaende: { sprint: false, windschatten: false, thermik: false, erschoepft: false },
     feldPlatz: null as number | null,
     feldPunkte: [] as { readonly name: string; readonly anteil: number; readonly platz: number }[],
@@ -183,7 +183,7 @@
       // Die Uhr zeigt die Rennzeit: gelaufene Zeit plus Strafzeit; im Ziel genau die Zeit der Rangliste.
       uhr: z.fertig ? rennlauf.rennzeit(z) : Math.max(0, z.t) + RENNLAUF.torStrafe * rennlauf.verpassteTore(z),
       energie: z.energie / fahrwerte.energieMax,
-      tempo: z.tempo / fahrwerte.reise,
+      tempo: z.tempo,
       fortschritt: Math.min(1, z.x / strecke.laenge),
       tore: z.tore.length - rennlauf.verpassteTore(z),
       verpasst: rennlauf.verpassteTore(z),
@@ -351,7 +351,7 @@
       </div>
       <div class="werte ziffern">
         <span class="abzeichen uhr" data-uhr><Piktogramm name="uhr" /> {ergebnisText('rennen', anzeige.uhr)}</span>
-        <span class="abzeichen tempo">Tempo {prozent(anzeige.tempo)}</span>
+        <span class="abzeichen tempo" title="Tempo">{Math.round(anzeige.tempo * KMH_JE_PX)} km/h</span>
         {#if istFeldrennen}
           {#if anzeige.feldPlatz !== null}<span class="abzeichen see" data-kurs>Platz {anzeige.feldPlatz} / {gegnerFeld.length + 1}</span>{/if}
         {:else if feld.length > 0}
@@ -457,7 +457,7 @@
     min-width: 6.4rem;
   }
   .tempo {
-    min-width: 7.7rem;
+    min-width: 5.9rem;
   }
   .kurs.offen {
     visibility: hidden;

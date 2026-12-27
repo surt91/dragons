@@ -16,6 +16,8 @@ import type { BildId } from '../../raeume/typen.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
+/** Anzeige des Tempos: km/h je Weltpixel/s. Gesetzt, nicht gemessen: Beim Bezugstempo zeigt sie 64 km/h, etwa ein Galopprennen. */
+export const KMH_JE_PX = 0.2;
 /** Logische Pixel je Welteinheit. */
 const S = HOEHE / RENN_WELT_HOEHE;
 /** Anteil der Spritegröße, in dem ein Drache auf der Rennfläche erscheint (vor der Tiefenskala). */

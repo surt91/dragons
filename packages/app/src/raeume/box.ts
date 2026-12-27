@@ -2,9 +2,10 @@
  * Boxansicht eines eigenen Drachen: der Drache groß (Pose nach Zustand, Raumklasse `box` in drachenmassstab.ts), Porträt im Rahmen, Namensschild mit
  * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste, Ball und Sattel für die Zuwendung (Schwerpunkte der Jahreszeit
  * und besondere Tage: Bürste – Pflegen, Ball – Spielen und Ausflug, Sattel – Training und Technik),
- * Trog mit dem Futterplan. Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
+ * Trog mit dem Futterplan. Pfeile am Namensschild führen zum vorigen und nächsten Drachen (lib/blaettern.ts). Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
 import { type Drache, ehrentitel, lebensphase, pokale, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
+import { blaetterziele } from '../lib/blaettern.ts';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
@@ -17,6 +18,19 @@ import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } f
 
 /** Breite des gemalten Namensschilds über der Box (Bühnenpixel). */
 const BOX_SCHILD_BREITE = 250;
+
+/** Von der Mitte des Namensschilds bis zur Mitte der Pfeile links und rechts davon (Bühnenpixel). */
+const PFEIL_ABSTAND = 175;
+
+/** Pfeile zum vorigen und nächsten Drachen beiderseits des Namensschilds, auch an der leeren Box eines Drachen unterwegs. */
+function blaetterschilder(k: RaumKontext, v: Variante, drachenId: string): Schild[] {
+  const sa = anker(v, 'schild');
+  const LAGE = { voriger: { x: sa.x - PFEIL_ABSTAND, zeichen: 'pfeilLinks' }, naechster: { x: sa.x + PFEIL_ABSTAND, zeichen: 'pfeilRechts' } } as const;
+  return blaetterziele(k.stand, drachenId).map((z): Schild => ({
+    id: `blaettern-${z.richtung}`, ...LAGE[z.richtung], y: sa.y, text: '', art: 'pfeil',
+    hotspot: { text: z.text, aktion: { art: 'blaettern', drachenId: z.drachenId }, zeiger: 'gehen' },
+  }));
+}
 
 /** Wo der Drache wohnt → Variante und Raum hinter der Tür. */
 function ortVon(k: RaumKontext): { variante: Variante; zurueck: RaumId } {
@@ -50,6 +64,7 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     return { ...grundSzene('box', v, s, 'Boxansicht'), meldung: 'Dieser Drache lebt nicht mehr hier.', objekte, flaechen, schilder };
   }
   const name = kurzname(d);
+  schilder.push(...blaetterschilder(k, v, d.id));
   const fort = unterwegs(s).find((x) => x.drachenId === d.id);
   if (fort) {
     // Auf Expedition: Die Box steht leer, bis er zurück ist

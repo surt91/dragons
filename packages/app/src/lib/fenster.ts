@@ -1,7 +1,8 @@
 /**
  * Fenster-Aufträge: welches Fenster über der Bühne geöffnet wird und mit welchen Daten (rein, ohne Svelte).
  *
- * Räume beschreiben ihre Hotspots mit einer `Aktion`; eine Aktion öffnet entweder einen anderen Raum oder ein Fenster.
+ * Räume beschreiben ihre Hotspots mit einer `Aktion`; eine Aktion öffnet einen anderen Raum oder ein Fenster
+ * oder blättert in der Box zum nächsten Drachen.
  * Ein neues Fenster: Auftrag hier in `FensterAuftrag`, dann verlangt der Compiler einen Eintrag in `KURZTEXT`,
  * `WEGKLICKBAR` und `HAELT_AUF` (unten), in der Registrierung der Komponenten (fenster/fensterarten.ts) und in
  * `NICHT_IM_MENUE` (lib/menue.ts: im Menü oder warum nicht).
@@ -251,7 +252,9 @@ export function fensterSchluessel(f: FensterAuftrag): string {
 /** Was ein Klick auf einen Hotspot tut. */
 export type Aktion =
   | { art: 'raum'; raum: RaumId; parameter?: string }
-  | { art: 'fenster'; fenster: FensterAuftrag };
+  | { art: 'fenster'; fenster: FensterAuftrag }
+  /** Vom Drachen in der Box zu einem anderen, ohne neuen Eintrag im Verlauf (`oberflaeche.blaettereZu`). */
+  | { art: 'blaettern'; drachenId: string };
 
 export const zumRaum = (raum: RaumId, parameter?: string): Aktion => (parameter ? { art: 'raum', raum, parameter } : { art: 'raum', raum });
 export const fenster = (f: FensterAuftrag): Aktion => ({ art: 'fenster', fenster: f });

@@ -611,6 +611,12 @@ body.spiel-aktiv {
   border: solid var(--tinte-leise);
   border-width: 0 2px;
 }
+/* Pfeil zum vorigen bzw. nächsten Drachen neben dem Namensschild der Box */
+.raumbuehne .ebene.schilder > .schild.pfeil {
+  min-width: 0;
+  padding: 2px 8px;
+  font-size: max(26px, var(--schrift-mindestens, 0px));
+}
 .raumbuehne .ebene.schilder > .schild.aktiv,
 .raumbuehne .ebene.schilder > .schild:focus-visible {
   outline: 3px solid var(--fokus);
@@ -1009,6 +1015,11 @@ body.spiel-aktiv {
   font-size: 0.94em;
   color: var(--tinte-leise);
 }
+/* Knöpfe neben dem Titel (Steckbrief: voriger und nächster Drache) */
+.fenster-kopf > .titelknoepfe {
+  display: flex;
+  gap: var(--a2);
+}
 /* Schließen: Tintenkreis auf Papier, über der Ecke des Fensters */
 .fenster .schliessen {
   position: absolute;
@@ -1224,6 +1235,16 @@ body.spiel-aktiv {
 }
 .fenster.buch .fenster-kopf > .untertitel {
   grid-column: 2;
+}
+/* am Ende der linken Seite, über deren Doppellinie; der Titel bricht davor um */
+.fenster.buch .fenster-kopf > .titelknoepfe {
+  grid-area: 1 / 1;
+  justify-self: end;
+  padding-bottom: 0.55rem;
+}
+.fenster.buch .fenster-kopf:has(> .titelknoepfe > button) > h2 {
+  grid-row: 1;
+  padding-right: 5.4rem;
 }
 .fenster.buch .fenster-kopf:not(:has(.untertitel))::after {
   content: '';

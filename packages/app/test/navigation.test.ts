@@ -177,4 +177,53 @@ describe('Zurück im Browser', () => {
     oberflaeche.betrete('hof');
     expect(browser.eintraege.map((e) => e.hash)).toEqual(['#/hof']);
   });
+
+  it('Blättern verlängert den Verlauf nicht: Zurück führt aus der Box in den Raum davor', () => {
+    oberflaeche.betrete('stall');
+    oberflaeche.betrete('box', 'D1');
+    for (const id of ['D2', 'D3']) oberflaeche.blaettereZu(id);
+    expect(browser.eintraege.map((e) => e.hash)).toEqual(['#/hof', '#/stall', '#/box/D3']);
+    browser.druecke(-1);
+    expect(lage()).toEqual(['stall', []]);
+    browser.druecke(1);
+    expect([navigation.route.parameter, browser.adresse]).toEqual(['D3', '#/box/D3']);
+  });
+
+  it('Blättern im Steckbrief über der Box nimmt die Box mit, auch deren Eintrag unter dem Fenster', () => {
+    oberflaeche.betrete('stall');
+    oberflaeche.betrete('box', 'D1');
+    oberflaeche.oeffne({ art: 'steckbrief', drachenId: 'D1' });
+    oberflaeche.steckbriefReiter = 'gene';
+    const eintraege = browser.eintraege.length;
+    for (const id of ['D2', 'D3']) oberflaeche.blaettereZu(id);
+    expect(browser.eintraege.length).toBe(eintraege);
+    expect(oberflaeche.fenster).toEqual([{ art: 'steckbrief', drachenId: 'D3', reiter: 'gene' }]);
+    browser.druecke(-1);
+    expect([navigation.route.parameter, browser.adresse, oberflaeche.fenster.length]).toEqual(['D3', '#/box/D3', 0]);
+    browser.druecke(-1);
+    expect([navigation.route.pfad, browser.adresse]).toEqual(['stall', '#/stall']);
+  });
+
+  it('nach × genügt nach dem Blättern ein Zurück bis in den Raum davor; danach gilt eine neu betretene Box', () => {
+    oberflaeche.betrete('stall');
+    oberflaeche.betrete('box', 'D1');
+    oberflaeche.oeffne({ art: 'steckbrief', drachenId: 'D1' });
+    oberflaeche.blaettereZu('D2');
+    oberflaeche.schliesseOberstes();
+    oberflaeche.blaettereZu('D3');
+    browser.druecke(-1);
+    expect(lage()).toEqual(['stall', []]);
+    oberflaeche.betrete('box', 'D1');
+    oberflaeche.oeffne({ art: 'zuwendung', zielId: 'D1' });
+    browser.druecke(-1);
+    expect([navigation.route.parameter, browser.adresse]).toEqual(['D1', '#/box/D1']);
+  });
+
+  it('Blättern im Steckbrief über einem anderen Raum lässt den Raum stehen', () => {
+    oberflaeche.betrete('stall');
+    oberflaeche.oeffne({ art: 'steckbrief', drachenId: 'D1' });
+    oberflaeche.blaettereZu('D2');
+    expect(zurueck()).toEqual(['stall', []]);
+    expect(zurueck()).toEqual(['hof', []]);
+  });
 });

@@ -17,6 +17,13 @@
   const schichten = $state<Record<string, HTMLElement | null>>({});
   let vorherFokus: HTMLElement | null = null;
 
+  // Blättert ein Fenster weiter, baut es sich neu auf. Vorher gemerkt, welcher Knopf dabei den Fokus behält (`data-fokus-bleibt`)
+  let bleibt: string | undefined;
+  $effect.pre(() => {
+    void f;
+    bleibt = document.activeElement instanceof HTMLElement ? document.activeElement.dataset['fokusBleibt'] : undefined;
+  });
+
   $effect(() => {
     const offen = f !== undefined;
     const schluessel = f ? fensterSchluessel(f) : '';
@@ -24,7 +31,8 @@
       if (!vorherFokus) vorherFokus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       void tick().then(() => {
         const schicht = schichten[schluessel];
-        (schicht?.querySelector<HTMLElement>('[autofocus]') ?? schicht?.querySelector<HTMLElement>('[data-fenstertitel]'))?.focus({ preventScroll: true });
+        const behalten = bleibt !== undefined ? schicht?.querySelector<HTMLElement>(`[data-fokus-bleibt="${bleibt}"]`) : null;
+        (behalten ?? schicht?.querySelector<HTMLElement>('[autofocus]') ?? schicht?.querySelector<HTMLElement>('[data-fenstertitel]'))?.focus({ preventScroll: true });
       });
     } else if (vorherFokus) {
       const ziel = vorherFokus;

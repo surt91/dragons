@@ -517,6 +517,37 @@ export function unterbringung(stand: Spielstand): Unterbringung {
   };
 }
 
+/** Wo eigene Drachen leben, in der Reihenfolge, in der man sie durchgeht (Menü, Blättern): erst der Stall, zuletzt die Wiese. */
+const WOHNORTE = ['box', 'notunterbringung', 'kinderstube', 'bruthaus', 'sonnenwiese'] as const;
+export type Wohnort = (typeof WOHNORTE)[number];
+
+/** Wohnort eines eigenen Drachen, auch wenn er gerade unterwegs ist. */
+export function wohnortVon(d: Pick<Drache, 'id' | 'status' | 'kinderstube'>, phase: Lebensphase, u: Pick<Unterbringung, 'notunterbringung'>): Wohnort {
+  if (d.status === 'ruhestand') return 'sonnenwiese';
+  if (phase === 'schluepfling') return 'bruthaus';
+  if (d.kinderstube) return 'kinderstube';
+  return u.notunterbringung.includes(d.id) ? 'notunterbringung' : 'box';
+}
+
+/** Alle eigenen Drachen nach Wohnort, darin in der Reihenfolge der Plätze (Boxen von links); leere Wohnorte fehlen. */
+export function drachenNachWohnort(stand: Spielstand): { readonly ort: Wohnort; readonly drachen: readonly Drache[] }[] {
+  const u = unterbringung(stand);
+  const alle = eigeneDrachen(stand).sort((a, b) => idNummer(a.id) - idNummer(b.id))
+    .map((d) => ({ d, ort: wohnortVon(d, lebensphase(d, stand.woche), u) }));
+  return WOHNORTE.map((ort) => ({ ort, drachen: alle.filter((x) => x.ort === ort).map((x) => x.d) })).filter((w) => w.drachen.length > 0);
+}
+
+/**
+ * Der Drache vor und der nach `drachenId` in der Reihenfolge von `drachenNachWohnort`, am Ende umlaufend. `null`, wenn er
+ * nicht zum Gestüt gehört oder der einzige ist.
+ */
+export function nachbardrachen(stand: Spielstand, drachenId: string): { readonly voriger: Drache; readonly naechster: Drache } | null {
+  const reihe = drachenNachWohnort(stand).flatMap((w) => w.drachen);
+  const i = reihe.findIndex((d) => d.id === drachenId);
+  if (i < 0 || reihe.length < 2) return null;
+  return { voriger: reihe.at(i - 1)!, naechster: reihe[(i + 1) % reihe.length]! };
+}
+
 /**
  * Geräte, die gerade ins Ei schauen (ADR 0012): Mit der Schierlampe zeigt jedes vorhandene Gerät, das Gene oder
  * Anlagen liest, seinen Bereich schon im Ei (nicht der Messstand). Ohne Schierlampe keines.

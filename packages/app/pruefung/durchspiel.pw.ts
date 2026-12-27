@@ -1008,6 +1008,101 @@ test('Steckbrief: Handlungen im Fuß, Abgeben mit Rückfrage', async ({ page }) 
   await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
 });
 
+test('Von einem Drachen zum nächsten: Pfeile in Steckbrief und Box, Browser-Zurück, gemerkter Ausschnitt des Stalls', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const fenster = page.locator('[data-fensterschicht]');
+  const adresse = (): Promise<string> => s.hash();
+
+  // Reihenfolge des Menüs
+  await s.gehe('/?demo=ausgebaut#/hof?fenster=menue');
+  await expect(fenster.locator('[data-menue-drache]').first()).toBeVisible();
+  const reihe = await fenster.locator('[data-menue-drache]').evaluateAll((l) => l.map((e) => ({ id: (e as HTMLElement).dataset['menueDrache']!, name: e.textContent!.trim() })));
+  pruefe(reihe.length >= 3, `mehrere Drachen im Gestüt (${reihe.length})`);
+  const erster = reihe[0]!, zweiter = reihe[1]!, letzter = reihe.at(-1)!;
+
+  // Stall → Box des ersten → Steckbrief
+  await s.taste('Escape');
+  await s.taste('2');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+  await s.raumBereit();
+  const blick = (): Promise<number> => page.locator('[data-buehne-welt]').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
+  const tuer = page.getByRole('button', { name: `Box von ${erster.name} – betreten` });
+  await tuer.focus();
+  const verlassen = await blick();
+  await tuer.press('Enter');
+  await expect.poll(adresse).toBe(`#/box/${erster.id}`);
+  await page.getByRole('button', { name: `Steckbrief von ${erster.name}`, exact: true }).press('Enter');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'box', fenster: 'steckbrief' });
+
+  // Vor: Reiter und Fokus bleiben, die Rückfrage ist zu, die Box dahinter geht mit
+  const vor = fenster.locator('[data-blaettern="naechster"]');
+  const reiter = fenster.getByRole('tab', { name: 'Gene' });
+  await reiter.click();
+  await fenster.getByRole('button', { name: 'Abgeben …' }).click();
+  await expect(vor).toHaveAccessibleName(`Nächster Drache: ${zweiter.name}`);
+  await vor.click();
+  await expect.poll(adresse).toBe(`#/box/${zweiter.id}`);
+  await expect(reiter).toHaveAttribute('aria-selected', 'true');
+  await expect(fenster.locator('[data-steckbrief-fuss]')).toHaveAttribute('data-steckbrief-fuss', 'zu');
+  await expect(vor).toBeFocused();
+  // Zurück mit der Taste, über den Anfang hinaus zum letzten und wieder herum
+  await s.taste('ArrowLeft');
+  await expect.poll(adresse).toBe(`#/box/${erster.id}`);
+  await expect(vor).toBeFocused();
+  await s.taste('ArrowLeft');
+  await expect.poll(adresse).toBe(`#/box/${letzter.id}`);
+  await expect(vor).toHaveAccessibleName(`Nächster Drache: ${erster.name}`);
+  await s.taste('ArrowRight');
+  await s.taste('ArrowRight');
+  await expect.poll(adresse).toBe(`#/box/${zweiter.id}`);
+
+  // Browser-Zurück: erst das Fenster, dann gleich der Stall, mit demselben Ausschnitt
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'box', fenster: '' });
+  await expect.poll(adresse).toBe(`#/box/${zweiter.id}`);
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+
+  // Box: Pfeile am Namensschild; Fokus und Statuszeile nennen danach das nächste Ziel
+  await s.setzeHash(`#/box/${erster.id}`);
+  const schild = page.locator('[data-buehne-schild="blaettern-naechster"]');
+  await expect(schild).toHaveAccessibleName(`Nächster Drache: ${zweiter.name}`);
+  await schild.click();
+  await expect.poll(adresse).toBe(`#/box/${zweiter.id}`);
+  await expect(schild).toBeFocused();
+  await expect(page.locator('[data-statuszeile]')).toHaveText(`Nächster Drache: ${reihe[2]!.name}`);
+  await s.taste('ArrowLeft');
+  await s.taste('ArrowLeft');
+  await expect.poll(adresse).toBe(`#/box/${letzter.id}`);
+  await s.taste('ArrowRight');
+  await expect.poll(adresse).toBe(`#/box/${erster.id}`);
+  await s.taste('Escape');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+  expect(await blick()).toBeCloseTo(verlassen, 0);
+
+  // Der gemerkte Ausschnitt: am rechten Rand verlassen, über die Übersicht zurück; aus der ersten Box ist deren Tür im Bild
+  for (let i = 0; i < 8; i++) await s.taste('ArrowRight');
+  const rechts = await blick();
+  pruefe(rechts < verlassen, `der Stall ist ein Panorama (${verlassen} → ${rechts})`);
+  await s.taste('1');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'hof' });
+  await s.taste('2');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall' });
+  expect(await blick()).toBeCloseTo(rechts, 0);
+  await s.setzeHash(`#/box/${erster.id}`);
+  await s.taste('Escape');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall' });
+  await expect(tuer).toBeInViewport({ ratio: 1 });
+
+  // Über einem anderen Raum bleibt der Raum stehen
+  await s.gehe(`/?demo=ausgebaut&fenster=steckbrief:${erster.id}#/kontor`);
+  await vor.click();
+  await expect(vor).toHaveAccessibleName(`Nächster Drache: ${reihe[2]!.name}`);
+  await s.klickeKreuz();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'kontor', fenster: '' });
+});
+
 /** Rückfrage vor dem Ruhestand mit ihrem „Nein“, das den Fokus bekommt. */
 function ruhestandsfrage(page: Page): { frage: Locator; nein: Locator } {
   const frage = page.locator('[data-fensterschicht]').getByRole('alertdialog', { name: /in den Ruhestand schicken\?$/ });

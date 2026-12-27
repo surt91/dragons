@@ -11,6 +11,12 @@
  * verschwinden. Er schadet nicht: Das nächste Fenster nutzt ihn, der nächste Raum tritt an seine Stelle, und Zurück und Vor
  * laufen über ihn hinweg, weil sich der Raum nicht ändert.
  *
+ * **Blättern verlängert den Verlauf nicht** (`blaettere`, nächster Drache in Box und Steckbrief): Die neue Adresse tritt an
+ * die Stelle der alten. Umschreiben lässt sich nur der Eintrag, auf dem der Browser steht. Liegen zum selben Raum noch
+ * Einträge von Fenstern darüber oder darunter, merkt sich `umgeblaettert` die neue Adresse, und sie wird beim Ankommen
+ * berichtigt. So führt ein Zurück aus der Box in den Raum davor und nicht durch alle durchgeblätterten Boxen. (Nach dem
+ * Neuladen ist das vergessen: Dann zeigt höchstens ein Zurück noch die Box, von der aus geblättert wurde.)
+ *
  * Bleibt nach Zurück ein Fenster offen (Rückfrage, laufendes Minispiel, ein neues Fenster), geht es mit `history.go`
  * wieder vor. Neu gelegt wird der Eintrag nicht: Chromium überspringt beim nächsten Zurück, was ohne eine Eingabe des
  * Spielers entstand.
@@ -37,6 +43,9 @@ function gelesen(): Eintrag | null {
   const s = history.state as Partial<Eintrag> | null;
   return typeof s?.platz === 'number' && typeof s.tiefe === 'number' ? { platz: s.platz, tiefe: s.tiefe } : null;
 }
+
+/** Platz des Raum-Eintrags, zu dem ein Eintrag gehört. */
+const raumPlatz = (e: Eintrag): number => e.platz - e.tiefe;
 
 /** Zeigen beide Routen denselben Raum (Box desselben Drachen)? Die Entwicklerseite unterscheidet sich nur in der Abfrage. */
 function gleicherRaum(a: Route, b: Route): boolean {
@@ -65,6 +74,8 @@ class Navigation {
   private eintrag: Eintrag;
   /** Zurück wird gerade behandelt, oder die Historie kehrt danach zu `eintrag` zurück. */
   private unterwegs = false;
+  /** Durch Blättern ersetzte Adressen je Raum-Eintrag (`raumPlatz`), für Einträge, die sich noch nicht umschreiben ließen. */
+  private readonly umgeblaettert = new Map<number, string>();
   private fenster: FensterAnschluss = { offen: () => 0, zurueck: () => {} };
 
   constructor() {
@@ -86,10 +97,19 @@ class Navigation {
     // nicht `this.eintrag`: Mitten in einem Zurück steht der Browser schon woanders
     const hier = gelesen() ?? this.eintrag;
     if (bleibt) this.eintrag = this.vermerke(hier, adresse);
-    else if (hier.tiefe > 0) this.eintrag = this.vermerke({ platz: hier.platz, tiefe: 0 }, adresse);
-    else this.lege({ platz: hier.platz + 1, tiefe: 0 }, adresse);
+    else if (hier.tiefe > 0) this.eintrag = this.vermerke(this.neuerRaum(hier.platz), adresse);
+    else this.lege(this.neuerRaum(hier.platz + 1), adresse);
     this.unterwegs = false;
     this.route = route;
+  }
+
+  /** Derselbe Raum mit anderem Parameter, an derselben Stelle des Verlaufs (nächster Drache in der Box). */
+  blaettere(ziel: Ziel, parameter: string): void {
+    const adresse = link(ziel, parameter);
+    this.umgeblaettert.set(raumPlatz(this.eintrag), adresse);
+    // mitten in einem Zurück steht der Browser woanders: dann berichtigt `angekommen` den Eintrag
+    if (gelesen()?.platz === this.eintrag.platz) this.vermerke(this.eintrag, adresse);
+    this.route = zerlegeHash(adresse);
   }
 
   /** Nach jeder Änderung des Fensterstapels: Für jedes offene Fenster liegt ein Eintrag bereit. */
@@ -102,11 +122,13 @@ class Navigation {
   private angekommen(): void {
     const vorher = this.eintrag;
     const neu = gelesen();
+    const geblaettert = neu ? this.umgeblaettert.get(raumPlatz(neu)) : undefined;
+    if (neu && geblaettert !== undefined && location.hash !== geblaettert) this.vermerke(neu, geblaettert);
     const route = zerlegeHash(location.hash);
     if (!neu) {
       // neue Adresse (Link, Adresszeile): Der Raum wechselt, auch hinter einem offenen Fenster
       this.unterwegs = false;
-      this.eintrag = this.vermerke({ platz: vorher.platz + 1, tiefe: 0 });
+      this.eintrag = this.vermerke(this.neuerRaum(vorher.platz + 1));
       this.route = route;
       this.fensterGeaendert();
       return;
@@ -142,6 +164,12 @@ class Navigation {
       this.eintrag = vorher;
     }
     history.go(-schritt);
+  }
+
+  /** Eintrag eines Raums, der neu an diesen Platz tritt; was dort und dahinter umgeblättert war, gilt nicht mehr. */
+  private neuerRaum(platz: number): Eintrag {
+    for (const p of this.umgeblaettert.keys()) if (p >= platz) this.umgeblaettert.delete(p);
+    return { platz, tiefe: 0 };
   }
 
   private vermerke(eintrag: Eintrag, adresse?: string): Eintrag {

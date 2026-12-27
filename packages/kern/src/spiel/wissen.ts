@@ -32,7 +32,7 @@ import { type HortInfo, hortInfo } from './hort.ts';
 import { personalAbwesend } from './gestuet.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung,
-  istEigen, istZuchtreif, jeDisziplin, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung,
+  istEigen, istZuchtreif, jeDisziplin, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung, type Wohnort, wohnortVon,
 } from './grundlagen.ts';
 import {
   type Beschaeftigung, type Bindungsstufe, type Disziplin, type Drache, type EiBesonderheit, type EigenheitId, type FutterId, type GeraetId,
@@ -343,7 +343,7 @@ export interface SichtbareInfo {
   readonly kennzeichen: string;
   readonly status: Drache['status'];
   /** Wo der Drache wohnt; `halter` für Nachzucht bei Haltern, sonst (verkauft, verabschiedet, fremd) `null`. */
-  readonly ort: 'box' | 'notunterbringung' | 'bruthaus' | 'kinderstube' | 'sonnenwiese' | 'halter' | null;
+  readonly ort: Wohnort | 'halter' | null;
   /** Nachzucht bei einem Halter: wer, wo, seit wann; eingetragen im Zuchtbuch? */
   readonly halter: { readonly id: string; readonly name: string; readonly ort: string; readonly seit: number; readonly eingetragen: boolean } | null;
   /** Seltenes Ereignis aus dem Ei (sichtbar am Drachen). */
@@ -469,11 +469,7 @@ export function sichtbareInfo(
   const stufe = bindungsstufeDef(d.bindung);
   const naechste = BINDUNGSSTUFEN.find((x) => x.ab > stufe.ab);
   const u = eigen ? unterbringung(stand) : null;
-  const ort: SichtbareInfo['ort'] = d.status === 'halter' ? 'halter' : !u ? null
-    : d.status === 'ruhestand' ? 'sonnenwiese'
-      : phase === 'schluepfling' ? 'bruthaus'
-        : d.kinderstube ? 'kinderstube'
-          : u.notunterbringung.includes(d.id) ? 'notunterbringung' : 'box';
+  const ort: SichtbareInfo['ort'] = d.status === 'halter' ? 'halter' : u ? wohnortVon(d, phase, u) : null;
   const halterDef = d.beiHalter ? HALTER.find((h) => h.id === d.beiHalter!.id) : undefined;
   const potenzialBekannt = genauigkeit(stand, 'knochenleuchte', d) !== null;
   const legepauseBis = d.geschlecht === 'weiblich' && d.letztesGelege !== null && stand.woche - d.letztesGelege < BRUT.legepause

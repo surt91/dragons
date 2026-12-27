@@ -38,13 +38,15 @@
     fuellend?: boolean;
     /** Gedruckter Briefkopf über dem Titel (amtliches Briefpapier). */
     briefkopf?: Snippet;
+    /** Knöpfe neben dem Titel (Steckbrief: zum vorigen und nächsten Drachen). */
+    titelknoepfe?: Snippet;
     fuss?: Snippet;
     children: Snippet;
     /** Was beim Schließen geschieht, gleich auf welchem Weg (×, Esc, Klick daneben). */
     onschliessen: () => void;
   }
 
-  let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', schnitt: schnittWahl, fuellend = false, portraet, briefkopf, fuss, children, onschliessen }: Props = $props();
+  let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', schnitt: schnittWahl, fuellend = false, portraet, briefkopf, titelknoepfe, fuss, children, onschliessen }: Props = $props();
   const id = `fenster-${Math.random().toString(36).slice(2, 9)}`;
 
   onMount(() => oberflaeche.meldeSchliessweg(() => onschliessen()));
@@ -86,6 +88,7 @@
   <header class="fenster-kopf" inert={gefragt}>
     {#if briefkopf}<div class="briefkopf">{@render briefkopf()}</div>{/if}
     <h2 id="{id}-titel" class={[kapKlasse(titel), fuellend && 'unsichtbar']} tabindex="-1" data-fenstertitel>{titel}</h2>
+    {#if titelknoepfe}<div class="titelknoepfe">{@render titelknoepfe()}</div>{/if}
     {#if untertitel}<p class="untertitel" class:unsichtbar={fuellend}>{untertitel}</p>{/if}
     <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={() => oberflaeche.schliesseOberstes()}><span aria-hidden="true">×</span></button>
   </header>

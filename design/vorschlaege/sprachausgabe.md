@@ -1,6 +1,6 @@
 # Sprachausgabe: Figuren sprechen, Briefe werden vorgelesen
 
-Status: nach 1.0 geplant (Auftraggeber 2026-12-26: feste Aufnahmen als Grundlage, der eigene Server spricht Texte mit Namen). Modell offen bis zur Evaluation; die Entscheidung kommt danach in ein ADR. Der erste Durchlauf mit allen vier Modellen ist gemacht (2026-12-27), das Urteil des Auftraggebers nach der Hörprobe steht aus.
+Status: nach 1.0 geplant (Auftraggeber 2026-12-26: feste Aufnahmen als Grundlage, der eigene Server spricht Texte mit Namen). Modell offen bis zur Evaluation; die Entscheidung kommt danach in ein ADR. Der erste Durchlauf mit allen vier Modellen ist gemacht (2026-12-27), nach der blinden Hörprobe bleiben Qwen3-TTS und ZONOS3-Mini im Rennen.
 
 ## Konzept
 
@@ -75,6 +75,8 @@ Ausgeschieden:
 | MOSS-TTS Local v1.5 | zwei bis drei („Funk Nadel“, „Heiligenbrunn“, „Bohrkapelle“) | 0,79 | 6 s |
 
 Nicht gezählt sind Hörfehler der Spracherkennung, die bei allen vier gleich auftreten, und reine Schreibweisen. Eine einzige Fassung je Text ist wenig: Die Zahlen ordnen grob, den Klang beurteilt nur das Ohr. MOSS lief in der kleineren Fassung (9 statt 17 GB), weil beide Teile in den Speicher passen mussten.
+
+**Noten des Auftraggebers (2026-12-27, blind, Schnitt aus fünf Texten, 1 ist am besten):** Qwen3-TTS 2,4, ZONOS3-Mini 2,6, VoxCPM2 3,2, MOSS-TTS Local 3,4. Zwischen den ersten beiden liegt insgesamt nur ein Notenpunkt, das ist kein Sieger. Vorschlag, abzunehmen: Die zweite Runde läuft nur noch mit diesen beiden.
 
 Hörseite (blind, mit Auflösung), Aufnahmen und Skripte liegen lokal unter `input/stimmen-2026-12-27/`. Noch offen: ein Brief über viele Sätze, mehrere Fassungen je Satz, eigener Stimmentwurf von VoxCPM2, Zeit und Speicher auf der Grafikkarte.
 

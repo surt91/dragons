@@ -13,12 +13,11 @@ Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen
   - [x] Rennen samt Schlucht-Proben (dabei M3, Zustände nur, wenn sie gelten)
   - [x] Zielschießen samt Proben
   - [x] Schaumeisterschaft: Esc bei der Zwischenwertung lässt die Schau hinter der Tafel weiterlaufen
-  - [ ] Kampf
+  - [x] Kampf
   - [ ] „Karte lesen“ (DOM-Raster ohne Leinwand); die Kampf-Proben erben die Bühne
-  - Den Punkt in den [Beobachtungen](../beobachtungen/wettbewerbe.md) schließen.
 - [x] **M3 · Rennen besser lesbar**. Der eigene Drache bekommt keinen Umriss (Auftraggeber 2026-12-26: gut genug zu erkennen). Thermik, Sonnenstein, Schrittmacher und Tore tragen kein Schild mehr, an durchflogenen Toren steht nur ✓ oder ✗ (Auftraggeber 2026-12-26, erledigt). Zustände wie „Spur“ oder „Erschöpft“ erscheinen erst, wenn sie gelten.
-- [ ] **M4 · Kleinigkeiten** (nach M2)
-  - [ ] Kampf: Rahmen um das gewählte Kommando nicht mehr abgeschnitten.
+- [x] **M4 · Kleinigkeiten** (nach M2)
+  - [x] Kampf: Rahmen um das gewählte Kommando nicht mehr abgeschnitten.
   - [x] Proben: Statuszeile kürzen, „Erst den Ausflug beenden“.
   - [x] Ringvorführung: Knopf „Takt“ in normaler Breite, sodass die Taktleiste den Blick führt.
 - [ ] **A5 · Schriften der Oberfläche auf der Leinwand** (nach M2). Eine gemeinsame Tabelle mit IM Fell English und EB Garamond ersetzt die einzelnen `ctx.font`-Angaben mit Atkinson, Fraunces und Georgia. Unter 14 px bleibt Atkinson. Erst zeichnen, wenn die Schriften geladen sind.

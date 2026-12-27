@@ -22,6 +22,7 @@
   "kennungen": {
     "stimme": "jost",
     "personal": "stallbursche",
+    "absender": ["Stallbursche Jost"],
     "portraetSchluessel": "portraets/stallbursche",
     "figurSchluessel": "figuren/stallbursche"
   },

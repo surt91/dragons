@@ -13,7 +13,7 @@ Verbindliche redaktionelle Steckbriefe aller Figuren im Spiel ([Schema](schema.j
 | [jost.json](jost.json) | Stallbursche Jost | Stallbursche, Grund-Coach | `jost` | Porträt, Ganzkörper |
 | [wendel.json](wendel.json) | Flugjockey Wendel | Renn-Coach | `wendel` | Porträt, Ganzkörper |
 | [ilka.json](ilka.json) | Flugjockey Ilka | Spitzen-Renn-Coach | `ilka` | Porträt, Ganzkörper |
-| [handlerin-ammerland.json](handlerin-ammerland.json) | Schau-Handlerin Ammerland | Schau-Coach | `handlerin` | Porträt, Ganzkörper |
+| [handlerin-ammerland.json](handlerin-ammerland.json) | Schau-Handlerin Helene Ammerland | Schau-Coach | `handlerin` | Porträt, Ganzkörper |
 | [konrad.json](konrad.json) | Schießmeister Konrad | Zielschießen-Coach | `konrad` | Porträt, Ganzkörper |
 | [bruno.json](bruno.json) | Arenameister Bruno | Kampf-Coach | `bruno` | Porträt, Ganzkörper |
 | [rudi.json](rudi.json) | Talentspäher Rudi | Nachwuchs-Talentspäher | `rudi` | Porträt, Ganzkörper |
@@ -57,7 +57,7 @@ Verbindliche redaktionelle Steckbriefe aller Figuren im Spiel ([Schema](schema.j
 | [mathilde.json](mathilde.json) | Dorflehrerin Mathilde | Birkenried | `mathilde` |
 | [fritz.json](fritz.json) | Postmeister Fritz | Wegscheid | `fritz` |
 
-## Welt, Abenteuer, Erzähler & Institutionen (10)
+## Welt, Abenteuer, Erzähler & Institutionen (11)
 
 | Datei | Figur | Tiefe | Stimme | Bilder |
 |---|---|---|---|---|
@@ -69,6 +69,7 @@ Verbindliche redaktionelle Steckbriefe aller Figuren im Spiel ([Schema](schema.j
 | [dorfkinder.json](dorfkinder.json) | Lene, Till und die Dorfkinder | `randfigur` | – | – |
 | [abenteuerbuch-autor.json](abenteuerbuch-autor.json) | Autor des Abenteuerbuchs | `randfigur` | – | – |
 | [verband.json](verband.json) | Verband der Drachenzüchter | `randfigur` | – | – |
+| [hofmarschallamt.json](hofmarschallamt.json) | Hofmarschallamt | `randfigur` | – | – |
 | [richter.json](richter.json) | Turnierrichter | `randfigur` | – | Ganzkörper |
 | [richterin.json](richterin.json) | Turnierrichterin | `randfigur` | – | Ganzkörper |
 

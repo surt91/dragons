@@ -324,7 +324,7 @@ export const STALLBURSCHE: PersonalKandidat = {
 export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
   { id: 'flugjockey-wendel', name: 'Flugjockey Wendel', rolle: 'coach', disziplin: 'rennen', stufe: 3, gehalt: 15, handgeld: 100 },
   { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, gehalt: 30, handgeld: 300 },
-  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 15, handgeld: 100 },
+  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Helene Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 15, handgeld: 100 },
   { id: 'schiessmeister-konrad', name: 'Schießmeister Konrad', rolle: 'coach', disziplin: 'zielschiessen', stufe: 3, gehalt: 15, handgeld: 100 },
   // Name vorläufig, abzunehmen.
   { id: 'arenameister-bruno', name: 'Arenameister Bruno', rolle: 'coach', disziplin: 'kampf', stufe: 3, gehalt: 15, handgeld: 100 },

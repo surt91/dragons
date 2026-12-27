@@ -1,0 +1,44 @@
+{
+  "$schema": "./schema.json",
+  "id": "hofmarschallamt",
+  "tiefe": "randfigur",
+  "gruppe": "institution",
+  "name": "Hofmarschallamt",
+  "rolle": "Königliches Hofmarschallamt, das verdiente Drachen und ihre Züchter als Ehrengäste an den Hof lädt",
+  "geschlecht": "institution",
+  "ort": "Königlicher Hof",
+  "auftritte": [
+    "Briefe: Königliche Ehreneinladung zu den Königlichen Wettbewerben (gesprochen vom Erzähler)"
+  ],
+  "kennungen": {
+    "absender": ["Hofmarschallamt"]
+  },
+  "sprache": {
+    "register": "sie",
+    "ton": "sehr gehoben, feierlich, würdevoll und anerkennend",
+    "brief": {
+      "stil": "höfisch-amtlich mit persönlicher Wertschätzung für die Bindung zwischen Züchter und Drache",
+      "gruss": "Mit vorzüglicher Hochachtung",
+      "unterschrift": "Das Hofmarschallamt"
+    },
+    "musterzitate": [
+      "Seine Majestät wünscht, Ihren Drachen mit eigenen Augen zu sehen.",
+      "Wir laden Sie beide herzlich als Ehrengäste zu den Königlichen Wettbewerben ein."
+    ],
+    "stilgrenzen": [
+      "niemals 'du'-Anrede",
+      "keine Umgangssprache"
+    ]
+  },
+  "beziehungen": [
+    {
+      "zu": "verband",
+      "art": "übergeordnete königliche Instanz für die Königlichen Wettbewerbe"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wettbewerb.ts",
+    "packages/kern/src/spiel/daten/post.ts",
+    "packages/kern/src/spiel/sprechtexte.ts"
+  ]
+}

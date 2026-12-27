@@ -11,6 +11,10 @@
   "auftritte": [
     "Hofbesuche (Briefe mit Besuchswunsch und Besuchsszenen in BesuchFenster)"
   ],
+  "kennungen": {
+    "besuchGast": "dorfkinder",
+    "portraetSchluessel": "portraets/dorfkinder"
+  },
   "sprache": {
     "register": "du",
     "ton": "kindlich-begeistert, höflich-bittend und staunend",

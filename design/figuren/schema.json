@@ -117,6 +117,13 @@
         "halter": { "type": "string", "minLength": 1 },
         "auftraggeber": { "type": "string", "minLength": 1 },
         "deckAnfrager": { "type": "string", "minLength": 1 },
+        "besuchGast": { "type": "string", "minLength": 1 },
+        "kundschafterin": { "type": "string", "minLength": 1 },
+        "absender": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Exakte Absender-Zeichenketten aus dem Code, sofern sie nicht schon aus personal/halter/rivale/auftraggeber/deckAnfrager folgen."
+        },
         "portraetSchluessel": { "type": "string", "minLength": 1 },
         "figurSchluessel": { "type": "string", "minLength": 1 }
       }

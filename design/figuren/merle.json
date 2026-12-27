@@ -19,6 +19,8 @@
   ],
   "kennungen": {
     "stimme": "merle",
+    "kundschafterin": "kundschafterin-merle",
+    "absender": ["Kundschafterin Merle"],
     "portraetSchluessel": "portraets/kundschafterin-merle"
   },
   "bilder": {

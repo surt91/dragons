@@ -19,7 +19,8 @@
   ],
   "kennungen": {
     "stimme": "fritz",
-    "halter": "postmeister-fritz"
+    "halter": "postmeister-fritz",
+    "absender": ["Postmeister Fritz, Wegscheid"]
   },
   "bilder": {
     "portraet": null,
@@ -62,7 +63,7 @@
     },
     "musterzitate": [
       "Wenn er so wächst, trägt er mir bald die Eilpost über den Pass.",
-      "So schnell kommt keine Kutsche über den Pass – ein Gewinn für die Post."
+      "So schnell kommt keine Kutsche über den Pass. Ein Gewinn für die Post!"
     ],
     "stilgrenzen": [
       "nie träge oder langatmig",

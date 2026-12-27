@@ -20,6 +20,7 @@
   "kennungen": {
     "stimme": "malerin",
     "stadtfigur": "malerin",
+    "absender": ["Die Malerin"],
     "portraetSchluessel": "portraets/malerin"
   },
   "bilder": {

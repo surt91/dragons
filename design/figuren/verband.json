@@ -12,6 +12,9 @@
     "Festkomitee: Festtags-Einladungen, Siegerurkunden, Ehreneinladungen (gesprochen vom Erzähler)",
     "Tutorial: Lehrbriefe des Verbands"
   ],
+  "kennungen": {
+    "absender": ["Verband der Drachenzüchter", "Festkomitee"]
+  },
   "sprache": {
     "register": "gemischt",
     "registerHinweis": "Amtliche Schreiben, Urkunden, Bescheide und Ehreneinladungen siezen gehoben ('Sie/Ihr/Ihnen'); Festtags-Einladungen des Festkomitees duzen herzlich.",

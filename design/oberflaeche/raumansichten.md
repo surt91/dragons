@@ -44,11 +44,11 @@ Entschieden vom Auftraggeber am 2026-11-11 nach der [Konzept-Überarbeitung](../
   - kein Bühnenrahmen (ADR 0015). Seit 2026-11-14 (`87755d9`, `98207b1`): Das Raumbild ist immer in voller Höhe zu sehen, nichts wird beschnitten. Breite Formate zeigen mehr vom Raum zur Seite: Panoramen mehr Breite, Räume ohne Panorama ihre Seitenreserve (seitlich erweiterte Bilder, Raumdaten `seitenreserve`), mittig und ohne Schiebepfeile. Restflächen füllt ein gezeichnetes Rankenornament (`--buehnenfuellung`)
   - alle Positionen sind Bühnenkoordinaten
 - **Leiste unten:**
-  - Zurück und Schnellnavigation zu den Gebäuden
+  - Zurück und Schnellnavigation zu den Orten, immer mit Namen: ab etwa 1600 px Breite neben dem Symbol, darunter klein darunter (Auftraggeber 2026-12-26). Den Platz gibt die Statuszeile ab; sie fasst zwei Zeilen
   - **Statuszeile**, die beim Überfahren benennt, was ein Klick tut. Einen Raumgruß gibt es nicht (Auftraggeber 2026-12-06); sonst zeigt sie nur, was gerade etwas sagt: Sperrgrund von „Weiter“, Meldung des Raums (Schonung, unterwegs), die offenen Entscheidungen des letzten Halts (das Fähnchen daneben ist nur noch Zeichen mit Zahl, Taste A) oder den nächsten Anlass aus dem Kern („Erntefest in 2 Wochen“). Ein Klick darauf führt dorthin.
   - Gold, Datum und Jahreszeit
   - Postsymbol mit Zahl der ungelesenen Briefe
-  - Knopf „Weiter“ (dieselbe Funktion wie der Wandkalender): Die Zeit läuft bis zum nächsten Halt ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Daneben bleibt der Einzelschritt um eine Woche.
+  - Knopf „Weiter“ (dieselbe Funktion wie der Wandkalender): Die Zeit läuft bis zum nächsten Halt ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Daneben steht schlicht „1 Woche“ für den Einzelschritt.
 - **Fenster** öffnen sich über der Bühne. Der Raum bleibt abgedunkelt sichtbar. Fensterarten im Stil „Zuchtbuch“ ([Umsetzung, 5.3](../grafik/papiertheater-umsetzung.md#53-oberfläche)):
   - Buch für breite, zweispaltige Inhalte (Steckbrief, Zuchtbuch, Handbuch), mit Daumenregister am Seitenrand und sichtbarem Falz; jede Seite scrollt für sich
   - Blatt (liniertes Papier oder Karteikarte) für Listen, Formulare und schmale Fenster

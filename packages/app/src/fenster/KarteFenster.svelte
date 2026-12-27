@@ -169,7 +169,7 @@
   </p>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch{#if buchNeu > 0} <span class="abzeichen glut" data-neu>{buchNeu} neu</span>{/if}</button>
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="waage" /> In die Stadt</button>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="stadttor" /> In die Stadt</button>
     <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>

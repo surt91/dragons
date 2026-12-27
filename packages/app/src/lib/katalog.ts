@@ -42,7 +42,7 @@ const e = (thema: Thema, titel: string, text: string, siehe?: readonly string[])
 
 export const KATALOG = {
   // ------------------------------------------------------------ Zeit und Plan
-  weiter: e('zeit', 'Weiter', 'Die Zeit läuft bis zum nächsten Halt. Mit „+1“ geht nur eine Woche vorbei.', ['halt']),
+  weiter: e('zeit', 'Weiter', 'Die Zeit läuft bis zum nächsten Halt. Mit „1 Woche“ geht nur eine Woche vorbei.', ['halt']),
   halt: e('zeit', 'Halt', 'Die Zeit hält an, wenn etwas deine Entscheidung braucht. Danach geht es mit „Weiter“ weiter.', ['weiter']),
   bericht: e('zeit', 'Bericht', 'Der Stallbursche schreibt auf, was seit dem letzten Halt geschah. Alle Berichte liegen in der Post.'),
   jahreszeit: e('zeit', 'Jahreszeit', 'Ein Jahr hat vier Jahreszeiten zu je sechs Wochen. Zu Beginn jeder Jahreszeit legst du den Plan fest.', ['planDerJahreszeit']),
@@ -286,7 +286,7 @@ export const KATALOG = {
   // ------------------------------------------------------------ Bedienung
   infoZeichen: e('bedienung', 'Info-Zeichen', 'Das kleine „i“ erklärt einen Begriff. Klicke darauf oder zeige mit der Maus darauf.'),
   statuszeile: e('bedienung', 'Statuszeile', 'Die Zeile unten sagt, was ein Klick tut.'),
-  hotspots: e('bedienung', 'Hotspots', 'Alles, was du im Raum anklicken kannst. Taste H hebt alle hervor.'),
+  hotspots: e('bedienung', 'Hotspots', 'Alles, was du im Raum anklicken kannst. Taste H hebt alle hervor und nennt auf der Übersicht die Orte.'),
   handbuch: e('bedienung', 'Handbuch', 'Alle Erklärungen nach Themen. Du findest es im Regal im Kontor, im Menü und mit Taste B.'),
   drachenbilder: e('bedienung', 'Drachenbilder', 'Drachen und Eier malt dein Browser mit der Grafikkarte. Ist sie gerade nicht erreichbar, fehlen nur die Bilder; das Spiel läuft weiter. „Erneut versuchen“ malt sie neu.'),
   automatischeSicherung: e('bedienung', 'Automatische Sicherung', 'Zu jedem Jahresbeginn, vor dem Ersetzen deines Stands und vor einer neuen Spielversion legt das Spiel im Browser eine Sicherung ab. Die letzten fünf je Anlass bleiben, für jedes Gestüt eigene. Atelier-Bilder sind nur in der Datei enthalten.', ['spielstandSicherung', 'mehrereGestuete']),

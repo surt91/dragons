@@ -404,6 +404,8 @@ export interface Schild {
   /** Piktogramm vor dem Text. */
   readonly zeichen?: 'karte' | 'verband' | 'pokal';
   readonly rosetten?: readonly ('gold' | 'silber' | 'bronze')[];
+  /** Steht nur da, solange alle Hotspots gezeigt werden (Taste H): Ortsnamen der Übersicht. */
+  readonly nurMitHotspots?: true;
   readonly hotspot?: Hotspot;
 }
 

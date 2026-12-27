@@ -50,7 +50,7 @@ export const NAVIGATION: readonly NavigationsEintrag[] = [
   { raum: 'bruthaus', symbol: 'ei', taste: '3' },
   { raum: 'labor', symbol: 'kolben', taste: '4', sichtbar: (s) => gebaeudeStufe(s, 'labor') > 0 },
   { raum: 'kontor', symbol: 'buch', taste: '5' },
-  { raum: 'stadt', symbol: 'waage', taste: '6' },
+  { raum: 'stadt', symbol: 'stadttor', taste: '6' },
   { raum: 'trainingsplatz', symbol: 'zielscheibe', taste: '7', sichtbar: (s) => trainingsplatz(s).sichtbar },
 ];
 

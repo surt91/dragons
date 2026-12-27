@@ -25,7 +25,7 @@ Danach `http://localhost:5180` öffnen.
 
 | Neu | Ort | Taste |
 |---|---|---|
-| „Weiter“ bis zum nächsten Halt, daneben der Einzelschritt „+1“ | Leiste | W, Umschalt+W |
+| „Weiter“ bis zum nächsten Halt, daneben der Einzelschritt „1 Woche“ | Leiste | W, Umschalt+W |
 | Halt-Fenster: was ansteht, was geschah | öffnet sich nach „Weiter“; Fähnchen in der Leiste | A |
 | Plan der Jahreszeit mit fünf Schwerpunkten | Schiefertafel im Stall, Wandkalender im Kontor | J |
 | Besondere Tage: Ausflug, Technik üben, Schauvorbereitung, Brutpflege | Gegenstände in der Boxansicht (Ball, Sattel, Bürste), Ei-Fenster | – |
@@ -40,7 +40,7 @@ Danach `http://localhost:5180` öffnen.
 | Info-Zeichen: Erklärung zu einem Begriff | kleines „i“ im Kreis hinter dem Begriff | Eingabetaste |
 | Handbuch mit allen Erklärungen | oberes Regal im Kontor, Menü | B |
 
-Die Taste H hebt wie bisher alle anklickbaren Stellen hervor.
+Die Taste H hebt wie bisher alle anklickbaren Stellen hervor. Auf der Übersicht nennt sie dazu die Orte.
 
 ## Vorschlag für den Ablauf
 

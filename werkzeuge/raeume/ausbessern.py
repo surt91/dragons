@@ -43,7 +43,8 @@ BILDER = Path("packages/app/src/raeume/bilder")
 WERKZEUG = "werkzeuge/raeume/ausbessern.py"
 VORHER = "23527f27"
 #: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht
-NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175", "trophaeenzimmer/vitrine-2": "d71dd885"}
+NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175", "trophaeenzimmer/vitrine-2": "d71dd885",
+                              "trophaeenzimmer/eingang-3": "d22344f7"}     # schon mit geschlossenen Nähten: nach naehte.py wieder liefern
 GUETE = {1: 85, 2: 80}      # wie nachbessern.py
 
 Punkt = tuple[float, float]
@@ -478,7 +479,28 @@ def einfach_aus_doppelt(vor1: Image.Image, vor2: Image.Image, bild2: Image.Image
     return Image.fromarray((neu + ton).clip(0, 255).round().astype(np.uint8))
 
 
+_REGAL_KASTEN: Kasten = (320, 496, 920, 816)
+# 2×-Bild-x der Spiegelachsen. Ab 691 bzw. 1790 saßen Leisten und Sockel zum Regal hin bis zu 10 px tiefer; der Abstand hält den
+# alten Kantensaum aus der Spiegelung
+_REGAL_LINKS, _REGAL_RECHTS = 681, 1800
+
+
+def _regalstreifen(ref: Image.Image) -> Image.Image:
+    """Gerechnet: Die waagerechten Leisten neben dem Regal laufen aus der heilen Täfelung (gespiegelt) bis an die Möbelkante."""
+    a = np.asarray(ref, np.float32)
+    xs = np.arange(a.shape[1])
+    links, rechts = _REGAL_LINKS - 2 * _REGAL_KASTEN[0], _REGAL_RECHTS - 2 * _REGAL_KASTEN[0]
+    mitte = a.shape[1] // 2
+    quelle = np.where((xs > links) & (xs < mitte), 2 * links - xs, np.where((xs < rechts) & (xs >= mitte), 2 * rechts - xs, xs))
+    b = a[:, quelle.clip(0, a.shape[1] - 1)]
+    schatten = np.where(xs >= mitte, 1 - 0.3 * np.clip((rechts - 10 - xs) / 27, 0, 1), 1)      # rechts liegt der Schatten des Regals
+    return Image.fromarray((b * schatten[None, :, None]).clip(0, 255).astype(np.uint8))
+
+
 STELLEN: dict[str, Stelle] = {
+    "regal-3": Stelle("trophaeenzimmer/eingang-3", _REGAL_KASTEN, (
+        ((339, 512), (368, 512), (368, 542), (339, 542)), ((339, 733), (357.5, 733), (357.5, 800), (339, 800)),
+        ((881.5, 512), (902, 512), (902, 800), (889.5, 800), (889.5, 750), (881.5, 750))), None, seed=0, weich=0.75, vorarbeit=_regalstreifen),
     "ehrenhalle-tapete": Stelle("trophaeenzimmer/ehrenhalle-2", (536, 56, 808, 384), (((598, 112), (724, 112), (724, 172), (752, 215), (778, 260), (778, 312), (690, 322), (598, 312)),),
                                 None, seed=0, weich=4, vorarbeit=_tapete("ehrenhalle-tapete", Motiv(
                                     (391, 442), ((390, 1190, 1390), (450, 1190, 1470), (560, 1190, 1470), (640, 1290, 1470)), (1450, 0, 1616, 420)))),
@@ -587,9 +609,9 @@ def tonfeld(unterschied: np.ndarray, aussen: np.ndarray) -> np.ndarray:
     return np.stack([np.asarray(Image.fromarray(feld[..., k].astype(np.float32)).resize((b, h), Image.BICUBIC)) for k in range(3)], -1)
 
 
-def feinrichten(alt: np.ndarray, neu: np.ndarray, aussen: np.ndarray, sigma: float = 14) -> np.ndarray:
-    """`neu` örtlich auf `alt` ziehen (Lucas-Kanade): gemessen wird nur, wo außen beide dasselbe zeigen; nach innen läuft der
-    Versatz aus. Ohne diesen Schritt springen durchlaufende Leisten am Maskenrand um 1 bis 2 Pixel."""
+def versatzfeld(alt: np.ndarray, neu: np.ndarray, aussen: np.ndarray, sigma: float = 14) -> tuple[np.ndarray, np.ndarray]:
+    """Örtlicher Versatz (y, x), sodass `alt[p]` und `neu[p + v]` dasselbe zeigen (Lucas-Kanade, höchstens 6 px); gemessen nur, wo
+    `aussen` > 0 ist, anderswo läuft er aus."""
     h, b = aussen.shape
     ys, xs = np.mgrid[0:h, 0:b].astype(np.float32)
     vy, vx = np.zeros((h, b), np.float32), np.zeros((h, b), np.float32)
@@ -608,6 +630,14 @@ def feinrichten(alt: np.ndarray, neu: np.ndarray, aussen: np.ndarray, sigma: flo
         det = ayy * axx - axy * axy
         vy = np.clip(vy + np.clip((axx * by - axy * bx) / det, -1.5, 1.5), -6, 6)
         vx = np.clip(vx + np.clip((ayy * bx - axy * by) / det, -1.5, 1.5), -6, 6)
+    return vy, vx
+
+
+def feinrichten(alt: np.ndarray, neu: np.ndarray, aussen: np.ndarray, sigma: float = 14) -> np.ndarray:
+    """`neu` örtlich auf `alt` ziehen: gemessen wird nur, wo außen beide dasselbe zeigen; nach innen läuft der Versatz aus. Ohne
+    diesen Schritt springen durchlaufende Leisten am Maskenrand um 1 bis 2 Pixel."""
+    vy, vx = versatzfeld(alt, neu, aussen, sigma)
+    ys, xs = np.mgrid[0:alt.shape[0], 0:alt.shape[1]].astype(np.float32)
     return np.stack([ndimage.map_coordinates(neu[..., k], (ys + vy, xs + vx), order=3, mode="nearest") for k in range(3)], -1)
 
 
@@ -713,6 +743,29 @@ def bogen(name: str) -> None:
     print(ziel, blatt.size)
 
 
+#: Bilder, in denen großflächig vor offenem Himmel ausgebessert wurde: Der gemalte Himmel wich im Ton ab, am Umriss blieben Kanten
+HIMMEL_BEHALTEN = {"haendlerhof/haendlerhof-winter"}
+
+
+def himmel_behalten(vor: Image.Image, neu: Image.Image, gebiet: np.ndarray) -> Image.Image:
+    """Wo vorher und nachher nur glatte Fläche ist, bleibt die alte; dazwischen (Äste) wird der Ton daran gebunden."""
+    f = vor.width / gebiet.shape[1]
+    a, b = np.asarray(vor, np.float32), np.asarray(neu, np.float32)
+    im_gebiet = np.asarray(Image.fromarray((gebiet > 0).astype(np.uint8) * 255).resize(vor.size, Image.BOX)) > 0
+
+    def glatt(x: np.ndarray) -> np.ndarray:
+        g = x.mean(-1)
+        rest = np.abs(g - ndimage.gaussian_filter(g, 12 * f))
+        return ndimage.gaussian_filter(rest, 3 * f) < 2.2
+    frei = ndimage.binary_erosion(glatt(a) & glatt(b), iterations=max(1, round(6 * f)))
+    frei = ndimage.binary_opening(frei, iterations=max(1, round(5 * f)))
+    w = np.clip(ndimage.gaussian_filter(frei.astype(np.float32), 5 * f) * 2 - 1, 0, 1)
+    aus = b + tonfeld(a - b, frei.astype(np.float32))
+    aus = aus * (1 - w[..., None]) + a * w[..., None]
+    aus = np.where(im_gebiet[..., None], aus, b)
+    return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
+
+
 def liefern(schluessel: str) -> None:
     alle = {n: s for n, s in STELLEN.items() if s.schluessel == schluessel and s.seed is not None}
     vor1, bild2 = vorlage(schluessel, 1), vorlage(schluessel, 2)
@@ -729,6 +782,8 @@ def liefern(schluessel: str) -> None:
     bild1.paste(bild2.resize(vor1.size, Image.LANCZOS), (0, 0), m1)
     if schluessel in EINFACH_AUS_DOPPELT:
         bild1 = einfach_aus_doppelt(vor1, vorlage(schluessel, 2), bild2)
+    if schluessel in HIMMEL_BEHALTEN:
+        bild1, bild2 = (himmel_behalten(v, b, gesamt) for v, b in ((vor1, bild1), (vorlage(schluessel, 2), bild2)))
     ziel = WURZEL / BILDER / f"{schluessel}.webp"
     bild1.save(ziel, quality=GUETE[1], method=6)
     bild2.save(ziel.with_name(f"{ziel.stem}@2x.webp"), quality=GUETE[2], method=6)

@@ -181,6 +181,22 @@ Streifen der Wandvorlage in 2× nach; er wird auf beide Bilder gerichtet und üb
 - 1×- und 2×-Fassung weichen in Ton und Lage voneinander ab; jede bekommt ihren eigenen Streifen. Den verkleinerten 2×-Streifen
   ins 1×-Bild zu setzen, gab zwei neue Kanten. Deshalb beide Fassungen ansehen, der Bogen zeigt nur 2×.
 
+### Kachelschnitte der 2×-Fassungen (2026-12-27, `upscale_2x.py`)
+
+Große Bilder werden in überlappenden Kacheln hochgerechnet und an einem Schnitt zusammengesetzt. Die Kacheln liegen 1 bis 3 px
+auseinander; ohne Ausgleich springen dort Leisten, Dielenfugen und Pfosten, die 1×-Fassung ist davon frei. `fuegen` misst den Versatz am
+Schnitt und zieht beide Seiten je zur Hälfte aufeinander zu. Fallen:
+
+- **Fertige Bilder:** `upscale_2x.py --schnitte [muster]` rechnet den alten Schnittweg aus den Rohkacheln (`roh/papier/upscale2x/`, nicht
+  versioniert) nach und schließt ihn. Bilder von vor dem 24.12.2026 haben eine andere Tonbindung und damit einen anderen Schnittweg; der
+  Lauf probiert beide und nimmt die besser passende.
+- **Nach jedem Liefern wiederholen:** `ausbessern.py`, `nachbessern.py` und `naehte.py` setzen auf alten Revisionen auf und bringen die
+  Sprünge zurück. Danach `--schnitte` für diese Bilder laufen lassen, für unveränderte nicht (jeder Lauf komprimiert neu).
+- **`eingang-3`:** `ausbessern.py` geht hier vom Stand mit geschlossenen Nähten aus; nach `naehte.py` zuerst `ausbessern.py liefern
+  trophaeenzimmer/eingang-3` (mit neuer Revision in `NEU_GEMALT`), dann `--schnitte`.
+- Stellen, deren Linien seit dem Hochrechnen geändert wurden, bleiben unberührt.
+- Bilder aus `EINFACH_AUS_DOPPELT` (`ausbessern.py`) tragen die Sprünge auch in 1×.
+
 ### Ausbessern: Schadstellen in fertigen Raumbildern (2026-12-27, `ausbessern.py`)
 
 Je Eintrag in `STELLEN` ein Ausschnitt der 2×-Fassung, eine Vorarbeit und ein Umriss mit weichem Rand; Ausgang ist die Git-Revision
@@ -189,6 +205,8 @@ Je Eintrag in `STELLEN` ein Ausschnitt der 2×-Fassung, eine Vorarbeit und ein U
 - **Auch die 1×-Fassung ansehen.** Der Bogen zeigt nur 2×. Die geänderte Stelle wird verkleinert ins 1×-Bild gesetzt; hängt dort etwas
   anders (Leuchter, die `nachbessern.py` je Auflösung eigens ausgerichtet hat), passt sie nicht. Dann den Schlüssel in
   `EINFACH_AUS_DOPPELT` eintragen: 1× entsteht ganz aus 2×.
+- **Großflächig vor Himmel ausgebessert:** Der gemalte Himmel weicht im Ton ab, am Umriss bleiben Kanten, die erst mit erhöhtem
+  Kontrast auffallen. Schlüssel in `HIMMEL_BEHALTEN` eintragen: Freier Himmel bleibt der alte.
 - **Zuerst rechnen, dann malen.** Meist gibt es denselben Gegenstand im Raum schon unbeschädigt (Wand im Nachbarabschnitt, Diele neben
   der Naht, Wegrand weiter oben). Ein solches Stück, auf den Verlauf geschoben und im Ton angeglichen, trifft den Strich genau
   (`prompt=None`). Qwen verzieht Gesimse, glättet Dielen und malte am Weg statt kurzer Tuschestriche einen dunklen Grasstreifen.

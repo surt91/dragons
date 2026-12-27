@@ -59,6 +59,7 @@ export const BRIEF_SPRECHFASSUNG = {
     ehrung: 'Das Zuchtjahr ist beendet. Der Verband beehrt sich, Ihnen eine Auszeichnung mitzuteilen. Wir gratulieren herzlich.',
     ohneEhrung: 'Das Zuchtjahr ist beendet. Der Verband ehrt die besten Gestüte des Jahres. Ihr Gestüt ist diesmal nicht unter den Geehrten. Für das neue Jahr wünschen wir Ihnen viel Erfolg.',
   },
+  vorhabenEntdeckt: 'Dabei hast du etwas über deinen Drachen entdeckt. Was es ist, steht hier im Brief.',
   siegerurkunde: 'Hiermit wird beurkundet: Ihr Drache hat den Wettbewerb gewonnen. Das Festkomitee gratuliert Ihnen herzlich.',
   auftragWunsch: 'Was ich mir genau wünsche und was ich dafür biete, steht hier im Brief.',
   einladungGruss: 'Herzliche Grüße, das Festkomitee.',

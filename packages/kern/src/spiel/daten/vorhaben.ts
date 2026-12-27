@@ -3,7 +3,8 @@
  * Jahreszeit zur Wahl, der Spieler nimmt sich eines vor. Es wirkt jede Woche bis zum Ende der Jahreszeit und schließt
  * mit einem Brief. Ein neues Vorhaben ist ein Eintrag in dieser Tabelle, solange die vorhandenen Wirkungen reichen.
  *
- * Platzhalter in den Texten: `{name}` und `{er}`/`{ihn}`/`{ihm}` des Drachen (`fuelleText`), beim Winterbesuch `{halter}`.
+ * Platzhalter in den Texten: `{name}` und `{er}`/`{ihn}`/`{ihm}` des Drachen (`fuelleText`), beim Winterbesuch `{halter}`. Hinter `|`
+ * steht, was die Aufnahme sagt (`SPRECHWORTE`).
  * Zahlen: Startwerte, abgestimmt mit der Langzeit-Probe.
  */
 import type { Beschaeftigung, Jahreszeit } from '../typen.ts';
@@ -65,7 +66,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
     jeWoche: { bindung: 6, stimmung: 1 }, deckAuf: true,
     abschluss: {
       betreff: 'Zeit mit {name}',
-      text: 'Du hast {name} in den letzten Wochen oft besucht, manchmal nur, um zuzusehen. Jetzt merkt {er} schon am Schritt, dass du kommst.',
+      text: 'Du hast {name|deinen Drachen} in den letzten Wochen oft besucht, manchmal nur, um zuzusehen. Jetzt merkt {er} schon am Schritt, dass du kommst.',
       folgen: ['Mehr Bindung mit {name}'],
     },
   },
@@ -115,7 +116,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
     jeWoche: { bindung: 5, stimmung: 1 }, training: 0.3, vorliebe: { beschaeftigung: 'fliegen', faktor: 1.5 },
     abschluss: {
       betreff: 'Ein Sommer über den Feldern',
-      text: 'Die Bauern grüßen schon, wenn dein Schatten und der von {name} über die Felder ziehen. {Er} ist in diesem Sommer kräftiger geworden.',
+      text: 'Die Bauern grüßen schon, wenn dein Schatten und der von {name|deinem Drachen} über die Felder ziehen. {Er} ist in diesem Sommer kräftiger geworden.',
       folgen: ['Mehr Fortschritt im Training für {name}'],
     },
   },
@@ -125,7 +126,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
     jeWoche: { bindung: 5, stimmung: 1, glanz: 0.08, praesentation: 0.02 },
     abschluss: {
       betreff: '{name} glänzt',
-      text: 'Wir haben {name} so oft poliert, dass sich die Hühner in den Schuppen spiegeln. {Er} hält inzwischen von selbst still, sobald ich mit der Bürste komme.',
+      text: 'Wir haben {name|deinen Drachen} so oft poliert, dass sich die Hühner in den Schuppen spiegeln. {Er} hält inzwischen von selbst still, sobald ich mit der Bürste komme.',
       folgen: ['Mehr Glanz und Präsentation für {name}'],
     },
   },
@@ -155,7 +156,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
     jeWoche: {}, ruf: 1,
     abschluss: {
       betreff: 'Wiedersehen mit {name}',
-      text: '{name} hat dich schon am Tor erkannt und wollte dich gar nicht mehr gehen lassen. {halter} lässt dich grüßen und hat dir diesen Brief mitgegeben, damit du an den Tag denkst.',
+      text: '{name} hat dich schon am Tor erkannt und wollte dich gar nicht mehr gehen lassen. {halter|Sein Halter} lässt dich grüßen und hat dir diesen Brief mitgegeben, damit du an den Tag denkst.',
       folgen: [],
     },
   },

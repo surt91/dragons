@@ -11,6 +11,7 @@
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
   import { stufe } from '../../lib/format.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
+  import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import { Taktgeber } from '../ton.ts';
   import type { BildId } from '../../raeume/typen.ts';
@@ -148,6 +149,7 @@
   const sim = untrack(() => (testmodus ? simuliereEingaben(programm, testmodus, seed) : null));
   let simDruck = 0;
 
+  const aus = ausstieg();
   const schleife = new Spielschleife(bild, { haltBei: untrack(() => haltBei) });
   let taktgeber: Taktgeber;
 
@@ -200,6 +202,19 @@
     ansage = `${MERKMAL_INFO[merkmal].name} gezeigt. ${wer}: ${richterSatz(qualitaet)}`;
   }
 
+  /** Nach der Zwischenwertung: in den Finalring oder, ausgeschieden, zum Ergebnis. */
+  function nachCut(): void {
+    if (qualifiziert) inFinalring();
+    else vorrundeBeenden();
+  }
+  // „Weiter“ im Band und Esc lösen die Pause: Dann geht es auch hinter der Zwischenwertung weiter
+  $effect(() => {
+    if (cutOffen && !schleife.pausiert) untrack(nachCut);
+  });
+  // Die Zwischenwertung kommt mitten im Lauf: Ihr Knopf bekommt den Fokus, damit Eingabe und Leertaste ihn auslösen
+  let cutKnopf = $state<HTMLButtonElement | null>(null);
+  $effect(() => cutKnopf?.focus({ preventScroll: true }));
+
   /** Nach der Vorrunde in den gemeinsamen Finalring der Top 3 wechseln (C10, ADR 0043). */
   function inFinalring(): void {
     cutOffen = false;
@@ -233,6 +248,8 @@
   }
 
   function tasten(e: KeyboardEvent, gedrueckt: boolean): void {
+    // In der Pause gehören Eingabe und Leertaste den Knöpfen; nur eine noch gehaltene Taste löst dort nichts aus
+    if (schleife.pausiert && gedrueckt && e.repeat && (e.key === ' ' || e.key === 'Enter')) e.preventDefault();
     if (!gedrueckt || e.repeat || schleife.pausiert) return;
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'j' || e.key === 'f') {
       e.preventDefault();
@@ -374,11 +391,9 @@
       ansage = qualifiziert
         ? `Vorrunde beendet: Platz ${platz}! Du ziehst in den Finalring der besten ${finalistenZahl} ein.`
         : `Vorrunde beendet: Platz ${platz}. Leider nicht unter den besten ${finalistenZahl}.`;
-      if (testmodus && (haltBei === undefined || haltBei > cutZeit)) {
+      if (testmodus && (haltBei === undefined || haltBei > cutZeit + 2)) {
         setTimeout(() => {
-          if (!cutOffen) return;
-          if (qualifiziert) inFinalring();
-          else vorrundeBeenden();
+          if (cutOffen) nachCut();
         }, 60);
       }
       return;
@@ -490,7 +505,7 @@
         <Tafel titel={stande.length === 0 ? 'Erscheinung' : 'Gesamt'} wert={ergebnisText('schau', gesamt)} haken="gesamt" />
       {/if}
     </div>
-    {#if cutOffen}
+    {#if cutOffen && !aus?.fragt}
       <div class="schau-cut-schicht" data-schau-cut={qualifiziert ? 'weiter' : 'ausgeschieden'}>
         <div class="schau-cut-karte">
           <h3>Vorrunde beendet · Cut der besten {finalistenZahl}</h3>
@@ -505,10 +520,10 @@
           </ol>
           {#if qualifiziert}
             <p>Du stehst im <strong>Finalring</strong> gegen {finalGegnerListe.map((g) => g.name).join(' und ')}!</p>
-            <button type="button" class="knopf haupt" data-finalring-start onclick={inFinalring}>In den Finalring</button>
+            <button type="button" class="knopf haupt" data-finalring-start bind:this={cutKnopf} onclick={inFinalring}>In den Finalring</button>
           {:else}
             <p>Die besten {finalistenZahl} ziehen in den Finalring ein – deine Vorführung endet nach der Vorrunde.</p>
-            <button type="button" class="knopf haupt" data-schau-beenden onclick={vorrundeBeenden}>Wertung abschließen</button>
+            <button type="button" class="knopf haupt" data-schau-beenden bind:this={cutKnopf} onclick={vorrundeBeenden}>Wertung abschließen</button>
           {/if}
         </div>
       </div>

@@ -521,15 +521,22 @@ function sprechblase(ctx: CanvasRenderingContext2D, x: number, y: number, text: 
   ctx.fillStyle = 'rgba(251, 246, 234, 0.97)';
   ctx.strokeStyle = 'rgba(74, 50, 28, 0.6)';
   ctx.lineWidth = 1.5;
-  abgerundet(ctx, x, y - h / 2, b, h, 12);
-  ctx.fill();
-  ctx.stroke();
+  // Blase und Zipfel in einem Zug, damit der Rand um beide läuft
+  const [oben, unten, rechts, r] = [y - h / 2, y + h / 2, x + b, 12];
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(x + 2, y - 4);
-  ctx.lineTo(x - 14, y + 2);
-  ctx.lineTo(x + 2, y + 8);
+  ctx.moveTo(x + r, oben);
+  ctx.arcTo(rechts, oben, rechts, unten, r);
+  ctx.arcTo(rechts, unten, x, unten, r);
+  ctx.arcTo(x, unten, x, oben, r);
+  ctx.lineTo(x, y + 7);
+  ctx.lineTo(x - 15, y + 2);
+  ctx.lineTo(x, y - 4);
+  ctx.arcTo(x, oben, rechts, oben, r);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
+  ctx.lineJoin = 'miter';
   ctx.fillStyle = '#2a1f16';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';

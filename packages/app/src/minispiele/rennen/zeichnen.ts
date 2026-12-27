@@ -410,19 +410,25 @@ function windschattenSpur(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: n
   ctx.strokeStyle = drin ? farben.drin : farben.spur;
   ctx.lineWidth = drin ? 3 : 2;
   const versatz = b.bewegung ? (b.zeit * 160) % 40 : 0;
+  // Jeder Strich für sich: Was an den Enden der Spur nur als Stummel hineinragt, blendet aus statt als Splitter zu stehen
+  const [strich, schritt] = [22, 40];
+  const deckung = ctx.globalAlpha;
   for (const dy of [-34, -12, 12, 34]) {
-    ctx.setLineDash([22, 18]);
-    ctx.lineDashOffset = versatz;
-    ctx.beginPath();
-    for (let x = von; x <= bis; x += 10) {
-      const welle = Math.sin((x + dy * 3) * 0.05) * 3;
-      if (x === von) ctx.moveTo(x, ry + dy + welle);
-      else ctx.lineTo(x, ry + dy + welle);
+    const hoehe = (x: number): number => ry + dy + Math.sin((x + dy * 3) * 0.05) * 3;
+    for (let anfang = von - versatz; anfang < bis; anfang += schritt) {
+      const x0 = Math.max(von, anfang);
+      const x1 = Math.min(bis, anfang + strich);
+      if (x1 <= x0) continue;
+      const mitte = (x0 + x1) / 2;
+      ctx.globalAlpha = deckung * ((x1 - x0) / strich) ** 2;
+      ctx.beginPath();
+      ctx.moveTo(x0, hoehe(x0));
+      ctx.lineTo(mitte, hoehe(mitte));
+      ctx.lineTo(x1, hoehe(x1));
+      ctx.stroke();
     }
-    ctx.stroke();
   }
-  ctx.setLineDash([]);
-  ctx.lineDashOffset = 0;
+  ctx.globalAlpha = deckung;
 }
 
 function geschwindigkeitsLinien(ctx: CanvasRenderingContext2D, x: number, y: number, zeit: number, farbe: string): void {

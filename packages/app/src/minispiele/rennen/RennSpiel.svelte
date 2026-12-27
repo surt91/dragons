@@ -490,20 +490,28 @@
     position: absolute;
     top: 0.3rem;
     transform: translateX(-50%);
-    min-width: 1.05rem;
-    padding: 0 0.15rem;
+    min-width: 1.15rem;
+    padding: 1px 0.2rem 2px;
     font-family: var(--schrift-ziffern);
     font-size: 0.7rem;
     line-height: 1.05rem;
     text-align: center;
     color: var(--tinte);
-    background: var(--papier-hell);
-    border: 1px solid var(--holz-tief);
+    /* Rand als Wimpel in Holzfarbe unter dem Papier: Ein `border` fehlte an den schrägen Kanten */
+    background: var(--holz-tief);
     clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
     transition: left 0.1s linear;
     pointer-events: auto;
   }
-  .marke.vorn {
+  .marke::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 1px 1px 1.4px;
+    background: var(--papier-hell);
+    clip-path: inherit;
+  }
+  .marke.vorn::before {
     background: var(--glut-hauch);
   }
 

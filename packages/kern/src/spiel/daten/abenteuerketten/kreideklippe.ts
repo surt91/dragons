@@ -18,7 +18,7 @@ export const kreideklippe = {
         {
           text: 'Am Seil zur Ader absteigen',
           ergebnis: {
-            text: 'Gut gesichert am Seil brichst du reine, pudrige Schlämmkreide in deinen Beutel. Damit lässt sich das Messingschild an der Werkbank blank reiben – danach solltest du den freigelegten Namen Odila zeigen.',
+            text: 'Gut gesichert am Seil brichst du reine, feine Polierkreide in deinen Beutel. Damit lässt sich das Messingschild an der Werkbank blank reiben. Danach solltest du den Namen Odila zeigen.',
             bindung: 2, erschoepfung: 0.03, gegenstand: 'polierkreide', schliesstAb: true,
           },
         },
@@ -26,7 +26,7 @@ export const kreideklippe = {
           text: 'Die reine Ader sauber lösen',
           oeffnetDurch: { art: 'wert', attribut: 'praezision', ab: 48 },
           ergebnis: {
-            text: 'Mit sicherem Blick zeigt {name} dir die feinste Stelle der Wand, und du füllst am Seil rasch einen ganzen Beutel reiner weißer Schlämmkreide. Nun kannst du das Namensband an der Werkbank polieren und Odila zeigen.',
+            text: 'Mit sicherem Blick zeigt {name} dir die feinste Stelle der Wand. Am Seil füllst du rasch einen Beutel weißer Polierkreide. Nun kannst du das Namensband an der Werkbank polieren und Odila zeigen.',
             bindung: 2.5, stimmung: 1, gegenstand: 'polierkreide', schliesstAb: true,
           },
         },
@@ -65,7 +65,7 @@ export const kreideklippe = {
         {
           text: 'Den Namen laut vorlesen',
           ergebnis: {
-            text: '„Grauschwinge“, sagst du in die stille Stube. Odila nickt und blättert, bis ihr Finger auf einer Zeile ruht: Sein letzter Horst lag am Wachgrat des Wolkenkamms, darin ein steinernes Ei.',
+            text: '„Grauschwinge“, sagst du in die stille Stube. Odila nickt und blättert, bis ihr Finger auf einer Zeile ruht. Sein letzter Horst lag am Wachgrat des Wolkenkamms. Dort liegt ein steinernes Ei.',
             bindung: 2.5, stimmung: 1, geruecht: 'steinei', schliesstAb: true,
           },
         },

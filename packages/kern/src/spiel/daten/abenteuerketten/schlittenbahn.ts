@@ -32,7 +32,7 @@ export const schlittenbahn = {
           text: 'Um die Wette rutschen',
           oeffnetDurch: { art: 'wesen', zug: 'ehrgeizig' },
           ergebnis: {
-            text: '{name} wirft sich auf den Bauch und saust dem schnellsten Jungen von Birkenried um eine Schnauzenlänge davon – drei Revanchen inklusive!',
+            text: '{name} wirft sich auf den Bauch und saust dem schnellsten Jungen von Birkenried um eine Schnauzenlänge davon. Drei Rückrennen gibt es gleich dazu!',
             bindung: 2.5, stimmung: 3, schliesstAb: true,
           },
         },
@@ -42,7 +42,7 @@ export const schlittenbahn = {
       id: 'schlitten-drache',
       ziel: 'wald',
       titel: 'Der Schneedrache',
-      text: 'Nach dem Rodeln bauen die Kinder einen lebensgroßen Drachen aus Schnee – mit drei Hörnern zu viel und Tannenzapfen als Augen. Mathilde schenkt Tee aus.',
+      text: 'Nach dem Rodeln bauen die Kinder einen lebensgroßen Drachen aus Schnee, mit drei Hörnern zu viel und Tannenzapfen als Augen. Mathilde schenkt Tee aus.',
       amSelbenTag: true,
       passtZu: { wesen: ['gelassen', 'ehrgeizig'], eigenheiten: ['angeber', 'eitel'] },
       wahl: [
@@ -56,7 +56,7 @@ export const schlittenbahn = {
         {
           text: 'Mitbauen',
           ergebnis: {
-            text: 'Mit nassen Handschuhen formt ihr zusammen Schwanz und Rücken. Am Ende trinken alle heißen Tee um das stolze Schneemonument.',
+            text: 'Mit nassen Handschuhen formt ihr zusammen Schwanz und Rücken. Am Ende trinken alle heißen Tee um den stolzen Schneedrachen.',
             bindung: 2, stimmung: 3, fundstueck: 'kinderzeichnung', schliesstAb: true,
           },
         },
@@ -64,7 +64,7 @@ export const schlittenbahn = {
           text: 'Den Schneedrachen anhauchen',
           oeffnetDurch: { art: 'wert', attribut: 'praezision', ab: 55 },
           ergebnis: {
-            text: '{name} haucht den Schnee hauchdünn an, bis er in der Winterluft wie klares Glas glänzt – der Schneedrache wird bis zum Frühling stehen!',
+            text: '{name} haucht den Schnee sanft an, bis er in der Winterluft wie klares Glas glänzt. Der Schneedrache wird bis zum Frühling stehen!',
             bindung: 2.5, stimmung: 3, fundstueck: 'kinderzeichnung', schliesstAb: true,
           },
         },

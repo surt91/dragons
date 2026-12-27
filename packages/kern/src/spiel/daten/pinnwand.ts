@@ -146,7 +146,7 @@ export const PINNWAND_TEXTE = {
   szenarioTitel: 'Szenario: {name}',
   szenarioFrist: 'Noch {wochen}.',
   auftragTitel: 'Auftrag: {kunde}',
-  auftragFrist: 'Noch {wochen} (bis Woche {woche}, Jahr {jahr}).',
+  auftragFrist: 'Noch {wochen}, bis Woche {woche} in Jahr {jahr}.',
   auftragFristJetzt: 'Letzte Woche der Frist.',
   auftragBereit: 'Passender Drache im Stall bereit.',
   festtagHeute: 'Diese Woche.',
@@ -156,7 +156,7 @@ export const PINNWAND_TEXTE = {
   nennungFrei: 'Anmeldungen frei.',
   selbstOffen: 'Selbst führen steht aus.',
   /** Kampfliga (ADR 0033): nächster Gegner und Tabellenstand der Liga, in der das Gestüt zuletzt gekämpft hat. */
-  ligaGegner: 'Kampf {wann}: gegen {gegner} ({gestuet}).',
+  ligaGegner: 'Kampf {wann}: gegen {gegner} aus {gestuet}.',
   ligaHeute: 'diese Woche',
   /** Hinter der Zahl der Anmeldungen, wenn ein Ligakampf angemeldet ist (er belegt keine Anmeldung). */
   dazuLigakampf: ', dazu der Ligakampf',

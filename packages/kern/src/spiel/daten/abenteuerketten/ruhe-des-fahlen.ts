@@ -33,7 +33,7 @@ export const ruheDesFahlen = {
       textJe: [
         {
           wenn: [NICHT_ALLE_BANNSTUECKE],
-          text: 'Unter dem Burghof öffnet sich die bereifte Steintreppe. Odilas Worte klingen dir im Ohr: Niemand suche den Fahlen, ehe seine Bannstücke gelöst sind. Aus der Tiefe steigt eine Kälte, die selbst den Atem von {name|deinem Drachen} gefrieren lässt, und kein Laut dringt herauf.',
+          text: 'Unter dem Burghof öffnet sich die vereiste Steintreppe. Odilas Worte klingen dir im Ohr: Niemand suche den Fahlen, ehe seine Bannstücke gelöst sind. Aus der Tiefe steigt eine Kälte, die selbst den Atem von {name|deinem Drachen} gefrieren lässt, und kein Laut dringt herauf.',
         },
       ],
       passtZu: { wesen: ['mutig', 'gelassen'] },
@@ -58,7 +58,7 @@ export const ruheDesFahlen = {
           oeffnetDurch: { art: 'wesen', zug: 'mutig' },
           voraussetzungen: [ALLE_BANNSTUECKE],
           ergebnis: {
-            text: '{name} schreitet erhobenen Hauptes an deiner Seite hinab. Die Kälte weicht vor {ihm} zurück, als ihr die stille Gewölbehalle betretet.',
+            text: '{name} schreitet mit erhobenem Kopf an deiner Seite hinab. Die Kälte weicht vor {ihm} zurück, als ihr die stille Gewölbehalle betretet.',
             bindung: 2.5, stimmung: 1, schliesstAb: true,
           },
         },
@@ -68,7 +68,7 @@ export const ruheDesFahlen = {
       id: 'gruft-begegnung',
       ziel: 'ruinen',
       titel: 'Der Fahle in der Gruft',
-      text: 'In der weiten Steinhalle erhebt sich Grauschwinge, der uralte Skelettdrache. Seine Knochen schimmern wie Mondlicht, doch der Frost auf ihnen ist brüchig geworden. Er bewacht seinen Hort nicht aus Hass, sondern weil er den Abschied vergessen hat – nur ein würdiger Drache kann ihn lösen.',
+      text: 'In der weiten Steinhalle erhebt sich Grauschwinge, der uralte Skelettdrache. Seine Knochen schimmern wie Mondlicht, doch der Frost auf ihnen ist brüchig geworden. Er bewacht seinen Hort nicht aus Hass, sondern weil er den Abschied vergessen hat. Nur ein würdiger Drache kann ihn lösen.',
       textJe: [
         {
           wenn: [NICHT_ALLE_BANNSTUECKE, { art: 'bannstuecke', mindestens: LOESBARE_BANNSTUECKE - 1 }],
@@ -103,7 +103,7 @@ export const ruheDesFahlen = {
           text: 'Dem Fahlen im Kampf entgegentreten',
           probe: { art: 'disziplin', kulisse: 'gruft' },
           ergebnis: {
-            text: 'Nach dem letzten Gang hält der Fahle inne. Das Eis fällt als Staub von seinen Schwingen, und er neigt den Kopf vor {name|deinem Drachen}.',
+            text: 'Nach der letzten Runde hält der Fahle inne. Das Eis fällt als Staub von seinen Schwingen, und er neigt den Kopf vor {name|deinem Drachen}.',
             bindung: 5, stimmung: 3, erfahrung: { disziplin: 'kampf', wert: 3 }, beiname: 'waechterfreund', schliesstAb: true,
           },
           misslungen: {
@@ -186,7 +186,7 @@ export const ruheDesFahlen = {
           text: 'Bannstücke auf die Sockel legen',
           voraussetzungen: [ALLE_BANNSTUECKE],
           ergebnis: {
-            text: 'Du legst die Bannstücke auf ihre Sockel, zuletzt die Holzkugel. Odila spricht die alten Abschiedsworte der Drachenreiter; ein warmer Luftzug geht durch die Halle, und {name} legt sich ruhig neben das Podest.',
+            text: 'Du legst die Bannstücke auf ihre Sockel, zuletzt die Holzkugel. Odila spricht die alten Abschiedsworte der Drachenreiter. Ein warmer Luftzug geht durch die Halle, und {name} legt sich ruhig neben das Podest.',
             bindung: 3, stimmung: 2, brief: BRIEF_ODILA_ABSCHIED, schliesstAb: true,
           },
         },

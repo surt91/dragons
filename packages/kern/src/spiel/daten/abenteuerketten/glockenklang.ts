@@ -10,7 +10,7 @@ export const glockenklang = {
       id: 'glocke-giesshuette',
       ziel: 'bergsee',
       titel: 'Der Weg zur Gießhütte',
-      text: 'Odila streicht über den Rand der stummen Bronzeglocke. „Sie rief einst zum Morgenflug der Reiter“, sagt sie leise. „Eisen sprengt ihren Klang. In meiner alten Gießhütte am Bergsee-Bach liegt mein letzter Barren echter Glockenspeise.“',
+      text: 'Odila streicht über den Rand der stummen Bronzeglocke. „Sie rief einst zum Morgenflug der Reiter“, sagt sie leise. „Eisen sprengt ihren Klang. In meiner alten Gießhütte am Bergsee-Bach liegt mein letzter Barren echter Glockenbronze.“',
       passtZu: { wesen: ['mutig', 'gelassen'] },
       wahl: [
         {
@@ -41,7 +41,7 @@ export const glockenklang = {
       id: 'glocke-barren',
       ziel: 'bergsee',
       titel: 'Der letzte Barren',
-      text: 'Auf dem verstaubten Arbeitstisch stehen alte Lehmformen und ein rissiger Tiegel. Unter einem morschen Dachbalken schimmert grünlich ein schwerer Barren echter Glockenspeise.',
+      text: 'Auf dem verstaubten Arbeitstisch stehen alte Lehmformen und ein rissiger Tiegel. Unter einem morschen Dachbalken schimmert grünlich ein schwerer Barren echter Glockenbronze.',
       amSelbenTag: true,
       passtZu: { wesen: ['vorsichtig', 'neugierig'] },
       wahl: [

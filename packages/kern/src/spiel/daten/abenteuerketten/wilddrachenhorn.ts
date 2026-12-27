@@ -15,7 +15,7 @@ export const wilddrachenhorn = {
         {
           text: 'Die Wolkenwand umfliegen',
           ergebnis: {
-            text: 'Ihr schraubt euch seitlich an den Wolkenbänken vorbei. Hinter dem letzten Felszacken öffnet sich der Weg zur Scharte.',
+            text: 'Ihr schraubt euch seitlich an den Wolkenbänken vorbei. Hinter dem letzten Felszacken öffnet sich der Weg zur Berglücke.',
             bindung: 1, erfahrung: { disziplin: 'rennen', wert: 0.5 }, erschoepfung: 0.04, schliesstAb: true,
           },
         },
@@ -40,14 +40,14 @@ export const wilddrachenhorn = {
       id: 'horn-windscharte',
       ziel: 'wolkenkamm',
       titel: 'Die Windscharte',
-      text: 'Zwischen zwei steilen Felswänden faucht der Sturm durch eine enge Scharte. Dahinter schimmert ein stiller, sonniger Kessel.',
+      text: 'Zwischen zwei steilen Felswänden faucht der Sturm durch eine enge Berglücke. Dahinter schimmert ein stiller, sonniger Kessel.',
       amSelbenTag: true,
       passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
       ausklang: {
         id: 'horn-scharte-heimweg',
         titel: 'Über den Wolken',
-        gelungen: 'Am Rand des Kessels haltet ihr an. Unten auf einer Steinplatte liegt etwas Großes, Graues und rührt sich nicht. Die Sonne sinkt schon, und {name} schaut auf dem Rückweg über die Scharte immer wieder zurück.',
-        misslungen: 'Im Windschatten eines Felsens kommt ihr zu Atem. {name} leckt eine Schramme an der Flanke und blickt zur Scharte, wo der Sturm noch immer faucht. Dahinter muss der stille Kessel liegen.',
+        gelungen: 'Am Rand des Kessels haltet ihr an. Unten auf einer Steinplatte liegt etwas Großes, Graues und rührt sich nicht. Die Sonne sinkt schon, und {name} schaut auf dem Rückweg über die Berglücke immer wieder zurück.',
+        misslungen: 'Im Windschatten eines Felsens kommt ihr zu Atem. {name} leckt eine Schramme an der Flanke und blickt zur Berglücke, wo der Sturm noch immer faucht. Dahinter muss der stille Kessel liegen.',
         wahl: [
           {
             text: 'Heimfliegen',
@@ -73,7 +73,7 @@ export const wilddrachenhorn = {
           },
         },
         {
-          text: 'Vor der Scharte abdrehen',
+          text: 'Vor der Berglücke abdrehen',
           ergebnis: {
             text: 'Heute ist der Sturm zu scharf. {name} schlägt einen weiten Bogen heimwärts und merkt sich die Felsen genau.',
             bindung: 1, stimmung: 1,
@@ -179,7 +179,7 @@ export const wilddrachenhorn = {
           text: 'Den Proviant mit ihm teilen',
           voraussetzungen: [{ art: 'gegenstand', gegenstand: 'proviant' }],
           ergebnis: {
-            text: 'Du legst Brot und Trockenfleisch auf den Stein. Der Alte schiebt dir einen bereiften Bronzesplitter hin, wie von einer Glocke, und blickt zu den fernen Burgruinen.',
+            text: 'Du legst Brot und Trockenfleisch auf den Stein. Der Alte schiebt dir einen vereisten Bronzesplitter hin, wie von einer Glocke, und blickt zu den fernen Burgruinen.',
             bindung: 5, stimmung: 2, besonderesFundstueck: 'wilddrachenhorn', geruecht: 'glocke', schliesstAb: true,
           },
         },

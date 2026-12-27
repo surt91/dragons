@@ -155,7 +155,7 @@ export const SCHATZSUCHEN = {
         wahl: [
           {
             text: 'Am Seil hinabsteigen',
-            ergebnis: { text: 'Du kletterst am Seil hinab, {name} hält oben Wache. In der Kajüte liegt eine fleckige Seekarte der Bucht – am Rand sind auch die steilen Nordklippen eingezeichnet, an denen Seevögel nisten.', gegenstand: 'seekarte', bindung: 1, erschoepfung: 0.02, schliesstAb: true },
+            ergebnis: { text: 'Du kletterst am Seil hinab, und {name} hält oben Wache. In der Kajüte liegt eine fleckige Seekarte der Bucht. Am Rand sind auch die steilen Nordklippen eingezeichnet, wo Seevögel nisten.', gegenstand: 'seekarte', bindung: 1, erschoepfung: 0.02, schliesstAb: true },
           },
           {
             text: 'Vom Strand aus schauen',
@@ -283,7 +283,7 @@ export const SCHATZSUCHEN = {
           },
           {
             text: '{name} den Helm zeigen',
-            ergebnis: { text: '{name} beschnuppert den Helm lange und stupst ihn sanft an, sodass ein alter Lederstreifen mit einer Notiz zum Reiterhandschuh am Nordufer des Bergsees herausfällt. Dann tragt ihr ihn gemeinsam heim.', bindung: 2.5, geruecht: 'handschuh', schliesstAb: true },
+            ergebnis: { text: '{name} beschnuppert den Helm lange und stupst ihn sanft an. Ein alter Lederstreifen fällt heraus: eine Notiz zum Reiterhandschuh am Nordufer des Bergsees. Dann tragt ihr ihn gemeinsam heim.', bindung: 2.5, geruecht: 'handschuh', schliesstAb: true },
           },
         ],
       },
@@ -344,7 +344,7 @@ export const SCHATZSUCHEN = {
             },
             {
               text: 'Den Stein berühren',
-              ergebnis: { text: 'Der Menhir ist kühl und feucht. Für einen Moment ist es ganz still.', bindung: 0.5, stimmung: 1 },
+              ergebnis: { text: 'Der hohe Stein ist kühl und feucht. Für einen Moment ist es ganz still.', bindung: 0.5, stimmung: 1 },
             },
           ],
         },
@@ -362,11 +362,11 @@ export const SCHATZSUCHEN = {
         wahl: [
           {
             text: 'Die Krone gut verwahren',
-            ergebnis: { text: 'Du legst die Krone zurück in die flache Kiste und bindest sie fest. Beim Aufbruch klirren zwischen den hinteren Menhiren leise Saiten, und im Nebel streicht der Schatten eines wilden Wyvern vorbei.', bindung: 2, geruecht: 'windharfe', schliesstAb: true },
+            ergebnis: { text: 'Du legst die Krone zurück in die flache Kiste und bindest sie fest. Beim Aufbruch klirren zwischen den hinteren Steinsäulen leise Saiten, und im Nebel streicht der Schatten eines wilden Wyvern vorbei.', bindung: 2, geruecht: 'windharfe', schliesstAb: true },
           },
           {
             text: 'Sie ins Licht halten',
-            ergebnis: { text: 'Du hältst die Krone in den Schein der Laterne. Kleine Lichter tanzen über die Steine – und von drüben antwortet das feine Klirren einer alten Windharfe, über der im Nebel ein wilder Wyvern wacht.', bindung: 2, stimmung: 2, geruecht: 'windharfe', schliesstAb: true },
+            ergebnis: { text: 'Du hältst die Krone in den Schein der Laterne. Kleine Lichter tanzen über die Steine. Von drüben antwortet das feine Klirren einer alten Windharfe, über der im Nebel ein wilder Wyvern wacht.', bindung: 2, stimmung: 2, geruecht: 'windharfe', schliesstAb: true },
           },
         ],
       },

@@ -82,7 +82,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   },
   jungenzeit: {
     id: 'jungenzeit', name: 'Zeit für die Jungen', jahreszeit: 'fruehling', fuer: 'junge',
-    beschreibung: 'Kümmere dich um alle Jungtiere, das bindet sie an dich und prägt ihr Wesen.',
+    beschreibung: 'Kümmere dich um alle Jungtiere, um sie an dich zu binden und ihr Wesen zu prägen.',
     jeWoche: { bindung: 5, stimmung: 1, praegung: 1.2 },
     abschluss: {
       betreff: 'Die Jungen laufen dir nach',
@@ -102,7 +102,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   },
   badetage: {
     id: 'badetage', name: 'Badetage', jahreszeit: 'sommer', fuer: 'drache',
-    beschreibung: 'Geh oft mit einem Drachen an den See, das bringt viel Bindung, besonders wenn er gern schwimmt.',
+    beschreibung: 'Geh oft mit einem Drachen an den See für viel Bindung, besonders wenn er gern schwimmt.',
     jeWoche: { bindung: 13, stimmung: 1 }, vorliebe: { beschaeftigung: 'schwimmen', faktor: 1.5 },
     abschluss: {
       betreff: 'Ein Sommer am See mit {name}',
@@ -112,7 +112,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   },
   flugsommer: {
     id: 'flugsommer', name: 'Flugsommer', jahreszeit: 'sommer', fuer: 'flieger',
-    beschreibung: 'Flieg oft mit einem Drachen, dann wirkt sein Training stärker, besonders wenn er gern fliegt.',
+    beschreibung: 'Flieg oft mit einem Drachen für stärkeres Training, besonders wenn er gern fliegt.',
     jeWoche: { bindung: 5, stimmung: 1 }, training: 0.3, vorliebe: { beschaeftigung: 'fliegen', faktor: 1.5 },
     abschluss: {
       betreff: 'Ein Sommer über den Feldern',
@@ -152,7 +152,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   },
   winterbesuch: {
     id: 'winterbesuch', name: 'Winterbesuch', jahreszeit: 'winter', fuer: 'vermittelter',
-    beschreibung: 'Besuche einen Drachen, der bei einem Halter lebt, das spricht sich herum und bringt etwas Ruf.',
+    beschreibung: 'Besuche einen Drachen bei einem Halter und mach dir damit einen Namen.',
     jeWoche: {}, ruf: 1,
     abschluss: {
       betreff: 'Wiedersehen mit {name}',

@@ -51,7 +51,7 @@ export type RezeptDef = RezeptBasis & (
 export const REZEPTE = {
   schluessel: {
     name: 'Den Schlüssel schmieden',
-    text: 'Der Bart ist abgebrochen. In der heißen Esse lässt sich ein neuer anschmieden.',
+    text: 'Der Schlüsselbart ist abgebrochen. In der heißen Esse lässt sich ein neuer anschmieden.',
     fertigText: '{name} faucht in die Esse, bis das Eisen glüht. Der Schlüssel ist wieder ganz.',
     zutaten: ['bruchschluessel'], esse: true,
     ergebnis: { art: 'gegenstand', gegenstand: 'ruinenschluessel' },
@@ -73,7 +73,7 @@ export const REZEPTE = {
   // L4 (ADR 0032, vorläufig): Bannstücke des Fahlen lösen (erst nach Odilas Erklärung in `odila-stube`, R3).
   glockenKloeppel: {
     name: 'Einen Glockenklöppel schmieden',
-    text: 'Aus der alten Glockenspeise lässt sich ein neuer Klöppel gießen und schmieden, damit die Glocke wieder läutet.',
+    text: 'Aus der alten Glockenbronze lässt sich ein neuer Klöppel gießen und schmieden, damit die Glocke wieder läutet.',
     fertigText: '{name} heizt die Esse, und der neue Klöppel erklingt hell. Die Kälte weicht von der Glocke.',
     zutaten: ['glockenbronze'], esse: true, nachStation: 'odila-stube',
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckGlocke' },
@@ -97,8 +97,8 @@ export const REZEPTE = {
   // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Bannstücke 3–6 lösen (erst nach `odila-stube`, R3).
   windharfeStimmen: {
     name: 'Die Windharfe neu bespannen',
-    text: 'Mit frischen Messingsaiten und milder Wärme aus der Esse verliert der Holzrahmen seinen Frost und stimmt sich wieder rein.',
-    fertigText: '{name} wärmt das Holz sanft an. Ein ruhiger, goldener Akkord klingt durch das Labor – die Windharfe ist gelöst.',
+    text: 'Mit frischen Messingsaiten und milder Wärme aus der Esse verliert der Holzrahmen seinen Frost und klingt wieder klar.',
+    fertigText: '{name} wärmt das Holz sanft an. Ein ruhiger, goldener Akkord klingt durch das Labor. Die Windharfe ist gelöst.',
     zutaten: ['harfensaiten'], esse: true, nachStation: 'odila-stube',
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckWindharfe' },
   },
@@ -118,7 +118,7 @@ export const REZEPTE = {
   },
   steineiWaermen: {
     name: 'Das steinerne Ei durchwärmen',
-    text: 'In feiner Meilerasche gebettet nimmt der Stein die Wärme tief bis in den Kern auf und gibt die letzte Kälte frei.',
+    text: 'In feiner Meilerasche nimmt der Stein die Wärme langsam bis in den Kern auf. So weicht die letzte Kälte.',
     fertigText: '{name} legt den kräftigsten Odem in die Asche. Der kalte Reif verdampft, und das Steinei strahlt milde Nestwärme aus.',
     zutaten: ['glutasche'], esse: true, nachStation: 'odila-stube',
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckSteinei' },

@@ -16,7 +16,7 @@ export const erlenbruch = {
         {
           text: 'Den Lichtern nachgehen',
           ergebnis: {
-            text: 'Ihr stapft über nasses Moos tiefer in den Bruch. Die Stiefel werden schwer, doch die Lichter führen sicher weiter hinein.',
+            text: 'Ihr stapft über nasses Moos tiefer ins Moor. Die Stiefel werden schwer, doch die Lichter führen sicher weiter hinein.',
             bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
           },
         },
@@ -31,7 +31,7 @@ export const erlenbruch = {
           text: '{name} prüfen lassen',
           oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
           ergebnis: {
-            text: '{name} prüft jeden Schritt mit der Vorderpranke und findet unter dem Moos einen alten Knüppeldamm. Trockenen Fußes kommt ihr voran.',
+            text: '{name} prüft jeden Schritt mit der Vorderpranke und findet unter dem Moos einen alten Holzsteg. Trockenen Fußes kommt ihr voran.',
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
@@ -48,14 +48,14 @@ export const erlenbruch = {
         {
           text: 'Auf das Weinen zugehen',
           ergebnis: {
-            text: 'Auf einem trockenen Buckel sitzt Till, der Enkel der Pilzsammlerin, mit vollem Korb. Sicher geleitet ihr ihn aus dem Moor nach Hause.',
+            text: 'Auf einem trockenen Hügel sitzt Till, der Enkel der Pilzsammlerin, mit vollem Korb. Sicher geleitet ihr ihn aus dem Moor nach Hause.',
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
         {
           text: 'Die Laterne löschen',
           ergebnis: {
-            text: 'Im Dunkeln siehst du es klar: Die Lichter stehen dort, wo der Boden trägt – geradewegs bis zu Till, dem Enkel der Pilzsammlerin, auf seinem Buckel.',
+            text: 'Im Dunkeln siehst du es klar: Die Lichter stehen dort, wo der Boden trägt. Sie führen geradewegs zu Till, dem Enkel der Pilzsammlerin, auf seinem trockenen Hügel.',
             bindung: 2.5, stimmung: 2, schliesstAb: true,
           },
         },

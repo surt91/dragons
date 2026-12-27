@@ -25,7 +25,7 @@ export const meilerasche = {
           text: 'Den Meiler vorm Wind schirmen',
           oeffnetDurch: { art: 'wert', attribut: 'konstitution', ab: 45 },
           ergebnis: {
-            text: '{name} stellt sich ruhig gegen den Wind und schirmt den Meiler vor den Böen ab, während der Köhler den Mantel sauber verschließt. „So eine Hilfe hatte ich noch nie“, staunt der alte Mann.',
+            text: '{name} stellt sich ruhig gegen den Wind und schirmt den Meiler vor den Böen ab. In Ruhe verschließt der Köhler den Mantel. „So eine Hilfe hatte ich noch nie“, staunt der alte Mann.',
             bindung: 2.5, stimmung: 1, schliesstAb: true,
           },
         },

@@ -17,7 +17,7 @@ export const gefallenerStern = {
         {
           text: 'Die Richtung merken',
           ergebnis: {
-            text: 'Du peilst die Scharte am Horizont an und zeichnest eine Skizze ins Buch. Morgen findet ihr das Firnfeld wieder.',
+            text: 'Du peilst die Berglücke am Horizont an und zeichnest eine Skizze ins Buch. Morgen findet ihr das Schneefeld wieder.',
             bindung: 1.5, stimmung: 1, schliesstAb: true,
           },
         },
@@ -32,7 +32,7 @@ export const gefallenerStern = {
           text: '{name} die Stelle zeigen',
           oeffnetDurch: { art: 'eigenheit', eigenheit: 'sternengucker' },
           ergebnis: {
-            text: '{name} folgt der Bahn mit unverwandtem Blick und deutet genau auf den Grat, hinter dem der Stern niederging.',
+            text: '{name} folgt der Bahn ohne wegzusehen und deutet genau auf den Grat, hinter dem der Stern niederging.',
             bindung: 2.5, stimmung: 2, schliesstAb: true,
           },
         },
@@ -41,14 +41,14 @@ export const gefallenerStern = {
     {
       id: 'stern-schneise',
       ziel: 'wolkenkamm',
-      titel: 'Die Schneise im Firn',
+      titel: 'Die Schneise im Schnee',
       text: 'Quer über das sonnige Schneefeld zieht sich eine schwarze Furche, lang wie die Dorfstraße. An ihrem Ende dampft ein Loch; es riecht nach Schmiede.',
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
       wahl: [
         {
           text: 'Am Rand landen',
           ergebnis: {
-            text: 'Ihr landet auf festem Firn und stapft die glasige Furche entlang bis zum Krater. {name} rutscht zweimal aus und tut, als sei es Absicht.',
+            text: 'Ihr landet auf hartem Schnee und stapft die glasige Furche entlang bis zum Krater. {name} rutscht zweimal aus und tut, als sei es Absicht.',
             bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
           },
         },
@@ -101,7 +101,7 @@ export const gefallenerStern = {
           },
         },
         {
-          text: 'Den Firn schmelzen',
+          text: 'Den Schnee schmelzen',
           probe: { art: 'disziplin', kulisse: 'firn', schwierigkeit: 40 },
           ergebnis: {
             text: 'Gezielt schmilzt {name} das Eis rund um den Krater, bis der Sternenstein samt Splitter dampfend freiliegt.',

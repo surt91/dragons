@@ -47,7 +47,7 @@ export const drachenpost = {
       id: 'post-sennhuette',
       ziel: 'bergsee',
       titel: 'Der Steig zur Sennhütte',
-      text: 'Hoch über dem Bergsee klebt die Sennhütte am grünen Hang. Der Steig windet sich in engen Kehren bergauf, während Kühe gemütlich den Weg kreuzen.',
+      text: 'Hoch über dem Bergsee klebt die Sennhütte am grünen Hang. Der schmale Pfad windet sich in engen Kurven bergauf, während Kühe gemütlich den Weg kreuzen.',
       textJe: [
         {
           wenn: [IM_WINTER],
@@ -60,7 +60,7 @@ export const drachenpost = {
         {
           text: 'Zu Fuß hinaufsteigen',
           ergebnis: {
-            text: 'Oben seid ihr außer Atem, doch die Sennerin strahlt über den Brief und packt euch mehr Bergkäse ein, als ihr tragen könnt.',
+            text: 'Oben seid ihr außer Atem, doch die Sennerin strahlt über den Brief. Sie packt euch mehr Bergkäse ein, als ihr tragen könnt.',
             bindung: 1.5, futter: 10, erschoepfung: 0.04, schliesstAb: true,
           },
         },
@@ -120,7 +120,7 @@ export const drachenpost = {
             bindung: 2.5, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
           },
           misslungen: {
-            text: 'Eine steife Böe drückt {name|deinen Drachen} zurück ans Ufer. Der Kutter läuft aus – doch beim nächsten Mal passt ihr ihn ab.',
+            text: 'Eine steife Böe drückt {name|deinen Drachen} zurück ans Ufer. Der Kutter läuft aus, doch beim nächsten Mal passt ihr ihn ab.',
             bindung: 0.5, erschoepfung: 0.04,
           },
         },

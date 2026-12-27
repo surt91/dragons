@@ -41,14 +41,14 @@ export const kaltesLicht = {
       id: 'laterne-turm',
       ziel: 'kueste',
       titel: 'Die vereiste Turmkammer',
-      text: 'Durch hohe Bogenfenster fällt helles Tageslicht auf bereifte Steinstufen. Auf einem niedrigen Podest steht eine alte Messing-Sturmlaterne, ganz von feinem Eis überzogen.',
+      text: 'Durch hohe Bogenfenster fällt helles Tageslicht auf vereiste Steinstufen. Auf einem niedrigen Podest steht eine alte Messing-Sturmlaterne, ganz von feinem Eis überzogen.',
       amSelbenTag: true,
       passtZu: { wesen: ['neugierig', 'gelassen'] },
       wahl: [
         {
           text: 'Die Laterne hinauftragen',
           ergebnis: {
-            text: 'Der Griff ist kalt wie Wintereisen. Du trägst die Laterne behutsam die schmale Wendeltreppe hinauf in die helle Laternenkammer, während {name} dir Stufe für Stufe dicht auf den Fersen bleibt.',
+            text: 'Der Griff ist kalt wie Wintereisen. Du trägst die Laterne behutsam die schmale Wendeltreppe hinauf in die helle Kammer. {name} bleibt dir Stufe für Stufe dicht auf den Fersen.',
             bindung: 1.5, schliesstAb: true,
           },
         },
@@ -65,7 +65,7 @@ export const kaltesLicht = {
       id: 'laterne-licht',
       ziel: 'kueste',
       titel: 'Wärme über dem Meer',
-      text: 'Oben in der hohen Glasgalerie weht salzige Seeluft herein. Auf dem Messingständer steht die Laterne – kalt und stumm. Vielleicht nimmt ihr ein gezielter Funke den Frost.',
+      text: 'Oben in der hohen Glasgalerie weht salzige Seeluft herein. Auf dem Messingständer steht die Laterne, kalt und stumm. Vielleicht nimmt ihr ein gezielter Funke den Frost.',
       amSelbenTag: true,
       passtZu: { wesen: ['ehrgeizig', 'mutig'] },
       ausklang: {
@@ -123,16 +123,16 @@ export const kaltesLicht = {
       passtZu: { wesen: ['vorsichtig', 'gelassen'] },
       wahl: [
         {
-          text: 'Die Laterne sicher einschlagen',
+          text: 'Die Laterne sicher einwickeln',
           ergebnis: {
-            text: 'Du wickelst die Laterne in deine Jacke, und {name} trägt sie behutsam heim. Normales Lampenöl friert darin sofort wieder zu – Kapitänin Wiebke in Salzhafen kennt die alten See-Laternen und weiß Rat.',
+            text: 'Du wickelst die Laterne in deine Jacke, und {name} trägt sie behutsam heim. Normales Lampenöl friert darin sofort wieder zu. Kapitänin Wiebke in Salzhafen kennt die alten See-Laternen und weiß Rat.',
             bindung: 2, besonderesFundstueck: 'bannstueckLaterne', geruecht: 'harzoel', schliesstAb: true,
           },
         },
         {
           text: 'Noch aufs Meer hinausschauen',
           ergebnis: {
-            text: 'Ihr setzt euch auf die Klippe, die kühle Laterne zwischen euch. Draußen zieht ein Kutter Richtung Salzhafen – Kapitänin Wiebke dort kennt das Harzöl, mit dem alte Küstenlaternen selbst im Frost brennen.',
+            text: 'Ihr setzt euch auf die Klippe, die kühle Laterne zwischen euch. Draußen zieht ein Kutter Richtung Salzhafen. Kapitänin Wiebke dort kennt das Harzöl, mit dem alte Laternen selbst im Frost brennen.',
             bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckLaterne', geruecht: 'harzoel', schliesstAb: true,
           },
         },

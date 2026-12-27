@@ -17,7 +17,7 @@ export const harzoel = {
         {
           text: 'Bei Ebbe zur Bernsteinbank',
           ergebnis: {
-            text: 'Wiebke zeigt dir auf der Seekarte die schmale Basaltbank draußen vor der Bucht. „Ich siede euch das Öl gleich hier am Hafen im Kupferkessel, wenn ihr den Bernstein vor der Flut heraufholt.“',
+            text: 'Wiebke zeigt dir auf der Seekarte die schmale Felsbank draußen vor der Bucht. „Ich koche euch das Öl gleich hier am Hafen im Kupferkessel, wenn ihr den Bernstein vor der Flut heraufholt.“',
             bindung: 1.5, schliesstAb: true,
           },
         },
@@ -32,7 +32,7 @@ export const harzoel = {
         {
           text: 'Nach der Küstenwache fragen',
           ergebnis: {
-            text: 'Wiebke erzählt von Winternächten, in denen nur diese Laternen brannten. Dann zeigt sie zur Basaltbank: „Holt mir den Bernstein vor der Flut, dann siede ich euch das Öl.“',
+            text: 'Wiebke erzählt von Winternächten, in denen nur diese Laternen brannten. Dann zeigt sie zur Felsbank: „Holt mir den Bernstein vor der Flut, dann koche ich euch das Öl.“',
             bindung: 2, schliesstAb: true,
           },
         },

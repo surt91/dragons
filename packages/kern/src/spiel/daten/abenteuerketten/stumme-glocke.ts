@@ -34,7 +34,7 @@ export const stummeGlocke = {
         {
           text: 'Die Mauern der Kapelle absuchen',
           ergebnis: {
-            text: 'Unter dem Efeu findet ihr nur leere Nischen und kalten Stein. Keine Spur, wer die Glocke hier hängte – nur das Zeichen mit der Dohle prägst du dir gut ein.',
+            text: 'Unter dem Efeu findet ihr nur leere Nischen und kalten Stein. Keine Spur, wer die Glocke hier hängte. Nur das Zeichen mit der Dohle prägst du dir gut ein.',
             bindung: 1.5, erschoepfung: 0.02, schliesstAb: true,
           },
         },
@@ -124,7 +124,7 @@ export const stummeGlocke = {
       id: 'glocke-schlucht',
       ziel: 'ruinen',
       titel: 'Durch die kalte Schlucht',
-      text: 'Hinter dem Torbogen verengt sich der Weg zwischen bereiften Sandsteinwänden. Nebelschwaden ziehen durch die Schlucht, doch vorn schimmert schon das helle Licht der Wiesen.',
+      text: 'Hinter dem Torbogen verengt sich der Weg zwischen vereisten Sandsteinwänden. Nebelschwaden ziehen durch die Schlucht, doch vorn schimmert schon das helle Licht der Wiesen.',
       amSelbenTag: true,
       mindestPhase: 'halbstarker',
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
@@ -185,14 +185,14 @@ export const stummeGlocke = {
         {
           text: 'Die Glocke heimtragen',
           ergebnis: {
-            text: '{name} trägt die schwere Bronzeglocke behutsam heim. Ohne echten Klöppel aus Glockenspeise bleibt sie stumm – Odila am Bergsee hat sie einst gegossen und weiß, welches Metall ihr den Klang zurückgibt.',
+            text: '{name} trägt die schwere Bronzeglocke behutsam heim. Ohne echten Klöppel aus Glockenbronze bleibt sie stumm. Odila am Bergsee hat sie einst gegossen und weiß, welches Metall ihr den Klang zurückgibt.',
             bindung: 2, besonderesFundstueck: 'bannstueckGlocke', geruecht: 'glockenklang', schliesstAb: true,
           },
         },
         {
           text: 'Die Glocke einmal anstoßen',
           ergebnis: {
-            text: 'Kein Ton, nur ein mattes Klopfen. Ihr tragt die Glocke heim; Odila am Bergsee hat sie einst gegossen und weiß, wo noch echte Glockenspeise für einen neuen Klöppel liegt.',
+            text: 'Kein Ton, nur ein mattes Klopfen. Ihr tragt die Glocke heim. Odila am Bergsee hat sie einst gegossen und weiß, wo noch echte Glockenbronze für einen neuen Klöppel liegt.',
             bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckGlocke', geruecht: 'glockenklang', schliesstAb: true,
           },
         },

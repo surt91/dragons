@@ -529,10 +529,10 @@ export type PaarungDef =
 const SATZ = {
   vorstossVorstoss: 'Zwei Vorstöße prallen aufeinander: Die größere Wucht gewinnt.',
   vorstossAbwehr: 'Ein Vorstoß drückt die Abwehr beiseite: Wucht gegen Panzer, der Vorstoß im Vorteil.',
-  vorstossAusweichen: 'Wer ausweicht, lässt den Vorstoß ins Leere laufen und schnappt im Vorbeigehen nach dem Band: Wendigkeit gegen Wucht, das Ausweichen im Vorteil.',
+  vorstossAusweichen: 'Wer ausweicht, lässt den Vorstoß ins Leere laufen und schnappt nach dem Band: Wendigkeit gegen Wucht, das Ausweichen im Vorteil.',
   vorstossOdem: 'Einer stürmt, einer speit: Wucht gegen Odem, keiner im Vorteil.',
-  abwehrAbwehr: 'Beide decken sich und warten ab: Kein Band fällt, beide schöpfen Kraft.',
-  abwehrAusweichen: 'Einer deckt sich, einer umkreist ihn: Wendigkeit gegen Panzer, keiner im Vorteil.',
+  abwehrAbwehr: 'Beide gehen in Deckung und warten ab: Kein Band fällt, beide schöpfen Kraft.',
+  abwehrAusweichen: 'Einer geht in Deckung, einer umkreist ihn: Wendigkeit gegen Panzer, keiner im Vorteil.',
   abwehrOdem: 'Die Abwehr fängt den Odem mit den Schuppen ab: Panzer gegen Odem, die Abwehr im Vorteil.',
   ausweichenAusweichen: 'Beide umkreisen sich und schnappen nach den Bändern: Der Flinkere gewinnt.',
   ausweichenOdem: 'Der Odem füllt den Ring, Ausweichen hilft nicht: Odem gegen Wendigkeit, der Odem im Vorteil.',
@@ -626,7 +626,7 @@ export const KAMPFART_REGEL = {
   },
   ko: {
     name: KAMPFART_NAMEN.ko,
-    kurz: 'Ohne Bänder und in Echtzeit – gekämpft wird bis 0 LP.',
+    kurz: 'Ohne Bänder und in Echtzeit. Gekämpft wird bis 0 Lebenspunkte.',
     mitBaendern: false,
   },
 } as const satisfies Readonly<Record<Kampfart, KampfartRegelDef>>;
@@ -985,7 +985,7 @@ export const KARTE_LESEN = {
 /** Sperrgründe beim Graben (kurz, design/oberflaeche/texte-und-hilfen.md). */
 export const KARTE_LESEN_GRUENDE = {
   ausserhalb: 'Diese Stelle liegt nicht auf der Karte.',
-  landmarke: 'Unter einer Landmarke wird nicht gegraben.',
+  landmarke: 'Unter einem Wahrzeichen kannst du nicht graben.',
   ausgeschlossen: 'Dort hat die Spürnase nichts gewittert.',
   schonGegraben: 'Hier wurde schon gegraben.',
 } as const;

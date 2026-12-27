@@ -32,7 +32,7 @@ export const odilaHarfe = {
         {
           text: 'Nach dem Harfenlied fragen',
           ergebnis: {
-            text: 'Odila summt eine alte, langsame Weise, und {name} hört mit schiefem Kopf zu. Dann schreibt sie dir die Maße der Saiten für Schmiedin Gerda in Eisenbach auf.',
+            text: 'Odila summt eine alte, langsame Melodie, und {name} hört mit schiefem Kopf zu. Dann schreibt sie dir die Maße der Saiten für Schmiedin Gerda in Eisenbach auf.',
             bindung: 2.5, schliesstAb: true,
           },
         },

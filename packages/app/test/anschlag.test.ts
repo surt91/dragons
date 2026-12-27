@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, RENNKLASSE_REIHENFOLGE, type Spielstand, anschlagbrett, bestaetigeZuwendung, erzeugeGruender, erzeugeZufall, festtageImJahr,
-  erfahrungsStufe, neuesSpiel, pruefeStart, rennGewichte, weiter,
+  DISZIPLINEN, RENNKLASSE_REIHENFOLGE, type Spielstand, anschlagbrett, erzeugeGruender, erzeugeZufall, festtageImJahr,
+  erfahrungsStufe, neuesSpiel, pruefeStart, rennGewichte, waehleVorhaben, weiter,
 } from '@drachen/kern';
 import { klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate, startText } from '../src/lib/anschlag.ts';
 import { briefAbsaetze, rolleText, wirkungText } from '../src/fenster/hilfen.ts';
@@ -20,7 +20,7 @@ function mitMischling(s: Spielstand, id: string): Spielstand {
 
 describe('Anschlagbrett: Plakate je Liga', () => {
   it('an jedem Festtag eine einheitliche Schau je Liga für alle Arten und Mischlinge (ADR 0037)', () => {
-    const s = weiter(bestaetigeZuwendung(neuesSpiel(21))).stand;
+    const s = weiter(waehleVorhaben(neuesSpiel(21), 'wanderzeit')).stand;
     const brett = anschlagbrett(s);
     expect(brett.heute).toBe(true);
     const dorf = plakate(brett, 'dorf');
@@ -41,7 +41,7 @@ describe('Anschlagbrett: Plakate je Liga', () => {
     expect(plakatGrund(m, bm, plakate(bm, 'dorf')[0]!, gruender[0]!.id)).toBeNull();
     expect(plakatGrund(m, bm, plakate(bm, 'dorf')[1]!, gruender[0]!.id)).toBeNull();
     const f2 = festtageImJahr(1)[1]!;
-    const s2: Spielstand = { ...bestaetigeZuwendung(neuesSpiel(22)), woche: f2.woche };
+    const s2: Spielstand = { ...waehleVorhaben(neuesSpiel(22), 'wanderzeit'), woche: f2.woche };
     const b2 = anschlagbrett(s2);
     expect(plakate(b2, 'dorf')[0]!.eintraege).toHaveLength(1);
   });
@@ -49,7 +49,7 @@ describe('Anschlagbrett: Plakate je Liga', () => {
 
 describe('Anschlagbrett: Flug- und Bodenrennen auf einem Plakat (ADR 0017)', () => {
   it('ein Lindwurm wird im Bodenrennen genannt, ein Funkendrache im Flugrennen; das Plakat nennt beide Rennklassen', () => {
-    const s0 = weiter(bestaetigeZuwendung(neuesSpiel(21))).stand;
+    const s0 = weiter(waehleVorhaben(neuesSpiel(21), 'wanderzeit')).stand;
     const [funke, lindwurm] = Object.values(s0.drachen).filter((d) => d.herkunft === 'start').map((d) => d.id);
     const s = alsLindwurm(s0, lindwurm!);
     const brett = anschlagbrett(s);
@@ -78,7 +78,7 @@ describe('Briefe: Absätze und Zeilen', () => {
 
 describe('Disziplinen: Texte je Disziplin (ADR 0018)', () => {
   it('Zielschießen auf dem Plakat: keine Klassen, Start im Zielschießen; Festtag und Erfahrung nennen alle Disziplinen', () => {
-    const s = weiter(bestaetigeZuwendung(neuesSpiel(21))).stand;
+    const s = weiter(waehleVorhaben(neuesSpiel(21), 'wanderzeit')).stand;
     const brett = anschlagbrett(s);
     const ziel = plakate(brett, 'dorf').find((p) => p.disziplin === 'zielschiessen')!;
     expect(ziel.eintraege[0]!.veranstaltung.zielbahn).toBe(brett.festtag.zielbahn);
@@ -101,7 +101,7 @@ describe('Disziplinen: Texte je Disziplin (ADR 0018)', () => {
 describe('Anschlagbrett: Kampfturnier zur Kampfmeisterschaft', () => {
   it('das Kampf-Plakat der Kampfmeisterschaft kündigt das Kampfturnier und den Erstrundengegner an', () => {
     const f11 = festtageImJahr(1).find((f) => f.veranstaltungen.some((v) => v.modus === 'turnier'))!;
-    const s0 = bestaetigeZuwendung(neuesSpiel(23));
+    const s0 = waehleVorhaben(neuesSpiel(23), 'wanderzeit');
     const s: Spielstand = { ...s0, woche: f11.woche };
     const brett = anschlagbrett(s);
     const kampf = plakate(brett, 'dorf').find((p) => p.disziplin === 'kampf')!;

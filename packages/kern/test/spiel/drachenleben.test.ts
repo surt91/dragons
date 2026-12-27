@@ -3,20 +3,16 @@ import {
   BINDUNG, DISZIPLIN, type Drache, EIGENHEITEN, LEBEN, type Spielstand, WOCHEN_JE_JAHR, abschiedInfo, ahnengalerie, altAbWochen, altersfaktor,
   anwesendeTieraerztin, auspraegung, beendeWoche, beginneAusflug, benenneDrache, bindungsstufe, blessurWochen, eigeneDrachen,
   freieWiesenplaetze, lebensabschnitt, lebensendeAlter, lebensphase, legePlanAn, mitBlessur, neuesSpiel, phaenotypVon, pruefeName,
-  pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeOhneAbschied, setzeSchwerpunkt, setzeZuwendung,
-  type Schwerpunkt, sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu, waehleTraining,
+  pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeOhneAbschied, pruefeVorhabenZiel,
+  sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu, waehleTraining,
   VORLIEBEN_PRAEGUNG, erzeugeZufall, DISZIPLINEN, ERFAHRUNG, ERFAHRUNGS_STUFEN, erfahrungsStufe, mitErfahrung, laufbahn,
   bestleistungen, RIVALEN, type StartErgebnis,
 } from '../../src/index.ts';
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
 import { ziehBlessur } from '../../src/spiel/blessur.ts';
 import { korridorEinfluesse } from '../../src/spiel/wettbewerb-wertung.ts';
-import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, wochen, mitAnlage } from './hilfen.ts';
+import { aendereDrache, gemeinsameWoche, mitVorhaben, fuegeTierHinzu, leeresGestuet, wochen, mitAnlage } from './hilfen.ts';
 
-/** Eine Woche mit den angegebenen Schwerpunkten (früher Tagewerke). */
-function mitTagewerken(s: Spielstand, schwerpunkte: Schwerpunkt[]): Spielstand {
-  return eineWoche(s, schwerpunkte).stand;
-}
 
 function zweiTiere(seed = 1, alter = 40) {
   let s = leeresGestuet(seed);
@@ -39,27 +35,23 @@ describe('Bindung', () => {
     const neutral = (id: string) => ({ eigenheiten: [], vorlieben: { ...s.drachen[id]!.vorlieben, lieblingsfutter: 'kohle' as const, abneigung: 'beeren' as const } });
     s = aendereDrache(aendereDrache(s, a, { bindung: 30, ...neutral(a) }), b, { bindung: 5, ...neutral(b) });
     const nach = wochen(s, 40);
-    expect(nach.drachen[a]!.bindung).toBe(BINDUNG.sockel);
+    expect(nach.drachen[a]!.bindung).toBe(30);
     expect(nach.drachen[b]!.bindung).toBe(BINDUNG.sockel);
     const eineWoche = wochen(s, 1);
-    expect(eineWoche.drachen[a]!.bindung).toBeCloseTo(30 - BINDUNG.verfallJeWoche, 6);
+    expect(eineWoche.drachen[a]!.bindung).toBe(30);
     expect(eineWoche.drachen[b]!.bindung).toBe(5 + BINDUNG.personalJeWoche);
   });
 
-  it('wächst durch Zuwendung, in der Aufzucht deutlich schneller; mehrere Tagewerke je Woche abnehmend', () => {
+  it('wächst durch Zuwendung, in der Aufzucht deutlich schneller', () => {
     let s = leeresGestuet(2);
     const jung = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 3, aenderung: { bindung: 30, eigenheiten: [] } });
     const alt = fuegeTierHinzu(jung.stand, { geschlecht: 'maennlich', alter: 40, aenderung: { bindung: 30, eigenheiten: [] } });
     s = alt.stand;
-    const n = mitTagewerken(s, [{ taetigkeit: 'spielen', ziel: jung.id }, { taetigkeit: 'spielen', ziel: alt.id }]);
+    const n = beendeWoche(mitVorhaben(s, 'feuergeschichten')).stand;
     const zuwachsJung = n.drachen[jung.id]!.bindung - 30;
     const zuwachsAlt = n.drachen[alt.id]!.bindung - 30;
     expect(zuwachsAlt).toBeGreaterThan(1.5);
     expect(zuwachsJung).toBeGreaterThan(1.8 * zuwachsAlt);
-    const zweimal = mitTagewerken(s, [{ taetigkeit: 'spielen', ziel: alt.id }, { taetigkeit: 'spielen', ziel: alt.id }]);
-    const zweiterZuwachs = zweimal.drachen[alt.id]!.bindung - n.drachen[alt.id]!.bindung;
-    expect(zweiterZuwachs).toBeGreaterThan(0);
-    expect(zweiterZuwachs).toBeLessThan(zuwachsAlt);
   });
 
   it('regelmäßige Zuwendung führt in etwa einem Jahr von Vertraut zu Verbunden, nicht sofort zum Seelenband', () => {
@@ -67,7 +59,7 @@ describe('Bindung', () => {
     s = aendereDrache(s, a, { bindung: 25, eigenheiten: [] });
     let wochenBisVerbunden = -1;
     for (let w = 0; w < 60; w++) {
-      s = mitTagewerken(s, [{ taetigkeit: 'spielen', ziel: a }, { taetigkeit: 'pflegen', ziel: a }]);
+      s = gemeinsameWoche(s, a).stand;
       if (wochenBisVerbunden < 0 && bindungsstufe(s.drachen[a]!.bindung) === 'verbunden') wochenBisVerbunden = w + 1;
     }
     expect(wochenBisVerbunden).toBeGreaterThan(6);
@@ -86,10 +78,11 @@ describe('Stimmung', () => {
       const p = legePlanAn(s, { name: 'x', futter });
       return weisePlanZu(p.stand, p.planId, [a]);
     };
-    const stimmung = (t: Spielstand, tagewerke: Schwerpunkt[] = []) => mitTagewerken(t, tagewerke).drachen[a]!.stimmung;
-    expect(stimmung(plan({ hammel: 3, erz: 1, beeren: 1 }))).toBe('ruhig');
-    expect(stimmung(plan({ hammel: 2, fisch: 1, erz: 1 }))).toBe('zufrieden');
-    expect(stimmung(plan({ hammel: 2, fisch: 1, erz: 1 }), [{ taetigkeit: 'spielen', ziel: a }, { taetigkeit: 'pflegen', ziel: a }])).toBe('uebermuetig');
+    const stimmung = (t: Spielstand, gemeinsam = false) => (gemeinsam ? gemeinsameWoche(t, a) : beendeWoche(t)).stand.drachen[a]!.stimmung;
+    // Die Pflege des Personals zählt schon einen Punkt.
+    expect(stimmung(plan({ hammel: 3, erz: 1, beeren: 1 }))).toBe('zufrieden');
+    expect(stimmung(plan({ hammel: 2, kohle: 1, erz: 1 }))).toBe('ruhig');
+    expect(stimmung(plan({ hammel: 2, fisch: 1, erz: 1 }), true)).toBe('uebermuetig');
     const allein = { ...plan({ hammel: 2, kohle: 1, erz: 1 }) };
     const ohneB: Spielstand = { ...allein, drachen: Object.fromEntries(Object.entries(allein.drachen).filter(([id]) => id !== b)) };
     expect(stimmung(ohneB)).toBe('missmutig');
@@ -131,7 +124,7 @@ describe('Eigenheiten und Vorlieben', () => {
     expect(traege.faulpelz ?? 0).toBeGreaterThan(ehrgeizig.faulpelz ?? 0);
   }); // statistischer Test: 70 Tiere je Seite genügen für den Unterschied; mit 120 lief er neben Browser-Prüfungen in die Zeitgrenze
 
-  it('sichtbareInfo zeigt nur Aufgedecktes und zählt das Unbekannte; Spielen deckt auf', () => {
+  it('sichtbareInfo zeigt nur Aufgedecktes und zählt das Unbekannte; Zeit deckt auf', () => {
     let { s, a } = zweiTiere(7);
     const d = s.drachen[a]!;
     const info = sichtbareInfo(s, a);
@@ -139,8 +132,8 @@ describe('Eigenheiten und Vorlieben', () => {
     expect(info.eigenheiten.unbekannt).toBe(d.eigenheiten.length);
     expect(info.vorlieben).toEqual({ lieblingsfutter: null, abneigung: null, beschaeftigung: null, unbekannt: 3 });
     let entdeckt = 0;
-    for (let w = 0; w < 12; w++) {
-      const r = eineWoche(s, [{ taetigkeit: 'spielen', ziel: a }, { taetigkeit: 'spielen', ziel: a }]);
+    for (let w = 0; w < 48; w++) {
+      const r = beendeWoche({ ...mitVorhaben(s, 'kennenlernen', a) });
       entdeckt += r.bericht.ereignisse.filter((e) => e.art === 'entdeckung' && e.drachenId === a).length;
       s = r.stand;
     }
@@ -169,7 +162,7 @@ describe('Eigenheiten wirken im Slice', () => {
   it('Bindung: Anhänglich schneller, Eigensinnig langsamer; Beschützer hilft den Jungtieren', () => {
     let { s, a, b } = zweiTiere(20);
     s = ohne(b, ohne(a, s, { bindung: 30 }));
-    const zuwachs = (t: Spielstand) => mitTagewerken(t, [{ taetigkeit: 'spielen', ziel: a }]).drachen[a]!.bindung - 30;
+    const zuwachs = (t: Spielstand) => gemeinsameWoche(t, a).stand.drachen[a]!.bindung - 30;
     const normal = zuwachs(s);
     expect(zuwachs(aendereDrache(s, a, { eigenheiten: mit('anhaenglich') }))).toBeCloseTo(normal * 1.5, 1);
     expect(zuwachs(aendereDrache(s, a, { eigenheiten: mit('eigensinnig') }))).toBeLessThan(normal);
@@ -203,14 +196,14 @@ describe('Eigenheiten wirken im Slice', () => {
     const d = s.drachen[a]!;
     s = ohne(b, ohne(a, s, { vorlieben: { ...d.vorlieben, lieblingsfutter: 'fisch', abneigung: 'kohle' } }));
     const stimmung = (t: Spielstand) => beendeWoche(t).stand.drachen[a]!.stimmung;
-    // Lieblingsfutter (+1): zufrieden; die Eigenheit gibt jeweils +1 → übermütig (mit Spielen +1 wird Naschkatze/Sonnenanbeter übermütig).
-    const gespielt = (t: Spielstand) => setzeZuwendung(t, [{ taetigkeit: 'spielen', ziel: a }]);
+    // Lieblingsfutter (+1): zufrieden; die Eigenheit gibt jeweils +1 → übermütig (mit gemeinsamer Zeit +1 wird Naschkatze/Sonnenanbeter übermütig).
+    const gespielt = (t: Spielstand) => mitVorhaben(t, 'kennenlernen', a);
     expect(stimmung(s)).toBe('zufrieden');
     expect(stimmung(gespielt(aendereDrache(s, a, { eigenheiten: mit('naschkatze') })))).toBe('uebermuetig');
     expect(stimmung(gespielt(aendereDrache({ ...s, woche: 8 }, a, { eigenheiten: mit('sonnenanbeter') })))).toBe('uebermuetig');
-    expect(stimmung(aendereDrache({ ...s, woche: 20 }, a, { eigenheiten: mit('sonnenanbeter') }))).toBe('ruhig');
-    // Allein (−1, Gesellige −2), ohne Lieblingsfutter im Plan.
-    const allein: Spielstand = { ...s, drachen: { [a]: { ...s.drachen[a]!, vorlieben: { ...d.vorlieben, lieblingsfutter: 'beeren', abneigung: 'kohle' } } } };
+    expect(stimmung(aendereDrache({ ...s, woche: 20 }, a, { eigenheiten: mit('sonnenanbeter') }))).toBe('zufrieden');
+    // Allein (−1, Gesellige −2), ohne Lieblingsfutter, mit Abneigung im Plan.
+    const allein: Spielstand = { ...s, drachen: { [a]: { ...s.drachen[a]!, vorlieben: { ...d.vorlieben, lieblingsfutter: 'beeren', abneigung: 'hammel' } } } };
     expect(stimmung(allein)).toBe('ruhig');
     expect(stimmung(aendereDrache(allein, a, { eigenheiten: mit('gesellig') }))).toBe('missmutig');
   });
@@ -366,9 +359,9 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     expect(s.drachen[alt.id]!.lebensbuch.at(-1)).toMatchObject({ art: 'ruhestand' });
     expect(pruefeRuhestand(s, alt.id)).toMatch(/schon im Ruhestand/);
     expect(wochen(s, 1).drachen[klein.id]!.bindung).toBeGreaterThan(vorher);
-    // Zuwendung (Pflegen, Spielen) bleibt im Ruhestand möglich.
-    expect(() => setzeSchwerpunkt(s, 0, { taetigkeit: 'pflegen', ziel: alt.id })).not.toThrow();
-    expect(() => setzeSchwerpunkt(s, 0, { taetigkeit: 'spielen', ziel: alt.id })).not.toThrow();
+    // Ein Vorhaben bleibt im Ruhestand möglich, die Schauvorbereitung nicht.
+    expect(pruefeVorhabenZiel(s, 'badetage', alt.id)).toBeNull();
+    expect(pruefeVorhabenZiel(s, 'grosseSchau', alt.id)).toMatch(/Ruhestand/);
   });
 
   it('Abschied am Lebensende: Status, Brief, Ahnengalerie mit Rahmen nach Titeln', () => {
@@ -404,9 +397,9 @@ describe('Prägung des Lieblingsfutters in der Aufzucht', () => {
     expect(s.drachen[jung.id]!.praegung.futter).toEqual({ fisch: 4, hammel: 1, erz: 1 });
     expect(verborgenes(s.drachen[jung.id]!).some((v) => v.art === 'vorliebe' && v.vorliebe === 'lieblingsfutter')).toBe(false);
     expect(s.drachen[jung.id]!.vorlieben.aufgedeckt.lieblingsfutter).toBeNull();
-    // Viel Spielen deckt in der Jugend nie das Lieblingsfutter auf.
+    // Kennenlernen deckt in der Jugend nie das Lieblingsfutter auf.
     for (let w = 0; w < 3; w++) {
-      s = eineWoche(s, [{ taetigkeit: 'spielen', ziel: jung.id }, { taetigkeit: 'spielen', ziel: jung.id }]).stand;
+      s = gemeinsameWoche(s, jung.id).stand;
       expect(s.drachen[jung.id]!.vorlieben.aufgedeckt.lieblingsfutter).toBeNull();
     }
     s = wochen(s, 1);
@@ -439,7 +432,7 @@ describe('Prägung des Lieblingsfutters in der Aufzucht', () => {
     expect(zaehler.fisch! / n).toBeCloseTo((VORLIEBEN_PRAEGUNG.chance * 30) / 36, 1);
     expect(zaehler.hammel! / n).toBeCloseTo((VORLIEBEN_PRAEGUNG.chance * 6) / 36, 1);
     // Ein schon bekanntes Lieblingsfutter und Tiere ohne Aufzucht im Gestüt bleiben unberührt.
-    const bekannt = { ...d, vorlieben: { ...d.vorlieben, aufgedeckt: { ...d.vorlieben.aufgedeckt, lieblingsfutter: { woche: 0, quelle: 'spielen' as const } } } };
+    const bekannt = { ...d, vorlieben: { ...d.vorlieben, aufgedeckt: { ...d.vorlieben.aufgedeckt, lieblingsfutter: { woche: 0, quelle: 'vorhaben' as const } } } };
     expect(praegeLieblingsfutter(bekannt, erzeugeZufall(1))).toBe(bekannt);
     const ohne = { ...d, praegung: { ...d.praegung, futter: {} } };
     expect(praegeLieblingsfutter(ohne, erzeugeZufall(1))).toBe(ohne);
@@ -465,8 +458,8 @@ describe('Eigenheiten-Katalog (24 Einträge)', () => {
     let { s, a } = zweiTiere(41);
     s = aendereDrache(s, a, {
       eigenheiten: [
-        { id: 'scharfschuetze', aufgedeckt: { woche: 0, quelle: 'spielen' } },
-        { id: 'kaempferherz', aufgedeckt: { woche: 0, quelle: 'spielen' } },
+        { id: 'scharfschuetze', aufgedeckt: { woche: 0, quelle: 'vorhaben' } },
+        { id: 'kaempferherz', aufgedeckt: { woche: 0, quelle: 'vorhaben' } },
       ],
     });
     const d = s.drachen[a]!;
@@ -481,30 +474,30 @@ describe('Eigenheiten-Katalog (24 Einträge)', () => {
     const eins = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 40 });
     s = eins.stand;
     const d0 = s.drachen[eins.id]!;
-    // Einzelgänger allein im Stall mit 1× Spielen: kein Allein-Abzug → zufrieden (neutral: ruhig)
-    const alleinNeutral = mitTagewerken(aendereDrache(s, eins.id, {
+    // Einzelgänger allein im Stall kein Allein-Abzug → zufrieden (neutral: ruhig)
+    const alleinNeutral = beendeWoche(aendereDrache(s, eins.id, {
       eigenheiten: [],
       vorlieben: { ...d0.vorlieben, lieblingsfutter: 'kohle', abneigung: 'beeren' },
-    }), [{ taetigkeit: 'spielen', ziel: eins.id }]).drachen[eins.id]!.stimmung;
-    const alleinEinzel = mitTagewerken(aendereDrache(s, eins.id, {
+    })).stand.drachen[eins.id]!.stimmung;
+    const alleinEinzel = beendeWoche(aendereDrache(s, eins.id, {
       eigenheiten: [{ id: 'einzelgaenger', aufgedeckt: null }],
       vorlieben: { ...d0.vorlieben, lieblingsfutter: 'kohle', abneigung: 'beeren' },
-    }), [{ taetigkeit: 'spielen', ziel: eins.id }]).drachen[eins.id]!.stimmung;
+    })).stand.drachen[eins.id]!.stimmung;
     expect(alleinNeutral).toBe('ruhig');
     expect(alleinEinzel).toBe('zufrieden');
 
-    // Genügsam: Abneigungsfutter drückt die Stimmung nicht (mit 1× Spielen: zufrieden statt ruhig)
+    // Genügsam: Abneigungsfutter drückt die Stimmung nicht (zufrieden statt ruhig)
     const zwei = fuegeTierHinzu(s, { geschlecht: 'maennlich', alter: 40 });
     const p = legePlanAn(zwei.stand, { name: 'Beerenkost', futter: { beeren: 4, fisch: 2 } });
     const mitPlan = weisePlanZu(p.stand, p.planId, [eins.id]);
-    const abneigungOhne = mitTagewerken(aendereDrache(mitPlan, eins.id, {
+    const abneigungOhne = beendeWoche(aendereDrache(mitPlan, eins.id, {
       eigenheiten: [],
       vorlieben: { ...d0.vorlieben, lieblingsfutter: 'kohle', abneigung: 'beeren' },
-    }), [{ taetigkeit: 'spielen', ziel: eins.id }]).drachen[eins.id]!.stimmung;
-    const abneigungGenuegsam = mitTagewerken(aendereDrache(mitPlan, eins.id, {
+    })).stand.drachen[eins.id]!.stimmung;
+    const abneigungGenuegsam = beendeWoche(aendereDrache(mitPlan, eins.id, {
       eigenheiten: [{ id: 'genuegsam', aufgedeckt: null }],
       vorlieben: { ...d0.vorlieben, lieblingsfutter: 'kohle', abneigung: 'beeren' },
-    }), [{ taetigkeit: 'spielen', ziel: eins.id }]).drachen[eins.id]!.stimmung;
+    })).stand.drachen[eins.id]!.stimmung;
     expect(abneigungOhne).toBe('ruhig');
     expect(abneigungGenuegsam).toBe('zufrieden');
 

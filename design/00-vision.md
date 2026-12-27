@@ -23,8 +23,8 @@ Die Woche ist die Recheneinheit, aber nicht mehr die Zugeinheit ([ADR 0013](ents
 
 ```
   Jahreszeit planen ──────► „Weiter“ ──────────► Halt ──────────────────► gebündelter Brief
-  (Zuwendung: fünf          (die Wochen laufen,    (Festtag: melden, einen    (was seit dem letzten
-   Schwerpunkte verteilen;   Personal und Pläne    Drachen selbst führen;     Halt geschah)
+  (ein Vorhaben             (die Wochen laufen,    (Festtag: melden, einen    (was seit dem letzten
+   wählen;                   Personal und Pläne    Drachen selbst führen;     Halt geschah)
    drei besondere Tage;      arbeiten)             Gelege: Ei wählen;
    Brut, Labor)                                    Schlupf, Erwachsenwerden,
                                                    Brief mit Entscheidung)

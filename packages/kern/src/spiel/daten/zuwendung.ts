@@ -1,6 +1,6 @@
 /**
  * Zuwendung je Jahreszeit (ADR 0013, ADR 0022, ADR 0037): besondere Tage und Techniken.
- * Die Schwerpunkte selbst stehen in `daten/drachenleben.ts` (`SCHWERPUNKTE_JE_JAHRESZEIT`, `TAETIGKEITEN`).
+ * Die Vorhaben der Jahreszeit stehen in `daten/vorhaben.ts` (ADR 0062), Name und Bindung je Tag in `TAG_ARTEN`.
  *
  * Seit ADR 0037 (Paket B): Die 12 Basiswert-Übungstechniken sowie Schauvorbereitung und Brutpflege als besondere Tage
  * entfallen. Im Spiel stehen die 5 Meistertechniken (über Coaches an Anlagen der Stufe 2) und die 3 dauerhaften
@@ -9,7 +9,7 @@
 import type { Disziplin, Rennklasse } from '../typen.ts';
 import { type Handhabung, KAMPF_TECHNIK } from './minispiele.ts';
 
-/** Besondere Tage je Jahreszeit; nicht genutzte verfallen am Ende der Jahreszeit. */
+/** Besondere Tage je Jahreszeit (ein Vorhaben kann weitere bringen); nicht genutzte verfallen am Ende der Jahreszeit. */
 export const BESONDERE_TAGE = {
   jeJahreszeit: 3,
 } as const;

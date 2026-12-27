@@ -9,7 +9,7 @@ import {
   type Ausflugsstand, type ExpeditionDef, type ExpeditionId, type GegenstandId, type RezeptDef, type Spielstand, abenteuerbuch,
   abenteuerbuchSeite, abwesenheitsGrund, ausruestung, baueAus, beginneAusflug, brecheAuf, deserialisiere, eigeneDrachen, expeditionen,
   expeditionsPlanung, fertige, festtagInWoche, gefertigterGegenstand, haltInfo, istUnterwegs, karte, naechsteWoche, pruefeAusbau,
-  pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart, pruefeTechnik,
+  pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeVorhabenZiel, pruefeStart, pruefeTechnik,
   pruefeUebungslauf, pruefeVerpaarung, pruefeVermittlung, serialisiere, startaussicht, szeneMoeglich, unterwegs, verkaufeDrache,
   waehleImAusflug, werkbank, weiter, alleErfuellt, GLUECK_IDS, GLUECKSBRINGER, pruefeVerkauf, neuesSpiel,
   freieBoxen,
@@ -213,7 +213,7 @@ describe('Expeditionen', () => {
     for (const v of festtagInWoche(woche)!.veranstaltungen) expect(pruefeStart(fest, v.id, a)).toBe(grund);
     expect(pruefeVerpaarung(weg, a, b)).toBe(grund);
     expect(pruefeAusflug(weg, a, 'wald')).toBe(grund);
-    expect(pruefeSchwerpunktZiel(weg, { taetigkeit: 'spielen', ziel: a })).toBe(grund);
+    expect(pruefeVorhabenZiel(weg, 'kennenlernen', a)).toBe(grund);
     expect(pruefeTechnik(weg, a, 'rammstoss')).toBe(grund);
     expect(pruefeUebungslauf(baueAus(weg, 'flugparcours'), a, { disziplin: 'rennen', strecke: 'sprint' })).toBe(grund);
     expect(pruefeVermittlung(weg, a)).toBe(grund);

@@ -11,6 +11,7 @@ import { type Aktion, type FensterAuftrag, type RaumId, type SteckbriefReiter, d
 import { haltZiel, rueckfragen } from './halte.ts';
 import { type Blaetterrichtung, blaetterziele } from './blaettern.ts';
 import { navigation, raumDerRoute } from './navigation.svelte.ts';
+import { gestenText } from './gesten.ts';
 import { spiel } from './spiel.svelte.ts';
 import { bewegungReduziert, einstellungen } from './einstellungen.svelte.ts';
 import { klang } from './klang.ts';
@@ -250,12 +251,17 @@ class Oberflaeche {
     return this.abgewiesen !== null && grund !== null ? `„${this.abgewiesen}“ geht gerade nicht: ${grund}` : null;
   }
 
-  /** Aktion eines Hotspots ausführen: Raum betreten, Fenster öffnen oder in der Box blättern. */
+  /** Aktion eines Hotspots ausführen: Raum betreten, Fenster öffnen, in der Box blättern oder eine Geste zeigen. */
   fuehreAus(a: Aktion): void {
     switch (a.art) {
       case 'raum': return this.betrete(a.raum, a.parameter);
       case 'fenster': return this.oeffne(a.fenster);
       case 'blaettern': return this.blaettereZu(a.drachenId);
+      case 'geste': {
+        const d = spiel.stand.drachen[a.drachenId];
+        if (d) spiel.melde(gestenText(a.geste, d), 'erfolg');
+        return;
+      }
       default: return a satisfies never;
     }
   }

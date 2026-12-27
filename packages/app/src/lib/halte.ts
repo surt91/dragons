@@ -23,7 +23,7 @@ const BRIEF_LESEN = {
   schlupfbrief: 'Schlupfbrief lesen', auftrag: 'Auftrag lesen', deckanfrage: 'Anfrage lesen', einladung: 'Einladung lesen',
   urkunde: 'Urkunde ansehen', zeitraum: 'Brief lesen', verband: 'Brief lesen', ehrung: 'Brief lesen', abschied: 'Brief lesen',
   mitteilung: 'Brief lesen', halterbrief: 'Brief lesen', bindungsmoment: 'Brief lesen', unterwegs: 'Brief lesen',
-  rueckkehr: 'Brief lesen', rivale: 'Brief lesen', abenteuerbrief: 'Brief lesen', ehreneinladung: 'Einladung lesen', besuch: 'Brief lesen', atelier: 'Brief lesen',
+  rueckkehr: 'Brief lesen', rivale: 'Brief lesen', abenteuerbrief: 'Brief lesen', ehreneinladung: 'Einladung lesen', besuch: 'Brief lesen', atelier: 'Brief lesen', vorhaben: 'Brief lesen',
 } as const satisfies Record<BriefArt, string>;
 
 const name = (stand: Spielstand, id: string | undefined): string => {
@@ -98,7 +98,7 @@ export interface Rueckfrage {
 }
 
 /**
- * Wann „Weiter“ nachfragt: Der Plan der Jahreszeit ist noch nicht bestätigt, am Festtag ist noch niemand genannt
+ * Wann „Weiter“ nachfragt: Für die Jahreszeit ist noch kein Vorhaben gewählt, am Festtag ist noch niemand genannt
  * (obwohl jemand starten könnte), oder der selbst geführte Start wartet noch auf das Minispiel (sonst führt ihn das
  * Personal). Alles andere geht ohne Nachfrage weiter.
  */
@@ -106,7 +106,7 @@ export function rueckfragen(stand: Spielstand): Rueckfrage[] {
   const liste: Rueckfrage[] = [];
   for (const h of haltInfo(stand).halte) {
     if (!istOffen(h)) continue;
-    if (h.art === 'jahreszeit') liste.push({ halt: h, text: 'Der Plan der Jahreszeit ist noch nicht bestätigt.' });
+    if (h.art === 'jahreszeit') liste.push({ halt: h, text: 'Du hast dir für diese Jahreszeit noch nichts vorgenommen.' });
     if (h.art === 'festtag' && h.festtagId) {
       const selbst = offenerSelbstStart(stand, h.festtagId);
       const start = selbst !== null ? stand.wettbewerb.offeneStarts.find((x) => x.id === selbst) : undefined;

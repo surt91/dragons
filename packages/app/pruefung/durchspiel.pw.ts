@@ -2,9 +2,9 @@
  * Durchspieltest im echten Browser (echte Maus- und Tastaturereignisse), in unabhängigen Tests, die parallel laufen:
  *
  * - Einstieg: Info-Zeichen mit Maus und Tastatur, Handbuch über den Verweis im Erklärzettel.
- * - Neues Spiel, kurz: Vorladen ganz durch, Einstieg, Plan bestätigen, zweimal „Weiter“.
+ * - Neues Spiel, kurz: Vorladen ganz durch, Einstieg, Vorhaben wählen, zweimal „Weiter“.
  * - Gestüt gründen (ADR 0031) über die Werkstatt, nur mit der Tastatur: Urkunde, Startweg, Werkstatt, Siegel → erste Woche.
- * - Erstes Spieljahr (ein zusammenhängender Ablauf in Schritten): Plan der Jahreszeit (ändern, bestätigen) →
+ * - Erstes Spieljahr (ein zusammenhängender Ablauf in Schritten): Plan der Jahreszeit (Vorhaben wählen) →
  *   Übersicht (Hover, Statuszeile) → Stall → Schiefertafel → Bruthaus (Ei ansehen) → Ausflug, Technik →
  *   Standardtafel → „Weiter“ über alle Halte bis ins zweite Jahr: Festtage am Anschlagbrett (je ein selbst geführter
  *   Start – einmal das echte Minispiel im Testmodus, sonst im Assistenzmodus – und einer vom Personal, Ergebnisfenster),
@@ -90,7 +90,7 @@ class Jahr {
   }
 
   /**
-   * Neues Spiel mit festem Seed: Einstieg, Plan des Frühlings (vorher nach Wunsch anpassen), bestätigen. Danach ist kein
+   * Neues Spiel mit festem Seed: Einstieg, Plan des Frühlings (vorher nach Wunsch ansehen), Vorhaben wählen. Danach ist kein
    * Fenster mehr offen.
    */
   async neuesSpiel(planAnpassen?: () => Promise<void>): Promise<void> {
@@ -100,7 +100,7 @@ class Jahr {
     pruefe(await s.klickeKnopf('Plan festlegen'), 'Einstieg schließen');
     pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'danach der Plan des Frühlings');
     await planAnpassen?.();
-    pruefe(await s.klickeKnopf('Plan bestätigen'), 'Plan bestätigen');
+    pruefe(await this.nimmVor(), 'Vorhaben für den Frühling');
     this.z.plan++;
     pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'kein Fenster mehr offen');
   }
@@ -115,22 +115,41 @@ class Jahr {
     return (await s.hash()).startsWith(ziel);
   }
 
-  /** In die Box des ersten Drachen im Stall und dort einen Gegenstand anklicken (Bürste, Ball, Sattel); `fenster`: Anfang des Titels, den er öffnet. */
-  async gegenstandInDerBox(gegenstand: string, text: string, fenster: string): Promise<boolean> {
+  /** In die Box des ersten Drachen im Stall. */
+  async inDieBox(): Promise<boolean> {
     const s = this.s;
     if (!(await this.raum('2', '#/stall'))) return false;
     await s.hotspot('Box von');
     await s.warteAuf(`location.hash.startsWith('#/box/')`, 5000);
-    if (!(await s.hash()).startsWith('#/box/')) return false;
+    return (await s.hash()).startsWith('#/box/');
+  }
+
+  /** In die Box des ersten Drachen im Stall und dort einen Gegenstand anklicken (etwa den Sattel); `fenster`: Anfang des Titels, den er öffnet. */
+  async gegenstandInDerBox(gegenstand: string, text: string, fenster: string): Promise<boolean> {
+    const s = this.s;
+    if (!(await this.inDieBox())) return false;
     const p = await s.treffer(gegenstand, text);
     if (!p) return false;
     await s.klickeBuehne(p[0], p[1]);
     return (await s.warteAufFenster((t) => !!t?.startsWith(fenster), 3000))?.startsWith(fenster) ?? false;
   }
 
+  /** Im offenen Plan der Jahreszeit „Kennenlernen“ mit dem ersten möglichen Drachen vornehmen. */
+  async nimmVor(): Promise<boolean> {
+    await this.s.klickeSelektor('[data-fensterschicht] [data-vorhaben="kennenlernen"]', 1000);
+    await this.s.klickeSelektor('[data-fensterschicht] [data-vorhaben-drache]:not(:disabled)', 1000);
+    return this.s.klickeKnopf('Vornehmen');
+  }
+
   async ausflug(): Promise<void> {
     const s = this.s;
-    if (!(await this.gegenstandInDerBox('ball', 'Ausflug', 'Zuwendung'))) return pruefe(false, 'Ball öffnet die Zuwendung');
+    if (!(await this.inDieBox())) return pruefe(false, 'Box des ersten Drachen');
+    const ball = await s.treffer('ball', 'Ball');
+    pruefe(ball, 'Ball in der Box');
+    await s.klickeBuehne(ball![0], ball![1]);
+    pruefe((await s.warteAufMeldung('Ball', 3000)).includes('Ball') && (await s.fensterTitel()) === null, 'der Ball ist eine kleine Geste ohne Fenster');
+    await s.hotspot('– Zuwendung');
+    pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Zuwendung'), 3000))?.startsWith('Zuwendung'), 'der Drache in der Box öffnet die Zuwendung');
     await s.foto('34-zuwendung-box');
     pruefe(await s.klickeKnopf('Ziel wählen'), 'Ausflug: Reisekarte öffnen');
     pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Ausflug mit'), 3000))?.startsWith('Ausflug mit'), `Reisekarte: „${await s.fensterTitel()}“`);
@@ -263,9 +282,7 @@ class Jahr {
       if (titel === null) return;
       if (titel === 'Plan der Jahreszeit') {
         await s.foto('30-plan-der-jahreszeit');
-        // neuen Jungtieren einen Schwerpunkt geben, wenn ein Platz frei ist
-        await s.klickeSelektor('[data-fensterschicht] tr[data-plan-drache]:last-child [data-plan-mehr="pflegen"]', 500);
-        if (await s.klickeKnopf('Plan bestätigen')) this.z.plan++;
+        if (await this.nimmVor()) this.z.plan++;
         else await s.taste('Escape');
         continue;
       }
@@ -300,7 +317,7 @@ class Jahr {
         } else if (ziel === 'Paarungsbuch' || ziel?.startsWith('Verpaarung')) {
           await s.klickeKnopf('Verpaaren');
         } else if (ziel === 'Plan der Jahreszeit') {
-          if (await s.klickeKnopf('Plan bestätigen')) this.z.plan++;
+          if (await this.nimmVor()) this.z.plan++;
         } else if (ziel) {
           // Brief, Bindungsmoment, Finanzen …: ansehen und weglegen
           if (moment(ziel)) await this.bindungsmoment();
@@ -321,7 +338,7 @@ class Jahr {
     }
   }
 
-  /** „Weiter“ in der Leiste; fragt das Spiel nach, wird je nach Lage bestätigt. */
+  /** „Weiter“ in der Leiste; fragt das Spiel nach, geht es trotzdem weiter. */
   async weiter(einzel = false): Promise<void> {
     const s = this.s;
     await s.schliesseAlles();
@@ -333,7 +350,7 @@ class Jahr {
     if ((await s.zustand()).fenster === 'weiterFragen') {
       this.z.rueckfragen++;
       await s.foto('43-rueckfrage-weiter');
-      if (!(await s.klickeKnopf('Bestätigen, weiter'))) await s.klickeKnopf('Trotzdem weiter');
+      await s.klickeKnopf('Trotzdem weiter');
       await s.warteAuf(`(() => { const s = document.querySelector('[data-raum]')?.dataset ?? {}; return s.beschaeftigt === 'nein' && Number(s.woche) !== ${vorher}; })()`, 10000);
     }
     await s.ruhe();
@@ -356,8 +373,8 @@ test('Einstieg: Info-Zeichen und Handbuch', async ({ page }) => {
   const mitte = (sel: string): Promise<[number, number] | null> =>
     s.auswerten(`(() => { const k = document.querySelector(${JSON.stringify(sel)}); if (!k) return null; const r = k.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
   const zettel = (): Promise<string[]> => s.auswerten(ZETTEL);
-  const sp = await mitte('[data-fensterschicht] [data-info="schwerpunkt"]');
-  expect(sp, 'Info-Zeichen „Schwerpunkt“ im Einstieg').not.toBeNull();
+  const sp = await mitte('[data-fensterschicht] [data-info="vorhaben"]');
+  expect(sp, 'Info-Zeichen „Vorhaben“ im Einstieg').not.toBeNull();
   const [sx, sy] = sp!;
 
   await test.step('Zeigen mit der Maus öffnet nach kurzer Verzögerung', async () => {
@@ -373,8 +390,8 @@ test('Einstieg: Info-Zeichen und Handbuch', async ({ page }) => {
     await page.clock.resume();
     await s.warteAuf(`${ZETTEL}.length > 0`, 3000);
     const z = await zettel();
-    pruefe(z.length === 1 && z[0]!.startsWith('Schwerpunkt'), `Info: Zeigen öffnet den Zettel nach kurzer Verzögerung („${(z[0] ?? '').slice(0, 40)}“)`);
-    const lage = await s.auswerten<{ drin: boolean; deckt: boolean }>(`(() => { const z = document.querySelector('[data-erklaerzettel]').getBoundingClientRect(); const i = document.querySelector('[data-fensterschicht] [data-info="schwerpunkt"]').getBoundingClientRect(); const bu = document.querySelector('[data-buehnenflaeche]').getBoundingClientRect();
+    pruefe(z.length === 1 && z[0]!.startsWith('Vorhaben'), `Info: Zeigen öffnet den Zettel nach kurzer Verzögerung („${(z[0] ?? '').slice(0, 40)}“)`);
+    const lage = await s.auswerten<{ drin: boolean; deckt: boolean }>(`(() => { const z = document.querySelector('[data-erklaerzettel]').getBoundingClientRect(); const i = document.querySelector('[data-fensterschicht] [data-info="vorhaben"]').getBoundingClientRect(); const bu = document.querySelector('[data-buehnenflaeche]').getBoundingClientRect();
       const drin = z.left >= bu.left && z.right <= bu.right && z.top >= bu.top && z.bottom <= bu.bottom; const deckt = !(z.right < i.left || z.left > i.right || z.bottom < i.top || z.top > i.bottom); return { drin, deckt }; })()`);
     pruefe(lage.drin && !lage.deckt, `Info: Zettel bleibt in der Bühne und verdeckt das Zeichen nicht (${JSON.stringify(lage)})`);
     await page.mouse.move(sx - 200, sy + 200);
@@ -414,7 +431,7 @@ test('Einstieg: Info-Zeichen und Handbuch', async ({ page }) => {
     await s.klick(sx, sy);
     pruefe(await s.klickeSelektor('[data-erklaerzettel] [data-zum-handbuch]'), 'Info: Verweis „Im Handbuch“');
     pruefe((await s.warteAufFenster((t) => t === 'Handbuch', 3000)) === 'Handbuch', 'Handbuch aufgeschlagen');
-    pruefe((await s.auswerten(`document.querySelector('[data-fensterschicht] [data-eintrag][data-markiert] dt')?.textContent ?? ''`)) === 'Schwerpunkt', 'Handbuch: Eintrag „Schwerpunkt“ markiert');
+    pruefe((await s.auswerten(`document.querySelector('[data-fensterschicht] [data-eintrag][data-markiert] dt')?.textContent ?? ''`)) === 'Vorhaben', 'Handbuch: Eintrag „Vorhaben“ markiert');
     await s.foto('durchspiel-2-handbuch');
     await s.taste('Escape');
     pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 3000))?.startsWith('Willkommen'), 'Esc schließt das Handbuch, der Einstieg bleibt');
@@ -669,16 +686,16 @@ test('Rückfrage vor „Weiter“ bei offenem Plan', async ({ page }) => {
   await s.gehe(`/?seed=${SEED}#/hof`);
   pruefe(await s.klickeKnopf('Plan festlegen'), 'Einstieg schließen');
   pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'Plan des Frühlings offen');
-  // den Plan nicht bestätigen, sondern weglegen
+  // nichts vornehmen, sondern den Plan weglegen
   await s.schliesseAlles();
   await s.raumBereit();
   const vorher = (await s.zustand()).woche;
   pruefe(await s.klickeSelektor('[data-weiter="bis-halt"]'), '„Weiter“');
   pruefe(await s.warteAuf(`document.querySelector('[data-raum]')?.dataset.fenster === 'weiterFragen'`, 5000), 'Rückfrage erscheint');
   pruefe((await s.fensterTitel()) === 'Weiter?', `Rückfrage „${await s.fensterTitel()}“`);
-  pruefe(await s.warteAufText('Plan', 3000), 'Rückfrage nennt den offenen Plan');
+  pruefe(await s.warteAufText('noch nichts vorgenommen', 3000), 'Rückfrage nennt das offene Vorhaben');
   await s.foto('43-rueckfrage-weiter');
-  pruefe(await s.klickeKnopf('Bestätigen, weiter'), 'Plan bestätigen und weiter');
+  pruefe(await s.klickeKnopf('Trotzdem weiter'), 'ohne Vorhaben weiter');
   pruefe(await s.warteAuf(`(() => { const d = document.querySelector('[data-raum]')?.dataset ?? {}; return d.beschaeftigt === 'nein' && Number(d.woche) !== ${vorher}; })()`, 10000), 'die Zeit läuft danach');
 });
 
@@ -798,7 +815,7 @@ test('Gestüt gründen über die Werkstatt mit der Tastatur', async ({ page }) =
   pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 8000))?.startsWith('Willkommen im Gestüt Wolkenfels'), 'gegründet: Einstieg des neuen Gestüts');
   pruefe(await s.klickeKnopf('Plan festlegen'), 'Einstieg schließen');
   pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'danach der Plan des Frühlings');
-  pruefe(await s.klickeKnopf('Plan bestätigen'), 'Plan bestätigen');
+  pruefe(await j.nimmVor(), 'Vorhaben für den Frühling');
   const woche = await s.wocheImJahr();
   await j.weiter(true);
   pruefe((await s.wocheImJahr()) === woche + 1, 'die erste Woche läuft');
@@ -812,10 +829,7 @@ test('Erstes Spieljahr', async ({ page }, info) => {
 
   await test.step('Einstieg und Plan des Frühlings', async () => {
     await j.neuesSpiel(async () => {
-      pruefe((await s.zaehle('[data-fensterschicht] [data-schwerpunktplatz]')) === 5, 'fünf Schwerpunkte');
-      // einen Schwerpunkt umstellen: im freien Platz Pflegen für den ersten Drachen
-      pruefe(await s.klickeSelektor('[data-fensterschicht] tr[data-plan-drache]:first-child [data-plan-mehr="pflegen"]'), 'Plan: Pflegen einplanen');
-      pruefe((await s.zaehle('[data-fensterschicht] [data-schwerpunktplatz="frei"]')) === 0, 'Plan: alle fünf Schwerpunkte vergeben');
+      pruefe((await s.zaehle('[data-fensterschicht] [data-vorhaben]')) === 4, 'vier Vorhaben zur Wahl');
       await s.foto('30-plan-der-jahreszeit');
     });
   });
@@ -933,7 +947,7 @@ test('Erstes Spieljahr', async ({ page }, info) => {
   pruefe(z.minispiel >= 1, 'ein echtes Minispiel (Testmodus)');
   pruefe(z.namen >= 1, `Schlupf mit Namensgebung (${z.namen})`);
   pruefe(z.ausflug >= 1 && z.technik >= 1, 'besondere Tage: Ausflug und Technik einmal');
-  pruefe(z.plan >= 4, `Plan der Jahreszeit bestätigt (${z.plan}×)`);
+  pruefe(z.plan >= 4, `Vorhaben gewählt (${z.plan}×)`);
 });
 
 test('Zucht: Deckrüde, Eier, Paarungsbuch, Schlupfbrief, Zuchtbuch', async ({ page }, info) => {
@@ -2089,13 +2103,11 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
   pruefe(await s.raumBereit(), 'Kontor bereit');
 
   // Der Vorführstand wird nicht gespeichert: Alles geht ohne neues Laden der Seite, über Raum und Hotspots
-  // `geruecht`: über „Gerücht nachgehen“ (Spieltest 2, Nr. 31) statt „Aufbrechen“. Moosschwinge (D2) geht, denn für sie
+  // `geruecht`: über „Gerücht nachgehen“ (Spieltest 2, Nr. 31) statt „Aufbrechen“. Funkel (D3) geht, denn für ihn
   // ist die Ranken-Probe allein „machbar“ und gelingt (für Rauchfang „schwer“; seit ADR 0045 alle Ranken ab Ring 6, vier Schüsse).
   const ausflugZuDenRuinen = async (geruecht = false): Promise<void> => {
-    await s.setzeHash('#/box/D2');
-    const ball = await s.treffer('ball', 'Ausflug');
-    pruefe(ball, 'Ball in der Box');
-    if (ball) await s.klickeBuehne(ball[0], ball[1]);
+    await s.setzeHash('#/box/D3');
+    pruefe(await s.hotspot('– Zuwendung'), 'Zuwendung über den Drachen in der Box');
     pruefe(await s.klickeKnopf('Ziel wählen'), 'Reisekarte öffnen');
     if (geruecht) pruefe(await s.klickeSelektor('[data-fensterschicht] [data-geruecht-spur="ruinen"] button:has-text("Gerücht nachgehen")'), 'dem Gerücht in den Ruinen nachgehen');
     else pruefe(await s.klickeSelektor('[data-fensterschicht] li:has-text("Ruinen") button:has-text("Aufbrechen")'), 'zu den Ruinen aufbrechen');
@@ -2252,7 +2264,7 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
     const vorher = (await s.zustand()).woche;
     pruefe(await s.klickeSelektor('[data-weiter="eine-woche"]'), '„1 Woche“');
     await s.warteAuf(`(() => { const z = document.querySelector('[data-raum]')?.dataset ?? {}; return z.beschaeftigt === 'nein' && (z.fenster === 'weiterFragen' || Number(z.woche) !== ${vorher}); })()`, 10000);
-    if ((await s.zustand()).fenster === 'weiterFragen' && !(await s.klickeKnopf('Bestätigen, weiter'))) await s.klickeKnopf('Trotzdem weiter');
+    if ((await s.zustand()).fenster === 'weiterFragen') await s.klickeKnopf('Trotzdem weiter');
     await s.warteAuf(`(() => { const z = document.querySelector('[data-raum]')?.dataset ?? {}; return z.beschaeftigt === 'nein' && Number(z.woche) !== ${vorher}; })()`, 10000);
     await s.ruhe();
   };
@@ -2407,9 +2419,7 @@ test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Bei
     await s.schliesseAlles();
     await s.setzeHash('#/box/D3');
     pruefe(await s.raumBereit(), 'Box D3 bereit');
-    const ball = await s.treffer('ball', 'Ausflug');
-    pruefe(ball, 'Ball in der Box von Funkel');
-    if (ball) await s.klickeBuehne(ball[0], ball[1]);
+    pruefe(await s.hotspot('– Zuwendung'), 'Zuwendung über den Drachen in der Box');
     pruefe(await s.klickeKnopf('Ziel wählen'), 'Reisekarte öffnen');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-geruecht-spur="wolkenkamm"] button:has-text("Gerücht nachgehen")'), 'dem Gerücht am Wolkenkamm nachgehen');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-ausflug-wahl]')`, 5000), 'Szene mit Wahl');

@@ -43,7 +43,7 @@ import {
 import { type Pokal, pokale } from './wettbewerb-anzeige.ts';
 import { TECHNIK, TECHNIKEN } from './daten/zuwendung.ts';
 import { reitGrund } from './bindungsmomente.ts';
-import { schwerpunktText } from './zuwendung.ts';
+import { vorhabenFuer } from './vorhaben.ts';
 import { type Zuchtziel, standardArtVon, zuchtzieleVon } from './standard.ts';
 import { titelName } from './titel.ts';
 
@@ -411,8 +411,8 @@ export interface SichtbareInfo {
   readonly plan: { readonly id: string; readonly name: string; readonly standard: boolean } | null;
   /** Techniken (ADR 0013): gelernte und begonnene, mit Fortschritt (Tage von `TECHNIK.tage`) und Anwendungsfall. */
   readonly techniken: readonly { readonly id: string; readonly name: string; readonly anwendungText: string; readonly fortschritt: number; readonly gelernt: boolean }[];
-  /** Schwerpunkte der Zuwendung für diesen Drachen (z. B. „Spielen“, „Training Rennen“). */
-  readonly schwerpunkte: readonly string[];
+  /** Name des laufenden Vorhabens der Jahreszeit, wenn es diesem Drachen gilt, sonst `null`. */
+  readonly vorhaben: string | null;
   /** Ab „Verbunden“, erwachsen und flugfähig: Der Züchter kann ihn reiten (weitere Ausflugsziele). */
   readonly reitbar: boolean;
   /** Ab „Seelenband“: begleitet den Züchter auf dem Hof (Gestütsübersicht). */
@@ -552,7 +552,7 @@ export function sichtbareInfo(
     techniken: Object.entries(d.techniken ?? {}).filter(([id, t]) => t > 0 && TECHNIKEN[id]).map(([id, t]) => ({
       id, name: TECHNIKEN[id]!.name, anwendungText: TECHNIKEN[id]!.anwendungText, fortschritt: Math.min(TECHNIK.tage, t), gelernt: t >= TECHNIK.tage,
     })),
-    schwerpunkte: eigen ? stand.zuwendung.schwerpunkte.filter((x) => x && x.ziel === d.id).map((x) => schwerpunktText(x!)) : [],
+    vorhaben: eigen ? vorhabenFuer(stand, d.id) : null,
     reitbar: eigen && reitGrund(d, stand.woche) === null,
     begleiter: eigen && stufe.stufe === 'seelenband',
     quellen: {

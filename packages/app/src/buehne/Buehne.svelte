@@ -124,7 +124,7 @@
         case 'raum': return a.raum === davor.raum && a.parameter === davor.parameter;
         // die leere Box eines Drachen, der unterwegs ist: Ihre Tür öffnet den Steckbrief
         case 'fenster': return a.fenster.art === 'steckbrief' && a.fenster.drachenId === davor.parameter;
-        case 'blaettern': return false;
+        case 'blaettern': case 'geste': return false;
         default: return a satisfies never;
       }
     });

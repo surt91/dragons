@@ -7,7 +7,7 @@ import {
   AUSFLUG_SZENEN, AUSFLUGSZIELE, GERUECHTE, GERUECHT_IDS, type GeruechtId, type Spielstand, SCHATZSUCHEN, SCHATZSUCHE_IDS, SZENEN_KETTEN, Spielfehler,
   abenteuerbuch, abenteuerbuchSeite, besondereTage, beginneAusflug, geheGeruechtNach, geheWerkbankSzeneNach, geruechtBezuege, geruechtSpuren, karte, kettenSzenen,
   laufenderAusflug, pruefeAusflug, pruefeGeruechtNachgehen, pruefeWerkbankSzene, szeneFehlt, szeneMoeglich, waehleImAusflug, werkbankSpuren,
-  ABENTEUER_TEXTE, TAETIGKEITEN, geruechtSperre, lageVon,
+  ABENTEUER_TEXTE, TAG_ARTEN, geruechtSperre, lageVon,
 } from '../../src/index.ts';
 import { waehleSzene } from '../../src/spiel/ausflug.ts';
 import { erzeugeZufall } from '../../src/zufall.ts';
@@ -334,7 +334,7 @@ describe('R1: Hof-Gespräche (ziel: gestuet) & Werkbank-Spuren', () => {
     // Wahl 0 gibt nur die Szenen-Bindung (2), nicht zusätzlich die Ausflugs-Grundbindung.
     const nachPforte = waehleImAusflug(pforte.stand, 0);
     expect(nachPforte.ergebnis.folge?.szeneId).toBe('gewoelbe-halle');
-    const bindungMitGrund = bindungVorher + TAETIGKEITEN.ausflug.bindung + 2;
+    const bindungMitGrund = bindungVorher + TAG_ARTEN.ausflug.bindung + 2;
     expect(nachPforte.stand.drachen[a]!.bindung).toBeLessThan(bindungMitGrund);
     expect(nachPforte.stand.drachen[a]!.bindung).toBeGreaterThan(bindungVorher);
 

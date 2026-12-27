@@ -26,6 +26,7 @@
  * welche Wahlen schon getroffen wurden und ob eine Wahl sie abgeschlossen hat. Gerüchte und gefundene Gegenstände kommen
  * in `stand.ausfluege.geruechte` bzw. `.gegenstaende`.
  */
+import { fuehrtZuNeuem } from './vorhaben.ts';
 import { HORTSTUECKE } from './daten/hortstuecke.ts';
 import { ARTEN } from '../daten/arten.ts';
 import type { Zufall } from '../zufall.ts';
@@ -43,7 +44,7 @@ import { sprichAbenteuerbrief, sprichSzene } from './sprechtexte.ts';
 import {
   alleErfuellt, fehlendeGegenstaende, fehltText, lageVon, szeneMoeglich, szenenBild, szenenText, voraussetzungErfuellt, wahlErscheint,
 } from './voraussetzungen.ts';
-import { EIGENHEITEN, EIGENHEIT_WIRKUNG, STIMMUNGEN, TAETIGKEITEN } from './daten/drachenleben.ts';
+import { EIGENHEITEN, EIGENHEIT_WIRKUNG, STIMMUNGEN, TAG_ARTEN } from './daten/drachenleben.ts';
 import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
 import { reitGrund } from './bindungsmomente.ts';
 import { erzeugeBelohnungsEi } from './auftraege.ts';
@@ -155,9 +156,11 @@ export function waehleSzene(
   const alle = ohneBekanntes.length > 0 ? ohneBekanntes : moeglich;
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
   const schritte = alle.filter((x) => x.vorrang);
+  // Spurensuche (ADR 0062): Der Drache führt zu einer Szene, die das Gestüt noch nicht erlebt hat, solange es hier eine gibt.
+  const neue = fuehrtZuNeuem(stand, d.id) ? alle.filter((x) => !stand.ausfluege.erlebt[x.id]) : [];
   const verlauf = stand.zuwendung.szenen;
   const kuerzlich = new Set(verlauf.slice(-AUSFLUG.erinnerung));
-  let pool = schritte.length > 0 ? schritte : alle.filter((x) => !kuerzlich.has(x.id));
+  let pool = schritte.length > 0 ? schritte : neue.length > 0 ? neue : alle.filter((x) => !kuerzlich.has(x.id));
   if (pool.length === 0) {
     // Alle kürzlich erlebt: die am längsten zurückliegende.
     const zuletzt = (id: string) => verlauf.lastIndexOf(id);
@@ -458,7 +461,7 @@ export function waehleImAusflug(
   // Bindung: der Ausflug selbst (nicht in einer Folgeszene und nicht bei Hof-Szenen ohne besonderen Tag) und die Wahl; Wasserratten gewinnen an Küste und Bergsee mehr.
   const amWasser = EIGENHEIT_WIRKUNG.wasserratteZiele.includes(def.ziel);
   const wasserFaktor = amWasser && hatEigenheit(d, 'wasserratte') ? EIGENHEIT_WIRKUNG.wasserratteFaktor : 1;
-  const grundBindung = a.folge || ziel.amHof ? 0 : TAETIGKEITEN.ausflug.bindung;
+  const grundBindung = a.folge || ziel.amHof ? 0 : TAG_ARTEN.ausflug.bindung;
   const b = tagesBindung(d, s.woche, (grundBindung + (e.bindung ?? 0)) * wasserFaktor);
   d = b.drache;
   if (b.zuwachs > 0) wirkungen.push(`Bindung +${zahlText(b.zuwachs)}`);

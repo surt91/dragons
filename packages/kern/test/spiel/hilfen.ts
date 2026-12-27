@@ -1,6 +1,7 @@
+import { saisonSchluessel } from '../../src/spiel/drachenleben.ts';
 import {
-  type AllelId, type AnlageId, type ArtId, type Drache, type EhrengastBedingung, type Geschlecht, type LocusId, type Schwerpunkt, type Spielstand, type StartErgebnis, beendeWoche, brutdauer,
-  erzeugeZufall, festtageImJahr, neuesSpiel, setzeZuwendung, stellwerte, trageEin,
+  type AllelId, type AnlageId, type ArtId, type Drache, type EhrengastBedingung, type Geschlecht, type LocusId, type VorhabenId, type Spielstand, type StartErgebnis, beendeWoche, brutdauer,
+  erzeugeZufall, festtageImJahr, neuesSpiel, stellwerte, trageEin,
 } from '../../src/index.ts';
 import { EHRENGAST } from '../../src/spiel/daten/wettbewerb.ts';
 import { HORTSTUECKE } from '../../src/spiel/daten/hortstuecke.ts';
@@ -14,14 +15,19 @@ export function leeresGestuet(seed = 1): Spielstand {
   const s = neuesSpiel(seed);
   return {
     ...s, drachen: {}, eier: {}, stammbaum: {}, post: [], markt: { ...s.markt, angebot: [] },
-    zuwendung: { ...s.zuwendung, schwerpunkte: [null, null, null, null, null] }, zeit: { ...s.zeit, halte: [], gesehen: {} },
+    zeit: { ...s.zeit, halte: [], gesehen: {} },
   };
 }
 
-/** Eine Woche mit genau diesen Schwerpunkten (danach ist der Plan wieder leer, wie früher bei den Tagewerken). */
-export function eineWoche(s: Spielstand, schwerpunkte: readonly Schwerpunkt[]): ReturnType<typeof beendeWoche> {
-  const r = beendeWoche(setzeZuwendung(s, schwerpunkte));
-  return { ...r, stand: setzeZuwendung(r.stand, []) };
+/** Setzt das Vorhaben der laufenden Jahreszeit ohne Prüfung (auch außerhalb seiner Jahreszeit). */
+export function mitVorhaben(s: Spielstand, id: VorhabenId, ziel: string | null = null): Spielstand {
+  return { ...s, zuwendung: { ...s.zuwendung, vorhaben: { id, saison: saisonSchluessel(s.woche), ziel, woche: s.woche } } };
+}
+
+/** Eine Woche gemeinsame Zeit mit einem Drachen (Vorhaben „Kennenlernen“); danach ist nichts mehr vorgenommen. */
+export function gemeinsameWoche(s: Spielstand, ziel: string): ReturnType<typeof beendeWoche> {
+  const r = beendeWoche(mitVorhaben(s, 'kennenlernen', ziel));
+  return { ...r, stand: { ...r.stand, zuwendung: { ...r.stand.zuwendung, vorhaben: null } } };
 }
 
 /** Viel Geld (für Ausbau- und Kauftests). */

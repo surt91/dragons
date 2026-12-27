@@ -3,6 +3,7 @@
  * Vorlieben (verborgen, nach und nach aufgedeckt), Erfahrung, Lebensbuch, Namensgebung, Ruhestand,
  * Abschied und Ahnengalerie.
  */
+import { VORHABEN_TEXTE } from './daten/vorhaben.ts';
 import type { Aussehen } from '../aussehen.ts';
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import type { Zufall } from '../zufall.ts';
@@ -47,14 +48,13 @@ export function hatEigenheit(d: Pick<Drache, 'eigenheiten'>, id: EigenheitId): b
 }
 
 /**
- * Zuwachs an Bindung durch Zuwendung: Grundwert · Phasenfaktor (Aufzucht schneller) · Folgefaktor
- * (mehrere Schwerpunkte für denselben Drachen in einer Woche) · Dämpfung (1 − Bindung/100)² · Eigenheiten.
+ * Zuwachs an Bindung durch Zuwendung: Grundwert · Phasenfaktor (Aufzucht schneller) · Dämpfung (1 − Bindung/100)²
+ * · Eigenheiten.
  */
-export function bindungsZuwachs(d: Drache, phase: Lebensphase, grundwert: number, folge = 0): number {
-  const folgeFaktor = BINDUNG.folgeFaktor[Math.min(folge, BINDUNG.folgeFaktor.length - 1)]!;
+export function bindungsZuwachs(d: Drache, phase: Lebensphase, grundwert: number): number {
   const daempfung = Math.max(0, 1 - d.bindung / 100) ** BINDUNG.daempfungExponent;
   const eigen = hatEigenheit(d, 'anhaenglich') ? BINDUNG.anhaenglich : hatEigenheit(d, 'eigensinnig') ? BINDUNG.eigensinnig : 1;
-  return grundwert * BINDUNG.phasenFaktor[phase] * folgeFaktor * daempfung * eigen;
+  return grundwert * BINDUNG.phasenFaktor[phase] * daempfung * eigen;
 }
 
 /**
@@ -452,7 +452,7 @@ export function verabschiede(stand: Spielstand, drachenId: string): { stand: Spi
     { ...d, status: 'verabschiedet' },
     { woche: stand.woche, art: 'abschied', text: `Fliegt mit ${jahre} Jahren ein letztes Mal zur Drachenruh.` },
   ));
-  const vorher = s.zuwendung.frei.length;
+  const vorher = s.zuwendung.vorhaben;
   s = gibZuwendungFrei({ ...s, ahnengalerie: [...s.ahnengalerie, eintrag] }, drachenId, `${d.rufname} hat Abschied genommen.`);
   const w = d.geschlecht === 'weiblich';
   const rahmenText = eintrag.rahmen === 'gold' ? 'goldenem' : eintrag.rahmen === 'silber' ? 'silbernem' : 'hölzernem';
@@ -463,7 +463,7 @@ export function verabschiede(stand: Spielstand, drachenId: string): { stand: Spi
       + `\n\nIn der Ahnengalerie hängt jetzt ${w ? 'ihr' : 'sein'} Porträt.\n\n${briefschluss(JOST_BRIEF.abschied, JOST_BRIEF.name)}`,
     folgen: [
       `Porträt mit ${rahmenText} Rahmen in der Ahnengalerie`,
-      ...(s.zuwendung.frei.length > vorher ? ['Ein Schwerpunkt ist frei'] : []),
+      ...(vorher !== null && s.zuwendung.vorhaben === null ? [VORHABEN_TEXTE.hoert] : []),
     ],
   });
   return { stand: s, ereignis: { art: 'abschied', text: `${d.rufname} ist zur Drachenruh geflogen.`, drachenId: d.id } };

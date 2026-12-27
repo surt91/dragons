@@ -8,7 +8,7 @@ import {
   gestuetVerweis,
   AUSHAENGESCHILD, BEGEGNUNGS_ANLAESSE, LAUFBAHN, LIGA_REIHENFOLGE, POST_MAX, RIVALEN, RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_IDS,
   RIVALEN_MIT_GESICHT, RIVALEN_POST, RIVALEN_VORSTELLUNG, type Brief, type RivaleDef, type RivaleId, type Spielstand, type StartErgebnis, ZUECHTER, aushaengeschild, aushaengeschildFuer,
-  aushaengeschildGeneration, aushaengeschilderImFeld, bereiteStartVor, bestaetigeZuwendung, deckkatalog, eigeneDrachen, ersteBegegnung,
+  aushaengeschildGeneration, aushaengeschilderImFeld, bereiteStartVor, deckkatalog, eigeneDrachen, ersteBegegnung,
   feldBesetzung, festtagInWoche, festtageImJahr, fruehereAushaengeschilder, gegnerfeld, kalender, merkeRivalenBegegnungen,
   mitAushaengeschildern, naechsteWoche, neuesSpiel, pruefeStart, pruefeVerpaarung, rivaleBegegnet, rivalenBilanz,
   rivalenKarte, rivalenPost, rivalenUebersicht, rivalenVorstellung, stallDrachen, verpaareDrachen, weiter, werteStartAus, ausdruecken,
@@ -17,7 +17,7 @@ import { fuelleText } from '../../src/spiel/grundlagen.ts';
 import { schreibeBrief } from '../../src/spiel/post.ts';
 import { rivalenKandidaten } from '../../src/spiel/wettbewerb.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
-import { OHNE_GRAD } from './hilfen.ts';
+import { mitVorhaben, OHNE_GRAD } from './hilfen.ts';
 
 const SEEDS = [1, 2, 3, 7, 42];
 
@@ -324,9 +324,9 @@ describe('Bilanz und Briefe im Spiel', () => {
 
 describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
   const starteBisFesttag = (seed: number): Spielstand => {
-    let s = bestaetigeZuwendung(neuesSpiel(seed));
+    let s = mitVorhaben(neuesSpiel(seed), 'wanderzeit');
     for (let i = 0; i < 10 && !festtagInWoche(s.woche); i++) {
-      s = bestaetigeZuwendung(weiter(s).stand);
+      s = mitVorhaben(weiter(s).stand, 'wanderzeit');
     }
     return s;
   };
@@ -336,7 +336,7 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
     let s = starteBisFesttag(7);
     let kampfV = festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === 'dorf');
     for (let i = 0; i < 6 && (!kampfV || !mitGesicht(kennung(feldBesetzung(s.zufall.seed, kampfV)[0]!.rivale))); i++) {
-      if (festtagInWoche(s.woche)) s = bestaetigeZuwendung(weiter(s).stand);
+      if (festtagInWoche(s.woche)) s = mitVorhaben(weiter(s).stand, 'wanderzeit');
       kampfV = festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === 'dorf');
     }
     let gefunden = false;
@@ -361,7 +361,7 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
           break;
         }
       }
-      s = bestaetigeZuwendung(weiter(s).stand);
+      s = mitVorhaben(weiter(s).stand, 'wanderzeit');
     }
     expect(gefunden).toBe(true);
   });
@@ -410,7 +410,7 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
   });
 
   it('Deckdienst: Verpaarung mit Deckrüden eines Rivalen löst bei Gelege „deckdienst“ aus', () => {
-    let s = bestaetigeZuwendung(neuesSpiel(1));
+    let s = mitVorhaben(neuesSpiel(1), 'wanderzeit');
     let fund: { s: Spielstand; weibchenId: string; ruedeId: string; ruedeName: string } | null = null;
     for (let i = 0; i < 20 && !fund; i++) {
       const st = { ...s, gestuet: { ...s.gestuet, geld: 1000 } };
@@ -424,7 +424,7 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
           break;
         }
       }
-      if (!fund) s = bestaetigeZuwendung(weiter(s).stand);
+      if (!fund) s = mitVorhaben(weiter(s).stand, 'wanderzeit');
     }
     expect(fund).not.toBeNull();
     const { s: basis, weibchenId, ruedeId, ruedeName } = fund!;

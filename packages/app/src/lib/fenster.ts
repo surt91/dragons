@@ -7,9 +7,10 @@
  * `WEGKLICKBAR` und `HAELT_AUF` (unten), in der Registrierung der Komponenten (fenster/fensterarten.ts) und in
  * `NICHT_IM_MENUE` (lib/menue.ts: im Menü oder warum nicht).
  */
+import type { Geste } from './gesten.ts';
 import {
   type AnlageId, type AtelierBriefziel, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type LocusId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
-  type SchwerpunktArt, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt, LOCI,
+  type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt, LOCI,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
 import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
@@ -60,7 +61,7 @@ export type FensterAuftrag =
   | { art: 'steckbrief'; drachenId: string; reiter?: SteckbriefReiter }
   /** Zwei Drachen nebeneinander; ohne `mit` schlägt das Fenster einen zweiten vor. */
   | { art: 'vergleich'; drachenId: string; mit?: string }
-  | { art: 'zuwendung'; zielId: string; taetigkeit?: SchwerpunktArt }
+  | { art: 'zuwendung'; zielId: string }
   | { art: 'name'; drachenId: string }
   | { art: 'futterplan'; drachenId?: string }
   | { art: 'plaene' }
@@ -266,7 +267,9 @@ export type Aktion =
   | { art: 'raum'; raum: RaumId; parameter?: string }
   | { art: 'fenster'; fenster: FensterAuftrag }
   /** Vom Drachen in der Box zu einem anderen, ohne neuen Eintrag im Verlauf (`oberflaeche.blaettereZu`). */
-  | { art: 'blaettern'; drachenId: string };
+  | { art: 'blaettern'; drachenId: string }
+  /** Kleine Geste in der Box, ohne Wirkung (`lib/gesten.ts`). */
+  | { art: 'geste'; geste: Geste; drachenId: string };
 
 export const zumRaum = (raum: RaumId, parameter?: string): Aktion => (parameter ? { art: 'raum', raum, parameter } : { art: 'raum', raum });
 export const fenster = (f: FensterAuftrag): Aktion => ({ art: 'fenster', fenster: f });

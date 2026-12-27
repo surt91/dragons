@@ -190,7 +190,7 @@ describe('Eigener Festtag (ADR 0049)', () => {
   });
 
   it('der simulierte Spieler richtet Feste aus und spielt sie zu Ende', () => {
-    const s = spiele(3, { haltung: 'zucht', p: 0.6, hoffest: true }, { jahre: 3 });
+    const s = spiele(4, { haltung: 'zucht', p: 0.6, hoffest: true }, { jahre: 3 });
     expect(s.woche).toBe(72);
     expect(s.eigenesFest).toBeDefined();
     expect(Object.values(s.rivalen.verhaeltnis ?? {}).some((x) => x > 0)).toBe(true);

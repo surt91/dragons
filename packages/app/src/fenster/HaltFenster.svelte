@@ -50,7 +50,7 @@
   const ERGEBNIS_SYMBOL = {
     eiVerfallen: 'ei', jahreszeit: 'kalender', lehrauftrag: 'stern', markt: 'waage',
     schlupf: 'ei', taubesEi: 'ei', eiAbgegeben: 'ei', schlupfbrief: 'buch', wettbewerb: 'pokal', warnung: 'warnung', mangel: 'warnung',
-    insolvenz: 'warnung', tagewerk: 'herz', besondererTag: 'stern', bindung: 'herzVoll', abschied: 'buch', kosten: 'muenze',
+    insolvenz: 'warnung', vorhaben: 'herz', besondererTag: 'stern', bindung: 'herzVoll', abschied: 'buch', kosten: 'muenze',
     entdeckung: 'auge', notizbuch: 'buch', phasenwechsel: 'drache', kinderstube: 'drache', zuchtbuch: 'buch', mutation: 'stern', neuesJahr: 'kalender',
     expedition: 'karte', werkbank: 'stern', blessur: 'warnung', personal: 'stern', auftrag: 'buch', deckdienst: 'herz', besuch: 'person',
   } as const satisfies Readonly<Record<EreignisArt, string>>;

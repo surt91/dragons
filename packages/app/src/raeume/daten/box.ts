@@ -7,7 +7,7 @@
  * fehlt ein Bild, gilt ein vergrößerter Ausschnitt als Platzhalter.
  *
  * Anker: `drache` (waagrecht mittig, Bodenlinie), `schild` (Namensschild), `trog`, `portraet` (Rahmen, Unterkante),
- * `pergament` (Steckbrief), `lebensbuch`, `buerste` (pflegen), `ball` (spielen), `sattel` (trainieren).
+ * `pergament` (Steckbrief), `lebensbuch`, `buerste` und `ball` (kleine Gesten), `sattel` (trainieren).
  * Flächen: `ausgang`.
  */
 import { gibtBild } from '../bilder.ts';

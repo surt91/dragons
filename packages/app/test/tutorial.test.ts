@@ -2,7 +2,7 @@
  * Tests für das optionale Lehrjahr-Tutorial (Roadmap Phase 6, design/oberflaeche/texte-und-hilfen.md#tutorial-geplant-für-10).
  */
 import { describe, expect, it } from 'vitest';
-import { bestaetigeZuwendung, naechsteWoche, neuesSpiel } from '@drachen/kern';
+import { naechsteWoche, neuesSpiel, waehleVorhaben } from '@drachen/kern';
 import { istInfoSchluessel } from '../src/lib/katalog.ts';
 import {
   TUTORIAL_SCHRITTE,
@@ -32,7 +32,7 @@ describe('Lehrjahr-Tutorial', () => {
 
     expect(schrittErfuellt('plan', start, 'stall', null)).toBe(false);
     expect(schrittErfuellt('plan', start, 'stall', 'jahreszeit')).toBe(true);
-    expect(schrittErfuellt('plan', bestaetigeZuwendung(start), 'hof', null)).toBe(true);
+    expect(schrittErfuellt('plan', waehleVorhaben(start, 'wanderzeit'), 'hof', null)).toBe(true);
 
     expect(schrittErfuellt('weiter', start, 'hof', null)).toBe(false);
     expect(schrittErfuellt('weiter', naechsteWoche(start).stand, 'hof', null)).toBe(true);

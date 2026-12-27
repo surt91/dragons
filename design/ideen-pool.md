@@ -101,31 +101,7 @@ Vorschläge des Agenten, nach Nutzen geordnet:
 
 ## Vorhaben der Jahreszeit (2026-12-26)
 
-Aus dem Gespräch mit dem Auftraggeber zu G7 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md). Gewünscht sind ein Vorhaben je Jahreszeit und Angebote, die mit der Jahreszeit wechseln; → in der [Roadmap](roadmap.md), nach 1.0. Den Entwurf hat der Auftraggeber am 2026-12-26 abgenommen, auch dass Pflegen und Spielen entfallen.
-
-**Ablauf:** Zu Beginn der Jahreszeit hält das Spiel an und zeigt vier Vorhaben: zwei feste und zwei der Jahreszeit. Der Spieler wählt eines, meist mit einem Drachen. Am Ende kommt ein kleiner Moment oder Brief dazu.
-
-| Zeit | Vorhaben | Wirkung |
-|---|---|---|
-| immer | Kennenlernen | deckt eine Eigenheit oder Vorliebe eines Drachen sicher auf |
-| immer | Wanderzeit | ein besonderer Tag mehr für Ausflüge |
-| Frühling | Kinderstube | die Jungen werden stärker geprägt |
-| Frühling | Frühjahrsputz | etwas Glanz für den ganzen Stall |
-| Sommer | Badetage | viel Bindung mit einem Drachen, mehr bei Vorliebe Schwimmen |
-| Sommer | Flugsommer | Training eines Drachen wirkt stärker, mehr bei Vorliebe Fliegen |
-| Herbst | Große Schau | viel Glanz und Präsentation für einen Drachen |
-| Herbst | Spurensuche | ein Drache führt zu einer noch nicht erlebten Ausflugsszene, mehr bei Vorliebe Graben; passt zur Andeutung aus G6 |
-| Winter | Geschichten am Feuer | etwas Bindung für alle |
-| Winter | Winterbesuch | Wiedersehen mit einem vermittelten Drachen bei seinem Halter, mit Andenken; erst wenn es einen gibt. Der Besuch kann in die Gestütschronik |
-
-- **Festvorbereitung** kommt mit dem eigenen Festtag dazu und ersetzt in der Jahreszeit davor ein Vorhaben.
-- **Umfang:** Einträge in einer Tabelle. Zuerst die beiden festen und je Jahreszeit das erste, die übrigen nach einer Langzeit-Probe. Kein Vorhaben darf immer das beste sein.
-- **Pflegen und Spielen entfallen** samt den fünf Plätzen, in derselben Änderung wie die Vorhaben. Ihre Wirkungen brauchen Ersatz:
-  - Glanz und Grundstimmung: Das Personal pflegt alle Drachen von selbst; ein Teil des Glanzes kommt aus „Große Schau“ und „Frühjahrsputz“.
-  - Bindung: Sie wächst durch gemeinsam Erlebtes (eigene Starts, Ausflüge, Technik, Vorhaben), je Anlass mehr als heute. Der wöchentliche Verfall (`BINDUNG.verfallJeWoche`) entfällt.
-  - Eigenheiten und Vorlieben: „Kennenlernen“ und die Beobachtungen des Personals. Die Prägung der Jungen durch Zuwendung übernimmt „Kinderstube“, mit einem Grundwert für alle.
-  - Bürste und Ball in der Box bleiben als kleine Geste ohne Wert.
-- **Prüfen:** In der Langzeit-Probe muss die Haltung „Bindung“ das Seelenband und den Weg zum Ehrengast etwa so schnell erreichen wie heute.
+Gebaut am 2026-12-27: [ADR 0062](entscheidungen/0062-vorhaben-der-jahreszeit.md), samt den Abweichungen vom Entwurf.
 
 ## Vom Auftraggeber (2026-12-27)
 

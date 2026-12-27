@@ -2,7 +2,7 @@
 
 - Status: angenommen (Einzelentscheidungen des Auftraggebers am 2026-12-01)
 - Datum: 2026-12-01
-- Geändert durch: [ADR 0038](0038-kompatibilitaets-schnitt-vor-1-0.md) – was dort entschieden ist, gilt vor diesem ADR
+- Geändert durch: [ADR 0038](0038-kompatibilitaets-schnitt-vor-1-0.md) – was dort entschieden ist, gilt vor diesem ADR; [ADR 0062](0062-vorhaben-der-jahreszeit.md) (Pflegen und Spielen entfallen)
 - Ändert / ergänzt: [ADR 0001](0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md), [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md), [ADR 0022](0022-trainingsplatz-und-meistertechniken.md), [ADR 0023](0023-trophaeenzimmer-im-kern.md), [ADR 0025](0025-werkbank-und-expeditionen.md), [ADR 0028](0028-kampf-baenderkampf.md), [ADR 0033](0033-kampfliga.md), [ADR 0035](0035-lieferauftraege-und-deckanfragen.md), [ADR 0036](0036-ko-kampf-lebenspunkte.md)
 - Grundlage: [Mechanik-Durchsicht 2026-12-01](../reviews/2026-12-01-mechanik-entschlackung.md)
 

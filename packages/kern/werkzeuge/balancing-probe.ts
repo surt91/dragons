@@ -6,7 +6,7 @@
  * Aufruf (Node 26 führt TypeScript direkt aus):
  *   node packages/kern/werkzeuge/balancing-probe.ts [--seeds 6] [--jahre 3] [--p 0.55] [--profile] [--ausfuehrlich] [--detail 2] [--ohne-tage]
  *
- * `--ohne-tage` lässt die besonderen Tage weg (Vergleich: Schwerpunkte allein wirken wie früher fünf Tagewerke).
+ * `--ohne-tage` lässt die besonderen Tage weg (Vergleich: das Vorhaben allein).
  *
  * Zeit im Fluss (ADR 0013): Der Spieler handelt nur an Halten und drückt dann „Weiter“. Gezählt werden die Halte je
  * Spieljahr nach Art (Jahre 1–2 und ab Jahr 5, bei `--jahre 8` also 5–8), wie viele Wochen ein Halt im Mittel
@@ -19,9 +19,7 @@
  * `--detail n` zeigt für Seed n jede Woche (Geld, Ruf, Drachen) und jeden Start (Basiswert, Aussicht, Platz, Gegner).
  *
  * Typischer Spieler:
- * - Zuwendung: Zu Beginn jeder Jahreszeit (und wenn ein Platz frei wird, ein Tier schlüpft oder die Phase wechselt)
- *   verteilt er die fünf Schwerpunkte: Spielen mit den Jüngsten, dann Pflegen bzw. selbst Trainieren und Spielen der
- *   Wettbewerbsdrachen. Besondere Tage: gegen Ende der Jahreszeit abwechselnd Technik üben (Wettbewerbsdrachen) und
+ * - Zuwendung: Zu Beginn jeder Jahreszeit nimmt er sich etwas vor (`nimmDirVor` in `spieler.ts`). Besondere Tage: gegen Ende der Jahreszeit abwechselnd Technik üben (Wettbewerbsdrachen) und
  *   Ausflüge (der Drache mit der geringsten Bindung, reitend, wenn es geht).
  * - Pläne: Erwachsene trainieren ihre stärkere Disziplin, ab Erschöpfung 0,5 eine Woche Pause.
  * - Wettbewerbe (Festtage, ADR 0013/0014): Je Drache sucht er die Veranstaltung des Festtags mit der besten
@@ -41,15 +39,15 @@
  *   verkauft er den schwächsten Nachwuchs.
  */
 import {
-  type HaltArt, type Schwerpunkt, type Spielstand, type Startaussicht, type Veranstaltung, type Wochenbericht, HALTE, TECHNIKEN,
+  type HaltArt, type Spielstand, type Startaussicht, type Veranstaltung, type Wochenbericht, HALTE, TECHNIKEN,
   anlagen, artBezeichnung, ausbauPreis, ausflugsziele, baueAus, basiswert, beginneAusflug, behalteJungtier, belegteBoxen,
   benenneDrache, bereiteStartVor, besondereTage, bindungsstufe, bruteAus, deckkatalog, eiInfo, eigeneDrachen,
   erwarteteInzucht, erzeugeZufall, festtagInWoche, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze,
   gegnerfeld, stellwerte, gibEiAb, istZuchtreif, kalender, kapazitaet, kaufeGeraet, kinderstubenTiere, lebensphase, mitPartner, neuesSpiel,
-  pruefeAusflug, pruefeEintragung, pruefeSchwerpunktZiel, pruefeStart,
-  pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, qualitaet, setzeZuwendung, stallDrachen, startaussicht, stellePersonalEin,
+  pruefeAusflug, pruefeEintragung, pruefeVorhaben, pruefeStart,
+  pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, qualitaet, stallDrachen, startaussicht, stellePersonalEin,
   trageInZuchtbuchEin, uebeTechnik, veranstaltungenInWoche, verkaufeDrache, wertetAlsLiga, vermittleDrache, verpaareDrachen, waehleImAusflug,
-  pruefeTrainingswahl, waehleTraining, weisePlanZu, weiter, werteStartAus, zuwendungsplan,
+  pruefeTrainingswahl, waehleTraining, weisePlanZu, weiter, werteStartAus, jahreszeitplan, waehleVorhaben,
 } from '../src/index.ts';
 
 declare const process: { readonly argv: readonly string[] };
@@ -66,7 +64,7 @@ const P_MITTEL = zahl('p', 0.55);
 const PROFILE = process.argv.includes('--profile');
 const AUSFUEHRLICH = process.argv.includes('--ausfuehrlich');
 const DETAIL = zahl('detail', 0);
-/** Ohne besondere Tage (zum Vergleich: Wirkung der Schwerpunkte allein, wie früher fünf Tagewerke). */
+/** Ohne besondere Tage (zum Vergleich: Wirkung des Vorhabens allein). */
 const OHNE_TAGE = process.argv.includes('--ohne-tage');
 const RESERVE = 400;
 /** Unter diesem Kontostand verkauft der Spieler Nachwuchs. */
@@ -120,22 +118,13 @@ function bessereDisziplin(s: Spielstand, id: string): 'schau' | 'rennen' {
   return staerke(s, id, probe('schau')) / BEZUG.schau >= staerke(s, id, probe('rennen')) / BEZUG.rennen ? 'schau' : 'rennen';
 }
 
-/** Plan der Zuwendung: Spielen mit den Jüngsten, dann Pflegen bzw. Training und Spielen der Erwachsenen (fünf Plätze). */
-function planeZuwendung(s: Spielstand): Spielstand {
-  const plan: Schwerpunkt[] = [];
-  const dazu = (sp: Schwerpunkt) => {
-    if (plan.length < 5 && pruefeSchwerpunktZiel(s, sp) === null) plan.push(sp);
-  };
-  const nachAlter = eigeneDrachen(s).filter((d) => d.status === 'stall').sort((a, b) => b.geschluepft - a.geschluepft);
-  for (const d of nachAlter.filter((x) => ['schluepfling', 'jungdrache', 'halbstarker'].includes(lebensphase(x, s.woche)))) dazu({ taetigkeit: 'spielen', ziel: d.id });
-  const erwachsene = nachAlter.filter((x) => lebensphase(x, s.woche) === 'adult');
-  for (let runde = 0; runde < 3 && plan.length < 5; runde++) {
-    for (const d of erwachsene) {
-      dazu(runde === 1 ? { taetigkeit: 'spielen', ziel: d.id } : bessereDisziplin(s, d.id) === 'schau'
-        ? { taetigkeit: 'pflegen', ziel: d.id } : { taetigkeit: 'spielen', ziel: d.id });
-    }
+/** Vorhaben der Jahreszeit: das der Jahreszeit, wenn es passt, sonst Kennenlernen; mit dem Drachen, der ihm am nächsten steht. */
+function nimmDirVor(s: Spielstand): Spielstand {
+  const nachBindung = stallDrachen(s).sort((a, b) => b.bindung - a.bindung);
+  for (const a of [...jahreszeitplan(s).angebot].reverse()) {
+    for (const ziel of [null, ...nachBindung.map((d) => d.id)]) if (pruefeVorhaben(s, a.id, ziel) === null) return waehleVorhaben(s, a.id, ziel);
   }
-  return setzeZuwendung(s, plan);
+  return s;
 }
 
 /** Besondere Tage: gegen Ende der Jahreszeit Technik und Ausflüge. */
@@ -252,7 +241,7 @@ function zug(s0: Spielstand, z: Zaehler, st: Statistik, zufall: ReturnType<typeo
   }
 
   // Zuwendung und besondere Tage.
-  if (neuPlanen || zuwendungsplan(s).hinweise.length > 0) s = planeZuwendung(s);
+  if (jahreszeitplan(s).vorhaben === null) s = nimmDirVor(s);
   if (!OHNE_TAGE) s = besondereTageNutzen(s, z, zufall);
 
   // Wettbewerbe (Festtag): je Drache die Veranstaltung mit der besten Aussicht, dann die bis zu drei besten Drachen.

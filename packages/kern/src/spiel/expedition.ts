@@ -10,7 +10,7 @@
  * - **Sichtbar** ist eine Expedition, sobald ihre Kette (`bekannt`) erfüllt ist; gelungen ist sie abgeschlossen.
  * - **Unterwegs** ist je Expedition höchstens ein Drache; mehrere Expeditionen dürfen zugleich laufen. Wer unterwegs
  *   ist, ist nicht startbar, nicht trainierbar, nicht verpaarbar, geht
- *   auf keinen Ausflug und lässt sich nicht verkaufen oder vermitteln; seine Schwerpunkte werden frei. Die Prüfungen
+ *   auf keinen Ausflug und lässt sich nicht verkaufen oder vermitteln; ein Vorhaben mit ihm entfällt. Die Prüfungen
  *   fragen dafür `abwesenheitsGrund`.
  * - **Ob sie gelingt**, entscheidet die Rückkehr aus einem eigenen, festen Zufallsstrom je Expedition und Versuch
  *   (Kern-Regel 7) mit einer Chance, die der Spieler vorher als Einschätzung sieht: aus den zählenden Werten des
@@ -354,7 +354,7 @@ function mitExpeditionen(stand: Spielstand, e: ExpeditionsStand): Spielstand {
   return { ...stand, expeditionen: e };
 }
 
-/** Bricht auf: Kosten, Schwerpunkte werden frei, der Drache ist ab jetzt unterwegs. */
+/** Bricht auf: Kosten, ein Vorhaben mit ihm entfällt, der Drache ist ab jetzt unterwegs. */
 export function brecheAuf(stand: Spielstand, expeditionId: string, drachenId: string, wochen: number): Spielstand {
   const grund = pruefeExpedition(stand, expeditionId, drachenId, wochen);
   if (grund) throw new Spielfehler('expeditionNichtMoeglich', grund);

@@ -11,6 +11,8 @@
  * (`stand.zeit.gesehen`). Ein legebereites Weibchen hält deshalb einmal je Legepause, nicht jede Woche.
  * `weiter` ist genau eine Folge von `naechsteWoche`-Schritten bis zum ersten Halt.
  */
+import { VORHABEN_TEXTE } from './daten/vorhaben.ts';
+import { aktivesVorhaben } from './vorhaben.ts';
 import { pruefeKeinAusflugOffen } from './besondere-tage.ts';
 import { HALTE, HALT_TEXTE } from './daten/halte.ts';
 import { DISZIPLIN } from './daten/wettbewerb.ts';
@@ -50,11 +52,10 @@ function zustandsHalte(stand: Spielstand, ausgaben: number): Halt[] {
   const k = kalender(stand.woche);
   const saison = saisonSchluessel(stand.woche);
 
-  // Beginn einer Jahreszeit: Plan der Zuwendung bestätigen.
+  // Beginn einer Jahreszeit: ein Vorhaben wählen.
   if ((k.wocheImJahr - 1) % (WOCHEN_JE_JAHR / 4) === 0) {
     const vorlage = k.wocheImJahr === 1 ? HALT_TEXTE.neuesJahr : HALT_TEXTE.jahreszeit;
-    let text = fuelleText(vorlage, null, { jahreszeit: JAHRESZEIT_NAMEN[k.jahreszeit], jahr: String(k.jahr) });
-    if (stand.zuwendung.frei.length > 0) text += ` ${HALT_TEXTE.schwerpunktFrei}`;
+    const text = fuelleText(vorlage, null, { jahreszeit: JAHRESZEIT_NAMEN[k.jahreszeit], jahr: String(k.jahr) });
     liste.push(halt('jahreszeit', `jahreszeit:${saison}`, text, 'jahreszeitplan', { entscheidung: true }));
   }
 
@@ -129,8 +130,8 @@ function ereignisHalte(vorher: Spielstand, nachher: Spielstand, bericht: Wochenb
     if (!warEigen) continue;
     if (n.status === 'verabschiedet') {
       const brief = neueBriefe.find((b) => b.art === 'abschied' && b.drachenId === id);
-      const frei = nachher.zuwendung.frei.some((f) => f.vorher.ziel === id);
-      const text = `${fuelleText(HALT_TEXTE.abschied, n)}${frei ? ` ${HALT_TEXTE.schwerpunktFrei}` : ''}`;
+      const endet = nachher.zuwendung.entfallen?.ziel === id;
+      const text = `${fuelleText(HALT_TEXTE.abschied, n)}${endet ? ` ${VORHABEN_TEXTE.hoert}` : ''}`;
       liste.push(halt('abschied', `abschied:${id}`, text, 'post', { drachenId: id, ...(brief ? { briefId: brief.id } : {}) }));
       continue;
     }
@@ -225,12 +226,12 @@ function zeitraumBetreff(z: Zeitraum): string {
 
 /**
  * Reihenfolge im Bericht: Wichtiges zuerst (kleiner = weiter oben). Vollständig, damit jede neue Ereignisart einen
- * bewusst gewählten Rang bekommt; `jahreszeit`, `tagewerk` und `kosten` kommen nicht in den Bericht.
+ * bewusst gewählten Rang bekommt; `jahreszeit` und `kosten` kommen nicht in den Bericht.
  */
 const BERICHT_RANG = {
   insolvenz: 0, warnung: 1, mangel: 1, abschied: 2, schlupf: 3, taubesEi: 3, eiVerfallen: 3, mutation: 3, bindung: 4,
   wettbewerb: 5, lehrauftrag: 5, personal: 5, phasenwechsel: 6, kinderstube: 6, schlupfbrief: 7, zuchtbuch: 7, eiAbgegeben: 8, neuesJahr: 9,
-  besondererTag: 10, entdeckung: 11, notizbuch: 12, markt: 13, jahreszeit: 99, tagewerk: 99, kosten: 99, expedition: 4, werkbank: 10,
+  besondererTag: 10, vorhaben: 8, entdeckung: 11, notizbuch: 12, markt: 13, jahreszeit: 99, kosten: 99, expedition: 4, werkbank: 10,
   blessur: 4, auftrag: 6, deckdienst: 6, besuch: 10,
 } as const satisfies Readonly<Record<EreignisArt, number>>;
 
@@ -246,7 +247,7 @@ function berichtZeilen(stand: Spielstand, ereignisse: readonly ZeitraumEreignis[
     const d = id ? stand.drachen[id] : undefined;
     return d ? (d.benannt ? d.rufname : d.name) : undefined;
   };
-  const relevant = ereignisse.filter((e) => e.art !== 'jahreszeit' && e.art !== 'tagewerk' && e.art !== 'kosten');
+  const relevant = ereignisse.filter((e) => e.art !== 'jahreszeit' && e.art !== 'kosten');
   const zeilen: { rang: number; text: string }[] = [];
   const rang = (e: ZeitraumEreignis) => BERICHT_RANG[e.art];
   const dazu = (r: number, text: string) => {
@@ -280,7 +281,7 @@ function schreibeZeitraumbrief(stand: Spielstand, _halte: readonly Halt[]): { st
   const z = stand.zeit.zeitraum;
   const f = z.finanzen;
   const zeilen = berichtZeilen(stand, z.ereignisse);
-  if (!z.ereignisse.some((e) => e.art === 'tagewerk')) zeilen.push('Kein Drache hat einen Schwerpunkt.');
+  if (aktivesVorhaben(stand) === null) zeilen.push(HALT_TEXTE.keinVorhaben);
   const text = zeilen.length > 0
     ? zeilen.map((x) => `– ${x}`).join('\n')
     : `${z.wochen > 1 ? 'Ruhige Wochen' : 'Eine ruhige Woche'} im Gestüt.`;
@@ -402,7 +403,7 @@ export function haltInfo(stand: Spielstand): HaltInfo {
   const aktuell = new Set(zustandsHalte(stand, ausgabenJeWoche(stand)).map((h) => h.schluessel));
   const halte = stand.zeit.halte.map((h): HaltEintrag => {
     if (!h.entscheidung) return { ...h, erledigt: false };
-    if (h.art === 'jahreszeit') return { ...h, erledigt: !aktuell.has(h.schluessel) || stand.zuwendung.bestaetigt === saisonSchluessel(stand.woche) };
+    if (h.art === 'jahreszeit') return { ...h, erledigt: !aktuell.has(h.schluessel) || aktivesVorhaben(stand) !== null };
     if (h.art === 'festtag' && h.festtagId) return { ...h, erledigt: !aktuell.has(h.schluessel) || festtagErledigt(stand, h.festtagId) };
     const anfrage = h.briefId ? anfrageZumBrief(stand, h.briefId) : undefined;
     if (anfrage) return { ...h, erledigt: anfrage.status !== 'offen' };

@@ -18,7 +18,7 @@ import { ABGABE_TEXTE } from './daten/wirtschaft.ts';
 import { mitLebensbuch, vollerName } from './drachenleben.ts';
 import { schluepfling } from './erzeugung.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, eigenerDrache, festerWert, festerZufall, fuelleText, geraeteAmEi, idNummer, istEigen, lebensendeAlter,
+  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, eigenerDrache, festerWert, festerZufall, fuelleText, halterDef, geraeteAmEi, idNummer, istEigen, lebensendeAlter,
   gibZuwendungFrei, lebtInDerLinie, letzterImStall, mitDrache, zufallsname,
 } from './grundlagen.ts';
 import { verkaufspreis } from './markt.ts';
@@ -33,13 +33,6 @@ import {
 import { genGeraete } from './wissen.ts';
 import { eiPreis, kennzeichenFuer, schlupfchance } from './zucht.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
-
-/** Halter zu einer ID. */
-export function halterDef(id: string): HalterDef {
-  const h = HALTER.find((x) => x.id === id);
-  if (!h) throw new Spielfehler('unbekannterHalter', `Halter ${id} gibt es nicht.`);
-  return h;
-}
 
 /** Halter für ein Ei bzw. einen Drachen: fest aus Weltsamen und Schlüssel (ohne den Zufallszustand zu verbrauchen). */
 export function waehleHalter(stand: Spielstand, schluessel: string): HalterDef {
@@ -199,6 +192,7 @@ export function abschiedBeiHaltern(stand: Spielstand): { stand: Spielstand; erei
     if (alterInWochen(d, s.woche) < lebensendeAlter(d)) continue;
     const jahre = Math.floor(alterInWochen(d, s.woche) / WOCHEN_JE_JAHR);
     const eingetragen = s.zucht.zuchtbuch.includes(d.id);
+    s = gibZuwendungFrei(s, d.id, `${d.rufname} hat Abschied genommen.`);
     s = mitDrache(s, mitLebensbuch({ ...d, status: 'verabschiedet' }, { woche: s.woche, art: 'abschied', text: `Fliegt mit ${jahre} Jahren ein letztes Mal zur Drachenruh.` }));
     if (!eingetragen) continue;
     s = { ...s, zucht: { ...s.zucht, zuchtbuch: s.zucht.zuchtbuch.filter((id) => id !== d.id) } };

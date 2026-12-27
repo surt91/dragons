@@ -4,7 +4,7 @@
   Woche“ – dieselben Funktionen wie in der Leiste. Von hier aus auch der Plan der Jahreszeit.
 -->
 <script lang="ts">
-  import { BRUT, angesetztesFest, besondereTage, festGrund, festtagVorschau, kalender, zuwendungsplan } from '@drachen/kern';
+  import { BRUT, angesetztesFest, besondereTage, festGrund, festtagVorschau, jahreszeitplan, kalender } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -19,7 +19,7 @@
   const s = $derived(spiel.stand);
   const datum = $derived(kalender(s.woche));
   const tage = $derived(besondereTage(s));
-  const plan = $derived(zuwendungsplan(s));
+  const plan = $derived(jahreszeitplan(s));
   const festtage = $derived(festtagVorschau(s, 4));
   const hoffest = $derived(angesetztesFest(s));
   const offen = $derived(offeneHalte(s));
@@ -32,7 +32,7 @@
 <Fenster titel="Wandkalender" untertitel="{jahreszeitName(datum.jahreszeit)}, Woche {datum.wocheImJahr}, Jahr {datum.jahr}" onschliessen={schliessen}>
   <h3 class="erste"><Piktogramm name="kalender" /> {jahreszeitName(datum.jahreszeit)}</h3>
   <ul class="liste-schlicht">
-    <li class="reihe"><Piktogramm name="herz" /> <span>Schwerpunkte<Info von="schwerpunkt" />: {5 - plan.frei} von 5 vergeben{plan.bestaetigt ? '' : ', Plan noch offen'}</span></li>
+    <li class="reihe"><Piktogramm name="herz" /> <span>Vorhaben<Info von="vorhaben" />: {plan.vorhaben ? `${plan.vorhaben.name}${plan.vorhaben.zielName ? ` mit ${plan.vorhaben.zielName}` : ''}` : 'noch keines gewählt'}</span></li>
     <li class="reihe"><Piktogramm name="stern" /> <span>Besondere Tage<Info von="besondererTag" />: noch {tage.uebrig} von {tage.gesamt}, bis Woche {kalender(tage.letzteWoche).wocheImJahr}</span></li>
     {#each offen as h (h.schluessel)}<li class="reihe"><Piktogramm name="warnung" /> Offen: {haltKurz(s, h)}</li>{/each}
     {#if starts > 0}<li class="reihe"><Piktogramm name="pokal" /> {anzahl(starts, 'offener Start', 'offene Starts')}</li>{/if}

@@ -59,9 +59,9 @@ export {
   SPIEL_ARTEN, SPIEL_ART, ART_GENITIV, VERBREITETE_ARTEN, SELTENE_ARTEN, istSpielArt, type SpielArt, type SpielArtDef, type Verbreitung,
 } from './daten/arten.ts';
 export {
-  BINDUNG, BINDUNGSSTUFEN, STIMMUNG, STIMMUNGEN, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG, COACH_TRAINING_JE_SKILL,
+  BINDUNG, BINDUNGSSTUFEN, STIMMUNG, STIMMUNGEN, TAG_ARTEN, ZUWENDUNG, COACH_TRAINING_JE_SKILL,
   EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, ERFAHRUNGS_STUFEN, LEBEN, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
-  type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef, BLESSUR, BLESSUR_TEXTE, LEBENSBUCH_ARCHIV,
+  type BindungsstufeDef, type StimmungDef, type BesondererTagDef, type EigenheitDef, BLESSUR, BLESSUR_TEXTE, LEBENSBUCH_ARCHIV,
 } from './daten/drachenleben.ts';
 export { anwesendeTieraerztin, blessurChance, koBlessurChance, blessurWochen, ziehBlessur, ziehKoBlessur, mitBlessur } from './blessur.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
@@ -144,6 +144,7 @@ export {
   zufallsstrom, gebaeudeStufe, anlagenStufe, anlagenTrainingsFaktor, kapazitaet, boxDrachen, belegteBoxen, freieBoxen, schluepflinge, belegteNester,
   freieNester, freieWiesenplaetze, unterbringung, drachenNachWohnort, nachbardrachen, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
   geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, darfInRennklasse, pruefeRufname, type Kalenderdatum, type Unterbringung, type NestBelegung,
+  fuelleText, halterDef,
 } from './grundlagen.ts';
 /** Sprachausgabe (ADR 0059): welche Aufnahme zu welchem Text gehört und die Liste aller Sprechtexte. */
 export { STIMMEN, type StimmeId } from './daten/stimmen.ts';
@@ -167,10 +168,13 @@ export {
   type WeiterErgebnis, type WeiterOptionen, type Zeitraumbericht, type HaltInfo, type HaltEintrag,
 } from './zeit.ts';
 export {
-  setzeSchwerpunkt, pruefeSchwerpunkt, pruefeSchwerpunktZiel, setzeZuwendung, pruefeZuwendung, bestaetigeZuwendung,
-  zuwendungsplan, moeglicheZuwendung, schwerpunktText,
-  type Zuwendungsplan, type ZuwendungsPlatz, type MoeglicheZuwendung, type MoeglicherSchwerpunkt, type MoeglicherTag,
+  moeglicheTage, type MoeglicherTag,
 } from './zuwendung.ts';
+export { VORHABEN, type VorhabenDef, type VorhabenFuer, type VorhabenId } from './daten/vorhaben.ts';
+export {
+  aktivesVorhaben, jahreszeitplan, pruefeVorhaben, pruefeVorhabenZiel, vorhabenFuer, waehleVorhaben,
+  type Jahreszeitplan, type VorhabenAngebot, type VorhabenKandidat,
+} from './vorhaben.ts';
 export {
   besondereTage, pruefeBesondererTag,
   pruefeTechnik, pruefeTechnikUeben, uebeTechnik, technikInfo, gelernteTechniken, technikWirkung,
@@ -224,7 +228,7 @@ export {
   pruefePartner, rueckdeckungenImJahr, deckruedGenutzt, deckruedZugaenglich, saisonVon, type DeckruedInfo, type PartnerArt,
 } from './deckdienst.ts';
 export {
-  gibEiAb, eierBeiHaltern, halterDef, halterFuerEi, halterFuerVermittlung, waehleHalter, nachzuchtBeiHaltern, vermittleDrache, pruefeVermittlung,
+  gibEiAb, eierBeiHaltern, halterFuerEi, halterFuerVermittlung, waehleHalter, nachzuchtBeiHaltern, vermittleDrache, pruefeVermittlung,
   vermittlungspreis, schlupfbriefInfo, type SchlupfbriefInfo,
 } from './halter.ts';
 export {

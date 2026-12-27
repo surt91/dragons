@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_PUNKTE, KAMPF_TECHNIK, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD,
   type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, koBlessurChance, mitBlessur, pruefeAusflugswahl, blickMitAuge, kampfBilanz,
-  einsatzGrund, festtageImJahr, gegnerfeld, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
+  einsatzGrund, festtageImJahr, gegnerfeld, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeVorhabenZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, uebungsgegner, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
   uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl, ergebnisText,
   SPIEL_ARTEN, type Kampfattribute, type SpielArt, kampfLage, KAMPF_AUSSICHT, kampfSiegquote,
@@ -396,7 +396,7 @@ describe('Blessur', () => {
       expect(schonungsGrund(x, d.id)).toMatch(/geschont/);
       expect(einsatzGrund(x, d.id)).toMatch(/geschont/);
       expect(pruefeTechnik(x, d.id, 'rammstoss')).toMatch(/geschont/);
-      expect(pruefeSchwerpunktZiel(x, { taetigkeit: 'pflegen', ziel: d.id })).toBeNull();
+      expect(pruefeVorhabenZiel(x, 'badetage', d.id)).toBeNull();
       while (x.woche < r.ergebnis.blessurBis!) x = beendeWoche(x).stand;
       expect(x.drachen[d.id]!.blessur).toBeUndefined();
       expect(schonungsGrund(x, d.id)).toBeNull();

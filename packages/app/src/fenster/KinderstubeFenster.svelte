@@ -47,8 +47,6 @@
       return null;
     }
   });
-  /** Schwerpunkte, die beim Abgeben dieses Jungtiers für andere Drachen frei werden. */
-  const schwerpunkteFrei = $derived(sicht ? `${anzahl(sicht.schwerpunkte.length, 'Schwerpunkt wird', 'Schwerpunkte werden')} für andere frei` : '');
   let verkaufFragen = $state(false);
   const STUFE = { erfuellt: { zeichen: '✓', text: 'erfüllt' }, nah: { zeichen: '≈', text: 'nah' }, abweichend: { zeichen: '✗', text: 'weicht ab' } } as const;
 
@@ -159,7 +157,7 @@
           <li>du bekommst Briefe, wie es {kurzname(d)} geht</li>
           <li>Erlös <strong>{formatGold(tier.vermittlungspreis)}</strong></li>
           {#if zuchtRuf(s, VERMITTLUNG.ruf).ruf > 0}<li><strong>Ruf +{zuchtRuf(s, VERMITTLUNG.ruf).ruf}</strong></li>{:else}<li>kein Ruf<Info von="rufZucht" />: {zuchtRufText(s)}</li>{/if}
-          {#if sicht.schwerpunkte.length > 0}<li>{schwerpunkteFrei}<Info von="schwerpunkt" /></li>{/if}
+          {#if sicht.vorhaben}<li>dein Vorhaben „{sicht.vorhaben}“ endet<Info von="vorhaben" /></li>{/if}
         </ul>
         <Aktionsknopf art="leise" grund={tier.vermittlungGrund} onclick={() => vermitteln(d.id, kurzname(d))}><Piktogramm name="person" /> Vermitteln</Aktionsknopf>
       </article>
@@ -170,7 +168,7 @@
           <li>du hörst nichts mehr von {kurzname(d)}</li>
           <li>Erlös <strong>{formatGold(tier.verkaufspreis)}</strong></li>
           {#if verkaufsRuf(s, d.id) !== 0}<li data-verkauf-ruf><strong>{rufText(verkaufsRuf(s, d.id))}</strong></li>{/if}
-          {#if sicht.schwerpunkte.length > 0}<li>{schwerpunkteFrei}<Info von="schwerpunkt" /></li>{/if}
+          {#if sicht.vorhaben}<li>dein Vorhaben „{sicht.vorhaben}“ endet<Info von="vorhaben" /></li>{/if}
         </ul>
         {#if verkaufFragen}
           <span class="reihe" role="group" aria-label="Verkauf bestätigen">

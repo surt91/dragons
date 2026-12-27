@@ -3,7 +3,7 @@
  * Vorlieben, Erfahrung, Lebensdauer. Startwerte fürs Balancing.
  */
 import type {
-  Beschaeftigung, Bindungsstufe, EigenheitId, Lebensphase, Stimmung, Taetigkeit,
+  Beschaeftigung, Bindungsstufe, EigenheitId, Lebensphase, Stimmung, BesondererTagArt,
 } from '../typen.ts';
 
 // ---------------------------------------------------------------- Bindung
@@ -30,23 +30,19 @@ export const BINDUNGSSTUFEN: readonly BindungsstufeDef[] = [
 ];
 
 export const BINDUNG = {
-  /** Sockel „Vertraut“: Personal hält ihn; ohne Zuwendung sinkt die Bindung nicht darunter. */
+  /** Sockel „Vertraut“: So weit hebt das Personal die Bindung an. Sie sinkt nie (ADR 0062). */
   sockel: 20,
   /** Unter dem Sockel heben Pfleger die Bindung langsam an (je Woche). */
   personalJeWoche: 1,
-  /** Über dem Sockel sinkt sie ohne persönliche Zuwendung (je Woche, nur Erwachsene). */
-  verfallJeWoche: 0.5,
   /**
-   * Dämpfung: Zuwachs · (1 − Bindung/100)². Vertraut → Verbunden geht mit regelmäßiger Zuwendung in einigen
+   * Dämpfung: Zuwachs · (1 − Bindung/100)². Vertraut → Verbunden geht mit gemeinsamen Erlebnissen in einigen
    * Monaten, das Seelenband braucht über ein Jahr (in der Aufzucht deutlich schneller).
    */
   daempfungExponent: 2,
   /** Wachstum in der Aufzucht schneller. */
   phasenFaktor: { schluepfling: 2.5, jungdrache: 2, halbstarker: 1.5, adult: 1, alt: 1 } as Readonly<Record<Lebensphase, number>>,
-  /** Mehrere Schwerpunkte für denselben Drachen wirken in einer Woche abnehmend. */
-  folgeFaktor: [1, 0.7, 0.5, 0.35, 0.25] as readonly number[],
   /** Eigener Start (Minispiel selbst gespielt oder Assistenzmodus); Coaches bauen keine Bindung auf. */
-  startSelbst: 1,
+  startSelbst: 6,
   /** Lieblingsfutter im Plan (je Woche). */
   lieblingsfutter: 0.3,
   /** Mentor auf der Sonnenwiese: Jungtiere je Woche (Beschützer doppelt), vor Phasenfaktor und Dämpfung. */
@@ -108,50 +104,28 @@ export const STIMMUNG = {
 
 // ---------------------------------------------------------------- Zuwendung (ADR 0013)
 
-/**
- * Fünf Schwerpunkte je Jahreszeit: Jeder wirkt jede Woche so wie früher ein Tagewerk (fünf je Woche), bis der
- * Spieler ihn umstellt. So bleibt die Wirkung im Jahresmittel wie bisher.
- */
-export const SCHWERPUNKTE_JE_JAHRESZEIT = 5;
-
-export interface TaetigkeitDef {
-  readonly id: Taetigkeit;
+/** Besondere Tage: Name, Bindung und Beschreibung (Vorhaben: `daten/vorhaben.ts`). */
+export interface BesondererTagDef {
   readonly name: string;
-  /** Schwerpunkt (wirkt jede Woche) oder besonderer Tag (einzeln eingesetzt). */
-  readonly art: 'schwerpunkt' | 'besondererTag';
-  /** Grund-Zuwachs an Bindung (vor Phasen-, Folge- und Dämpfungsfaktor). */
+  /** Grund-Zuwachs an Bindung (vor Phasen- und Dämpfungsfaktor). */
   readonly bindung: number;
   readonly beschreibung: string;
 }
 
-export const TAETIGKEITEN: Readonly<Record<Taetigkeit, TaetigkeitDef>> = {
-  pflegen: {
-    id: 'pflegen', name: 'Pflegen', art: 'schwerpunkt', bindung: 2,
-    beschreibung: 'Jede Woche Schuppen polieren und Krallen pflegen: mehr Glanz, Stimmung und Bindung.',
-  },
-  spielen: {
-    id: 'spielen', name: 'Spielen', art: 'schwerpunkt', bindung: 3.5,
-    beschreibung: 'Jede Woche gemeinsame Zeit: viel Bindung, gute Stimmung und oft eine neue Entdeckung.',
-  },
-  technik: {
-    id: 'technik', name: 'Technik üben', art: 'besondererTag', bindung: 1,
-    beschreibung: 'Ein Tag Üben für eine Kampftechnik.',
-  },
-  ausflug: {
-    id: 'ausflug', name: 'Ausflug', art: 'besondererTag', bindung: 2,
-    beschreibung: 'Ein Tag unterwegs mit einem Drachen, zu Fuß oder im Flug.',
-  },
+export const TAG_ARTEN: Readonly<Record<BesondererTagArt, BesondererTagDef>> = {
+  technik: { name: 'Technik üben', bindung: 8, beschreibung: 'Ein Tag Üben für eine Kampftechnik.' },
+  ausflug: { name: 'Ausflug', bindung: 13, beschreibung: 'Ein Tag unterwegs mit einem Drachen, zu Fuß oder im Flug.' },
 };
 
 export const ZUWENDUNG = {
-  pflegeGlanz: 0.05,
-  pflegePraesentation: 0.01,
-  /** Spielen: Chance, eine Eigenheit oder Vorliebe aufzudecken. */
-  spielenAufdecken: 0.35,
-  /** Spielen mit bekannter Lieblingsbeschäftigung bringt mehr Bindung. */
-  lieblingsbeschaeftigung: 1.5,
+  /** Das Personal pflegt jede Woche jeden Drachen im Gestüt: Glanz, Präsentation und Stimmung (Eitel: Glanz und Stimmung doppelt). */
+  personalGlanz: 0.02,
+  personalPraesentation: 0.004,
+  personalStimmung: 1,
+  /** Prägung der Jungtiere durch Zuwendung je Woche, ohne Vorhaben. */
+  praegungJeWoche: 0.8,
   /** Zeit im Gestüt: Chance je Woche, dass dem Personal etwas auffällt. */
-  beobachtungJeWoche: 0.05,
+  beobachtungJeWoche: 0.08,
   /** Lieblingsfutter bzw. Abneigung im Plan fällt schnell auf (Chance je Woche). */
   futterBeobachtung: 0.25,
   /** Nach einem Start: Chance, eine beteiligte Wettbewerbs-Eigenheit zu erkennen. */
@@ -210,7 +184,7 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
   }),
   eitel: E({
     id: 'eitel', name: 'Eitel', satz: 'ist eitel', bereich: 'schau', neigung: { ehrgeiz: 0.5 },
-    beschreibung: 'Bewundert sich in jeder Pfütze.', wirkung: 'Pflegen wirkt doppelt auf Glanz und Stimmung.',
+    beschreibung: 'Bewundert sich in jeder Pfütze.', wirkung: 'Die Pflege wirkt doppelt auf Glanz und Stimmung.',
   }),
   sonnenanbeter: E({
     id: 'sonnenanbeter', name: 'Sonnenanbeter', satz: 'ist ein Sonnenanbeter', bereich: 'stimmung', neigung: { gelassenheit: 0.6 }, ausschluss: ['winterkind'],
@@ -299,7 +273,7 @@ export const EIGENHEITEN_ZUWEISUNG = {
   charmeGewicht: 0.6,
   /** Chance auf eine dritte Eigenheit. */
   dritteChance: 0.4,
-  /** Prägung: so viele Wochen mit Zuwendung (je Schwerpunkt) bzw. abwechslungsreichem Futter ergeben den vollen Grad 1. */
+  /** Prägung: so viel Zuwendung bzw. so viele Wochen mit abwechslungsreichem Futter ergeben den vollen Grad 1. */
   zuwendungVoll: 10,
   abwechslungVoll: 8,
   /** Prägung zugekaufter Tiere (Grad 0,5 = neutral). */

@@ -5,7 +5,7 @@
  * geschont oder trägt er einen Ehrentitel, hängt darunter ein Holzschild (`haengeschild`, höchstens eines je Box). An der Tür
  * hängen die Rosetten der Titel und der Trog mit dem Futter laut Plan; eine freie Box bleibt leer (das dunkle Innere mit
  * Balken und Stroh gehört zum Raumbild).
- * Notunterbringung im Gang mit Warnschild, gemalte Schiefertafel mit dem Plan der Jahreszeit (Schwerpunkte, besondere
+ * Notunterbringung im Gang mit Warnschild, gemalte Schiefertafel mit dem Plan der Jahreszeit (Vorhaben, besondere
  * Tage), Stallbursche und Coaches im Gang (Coaches mit gebauter Anlage stehen auf dem Trainingsplatz).
  *
  * Die Drachen folgen dem zentralen Darstellungsmaßstab (drachenmassstab.ts, Raumklasse `nah`). Klick auf Drache oder
@@ -13,8 +13,8 @@
  * und ein Klick öffnet seinen Steckbrief (wohin, bis wann).
  */
 import {
-  AUFZUCHT, type Drache, type Spielstand, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe,
-  aussehenVon, ehrentitel, lebensphase, personalAbwesend, pokale, unterbringung, unterwegs, zuwendungsplan, schonungsGrund,
+  AUFZUCHT, type Drache, type Spielstand, JAHRESZEIT_NAMEN, besondereTage, gebaeudeInfo, gebaeudeStufe,
+  aussehenVon, ehrentitel, lebensphase, personalAbwesend, pokale, unterbringung, unterwegs, jahreszeitplan, schonungsGrund,
 } from '@drachen/kern';
 import { tuerHoehe } from '@drachen/darstellung';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -245,14 +245,13 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
 
   // Gemalte Schiefertafel mit dem Plan der Jahreszeit (Kreideschrift); ohne Bild ein gezeichneter Platzhalter
   const tafel = anker(v, 'tafel');
-  const plan = zuwendungsplan(s);
-  const vergeben = SCHWERPUNKTE_JE_JAHRESZEIT - plan.frei;
+  const plan = jahreszeitplan(s);
   const tage = besondereTage(s);
   const tafelHotspot = {
-    text: `Plan der Jahreszeit: ${vergeben} von ${SCHWERPUNKTE_JE_JAHRESZEIT} Schwerpunkten – öffnen`,
+    text: `Plan der Jahreszeit: ${plan.vorhaben?.name ?? 'noch kein Vorhaben'} – öffnen`,
     aktion: fenster({ art: 'jahreszeit' }), zeiger: 'benutzen' as const,
   };
-  const kreide = [{ text: JAHRESZEIT_NAMEN[plan.jahreszeit] }, { text: `${vergeben}/${SCHWERPUNKTE_JE_JAHRESZEIT}`, gross: true, groesse: 1.9 }, { text: `Tage: ${tage.uebrig}` }];
+  const kreide = [{ text: JAHRESZEIT_NAMEN[plan.jahreszeit] }, { text: plan.vorhaben ? '✓' : '?', gross: true, groesse: 1.9 }, { text: `Tage: ${tage.uebrig}` }];
   if (gibtBild('stall/schiefertafel')) {
     objekte.push({
       art: 'bild', id: 'tafel', anker: 'tafel', bild: 'stall/schiefertafel', x: tafel.x, y: tafel.y, h: tafel.h ?? 170,

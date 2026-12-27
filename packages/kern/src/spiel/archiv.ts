@@ -98,7 +98,7 @@ function benoetigteDrachen(stand: Spielstand): Set<string> {
   }
   for (const b of stand.post) merke(b.drachenId);
   for (const p of stand.personal) merke(p.lehrauftrag?.drachenId);
-  for (const sp of stand.zuwendung.schwerpunkte) merke(sp?.ziel);
+  merke(stand.zuwendung.vorhaben?.ziel);
   merke(stand.zuwendung.ausflug?.drachenId);
   for (const id of Object.keys(stand.zuwendung.stimmung)) merke(id);
   for (const h of stand.zeit.halte) merke(h.drachenId);

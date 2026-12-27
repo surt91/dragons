@@ -16,7 +16,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0010](0010-kuenstler-bilder-zur-laufzeit.md) | Optionaler Künstler: Bilder zur Laufzeit über einen eigenen ComfyUI-Server (ergänzt 0005) | angenommen | 2026-11-07 |
 | [0011](0011-zucht-mit-ertrag.md) | Zucht mit Ertrag: Idealstandard, Liga-Leiter, Anerkennung in Stufen | angenommen | 2026-11-11 |
 | [0012](0012-jedes-ei-erzaehlt.md) | Jedes Ei erzählt: Schlupfbriefe, Auswahl am Ei, Rückdeckung, Kinderstube (ergänzt 0007 und 0001) | angenommen | 2026-11-11 |
-| [0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) | Zeit im Fluss: Saisonkalender, Halte statt Wochenritual (ergänzt 0003 und 0007) | angenommen · geändert durch 0037, 0041, 0060 | 2026-11-11 |
+| [0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) | Zeit im Fluss: Saisonkalender, Halte statt Wochenritual (ergänzt 0003 und 0007) | angenommen · geändert durch 0037, 0041, 0060, 0062 | 2026-11-11 |
 | [0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) | Ein selbst geführter Start je Veranstaltung (ergänzt 0002 und 0001) | angenommen · geändert durch 0033 | 2026-11-11 |
 | [0015](0015-optik-papiertheater-in-kolorierter-federzeichnung.md) | Optik: Papiertheater in kolorierter Federzeichnung, Drachen als Gliederfiguren (ergänzt 0005 und 0008) | angenommen | 2026-11-11 |
 | [0016](0016-kurze-texte-erklaerungen-bei-bedarf.md) | Kurze Texte, Erklärungen bei Bedarf über ein Info-Zeichen, Handbuch, Tutorial für 1.0 (ergänzt 0008) | angenommen | 2026-11-11 |
@@ -65,6 +65,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0059](0059-sprachausgabe-stimmen.md) | Sprachausgabe: feste Aufnahmen mit Qwen3-TTS, eine Stimme je Figur, wörtliche Rede wie im Hörspiel, Vorlesen von selbst mit dauerhafter Stummschaltung | angenommen |
 | [0060](0060-techniken-ohne-grenze.md) | Beliebig viele Techniken je Drache, kein Vergessen (ändert 0013 und 0022) | angenommen | 2026-12-27 |
 | [0061](0061-echtzeit-kampf.md) | Echtzeit-Kampf mit Lebensleiste: Anlauf und sofortige Abwehr, abgeleitete Reflexe, ersetzt den rundenweisen K.-o.-Kampf (ändert 0036) | umgesetzt, Spieltest abgenommen | 2026-12-27 |
+| [0062](0062-vorhaben-der-jahreszeit.md) | Ein Vorhaben je Jahreszeit statt fünf Schwerpunkten (ändert 0013 und 0037) | angenommen; Zahlen und Texte abzunehmen | 2026-12-27 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

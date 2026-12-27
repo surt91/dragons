@@ -91,9 +91,9 @@ Bis neue Raumbilder entstehen, sitzen die neuen Fenster an vorhandenen gemalten 
 
 | Fenster | Ort |
 |---|---|
-| Plan der Jahreszeit | Schiefertafel im Stall (Kreide: Jahreszeit, vergebene Schwerpunkte, übrige besondere Tage), Wandkalender im Kontor, Leiste (Rauten der besonderen Tage) |
-| Zuwendung | Boxansicht: Drache, Bürste (Pflegen), Ball (Spielen, Ausflug) |
-| Ausflug, Technik üben | Plan der Jahreszeit („Ausflug …“, „Technik …“ je Drache); Boxansicht: Ball (Ausflug, über die Zuwendung), Sattel (Technik üben) |
+| Plan der Jahreszeit | Schiefertafel im Stall (Kreide: Jahreszeit, ob ein Vorhaben gewählt ist, übrige besondere Tage), Wandkalender im Kontor, Leiste (Rauten der besonderen Tage) |
+| Zuwendung | Boxansicht: Drache; Bürste und Ball sind kleine Gesten ohne Wirkung |
+| Ausflug, Technik üben | Plan der Jahreszeit („Ausflug …“, „Technik …“ je Drache); Boxansicht: Drache (Ausflug, über die Zuwendung), Sattel (Technik üben) |
 | Anschlagbrett, Startaussicht, Ergebnisse | Anschlagbrett in der Stadt (Aushänge: nächster und übernächster Festtag) |
 | Standardtafel | grüne Tafel im Kontor (Fläche `standardtafel`), Verbandshaus in der Stadt (Gespräch, siehe unten) |
 | Verbandshaus | Fläche `verbandshaus` in der Stadt → Gespräch mit der Schreiberin (gemaltes Porträt `portraets/verband`): Deckkatalog, Farbschläge, Standardtafel, Register des Zuchtbuchs |

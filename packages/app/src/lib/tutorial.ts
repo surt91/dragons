@@ -52,7 +52,7 @@ export const TUTORIAL_SCHRITTE: readonly TutorialSchritt[] = [
   {
     id: 'plan',
     titel: 'Plan der Jahreszeit',
-    aufgabe: 'Öffne den Plan der Jahreszeit und bestätige deine fünf Schwerpunkte.',
+    aufgabe: 'Öffne den Plan der Jahreszeit und nimm dir ein Vorhaben für den Frühling vor.',
     info: 'planDerJahreszeit',
     zielRaum: 'stall',
     zielFenster: 'jahreszeit',
@@ -157,7 +157,7 @@ export function schrittErfuellt(
     case 'stall':
       return raum === 'box';
     case 'plan':
-      return stand.zuwendung.bestaetigt !== null || fenster === 'jahreszeit';
+      return stand.zuwendung.vorhaben !== null || stand.woche >= 6 || fenster === 'jahreszeit';
     case 'weiter':
       return stand.woche > 0;
     case 'festtag':

@@ -18,7 +18,7 @@ export interface ParallaxEbene {
   readonly h: number;
   /** Eigenbewegung unabhängig von der Kamera (ziehende Wolken), px je Sekunde. */
   readonly drift?: number;
-  /** Vor Start- und Zielstück (und im Flugrennen vor den Thermiksäulen) gezeichnet: der nahe Boden. */
+  /** Vor Start- und Zielstück (und im Flugrennen vor der Thermik) gezeichnet: der nahe Boden. */
   readonly vorne?: boolean;
   /**
    * Einmaliges Anfangsstück vor der gekachelten Ebene (Q9): beginnt bei `ab` (Ebenen-Weltkoordinaten) und endet bei

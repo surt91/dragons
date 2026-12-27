@@ -1,6 +1,6 @@
 /**
  * Zeichnet das Rennen (Canvas 2D, logische Größe 960 × 540) als gemalte Seitenansicht:
- * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Thermiksäulen,
+ * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Luftschlieren der Thermik,
  * Schrittmacher mit Windschatten (nur, wenn die Strecke einen hat; Renn-Proben fliegen allein) und der eigene Drache.
  * Das Bodenrennen zeichnet statt Himmel, Thermik und Toren den Geröllhang mit seinem Gelände (`felspfad.ts`, ADR 0044);
  * was wo steht, sagt `ZEICHNER` je Rennklasse (die Klasse trägt der Ebenen-Satz, `EbenenSatz.klasse`).
@@ -9,6 +9,7 @@ import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } f
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
 import { type EbenenSatz, type Linien, type Luftstrich, type SatzJeKlasse, ebenenBilder, kachelEbenen, satzBilder, zeichneStreckenStuecke } from './ebenen.ts';
+import { type Schliere, type ThermikFarben, schlierenDer, zeichneThermik } from './thermik.ts';
 import { kulissenBild, ladeKulisse } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
@@ -105,6 +106,12 @@ const LUFTLINIEN = {
   tusche: { spur: 'rgba(58, 74, 98, 0.4)', drin: 'rgba(58, 74, 98, 0.8)', sprint: 'rgba(58, 74, 98, 0.65)' },
 } as const satisfies Readonly<Record<Luftstrich, { readonly spur: string; readonly drin: string; readonly sprint: string }>>;
 
+/**
+ * Farben der Thermik, dieselben vor jeder Kulisse: Die dunkle Tusche trägt auf Himmel, Schnee und Nebel, die helle
+ * Lavierung darunter vor dunklem Fels und Wald.
+ */
+const THERMIK_FARBEN: ThermikFarben = { strich: 'rgba(150, 62, 26, 0.75)', lavierung: 'rgba(255, 220, 170, 0.45)', schimmer: '255, 200, 130' };
+
 /** Rückfall, solange die gemalten Parallax-Ebenen noch nachladen: Himmel, Sonne, Wolken und Bergketten. */
 function landschaft(ctx: CanvasRenderingContext2D, kameraX: number, zeit: number): void {
   const himmel = ctx.createLinearGradient(0, 0, 0, HOEHE);
@@ -174,38 +181,17 @@ function boden(ctx: CanvasRenderingContext2D, kameraX: number): void {
   }
 }
 
+/** Schlieren je Zone: Ihre Form steht fest, solange das Rennen läuft, und wird nur einmal gerechnet. */
+const SCHLIEREN = new WeakMap<rennlauf.Thermik, readonly Schliere[]>();
+
+/** Thermiken der Strecke: aufsteigende Luftschlieren genau in der Zone, in der sie wirken (`thermik.ts`). */
 function thermiken(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
   for (const t of b.strecke.thermiken) {
-    const x0 = (t.x0 - kameraX) * S;
-    const x1 = (t.x1 - kameraX) * S;
-    if (x1 < -20 || x0 > BREITE + 20) continue;
-    const oben = (t.mitte - t.hoehe / 2) * S;
-    const unten = (t.mitte + t.hoehe / 2) * S;
-    const saeule = ctx.createLinearGradient(0, oben, 0, HOEHE);
-    saeule.addColorStop(0, 'rgba(233, 164, 106, 0.32)');
-    saeule.addColorStop(1, 'rgba(233, 164, 106, 0.08)');
-    ctx.fillStyle = saeule;
-    ctx.beginPath();
-    ctx.roundRect(x0, oben, x1 - x0, unten - oben, 26);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(168, 64, 28, 0.35)';
-    ctx.setLineDash([6, 6]);
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // aufsteigende Winkel als Zeichen (nicht nur Farbe)
-    ctx.strokeStyle = 'rgba(168, 64, 28, 0.55)';
-    ctx.lineWidth = 2.5;
-    const versatz = b.bewegung ? (b.zeit * 40) % 36 : 0;
-    for (let y = unten - 10 - versatz; y > oben + 8; y -= 36) {
-      for (let x = x0 + 22; x < x1 - 14; x += 44) {
-        ctx.beginPath();
-        ctx.moveTo(x - 8, y + 6);
-        ctx.lineTo(x, y - 2);
-        ctx.lineTo(x + 8, y + 6);
-        ctx.stroke();
-      }
-    }
+    const feld = { x: (t.x0 - kameraX) * S, y: (t.mitte - t.hoehe / 2) * S, b: (t.x1 - t.x0) * S, h: t.hoehe * S };
+    if (feld.x + feld.b < 0 || feld.x > BREITE) continue;
+    let schlieren = SCHLIEREN.get(t);
+    if (!schlieren) SCHLIEREN.set(t, (schlieren = schlierenDer(feld.b, feld.h, Math.round(t.x0 + t.mitte * 7919))));
+    zeichneThermik(ctx, feld, schlieren, THERMIK_FARBEN, b.bewegung ? b.zeit : 0);
   }
 }
 

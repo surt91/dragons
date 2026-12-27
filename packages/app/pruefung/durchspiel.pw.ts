@@ -1230,6 +1230,43 @@ test('Ausflug und Technik: kurze Wege aus Plan und Box, zurück dorthin, gesperr
   });
 });
 
+test('Erster Ausflug von der Wandkarte und vom leeren Abenteuerbuch aus', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const fenster = page.locator('[data-fensterschicht]');
+  const planen = fenster.locator('[data-ausflug-planen]').getByRole('button', { name: 'Ausflug planen' });
+  const erwarte = (raum: string, art: string): Promise<void> => expect.poll(() => s.zustand()).toMatchObject({ raum, fenster: art });
+
+  await test.step('Wandkarte: sechs Ziele, noch nicht besucht; „Ausflug planen“ führt in den Plan', async () => {
+    await s.gehe('/?demo=start#/kontor?fenster=karte');
+    await expect(fenster.locator('[data-karte-ziel][data-ansicht="unbesucht"]')).toHaveCount(6);
+    await fenster.getByRole('button', { name: 'Wald: noch nicht besucht' }).click();
+    await planen.click();
+    await erwarte('stall', 'jahreszeit');
+  });
+
+  await test.step('Leeres Abenteuerbuch: „Ausflug planen“, dann bis zur Szene', async () => {
+    await s.taste('Escape');
+    await s.taste('e');
+    await expect(fenster.locator('[data-abenteuerbuch-leer]')).toBeVisible();
+    await planen.click();
+    await erwarte('stall', 'jahreszeit');
+    await fenster.getByRole('button', { name: 'Ausflug …' }).and(page.locator(':enabled')).first().click();
+    await fenster.getByRole('button', { name: 'Aufbrechen' }).first().click();
+    await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
+  });
+
+  await test.step('Mit offener Szene führt „Ausflug planen“ zu ihr', async () => {
+    await s.schliesseAlles();
+    await s.setzeHash('#/kontor');
+    pruefe(await s.raumBereit(), 'Kontor bereit');
+    pruefe(await s.hotspot('Wandkarte'), 'Wandkarte anklicken');
+    await fenster.locator('[data-karte-ziel="ruinen"]').click();
+    await planen.click();
+    await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
+  });
+});
+
 test('Kinderstube: Jungtier vermitteln', async ({ page }) => {
   const s = await neuerSpieler(page);
   // die Kinderstube liegt rechts im Panorama des Bruthauses

@@ -31,7 +31,7 @@ export const drachenZiel = (drachenId: string): MenueZiel & { readonly fenster: 
   ({ raum: 'box', parameter: drachenId, fenster: { art: 'steckbrief', drachenId } });
 
 /** Zur offenen Szene, sonst zum Plan der Jahreszeit: Das Ausflugsfenster braucht einen Drachen, und dort steht „Ausflug …“ bei jedem. */
-function ausflugZiel(s: Spielstand): MenueZiel | { grund: string } {
+export function ausflugZiel(s: Spielstand): MenueZiel | { grund: string } {
   const offen = laufenderAusflug(s);
   if (offen) return { raum: 'box', parameter: offen.drachenId, fenster: { art: 'ausflug', drachenId: offen.drachenId } };
   const grund = pruefeBesondererTag(s);

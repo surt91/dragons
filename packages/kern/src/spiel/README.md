@@ -273,7 +273,7 @@ Daten: `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` (je zwei Wahlmöglichkeiten; die alltä
 | `abenteuerbuch(stand)` | `{ seiten, neu, mehrText }`; Seite `{ ziel, name, besucht, eintraege, mehrZuEntdecken, neu }`; Einträge `SzenenEintrag` (erlebt/abgeschlossen, `erstesMal`, `anzahl`) und `SchatzsucheEintrag` (Zustand geruecht/erlebt/abgeschlossen, `geruechte` (Texte), `schritte`, `funde`, `naechste` (Liste `{ ziel, titel, ort, fehlt }`, bei einer ungeordneten Gruppe mehrere) samt `naechsteText`, `schatz` mit Finder); Reihenfolge: offene Schatzsuchen, abgeschlossene, Szenen nach dem ersten Mal | |
 | `abenteuerbuchSeite(stand, ziel)` | eine Seite oder `null` | |
 | `liesAbenteuerbuchSeite(stand, ziel)` | Einträge der Seite nicht mehr neu (`stand.ausfluege.gelesen`: Schlüssel → Signatur) | `pruefeAbenteuerbuchSeite` |
-| `karte(stand)` | **Karte im Kontor:** je Ziel `KartenOrt` `{ zustand: 'unbekannt' \| 'besucht' \| 'abgeschlossen', gehoben, offen }` aus demselben Stand wie das Buch | |
+| `karte(stand)` | **Karte im Kontor:** je Ziel `KartenOrt` `{ zustand: 'unbekannt' \| 'besucht' \| 'abgeschlossen', angeboten, gehoben, offen, expeditionen }` aus demselben Stand wie das Buch; `angeboten` nennt die Ziele der Reisekarte (`angeboteneZiele`, dieselbe Quelle wie `ausflugsziele`) | |
 | `gegenstandsAngebot(stand)`, `ausruestung(stand)` | Händlerware mit Preis und Grund; was das Gestüt besitzt | |
 | `kaufeGegenstand(stand, id)` | Händlerware kaufen (gehört dem Gestüt, wird nie verbraucht) | `pruefeGegenstandkauf` |
 | `schatzkarte(seed, id)`, `sichereHinweise(def)` | Karte einer Schatzsuche (nur Kern und Tests), Zahl der Hinweise, die die Kette sicher mitbringt | |

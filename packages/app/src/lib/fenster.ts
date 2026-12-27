@@ -75,7 +75,7 @@ export type FensterAuftrag =
   | { art: 'probe'; wahl: WahlIndex }
   /** Abenteuerbuch (ADR 0024): Seiten je Ausflugsziel, optional bei einem Ziel aufgeschlagen. */
   | { art: 'abenteuerbuch'; ziel?: string }
-  /** Wandkarte im Kontor groß: die Ausflugsziele, die das Gestüt kennt; von dort ins Abenteuerbuch oder in die Stadt. */
+  /** Wandkarte im Kontor groß: alle Ausflugsziele, auch noch nicht besuchte; von dort zum Ausflug, ins Abenteuerbuch oder in die Stadt. */
   | { art: 'karte' }
   /** Werkbank mit Esse im Labor (Teil 3): Rezepte mit Zutaten, Fertigen mit Rückfrage, Gefertigtes. */
   | { art: 'werkbank' }

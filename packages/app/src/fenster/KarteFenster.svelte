@@ -1,9 +1,9 @@
 <!--
-  Wandkarte im Kontor, groß (design/systeme/abenteuer.md, „Karte im Kontor“): die Gegend mit Gestüt und Stadt; jedes
-  Ausflugsziel, an dem das Gestüt war, steht darauf, eines mit gehobenem Schatz mit Kreuz, eines, von dem man nur gehört
-  hat, gestrichelt. Unbekanntes bleibt unbeschriftet – die Karte verrät nicht mehr als das Abenteuerbuch (`karte(stand)`).
+  Wandkarte im Kontor, groß (design/systeme/abenteuer.md, „Karte im Kontor“): die Gegend mit Gestüt und Stadt und
+  alle Ziele, die auch das Ausflugsfenster anbietet: vor dem ersten Besuch blass mit Kreis und „noch nicht besucht“, eines, von dem
+  man nur gehört hat, gestrichelt, eines mit gehobenem Schatz mit Kreuz. Was dort wartet, verrät die Karte nicht (`karte(stand)`).
   Ein Klick auf einen Ort öffnet unterhalb der Karte eine schlanke Aktionszeile (offene Spuren, Drache, Aufbrechen,
-  Expedition planen, Im Buch lesen); die Stadt bleibt über die Karte erreichbar. Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
+  Expedition planen, Im Buch lesen; am noch nicht besuchten Ziel „Ausflug planen“ zum Plan der Jahreszeit); die Stadt bleibt über die Karte erreichbar. Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
 -->
 <script lang="ts">
   import {
@@ -12,6 +12,7 @@
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import AusflugPlanen from '../lib/komponenten/AusflugPlanen.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -112,7 +113,7 @@
         onclick={() => waehleOrt(z.id)}
       >
         {#each z.ort.gehoben as g (g)}<span class="kreuz" aria-hidden="true" data-gehoben={g}>✕</span>{/each}
-        <span class="ziel-name">{z.name}</span>
+        <span class="ziel-name">{#if z.ansicht === 'unbesucht'}<span class="kreis" aria-hidden="true">○</span>{' '}{/if}{z.name}{#if z.ansicht === 'unbesucht'}<span class="ziel-stand">{KARTEN_ANSICHT_TEXT.unbesucht}</span>{/if}</span>
         {#if z.ort.offen}<span class="offen" aria-hidden="true">?</span>{/if}
         {#each z.ort.expeditionen.filter((x) => x.offen) as x (x.id)}<span class="fahne" aria-hidden="true" data-karte-expedition={x.id}>⚑</span>{/each}
       </button>
@@ -145,6 +146,7 @@
           </Aktionsknopf>
         </span>
       {/if}
+      {#if kartenAnsicht(orte[ausgewaehlt]) === 'unbesucht'}<AusflugPlanen art="klein leise" />{/if}
       {#each orte[ausgewaehlt].expeditionen as x (x.id)}
         {#if x.unterwegs}
           <span class="klein leise" data-karte-unterwegs={x.id}>Expedition {x.name}: unterwegs</span>
@@ -165,17 +167,19 @@
     <span><span class="kreuz" aria-hidden="true">✕</span> Schatz gehoben</span>
     <span><span class="offen" aria-hidden="true">?</span> Spur offen</span>
     <span><span class="fahne" aria-hidden="true">⚑</span> Expedition<Info von="expedition" /></span>
+    <span><span class="kreis" aria-hidden="true">○</span> {KARTEN_ANSICHT_TEXT.unbesucht}</span>
     <span>gestrichelt: nur gehört<Info von="wandkarte" /></span>
   </p>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch{#if buchNeu > 0} <span class="abzeichen glut" data-neu>{buchNeu} neu</span>{/if}</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="stadttor" /> In die Stadt</button>
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf" class:leise={vorhaben !== null} type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 
 <style>
   .wandkarte {
+    container-type: inline-size;
     position: relative;
     margin: 0 auto;
     width: min(100%, calc((100svh - 22rem) * 4 / 3));
@@ -252,6 +256,22 @@
     background: var(--papier-hell);
     color: var(--tinte);
   }
+  /* blass über Rand, Schriftton und Schriftgewicht, nicht über Deckkraft: Die Schrift behält ihren Kontrast */
+  .ziel[data-ansicht='unbesucht'] {
+    border-color: var(--tinte-hauch);
+    font-weight: 400;
+    color: var(--tinte-leise);
+  }
+  .ziel-stand {
+    display: block;
+    font: 400 var(--groesse-klein) var(--schrift-text);
+  }
+  /* kleine Karte (große Schrift im niedrigen Fenster): Die Etiketten überdeckten sich; der Kreis und die Legende sagen es */
+  @container (max-width: 26rem) {
+    .ziel-stand {
+      display: none;
+    }
+  }
   .ziel[data-ansicht='gehoert'] {
     border-style: dashed;
     /* deckend: über gemaltem Wasser oder Fels bleibt die Schrift lesbar (Kontrast) */
@@ -270,7 +290,8 @@
     font-weight: 700;
     color: var(--glut-tief);
   }
-  .fahne {
+  .fahne,
+  .kreis {
     font-style: normal;
     color: var(--tinte-leise);
   }
@@ -282,6 +303,7 @@
     flex-wrap: wrap;
     gap: 0.4rem 1.2rem;
     justify-content: center;
+    max-width: none;
     margin: 0.6rem 0 0;
   }
 </style>

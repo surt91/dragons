@@ -7,7 +7,7 @@
  * Alle Namen, Charaktere und Texte sind vorläufig und vom Auftraggeber abzunehmen.
  */
 import type { Disziplin, Liga } from '../id-typen.ts';
-import type { RivaleId } from './wettbewerb.ts';
+import { RIVALEN_IDS, type RivaleId } from './wettbewerb.ts';
 
 /**
  * Charakterzug eines Züchters: bestimmt seine Briefe (`RIVALEN_BRIEFE`). Je Züchter ein eigener Zug, damit sich die
@@ -133,6 +133,24 @@ export const LAUFBAHN = {
   abschied: { name: 'im letzten Jahr', ligenTiefer: 0, saettigung: 0.82 },
 } as const satisfies Readonly<Record<Laufbahnphase, LaufbahnDef>>;
 
+/** Die Rivalen-Gestüte mit Züchter, in der Reihenfolge von `RIVALEN`. */
+export const RIVALEN_MIT_GESICHT: readonly RivaleId[] = RIVALEN_IDS.filter((id) => ZUECHTER[id] !== null);
+
+/**
+ * Verhältnis zu einem Rivalen mit Züchter (ADR 0049): Punkte, die nur durch Taten wachsen, höchstens
+ * `VERHAELTNIS_HOECHSTENS`. Die Stufe zeigt das Dossier; Schwellen vorläufig, abzunehmen.
+ */
+export const VERHAELTNIS_STUFEN = ['bekannt', 'geschaetzt', 'befreundet'] as const;
+export type Verhaeltnisstufe = (typeof VERHAELTNIS_STUFEN)[number];
+
+export const VERHAELTNIS_STUFE = {
+  bekannt: { name: 'bekannt', ab: 0 },
+  geschaetzt: { name: 'geschätzt', ab: 3 },
+  befreundet: { name: 'befreundet', ab: 8 },
+} as const satisfies Readonly<Record<Verhaeltnisstufe, { readonly name: string; readonly ab: number }>>;
+
+export const VERHAELTNIS_HOECHSTENS = 12;
+
 /**
  * Aushängeschilder: `jahre` aktive Spieljahre je Drache (erstes Jahr jung, letztes Jahr Abschied, dazwischen auf der
  * Höhe); wann die Laufbahn des ersten beginnt, folgt je Gestüt aus dem Weltsamen. Beim ersten Start sind sie
@@ -155,9 +173,10 @@ export const AUSHAENGESCHILD = {
 
 /**
  * Wozu ein Züchter schreibt. `ligasieg` und `liganiederlage` (ADR 0033): nach dem direkten Ligakampf gegen sein Gestüt –
- * ein eigener Sieg gegen seinen Kämpfer bzw. eine Niederlage gegen sein Aushängeschild.
+ * ein eigener Sieg gegen seinen Kämpfer bzw. eine Niederlage gegen sein Aushängeschild. `festdank` (ADR 0049): Dank eines
+ * Gasts nach dem eigenen Hoffest. `tausch` (ADR 0053): Begleitbrief zum getauschten Ei.
  */
-export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung';
+export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung' | 'festdank' | 'tausch';
 
 /** Je Anlass: Zählt der Brief zur Grenze `RIVALEN_POST.jeRivaleUndJahr`? Abschied und Vorstellung kommen ohnehin einmal je Aushängeschild. */
 export const RIVALEN_ANLASS = {
@@ -167,6 +186,8 @@ export const RIVALEN_ANLASS = {
   liganiederlage: { zaehltZurGrenze: true },
   abschied: { zaehltZurGrenze: false },
   vorstellung: { zaehltZurGrenze: false },
+  festdank: { zaehltZurGrenze: false },
+  tausch: { zaehltZurGrenze: false },
 } as const satisfies Readonly<Record<RivalenAnlass, { readonly zaehltZurGrenze: boolean }>>;
 
 /**
@@ -305,12 +326,36 @@ export type BriefFassungen = readonly [BriefVorlage, ...BriefVorlage[]];
  * Briefe je Charakterzug und Anlass, je Anlass eine oder mehrere Fassungen (Ton: Alltag, siehe texte-und-hilfen.md).
  * Platzhalter: `{name}`, `{er}`, `{ihn}`, `{ihm}` für den Drachen des Rivalen (bei der Vorstellung der Nachfolger),
  * `{vorgaenger}`, `{unser}` (Rufname des eigenen Drachen), `{gegner}` (sein Kämpfer im Ligakampf), `{gestuet}` (eigenes
- * Gestüt), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}`
+ * Gestüt), `{partner}` (beim Tausch das andere Elternteil des Eis), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}`
  * („beim Frühlingsfest“), `{liga}` (Liga des Nachfolgers im ersten Jahr). Grußformel und Unterschrift setzt der Kern
  * darunter. Glückwünsche passen zu jeder Disziplin; vom Kämpfen sprechen nur die Briefe zum Ligakampf.
  */
 export const RIVALEN_BRIEFE = {
   stolz: {
+    tausch: [
+      {
+        betreff: 'Ein Ei aus unserem Haus',
+        text: 'In diesem Ei steckt Haus Ammerland: Es stammt von {name} und {partner}. Behandle es entsprechend.\n\n'
+          + 'Dein Ei liegt schon im Nest, neben den unseren. Das gestatte ich nicht jedem.',
+      },
+      {
+        betreff: 'Unser Tausch',
+        text: 'Das Ei von {name} und {partner} ist bei dir. So etwas verlässt unser Haus selten.\n\n'
+          + 'Deines wird hier aufwachsen, wie es sich gehört. Enttäusche unser Stammbuch nicht.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Dank aus Haus Ammerland',
+        text: 'Ich habe schon schlechter organisierte Feste bei Hofe erlebt. Dein Hoffest war würdig, und die Tafel ließ nichts zu wünschen übrig.\n\n'
+          + 'Haus Ammerland dankt für die Einladung. Wir vergessen so etwas nicht.',
+      },
+      {
+        betreff: 'Ein gelungenes Fest',
+        text: 'Auf {gestuet} weiß man, wie man Gäste empfängt. Das ist seltener, als du denkst.\n\n'
+          + 'Ich habe mich nicht einen Augenblick gelangweilt. Mehr sage ich dazu nicht.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Glückwunsch aus Haus Ammerland',
@@ -377,6 +422,30 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   altmeister: {
+    tausch: [
+      {
+        betreff: 'Ei gegen Ei',
+        text: '{name} und {partner} sind die Eltern. Mehr musst du nicht wissen.\n\n'
+          + 'Halte es warm und dreh es nicht zu oft. Deines liegt bei mir am Feuer, da liegt es gut.',
+      },
+      {
+        betreff: 'Vom Brutfeuer',
+        text: 'Das Ei von {name} und {partner} ist gut angekommen, hoffe ich. Gute Linie, ruhiges Blut.\n\n'
+          + 'Dein Ei gefällt mir. Ich sage dir, wenn etwas daraus wird.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Dank vom Brutfeuer',
+        text: 'Es war ein schöner Tag auf {gestuet}. Gutes Essen, ruhige Drachen und Leute, die einander zuhören.\n\n'
+          + 'So sollte es öfter sein. Danke, dass du an mich gedacht hast.',
+      },
+      {
+        betreff: 'Gut heimgekommen',
+        text: 'Wir sind gut heimgekommen. Unterwegs habe ich an die alten Hoffeste gedacht, die es früher überall gab.\n\n'
+          + 'Schön, dass du eines ausrichtest. Mein Feuer brennt auch für dich.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Gut gemacht',
@@ -442,6 +511,30 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   ehrgeizig: {
+    tausch: [
+      {
+        betreff: 'Der Tausch ist eingetragen',
+        text: 'Eltern: {name} und {partner}. Ich habe alles notiert, damit später niemand streitet.\n\n'
+          + 'Dein Ei bekommt bei uns einen festen Platz im Plan. Mal sehen, wessen Tier zuerst gewinnt.',
+      },
+      {
+        betreff: 'Ei gegen Ei, sauber abgerechnet',
+        text: 'Du hast jetzt ein Ei von {name} und {partner}. Mach etwas daraus, sonst ärgere ich mich.\n\n'
+          + 'Was aus deinem schlüpft, trainiere ich selbst. Wir sehen uns im Ring.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Notiert',
+        text: 'Ich habe mir bei deinem Hoffest vieles notiert. Die Bahn war sauber, die Zeiten stimmten, das Essen auch.\n\n'
+          + 'Danke für die Einladung. Nächstes Mal komme ich früher und schaue mir deine Ställe an.',
+      },
+      {
+        betreff: 'Kaltfurt bedankt sich',
+        text: 'Auf {gestuet} zu starten ist etwas anderes, als dir auf dem Festplatz zu begegnen. Ich weiß jetzt, wogegen ich arbeite.\n\n'
+          + 'Das war großzügig von dir. Danke.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Diesmal du',
@@ -506,6 +599,30 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   gelehrt: {
+    tausch: [
+      {
+        betreff: 'Ein Ei für deine Aufzeichnungen',
+        text: 'Das Ei stammt von {name} und {partner}. Ich hätte zu gern gesehen, was daraus schlüpft, aber nun ist es an dir.\n\n'
+          + 'Deines liegt vor mir auf dem Tisch, und ich habe schon zwei Seiten über die Schale geschrieben.',
+      },
+      {
+        betreff: 'Zwei Linien, zwei Eier',
+        text: '{name} und {partner} sind die Eltern deines neuen Eis. Bewahre den Zettel auf, sonst fehlt er dir später im Stammbaum.\n\n'
+          + 'Über dein Ei freue ich mich sehr. Fremde Linien sind mir die liebsten.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Dank und drei Seiten Notizen',
+        text: 'Ich habe auf deinem Hoffest mehr gelernt als in einem Winter am Schreibtisch. Selten sieht man so viele Linien an einem Ort.\n\n'
+          + 'Herzlichen Dank für die Einladung. Meine Tabellen stehen dir jederzeit offen.',
+      },
+      {
+        betreff: 'Eine erfreuliche Beobachtung',
+        text: 'Drachen sind gelassener, wenn ihre Züchter gut gegessen haben. Dein Hoffest hat das eindeutig belegt.\n\n'
+          + 'Ich danke dir herzlich und hoffe auf eine Wiederholung. Ein einzelner Befund genügt ja nie.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Eine Frage zu {unser}',
@@ -571,6 +688,30 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   gemuetlich: {
+    tausch: [
+      {
+        betreff: 'Ein Ei von Hof zu Hof',
+        text: 'Die Enkel haben das Ei von {name} und {partner} eigenhändig in Stroh gepackt. Hoffentlich ist es heil bei dir angekommen.\n\n'
+          + 'Deines liegt bei uns am warmen Ofen. Wenn es schlüpft, gibt es Kuchen.',
+      },
+      {
+        betreff: 'Getauscht ist getauscht',
+        text: 'Jetzt habt ihr auf {gestuet} auch etwas von {name} und {partner}. Das freut mich mehr als jeder Pokal.\n\n'
+          + 'Auf dein Ei passt meine Frau persönlich auf. Besser kann es nicht liegen.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Was für ein Fest bei dir',
+        text: 'Meine Frau redet noch immer von eurem Kuchen, und die Enkel wollen am liebsten gleich zurück nach {gestuet}.\n\n'
+          + 'Danke für den schönen Tag. Bei uns steht immer ein Becher Most für dich bereit.',
+      },
+      {
+        betreff: 'Dank von Hof Wolkenweid',
+        text: 'Ich bin als Letzter gegangen, das hast du sicher gemerkt. Es war einfach zu gemütlich.\n\n'
+          + 'Hab Dank für alles. Nachbarn wie dich wünscht man sich.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Herzlichen Glückwunsch',

@@ -42,6 +42,9 @@ export const FENSTER: Eintrag[] = [
   ['16b-kinderstube-leer', '?demo=ausgebaut#/bruthaus?fenster=kinderstube'],
   ['17-standardtafel', '?demo=ausgebaut#/kontor?fenster=standardtafel:funkendrache:D3'],
   ['18-jahreswertung', '?demo=ausgebaut#/kontor?fenster=jahreswertung'],
+  ['18b-chronik', '?demo=zucht#/kontor?fenster=chronik'],
+  ['18c-chronik-1280', '?demo=zucht#/kontor?fenster=chronik', [1280, 720]],
+  ['18d-chronik-leer', '?demo=start#/kontor?fenster=chronik'],
   ['19-freie-box', '?demo=ausgebaut#/stall?fenster=freieBox'],
   ['20-ei', '?demo=zucht#/bruthaus?fenster=ei:gelege'],
   ['21-eierkiste', '?demo=zucht#/bruthaus?fenster=eierkiste'],
@@ -216,6 +219,11 @@ export const FENSTER: Eintrag[] = [
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`59p-karte-lesen-${b}x${h}`, '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut', [b, h], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }]),
   ['59q-karte-lesen-spuernase', '?demo=abenteuer#/minispiele?spiel=karte-wrack&hinweise=sicher&spuernase=2&test=gut', [1600, 900], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }],
   ['59r-kraemer-ausruestung', '?demo=abenteuer#/stadt?fenster=kraemer'],
+  // Ankauf beim Krämer (ADR 0055): Ware bereit, ganze Ausrüstung im Besitz; Hinweis bei der Wahl des Ausflugsziels
+  ['59r2-kraemer-ankauf', '?demo=kraemer#/stadt?fenster=kraemer'],
+  ['59r3-kraemer-ankauf-1280', '?demo=kraemer#/stadt?fenster=kraemer', [1280, 720]],
+  ['59r4-kraemer-ausflugsziel', '?demo=kraemer#/box/D1?fenster=ausflug:D1'],
+  ['59r5-kraemer-ausflugsziel-1280', '?demo=kraemer#/box/D1?fenster=ausflug:D1', [1280, 720]],
   // Abenteuer Teil 3 (ADR 0025, Vorführstand `expedition`): Werkbank, Planung, Abenteuerbuch und Karte mit Expeditionen,
   // der Drache D1 unterwegs (Stall, Box, Steckbrief), Briefe von unterwegs und der Rückkehr
   ['59s-werkbank', '?demo=expedition#/labor?fenster=werkbank'],
@@ -232,6 +240,10 @@ export const FENSTER: Eintrag[] = [
   ['59y-steckbrief-unterwegs', '?demo=expedition#/stall?fenster=steckbrief:D1'],
   ['59z-brief-unterwegs', '?demo=expedition#/kontor?fenster=brief:unterwegs'],
   ['59z2-brief-rueckkehr', '?demo=expedition#/kontor?fenster=brief:rueckkehr'],
+  // Wildfang-Reisen (ADR 0051, Vorführstand `wildfang`): Region in der Pause, freie Reise, Buch
+  ['59z4-wildfang-pause', '?demo=wildfang#/kontor?fenster=expedition:glutkluefte'],
+  ['59z5-wildfang-planung-1280', '?demo=wildfang#/kontor?fenster=expedition:steinmoor', [1280, 720]],
+  ['59z6-abenteuerbuch-wildfang', '?demo=wildfang#/kontor?fenster=abenteuerbuch:ruinen'],
   ['59z3-bauplaene-werkbank', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
   // „abenteuer Buch ist abgeschnitten“ (Rückmeldung 2026-11-17): das Buch in allen Prüfformaten, auch mit Expeditionen
   ...(([[1280, 720], [1920, 1080], [2560, 1080]] as [number, number][]).flatMap(([b, h]): Eintrag[] => [
@@ -260,6 +272,34 @@ export const FENSTER: Eintrag[] = [
   ['66h-rivalen-brief', '?demo=rivalen#/kontor?fenster=brief:rivale'],
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`66h-rivalen-brief-${b}x${h}`, '?demo=rivalen#/kontor?fenster=brief:rivale', [b, h]]),
   ['66i-rivalen-jahreswertung', '?demo=rivalen#/kontor?fenster=jahreswertung'],
+  // Eigenes Hoffest (ADR 0049): Einladung, Kalender, Fest am Anschlagbrett
+  ['66k-hoffest-einladung', '?demo=rivalen#/kontor?fenster=hoffest'],
+  ['66l-hoffest-einladung-1280', '?demo=rivalen#/kontor?fenster=hoffest', [1280, 720]],
+  ['66m-hoffest-kalender', '?demo=hoffest#/kontor?fenster=kalender'],
+  ['66n-hoffest-anschlagbrett', '?demo=hoffest#/stadt?fenster=anschlagbrett'],
+  // Zuchttausch (ADR 0053): Dossier mit Angebot, Tausch mit zwei Eiern zur Wahl und mit einem, gesperrt
+  ['66o-zuchttausch-dossier', '?demo=zuchttausch#/kontor?fenster=rivale:ammerland'],
+  ['66p-zuchttausch-befreundet', '?demo=zuchttausch#/kontor?fenster=zuchttausch:ammerland'],
+  ['66q-zuchttausch-befreundet-1280', '?demo=zuchttausch#/kontor?fenster=zuchttausch:ammerland', [1280, 720]],
+  ['66r-zuchttausch-geschaetzt', '?demo=zuchttausch#/kontor?fenster=zuchttausch:wolkenweid'],
+  ['66s-zuchttausch-zu', '?demo=rivalen#/kontor?fenster=zuchttausch:ammerland'],
+  // Besuch auf dem Gestüt (ADR 0054): Ankündigung, Wunsch, Pinnwand, Moment
+  ['66o-besuch', '?demo=besuch#/kontor?fenster=besuch'],
+  ['66p-besuch-1280', '?demo=besuch#/kontor?fenster=besuch', [1280, 720]],
+  ['66q-besuch-brief', '?demo=besuch#/kontor?fenster=brief:besuch'],
+  ['66r-besuch-pinnwand', '?demo=besuch#/kontor?fenster=pinnwand'],
+  ['66s-besuch-moment', '?demo=besuchMoment#/kontor?fenster=besuch'],
+  ['66t-besuch-moment-1280', '?demo=besuchMoment#/kontor?fenster=besuch', [1280, 720]],
+  // Szenario (ADR 0056): Auswahl, laufendes Ziel, Pinnwand, Schlussfenster, Halt
+  ['66u-szenario', '?demo=szenario#/kontor?fenster=szenario'],
+  ['66u-szenario-1280', '?demo=szenario#/kontor?fenster=szenario', [1280, 720]],
+  ['66u-szenario-pinnwand', '?demo=szenario#/kontor?fenster=pinnwand'],
+  ['66u-szenario-geschafft', '?demo=szenarioGeschafft#/kontor?fenster=szenario'],
+  ['66u-szenario-geschafft-1280', '?demo=szenarioGeschafft#/kontor?fenster=szenario', [1280, 720]],
+  ['66u-szenario-verfehlt', '?demo=szenarioVerfehlt#/kontor?fenster=szenario'],
+  ['66u-szenario-halt', '?demo=szenarioVerfehlt#/hof?fenster=halt', [1280, 720]],
+  ['66u-szenario-wahl', '?demo=start&seed=7#/hof?fenster=gruenden:szenario'],
+  ['66u-szenario-wahl-1280', '?demo=start&seed=7#/hof?fenster=gruenden:szenario', [1280, 720]],
   ['66j-rivalen-karte-unbekannt', '?demo=start#/kontor?fenster=rivale:glutgrund'],
   // Himmelsdrache (ADR 0029, Vorführstand `himmelsdrache`): Händlerin, Händlerhof, Deckkatalog, Standardtafel, Handbuch,
   // Stall, Box, Bruthaus, Kinderstube, Steckbrief, Anschlagbrett, Rivalin Kaltfurt, Flugrennen ohne Flügel

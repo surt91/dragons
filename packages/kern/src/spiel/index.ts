@@ -86,7 +86,7 @@ export {
   REZEPTE, REZEPT_IDS, WERKBANK_TEXTE, WERKBANK_SZENEN, type RezeptDef, type RezeptId, type RezeptErgebnis,
 } from './daten/werkbank.ts';
 export {
-  EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION, EXPEDITION_TEXTE, EINFLUSS_NAMEN, GUETE_NAMEN, WERTE_STUFEN, type ExpeditionDef,
+  EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION, EXPEDITION_TEXTE, EINFLUSS_NAMEN, GUETE_NAMEN, WERTE_STUFEN, WILDFANGREISE, type ExpeditionDef,
   type ExpeditionId, type ExpeditionErfolgDef, type ExpeditionZugabeDef, type EinflussArt,
 } from './daten/expeditionen.ts';
 export {
@@ -105,7 +105,7 @@ export {
 } from './unterwegs.ts';
 export {
   KEINE_AUFTRAEGE, auftraegeVon, deckrechteVon, aktiveLieferauftraege, angenommeneLieferauftraege, aktiveDeckanfragen,
-  trifftFarbfamilie, erfuelltWunsch, erfuelltAuftrag, wunschText, auftragWuenscheText, dreingabeText, auftragLohnText,
+  trifftFarbfamilie, erfuelltWunsch, erfuelltAuftrag, trifftAussehen, wunschText, auftragWuenscheText, dreingabeText, auftragLohnText,
   passendeDrachenFuerAuftrag, auftragInfo, deckanfrageInfo,
   pruefeAuftragAnnehmen, nehmeAuftragAn, lehneAuftragAb, gebeAuftragAuf, pruefeAuftragLiefern, liefereAuftrag,
   pruefeDeckanfrageAnnehmen, nehmeDeckanfrageAn, lehneDeckanfrageAb, verbraucheDeckrecht, auftraegeImWochenwechsel,
@@ -124,7 +124,10 @@ export {
   type WunschzielArt, type WunschzielStand, type WunschzielStufe,
 } from './wunschziele.ts';
 export { WUNSCHZIEL_ARTEN, WUNSCHZIEL_ART_NAME } from './daten/wunschziele.ts';
-export { CHRONIK } from './daten/chronik.ts';
+export {
+  chronik, chronikJahre, type ChronikAbschied, type ChronikBild, type ChronikGeburt, type ChronikMoment, type ChronikSeite,
+} from './chronik.ts';
+export { CHRONIK, CHRONIK_MOMENT_ARTEN, type ChronikMomentArt } from './daten/chronik.ts';
 export { BINDUNGSMOMENTE, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENT_ABSENDER, type MomentWesen } from './daten/bindungsmomente.ts';
 export { HALTE, HALT_TEXTE } from './daten/halte.ts';
 export {
@@ -205,7 +208,7 @@ export {
 } from './bindungsmomente.ts';
 export {
   gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBrutmodus, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
-  eiPreis, kennzeichenFuer, rufFaktor, bemerkenswerteMutation,
+  eiPreis, eiErloes, kennzeichenFuer, rufFaktor, bemerkenswerteMutation,
 } from './zucht.ts';
 export {
   verpaareDrachen, pruefeVerpaarung, verpaarungsvorschau, type Verpaarungsergebnis, type Verpaarungsvorschau,
@@ -253,7 +256,7 @@ export {
 } from './aufzucht.ts';
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, veranstaltungsArt, grundname, type VeranstaltungsArt, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
-  festtagVorschau, naechsterAnlass, type NaechsterAnlass, rennart, rennformatVon, schauformatVon, schiessformatVon, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, meisterschaftsWoche, naechsteMeisterschaft,
+  festtagDerWoche, naechsterFesttagFuer, festtagVorschau, naechsterAnlass, type NaechsterAnlass, rennart, rennformatVon, schauformatVon, schiessformatVon, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, meisterschaftsWoche, naechsteMeisterschaft,
   type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
@@ -325,6 +328,7 @@ export {
 } from './daten/trophaeenzimmer.ts';
 export {
   ZUECHTER, LAUFBAHN, AUSHAENGESCHILD, RIVALEN_POST, RIVALEN_BRIEFE, RIVALEN_ANLASS, BEGEGNUNGS_ANLAESSE, BEGEGNUNG_LABEL, RIVALEN_VORSTELLUNG,
+  VERHAELTNIS_STUFEN, VERHAELTNIS_STUFE, VERHAELTNIS_HOECHSTENS, type Verhaeltnisstufe,
   type ZuechterDef, type Charakterzug, type Laufbahnphase, type LaufbahnDef, type RivalenAnlass, type BriefVorlage,
   type BegegnungsAnlass, type VorstellungsVorlage,
 } from './daten/rivalen.ts';
@@ -336,6 +340,33 @@ export {
   type RivalenBegegnung, type RivalenBilanz, type RivalenKarte, type RivalenVorstellung,
 } from './rivalen.ts';
 export { rivalenPost } from './rivalen-post.ts';
+/** Besuch auf dem Gestüt (ADR 0054). */
+export {
+  besuchInfo, offenerBesuch, besuchBis, besuchsRivale, besuchsWunschText, erfuelltBesuchswunsch, pruefeBesuchZeigen, zeigeBesuch, pruefeBesuchAbsagen, sageBesuchAb,
+  type BesuchInfo, type BesuchsKandidat, type BesuchsStatus,
+} from './besuch.ts';
+export { BESUCH_REGELN, BESUCH_GAESTE, BESUCH_GAESTE_IDS, type BesuchsGast, type BesuchsWunsch } from './daten/besuch.ts';
+/** Verhältnis zu den Rivalen und eigener Festtag (ADR 0049). */
+export { rivalenVerhaeltnis, verhaeltnisMindestens, mitVerhaeltnis, type RivalenVerhaeltnis } from './rivalen-verhaeltnis.ts';
+export {
+  festkosten, festRuf, naechsterFesttermin, moeglicheGaeste, festGrund, festStufeGrund, pruefeEigenesFest, richteFestAus, angesetztesFest, type Festkosten,
+} from './eigenes-fest.ts';
+/** Szenario-Modus (ADR 0056). */
+export { szenarioInfo, szenarioKarte, szenarioKarten, szenarioZielText, zielErreicht, type SzenarioInfo, type SzenarioKarte } from './szenario.ts';
+export {
+  SZENARIEN, SZENARIO_IDS, SZENARIO_STUFEN, type SzenarioDef, type SzenarioId, type SzenarioStufe, type SzenarioZiel,
+} from './daten/szenarien.ts';
+/** Ankauf beim Krämer (ADR 0055). */
+export { kraemerGesuch, kraemerAnkauf, pruefeFundverkauf, verkaufeFunde, type KraemerGesuch, type KraemerAnkauf } from './kraemer.ts';
+export { KRAEMER_ANKAUF, type KraemerWare, type KraemerZiel } from './daten/kraemer.ts';
+/** Zuchttausch mit Rivalen (ADR 0053). */
+export { TAUSCH } from './daten/zuchttausch.ts';
+export {
+  tauschGrund, tauschangebot, gegengaben, pruefeGegengabe, pruefeZuchttausch, tauscheEi, type Tauschangebot, type TauschEiInfo,
+} from './zuchttausch.ts';
+export {
+  FEST_STUFEN, FEST_STUFE, FEST_ARTEN, FEST_ART, FEST_NAME, FEST_VORLAUF, type FestStufe, type FestStufeDef, type FestArt, type FestArtDef, type Ausschreibung,
+} from './daten/eigenes-fest.ts';
 export {
   PINNWAND, PINNWAND_ART, PINNWAND_ARTEN, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_BRIEF, ZETTELFORMEN, AUSSCHNITT_ANLAESSE, AUSSCHNITT_TEXTE,
   PINNWAND_TEXTE, ZIEL_AB, ZIEL_ARTEN, type ZielArt, type PinnwandArt, type PinnwandGruppe, type Zettelform, type AusschnittAnlass,

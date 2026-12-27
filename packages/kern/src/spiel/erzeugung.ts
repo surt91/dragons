@@ -72,6 +72,25 @@ export function idealAllele(
 }
 
 /**
+ * Seltene Allele einer Art (Wildfang-Reisen, ADR 0051): `anzahl` zufällige Loci aus `loci`, an denen die Art ein Allel
+ * bis zur Häufigkeit `seltenBis` kennt, mischerbig mit dem häufigsten Allel. Für `WildtierOptionen.genotypen`.
+ */
+export function selteneAllele(
+  art: SpielArt, z: Zufall, anzahl: number, regel: { readonly loci: readonly LocusId[]; readonly seltenBis: number },
+): Record<LocusId, AllelId[]> {
+  const offen = regel.loci.flatMap((locus): { locus: LocusId; allele: AllelId[] }[] => {
+    const allele = Object.entries(artFrequenzen(art, GEN_KATALOG.nachId[locus]!)).filter(([, p]) => p > 0 && p <= regel.seltenBis).map(([a]) => a);
+    return allele.length > 0 ? [{ locus, allele }] : [];
+  });
+  const genotypen: Record<LocusId, AllelId[]> = {};
+  for (let i = 0; i < anzahl && offen.length > 0; i++) {
+    const { locus, allele } = offen.splice(z.ganzzahl(0, offen.length - 1), 1)[0]!;
+    genotypen[locus] = [z.auswahl(allele), wildtyp(art, locus)];
+  }
+  return genotypen;
+}
+
+/**
  * Ein gesundes Wildtier einer Art (ohne ausgeprägte Erbkrankheit), mit zum Alter passender Entwicklung.
  * Vorlieben stehen fest, Eigenheiten ab dem Halbstarken; alles ist zu Beginn verborgen.
  */

@@ -508,19 +508,21 @@ export function erinnerungen(stand: Spielstand): ErinnerungInfo[] {
   return liste.map((e) => ({ ...e, gemalt: ERINNERUNGSART[e.art].malbar && gemalt.has(e.schluessel), platz: rahmen.get(e.schluessel) ?? null }));
 }
 
+/** Die größten Erfolge zuerst: Meisterschaften vor anderen Festtagen, höhere Liga zuerst, dann der jüngste Sieg. */
+export function vergleicheErfolge(a: Pokal, b: Pokal): number {
+  return Number(b.meisterschaft) - Number(a.meisterschaft)
+    || LIGA_REIHENFOLGE.indexOf(b.liga) - LIGA_REIHENFOLGE.indexOf(a.liga)
+    || b.woche - a.woche
+    || (a.veranstaltungId < b.veranstaltungId ? -1 : a.veranstaltungId > b.veranstaltungId ? 1 : 0);
+}
+
 /**
- * Die größten Erfolge eines Drachen für seine Erinnerung (bis zu `hoechstens` Siege): Meisterschaften vor anderen
- * Festtagen, höhere Liga zuerst, dann der jüngste Sieg.
+ * Die größten Erfolge eines Drachen für seine Erinnerung (bis zu `hoechstens` Siege, `vergleicheErfolge`).
  */
 export function groessteErfolge(stand: Spielstand, drachenId: string, hoechstens: number = ERINNERUNGSWAND.erfolgeHoechstens): Pokal[] {
   return pokale(stand, drachenId)
     .filter((p) => p.platz === 1)
-    .sort((a, b) =>
-      Number(b.meisterschaft) - Number(a.meisterschaft)
-      || LIGA_REIHENFOLGE.indexOf(b.liga) - LIGA_REIHENFOLGE.indexOf(a.liga)
-      || b.woche - a.woche
-      || (a.veranstaltungId < b.veranstaltungId ? -1 : a.veranstaltungId > b.veranstaltungId ? 1 : 0),
-    )
+    .sort(vergleicheErfolge)
     .slice(0, hoechstens);
 }
 

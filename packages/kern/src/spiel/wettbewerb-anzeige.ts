@@ -3,7 +3,7 @@
  * Abfragen, die den Spielstand nicht ändern.
  */
 import { AUSSICHT_STUFEN, DRACHE_IM_FELD, FUEHRUNG_WORTE, KAMPFLIGA, MITTLERE_FUEHRUNG } from './daten/wettbewerb.ts';
-import { type Festtag, type Veranstaltung, festtagInWoche, veranstaltung } from './festtage.ts';
+import { type Festtag, type Veranstaltung, naechsterFesttagFuer, veranstaltung } from './festtage.ts';
 import { eigenerDrache, kalender } from './grundlagen.ts';
 import { type Disziplin, type Korridor, type Liga, type Platzierung, type Spielstand, type StartErgebnis, type TurnierTeilnehmer } from './typen.ts';
 import {
@@ -268,12 +268,10 @@ export interface Anschlagbrett {
  * eigenen Nennungen. Die Aussicht je Drache liefert `startaussicht`, die passende Klasse `veranstaltungFuer`.
  */
 export function anschlagbrett(stand: Spielstand): Anschlagbrett {
-  const heute = festtagInWoche(stand.woche);
-  let f = heute;
-  for (let w = stand.woche + 1; !f; w++) f = festtagInWoche(w);
+  const f = naechsterFesttagFuer(stand);
   const n = nennungen(stand, f.id);
   return {
-    festtag: f, heute: heute !== null, nennungen: n,
+    festtag: f, heute: f.woche === stand.woche, nennungen: n,
     eintraege: f.veranstaltungen.map((v) => ({
       veranstaltung: v,
       zugang: veranstaltungsGrund(stand, v),

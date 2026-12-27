@@ -46,11 +46,17 @@ function expeditionZiel(s: Spielstand): MenueZiel | { grund: string } {
   return { raum: 'kontor', fenster: erste && weitere.length === 0 ? { art: 'expedition', expedition: erste.id } : { art: 'karte' } };
 }
 
+/** Ziel und Frist des laufenden oder entschiedenen Szenarios (ADR 0056). */
+function szenarioZiel(s: Spielstand): MenueZiel | { grund: string } {
+  return s.szenario ? { raum: 'hof', fenster: { art: 'szenario' } } : { grund: 'Dieses Gestüt ist kein Szenario.' };
+}
+
 /** Alle Orte in der Reihenfolge der Leiste (`NAVIGATION`), danach das Trophäenzimmer. Den Namen trägt der Raum. */
 export const MENUE_ORTE: readonly MenueOrt[] = [
   { raum: 'hof', eintraege: [
     { name: 'Sonnenwiese', fenster: { art: 'sonnenwiese' } },
     { name: 'Was ansteht', fenster: { art: 'halt' } },
+    { name: 'Szenario', art: 'szenario', ziel: szenarioZiel },
   ] },
   { raum: 'stall', eintraege: [
     { name: 'Plan der Jahreszeit', fenster: { art: 'jahreszeit' } },
@@ -75,6 +81,7 @@ export const MENUE_ORTE: readonly MenueOrt[] = [
     { name: 'Zuchtnotizbuch', fenster: { art: 'notizbuch' } },
     { name: 'Eigene Zuchtziele', fenster: { art: 'notizbuch', reiter: 'ziele' } },
     { name: 'Ahnengalerie', fenster: { art: 'notizbuch', reiter: 'ahnen' } },
+    { name: 'Gestütschronik', fenster: { art: 'chronik' } },
     { name: 'Standardtafel', fenster: { art: 'standardtafel' } },
     { name: 'Baupläne', fenster: { art: 'bauplaene' } },
     { name: 'Finanzen', fenster: { art: 'finanzen' } },
@@ -138,7 +145,7 @@ export const NICHT_IM_MENUE: { readonly [A in FensterArt]: string | null } = {
   standardtafel: null, bauplaene: null, finanzen: null, kalender: null, karte: null, abenteuerbuch: null, expedition: null,
   aktenschrank: null, handbuch: null, anschlagbrett: null, jahreswertung: null, verbandshaus: null, deckkatalog: null, farbschlag: null,
   haendler: null, geraetehaendler: null, kraemer: null, gesinde: null, atelier: null, training: null, einraeumen: null, truhe: null,
-  schubladenschrank: null,
+  schubladenschrank: null, chronik: null, szenario: null,
   // Abschnitt „Drachen“ (`drachenZiel`)
   steckbrief: null,
   vergleich: AM_DRACHEN, zuwendung: AM_DRACHEN, name: AM_DRACHEN, futterplan: AM_DRACHEN, technik: 'gehört zu einem Drachen: Sattel in der Box oder Plan der Jahreszeit',
@@ -156,6 +163,9 @@ export const NICHT_IM_MENUE: { readonly [A in FensterArt]: string | null } = {
   uebungslauf: 'beginnt an einer Anlage',
   brief: 'gehört zu einem Brief: über die Post',
   rivale: 'gehört zu einem Rivalen: über den Aktenschrank',
+  zuchttausch: 'gehört zu einem Rivalen: über sein Dossier',
+  hoffest: 'gehört zu den Festtagen: über den Wandkalender',
+  besuch: 'gehört zu einem Gast: über Pinnwand oder Brief',
   erinnerung: 'hängt im Trophäenzimmer an der Wand',
   wandstueck: 'hängt im Trophäenzimmer an der Wand',
   stueck: 'gehört zu einem Stück im Trophäenzimmer',

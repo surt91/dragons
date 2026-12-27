@@ -9,7 +9,7 @@ export const HALTE = {
   /** Reihenfolge, wenn mehrere Anlässe zugleich halten (kleiner = zuerst gezeigt). */
   rang: {
     abschied: 0, bindungsmoment: 1, warnung: 2, schlupf: 3, kinderstube: 4, gelege: 6, namenGeben: 7, brief: 8,
-    rivalenBegegnung: 8, verpaarung: 9, farbschlag: 12, festtag: 13, jahreszeit: 14, rueckkehr: 8,
+    rivalenBegegnung: 8, verpaarung: 9, farbschlag: 12, festtag: 13, jahreszeit: 14, rueckkehr: 8, szenario: -1,
   } satisfies Readonly<Record<HaltArt, number>>,
   /** Warnung „Geld“: wenn die Truhe weniger als so viele Wochen der laufenden Kosten deckt (einmal je Jahreszeit). */
   geldWochen: 3,

@@ -22,7 +22,7 @@ import { GEN_KATALOG } from '../genetik/katalog.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
 import type { AllelId, LocusId } from '../genetik/typen.ts';
 import { FARBSCHLAG } from './daten/zucht.ts';
-import { hauptart, idNummer, istEigen } from './grundlagen.ts';
+import { aufzaehlung, hauptart, idNummer, istEigen } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { idealstandardVon } from './standard.ts';
 import { ART_GENITIV, SPIEL_ARTEN } from './daten/arten.ts';
@@ -206,10 +206,6 @@ export function meldeFarbschlagAn(stand: Spielstand, a: FarbschlagAnmeldung): Fa
     ...(ruf.ruf > 0 || ruf.gedeckelt ? { folgen: [...(ruf.ruf > 0 ? [`Ruf +${ruf.ruf}`] : []), ...(ruf.gedeckelt ? ['Kein Ruf mehr aus der Zucht'] : [])] } : {}),
   });
   return { stand: s, farbschlag, ablehnung: null, gebuehr: FARBSCHLAG.gebuehr, rufAenderung: ruf.ruf, rufGedeckelt: ruf.gedeckelt };
-}
-
-function aufzaehlung(namen: readonly string[]): string {
-  return namen.length <= 1 ? (namen[0] ?? '') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
 }
 
 /** Anerkannte Farbschläge (für Standardtafel und Kontor), optional nur einer Art. */

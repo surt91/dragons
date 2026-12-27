@@ -6,7 +6,7 @@ import {
   festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, neuesSpiel, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
   pruefeBehalten, pruefeBesondererTag, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
-  setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
+  setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, WILDFANGREISE, type Drache, type ExpeditionDef, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
   beauftrageUmdekorieren, erstatteUmdekorieren, liefereEntwuerfe, meldePortraet,
   brecheAuf, einladungsDisziplin, FESTTAGE, RIVALEN_BRIEFE, RIVALEN_VORSTELLUNG, AUFTRAGGEBER, DECK_ANFRAGER, beiGestuet, ART_GENITIV,
 } from '../../src/index.ts';
@@ -32,7 +32,7 @@ function saetze(text: string): number {
 
 const BRIEF_WOERTER: Readonly<Record<BriefArt, number>> = {
   zeitraum: 70, einladung: 65, urkunde: 50, verband: 60, ehrung: 50, abschied: 70, mitteilung: 65,
-  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60, auftrag: 75, deckanfrage: 65, abenteuerbrief: 80, ehreneinladung: 70, atelier: 60,
+  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60, auftrag: 75, deckanfrage: 65, abenteuerbrief: 80, ehreneinladung: 70, besuch: 60, atelier: 60,
 };
 const FOLGE_WOERTER = 15;
 const BERICHT_ZEILEN = 7;
@@ -364,8 +364,15 @@ function seltene(): { briefe: Brief[]; namen: Set<string> } {
     const t = fuegeTierHinzu(s, { art: 'glutdrache', geschlecht: 'weiblich', entwicklung, aenderung: { bindung: 60, rufname: 'Glut' } });
     s = { ...t.stand, ausfluege: { ...t.stand.ausfluege, geruechte: ['kristallhoehlen', 'gletscher', 'wildweiden'], gegenstaende: ['seil', 'proviant', 'laterne', 'fernrohr'] } };
     s = { ...s, ausfluege: { ...s.ausfluege, erlebt: { 'wrack-ebbe': { anzahl: 1, ersteWoche: 0, ersterDrache: t.id, gewaehlt: [0], abgeschlossen: 0 } } } };
+    s = { ...s, gebaeude: { ...s.gebaeude, stall: 3 }, gestuet: { ...s.gestuet, ruf: 80 } };
     for (const id of EXPEDITION_IDS) {
       const w = EXPEDITIONEN[id].wochen[0];
+      if ((EXPEDITIONEN[id] as ExpeditionDef).wiederholbar) {
+        // Wildfang-Reisen (ADR 0051): erst nach den wilden Weiden, nur mit trainiertem Begleiter.
+        const trainiert = Object.fromEntries(Object.keys(s.drachen[t.id]!.entwicklung).map((k) => [k, entwicklung === 1 ? 1 : WILDFANGREISE.mindestTraining])) as Drache['entwicklung'];
+        s = aendereDrache(s, t.id, { entwicklung: trainiert, bindung: 60 });
+        s = { ...s, expeditionen: { ...s.expeditionen, erlebt: { ...s.expeditionen.erlebt, wildweiden: { versuche: 1, ersteWoche: 0, ersterDrache: t.id, gelungen: 0 } } } };
+      }
       s = brecheAuf(aendereDrache(s, t.id, { erschoepfung: 0 }), id, t.id, w);
       for (let i = 0; i < w; i++) s = beendeWoche(s).stand;
     }

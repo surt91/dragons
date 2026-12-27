@@ -23,7 +23,7 @@ const BRIEF_LESEN = {
   schlupfbrief: 'Schlupfbrief lesen', auftrag: 'Auftrag lesen', deckanfrage: 'Anfrage lesen', einladung: 'Einladung lesen',
   urkunde: 'Urkunde ansehen', zeitraum: 'Brief lesen', verband: 'Brief lesen', ehrung: 'Brief lesen', abschied: 'Brief lesen',
   mitteilung: 'Brief lesen', halterbrief: 'Brief lesen', bindungsmoment: 'Brief lesen', unterwegs: 'Brief lesen',
-  rueckkehr: 'Brief lesen', rivale: 'Brief lesen', abenteuerbrief: 'Brief lesen', ehreneinladung: 'Einladung lesen', atelier: 'Brief lesen',
+  rueckkehr: 'Brief lesen', rivale: 'Brief lesen', abenteuerbrief: 'Brief lesen', ehreneinladung: 'Einladung lesen', besuch: 'Brief lesen', atelier: 'Brief lesen',
 } as const satisfies Record<BriefArt, string>;
 
 const name = (stand: Spielstand, id: string | undefined): string => {
@@ -74,6 +74,8 @@ export function haltZiel(stand: Spielstand, h: Halt): HaltZiel {
       return h.rivaleId
         ? { fenster: { art: 'rivalenVorstellung', rivaleId: h.rivaleId }, knopf: 'Begegnung ansehen' }
         : { raum: 'kontor', fenster: { art: 'aktenschrank' }, knopf: 'Aktenschrank' };
+    case 'szenario':
+      return { fenster: { art: 'szenario' }, knopf: 'Ausgang ansehen' };
     default:
       return h.ort satisfies never;
   }
@@ -174,6 +176,7 @@ export function haltKurz(stand: Spielstand, h: Halt): string {
     case 'bindungsmoment': return 'Bindungsmoment';
     case 'rueckkehr': return `${name(stand, h.drachenId)}: zurück`;
     case 'rivalenBegegnung': return h.rivaleId ? rivalenGestuet(h.rivaleId) : 'Begegnung';
+    case 'szenario': return 'Szenario entschieden';
     default: return h.art satisfies never;
   }
 }

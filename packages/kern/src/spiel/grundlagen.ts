@@ -605,6 +605,11 @@ export function gibZuwendungFrei(stand: Spielstand, drachenId: string, grund: st
 
 // ---------------------------------------------------------------- Texte und Zeitraum
 
+/** „A“, „A und B“, „A, B und C“. */
+export function aufzaehlung(namen: readonly string[]): string {
+  return namen.length <= 1 ? (namen[0] ?? '') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
+}
+
 /**
  * Füllt die Platzhalter eines Spieltexts: `{name}` (Rufname, bei unbenannten Schlüpflingen der Platzhaltername), `{er}`/`{Er}` (er/sie), `{ihn}` (ihn/sie), `{ihm}`
  * (ihm/ihr) nach dem Geschlecht des Drachen, dazu beliebige weitere aus `extra` (z. B. `{festtag}`).

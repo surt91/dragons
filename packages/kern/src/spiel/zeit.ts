@@ -16,11 +16,13 @@ import { HALTE, HALT_TEXTE } from './daten/halte.ts';
 import { DISZIPLIN } from './daten/wettbewerb.ts';
 import { saisonSchluessel } from './drachenleben.ts';
 import { offeneEntscheidungen } from './entscheidungen.ts';
-import { festtagInWoche } from './festtage.ts';
-import {
+import { festtagDerWoche } from './festtage.ts';
+import { aufzaehlung,
   JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, fuelleText, idNummer, kalender, lebensphase,
   unterbringung,
 } from './grundlagen.ts';
+import { szenarioInfo } from './szenario.ts';
+import { SZENARIO_TEXTE } from './daten/szenarien.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
 import { RIVALEN_MIT_GESICHT, rivaleBegegnet, rivalenGestuet, zuechter, zuechterName } from './rivalen.ts';
 import {
@@ -57,7 +59,7 @@ function zustandsHalte(stand: Spielstand, ausgaben: number): Halt[] {
   }
 
   // Festtag: nur, wenn mindestens ein eigener Drache starten könnte.
-  const f = festtagInWoche(stand.woche);
+  const f = festtagDerWoche(stand, stand.woche);
   if (f) {
     const genannt = nennungen(stand, f.id).starts.length > 0;
     if (genannt || festtagNennbar(stand, f.id)) {
@@ -170,6 +172,11 @@ function ereignisHalte(vorher: Spielstand, nachher: Spielstand, bericht: Wochenb
       liste.push(halt('rivalenBegegnung', `rivale:${id}`, text, 'rivale', { rivaleId: id }));
     }
   }
+  const szenario = szenarioInfo(nachher);
+  if (szenario?.ausgang && !vorher.szenario?.ausgang) {
+    const vorlage = { geschafft: SZENARIO_TEXTE.haltGeschafft, verfehlt: SZENARIO_TEXTE.haltVerfehlt }[szenario.ausgang.art];
+    liste.push(halt('szenario', `szenario:${szenario.id}`, fuelleText(vorlage, null, { name: szenario.name }), 'szenario'));
+  }
   return liste;
 }
 
@@ -224,15 +231,11 @@ const BERICHT_RANG = {
   insolvenz: 0, warnung: 1, mangel: 1, abschied: 2, schlupf: 3, taubesEi: 3, eiVerfallen: 3, mutation: 3, bindung: 4,
   wettbewerb: 5, lehrauftrag: 5, personal: 5, phasenwechsel: 6, kinderstube: 6, schlupfbrief: 7, zuchtbuch: 7, eiAbgegeben: 8, neuesJahr: 9,
   besondererTag: 10, entdeckung: 11, notizbuch: 12, markt: 13, jahreszeit: 99, tagewerk: 99, kosten: 99, expedition: 4, werkbank: 10,
-  blessur: 4, auftrag: 6, deckdienst: 6,
+  blessur: 4, auftrag: 6, deckdienst: 6, besuch: 10,
 } as const satisfies Readonly<Record<EreignisArt, number>>;
 
 /** Höchstzahl der Zeilen im Bericht; der Rest wird als „noch N Neuigkeiten“ zusammengefasst. */
 const BERICHT_ZEILEN_MAX = 6;
-
-function aufzaehlung(namen: readonly string[]): string {
-  return namen.length <= 1 ? (namen[0] ?? '') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
-}
 
 /**
  * Zeilen des Berichts (ADR 0016): wenige kurze Zeilen, Wichtiges zuerst, Gleichartiges zusammengefasst – gleiche

@@ -14,6 +14,9 @@ export const POST_MAX = 200;
  */
 export const ZEITRAUM_BRIEFE_MAX = 30;
 
+/** Höchstzahl gespeicherter Briefe, mit denen sich ein Besuch ankündigt (ADR 0054). */
+export const BESUCH_BRIEFE_MAX = 4;
+
 /**
  * Einladungen zu Festtagen, die mindestens so viele Wochen zurückliegen (ein Spieljahr), fallen aus dem Poststapel:
  * Sie gehören zu einem vergangenen Festtag; Urkunden und Ergebnisse bleiben.
@@ -42,6 +45,7 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
   auftrag: { ton: 'alltag', grund: 'Ein Kunde wünscht sich einen bestimmten Drachen aus dem Gestüt.' },
   deckanfrage: { ton: 'alltag', grund: 'Ein befreundetes Gestüt fragt nach einem Deckdienst.' },
   abenteuerbrief: { ton: 'alltag', grund: 'Persönlicher Brief aus einem Abenteuer, etwa von Odila oder Postmeister Fritz.' },
+  besuch: { ton: 'alltag', grund: 'Ein Gast kündigt seinen Besuch an, persönlich.' },
   atelier: { ton: 'alltag', grund: 'Die Malerin meldet, dass Entwürfe oder ein Porträt fertig sind.' },
   ehreneinladung: { ton: 'amtlich', grund: 'Einladung des Königshauses an einen Drachen und seinen Züchter.' },
 };
@@ -121,6 +125,7 @@ export const BRIEF_ANREDE = {
   deckanfrage: 'alltag',
   abenteuerbrief: 'alltag',
   ehreneinladung: 'amtlich',
+  besuch: 'alltag',
   atelier: 'alltag',
 } as const satisfies Readonly<Record<BriefArt, BriefAnredeArt>>;
 
@@ -135,13 +140,14 @@ export const BRIEF_ANREDEN = {
 /**
  * Stapel im Poststapel: Jeder hat eine eigene Grenze und eigene Kennungen (`B<Woche>-<Zeichen><n>`). Briefe der
  * Rivalen (ADR 0027) liegen in einem eigenen Stapel; so verdrängen sie keine andere Post und verschieben keine Kennung,
- * und ein Spiel verläuft mit ihnen wie ohne sie.
+ * und ein Spiel verläuft mit ihnen wie ohne sie. Ebenso die Ankündigungen von Besuchen (ADR 0054).
  */
-export type Poststapel = 'post' | 'rivalen';
+export type Poststapel = 'post' | 'rivalen' | 'besuche';
 
 export const POSTSTAPEL = {
   post: { hoechstens: POST_MAX, kennung: '' },
   rivalen: { hoechstens: RIVALEN_POST.aufbewahren, kennung: 'R' },
+  besuche: { hoechstens: BESUCH_BRIEFE_MAX, kennung: 'G' },
 } as const satisfies Readonly<Record<Poststapel, { readonly hoechstens: number; readonly kennung: string }>>;
 
 /** In welchem Stapel eine Briefart liegt. Vollständig über alle Briefarten. */
@@ -153,5 +159,6 @@ export const BRIEF_STAPEL = {
   deckanfrage: 'post',
   abenteuerbrief: 'post',
   ehreneinladung: 'post',
+  besuch: 'besuche',
   atelier: 'post',
 } as const satisfies Readonly<Record<BriefArt, Poststapel>>;

@@ -16,6 +16,8 @@
  *   (Kern-Regel 7) mit einer Chance, die der Spieler vorher als Einschätzung sieht: aus den zählenden Werten des
  *   Drachen, seinen passenden Wesenszügen, der gewählten Dauer und den früheren Versuchen (`EXPEDITION`).
  * - **Scheitern ist nie endgültig:** Der Drache kommt erschöpft zurück, und der nächste Versuch ist leichter.
+ * - **Wildfang-Reisen** (`wiederholbar`, ADR 0051) gehen immer wieder: nach einer Pause, nur mit trainiertem Begleiter und
+ *   ohne Hilfe durch frühere Versuche (`WILDFANGREISE`). Jeder Versuch hat eigene Ströme, also ein anderes Tier.
  */
 import { neuesGeruechtZeile } from './geruecht-folge.ts';
 import { HORTSTUECKE } from './daten/hortstuecke.ts';
@@ -23,10 +25,11 @@ import { ATTRIBUTE } from '../daten/attribute.ts';
 import { trageEin } from '../abstammung.ts';
 import { GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
 import { WILDFANG } from './daten/wirtschaft.ts';
-import type { SpielArt } from './daten/arten.ts';
+import { SPIEL_ART, type SpielArt } from './daten/arten.ts';
 import { WESEN_ZUG_NAMEN } from './daten/ausfluege.ts';
 import {
-  EINFLUSS_ANZEIGE, EINFLUSS_NAMEN, EXPEDITION, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, GUETE_NAMEN, WERTE_STUFEN, type EinflussArt,
+  EINFLUSS_ANZEIGE, EINFLUSS_NAMEN, EXPEDITION, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, GUETE_NAMEN, WERTE_STUFEN,
+  WILDFANGREISE, type EinflussArt,
   type ExpeditionDef, type ExpeditionErfolgDef, type ExpeditionId, type ExpeditionZugabeDef,
 } from './daten/expeditionen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
@@ -34,12 +37,12 @@ import type { ProbenEinschaetzung } from './abenteuer-probe.ts';
 import { lehrauftragFuer, tagesBindung, zahlText } from './besondere-tage.ts';
 import { reitGrund } from './bindungsmomente.ts';
 import { mitLebensbuch, wesenZuege } from './drachenleben.ts';
-import { erzeugeWildDrache } from './erzeugung.ts';
+import { erzeugeWildDrache, selteneAllele } from './erzeugung.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import {
-  auspraegung, eigeneDrachen, festerZufall, freieBoxen, fuelleText, gibZuwendungFrei, idNummer, istEigen, lebensphase, mitDrache,
+  auspraegung, eigeneDrachen, festerZufall, freieBoxen, fuelleText, gibZuwendungFrei, idNummer, istEigen, kalender, lebensphase, mitDrache,
   mitZeitraumEreignis, zufallsname,
 } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
@@ -48,7 +51,7 @@ import { alleErfuellt, lageVon } from './voraussetzungen.ts';
 import { rezeptFuer } from './werkbank.ts';
 import {
   type Drache, type Ereignis, type ErlebteExpedition, type ExpeditionsGuete, type ExpeditionsStand, type LaufendeExpedition,
-  type Spielstand, Spielfehler,
+  type Leistungsattribut, type Spielstand, Spielfehler,
 } from './typen.ts';
 
 function istExpedition(id: string): id is ExpeditionId {
@@ -60,10 +63,37 @@ function kostenVon(stand: Spielstand, def: ExpeditionDef): number {
   return preisNachGrad(stellwerte(stand), def.kosten);
 }
 
-/** Bekannt: Die Kette ist erfüllt oder sie wurde schon versucht. */
+/** Bekannt: Die Kette ist erfüllt oder sie wurde schon versucht; eine Wildfang-Reise erst nach `WILDFANGREISE.bekanntNach`. */
 function bekannt(stand: Spielstand, id: ExpeditionId): boolean {
   const def: ExpeditionDef = EXPEDITIONEN[id];
-  return expeditionenVon(stand).erlebt[id] !== undefined || alleErfuellt(def.bekannt, stand.ausfluege);
+  const { erlebt } = expeditionenVon(stand);
+  if (erlebt[id] !== undefined) return true;
+  if (def.wiederholbar && erlebt[WILDFANGREISE.bekanntNach]?.gelungen === undefined) return false;
+  return alleErfuellt(def.bekannt, stand.ausfluege);
+}
+
+/** Woche, ab der eine Wildfang-Reise wieder geht, oder `null`, wenn die Region nicht (mehr) ruht. */
+function pauseBis(stand: Spielstand, erlebt: ErlebteExpedition | undefined): number | null {
+  if (erlebt?.zuletzt === undefined) return null;
+  const bis = erlebt.zuletzt + WILDFANGREISE.pauseWochen;
+  return stand.woche < bis ? bis : null;
+}
+
+/** Woche im Jahr, zum Einsetzen in einen Text. */
+function wocheText(woche: number): string {
+  return String(kalender(woche).wocheImJahr);
+}
+
+/** Ruf, den die Reise zu einer seltenen Art verlangt, derselbe wie bei der Händlerin; sonst 0. */
+function noetigerRuf(def: ExpeditionDef): number {
+  const art = def.wiederholbar ? def.erfolg.wildfang?.art : undefined;
+  if (!art) return 0;
+  const v = SPIEL_ART[art].verbreitung;
+  switch (v.art) {
+    case 'verbreitet': return 0;
+    case 'selten': return v.abRuf;
+    default: return v satisfies never;
+  }
 }
 
 /** Stand einer Expedition im Buch und in der Planung. */
@@ -87,6 +117,8 @@ export interface ExpeditionInfo {
   readonly reiten: boolean;
   readonly wochen: readonly number[];
   readonly kosten: number;
+  /** Wildfang-Reise, die immer wieder geht (ADR 0051). */
+  readonly wiederholbar: boolean;
   /** Frühere Versuche. */
   readonly versuche: number;
   /** Erstes Mal (Woche, Drache) und Gelingen, sobald versucht. */
@@ -97,19 +129,27 @@ export interface ExpeditionInfo {
   readonly grund: string | null;
 }
 
-/** Grund ohne Drachen: unbekannt, gelungen, schon jemand unterwegs, Ausrüstung, Geld, Box, Dauer. */
+/** Grund ohne Drachen: unbekannt, gelungen, schon jemand unterwegs, Pause, Ruf, Ausrüstung, Geld, Box, Dauer. */
 function allgemeinerGrund(stand: Spielstand, id: string, wochen?: number): string | null {
   if (!istExpedition(id) || !bekannt(stand, id)) return EXPEDITION_TEXTE.unbekannt;
   const def: ExpeditionDef = EXPEDITIONEN[id];
   const e = expeditionenVon(stand);
-  if (e.erlebt[id]?.gelungen !== undefined) return EXPEDITION_TEXTE.gelungen;
+  if (!def.wiederholbar && e.erlebt[id]?.gelungen !== undefined) return EXPEDITION_TEXTE.gelungen;
   if (e.unterwegs.some((u) => u.expedition === id)) return EXPEDITION_TEXTE.schonUnterwegs;
+  const pause = pauseBis(stand, e.erlebt[id]);
+  if (pause !== null) return fuelleText(EXPEDITION_TEXTE.pause, null, { woche: wocheText(pause) });
+  const ruf = noetigerRuf(def);
+  if (stand.gestuet.ruf < ruf) return fuelleText(EXPEDITION_TEXTE.zuWenigRuf, null, { ruf: String(ruf) });
   const fehlt = def.braucht.filter((g) => !stand.ausfluege.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   if (fehlt.length > 0) return fuelleText(EXPEDITION_TEXTE.fehlt, null, { fehlt: fehlt.join(', ') });
   if (stand.gestuet.geld < kostenVon(stand, def)) return EXPEDITION_TEXTE.zuWenigGeld;
   if ((def.erfolg as ExpeditionErfolgDef).wildfang && freieBoxen(stand) < 1) return EXPEDITION_TEXTE.keineBox;
   if (wochen !== undefined && !def.wochen.includes(wochen)) return EXPEDITION_TEXTE.falscheDauer;
   return null;
+}
+
+function wertName(w: Leistungsattribut): string {
+  return ATTRIBUTE.find((a) => a.id === w)?.name ?? w;
 }
 
 /** Grund, warum dieser Drache nicht aufbrechen kann, oder `null`. */
@@ -123,6 +163,10 @@ function drachenGrund(stand: Spielstand, def: ExpeditionDef, drachenId: string):
   if (def.reiten) {
     const r = reitGrund(d, stand.woche);
     if (r) return fuelleText(EXPEDITION_TEXTE.nurImFlug, null, { grund: r });
+  }
+  if (def.wiederholbar) {
+    const schwach = def.probe.werte.filter((w) => d.entwicklung[w] < WILDFANGREISE.mindestTraining);
+    if (schwach.length > 0) return fuelleText(EXPEDITION_TEXTE.untrainiert, d, { werte: schwach.map(wertName).join(', ') });
   }
   if (d.erschoepfung >= EXPEDITION.erschoepftAb) return fuelleText(EXPEDITION_TEXTE.erschoepft, d);
   if (stand.wettbewerb.offeneStarts.some((s) => s.drachenId === drachenId)) return fuelleText(EXPEDITION_TEXTE.genannt, d);
@@ -187,9 +231,9 @@ function aussicht(stand: Spielstand, def: ExpeditionDef, d: Drache, wochen: numb
   const wert = def.probe.werte.reduce((s, w) => s + a[w], 0) / def.probe.werte.length;
   const zuege = wesenZuege(d).filter((z) => def.probe.wesen.includes(z));
   const mehr = Math.max(0, wochen - def.wochen[0]);
-  const versuchsBonus = Math.min(EXPEDITION.maxVersuchsBonus, EXPEDITION.jeVersuch * Math.max(0, versuche));
+  const versuchsBonus = def.wiederholbar ? 0 : Math.min(EXPEDITION.maxVersuchsBonus, EXPEDITION.jeVersuch * Math.max(0, versuche));
   const posten: Posten[] = [
-    { art: 'werte', was: def.probe.werte.map((x) => ATTRIBUTE.find((y) => y.id === x)?.name ?? x).join(', '), punkte: wert - def.probe.schwierigkeit },
+    { art: 'werte', was: def.probe.werte.map(wertName).join(', '), punkte: wert - def.probe.schwierigkeit },
     ...zuege.map((z): Posten => ({ art: 'wesen', was: WESEN_ZUG_NAMEN[z], punkte: EXPEDITION.jeWesen })),
     ...(mehr > 0 ? [{ art: 'dauer' as const, was: `${wochen} Wochen`, punkte: EXPEDITION.jeWocheMehr * mehr }] : []),
     ...(versuchsBonus > 0 ? [{ art: 'versuche' as const, was: versuche === 1 ? 'ein Versuch' : `${versuche} Versuche`, punkte: versuchsBonus }] : []),
@@ -258,11 +302,12 @@ function info(stand: Spielstand, id: ExpeditionId): ExpeditionInfo {
   const def: ExpeditionDef = EXPEDITIONEN[id];
   const e = expeditionenVon(stand);
   const erlebt = e.erlebt[id] ?? null;
-  const zustand: ExpeditionZustand = erlebt?.gelungen !== undefined ? 'gelungen' : erlebt ? 'versucht' : 'bekannt';
+  // Eine Wildfang-Reise ist nie abgeschlossen, auch wenn sie schon gelungen ist.
+  const zustand: ExpeditionZustand = erlebt?.gelungen !== undefined && !def.wiederholbar ? 'gelungen' : erlebt ? 'versucht' : 'bekannt';
   return {
     id, name: def.name, beschreibung: def.beschreibung, region: def.region, zustand,
     braucht: def.braucht.map((g) => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: stand.ausfluege.gegenstaende.includes(g), werkbank: rezeptFuer(g) !== null })),
-    reiten: def.reiten, wochen: def.wochen, kosten: kostenVon(stand, def), versuche: erlebt?.versuche ?? 0, erlebt,
+    reiten: def.reiten, wochen: def.wochen, kosten: kostenVon(stand, def), wiederholbar: def.wiederholbar === true, versuche: erlebt?.versuche ?? 0, erlebt,
     unterwegs: e.unterwegs.find((u) => u.expedition === id)?.drachenId ?? null,
     grund: allgemeinerGrund(stand, id),
   };
@@ -295,7 +340,7 @@ export function expeditionsPlanung(stand: Spielstand, expeditionId: string, woch
   });
   return {
     expedition: info(stand, expeditionId), wochen: w,
-    werte: def.probe.werte.map((x) => ATTRIBUTE.find((a) => a.id === x)?.name ?? x),
+    werte: def.probe.werte.map(wertName),
     wesen: def.probe.wesen.map((z) => WESEN_ZUG_NAMEN[z]),
     begleitung: EXPEDITION.absender,
     wildfang: (def.erfolg as ExpeditionErfolgDef).wildfang !== undefined,
@@ -365,21 +410,30 @@ function eineExpeditionImWochenwechsel(stand: Spielstand, u: LaufendeExpedition)
   return kehreZurueck(stand, u, d);
 }
 
-/** Ein wildes Tier kommt mit (Erzeuger der Wildtiere wie beim Händler, eigener fester Strom je Expedition). */
+/**
+ * Ein wildes Tier kommt mit (Erzeuger der Wildtiere wie beim Händler, eigener fester Strom je Expedition und Versuch).
+ * Von einer Wildfang-Reise trägt es seltene Allele nach der Güte und seinen Höchsterlös.
+ */
 function bringeWildfang(
-  stand: Spielstand, id: ExpeditionId, w: { readonly art: SpielArt; readonly alterWochen: number }, begleiter: Drache,
+  stand: Spielstand, id: ExpeditionId, w: { readonly art: SpielArt; readonly alterWochen: number }, begleiter: Drache, guete: ExpeditionsGuete,
 ): { stand: Spielstand; zeile: string } {
+  const def: ExpeditionDef = EXPEDITIONEN[id];
   const neuId = `D${stand.naechsteNummer}`;
   const versuch = expeditionenVon(stand).erlebt[id]?.versuche ?? 0;
   const zufall = festerZufall(stand.zufall.seed, `wildfang:${id}:${versuch}`);
-  const tier = erzeugeWildDrache(w.art, zufall, {
+  const genotypen = def.wiederholbar
+    ? selteneAllele(w.art, zufall, WILDFANGREISE.selteneAllele[guete], { loci: WILDFANGREISE.selteneLoci, seltenBis: WILDFANGREISE.seltenBis })
+    : undefined;
+  const wild = erzeugeWildDrache(w.art, zufall, {
     id: neuId, name: zufallsname(zufall), woche: stand.woche, alter: w.alterWochen, herkunft: 'markt',
     kennzeichen: `${WILDFANG.kennzeichenPraefix}-${idNummer(neuId)}`,
     bindung: WILDFANG.bindung, trainiert: WILDFANG.trainiertExpedition, erfahrung: WILDFANG.erfahrung,
+    ...(genotypen ? { genotypen } : {}),
   });
+  const tier: Drache = def.wiederholbar ? { ...wild, hoechsterloes: Math.floor(kostenVon(stand, def) * WILDFANGREISE.hoechsterloesAnteil) } : wild;
   const s: Spielstand = { ...stand, naechsteNummer: stand.naechsteNummer + 1, stammbaum: trageEin(stand.stammbaum, neuId) };
   const mitHerkunft = mitLebensbuch(tier, {
-    woche: stand.woche, art: 'ankunft', text: `Als Wildfang von der Expedition „${EXPEDITIONEN[id].name}“ mitgebracht, mit ${begleiter.rufname}.`,
+    woche: stand.woche, art: 'ankunft', text: `Als Wildfang von der Expedition „${def.name}“ mitgebracht, mit ${begleiter.rufname}.`,
   });
   return { stand: mitDrache(s, mitHerkunft), zeile: fuelleText(EXPEDITION_TEXTE.neuImStall, null, { name: tier.rufname }) };
 }
@@ -460,19 +514,22 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
     }
     s = mitDrache(s, d);
     if (f.wildfang) {
-      const r = bringeWildfang(s, id, f.wildfang, d);
+      const r = bringeWildfang(s, id, f.wildfang, d, guete);
       s = r.stand;
       folgen.push(r.zeile);
     }
-  } else {
+  } else if (!def.wiederholbar) {
     folgen.push(EXPEDITION_TEXTE.neuerVersuch);
   }
+  if (def.wiederholbar) folgen.push(fuelleText(EXPEDITION_TEXTE.wiederAb, null, { woche: wocheText(s.woche + WILDFANGREISE.pauseWochen) }));
   const lag = woranEsLag(a0.posten, guete !== null);
   if (lag) folgen.push(lag);
   s = mitDrache(s, d);
   const erlebt: ErlebteExpedition = {
     versuche: versuche + 1, ersteWoche: alt?.ersteWoche ?? u.aufbruch, ersterDrache: alt?.ersterDrache ?? d.id,
     ...(guete !== null ? { gelungen: s.woche, guete } : alt?.gelungen !== undefined ? { gelungen: alt.gelungen, ...(alt.guete ? { guete: alt.guete } : {}) } : {}),
+    ...(def.wiederholbar ? { zuletzt: s.woche } : {}),
+    ...(def.wiederholbar && alt?.gelungen !== undefined ? { erstmalsGelungen: alt.erstmalsGelungen ?? alt.gelungen } : {}),
   };
   const jetzt = expeditionenVon(s);
   s = mitExpeditionen(s, { ...ohne(jetzt, u), erlebt: { ...jetzt.erlebt, [id]: erlebt } });

@@ -5,6 +5,7 @@
 import { type NeuesSpielOptionen, type Spielstand, neuesSpiel, serialisiere } from '@drachen/kern';
 import { ersetzeAlleDekos, ladeAlleDekos, loescheAtelier } from './atelier-speicher.ts';
 import { lesePortraets } from './bildserver.ts';
+import { aufschriftVon, geschafftesSzenario } from './aufschrift.ts';
 import { ladeHerunter } from './datei.ts';
 import { browserSpeicher, offenerPlatz } from './offener-platz.ts';
 import {
@@ -25,6 +26,8 @@ export interface GestuetEintrag {
   readonly gestuet: string | null;
   readonly woche: number | null;
   readonly gespielt: number | null;
+  /** Name des geschafften Szenarios (ADR 0056). */
+  readonly stern: string | null;
   readonly offen: boolean;
   /** Der Stand lässt sich mit dieser Fassung des Spiels nicht laden. */
   readonly unlesbar: boolean;
@@ -33,17 +36,18 @@ export interface GestuetEintrag {
 const OHNE_NAMEN = 'Gestüt ohne Namen';
 
 async function alsEintrag(p: Platz): Promise<GestuetEintrag> {
-  const basis = { id: p.id, name: p.name, offen: false, unlesbar: false };
+  const basis = { id: p.id, name: p.name, stern: null, offen: false, unlesbar: false };
   if (p.id === offenerPlatz()) {
     const { gestuet, woche } = spiel.stand;
-    return { ...basis, titel: p.name ?? gestuet.name, gestuet: gestuet.name, woche, gespielt: p.aufschrift?.gespielt ?? null, offen: true };
+    return { ...basis, titel: p.name ?? gestuet.name, gestuet: gestuet.name, woche, gespielt: p.aufschrift?.gespielt ?? null, stern: geschafftesSzenario(spiel.stand), offen: true };
   }
   if (p.aufschrift) return { ...basis, titel: p.name ?? p.aufschrift.gestuet, ...p.aufschrift };
   // Ohne Aufschrift (Verzeichnis verloren oder Stand nie lesbar) sagt nur der Stand selbst, was er ist
   try {
     const daten = await ladeDaten(p.id);
-    const { gestuet, woche } = spielstandAusDatei(daten.spielstand);
-    return { ...basis, titel: p.name ?? gestuet.name, gestuet: gestuet.name, woche, gespielt: null };
+    const stand = spielstandAusDatei(daten.spielstand);
+    const { gestuet, woche } = stand;
+    return { ...basis, stern: geschafftesSzenario(stand), titel: p.name ?? gestuet.name, gestuet: gestuet.name, woche, gespielt: null };
   } catch {
     return { ...basis, titel: p.name ?? OHNE_NAMEN, gestuet: null, woche: null, gespielt: null, unlesbar: true };
   }
@@ -79,7 +83,7 @@ async function legeAn(stand: Spielstand, weitere: Omit<PlatzDaten, 'spielstand'>
   const id = neuePlatzId();
   const gelungen = await spiel.wechsle(async (u) => {
     if (dekos.length > 0 && !(await ersetzeAlleDekos(dekos, id))) return 'Die Atelier-Bilder passen nicht in den Browserspeicher.';
-    return legeGestuetAn(u, id, { ...weitere, spielstand: serialisiere(stand) }, { gestuet: stand.gestuet.name, woche: stand.woche, gespielt: Date.now() });
+    return legeGestuetAn(u, id, { ...weitere, spielstand: serialisiere(stand) }, aufschriftVon(stand, Date.now()));
   });
   if (!gelungen && dekos.length > 0) loescheAtelier(id);
   return gelungen;

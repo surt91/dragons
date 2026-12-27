@@ -64,8 +64,10 @@
   const zusatz = $derived(kampfZusatz(kampfModus));
   const wochenBis = $derived(f.woche - s.woche);
 
-  /** Zu Beginn die Liga des ersten eigenen Starts an diesem Festtag, sonst die Dorfliga. */
-  let liga = $state<Liga>(untrack(() => f.veranstaltungen.find((v) => n.starts.some((x) => x.veranstaltungId === v.id))?.liga ?? 'dorf'));
+  /** Ligen, in denen an diesem Festtag etwas läuft; das eigene Hoffest (ADR 0049) hat nur eine. */
+  const ligen = $derived(LIGA_REIHENFOLGE.filter((l) => f.veranstaltungen.some((v) => v.liga === l)));
+  /** Zu Beginn die Liga des ersten eigenen Starts an diesem Festtag, sonst die unterste. */
+  let liga = $state<Liga>(untrack(() => f.veranstaltungen.find((v) => n.starts.some((x) => x.veranstaltungId === v.id))?.liga ?? ligen[0]!));
   /** Zu Beginn die Disziplin des ersten eigenen Starts oder die Meisterschaft des Festtags, sonst die erste verfügbare. */
   let aktiveDisziplin = $state<Disziplin>(
     untrack(() => {
@@ -163,7 +165,7 @@
     }
   }
 
-  const ligaZu = (l: Liga): boolean => s.gestuet.ruf < LIGEN[l].rufMindestens;
+  const ligaZu = (l: Liga): boolean => f.eigenes === null && s.gestuet.ruf < LIGEN[l].rufMindestens;
   /** Unter dem nötigen Ruf, aber ein Ehrengast darf hinein (ADR 0047). */
   const nurEhrengast = (l: Liga): boolean => ligaZu(l) && f.veranstaltungen.some((v) => v.liga === l && veranstaltungsGrund(s, v) === null);
   function zuechterVon(rivale: RivaleId | null): string | null {
@@ -183,18 +185,19 @@
         {:else}
           <span>Anmelden kannst du ab Woche {f.wocheImJahr}<Info von="festtag" />.</span>
         {/if}
+        {#if f.eigenes}<span data-hoffest-gaeste>Deine Gäste<Info von="hoffest" />: {f.eigenes.gaeste.map(zuechterVon).join(', ')}</span>{/if}
         {#if s.einstellungen.assistenzmodus}<span class="abzeichen">Assistenzmodus<Info von="assistenzmodus" /></span>{/if}
       </div>
 
       <div class="reiter" role="tablist" aria-label="Ligen">
-        {#each LIGA_REIHENFOLGE as l (l)}
+        {#each ligen as l (l)}
           <button type="button" role="tab" aria-selected={liga === l} data-liga-reiter={l} onclick={() => (liga = l)}>
             {LIGEN[l].bezeichnung}{#if nurEhrengast(l)}<span class="klein">&nbsp;(nur Ehrengäste)</span>{:else if ligaZu(l)}<span class="klein">&nbsp;(ab Ruf {LIGEN[l].rufMindestens})</span>{/if}
           </button>
         {/each}
       </div>
       <p class="klein ruf">
-        <span>Liga<Info von="liga" /></span> · <span>Dein Ruf: {s.gestuet.ruf}<Info von="ruf" /></span> · <span>Startgebühr {formatGold(LIGEN[liga].startgebuehr)}<Info von="startgebuehr" /></span>
+        <span>Liga<Info von="liga" /></span> · <span>Dein Ruf: {s.gestuet.ruf}<Info von="ruf" /></span> · <span>Startgebühr {formatGold(plakateHier[0]?.eintraege[0]?.veranstaltung.startgebuehr ?? LIGEN[liga].startgebuehr)}<Info von="startgebuehr" /></span>
       </p>
       {#if rufHinweis}<p class="klein ruf"><Piktogramm name="stern" /> {rufHinweis}</p>{/if}
 

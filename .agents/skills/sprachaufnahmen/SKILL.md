@@ -34,7 +34,7 @@ Wünsche in die Beschreibung übersetzen, zum Beispiel:
 ## Texte aufnehmen
 
 1. **Sprechfassung klären:** Text ohne Platzhalter; aus Namen des Drachen wird „dein Drache“, die Anrede entfällt. Der Wortlaut kommt aus den Spieldaten, nicht aus dem Gedächtnis.
-2. **Wichtige Sätze in drei Fassungen** (Seeds 1 bis 3). Fassungen mit Wortfehlern fallen weg, sofern sich nicht nur die Spracherkennung verhört.
+2. **Wichtige Sätze in drei Fassungen** (Seeds 1 bis 3). Fassungen mit Wortfehlern fallen weg, sofern sich nicht nur die Spracherkennung verhört, ebenso alle mit „ENDE ABGESCHNITTEN“.
 3. **Lange Texte am Stück sprechen,** nicht Satz für Satz, damit Stimme und Satzmelodie zusammenhängen.
 4. **Rohaufnahmen bleiben außerhalb von Git** in `input/stimmen-<datum>/` und werden nicht gelöscht.
 

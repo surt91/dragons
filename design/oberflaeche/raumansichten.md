@@ -79,7 +79,7 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 
 | Element | Dynamik |
 |---|---|
-| Gebäude: Stall, Bruthaus, Labor, Kontor, Trainingsplatz, Ahnengalerie, Personalhaus | je in Ausbaustufe 1–3; nicht gebaute Gebäude erscheinen nicht, es gibt keine Bauplätze. Gebaut wird am Bautisch im Kontor (Entscheidung 2026-11-13) |
+| Gebäude: Stall, Bruthaus, Labor, Kontor, Trainingsplatz, Ahnengalerie, Personalhaus | je in Ausbaustufe 1–3; nicht gebaute Gebäude erscheinen nicht, es gibt keine Bauplätze. Gebaut wird am Bautisch im Kontor (Entscheidung 2026-11-13); in Stall, Bruthaus, Labor und Kontor öffnet auch das Titelschild den Ausbau (Auftraggeber 2026-12-26) |
 | Banner und Wappen | ab Stufe 3 Banner mit dem **Gestütswappen**; Farben und Symbol wählt der Spieler zu Beginn, umgesetzt wie bei den Drachen als eingefärbte Graustufen-Sprites |
 | Sonnenwiese | Ruheständler liegen dort in der Sonne |
 | Lieblingsdrache | Ein Drache mit Seelenband streift über das Gelände |

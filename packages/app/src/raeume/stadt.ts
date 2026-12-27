@@ -147,6 +147,7 @@ export const STADT_RAUM: RaumDef = {
   name: 'Stadt',
   zurueck: () => 'hof',
   leistenEintrag: 'stadt',
+  ausbau: null,
   varianten: [...new Set(Object.values(STADT_VARIANTEN))],
   variante: (k) => STADT_VARIANTEN[jahreszeitVon(k.stand)],
   aufbauen: aufbauenStadt,

@@ -1,5 +1,5 @@
 <!--
-  Ausbau eines Gebäudes (Bauschild auf der Übersicht): jetzige und nächste Stufe, Preis, Prüfgrund.
+  Ausbau eines Gebäudes (Titelschild des Raums, Bautisch im Kontor, Anlagen, Labor): jetzige und nächste Stufe, Preis, Prüfgrund.
 -->
 <script lang="ts">
   import { type GebaeudeId, baueAus, gebaeudeInfo } from '@drachen/kern';

@@ -148,6 +148,7 @@ export const HOF_RAUM: RaumDef = {
   name: 'Übersicht',
   zurueck: () => null,
   leistenEintrag: 'hof',
+  ausbau: null,
   varianten: [HOF],
   variante: () => HOF,
   aufbauen: aufbauenHof,

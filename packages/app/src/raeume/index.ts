@@ -1,8 +1,8 @@
 /**
  * Alle Räume des Slice und die Szene zu einem Spielstand. Format der Raumbeschreibung: README.md.
  */
-import { type Spielstand, gebaeudeStufe, trainingsplatz } from '@drachen/kern';
-import type { RaumId } from '../lib/fenster.ts';
+import { type GebaeudeId, type Spielstand, gebaeudeInfo, gebaeudeStufe, trainingsplatz } from '@drachen/kern';
+import { type RaumId, fenster } from '../lib/fenster.ts';
 import { BOX_RAUM } from './box.ts';
 import { BRUTHAUS_RAUM } from './bruthaus.ts';
 import { HAENDLERHOF_RAUM } from './haendlerhof.ts';
@@ -16,7 +16,7 @@ import { TROPHAEENZIMMER_RAUM } from './trophaeenzimmer.ts';
 import { WAECHTERHALLE_RAUM } from './waechterhalle.ts';
 import { hintergrundBilder } from './bilder.ts';
 import { bildSchatten, mitStandlinien } from './ebenen.ts';
-import type { BildId, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
+import type { BildId, Hotspot, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
 export const RAEUME: Readonly<Record<RaumId, RaumDef>> = {
   hof: HOF_RAUM,
@@ -66,6 +66,11 @@ export function sichtbareNavigation(stand: Spielstand): NavigationsEintrag[] {
 
 const kontext = (stand: Spielstand, parameter?: string): RaumKontext => (parameter ? { stand, parameter } : { stand });
 
+/** Das Titelschild führt zum Ausbau, auch auf der höchsten Stufe: Das Fenster zeigt dann die Stufe und „voll ausgebaut“. */
+const ausbauHotspot = (stand: Spielstand, gebaeude: GebaeudeId): Hotspot => ({
+  text: `${gebaeudeInfo(stand, gebaeude).stufenName} – Ausbau ansehen`, aktion: fenster({ art: 'ausbau', gebaeude }), zeiger: 'ansehen',
+});
+
 /** Szene eines Raums; `variante` ersetzt die Variante aus dem Spielstand (Editor). */
 export function szeneFuer(raum: RaumId, stand: Spielstand, parameter?: string, variante?: Variante): Szene {
   const def = RAEUME[raum];
@@ -73,7 +78,10 @@ export function szeneFuer(raum: RaumId, stand: Spielstand, parameter?: string, v
   const v = variante ?? def.variante(k);
   const szene = def.aufbauen(k, v);
   // Standlinien je Anker (`anker.z`) überschreiben die Zeichenreihenfolge
-  return { ...szene, objekte: mitStandlinien(szene.objekte, v.anker) };
+  return {
+    ...szene, objekte: mitStandlinien(szene.objekte, v.anker),
+    ...(def.ausbau ? { titelHotspot: ausbauHotspot(stand, def.ausbau) } : {}),
+  };
 }
 
 /** Wohin „Zurück“ aus einem Raum führt (`null` auf der Übersicht); legt jeder Raum selbst fest. */

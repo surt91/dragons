@@ -372,6 +372,29 @@ body.spiel-aktiv {
   color: var(--tinte);
   filter: var(--schatten-etikett);
 }
+/* führt zum Ausbau (Räume mit `ausbau`): ein Knopf mit kleinem Hammer */
+.raumbuehne > button.raumtitel {
+  background: none;
+  pointer-events: auto;
+  cursor: var(--zeiger-ansehen);
+}
+.raumbuehne > .raumtitel > .raumtitel-zeichen {
+  margin-left: 0.4em;
+  font-size: 0.85em;
+  color: var(--tinte-leise);
+}
+.raumbuehne.alle-zeigen > button.raumtitel {
+  outline: 3px dashed var(--fokus);
+  outline-offset: 3px;
+}
+.raumbuehne > button.raumtitel:is(.aktiv, :focus-visible) {
+  outline: 3px solid var(--fokus);
+  outline-offset: 3px;
+  filter: var(--schatten-etikett-hoch) brightness(1.05);
+}
+.raumbuehne > button.raumtitel:is(.aktiv, :focus-visible) > .raumtitel-zeichen {
+  color: inherit;
+}
 /* vom Ausweichen gesetzt (Buehne.svelte): linke obere Ecke in Bühnenpixeln */
 .raumbuehne > .raumtitel.gelegt {
   transform: none;

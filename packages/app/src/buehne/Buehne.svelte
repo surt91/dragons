@@ -8,7 +8,8 @@
   Über allem liegt, wo der Raum eine hat, seine Einlage (einlagen.ts), etwa das Ziehen im Trophäenzimmer.
 
   Treffertest über die Alphamaske der Bilder bzw. Polygone; Statuszeile und Mauszeiger folgen dem Ziel. Taste H hebt
-  alle Hotspots hervor. Für Tastatur und Bildschirmleser liegt über jedem Hotspot ein unsichtbarer Knopf (Tab, Enter),
+  alle Hotspots hervor. In Räumen mit Ausbau ist auch der Titel ein Hotspot (`szene.titelHotspot`).
+  Für Tastatur und Bildschirmleser liegt über jedem Hotspot ein unsichtbarer Knopf (Tab, Enter),
   zusammen eine Liste „Dinge im Raum“.
 -->
 <script lang="ts">
@@ -73,7 +74,7 @@
   /** Gemeldete Lagen der Figuren, mit dem Raum-Schlüssel (`ort|id`), damit alte Lagen beim Raumwechsel nicht zählen. */
   let lagen = $state.raw<Record<string, Lage>>({});
   let bildMasken = $state.raw<Record<string, Alphamaske | null>>({});
-  type Aktiv = { art: 'objekt' | 'flaeche' | 'schild'; id: string; hotspot: Hotspot };
+  type Aktiv = { art: 'objekt' | 'flaeche' | 'schild' | 'titel'; id: string; hotspot: Hotspot };
   let aktiv = $state.raw<Aktiv | null>(null);
   let richtung = $state<-1 | 0 | 1>(0);
   let blende = $state(false);
@@ -324,7 +325,12 @@
       oberflaeche.status = richtung < 0 ? 'Nach links blicken' : 'Nach rechts blicken';
       return;
     }
-    if ((e.target as HTMLElement).closest?.('[data-buehne-schild][data-hotspot]')) return;
+    const ziel = e.target as HTMLElement;
+    if (ziel.closest?.('[data-buehne-schild][data-hotspot]')) return;
+    if (ziel.closest?.('[data-buehne-titel][data-hotspot]')) {
+      titelAktiv(true);
+      return;
+    }
     const t = sucheTreffer(ziele, flaechenZiele, p[0] + blick, p[1], szene.masken);
     setzeAktiv(t ? { art: t.art, id: t.ziel.id, hotspot: t.ziel.hotspot! } : null);
   }
@@ -394,6 +400,19 @@
   function schildAktiv(s: Schild, an: boolean): void {
     if (!s.hotspot) return;
     setzeAktiv(an ? { art: 'schild', id: s.id, hotspot: s.hotspot } : null);
+  }
+
+  const titelHotspot = $derived(editor ? undefined : szene.titelHotspot);
+
+  function titelAktiv(an: boolean): void {
+    setzeAktiv(an && titelHotspot ? { art: 'titel', id: 'titel', hotspot: titelHotspot } : null);
+  }
+
+  function titelKlicken(e: MouseEvent): void {
+    if (!titelHotspot) return;
+    e.stopPropagation();
+    const { text, aktion } = titelHotspot;
+    oberflaeche.vomSpieler(text, () => onaktion(aktion));
   }
 </script>
 
@@ -638,11 +657,15 @@
     <div class="buehne-pfeil rechts" class:aktiv={richtung > 0} class:ende={rechtsEnde} data-buehne-pfeil="rechts" data-ende={rechtsEnde ? '' : undefined} aria-hidden="true"></div>
   {/if}
 
-  <div
+  <svelte:element
+    this={titelHotspot ? 'button' : 'div'}
     bind:this={titelEl}
+    type={titelHotspot ? 'button' : undefined}
     class="raumtitel"
+    class:aktiv={istAktiv('titel', 'titel')}
     class:gelegt={titelLage !== null}
     data-buehne-titel
+    data-hotspot={titelHotspot ? '' : undefined}
     style:left={titelLage ? `${titelLage.x}px` : undefined}
     style:top={titelLage ? `${titelLage.y}px` : undefined}
     style:max-width={szene.variante.titelBreite ? `${szene.variante.titelBreite}px` : undefined}
@@ -650,8 +673,14 @@
     style:text-align={szene.variante.titelBreite ? 'center' : undefined}
     style:overflow-wrap={szene.variante.titelBreite ? 'anywhere' : undefined}
     style:hyphens={szene.variante.titelBreite ? 'auto' : undefined}
-    aria-hidden="true"
-  >{szene.titel}</div>
+    role={titelHotspot ? undefined : 'presentation'}
+    aria-hidden={titelHotspot ? undefined : 'true'}
+    aria-label={titelHotspot?.text}
+    inert={oberflaeche.oben !== undefined}
+    onfocus={() => titelAktiv(true)}
+    onblur={() => titelAktiv(false)}
+    onclick={titelKlicken}
+  >{szene.titel}{#if titelHotspot}<span class="raumtitel-zeichen"><Piktogramm name="hammer" /></span>{/if}</svelte:element>
   {#if szene.platzhalter}
     <div class="platzhalter-schild" data-buehne-platzhalter aria-hidden="true">Platzhalter · {szene.platzhalter}</div>
   {/if}

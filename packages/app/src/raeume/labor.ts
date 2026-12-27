@@ -178,6 +178,7 @@ export const LABOR_RAUM: RaumDef = {
   name: 'Labor',
   zurueck: () => 'hof',
   leistenEintrag: 'labor',
+  ausbau: 'labor',
   varianten: LABOR_VARIANTEN,
   variante: (k) => laborVariante(gebaeudeStufe(k.stand, 'labor')),
   aufbauen: aufbauenLabor,

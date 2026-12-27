@@ -102,6 +102,8 @@ export const TRAININGSPLATZ_RAUM: RaumDef = {
   name: 'Trainingsplatz',
   zurueck: () => 'hof',
   leistenEintrag: 'trainingsplatz',
+  // mehrere Anlagen: Den Ausbau zeigt jede in ihrem eigenen Fenster
+  ausbau: null,
   varianten: [TRAININGSPLATZ],
   variante: () => TRAININGSPLATZ,
   aufbauen: aufbauenTrainingsplatz,

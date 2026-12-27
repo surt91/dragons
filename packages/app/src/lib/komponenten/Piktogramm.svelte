@@ -36,6 +36,8 @@
     herunterladen: '<path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M4 14.5v6h16v-6"/>',
     warnung: '<path d="M12 3.5 2.5 20h19Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".9" fill="currentColor"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    // Bauen und Ausbauen: Hammer mit gefülltem Kopf (sonst liest er sich klein wie eine Lupe)
+    hammer: '<rect x="2" y="5.3" width="13" height="6" rx="1.2" transform="rotate(-45 8.5 8.3)" fill="currentColor"/><path d="m10.8 10.6 9.4 9.4" stroke-width="2.6"/>',
     stift: '<path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5Z"/><path d="M14.5 6l3 3"/>',
     papierkorb: '<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".9" fill="currentColor"/>',

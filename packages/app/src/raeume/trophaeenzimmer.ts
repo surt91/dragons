@@ -289,6 +289,8 @@ export const TROPHAEENZIMMER_RAUM: RaumDef = {
   name: 'Trophäenzimmer',
   zurueck: () => 'kontor',
   leistenEintrag: 'kontor',
+  // wächst mit dem Kontor nebenan; dessen Schild führt zum Ausbau
+  ausbau: null,
   varianten: TROPHAEENZIMMER_VARIANTEN,
   variante: (k) => trophaeenzimmerVariante(k.stand),
   aufbauen: aufbauenTrophaeenzimmer,

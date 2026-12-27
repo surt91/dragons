@@ -179,6 +179,8 @@ export const BOX_RAUM: RaumDef = {
   // zurück in den Raum, in dem der Drache wohnt
   zurueck: (k) => ortVon(k).zurueck,
   leistenEintrag: null,
+  // die Ansicht einer Box; der Stall hat sein eigenes Schild
+  ausbau: null,
   varianten: BOX_VARIANTEN,
   variante: (k) => ortVon(k).variante,
   aufbauen: aufbauenBox,

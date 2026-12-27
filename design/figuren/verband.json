@@ -1,0 +1,46 @@
+{
+  "$schema": "./schema.json",
+  "id": "verband",
+  "tiefe": "randfigur",
+  "gruppe": "institution",
+  "name": "Verband der Drachenzüchter",
+  "rolle": "Offizieller Züchterverband und Festkomitee (Zuchtbuch, Farbschläge, Festtage, Urkunden, Jahreswertung)",
+  "geschlecht": "institution",
+  "ort": "Stadt (Verbandshaus)",
+  "auftritte": [
+    "Amtliche Schreiben: Eintragung, Jahresbeitrag, Farbschlag-Bescheid, Jahres-Ehrung (gesprochen von Frau Siegelmann)",
+    "Festkomitee: Festtags-Einladungen, Siegerurkunden, Ehreneinladungen (gesprochen vom Erzähler)",
+    "Tutorial: Lehrbriefe des Verbands"
+  ],
+  "sprache": {
+    "register": "gemischt",
+    "registerHinweis": "Amtliche Schreiben, Urkunden, Bescheide und Ehreneinladungen siezen gehoben ('Sie/Ihr/Ihnen'); Festtags-Einladungen des Festkomitees duzen herzlich.",
+    "ton": "bei Bescheiden und Urkunden gehoben, feierlich und leicht altmodisch; bei Festtags-Einladungen herzlich und einladend",
+    "brief": {
+      "stil": "amtlich-feierlich ohne Umgangssprache",
+      "gruss": "Mit vorzüglicher Hochachtung",
+      "unterschrift": "Verband der Drachenzüchter"
+    },
+    "musterzitate": [
+      "Der Verband beglückwünscht Sie zum Nachwuchs.",
+      "Hiermit erkennt der Verband der Drachenzüchter Ihren Farbschlag an."
+    ],
+    "stilgrenzen": [
+      "in amtlichen Briefen niemals 'du'-Formen",
+      "keine Regeln oder Zahlen in Festtags-Einladungen",
+      "keine Umgangssprache"
+    ]
+  },
+  "beziehungen": [
+    {
+      "zu": "siegelmann",
+      "art": "Schreiberin und persönliche Stimme des Verbands im Verbandshaus und in amtlichen Bescheiden"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/abenteuerketten/drachenpost.ts",
+    "packages/kern/src/spiel/daten/post.ts",
+    "packages/kern/src/spiel/daten/stimmen.ts",
+    "design/oberflaeche/texte-und-hilfen.md"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "./schema.json",
+  "id": "anselm",
+  "tiefe": "nebenfigur",
+  "gruppe": "halter",
+  "name": "Anselm",
+  "anrede": "Pfarrer",
+  "rufname": "Pfarrer Anselm",
+  "rolle": "Dorfpfarrer in Heiligenbronn und gutmütiger Drachenhalter",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 55,
+    "wirkung": "würdevoll, gütig, Mitte fünfzig"
+  },
+  "ort": "Heiligenbronn (Pfarrgarten)",
+  "auftritte": [
+    "Halter-Briefe: Schlupfbriefe, Erfolgsbriefe und Abschiedsbriefe"
+  ],
+  "kennungen": {
+    "stimme": "anselm",
+    "halter": "pfarrer-anselm"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "gütig",
+      "ruhig",
+      "humorvoll",
+      "belesen",
+      "menschenfreundlich"
+    ],
+    "staerken": [
+      "vermittelt Frieden, Geduld und Gemeinschaftsgefühl"
+    ],
+    "eigenheiten": [
+      "liest seinen Drachen abends im Pfarrgarten aus alten Büchern vor – und nimmt es mit Augenzwinkern, wenn sie nicht ganz still sitzen"
+    ],
+    "hintergrund": "Dorfpfarrer in Heiligenbronn, dessen Pfarrgarten für Kinder, Gemeindemitglieder und ruhige Drachen offensteht.",
+    "drachenbezug": "Hält Drachen als sanfte Gefährten im Pfarrgarten ohne Turnierdruck; freut sich aber herzlich, wenn die ganze Gemeinde mitjubelt."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "ruhig, klangvoll, wohlwollend und mit feinem Augenzwinkern",
+    "satzbau": "getragen-freundliche, wohlformulierte Sätze",
+    "wortschatz": [
+      "Pfarrgarten",
+      "Gemeinde",
+      "Glocken",
+      "Segenswünsche",
+      "vorlesen"
+    ],
+    "brief": {
+      "stil": "warm, gesegnet und persönlich",
+      "gruss": "Mit Segenswünschen aus Heiligenbronn",
+      "unterschrift": "Pfarrer Anselm"
+    },
+    "musterzitate": [
+      "Abends im Pfarrgarten lauscht er schon still meiner Stimme.",
+      "Gestern habe ich den Drachen aus der Arche Noah vorgelesen. Sie waren ganz still. Nun ja, fast."
+    ],
+    "stilgrenzen": [
+      "nie salopp, streng-moralisierend oder hart",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "klangvoller, voller Bariton",
+    "klang": "ruhig, warm und tragend mit feinem Lächeln",
+    "tempo": "ruhig und ausgewogen",
+    "spielweise": "klangvoll, ruhig, mit Augenzwinkern",
+    "abgrenzung": "voller und weniger rau als Imker Bode; wärmer und humorvoller als Hofgärtner Ole"
+  },
+  "beziehungen": [
+    {
+      "zu": "salome",
+      "art": "wirkt wie sie in Heiligenbronn"
+    },
+    {
+      "zu": "spieler",
+      "art": "geschätzter Halter aus Heiligenbronn"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/zucht.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

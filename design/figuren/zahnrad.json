@@ -1,0 +1,109 @@
+{
+  "$schema": "./schema.json",
+  "id": "zahnrad",
+  "tiefe": "hauptfigur",
+  "gruppe": "stadt",
+  "name": "Zahnrad",
+  "anrede": "Meister",
+  "rufname": "Meister Zahnrad",
+  "rolle": "Feinmechaniker und Erbauer der Laborgeräte in der Stadt",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 75,
+    "wirkung": "hochbetagt, feingliedrig, Mitte siebzig"
+  },
+  "ort": "Stadt (Werkstatt des Feinmechanikers / GeraetehaendlerFenster)",
+  "auftritte": [
+    "GeraetehaendlerFenster (Porträt, Sprüche, Kauf aller zehn Labor- und Bruthausgeräte)"
+  ],
+  "kennungen": {
+    "stimme": "zahnrad",
+    "stadtfigur": "zahnrad",
+    "portraetSchluessel": "portraets/feinmechaniker"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/feinmechaniker.webp",
+    "ganzkoerper": null
+  },
+  "aussehen": {
+    "statur": "schmal, feingliedrig, gebeugter Handwerksmeister",
+    "gesicht": "freundliches, faltiges Gesicht mit wachen Augen und sanftem Lächeln",
+    "haare": "feines, weißes, leicht zerzaustes Haar",
+    "merkmale": [
+      "Leder-Stirnband über der Stirn",
+      "runde Brille mit angesetzter Uhrmacher-Lupe vor dem rechten Auge",
+      "braune Lederschürze über graugrüner Weste"
+    ],
+    "kleidung": "cremefarbenes Hemd, schlichte graugrüne Weste, kräftige braune Handwerkerschürze aus Leder mit Metallschnallen",
+    "farbpalette": [
+      "Warmbraun",
+      "Salbeigrau",
+      "Creme",
+      "Weiß"
+    ],
+    "requisiten": [
+      "Uhrmacher-Lupe an Brille",
+      "Leder-Stirnband"
+    ],
+    "haltung": "leicht vorgebeugt und genau hinsehend, freundlich-stolz"
+  },
+  "charakter": {
+    "wesen": [
+      "pingelig",
+      "begeistert",
+      "erfinderisch",
+      "liebevoll-stolz",
+      "geduldig in der Arbeit"
+    ],
+    "staerken": [
+      "baut hochpräzise optische und mechanische Instrumente für Züchter",
+      "steckt Jahre an Tüftelarbeit in jede einzelne Linse"
+    ],
+    "eigenheiten": [
+      "zuckt sofort zusammen, wenn jemand seine Linsen anfasst",
+      "lauscht verzückt dem Ticken seiner eigenen Uhrwerke"
+    ],
+    "hintergrund": "Ein alter Uhrmacher und Feinmechaniker, der sein ganzes Leben damit verbracht hat, Geräte zu konstruieren, die verborgene Anlagen in Drachen und Eiern sichtbar machen.",
+    "drachenbezug": "Staunt über die feine Ordnung in den Anlagen der Drachen – wie über ein lebendiges Uhrwerk."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "pingelig, entzückt, warmherzig-tüftlerisch",
+    "satzbau": "kurze, flinke Sätze und kleine Ausrufe der Begeisterung",
+    "wortschatz": [
+      "Linse",
+      "Ticken",
+      "Genauigkeit",
+      "Geräte",
+      "Rädchen",
+      "Winter Arbeit"
+    ],
+    "musterzitate": [
+      "Vorsicht mit der Linse! Drei Winter Arbeit, mein Lieblingsstück.",
+      "Hörst du das Ticken? So klingt Genauigkeit."
+    ],
+    "stilgrenzen": [
+      "nie grobschlächtig oder gleichgültig gegenüber Handwerk",
+      "kein steifer Bürokratenton",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "dünner, freundlicher alter Tenor",
+    "klang": "hell-betagt, zart und herzlich",
+    "tempo": "flinke kleine Phrasen, entzückt und geschäftig",
+    "spielweise": "alt, pingelig, entzückt, kurze Sätze",
+    "abgrenzung": "viel höher, dünner und quirliger als der tiefe, langsame alte Köhler oder der dunkle Bertram"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "Hoflieferant für alle Labor- und Bruthausgeräte"
+    }
+  ],
+  "quellen": [
+    "packages/app/src/lib/sprueche.ts",
+    "packages/app/src/fenster/GeraetehaendlerFenster.svelte",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

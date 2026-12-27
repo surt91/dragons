@@ -1,0 +1,116 @@
+{
+  "$schema": "./schema.json",
+  "id": "handlerin-ammerland",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Ammerland",
+  "anrede": "Schau-Handlerin",
+  "rufname": "Ammerland",
+  "rolle": "Schau-Coach und Vorführ-Spezialistin für den Schauring",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 35,
+    "wirkung": "gepflegt, würdevoll, Mitte dreißig"
+  },
+  "ort": "Eigenes Gestüt (Trainingsplatz / Stall, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (Bewerberin)",
+    "Stall / Trainingsplatz (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)",
+    "Wettbewerbe und Lehraufträge (Schau)"
+  ],
+  "kennungen": {
+    "stimme": "handlerin",
+    "personal": "handlerin-ammerland",
+    "portraetSchluessel": "portraets/handlerin-ammerland",
+    "figurSchluessel": "figuren/handlerin-ammerland"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/handlerin-ammerland.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/handlerin-ammerland.webp"
+  },
+  "aussehen": {
+    "statur": "schlank, sehr aufrecht mit makelloser Körperspannung",
+    "gesicht": "feiner, ovaler Gesichtsschnitt mit geschwungenen dunklen Brauen, klaren graubraunen Augen und gelassenem Lächeln – unverkennbare Familienähnlichkeit zu Gräfin Adelheid",
+    "haare": "warmes kastanienbraunes Haar weich gewellt und im Nacken geflochten bzw. hochgesteckt",
+    "merkmale": [
+      "kastanienbrauner, taillierter Reitfrack mit Goldknöpfen",
+      "weißes hochgeschlossenes Plastron-Halstuch und weiße Handschuhe",
+      "eleganter Vorführstock mit Messingknauf in der rechten Hand"
+    ],
+    "kleidung": "kastanienbrauner Reit-/Vorführrock mit Goldknöpfen über weißer Bluse mit gestecktem Halstuch, cremefarbene Reithose, weiße Handschuhe, glänzende dunkelbraune hohe Reitstiefel, kleine goldene Ohrstecker",
+    "farbpalette": [
+      "Kastanienbraun",
+      "Cremeweiß",
+      "Dunkelbraun",
+      "Gold"
+    ],
+    "requisiten": [
+      "Vorführstock mit Messingknauf",
+      "weiße Handschuhe"
+    ],
+    "haltung": "tadellos aufrecht, Schultern zurück, ruhig und elegant"
+  },
+  "charakter": {
+    "wesen": [
+      "gelassen",
+      "anspruchsvoll",
+      "stilbewusst",
+      "freundlich bestimmt",
+      "perfektionistisch"
+    ],
+    "staerken": [
+      "bringt selbst ungestümen Drachen Haltung, Gang und Präsenz im Ring bei",
+      "behält vor strengen Richtern immer die Ruhe"
+    ],
+    "eigenheiten": [
+      "erinnert auch Züchter gern beiläufig daran, selbst den Kopf hochzuhalten",
+      "lässt sich ihren Vornamen im Beruf nicht anmerken – im Ring zählt nur das Handwerk"
+    ],
+    "hintergrund": "Eine jüngere Verwandte (Nichte/Cousine) aus dem alten Haus Ammerland. Statt im Schatten der Gräfin zu bleiben, hat sie ihr feines Auge für Gangart und Erscheinung zum eigenen Beruf als Schau-Handlerin gemacht.",
+    "drachenbezug": "Achtet auf Haltung, Schrittfolge, Schuppenglanz und Selbstvertrauen – ist überzeugt, dass ein Drache, der sich schön fühlt, im Ring auch strahlt."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "gelassen, kultiviert, anspruchsvoll und zugleich freundlich",
+    "satzbau": "fließend, wohlgeformt, mit klaren, ruhigen Anweisungen",
+    "wortschatz": [
+      "Haltung",
+      "Gang",
+      "Glanz",
+      "Ring",
+      "Richter",
+      "vorzeigbar"
+    ],
+    "musterzitate": [
+      "Kopf hoch, langsam gehen. Das gilt für Drachen und für Züchter.",
+      "Ein Drache, der sich schön findet, sieht auch schön aus."
+    ],
+    "stilgrenzen": [
+      "nie schroff, laut oder hastig",
+      "nicht so frostig-herablassend wie Gräfin Adelheid",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "seidiger, tiefer Mezzosopran",
+    "klang": "weich, kultiviert und beherrscht",
+    "tempo": "fließend und gelassen wie eine Ballettmeisterin",
+    "spielweise": "gelassen, fließend, anspruchsvoll, aber freundlich",
+    "abgrenzung": "wärmer, jünger und freundlicher als Gräfin Adelheid; vornehmer als Agathe"
+  },
+  "beziehungen": [
+    {
+      "zu": "adelheid",
+      "art": "jüngere Verwandte (Nichte/Cousine) aus Haus Ammerland; teilt die feine Schule, arbeitet aber selbstständig für andere Gestüte"
+    },
+    {
+      "zu": "spieler",
+      "art": "angestellte Schau-Coach auf dem Gestüt"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

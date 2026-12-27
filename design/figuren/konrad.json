@@ -1,0 +1,116 @@
+{
+  "$schema": "./schema.json",
+  "id": "konrad",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Konrad",
+  "anrede": "Schießmeister",
+  "rufname": "Konrad",
+  "rolle": "Zielschießen-Coach und strenger Meister am Schießstand",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 50,
+    "wirkung": "diszipliniert, wettergegerbt, um die fünfzig"
+  },
+  "ort": "Eigenes Gestüt (Trainingsplatz / Stall, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (Bewerber)",
+    "Stall / Trainingsplatz (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)",
+    "Wettbewerbe und Lehraufträge (Zielschießen)"
+  ],
+  "kennungen": {
+    "stimme": "konrad",
+    "personal": "schiessmeister-konrad",
+    "portraetSchluessel": "portraets/schiessmeister-konrad",
+    "figurSchluessel": "figuren/schiessmeister-konrad"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/schiessmeister-konrad.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/schiessmeister-konrad.webp"
+  },
+  "aussehen": {
+    "statur": "schlank, gerade, militärisch-straffe Haltung",
+    "gesicht": "schmales, markantes Gesicht mit Lach- und Konzentrationsfalten, grauem gestutztem Schnurrbart und ernstem, prüfendem Blick",
+    "haare": "gepflegtes, leicht zurückgekämmtes silbergraues Haar",
+    "merkmale": [
+      "gepflegter grauer Schnurrbart",
+      "dunkelgrüner, leicht versengter Mantel mit braunem Leder-Schulterschutz rechts",
+      "Messing-Fernrohr am Gürtel und Zielscheibe unter dem linken Arm"
+    ],
+    "kleidung": "langer, strapazierfähiger dunkelgrüner Zweireiher-Mantel mit Brand- und Gebrauchsspuren über sandfarbenem Hemd, brauner Schulterschutz und Querriemen aus Leder, dunkelgraue Hose, hohe braune Schnürstiefel",
+    "farbpalette": [
+      "Moosgrün",
+      "Lederbraun",
+      "Silbergrau",
+      "Messing"
+    ],
+    "requisiten": [
+      "Messing-Fernrohr",
+      "runde Zielscheibe"
+    ],
+    "haltung": "kerzengerade, ruhig und gesammelt, beobachtender Blick"
+  },
+  "charakter": {
+    "wesen": [
+      "diszipliniert",
+      "trocken",
+      "geduldig",
+      "genau",
+      "pflichtbewusst"
+    ],
+    "staerken": [
+      "bringt Ruhe in den Atem und Sicherheit ins Zielen",
+      "merkt sofort, ob ein Schuss zu früh oder zu hastig kam"
+    ],
+    "eigenheiten": [
+      "trägt seinen von Drachenfunken angekokelten Mantel mit ruhigem Stolz",
+      "mag keinen unnötigen Lärm am Stand"
+    ],
+    "hintergrund": "Ein altgedienter Ausbilder mit militärischer Klarheit, der am Schießstand auf sauberes Anlegen statt blindes Drauflosfeuern pocht.",
+    "drachenbezug": "Achtet auf ruhigen Atem, Fokus und kontrollierte Odemabgabe – ein gezielter Funke zählt ihm mehr als zehn wilde Flammenstöße."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "trocken, klar, abgemessen und ruhig autoritär",
+    "satzbau": "sehr kurze, klare Sätze wie Kommandos mit ruhigen Pausen",
+    "wortschatz": [
+      "ruhig atmen",
+      "anlegen",
+      "Funke",
+      "Schuss",
+      "Krug",
+      "nicht hetzen"
+    ],
+    "musterzitate": [
+      "Erst schauen, dann feuern. Andersherum wird es teuer.",
+      "Ein guter Schuss ist leise. Den Krach macht der Krug."
+    ],
+    "stilgrenzen": [
+      "kein Schreien oder Gebrüll",
+      "keine Gefühlsduselei",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "trockener, fester Bariton",
+    "klang": "klar, kontrolliert und bestimmt",
+    "tempo": "abgemessen, mit deutlichen Pausen zwischen den Anweisungen",
+    "spielweise": "trocken, klar, abgemessen",
+    "abgrenzung": "trockener und disziplinierter als der raue, herzliche Bruno; straffer als der alte Bertram"
+  },
+  "beziehungen": [
+    {
+      "zu": "bruno",
+      "art": "Kollege unter den erfahrenen Coaches; Konrad steht für kühle Präzision, Bruno für Standfestigkeit im Ring"
+    },
+    {
+      "zu": "spieler",
+      "art": "angestellter Schießmeister auf dem Gestüt"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "$schema": "./schema.json",
+  "id": "bruno",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Bruno",
+  "anrede": "Arenameister",
+  "rufname": "Bruno",
+  "rolle": "Kampf-Coach und erfahrener Arenameister",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 52,
+    "wirkung": "kräftig, erfahren, Anfang fünfzig mit ergrauendem Haar und Bart"
+  },
+  "ort": "Eigenes Gestüt (Trainingsplatz / Stall, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (Bewerber)",
+    "Stall / Trainingsplatz (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)",
+    "Wettbewerbe und Lehraufträge (Kampf)"
+  ],
+  "kennungen": {
+    "stimme": "bruno",
+    "personal": "arenameister-bruno",
+    "portraetSchluessel": "portraets/arenameister-bruno",
+    "figurSchluessel": "figuren/arenameister-bruno"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/arenameister-bruno.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/arenameister-bruno.webp"
+  },
+  "aussehen": {
+    "statur": "breitschultrig, kräftig und fest verwurzelt",
+    "gesicht": "wettergegerbtes, ruhiges Gesicht mit kurzen Lachfalten um die grauen Augen und kurzem, grau meliertem Vollbart",
+    "haare": "kurzes, dichtes, an den Schläfen ergrauendes dunkelbraunes Haar",
+    "merkmale": [
+      "abgetragene dunkelbraune Lederweste mit hellem Lederrand",
+      "Messingpfeife an einer dunklen Kordel um den Hals",
+      "bunte Kampfbänder am Gürtel und aufgerolltes Tuch in der linken Hand"
+    ],
+    "kleidung": "offenes cremefarbenes Leinenhemd mit hochgekrempelten Ärmeln unter einer fleckigen dunkelbraunen Lederweste, derbe braune Hose mit bunten Turnierbändern am Gürtel, kräftige braune Schnürstiefel",
+    "farbpalette": [
+      "Dunkelbraun",
+      "Creme",
+      "Messing",
+      "Blau/Gelb/Rot-Akzente"
+    ],
+    "requisiten": [
+      "Messingpfeife",
+      "Turnierbänder",
+      "aufgerolltes Tuch"
+    ],
+    "haltung": "breiter, sicherer Stand, ruhige Präsenz, direkter Blick auf Augenhöhe"
+  },
+  "charakter": {
+    "wesen": [
+      "standfest",
+      "rau-herzlich",
+      "fair",
+      "mutmachend",
+      "bodenständig"
+    ],
+    "staerken": [
+      "nimmt Drachen und Züchtern im Kampfring die Angst, ohne sie leichtsinnig zu machen",
+      "lehrt sauberen Stand, Blickkontakt und fairen Bänderkampf"
+    ],
+    "eigenheiten": [
+      "verachtet Unsportlichkeit und Feigheit, aber niemals ehrliche Angst",
+      "spricht bestimmt, ohne je laut zu brüllen"
+    ],
+    "hintergrund": "Ein altgedienter Arenameister mit großem Herzen, der den fairen Bänderkampf in- und auswendig kennt und Drachen lehrt, mutig stehen zu bleiben.",
+    "drachenbezug": "Schätzt Standfestigkeit, Mut und ehrlichen Einsatz im Ring; fordert Herz und Übung statt roher Gewalt."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "rau, bestimmt, ehrlich und warmherzig im Kern",
+    "satzbau": "kurze, wuchtige, klare Sätze ohne Umschweife",
+    "wortschatz": [
+      "Ring",
+      "Bänder",
+      "fest stehen",
+      "Augen",
+      "Herz",
+      "üben"
+    ],
+    "musterzitate": [
+      "Im Ring schaut man dem Gegner in die Augen, nicht auf die Bänder.",
+      "Verlieren ist keine Schande. Nicht üben schon."
+    ],
+    "stilgrenzen": [
+      "schreit nicht herum und schüchtert nicht grausam ein",
+      "keine Ausreden und kein Schönreden",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "kräftiger, rauer Bass",
+    "klang": "tief, rau, warm und autoritär ohne zu schreien",
+    "tempo": "ruhig, nachdrücklich und fest",
+    "spielweise": "rau und bestimmt, ohne zu schreien",
+    "abgrenzung": "tiefer, breiter und herzlicher als der trockene Konrad; kräftiger und jünger als der leise Bertram"
+  },
+  "beziehungen": [
+    {
+      "zu": "konrad",
+      "art": "erfahrener Coach-Kollege auf dem Trainingsplatz"
+    },
+    {
+      "zu": "spieler",
+      "art": "angestellter Kampf-Coach auf dem Gestüt"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "design/grafik/bilder-offen.md"
+  ]
+}

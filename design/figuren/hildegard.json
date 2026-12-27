@@ -1,0 +1,35 @@
+{
+  "$schema": "./schema.json",
+  "id": "hildegard",
+  "tiefe": "randfigur",
+  "gruppe": "auftraggeber",
+  "name": "Hildegard von Falkenried",
+  "anrede": "Gräfin",
+  "rolle": "Adlige Gutsherrin auf Schloss Falkenried und Zuchtauftraggeberin",
+  "geschlecht": "weiblich",
+  "ort": "Schloss Falkenried",
+  "auftritte": [
+    "Briefe: Zuchtaufträge (sucht einen wohlgeratenen Drachen für die Herbstjagd auf ihrem Gut)"
+  ],
+  "kennungen": {
+    "auftraggeber": "graefin"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "gepflegt, höflich und selbstbewusst",
+    "brief": {
+      "gruss": "Mit freundlichem Gruß aus Falkenried",
+      "unterschrift": "Gräfin Hildegard von Falkenried"
+    },
+    "musterzitate": [
+      "Für die kommende Herbstjagd auf unserem Gut suche ich einen wohlgeratenen Drachen."
+    ],
+    "stilgrenzen": [
+      "keine Umgangssprache",
+      "kein steifes Behörden-Siezen"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

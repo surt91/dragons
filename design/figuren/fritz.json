@@ -1,0 +1,93 @@
+{
+  "$schema": "./schema.json",
+  "id": "fritz",
+  "tiefe": "nebenfigur",
+  "gruppe": "halter",
+  "name": "Fritz",
+  "anrede": "Postmeister",
+  "rufname": "Postmeister Fritz",
+  "rolle": "Eiliger Postmeister in Wegscheid, Halter schneller Renndrachen und Figur der Postkutschen-Abenteuer",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 45,
+    "wirkung": "eifrig, geschäftig, Mitte vierzig"
+  },
+  "ort": "Wegscheid (Poststube am Pass)",
+  "auftritte": [
+    "Halter-Briefe: Schlupfbriefe, Erfolgsbriefe (Rennen) und Abschiedsbriefe",
+    "Abenteuer 'Poststube' (post-poststube/wahl-2 als Sprecher in rollen.json und Abenteuerbrief)"
+  ],
+  "kennungen": {
+    "stimme": "fritz",
+    "halter": "postmeister-fritz"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "eilig",
+      "stolz auf seinen Dienst",
+      "pflichtbewusst",
+      "begeisterungsfähig",
+      "zupackend"
+    ],
+    "staerken": [
+      "bringt jede Sendung noch vor dem Schnee über den Pass"
+    ],
+    "eigenheiten": [
+      "träumt unbeirrt von der schnellsten Drachenpost des Landes",
+      "hat es immer eilig, bleibt dabei aber herzlich und zuverlässig"
+    ],
+    "hintergrund": "Leitet die Poststube in Wegscheid am Pass. Er träumt davon, dass eines Tages schnelle Drachen die Eilpost über die Berge tragen.",
+    "drachenbezug": "Trainiert jeden Tag für die Drachenpost und begeistert sich für pfeilschnelle Renndrachen, die jede Kutsche abhängen."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "eilig, stolz, tatkräftig und freundlich",
+    "satzbau": "flotte, geschäftige Sätze ohne überflüssige Pausen",
+    "wortschatz": [
+      "Eilpost",
+      "Pass",
+      "Kutsche",
+      "Paket",
+      "Drachenpost",
+      "unterschreiben"
+    ],
+    "brief": {
+      "stil": "knapp, beschwingt und eilig",
+      "gruss": "Eilige Grüße aus Wegscheid",
+      "unterschrift": "Postmeister Fritz"
+    },
+    "musterzitate": [
+      "Wenn er so wächst, trägt er mir bald die Eilpost über den Pass.",
+      "So schnell kommt keine Kutsche über den Pass – ein Gewinn für die Post."
+    ],
+    "stilgrenzen": [
+      "nie träge oder langatmig",
+      "ruft oder schreit nicht trotz aller Eile",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "warmer, tiefer Bariton",
+    "klang": "stolz, kräftig und tief, nie schreiend",
+    "tempo": "rasch, geschäftig",
+    "spielweise": "eilig, stolz, ohne zu rufen",
+    "abgrenzung": "viel schneller und geschäftiger als Bode oder Anselm; tiefer und bodenständiger als der junge Wendel"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "verlässlicher Halter schneller Renndrachen und Postmeister für den Briefverkehr"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/zucht.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/drachenpost.ts",
+    "packages/kern/src/spiel/daten/post.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "werkzeuge/stimmen/rollen.json"
+  ]
+}

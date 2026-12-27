@@ -1,0 +1,31 @@
+{
+  "$schema": "./schema.json",
+  "id": "lambert",
+  "tiefe": "randfigur",
+  "gruppe": "tauschzuechter",
+  "name": "Lambert",
+  "anrede": "Herr",
+  "rolle": "Züchter von Gestüt Steinhorst (Deckanfragen)",
+  "geschlecht": "maennlich",
+  "ort": "Gestüt Steinhorst (Steinhorst)",
+  "auftritte": [
+    "Briefe: Deckanfragen für eigene Männchen des Spielers"
+  ],
+  "kennungen": {
+    "deckAnfrager": "steinhorst"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "höflich, knapp und sachlich",
+    "brief": {
+      "gruss": "Mit bestem Gruß",
+      "unterschrift": "Herr Lambert"
+    },
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

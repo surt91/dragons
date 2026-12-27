@@ -11,7 +11,7 @@ Der Klang ist Sache des Auftraggebers. Ein Agent kann Aufnahmen nicht hören, nu
 
 ## Eine Stimme für eine neue Figur
 
-1. **Figur nachlesen:** [Figurenstimmen](../../../design/oberflaeche/texte-und-hilfen.md#figurenstimmen), ihre Texte und ihr Porträt. Alter und Wesen müssen zum Bild passen.
+1. **Figur nachlesen:** Steckbrief in [`design/figuren/`](../../../design/figuren/README.md) (`<id>.json`: Alter, Wesen, Stimmprofil, Abgrenzung), [Figurenstimmen](../../../design/oberflaeche/texte-und-hilfen.md#figurenstimmen), ihre Texte und ihr Porträt. Alter und Wesen müssen zum Bild passen.
 2. **Beschreibung schreiben,** auf Englisch: Alter, Stimmlage, Tempo, Stärke der Betonung, Haltung, am Ende „native German speaker“. Tempo und Betonung sollen die Figur von den anderen unterscheiden. Keine echte Person nachahmen.
 3. **Vorlagentext so schreiben, wie die Figur redet,** 8 bis 15 Sekunden mit Ausruf, Frage oder Pause. Die Vorlage bestimmt Tempo und Ausdruck aller späteren Aufnahmen: Klingt sie brav, klingt alles brav.
 4. **Drei bis vier Entwürfe** mit verschiedenen Beschreibungen erzeugen und mit jedem denselben echten Spieltext sprechen lassen. Beurteilt wird dieser Spieltext, nicht die Vorlage.

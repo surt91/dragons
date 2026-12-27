@@ -1,0 +1,87 @@
+{
+  "$schema": "./schema.json",
+  "id": "moosgrund",
+  "tiefe": "nebenfigur",
+  "gruppe": "halter",
+  "name": "Familie Moosgrund",
+  "rufname": "Familie Moosgrund",
+  "rolle": "Große Bauernfamilie mit fünf Kindern auf Hof Moosgrund (gesprochen von der Mutter)",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 35,
+    "wirkung": "warm, lebendig, Mitte dreißig (die Mutter als Sprecherin und Briefschreiberin)"
+  },
+  "ort": "Hof Moosgrund",
+  "auftritte": [
+    "Halter-Briefe: Schlupfbriefe, Erfolgsbriefe (Zielschießen) und Abschiedsbriefe"
+  ],
+  "kennungen": {
+    "stimme": "moosgrund",
+    "halter": "familie-moosgrund"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "herzlich",
+      "lebendig",
+      "gastfreundlich",
+      "stolz auf die Kinder",
+      "bodenständig"
+    ],
+    "staerken": [
+      "bietet Drachen ein fröhliches, belebtes Zuhause mitten im Familienleben"
+    ],
+    "eigenheiten": [
+      "im Haus ist immer Trubel mit fünf Kindern, Kuchen und Tonkrügen hinter der Scheune",
+      "spricht liebevoll-müde zugleich zu Besuchern und zu den Kindern"
+    ],
+    "hintergrund": "Ein großer Bauernhof mit fünf Kindern, bei denen jedes neue Drachenei sofort begeistert umlagert wird. Hinter der Scheune stehen Tonkrüge zum täglichen Zielüben.",
+    "drachenbezug": "Drachen gehören ganz selbstverständlich zur Familie; die Kinder üben jeden Tag Zielschießen auf Tonkrüge hinter der Scheune."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "weich, fröhlich, familiär und etwas geschäftig",
+    "satzbau": "natürliche, lebhafte Sätze im Wir-Ton der Familie",
+    "wortschatz": [
+      "Kinder",
+      "Scheune",
+      "Tonkrüge",
+      "Hof",
+      "Nest",
+      "üben"
+    ],
+    "brief": {
+      "stil": "warm, lebhaft und gemeinschaftlich ('unsere Kinder', 'vom ganzen Hof')",
+      "gruss": "Herzliche Grüße vom ganzen Hof Moosgrund",
+      "unterschrift": "Familie Moosgrund"
+    },
+    "musterzitate": [
+      "Alle fünf Kinder stehen seit heute Morgen begeistert am Nest.",
+      "Unsere Kinder sind mächtig stolz auf das tägliche Üben hinter der Scheune."
+    ],
+    "stilgrenzen": [
+      "nie steif oder distanziert",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "weiche, natürliche mittlere Frauenstimme",
+    "klang": "herzlich, fröhlich und ein kleines bisschen müde vom Hoftrubel",
+    "tempo": "mittleres, natürliches Tempo",
+    "spielweise": "weich, fröhlich, ein wenig müde",
+    "abgrenzung": "weicher und mütterlicher als Hella; weniger schulmeisterlich-deutlich als Mathilde"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "begeisterte Halterfamilie für Drachen und Eier"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/zucht.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

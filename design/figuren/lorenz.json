@@ -1,0 +1,118 @@
+{
+  "$schema": "./schema.json",
+  "id": "lorenz",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Lorenz",
+  "anrede": "Farbkundler",
+  "rufname": "Lorenz",
+  "rolle": "Gelehrter für Drachenfarben, Schimmer und Muster-Genetik",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 42,
+    "wirkung": "gelehrt, gepflegt, Anfang vierzig"
+  },
+  "ort": "Eigenes Gestüt (Labor, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (Bewerber)",
+    "Labor (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)"
+  ],
+  "kennungen": {
+    "stimme": "lorenz",
+    "personal": "farbkundler-lorenz",
+    "portraetSchluessel": "portraets/farbkundler",
+    "figurSchluessel": "labor/farbkundler"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/farbkundler.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/labor/farbkundler.webp"
+  },
+  "aussehen": {
+    "statur": "schlank, gepflegte Gelehrten-Erscheinung",
+    "gesicht": "freundliches, aufmerksames Gesicht mit kurz getrimmtem braunem Vollbart und runder Drahtbrille",
+    "haare": "ordentlich gescheiteltes dunkelbraunes Haar mit leicht ergrauenden Schläfen",
+    "merkmale": [
+      "runde Messingbrille und Lupe am Band um den Hals",
+      "bunte Schuppen-Farbkarten in der Brusttasche",
+      "aufgefächerte Farbkarte in der rechten Hand"
+    ],
+    "kleidung": "braunes Fischgrät-Tweed-Sakko, weinrote Weste über cremefarbenem Hemd, dunkelbraune Stoffhose, braune Lederschuhe",
+    "farbpalette": [
+      "Tweedbraun",
+      "Weinrot",
+      "Creme",
+      "bunte Farbkarten-Akzente"
+    ],
+    "requisiten": [
+      "Schuppen-Farbkarten",
+      "Farbfächer",
+      "Halslupe",
+      "runde Brille"
+    ],
+    "haltung": "leicht gespannt-begeistert, hält den Farbfächer griffbereit"
+  },
+  "charakter": {
+    "wesen": [
+      "genau",
+      "begeisterungsfähig",
+      "ästhetisch",
+      "gelehrt",
+      "detailverliebt"
+    ],
+    "staerken": [
+      "liest verdeckte Farb-, Schimmer- und Musteranlagen direkt an den Schuppen ab",
+      "unterscheidet feinste Nuancen im Tageslicht"
+    ],
+    "eigenheiten": [
+      "gerät bei außergewöhnlichem Schuppenglanz sofort ins Schwärmen und greift nach seinen Farbkarten",
+      "erklärt jedem ungefragt den Unterschied zwischen elf Sorten Rot"
+    ],
+    "hintergrund": "Ein belesener Natur- und Farbkundler, der wissenschaftliche Präzision mit echtem Staunen für Licht und Pigmente vereint.",
+    "drachenbezug": "Bewundert Drachen wie lebende Edelsteine und Farbtafeln – besonders im Morgen- oder Sonnenlicht."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "genau, lebendig und voller ansteckender Begeisterung",
+    "satzbau": "wechselt zwischen präzisen Beobachtungen und kurzen begeisterten Ausrufen",
+    "wortschatz": [
+      "Schimmer",
+      "Schuppen",
+      "Muster",
+      "Farbkarten",
+      "Licht",
+      "Kupfer",
+      "Gold"
+    ],
+    "musterzitate": [
+      "Rot ist nicht gleich Rot! Komm, ich zeige dir elf davon.",
+      "Hast du sie heute früh in der Sonne gesehen? Dieses Gold!"
+    ],
+    "stilgrenzen": [
+      "nie gelangweilt oder grob",
+      "kein bloßes Gerede ohne fachliche Genauigkeit",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "warmer mittlerer Bariton",
+    "klang": "gebildet, klar und lebendig",
+    "tempo": "wechselndes Tempo – mal sorgfältig abwägend, mal begeistert aufflammend",
+    "spielweise": "genau, aber begeistert, wechselndes Tempo",
+    "abgrenzung": "gebildeter und lebhafter als Konrad und Bruno; reifer und kultivierter als Jost und Rudi"
+  },
+  "beziehungen": [
+    {
+      "zu": "verena",
+      "art": "Kollegin im Labor; er schwärmt für Licht und Farbe, sie bleibt nüchtern bei Knochen und Bauplan"
+    },
+    {
+      "zu": "spieler",
+      "art": "angestellter Farbkundler im Labor"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

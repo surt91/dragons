@@ -1,0 +1,121 @@
+{
+  "$schema": "./schema.json",
+  "id": "ricarda",
+  "tiefe": "hauptfigur",
+  "gruppe": "rivale",
+  "name": "Ricarda Kaltfurt",
+  "rufname": "Ricarda",
+  "rolle": "Rivalin – ehrgeizige Aufsteigerin von Gestüt Kaltfurt (Regionalliga, Rennen)",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 32,
+    "wirkung": "scharf, sportlich, Anfang dreißig"
+  },
+  "ort": "Gestüt Kaltfurt",
+  "auftritte": [
+    "Rivalen-Übersicht und RivaleFenster (Porträt, Charakterprofil, Verhältnis)",
+    "Vorstellungsszenen und Rivalen-Briefe",
+    "Hofbesuche (BesuchFenster)",
+    "Wettbewerbe (Himmelsdrachen-Aushängeschilder im Rennen, Regionalliga)"
+  ],
+  "kennungen": {
+    "stimme": "ricarda",
+    "rivale": "kaltfurt",
+    "portraetSchluessel": "portraets/zuechter-kaltfurt"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/zuechter-kaltfurt.webp",
+    "ganzkoerper": null
+  },
+  "aussehen": {
+    "statur": "schlank, sportlich-straff",
+    "gesicht": "markantes, waches Gesicht mit hellen graugrünen Augen und leicht spöttisch-herausforderndem Mundwinkel",
+    "haare": "volles, langes rotbraunes Haar hoch zu einem straffen Pferdeschwanz gebunden",
+    "merkmale": [
+      "hoher rotbrauner Pferdeschwanz",
+      "taillierte bordeauxrote Reitjacke mit dunkler Paspelierung",
+      "dunkle Leder-Reithandschuhe"
+    ],
+    "kleidung": "bordeauxrote Reitjacke mit dunklem Rand und Metallknöpfen über cremefarbener hochgeschlossener Bluse, schwarze Lederhandschuhe",
+    "farbpalette": [
+      "Bordeauxrot",
+      "Kupferbraun",
+      "Creme",
+      "Anthrazit"
+    ],
+    "requisiten": [
+      "schwarze Reithandschuhe",
+      "Zucht- und Ergebnisbuch"
+    ],
+    "haltung": "angespannt-selbstbewusst, Blick schräg nach vorn, immer auf dem Sprung"
+  },
+  "charakter": {
+    "wesen": [
+      "ehrgeizig",
+      "diszipliniert",
+      "spitz",
+      "buchführend",
+      "kämpferisch"
+    ],
+    "staerken": [
+      "steht jeden Morgen vor Sonnenaufgang auf der Bahn",
+      "züchtet als Einzige im Land konsequent Himmelsdrachen für das Rennen"
+    ],
+    "eigenheiten": [
+      "führt akribisch Buch über jeden Sieg und jede Niederlage – auch die des Spielers",
+      "hält sich nicht mit Höflichkeitsfloskeln auf ('Eine Viertelstunde genügt mir.')"
+    ],
+    "hintergrund": "Hat den Zwinger Kaltfurt von ihrem Vater übernommen und will beweisen, dass sie ganz nach oben gehört.",
+    "drachenbezug": "Trainiert ihre Himmelsdrachen (Pfeilwind, Sturmkante, Frostflug) hart und ausdauernd auf Bestleistung."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "knapp, spitz, ehrgeizig und leicht spöttisch",
+    "satzbau": "sehr kurze, schneidende Sätze mit Zahlen und Vergleichen",
+    "wortschatz": [
+      "Buch führen",
+      "Siege",
+      "Niederlagen",
+      "trainieren",
+      "Zahlen",
+      "Sonnenaufgang"
+    ],
+    "brief": {
+      "stil": "knapp, direkt, sportlich-herausfordernd ohne Sentimentalität",
+      "gruss": "Bis zum nächsten Fest",
+      "unterschrift": "Ricarda Kaltfurt"
+    },
+    "musterzitate": [
+      "Zwölf Starts, neun Siege. Ich schreibe alles auf, auch deine.",
+      "In meinem Buch steht einiges über dein Gestüt. Zahlen sagen aber nicht alles."
+    ],
+    "stilgrenzen": [
+      "keine Gemütlichkeit oder warme Plauderei",
+      "kein Jammern bei Niederlagen",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "kühler, tiefer Mezzosopran",
+    "klang": "scharf, präzise und leicht spöttisch",
+    "tempo": "schnell, knapp, zackig",
+    "spielweise": "schnell, knapp, kühl, leicht spöttisch",
+    "abgrenzung": "kühler und spitzer als die keck-fröhliche Ilka; viel schneller als die vornehme Gräfin Adelheid"
+  },
+  "beziehungen": [
+    {
+      "zu": "hollerbusch",
+      "art": "stammt aus derselben Gegend (Kaltfurt), verkörpert aber das ehrgeizige Gegenteil von Hannes beschaulichem Kräutergarten"
+    },
+    {
+      "zu": "spieler",
+      "art": "scharfe, aber faire sportliche Rivalin im Rennen"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/rivalen.ts",
+    "packages/kern/src/spiel/daten/besuch.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "design/oberflaeche/texte-und-hilfen.md"
+  ]
+}

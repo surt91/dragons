@@ -1,0 +1,98 @@
+{
+  "$schema": "./schema.json",
+  "id": "wiebke",
+  "tiefe": "nebenfigur",
+  "gruppe": "halter",
+  "name": "Wiebke Strand",
+  "anrede": "Kapitänin",
+  "rufname": "Kapitänin Wiebke",
+  "rolle": "Ehemalige Seekapitänin in Salzhafen, Drachenhalterin und Helferin in der Bernstein-Laternen-Quest",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 60,
+    "wirkung": "wettergegerbt, seefest, um die sechzig"
+  },
+  "ort": "Salzhafen (Küste)",
+  "auftritte": [
+    "Halter-Briefe: Schlupfbriefe, Erfolgsbriefe (Rennen) und Abschiedsbriefe",
+    "Abenteuerkette 'Bernstein-Laterne' (laterne-wiebke, laterne-kessel, laterne-bernstein-ausklang)"
+  ],
+  "kennungen": {
+    "stimme": "wiebke",
+    "halter": "kapitaenin-wiebke"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "seefest",
+      "unerschrocken",
+      "ruhig autoritär",
+      "nordisch-knapp",
+      "warm im Kern"
+    ],
+    "staerken": [
+      "liest Wind, Flut und Küstenwetter wie ihre Westentasche",
+      "bewahrt in rauem Wetter eine unerschütterliche Ruhe"
+    ],
+    "eigenheiten": [
+      "begrüßt gern mit einem knappen 'Moin' und Seefahrer-Redewendungen",
+      "schätzt Drachen, die gegen eine steife Brise anfliegen"
+    ],
+    "hintergrund": "Fuhr früher lange zur See und lebt heute in Salzhafen, wo ihre Drachen jeden Morgen die Küste abfliegen.",
+    "drachenbezug": "Liebt flugstarke Renn-Drachen, die Wind, Salzluft und Böen nicht scheuen."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "nordisch ruhig, tief, direkt und wetterfest",
+    "satzbau": "kurze, langsam rollende Sätze mit Seefahrtsbildern",
+    "wortschatz": [
+      "Moin",
+      "Flut",
+      "Brise",
+      "Wind",
+      "See",
+      "Leinen los",
+      "Schwingen"
+    ],
+    "brief": {
+      "stil": "knapp, salzig-herzlich mit seemännischem Gruß",
+      "gruss": "Immer eine Handbreit Luft unter den Schwingen",
+      "unterschrift": "Kapitänin Wiebke Strand"
+    },
+    "musterzitate": [
+      "Die erste steife Brise von See hat ihn gar nicht geschreckt.",
+      "Gegen den Wind, genau wie ich es auf See mag."
+    ],
+    "stilgrenzen": [
+      "kein aufgeregtes Geplapper",
+      "keine übertriebene Karikatur-Piratensprache",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "tiefer, rauer Alt",
+    "klang": "tief, wettergegerbt, warm-autoritär und ruhig",
+    "tempo": "langsam rollender Rhythmus, spricht ruhig ohne zu rufen",
+    "spielweise": "tief, rau, langsam rollend, nordisch ruhig",
+    "abgrenzung": "älter, rauer und langsamer rollend als Schmiedin Gerda; wärmer und seemännischer als Marga"
+  },
+  "beziehungen": [
+    {
+      "zu": "fischerin",
+      "art": "lebt wie sie an der Küste von Salzhafen"
+    },
+    {
+      "zu": "spieler",
+      "art": "verlässliche Halterin in Salzhafen und erfahrene Helferin bei Küsten-Abenteuern"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/zucht.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/harzoel.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "werkzeuge/stimmen/rollen.json"
+  ]
+}

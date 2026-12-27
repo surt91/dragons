@@ -1,0 +1,116 @@
+{
+  "$schema": "./schema.json",
+  "id": "bertram",
+  "tiefe": "hauptfigur",
+  "gruppe": "rivale",
+  "name": "Bertram Glutgrund",
+  "anrede": "Meister",
+  "rufname": "Meister Bertram",
+  "rolle": "Rivale – wortkarger Altmeister vom Gestüt Glutgrund (Königliche Liga, Kampf)",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 72,
+    "wirkung": "alt, wettergegerbt, kräftig und ehrwürdig, Anfang siebzig"
+  },
+  "ort": "Gestüt Glutgrund",
+  "auftritte": [
+    "Rivalen-Übersicht und RivaleFenster (Porträt, Charakterprofil, Verhältnis)",
+    "Vorstellungsszenen und Rivalen-Briefe",
+    "Hofbesuche (BesuchFenster)",
+    "Wettbewerbe (Glutdrachen-Aushängeschilder im Kampf, Königliche Liga)"
+  ],
+  "kennungen": {
+    "stimme": "bertram",
+    "rivale": "glutgrund",
+    "portraetSchluessel": "portraets/zuechter-glutgrund"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/zuechter-glutgrund.webp",
+    "ganzkoerper": null
+  },
+  "aussehen": {
+    "statur": "breitschultrig, schwer und handfest",
+    "gesicht": "tief zerfurchtes, ernstes Gesicht mit ruhigen dunklen Augen, dichtem weißem Vollbart und ernstem Blick",
+    "haare": "zurückgekämmtes weißes Haar mit hoher Stirn",
+    "merkmale": [
+      "dichter weißer Vollbart",
+      "dunkle, rußgezeichnete Lederschürze über ziegelrotem Arbeitshemd",
+      "Hände voller alter Brandnarben vom Brutfeuer"
+    ],
+    "kleidung": "ziegelrotes, derbes Leinenhemd unter einer schweren, dunkelbraun-rußigen Lederschürze mit Metallschnallen",
+    "farbpalette": [
+      "Ziegelrot",
+      "Rußbraun",
+      "Schneeweiß",
+      "Warmes Ocker"
+    ],
+    "requisiten": [
+      "Brutfeuer-Lederschürze"
+    ],
+    "haltung": "ruhig, schwer und unerschütterlich, direkter Blick ohne Pathos"
+  },
+  "charakter": {
+    "wesen": [
+      "wortkarg",
+      "ehrlich",
+      "weise",
+      "im Kern gutmütig",
+      "anspruchsvoll"
+    ],
+    "staerken": [
+      "fünfzig Jahre Erfahrung am Brutfeuer – sieht Fehler und Stärken sofort",
+      "gibt jungen Züchtern kostbare, ehrliche Ratschläge statt hohler Komplimente"
+    ],
+    "eigenheiten": [
+      "sagt nie ein Wort mehr als nötig ('Mehr sage ich nicht.')",
+      "lobt nur, was es wirklich verdient – dann aber mit vollem Gewicht"
+    ],
+    "hintergrund": "Steht seit fünfzig Jahren am Brutfeuer von Gestüt Glutgrund, die Hände voller Brandnarben. Ein stiller Altmeister, der selbst noch lernt.",
+    "drachenbezug": "Züchtet kraftvolle Glutdrachen für den Kampf in der Königlichen Liga (Aschenkönig, Eisenherz, Glutbart); seine Tiere gehen in den Ring, wie er redet: ohne Umschweife."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "wortkarg, ehrlich, ruhig und väterlich-streng im Kern",
+    "satzbau": "extrem knappe, schlichte Hauptsätze; oft nur zwei bis sechs Wörter",
+    "wortschatz": [
+      "Brutfeuer",
+      "Rücken gerade",
+      "Ring",
+      "Umschweife",
+      "steht gut"
+    ],
+    "brief": {
+      "stil": "sehr knapp, ehrlich, gibt praktische Ratschläge statt Schmeicheleien",
+      "gruss": "Gruß vom Brutfeuer",
+      "unterschrift": "Bertram Glutgrund"
+    },
+    "musterzitate": [
+      "Fünfzig Jahre mache ich das, und ich lerne noch.",
+      "Dein Drache steht gut. Den Rücken gerade halten. Mehr sage ich nicht."
+    ],
+    "stilgrenzen": [
+      "keine langen Sätze oder blumigen Reden",
+      "keine falschen Komplimente",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "dunkler, heiserer Bariton",
+    "klang": "tief, leise, rau und ehrlich mit verborgener Güte",
+    "tempo": "sehr langsam, bedächtig, große Ruhe",
+    "spielweise": "sehr langsam, wortkarg, leise, im Kern freundlich",
+    "abgrenzung": "leiser, dunkler und ruhiger als Arenameister Bruno; fester und würdiger als der brüchig-murmelnde alte Köhler"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "respektierter Altmeister-Rivale im Kampf; wird zum wortkargen Mentor, wenn man sich bewährt"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/rivalen.ts",
+    "packages/kern/src/spiel/daten/besuch.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "design/oberflaeche/texte-und-hilfen.md"
+  ]
+}

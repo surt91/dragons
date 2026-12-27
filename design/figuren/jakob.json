@@ -1,0 +1,117 @@
+{
+  "$schema": "./schema.json",
+  "id": "jakob",
+  "tiefe": "hauptfigur",
+  "gruppe": "rivale",
+  "name": "Jakob Wolkenweid",
+  "rufname": "Jakob",
+  "rolle": "Rivale – gutmütiger Bauer von Hof Wolkenweid (Dorfliga, Schau)",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 33,
+    "wirkung": "sonnig, offenherzig, Anfang dreißig"
+  },
+  "ort": "Hof Wolkenweid",
+  "auftritte": [
+    "Rivalen-Übersicht und RivaleFenster (Porträt, Charakterprofil, Verhältnis)",
+    "Vorstellungsszenen und Rivalen-Briefe",
+    "Hofbesuche (BesuchFenster)",
+    "Wettbewerbe (Wyvern-Aushängeschilder in der Schau, Dorfliga)"
+  ],
+  "kennungen": {
+    "stimme": "jakob",
+    "rivale": "wolkenweid",
+    "portraetSchluessel": "portraets/zuechter-wolkenweid"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/zuechter-wolkenweid.webp",
+    "ganzkoerper": null
+  },
+  "aussehen": {
+    "statur": "kräftig, gemütlich-bäuerlich",
+    "gesicht": "sonnengebräuntes, strahlendes Gesicht mit rosigen Wangen, freundlichen braunen Augen, breitem Lachen und kurzem Dreitage-/Vollbart",
+    "haare": "lockiges, hellbraun-blondes Haar unter dem Strohhut",
+    "merkmale": [
+      "breiter Strohhut mit eingesteckten Wiesenblumen (Butterblumen und Gänseblümchen)",
+      "locker gebundenes ziegelrotes Halstuch",
+      "strahlendes, ansteckendes Lachen"
+    ],
+    "kleidung": "offenes cremefarbenes Bauernhemd, braune Weste, rotes Baumwoll-Halstuch, breiter Strohhut",
+    "farbpalette": [
+      "Strohgelb",
+      "Ziegelrot",
+      "Warmbraun",
+      "Creme"
+    ],
+    "requisiten": [
+      "Strohhut mit Wiesenblumen",
+      "Becher frischer Most"
+    ],
+    "haltung": "entspannt, leicht geneigter Kopf, offenherzig lachend"
+  },
+  "charakter": {
+    "wesen": [
+      "herzlich",
+      "gutmütig",
+      "fröhlich",
+      "bodenständig",
+      "neidlos"
+    ],
+    "staerken": [
+      "feiert jeden Festtag bis zum letzten Tanz – ganz gleich, welcher Platz es wurde",
+      "schafft eine warme, freundschaftliche Atmosphäre unter den Züchtern"
+    ],
+    "eigenheiten": [
+      "lädt jeden Besucher sofort auf einen Becher frisch gepressten Most ein",
+      "ist auf seine vorletzte 'Hummel' genauso stolz wie andere auf einen Königssieger"
+    ],
+    "hintergrund": "Ein Bauer mit großem Herzen auf Hof Wolkenweid, der Wyvern allein aus Freude an den Tieren züchtet.",
+    "drachenbezug": "Liebt seine gemütlichen Wyvern (Butterblume, Hummel, Löwenzahn, Distelchen) über alles und nimmt es mit Humor, wenn sie selten gewinnen."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "herzlich, sonnig, gemütlich und neidlos gutmütig",
+    "satzbau": "lockere, warme Sätze voller Gastfreundschaft",
+    "wortschatz": [
+      "Most",
+      "Hof",
+      "Tanz",
+      "Fest",
+      "Sonne",
+      "Freude"
+    ],
+    "brief": {
+      "stil": "warm, freundschaftlich, oft mit einer Einladung auf den Hof",
+      "gruss": "Herzlich, von Hof zu Hof",
+      "unterschrift": "Jakob Wolkenweid"
+    },
+    "musterzitate": [
+      "Ja, grüß dich! Setz dich her, der Most ist frisch gepresst.",
+      "Meine Hummel ist heute Vorletzte geworden, und weißt du was? Sie hat gestrahlt wie die Sonne!"
+    ],
+    "stilgrenzen": [
+      "nie verbissen, neidisch oder sarkastisch",
+      "kein vornehmes Gehabe",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "weicher, runder Tenor",
+    "klang": "sonnig, gemütlich und warm",
+    "tempo": "mittel-langsam, entspannt",
+    "spielweise": "sonnig, gemütlich, weich",
+    "abgrenzung": "älter, runder und noch gemütlicher als Jost; weicher und weniger rau als der ältere Imker Bode"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "freundschaftlicher Dorfliga-Rivale und herzlicher Nachbar 'von Hof zu Hof'"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/rivalen.ts",
+    "packages/kern/src/spiel/daten/besuch.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "design/oberflaeche/texte-und-hilfen.md"
+  ]
+}

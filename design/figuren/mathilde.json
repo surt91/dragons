@@ -1,0 +1,93 @@
+{
+  "$schema": "./schema.json",
+  "id": "mathilde",
+  "tiefe": "nebenfigur",
+  "gruppe": "halter",
+  "name": "Mathilde",
+  "anrede": "Dorflehrerin",
+  "rufname": "Dorflehrerin Mathilde",
+  "rolle": "Dorflehrerin in Birkenried, Halterin für Schaudrachen und Hinweisgeberin im Sternen-Gerücht",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 45,
+    "wirkung": "zugewandt, ordentlich, Mitte vierzig"
+  },
+  "ort": "Birkenried (Dorfschule)",
+  "auftritte": [
+    "Halter-Briefe: Schlupfbriefe, Erfolgsbriefe (Schau) und Abschiedsbriefe",
+    "Abenteuer-Gerücht (stern-geruecht/wahl-2 als Sprecherin in rollen.json)"
+  ],
+  "kennungen": {
+    "stimme": "mathilde",
+    "halter": "lehrerin-mathilde"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "aufmunternd",
+      "deutlich",
+      "engagiert",
+      "kinderlieb",
+      "wissensdurstig"
+    ],
+    "staerken": [
+      "begeistert ihre ganze Schulklasse für Drachenkunde, Striegeln und faire Wettbewerbe"
+    ],
+    "eigenheiten": [
+      "lässt zu jedem neuen Schlüpfling von ihrer Klasse ein Begrüßungsbild malen",
+      "spricht stets besonders klar und deutlich"
+    ],
+    "hintergrund": "Unterrichtet die Dorfkinder in Birkenried – auch über Zehenzahlen von Wyvern und richtige Drachenpflege – und nimmt ihre Klasse zu jeder Schau mit.",
+    "drachenbezug": "Liebt gepflegte Schaudrachen, an denen ihre Klasse verantwortungsvollen Umgang und Striegeln lernen kann."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "freundlich, sehr deutlich, ermutigend und lebendig",
+    "satzbau": "klare, wohlartikulierte Sätze mit lebendiger Anteilnahme",
+    "wortschatz": [
+      "Schulklasse",
+      "Begrüßungsbild",
+      "Striegeln",
+      "Zaun",
+      "mitgefiebert"
+    ],
+    "brief": {
+      "stil": "freundlich, anschaulich und voller Stolz auf ihre Klasse",
+      "gruss": "Freundliche Grüße aus der Schule in Birkenried",
+      "unterschrift": "Dorflehrerin Mathilde"
+    },
+    "musterzitate": [
+      "Meine ganze Schulklasse hat schon ein Begrüßungsbild gemalt.",
+      "Die ganze Schulklasse hat vom Zaun aus mitgefiebert."
+    ],
+    "stilgrenzen": [
+      "nie streng-verkniffen oder trocken-bösartig",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "klarer, freundlicher Mezzosopran",
+    "klang": "hell-freundlich, sehr deutlich artikuliert",
+    "tempo": "ausgewogen und gut verständlich",
+    "spielweise": "sehr deutlich, aufmunternd",
+    "abgrenzung": "deutlicher und lehrerhafter als Mutter Moosgrund; jünger und weniger forschend-hastig als Dr. Ottilie"
+  },
+  "beziehungen": [
+    {
+      "zu": "dorfkinder",
+      "art": "unterrichtet Kinder aus der Region und weckt deren Begeisterung für Drachen"
+    },
+    {
+      "zu": "spieler",
+      "art": "freundliche Halterin in Birkenried"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/zucht.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "werkzeuge/stimmen/rollen.json"
+  ]
+}

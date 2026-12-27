@@ -1,0 +1,34 @@
+{
+  "$schema": "./schema.json",
+  "id": "berta",
+  "tiefe": "randfigur",
+  "gruppe": "auftraggeber",
+  "name": "Berta",
+  "anrede": "Bürgermeisterin",
+  "rolle": "Bürgermeisterin von Riedlingen und Zuchtauftraggeberin",
+  "geschlecht": "weiblich",
+  "ort": "Riedlingen",
+  "auftritte": [
+    "Briefe: Zuchtaufträge (stifte zur Kirchweih einen Drachen für den neuen Wachturm)"
+  ],
+  "kennungen": {
+    "auftraggeber": "buergermeisterin"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "freundlich, ordentlich und gemeindebewusst",
+    "brief": {
+      "gruss": "Freundliche Grüße aus Riedlingen",
+      "unterschrift": "Bürgermeisterin Berta"
+    },
+    "musterzitate": [
+      "Die Gemeinde Riedlingen stiftet zur Kirchweih einen Drachen für den neuen Wachturm."
+    ],
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

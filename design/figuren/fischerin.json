@@ -1,0 +1,86 @@
+{
+  "$schema": "./schema.json",
+  "id": "fischerin",
+  "tiefe": "nebenfigur",
+  "gruppe": "welt",
+  "name": "Die Fischerin",
+  "rufname": "die Fischerin",
+  "rolle": "Küstenfischerin am Strand von Salzhafen in der Netzdieb-Quest",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 40,
+    "wirkung": "wettergegerbt, schlicht, um die vierzig"
+  },
+  "ort": "Strand und Steg von Salzhafen",
+  "auftritte": [
+    "Abenteuer-Gerücht und Kette 'Netzdieb' (netzdieb-geruecht, netzdieb-klippe)"
+  ],
+  "kennungen": {
+    "stimme": "fischerin"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "schlicht",
+      "bodenständig",
+      "aufgebracht über zerrissene Netze",
+      "erstaunt",
+      "hilfsbereit"
+    ],
+    "staerken": [
+      "kennt Ebbe, Flut und jede Grotte an der Küste"
+    ],
+    "eigenheiten": [
+      "stapft erst verärgert über die leeren Trockengestelle am Strand entlang, hört dann aber mit offenem Mund zu"
+    ],
+    "hintergrund": "Verdient an den Stegen von Salzhafen ihr Brot mit Fischernetzen. Als Nacht für Nacht Netze verschwinden, bringt sie den Spieler auf die Spur der Küstengrotte.",
+    "drachenbezug": "Begegnet dem Drachen des Spielers mit natürlichem Staunen und praktischen Tipps für den Weg bei Ebbe."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "schlicht, direkt, erstaunt und küstenruhig",
+    "satzbau": "einfache, klare Alltagssätze",
+    "wortschatz": [
+      "Netz",
+      "Steg",
+      "Grotte",
+      "Ebbe",
+      "Laterne",
+      "Lichter"
+    ],
+    "musterzitate": [
+      "Jede Nacht fehlt ein Netz am Steg!",
+      "Eine Grotte? Dann nimm eine Laterne mit. Bei Ebbe steht sie offen."
+    ],
+    "stilgrenzen": [
+      "kein gelehrter oder hochgestochener Ton",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "wettergegerbter Mezzosopran",
+    "klang": "schlicht, natürlich und ruhig-erstaunt",
+    "tempo": "ruhige Küstengelassenheit",
+    "spielweise": "schlicht, erstaunt, ruhig",
+    "abgrenzung": "jünger, schlichter und höher als Kapitänin Wiebke; weniger spitz-trocken als Merle"
+  },
+  "beziehungen": [
+    {
+      "zu": "wiebke",
+      "art": "lebt wie sie in Salzhafen an der Küste"
+    },
+    {
+      "zu": "spieler",
+      "art": "Hinweisgeberin in der Netzdieb-Quest"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/ausfluege.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/netzdieb.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "werkzeuge/stimmen/rollen.json"
+  ]
+}

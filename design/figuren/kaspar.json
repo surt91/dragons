@@ -1,0 +1,113 @@
+{
+  "$schema": "./schema.json",
+  "id": "kaspar",
+  "tiefe": "hauptfigur",
+  "gruppe": "stadt",
+  "name": "Kaspar",
+  "anrede": "Krämer",
+  "rufname": "Kaspar",
+  "rolle": "Ausrüstungskrämer und Ankäufer jahreszeitlicher Ausflugsfunde in der Stadt",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 48,
+    "wirkung": "gesellig, verschmitzt, Ende vierzig"
+  },
+  "ort": "Stadt (Krämerladen / KraemerFenster)",
+  "auftritte": [
+    "Stadt-Ansicht (sichtbare Ganzkörperfigur)",
+    "KraemerFenster (Porträt, Sprüche, Verkauf von Reiseausrüstung und jahreszeitliche Gesuche)"
+  ],
+  "kennungen": {
+    "stimme": "kaspar",
+    "stadtfigur": "kaspar",
+    "portraetSchluessel": "portraets/kraemer",
+    "figurSchluessel": "figuren/kraemer"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/kraemer.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/kraemer.webp"
+  },
+  "aussehen": {
+    "statur": "kräftig, untersetzt-gemütlich",
+    "gesicht": "freundlich-verschmitztes Gesicht mit geröteten Wangen, Lachfalten und kurzem graumeliertem Vollbart",
+    "haare": "volles, welliges graumeliertes Haar",
+    "merkmale": [
+      "dickes aufgerolltes Hanfseil über der linken Schulter",
+      "Messing-Sturmlaterne in der rechten Hand",
+      "gerötete Wangen und verschmitztes Lächeln"
+    ],
+    "kleidung": "cremefarbenes Hemd mit hochgekrempelten Ärmeln, ockerbraune Weste, doppelter Ledergürtel mit kleiner Gürteltasche, derbe braune Hose, geschnürte Arbeitsstiefel",
+    "farbpalette": [
+      "Ocker",
+      "Creme",
+      "Warmbraun",
+      "Messing"
+    ],
+    "requisiten": [
+      "Hanfseil",
+      "Sturmlaterne",
+      "Leder-Gürteltasche"
+    ],
+    "haltung": "einladend, locker, greift lässig ins Seil über der Schulter"
+  },
+  "charakter": {
+    "wesen": [
+      "verschmitzt",
+      "freundlich",
+      "geschäftstüchtig",
+      "weltklug",
+      "unterhaltsam"
+    ],
+    "staerken": [
+      "hat für jede Expedition und jedes Abenteuer das passende wetterfeste Werkzeug da",
+      "weiß immer, welche Fundstücke aus Wald, Küste, Bergsee oder Ruinen gerade gefragt sind"
+    ],
+    "eigenheiten": [
+      "preist uraltes Familienwerkzeug mit Augenzwinkern als 'fast wie neu' an",
+      "lockt Kunden gern ins hinterste Regal ('das Beste liegt immer ganz unten')"
+    ],
+    "hintergrund": "Ein gewitzter, aber gutmütiger Dorf- und Stadtkrämer, bei dem sich Abenteurer und Drachenzüchter gleichermaßen eindecken.",
+    "drachenbezug": "Hält selbst keine Drachen, kennt aber alle Geschichten, die Züchter und Tiere von Ausflügen mitbringen – und kauft gern kleine Schätze ab."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "lebhaft, verschmitzt, freundlich und augenzwinkernd",
+    "satzbau": "schwungvoll mit kleinen Pointen und Nachsätzen",
+    "wortschatz": [
+      "Laterne",
+      "Seil",
+      "Spaten",
+      "wetterfest",
+      "stöbern",
+      "Geschichten"
+    ],
+    "musterzitate": [
+      "Wer ohne Seil loszieht, kommt mit Geschichten zurück. Oder gar nicht.",
+      "Stöbere ruhig. Das Beste liegt immer ganz unten."
+    ],
+    "stilgrenzen": [
+      "nie unfreundlich oder gierig-gehässig",
+      "schreit nicht wie ein Marktschreier",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "dunkler, leicht rauer Bariton",
+    "klang": "warm, tief und verschmitzt",
+    "tempo": "lebhafter Rhythmus, bleibt in tiefer Lage ohne zu rufen",
+    "spielweise": "lebhaft, verschmitzt, freundlich",
+    "abgrenzung": "verschmitzter und beweglicher als der ruhige Bruno; tiefer und gewitzter als Imker Bode"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "Stammkrämer für Reiseausrüstung und Abnehmer jahreszeitlicher Ausflugsfunde"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/kraemer.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "packages/app/src/fenster/KraemerFenster.svelte",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

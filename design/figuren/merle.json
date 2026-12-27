@@ -1,0 +1,116 @@
+{
+  "$schema": "./schema.json",
+  "id": "merle",
+  "tiefe": "hauptfigur",
+  "gruppe": "welt",
+  "name": "Merle",
+  "anrede": "Kundschafterin",
+  "rufname": "Merle",
+  "rolle": "Feste Expeditions-Begleiterin für weite Reisen in entlegene Regionen",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 30,
+    "wirkung": "wetterfest, geerdet, um die dreißig"
+  },
+  "ort": "Unterwegs im Umland (bucht man über die Expeditionsplanung im Kontor)",
+  "auftritte": [
+    "ExpeditionFenster (Porträt als Begleitung)",
+    "Briefe: Berichte 'Von unterwegs' und Rückkehrbriefe aller neun Expeditionen (BriefFenster mit eigenem Porträt)"
+  ],
+  "kennungen": {
+    "stimme": "merle",
+    "portraetSchluessel": "portraets/kundschafterin-merle"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/kundschafterin-merle.webp",
+    "ganzkoerper": null
+  },
+  "aussehen": {
+    "statur": "drahtig, zäh und geländegängig",
+    "gesicht": "sonnengebräuntes Gesicht mit feinen Sommersprossen über Nase und Wangen, wachen braunen Augen und offenem, zuversichtlichem Lächeln",
+    "haare": "langes mittelbraunes Haar, seitlich zu einem kräftigen Zopf über die rechte Schulter geflochten",
+    "merkmale": [
+      "seitlicher brauner Flechtzopf und Sommersprossen",
+      "waldgrün-olivfarbene Outdoor-Weste mit großen Brusttaschen",
+      "großer Messing-Kompass am ledernen Schulterriemen"
+    ],
+    "kleidung": "cremefarbenes Reisehemd unter einer zweifarbigen waldgrün-olivfarbenen Kundschafterweste, brauner Leder-Schulterriemen",
+    "farbpalette": [
+      "Waldgrün",
+      "Oliv",
+      "Lederbraun",
+      "Creme"
+    ],
+    "requisiten": [
+      "Messing-Kompass",
+      "Umhängeriemen"
+    ],
+    "haltung": "wach, entspannt und wetterfest"
+  },
+  "charakter": {
+    "wesen": [
+      "praktisch",
+      "scharfblickend",
+      "besonnen",
+      "trocken humorvoll",
+      "zuverlässig"
+    ],
+    "staerken": [
+      "riecht Wetterumschwünge eine Stunde im Voraus und findet sichere Wege",
+      "bringt Drachen auch aus heiklen Expeditionen heil wieder nach Hause"
+    ],
+    "eigenheiten": [
+      "warnt beiläufig mit trockenem Humor vor ungenießbaren Beeren oder steilen Pfaden",
+      "schreibt knappe, anschauliche Feldpost von unterwegs ohne Dramatik"
+    ],
+    "hintergrund": "Eine erfahrene Waldläuferin und Kundschafterin, die Drachen gegen Honorar auf mehrwöchigen Expeditionen zu Klippen, Gletschern und Nebelinseln begleitet.",
+    "drachenbezug": "Behandelt jeden begleitenden Drachen wie einen verlässlichen Reisepartner; beobachtet genau, wie er sich in Kälte, Wind und fremdem Gelände schlägt."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "trocken-praktisch, besonnen, scharfblickend und mit leichtem Humor",
+    "satzbau": "klare, erdige Sätze wie knappe Reiseberichte",
+    "wortschatz": [
+      "Wetter",
+      "Weg",
+      "Wind",
+      "Klippen",
+      "trocken",
+      "unterwegs"
+    ],
+    "brief": {
+      "stil": "anschauliche, unaufgeregte Feldpost von unterwegs; Funde stehen unter dem Brief",
+      "gruss": "Herzlich, von unterwegs",
+      "unterschrift": "Kundschafterin Merle"
+    },
+    "musterzitate": [
+      "Riechst du das? In einer Stunde regnet es. Wir nehmen den oberen Weg.",
+      "Und lass die Finger von den roten Beeren, ja?"
+    ],
+    "stilgrenzen": [
+      "kein Dramatisieren bei Gefahren oder schlechtem Wetter",
+      "keine trockenen Spielregeln oder Prozentzahlen im Brief",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "warmer, geerdeter Mezzosopran",
+    "klang": "natürlich, klar und trocken-freundlich",
+    "tempo": "gleichmäßiges mittleres Tempo",
+    "spielweise": "praktisch, gleichmäßig, trockener Humor",
+    "abgrenzung": "trockener und abenteuerlustiger als Hella; ruhiger und weniger frech als Ilka; jünger und wärmer als Verena"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "feste Expeditions-Begleiterin, die auf Honorarbasis für das Gestüt unterwegs ist"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/expeditionen.ts",
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/fenster/ExpeditionFenster.svelte",
+    "werkzeuge/stimmen/stimmen.json",
+    "design/oberflaeche/texte-und-hilfen.md"
+  ]
+}

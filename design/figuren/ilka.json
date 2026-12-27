@@ -1,0 +1,115 @@
+{
+  "$schema": "./schema.json",
+  "id": "ilka",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Ilka",
+  "anrede": "Flugjockey",
+  "rufname": "Ilka",
+  "rolle": "Spitzen-Flugjockey und furchtlose Rekordjägerin",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 27,
+    "wirkung": "sportlich, draufgängerisch, Ende zwanzig"
+  },
+  "ort": "Eigenes Gestüt (Trainingsplatz / Stall, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (Bewerberin der höheren Stufe)",
+    "Stall / Trainingsplatz (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)",
+    "Wettbewerbe und Lehraufträge (Rennen)"
+  ],
+  "kennungen": {
+    "stimme": "ilka",
+    "personal": "flugjockey-ilka",
+    "portraetSchluessel": "portraets/flugjockey-ilka",
+    "figurSchluessel": "figuren/flugjockey-ilka"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/flugjockey-ilka.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/flugjockey-ilka.webp"
+  },
+  "aussehen": {
+    "statur": "schlank, athletisch und federnd",
+    "gesicht": "offenes, freches Gesicht mit selbstbewusstem Grinsen und klaren dunklen Augen",
+    "haare": "dunkelbraunes Haar unter der ledernen Fliegerkappe verstaut",
+    "merkmale": [
+      "braune Leder-Fliegerkappe mit hochgeschobener Fliegerbrille",
+      "taillierte blau-cremefarbene Fliegerweste mit schrägem Reißverschluss",
+      "keckes, siegessicheres Lächeln"
+    ],
+    "kleidung": "cremefarbene Bluse mit hochgekrempelten Ärmeln unter einer blau-weißen Leder-/Stoffweste mit brauner Einfassung, enge braune Leder-Reithose, braune Lederhandschuhe, hohe braune Reitstiefel",
+    "farbpalette": [
+      "Stahlblau",
+      "Creme",
+      "Lederbraun",
+      "Messing"
+    ],
+    "requisiten": [
+      "Fliegerbrille",
+      "Lederhandschuhe"
+    ],
+    "haltung": "selbstbewusst, locker-sportlich, Kopf leicht geneigt mit herausforderndem Lächeln"
+  },
+  "charakter": {
+    "wesen": [
+      "wagemutig",
+      "frech",
+      "schnell",
+      "ehrgeizig",
+      "siegessicher"
+    ],
+    "staerken": [
+      "verliert auch bei höchstem Tempo nie die Nerven",
+      "holt Bestzeiten aus schnellen Drachen heraus"
+    ],
+    "eigenheiten": [
+      "hält Bremsen für Zeitverschwendung",
+      "neckt langsamere Kollegen mit dem Sattelputzen"
+    ],
+    "hintergrund": "Eine gefragte Spitzen-Rennreiterin, die ihren Wert kennt und entsprechend hohes Handgeld und Gehalt verlangt – dafür fliegt sie nur auf Sieg.",
+    "drachenbezug": "Liebt die schnellsten, temperamentvollsten Renn-Drachen und fordert vollen Einsatz in der Luft."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "flott, frech, direkt und selbstbewusst",
+    "satzbau": "knappe, schlagfertige Sätze mit viel Schwung",
+    "wortschatz": [
+      "Bestzeit",
+      "aufsteigen",
+      "bremsen",
+      "Sättel",
+      "Zweiter"
+    ],
+    "musterzitate": [
+      "Bremsen? Das ist etwas für die anderen.",
+      "Wer als Zweiter landet, putzt die Sättel. Ich putze selten."
+    ],
+    "stilgrenzen": [
+      "nie zaghaft oder unterwürfig",
+      "kein langatmiges Theoretisieren",
+      "keine schrille Überdrehtheit und keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "tiefer, leicht rauchiger Alt",
+    "klang": "tief statt schrill, lässig und kraftvoll",
+    "tempo": "schnell, frech und zackig, spricht statt zu rufen",
+    "spielweise": "schnell und frech, tief statt schrill",
+    "abgrenzung": "viel schneller und frecher als die ruhigen tiefen Frauenstimmen (Gerda, Verena); tiefer und rauer als Merle"
+  },
+  "beziehungen": [
+    {
+      "zu": "wendel",
+      "art": "Kollege im Rennfach; schätzt sein Können, zieht aber mehr Tempo vor"
+    },
+    {
+      "zu": "spieler",
+      "art": "hochbezahlte Spitzen-Rennreiterin auf dem Gestüt"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

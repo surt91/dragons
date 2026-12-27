@@ -1,0 +1,124 @@
+{
+  "$schema": "./schema.json",
+  "id": "siegelmann",
+  "tiefe": "hauptfigur",
+  "gruppe": "stadt",
+  "name": "Siegelmann",
+  "anrede": "Frau",
+  "rufname": "Frau Siegelmann",
+  "rolle": "Schreiberin und Registrarin des Verbands der Drachenzüchter",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 55,
+    "wirkung": "streng, korrekt, Mitte fünfzig"
+  },
+  "ort": "Stadt (Verbandshaus / VerbandshausFenster)",
+  "auftritte": [
+    "VerbandshausFenster (Porträt, Sprüche, Zugang zu Deckkatalog, Standardtafel, Zuchtbuch, Farbschlag-Anmeldung)",
+    "Sprachausgabe aller amtlichen Briefe des Verbands (Eintragung, Jahresbeitrag, Farbschlag, Jahres-Ehrung)"
+  ],
+  "kennungen": {
+    "stimme": "siegelmann",
+    "stadtfigur": "siegelmann",
+    "portraetSchluessel": "portraets/verband"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/verband.webp",
+    "ganzkoerper": null
+  },
+  "aussehen": {
+    "statur": "schlank, steif-aufrecht",
+    "gesicht": "schmales, strenges Gesicht mit klarer Linie, prüfenden grauen Augen und schmalem, ernstem Mund",
+    "haare": "silbergraues Haar straff hochgesteckt",
+    "merkmale": [
+      "kleiner dunkler Filzhut",
+      "weiße Schreibfeder hinter dem linken Ohr",
+      "kleiner goldener Siegel-Anstecker am Kragen der dunkelgrünen Amtsjacke"
+    ],
+    "kleidung": "dunkelgrüne, hochgeschlossene Amtsjacke mit kleinem Messingknopf und weißem Stehkragen darunter",
+    "farbpalette": [
+      "Amtsgrün",
+      "Anthrazit",
+      "Silbergrau",
+      "Gold"
+    ],
+    "requisiten": [
+      "Schreibfeder",
+      "Verbandssiegel-Anstecker",
+      "dunkler Hut"
+    ],
+    "haltung": "korrekt, aufrecht, prüfend mit leicht schräg gehaltenem Blick"
+  },
+  "charakter": {
+    "wesen": [
+      "förmlich",
+      "ordnungsliebend",
+      "korrekt",
+      "knapp",
+      "unparteiisch"
+    ],
+    "staerken": [
+      "hält Zuchtbuch, Stammtafeln und Farbschlag-Prüfungen tadellos in Ordnung",
+      "behandelt jedes Gestüt streng nach denselben Regeln"
+    ],
+    "eigenheiten": [
+      "trägt ihre Schreibfeder selbst mit Hut griffbereit hinter dem Ohr",
+      "legt größten Wert auf saubere Handschrift, richtige Stapel und trockene Stempel"
+    ],
+    "hintergrund": "Die langjährige Schreiberin des Züchterverbands. Im persönlichen Gespräch im Verbandshaus bleibt sie knapp-korrekt im 'du', in ihren amtlichen Schreiben spricht sie die gehobene Sprache der Behörde.",
+    "drachenbezug": "Sieht Drachen zuerst als sauber einzutragende Linien, Kennzeichen und Farbschläge im Regal des Verbands."
+  },
+  "sprache": {
+    "register": "gemischt",
+    "registerHinweis": "Im persönlichen Gespräch im Verbandshaus ('sprueche.ts') spricht sie knapp im 'du'; in allen amtlichen Schreiben des Verbands ('BRIEF_TON.verband', 'ehrung') siezt sie gehoben mit großgeschriebenem 'Sie/Ihr/Ihnen'.",
+    "ton": "förmlich, knapp, sachlich-amtlich und korrekt",
+    "satzbau": "knappe, geordnete Sätze; in amtlichen Briefen gehoben-feierlich, aber klar verständlich",
+    "wortschatz": [
+      "Ordnung",
+      "Stempel",
+      "Feder",
+      "Regal",
+      "eintragen",
+      "Zuchtbuch",
+      "Siegel"
+    ],
+    "brief": {
+      "stil": "gehoben, förmlich, amtlich im Namen des Verbands der Drachenzüchter",
+      "gruss": "Mit vorzüglicher Hochachtung",
+      "unterschrift": "Verband der Drachenzüchter"
+    },
+    "musterzitate": [
+      "Alles hat seine Ordnung. Auch deine Linie steht bei mir im Regal.",
+      "Der Stempel ist trocken, die Feder ist spitz. Was darf ich eintragen?"
+    ],
+    "stilgrenzen": [
+      "nie salopp, plauderhaft oder überschwänglich",
+      "in amtlichen Schreiben niemals 'du'-Formen",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "trockener, knapper Alt",
+    "klang": "klar, streng und flach-amtlich",
+    "tempo": "exakt, knapp, ohne unnötige Ausschmückung",
+    "spielweise": "förmlich, knapp, amtlich",
+    "abgrenzung": "trockener und strenger als Agathe; behördlicher und knapper als die vornehm-langsame Gräfin Adelheid"
+  },
+  "beziehungen": [
+    {
+      "zu": "verband",
+      "art": "Schreiberin und Stimme des Verbands der Drachenzüchter"
+    },
+    {
+      "zu": "spieler",
+      "art": "korrekte Ansprechpartnerin für alle offiziellen Eintragungen und Anträge"
+    }
+  ],
+  "quellen": [
+    "packages/app/src/lib/sprueche.ts",
+    "packages/app/src/fenster/VerbandshausFenster.svelte",
+    "packages/kern/src/spiel/daten/post.ts",
+    "packages/kern/src/spiel/daten/stimmen.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

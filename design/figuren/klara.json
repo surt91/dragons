@@ -1,0 +1,31 @@
+{
+  "$schema": "./schema.json",
+  "id": "klara",
+  "tiefe": "randfigur",
+  "gruppe": "tauschzuechter",
+  "name": "Klara",
+  "anrede": "Frau",
+  "rolle": "Züchterin auf dem Weiherhof in Mühlweiher (Deckanfragen)",
+  "geschlecht": "weiblich",
+  "ort": "Weiherhof (Mühlweiher)",
+  "auftritte": [
+    "Briefe: Deckanfragen für eigene Männchen des Spielers"
+  ],
+  "kennungen": {
+    "deckAnfrager": "weiherhof"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "herzlich und nachbarschaftlich",
+    "brief": {
+      "gruss": "Herzliche Grüße vom Weiherhof",
+      "unterschrift": "Frau Klara"
+    },
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

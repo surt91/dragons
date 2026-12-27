@@ -1,0 +1,112 @@
+{
+  "$schema": "./schema.json",
+  "id": "rieke",
+  "tiefe": "hauptfigur",
+  "gruppe": "stadt",
+  "name": "Rieke",
+  "anrede": "Drachenhändlerin",
+  "rufname": "Rieke",
+  "rolle": "Drachenhändlerin auf dem Stadtmarkt (An- und Verkauf von Drachen)",
+  "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 50,
+    "wirkung": "handfest, wettergegerbt, um die fünfzig"
+  },
+  "ort": "Stadt (Drachenmarkt / HaendlerFenster)",
+  "auftritte": [
+    "Stadt-Ansicht (sichtbare Ganzkörperfigur am Markt)",
+    "HaendlerFenster (Porträt, Sprüche, Kauf und Verkauf von Drachen)"
+  ],
+  "kennungen": {
+    "stimme": "rieke",
+    "stadtfigur": "rieke",
+    "portraetSchluessel": "portraets/haendlerin",
+    "figurSchluessel": "figuren/haendlerin"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/haendlerin.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/haendlerin.webp"
+  },
+  "aussehen": {
+    "statur": "kräftig, standfest und wettererprobt",
+    "gesicht": "freundlich-geschäftstüchtiges Gesicht mit rosigen Wangen, Lachfalten und wachen braunen Augen",
+    "haare": "ergrauendes braunes Haar locker im Nacken gebunden, großteils unter einer ockerfarbenen Stoffmütze",
+    "merkmale": [
+      "senf-/ockerfarbener Kapuzenmantel mit rostrotem Besatz",
+      "schwere lederne Stulpenhandschuhe für den Umgang mit fremden Drachen",
+      "dickes, mit Messingschließe versehenes Zertifikate-Buch und Ledertasche"
+    ],
+    "kleidung": "grauer gerippter Rollkragenpullover, langer ockerfarbener Reisemantel mit kurzem Schulterkragen und rostroter Einfassung, breiter Ledergürtel, langer dunkler Rock, derbe Lederstiefel",
+    "farbpalette": [
+      "Ocker",
+      "Rostrot",
+      "Lederbraun",
+      "Steingrau"
+    ],
+    "requisiten": [
+      "Zertifikate-Buch",
+      "Leder-Umhängetasche",
+      "dicke Lederhandschuhe"
+    ],
+    "haltung": "fest, offen und zupackend, hält ihr Stamm- und Zertifikatebuch sicher im Arm"
+  },
+  "charakter": {
+    "wesen": [
+      "herzlich-direkt",
+      "geschäftstüchtig",
+      "ehrlich",
+      "handfest",
+      "kennerisch"
+    ],
+    "staerken": [
+      "kennt Herkunft, Papiere und Wert jedes Tieres am Markt",
+      "lässt Käufer alles offen prüfen, ohne sie über den Tisch zu ziehen"
+    ],
+    "eigenheiten": [
+      "preist ihre Tiere mit markttypischem Schwung an, besteht aber auf ehrlichen Zertifikaten",
+      "mahnt Züchter gern, schnell zu entscheiden, ehe die guten Tiere weg sind"
+    ],
+    "hintergrund": "Eine gestandene Marktfrau, die sowohl Wildfänge als auch Züchtertiere vermittelt und ihren Ruf auf verlässliche Papiere baut.",
+    "drachenbezug": "Geht furchtlos, routiniert und mit dickem Lederhandschuh mit jedem Tier um – erkennt Zahn, Schuppe und Temperament sofort."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "flott, herzlich, direkt und geschäftstüchtig",
+    "satzbau": "lebhafte, knappe Marktsätze mit einladender Direktheit",
+    "wortschatz": [
+      "Wildfänge",
+      "Züchtertiere",
+      "Zertifikate",
+      "Zahn",
+      "Schuppe",
+      "Blick"
+    ],
+    "musterzitate": [
+      "Wildfänge und Züchtertiere! Die Zertifikate lügen nicht.",
+      "Zahn, Schuppe, Blick: Bei mir darfst du alles prüfen."
+    ],
+    "stilgrenzen": [
+      "nie verschlagen oder betrügerisch",
+      "nie piepsig oder schrill",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "tiefe, volle Bruststimme",
+    "klang": "kräftig, warm und direkt",
+    "tempo": "flott, lebendig betont, aber in tiefer Lage",
+    "spielweise": "flott und kräftig betont, aber nicht hoch",
+    "abgrenzung": "flotter und markt-lebendiger als die ruhige Schmiedin Gerda; wärmer und bodenständiger als Ilka"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "verlässliche Handelspartnerin für Drachenkauf und -verkauf"
+    }
+  ],
+  "quellen": [
+    "packages/app/src/lib/sprueche.ts",
+    "packages/app/src/fenster/HaendlerFenster.svelte",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

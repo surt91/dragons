@@ -1,0 +1,73 @@
+{
+  "$schema": "./schema.json",
+  "id": "erzaehler",
+  "tiefe": "hauptfigur",
+  "gruppe": "erzaehler",
+  "name": "Erzähler",
+  "rolle": "Märchenhafte Erzählstimme für Abenteuer, Bindungsmomente, Urkunden, Einladungen und Briefe ohne eigene Sprecherstimme",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 72,
+    "wirkung": "großväterlich, zeitlos, warm wie ein Märchenerzähler am Kamin"
+  },
+  "ort": "Außerhalb der Spielwelt (Off-Stimme)",
+  "auftritte": [
+    "Ausflugs-, Schatzsuchen- und Abenteuerszenen (inkl. Rahmen erzählter Hörspielszenen)",
+    "Bindungsmomente und Besuchsszenen",
+    "Festtags-Einladungen, Siegerurkunden, Ehreneinladungen",
+    "Auftrags- und Deckanfrage-Briefe (Randfiguren ohne eigene Stimme)"
+  ],
+  "kennungen": {
+    "stimme": "erzaehler"
+  },
+  "charakter": {
+    "wesen": [
+      "warmherzig",
+      "ruhig",
+      "ausdrucksvoll",
+      "märchenhaft",
+      "zeitlos"
+    ],
+    "staerken": [
+      "trägt lange Abenteuerszenen und Bindungsmomente mit ruhiger Spannung",
+      "übergibt bei wörtlicher Rede nahtlos an die jeweilige Figurenstimme"
+    ],
+    "eigenheiten": [
+      "liest nicht nüchtern vor, sondern erzählt lebendig wie am Kaminfeuer"
+    ],
+    "hintergrund": "Keine sichtbare Figur im Spiel, sondern die verbindende Stimme der Welt des Drachengestüts.",
+    "drachenbezug": "Blickt mit wohlwollendem Staunen auf Drachen, Züchter und die alten Legenden des Landes."
+  },
+  "sprache": {
+    "register": "gemischt",
+    "registerHinweis": "In Abenteuern, Bindungsmomenten und Einladungen im warmen 'du'; in amtlichen Siegerurkunden und Ehreneinladungen im feierlichen 'Sie'.",
+    "ton": "ruhig, bildhaft, erzählerisch und ausdrucksvoll",
+    "satzbau": "klare, gut vorlesbare Sätze mit natürlicher Spannungskurve (höchstens ~15 Wörter im Schnitt)",
+    "wortschatz": [
+      "Drachenruh",
+      "Legenden",
+      "Gefährte",
+      "Abendlicht"
+    ],
+    "musterzitate": [
+      "Es war einmal, vor langer, langer Zeit, da lebte hinter den sieben Bergen ein uralter Drache."
+    ],
+    "stilgrenzen": [
+      "keine trockene Bedienungsanleitung",
+      "keine hektische Modernität oder Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "sehr tiefer, warmer Bass",
+    "klang": "voll, kaminwarm und ausdrucksvoll (Märchenonkel)",
+    "tempo": "langsam, ruhig, mit guter Erzählmelodie und klaren Pausen vor wörtlicher Rede",
+    "spielweise": "tiefer Märchenonkel, ruhig und ausdrucksvoll",
+    "abgrenzung": "tiefer, wärmer und erzählerischer als alle Spielfiguren; einzige VoxCPM2-Vorlage in stimmen.json"
+  },
+  "quellen": [
+    "packages/kern/src/spiel/sprechtexte.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "werkzeuge/stimmen/rollen.json",
+    "design/entscheidungen/0059-sprachausgabe-stimmen.md"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "./schema.json",
+  "id": "bode",
+  "tiefe": "nebenfigur",
+  "gruppe": "halter",
+  "name": "Bode",
+  "anrede": "Imker",
+  "rufname": "Imker Bode",
+  "rolle": "Dorfimker in Lindenau, Drachenhalter und Helfer in der Bienenwachs-Quest",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 60,
+    "wirkung": "herzlich, bodenständig, um die sechzig"
+  },
+  "ort": "Lindenau (Bienenstand am Waldrand)",
+  "auftritte": [
+    "Halter-Briefe: Schlupfbriefe, Erfolgsbriefe (Schau) und Abschiedsbriefe",
+    "Abenteuerkette 'Imker Bodes Bienenschwarm': gibt Bienenwachs-Sattelfett für den alten Reiterhandschuh im Tausch gegen Hilfe beim Schwarmfangen"
+  ],
+  "kennungen": {
+    "stimme": "bode",
+    "halter": "imker-bode"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "herzlich",
+      "geduldig",
+      "gemächlich",
+      "humorvoll",
+      "bodenständig"
+    ],
+    "staerken": [
+      "behält bei Bienen wie bei Drachen unerschütterliche Ruhe",
+      "stellt hervorragendes Bienenwachs-Sattelfett für altes Leder her"
+    ],
+    "eigenheiten": [
+      "vertraut auf 'ein bisschen Rauch und ein bisschen Geduld'",
+      "führt sowohl seine Bienenprodukte als auch seine Drachen stolz auf dem Markt vor"
+    ],
+    "hintergrund": "Hält am sonnigen Waldrand vor Lindenau geflochtene Strohkörbe voller Bienen und stolze Schaudrachen.",
+    "drachenbezug": "Schätzt ruhige, gelassene Tiere, die selbst mit summenden Bienen auf der Schnauze nicht nervös werden, und zeigt sie gern auf der Schau."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "herzlich, gemächlich, ländlich und schmunzelnd",
+    "satzbau": "ruhige, einladende Sätze ohne jede Hektik",
+    "wortschatz": [
+      "Bienen",
+      "Korb",
+      "Schwarm",
+      "Rauch",
+      "Geduld",
+      "Markt",
+      "Sattelfett"
+    ],
+    "brief": {
+      "stil": "freundlich, stolz und bodenständig",
+      "gruss": "Beste Grüße aus Lindenau",
+      "unterschrift": "Imker Bode"
+    },
+    "musterzitate": [
+      "Selbst meine Bienen blieben ganz ruhig am Korb.",
+      "Ein bisschen Rauch, ein bisschen Geduld, dann läuft das schon."
+    ],
+    "stilgrenzen": [
+      "nie gehetzt oder schroff",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "freundlicher, rauer Bariton",
+    "klang": "herzlich, ländlich, etwas rau mit schmunzelnder Wärme",
+    "tempo": "gemächlich und entspannt",
+    "spielweise": "herzlich, gemächlich, etwas rau",
+    "abgrenzung": "älter und ländlicher als Jakob Wolkenweid; weniger verschmitzt-händlerisch als Kaspar; wärmer als Bertram"
+  },
+  "beziehungen": [
+    {
+      "zu": "spieler",
+      "art": "zuverlässiger Halter und hilfsbereiter Imker in einer Bannstück-Quest"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/zucht.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/bienenwachs.ts",
+    "werkzeuge/stimmen/stimmen.json",
+    "werkzeuge/stimmen/rollen.json"
+  ]
+}

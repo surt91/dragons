@@ -1,0 +1,40 @@
+{
+  "$schema": "./schema.json",
+  "id": "gundula",
+  "tiefe": "randfigur",
+  "gruppe": "auftraggeber",
+  "name": "Gundula",
+  "anrede": "Kräuterfrau",
+  "rolle": "Kräuterfrau in Lindenau und Zuchtauftraggeberin",
+  "geschlecht": "weiblich",
+  "ort": "Lindenau",
+  "auftritte": [
+    "Briefe: Zuchtaufträge (sucht nach dem letzten Winter einen treuen Gefährten für ihren Hof)"
+  ],
+  "kennungen": {
+    "auftraggeber": "kraeuterfrau"
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "warm, schlicht und herzlich",
+    "brief": {
+      "gruss": "Herzliche Grüße aus Lindenau",
+      "unterschrift": "Kräuterfrau Gundula"
+    },
+    "musterzitate": [
+      "Auf meinem Hof fehlt seit dem letzten Winter ein treuer Gefährte mit dem rechten Aussehen."
+    ],
+    "stilgrenzen": [
+      "keine Umgangssprache"
+    ]
+  },
+  "beziehungen": [
+    {
+      "zu": "bode",
+      "art": "lebt wie er in Lindenau"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/auftraege.ts"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "./schema.json",
+  "id": "wendel",
+  "tiefe": "hauptfigur",
+  "gruppe": "personal",
+  "name": "Wendel",
+  "anrede": "Flugjockey",
+  "rufname": "Wendel",
+  "rolle": "Renn-Coach und konzentrierter Flugjockey auf dem Gestüt",
+  "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 26,
+    "wirkung": "jung, drahtig, ernsthaft und hochkonzentriert"
+  },
+  "ort": "Eigenes Gestüt (Trainingsplatz / Stall, anwerbbar in der Gesindebörse)",
+  "auftritte": [
+    "Gesindebörse (Bewerber)",
+    "Stall / Trainingsplatz (sichtbare Ganzkörperfigur, anklickbar für Sprüche und PersonFenster)",
+    "Wettbewerbe und Lehraufträge (Rennen)"
+  ],
+  "kennungen": {
+    "stimme": "wendel",
+    "personal": "flugjockey-wendel",
+    "portraetSchluessel": "portraets/flugjockey-wendel",
+    "figurSchluessel": "figuren/flugjockey-wendel"
+  },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/flugjockey-wendel.webp",
+    "ganzkoerper": "packages/app/src/raeume/bilder/figuren/flugjockey-wendel.webp"
+  },
+  "aussehen": {
+    "statur": "schlank, drahtig und leichtgebaut wie ein Rennreiter",
+    "gesicht": "markantes, ernstes Gesicht mit schmalen Brauen, wachen braunen Augen und konzentriertem Blick zur Seite",
+    "haare": "dunkelbraunes Haar unter der ledernen Fliegerkappe verborgen",
+    "merkmale": [
+      "braune Leder-Fliegerkappe mit hochgeschobener Fliegerbrille",
+      "rot-gelb gestreifte Reißverschluss-Weste",
+      "dünne Reitgerte in der rechten Hand"
+    ],
+    "kleidung": "cremefarbenes Hemd mit gekrempelten Ärmeln unter einer rot-gelben Jockeyweste mit Kragen, enge braune Reithose mit Gürteltasche, braune Lederhandschuhe, hohe braune Schnürstiefel",
+    "farbpalette": [
+      "Ziegelrot",
+      "Sonnengelb",
+      "Lederbraun",
+      "Creme"
+    ],
+    "requisiten": [
+      "Fliegerbrille",
+      "Reitgerte",
+      "Lederhandschuhe"
+    ],
+    "haltung": "gespannt aufrecht, Blick leicht seitwärts in den Wind, als warte er auf das Startzeichen"
+  },
+  "charakter": {
+    "wesen": [
+      "fokussiert",
+      "still vor dem Start",
+      "windkundig",
+      "diszipliniert",
+      "ehrgeizig"
+    ],
+    "staerken": [
+      "liest Winddrehungen und Thermik instinktiv",
+      "holt durch ruhiges Timing das Beste aus jedem Flieger heraus"
+    ],
+    "eigenheiten": [
+      "redet vor einem Rennen kein Wort, danach sprudelt die Analyse heraus",
+      "prüft ständig die Windrichtung"
+    ],
+    "hintergrund": "Ein ernsthafter junger Flugjockey, der das Rennen als Handwerk aus Wind, Haltung und dem richtigen Augenblick begreift.",
+    "drachenbezug": "Vertraut auf das feine Zusammenspiel zwischen Reiter und Flieger; achtet auf Kopfhaltung, enge Flügelführung und sauberes Timing."
+  },
+  "sprache": {
+    "register": "du",
+    "ton": "leise, konzentriert, sparsam und fachlich",
+    "satzbau": "kurze, präzise Sätze, oft mit knappen Kommandos oder Windbeobachtungen",
+    "wortschatz": [
+      "Wind",
+      "Start",
+      "Flieger",
+      "Kopf runter",
+      "Flügel eng",
+      "dreht gleich"
+    ],
+    "musterzitate": [
+      "Vor dem Start sage ich nichts. Danach erzähle ich dir alles.",
+      "Der Wind dreht gleich. Spürst du es auch?"
+    ],
+    "stilgrenzen": [
+      "keine laute Prahlerei",
+      "kein langes Gerede vor dem Start",
+      "keine Umgangssprache"
+    ]
+  },
+  "stimme": {
+    "lage": "leichter, trockener Tenor",
+    "klang": "leise, klar und leicht angespannt",
+    "tempo": "flink, knapp und fokussiert wie kurz vor dem Startschuss",
+    "spielweise": "leise, schnell, angespannt wie vor dem Rennen",
+    "abgrenzung": "ernster und gespannter als Jost; deutlich weniger verspielt und unsicher als Rudi"
+  },
+  "beziehungen": [
+    {
+      "zu": "ilka",
+      "art": "Kollegin im selben Fach (Rennen); er ist der stille Windleser, sie die waghalsige Rekordjägerin"
+    },
+    {
+      "zu": "spieler",
+      "art": "angestellter Renn-Coach auf dem Gestüt"
+    }
+  ],
+  "quellen": [
+    "packages/kern/src/spiel/daten/wirtschaft.ts",
+    "packages/app/src/lib/sprueche.ts",
+    "werkzeuge/stimmen/stimmen.json"
+  ]
+}

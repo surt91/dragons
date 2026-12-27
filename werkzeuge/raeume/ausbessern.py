@@ -63,6 +63,9 @@ class Stelle:
     mal: int = 1                        # das Modell malt um diesen Faktor größer (kleine Ausschnitte)
     aussparung: tuple[tuple[Punkt, ...], ...] = ()   # Vielecke, in denen trotz `umriss` alles stehen bleibt
 
+    ton_ohne: tuple[Kasten, ...] = ()   # 1×-Pixel: zählt nicht beim Tonausgleich (rote Scheunenwand färbte den Schnee daneben rosa)
+    nach: tuple[str, ...] = ()          # Stellen, deren Ergebnis das Modell schon sehen soll (stehen in der Tabelle davor)
+
 
 STIL = "Same hand as the rest of the picture: warm brown ink linework, fine hatching, transparent watercolour on cream paper."
 
@@ -339,6 +342,36 @@ def _dunkler(ref: Image.Image) -> Image.Image:
     return Image.fromarray((a * (1 - w * (0.1, 0.14, 0.18))).clip(0, 255).astype(np.uint8))
 
 
+# Winterbilder, in denen Laubbäume noch volle, nur weiß gefärbte Kronen trugen (Auftraggeber 2026-12-27: kahl).
+_KAHL = (
+    "Repaint the trees and bushes of this winter picture so that they are completely bare. {was} "
+    "Remove every leaf, every leaf outline and every cloud-like or scalloped crown contour. In their place each trunk divides into a "
+    "natural open crown of bare branches that fork again and again into many fine thin twigs, with the pale sky and the snowy hills clearly "
+    "visible between the twigs; only thin lines of snow lie on the upper side of the thicker branches. The trees keep their position, "
+    "height, width and their trunks. {rest} No leaves, no foliage, no round white crowns, no evergreen trees, no new objects, no text. ")
+_KAHL_HOF = _KAHL.format(
+    was="The large old trees and the small trees and hedges in the distance are still drawn with full white leafy crowns: that is wrong, it is deep winter.",
+    rest="Distant trees and hedges are bare too, drawn paler and finer in soft blue-grey. Keep everything else exactly unchanged: the barn, "
+         "the houses, the fence and its posts, the snow, the hills, the pale cream sky.") + (
+    "Same hand as the rest of the picture: delicate brown-grey pen and pencil linework, light blue-grey hatching, transparent watercolour on cream paper.")
+_BUESCHE = (
+    "Deep winter: the low bushes beside and in front of the two small houses still carry dense leaves. Repaint only these bushes as completely "
+    "bare shrubs: loose open tangles of thin brown-grey twigs rising from the snow, a little snow between them, house walls and snow visible "
+    "through the twigs. No leaves, no dense dark foliage, no round leafy shapes. Keep the houses with every window, door, beam and roof, the bare "
+    "trees, the hills, the snow and the fence posts exactly unchanged. No new objects, no text. "
+    "Same hand as the rest of the picture: delicate brown-grey pen and pencil linework, light blue-grey hatching, transparent watercolour on cream paper.")
+_TUSCHE = "Same hand as the rest of the picture: confident dark brown ink outlines of varying width, sparse hatching, transparent blue-grey watercolour on cream paper."
+_KAHL_KRUEGE = _KAHL.format(
+    was="The trees in the field, the hedges and the bushes behind the dry-stone walls are still drawn with leaves and leafy outlines: that is wrong, it is deep winter.",
+    rest="The bushes behind the walls become open tangles of bare upright and arching twigs with a little snow; distant hedges become low rows of "
+         "fine bare twigs. Keep everything else exactly unchanged: the dry-stone walls, every wooden post and beam, the snowy field, the grass, "
+         "the hills, the clouds.") + (
+    _TUSCHE)
+_BUESCHEL = ("In the middle of this winter picture, on the snow between the two wooden posts, stands a low leafy plant drawn with rounded leaf outlines. "
+             "Remove this plant completely with all its leaves and replace it with smooth snow and three or four thin dry blades of grass. "
+             "Keep the posts, the stones of the wall and the other grass exactly unchanged. No leaves, no new objects, no text. ") + _TUSCHE
+
+
 #: Linker Wegrand (2×-Bildpunkte, wo Sand die Hälfte erreicht), in allen drei Jahreszeiten gleich: Zeile unten → Rand oben, Rand unten.
 #: Die Ausbuchtung 430 px weiter oben hat dieselbe Form wie die verwischte Stelle.
 _WEG_KASTEN: Kasten = (860, 500, 1420, 900)
@@ -401,6 +434,34 @@ STELLEN: dict[str, Stelle] = {
     "wandkarte-3": _wandkarte(3, 592, 666, 776, 5),
     "schrank-1": Stelle("kontor/kontor-1", (1400, 400, 1960, 760), (((1660, 424), (1900, 424), (1900, 742), (1660, 742)),), _SCHRANK,
                         weich=3, vorarbeit=_dunkler, seed=1),
+    "kahl-hof-links": Stelle("haendlerhof/haendlerhof-winter", (0, 88, 400, 520),
+                             (((0, 100), (190, 100), (190, 161), (160, 172), (120, 185), (66, 212), (50, 211), (50, 228), (74, 234), (74, 246), (108, 252), (112, 262), (112, 468), (0, 468)),),
+                             _KAHL_HOF, seed=5, weich=3, ton_ohne=((50, 100, 400, 520),)),
+    "kahl-hof-mitte": Stelle("haendlerhof/haendlerhof-winter", (960, 88, 1640, 480),
+                             (((1040, 100), (1632, 100), (1632, 368), (1616, 384), (1629, 392), (1629, 432), (1590, 445), (981, 445), (981, 256),
+                               (1018, 250), (1040, 232)),), _KAHL_HOF, seed=2, weich=4, ton_ohne=((960, 88, 1036, 480),)),
+    "kahl-hof-rechts": Stelle("haendlerhof/haendlerhof-winter", (1567, 88, 2607, 488), (((1640, 100), (2607, 100), (2607, 449), (1640, 449)),),
+                              _KAHL_HOF, seed=2, weich=4, aussparung=(
+                                  ((1640, 378), (1690, 326), (1750, 378), (1744, 386), (1742, 449), (1640, 449)),        # Rundhaus
+                                  ((1844, 344), (1888, 394), (1880, 402), (1880, 449), (1764, 449), (1764, 404), (1768, 394), (1794, 360)),
+                                  ((2276, 440), (2312, 440), (2312, 460), (2276, 460)))),                                # Torpfosten
+    "kahl-hof-buesche": Stelle("haendlerhof/haendlerhof-winter", (1592, 336, 2072, 480),
+                               (((1597, 384), (1631, 384), (1637, 434), (1597, 434)), ((1711, 416), (1758, 408), (1792, 408), (1808, 420), (1808, 453), (1711, 445)),
+                                ((1854, 420), (1888, 404), (1960, 404), (2008, 420), (2008, 452), (1854, 460))),
+                               _BUESCHE, seed=2, weich=3, mal=2, nach=("kahl-hof-mitte", "kahl-hof-rechts")),
+    "kahl-kruege-links": Stelle("minispiele/kulisse-zielschiessen-kruege-winter", (0, 96, 880, 560),
+                                (((0, 110), (250, 110), (250, 235), (874, 235), (874, 435), (640, 430), (530, 428), (530, 446), (520, 462), (496, 473), (480, 474), (450, 477), (400, 477),
+                                  (340, 479), (278, 483), (246, 487), (235, 492), (60, 495), (30, 494), (0, 488)),), _KAHL_KRUEGE, seed=3, weich=4,
+                                aussparung=(((251, 442), (271, 442), (271, 500), (251, 500)), ((460, 442), (472, 442), (472, 500), (460, 500)))),
+    "kahl-kruege-rechts": Stelle("minispiele/kulisse-zielschiessen-kruege-winter", (864, 96, 1920, 696),
+                                 (((868, 235), (1490, 235), (1490, 105), (1920, 105), (1920, 500), (1840, 500), (1800, 508), (1784, 516), (1760, 546), (1738, 550),
+                                   (1726, 560), (1722, 585), (1726, 605), (1690, 612), (1680, 602), (1674, 548), (1667, 522), (1647, 500), (1630, 486),
+                                   (1612, 480), (1530, 480), (1514, 484), (1498, 465), (1492, 428), (1100, 425),
+                                   (868, 434)),), _KAHL_KRUEGE, seed=3, weich=4,
+                                 aussparung=(((1618, 445), (1635, 445), (1630, 612), (1612, 612)),
+                                             ((1753, 465), (1779, 465), (1775, 560), (1760, 680), (1737, 680)))),
+    "kahl-kruege-bueschel": Stelle("minispiele/kulisse-zielschiessen-kruege-winter", (1560, 560, 1800, 720),
+                                   (((1644, 612), (1690, 606), (1722, 610), (1733, 616), (1722, 646), (1704, 664), (1644, 664)),), _BUESCHEL, seed=3, weich=4, mal=2),
 }
 
 
@@ -505,7 +566,10 @@ def einsetzen(s: Stelle, bild2: Image.Image, gemalt: Image.Image, soll: Image.Im
     aussen = (w == 0).astype(np.float32)
     neu = feinrichten(alt, neu, aussen)
     # Tonunterschied nur außen gemessen und glatt nach innen fortgesetzt
-    neu = np.clip(neu + tonfeld(alt - neu, aussen), 0, 255)
+    mess = aussen.copy()
+    for a0, b0, a1, b1 in s.ton_ohne:
+        mess[max(0, 2 * b0 - kasten[1]):max(0, 2 * b1 - kasten[1]), max(0, 2 * a0 - kasten[0]):max(0, 2 * a1 - kasten[0])] = 0
+    neu = np.clip(neu + tonfeld(alt - neu, mess), 0, 255)
     ergebnis = bild2.copy()
     ergebnis.paste(Image.fromarray((alt * (1 - w[..., None]) + neu * w[..., None]).round().astype(np.uint8)), kasten[:2])
     saum = (w > 0) & (w < 1)
@@ -519,6 +583,15 @@ def auswahl(muster: list[str], namen: list[str]) -> list[str]:
     return treffer
 
 
+def grundlage(s: Stelle) -> Image.Image:
+    """2×-Bild, auf dem die Stelle aufsetzt: die Vorlage, dazu die Stellen aus `nach` mit ihrem gewählten Lauf."""
+    bild2 = vorlage(s.schluessel, 2)
+    for name in s.nach:
+        v = STELLEN[name]
+        bild2, _ = einsetzen(v, bild2, Image.open(ORDNER / name / f"s{v.seed}.png"), Image.open(ORDNER / name / "ref.png"))
+    return bild2
+
+
 # ---------------------------------------------------------------- Befehle
 
 def erzeugen(name: str, seeds: list[int]) -> None:
@@ -526,7 +599,7 @@ def erzeugen(name: str, seeds: list[int]) -> None:
     s = STELLEN[name]
     o = ORDNER / name
     o.mkdir(parents=True, exist_ok=True)
-    ref = vorlage(s.schluessel, 2).crop(_mal(s.ausschnitt, 2))
+    ref = grundlage(s).crop(_mal(s.ausschnitt, 2))
     if s.vorarbeit:
         ref = s.vorarbeit(ref)
     ref.save(o / "ref.png")
@@ -551,7 +624,7 @@ def erzeugen(name: str, seeds: list[int]) -> None:
 
 def bogen(name: str) -> None:
     s = STELLEN[name]
-    bild2 = vorlage(s.schluessel, 2)
+    bild2 = grundlage(s)
     kasten = _mal(s.ausschnitt, 2)
     teile = [("vorher", bild2.crop(kasten))]
     for p in sorted((ORDNER / name).glob("s0.png" if s.prompt is None else "s[1-9]*.png"), key=lambda p: int(p.stem[1:])):

@@ -17,5 +17,311 @@
     1344,
     756
   ],
-  "prompt": "Edit the attached picture: repaint the very same scene in winter. This is an overlay-exact edit: keep the camera, framing, crop, horizon line and EVERY built object exactly as it is, at exactly the same position, size, shape and perspective, line for line: the dry-stone walls on the left and right, every wooden post, the leaning beam at the lower left, the stones, the wide open field between them, the tree line and the hills behind. Tree trunks, the outlines of the hills and the edges of the ground stay in the same places too. Change ONLY season, foliage, ground cover, light and sky: Deep winter. The bushes and trees are bare with snow on their branches, there are no leaves. The field is an even, calm blanket of snow with soft blue-grey shading and a few dry blades of grass at the lower edge. Snow lies on the hills and as a thin cap on the stone walls, posts and the leaning beam. Cool, bright winter daylight, pale blue sky with light clouds. The snow of the field is slightly shaded pale blue-grey, clearly darker than the paper white of the clouds. The field in the middle is where the game is played: keep it calm, even and uncluttered, without strong patterns or high contrast. Same hand-coloured pen drawing technique as the attached picture: warm brown ink outlines, fine hatching, transparent watercolour on cream paper, soft light. No new objects, no additional people, no animals, no dragons, no lettering, no frame."
+  "prompt": "Edit the attached picture: repaint the very same scene in winter. This is an overlay-exact edit: keep the camera, framing, crop, horizon line and EVERY built object exactly as it is, at exactly the same position, size, shape and perspective, line for line: the dry-stone walls on the left and right, every wooden post, the leaning beam at the lower left, the stones, the wide open field between them, the tree line and the hills behind. Tree trunks, the outlines of the hills and the edges of the ground stay in the same places too. Change ONLY season, foliage, ground cover, light and sky: Deep winter. The bushes and trees are bare with snow on their branches, there are no leaves. The field is an even, calm blanket of snow with soft blue-grey shading and a few dry blades of grass at the lower edge. Snow lies on the hills and as a thin cap on the stone walls, posts and the leaning beam. Cool, bright winter daylight, pale blue sky with light clouds. The snow of the field is slightly shaded pale blue-grey, clearly darker than the paper white of the clouds. The field in the middle is where the game is played: keep it calm, even and uncluttered, without strong patterns or high contrast. Same hand-coloured pen drawing technique as the attached picture: warm brown ink outlines, fine hatching, transparent watercolour on cream paper, soft light. No new objects, no additional people, no animals, no dragons, no lettering, no frame.",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "23527f27",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "kahl-kruege-links",
+        "seed": 3,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Repaint the trees and bushes of this winter picture so that they are completely bare. The trees in the field, the hedges and the bushes behind the dry-stone walls are still drawn with leaves and leafy outlines: that is wrong, it is deep winter. Remove every leaf, every leaf outline and every cloud-like or scalloped crown contour. In their place each trunk divides into a natural open crown of bare branches that fork again and again into many fine thin twigs, with the pale sky and the snowy hills clearly visible between the twigs; only thin lines of snow lie on the upper side of the thicker branches. The trees keep their position, height, width and their trunks. The bushes behind the walls become open tangles of bare upright and arching twigs with a little snow; distant hedges become low rows of fine bare twigs. Keep everything else exactly unchanged: the dry-stone walls, every wooden post and beam, the snowy field, the grass, the hills, the clouds. No leaves, no foliage, no round white crowns, no evergreen trees, no new objects, no text. Same hand as the rest of the picture: confident dark brown ink outlines of varying width, sparse hatching, transparent blue-grey watercolour on cream paper.",
+        "ausschnitt": [
+          0,
+          96,
+          880,
+          560
+        ],
+        "dauer": 30.2,
+        "umriss": [
+          [
+            [
+              0,
+              110
+            ],
+            [
+              250,
+              110
+            ],
+            [
+              250,
+              235
+            ],
+            [
+              874,
+              235
+            ],
+            [
+              874,
+              435
+            ],
+            [
+              640,
+              430
+            ],
+            [
+              530,
+              428
+            ],
+            [
+              530,
+              446
+            ],
+            [
+              520,
+              462
+            ],
+            [
+              496,
+              473
+            ],
+            [
+              480,
+              474
+            ],
+            [
+              450,
+              477
+            ],
+            [
+              400,
+              477
+            ],
+            [
+              340,
+              479
+            ],
+            [
+              278,
+              483
+            ],
+            [
+              246,
+              487
+            ],
+            [
+              235,
+              492
+            ],
+            [
+              60,
+              495
+            ],
+            [
+              30,
+              494
+            ],
+            [
+              0,
+              488
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 0.9999,
+          "massstab_y": 0.9823,
+          "matrix": [
+            [
+              0.99988,
+              0.00019,
+              -2.50093
+            ],
+            [
+              -0.00029,
+              0.98229,
+              8.43261
+            ]
+          ]
+        },
+        "saum": 11.9
+      },
+      {
+        "stelle": "kahl-kruege-rechts",
+        "seed": 3,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Repaint the trees and bushes of this winter picture so that they are completely bare. The trees in the field, the hedges and the bushes behind the dry-stone walls are still drawn with leaves and leafy outlines: that is wrong, it is deep winter. Remove every leaf, every leaf outline and every cloud-like or scalloped crown contour. In their place each trunk divides into a natural open crown of bare branches that fork again and again into many fine thin twigs, with the pale sky and the snowy hills clearly visible between the twigs; only thin lines of snow lie on the upper side of the thicker branches. The trees keep their position, height, width and their trunks. The bushes behind the walls become open tangles of bare upright and arching twigs with a little snow; distant hedges become low rows of fine bare twigs. Keep everything else exactly unchanged: the dry-stone walls, every wooden post and beam, the snowy field, the grass, the hills, the clouds. No leaves, no foliage, no round white crowns, no evergreen trees, no new objects, no text. Same hand as the rest of the picture: confident dark brown ink outlines of varying width, sparse hatching, transparent blue-grey watercolour on cream paper.",
+        "ausschnitt": [
+          864,
+          96,
+          1920,
+          696
+        ],
+        "dauer": 44.3,
+        "umriss": [
+          [
+            [
+              868,
+              235
+            ],
+            [
+              1490,
+              235
+            ],
+            [
+              1490,
+              105
+            ],
+            [
+              1920,
+              105
+            ],
+            [
+              1920,
+              500
+            ],
+            [
+              1840,
+              500
+            ],
+            [
+              1800,
+              508
+            ],
+            [
+              1784,
+              516
+            ],
+            [
+              1760,
+              546
+            ],
+            [
+              1738,
+              550
+            ],
+            [
+              1726,
+              560
+            ],
+            [
+              1722,
+              585
+            ],
+            [
+              1726,
+              605
+            ],
+            [
+              1690,
+              612
+            ],
+            [
+              1680,
+              602
+            ],
+            [
+              1674,
+              548
+            ],
+            [
+              1667,
+              522
+            ],
+            [
+              1647,
+              500
+            ],
+            [
+              1630,
+              486
+            ],
+            [
+              1612,
+              480
+            ],
+            [
+              1530,
+              480
+            ],
+            [
+              1514,
+              484
+            ],
+            [
+              1498,
+              465
+            ],
+            [
+              1492,
+              428
+            ],
+            [
+              1100,
+              425
+            ],
+            [
+              868,
+              434
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 0.991,
+          "massstab_y": 0.9943,
+          "matrix": [
+            [
+              0.99101,
+              -0.00026,
+              4.67882
+            ],
+            [
+              0.00025,
+              0.99433,
+              -2.52113
+            ]
+          ]
+        },
+        "saum": 10.3
+      },
+      {
+        "stelle": "kahl-kruege-bueschel",
+        "seed": 3,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "In the middle of this winter picture, on the snow between the two wooden posts, stands a low leafy plant drawn with rounded leaf outlines. Remove this plant completely with all its leaves and replace it with smooth snow and three or four thin dry blades of grass. Keep the posts, the stones of the wall and the other grass exactly unchanged. No leaves, no new objects, no text. Same hand as the rest of the picture: confident dark brown ink outlines of varying width, sparse hatching, transparent blue-grey watercolour on cream paper.",
+        "ausschnitt": [
+          1560,
+          560,
+          1800,
+          720
+        ],
+        "dauer": 32.5,
+        "umriss": [
+          [
+            [
+              1644,
+              612
+            ],
+            [
+              1690,
+              606
+            ],
+            [
+              1722,
+              610
+            ],
+            [
+              1733,
+              616
+            ],
+            [
+              1722,
+              646
+            ],
+            [
+              1704,
+              664
+            ],
+            [
+              1644,
+              664
+            ]
+          ]
+        ],
+        "ausgleich": null,
+        "saum": 12.9
+      }
+    ]
+  }
 }

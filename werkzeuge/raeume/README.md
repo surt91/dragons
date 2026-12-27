@@ -178,6 +178,11 @@ Je Eintrag in `STELLEN` ein Ausschnitt der 2×-Fassung, eine Vorarbeit und ein U
   der Naht, Wegrand weiter oben). Ein solches Stück, auf den Verlauf geschoben und im Ton angeglichen, trifft den Strich genau
   (`prompt=None`). Qwen verzieht Gesimse, glättet Dielen und malte am Weg statt kurzer Tuschestriche einen dunklen Grasstreifen.
 - **Ton nur an Gleichem messen:** Möbel, Leuchter oder Schatten im Messbereich geben Flecken und Helligkeitsrampen.
+  Bilder mit einer kräftig farbigen Fläche daneben: `ton_ohne` nimmt sie aus der Messung (die rote Scheune färbte den Schnee rosa).
+- **Kahle Bäume** (`kahl-*`, Prompt `_KAHL`): Qwen malt belaubte Winterkronen in einem Durchgang kahl, Stamm und Gebautes bleiben
+  (alle Läufe brauchbar). Den Umriss ein paar Pixel **in** Pfosten, Mauern und Dächer hineinlegen: Knapp daneben bleibt vom alten Laub
+  ein dunkler Hof stehen. Was der Prompt nicht nennt (Büschel im Schnee, Büsche am Haus), bleibt belaubt und braucht eine eigene Stelle;
+  mit `nach` setzt sie auf den schon ausgebesserten Bäumen auf.
 - **Der Rand des Ausschnitts ist nicht der Bildrand:** Nur am echten Bildrand geht die Maske ohne Auslauf hinaus.
 - **Im Spiel ansehen**, nicht nur den Ausschnitt: Eine Kante quer durch die Tapete fiel erst dort auf.
 - **Spätere Läufe anderer Werkzeuge** (`umzeichnen.py`, `abschnitte.py`, `einmalen.py`, `wandkarte_kontor.py`, `upscale_2x.py`) gehen von

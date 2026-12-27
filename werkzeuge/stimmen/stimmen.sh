@@ -24,7 +24,7 @@ fern() { ssh -o BatchMode=yes "$host" "$@"; }
 
 if fern "kill -0 \$(cat $dort/pid 2>/dev/null) 2>/dev/null"; then echo "Dort läuft schon ein Stimmenauftrag." >&2; exit 1; fi
 fern "rm -rf $dort/aus $dort/pid && mkdir -p $dort/aus $dort/cache ~/drachen-sprachmodelle"
-rsync -a "$hier"/{rechnen.py,pruefen.py,stimmen.json,vorlagen} "$host:$dort/"
+rsync -a "$hier"/{rechnen.py,pruefen.py,schluss.py,stimmen.json,vorlagen} "$host:$dort/"
 rsync -a "$auftrag" "$host:$dort/auftrag.json"
 
 fern "cat > $dort/lauf.sh" <<'DORT'

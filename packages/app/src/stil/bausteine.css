@@ -146,13 +146,16 @@
 .abzeichen {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.3em;
-  padding: 0 0.45em;
+  /* Die Titelschrift sitzt hoch in ihrer Zeile: oben Luft, dafür eine kürzere Zeile. Die Höhe bleibt 1,4em */
+  --abzeichen-senkung: 0.1em;
+  padding: calc(2 * var(--abzeichen-senkung)) 0.45em 0;
   border: 2.5px double rgb(42 31 22 / 0.75);
   border-radius: 3px;
   background: none;
   color: var(--tinte);
-  font: 400 0.94em/1.4 var(--schrift-titel);
+  font: 400 0.94em/1.2 var(--schrift-titel);
   letter-spacing: 0.04em;
   white-space: nowrap;
   margin-inline: 0.2em;
@@ -172,6 +175,11 @@
 .abzeichen :where(svg) {
   width: 1em;
   height: 1em;
+}
+/* Zeichen und Info-Zeichen bleiben in der Mitte des Kastens */
+.abzeichen > :is(svg, .info) {
+  position: relative;
+  top: calc(-1 * var(--abzeichen-senkung));
 }
 /* großer Stempel (Zustände wie „Zuchtreif“) */
 .stempel {

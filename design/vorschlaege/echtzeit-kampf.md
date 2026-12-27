@@ -1,8 +1,8 @@
 # Echtzeit-Kampf mit Lebensleiste
 
-- Status: Konzept, zur Entscheidung (2026-12-27); nichts davon ist gebaut
+- Status: angenommen (Auftraggeber 2026-12-27, E1 bis E4 nach Empfehlung); Prototyp auf dem Zweig `post-1.0/echtzeit-kampf`, danach Probespiel des Auftraggebers
 - Anlass: Wunsch des Auftraggebers vom 2026-12-27
-- Ändert bei Annahme: [ADR 0036](../entscheidungen/0036-ko-kampf-lebenspunkte.md) (K.-o.-Kampf, bisher rundenweise)
+- Ändert mit dem Einbau: [ADR 0036](../entscheidungen/0036-ko-kampf-lebenspunkte.md) (K.-o.-Kampf, bisher rundenweise)
 
 ## Worum es geht
 
@@ -164,13 +164,13 @@ Bisher gibt es im Kampf keinen Zeitdruck; das ändert sich im Turnier und in zwe
 3. **Oberfläche:** Bühne, Anlaufring, Töne, Berührung, Zweispieler, Kampftempo.
 4. **Einbau:** Turnier, beide Proben mit neu eingestellter Schwierigkeit, Übungskampf, Texte und Handbuch; alter Zweig entfällt.
 
-## Zu entscheiden
+## Entschieden (Auftraggeber 2026-12-27)
 
-| Nr. | Frage | Empfehlung |
+| Nr. | Frage | Entscheidung |
 |---|---|---|
 | E1 | Ersetzt Echtzeit den rundenweisen K.-o.-Kampf oder bleibt er wählbar? | **Ersetzen.** Zwei Regelwerke müssten beide abgestimmt werden; Kampftempo und Assistenz fangen den Zeitdruck auf. |
 | E2 | Reflexe ableiten oder als neues Attribut mit Genen? | **Ableiten** aus Wendigkeit und Gelassenheit. |
 | E3 | Angriff ohne genug Kraft: gesperrt oder halb so stark? | **Gesperrt.** Das macht die Anzeige bedeutsam und bremst Hämmern. |
 | E4 | Vor oder nach 1.0? | **Nach 1.0**, auf eigenem Zweig. Turnier und Proben sind gerade abgenommen und müssten neu abgestimmt werden. |
 
-Nach der Entscheidung entsteht daraus ein ADR.
+Das ADR entsteht auf dem Zweig zusammen mit dem Prototyp.

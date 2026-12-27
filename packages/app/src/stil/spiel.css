@@ -1250,6 +1250,8 @@ body.spiel-aktiv {
 }
 .fenster.buch .fenster-kopf > h2 {
   grid-column: 1;
+  /* auch mit Fokus: Runde Ecken bögen die Enden der Doppellinie nach oben */
+  border-radius: 0;
 }
 .fenster.buch .fenster-kopf > .untertitel {
   grid-column: 2;

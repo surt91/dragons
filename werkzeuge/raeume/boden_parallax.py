@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 
@@ -33,6 +33,8 @@ HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 sys.path.insert(0, str(HIER.parent / "comfyui"))
 from bausteine import PAPIER, SATZ, VERWEIS, WURZEL  # noqa: E402
+import ebenen_nacharbeit as nacharbeit  # noqa: E402
+from ebenen_nacharbeit import Insel  # noqa: E402
 import freistellen as fs  # noqa: E402
 import qwen  # noqa: E402
 
@@ -65,6 +67,10 @@ class Ebene:
     key: str = "gruen"             # Freistellen bei `was_freistellen`: "gruen" = Grün-Key über den Bildserver; "papier" =
                                    # ohne Bildserver aus dem Abstand zum Papiergrund (`fs.alpha_papier`), für Einzelstücke
                                    # mit Grün im Motiv oder hellen Flächen, die der Key verliert (Wiese, Sand, Glaskugeln)
+    # Nacharbeit (`ebenen_nacharbeit.py`), wo das Freistellen nicht reicht; ihr Ergebnis `kachel-nacharbeit.png` wird geliefert
+    inseln: tuple[Insel, ...] = ()
+    wolke_seeds: tuple[int, int] | None = None      # Fels ohne Wolken, Wolke davor
+    zeilen: tuple[int, int] | None = None           # fester Beschnitt (Rohbild-Zeilen), damit die Lage in `ebenen.ts` stimmt
     wasser_unten_ab: int = 0       # > 0: Wasser am Fuß (kühle/weiße Töne) ab dieser Rohbild-Zeile von unten her
                                    # freistellen und leere Zeilen unten abschneiden, damit die ferne Ebene auf dem
                                    # Meer des Himmels steht statt einen eigenen hellen Wasserstreifen zu zeichnen (Q4)
@@ -500,6 +506,7 @@ EBENEN |= {
         roh_groesse=(896, 1152),
         ziel_groesse=(720, 0),
         seeds=(361, 371),
+        wolke_seeds=(3, 1),
         transparent_oben=True,
         kachelbar=False,
         was_freistellen="the tall rock ridge together with the white clouds and mist pouring over it",
@@ -761,7 +768,11 @@ EBENEN |= {
         ziel_groesse=(1920, 0),  # Höhe aus dem beschnittenen Inhalt (Wasser am Fuß freigestellt)
         seeds=(502, 512),
         transparent_oben=True,
-        wasser_unten_ab=250,
+        # Nah: a, c, e; fern: b und d laufen hinter der nächsten Insel weiter
+        inseln=(Insel("a", (0, 140, 400, 330), 1), Insel("b", (380, 150, 840, 330), 2, hinter="c"),
+                Insel("c", (740, 140, 1400, 345), 1), Insel("d", (1380, 200, 1600, 310), 1, hinter="e"),
+                Insel("e", (1540, 150, 1920, 345), 1)),
+        zeilen=(158, 330),
         was_freistellen="",
         beschreibung="Ferne Sandsteinklippen und Landzungen der Brandung (unten, transparent, nahtlos kachelbar)",
         prompt=(
@@ -1146,6 +1157,12 @@ def _erzeuge_ebene(eb: Ebene) -> None:
             kachel = _naht_blenden(Image.open(gerollt_pfad), Image.open(geheilt_pfad))
             kachel.save(kachel_pfad)
 
+    if eb.inseln or eb.wolke_seeds:
+        print(f"Arbeite {eb.id} nach …", flush=True)
+        (nacharbeit.inseln(o, eb.inseln) if eb.inseln else nacharbeit.wolke_vor_fels(o, roh.name, eb.wolke_seeds)
+         ).save(o / "kachel-nacharbeit.png")
+        return
+
     if eb.transparent_oben and not frei_pfad.exists():
         print(f"Stelle {eb.id} frei …", flush=True)
         bild = Image.open(kachel_pfad).convert("RGB")
@@ -1168,7 +1185,7 @@ def _erzeuge_ebene(eb: Ebene) -> None:
 
 def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
     o = ORDNER / eb.id
-    quelle = o / ("kachel-frei.png" if eb.transparent_oben else "kachel.png")
+    quelle = o / ("kachel-nacharbeit.png" if eb.inseln or eb.wolke_seeds else "kachel-frei.png" if eb.transparent_oben else "kachel.png")
     if not quelle.exists():
         raise SystemExit(f"Fehlt: {quelle} – zuerst `erzeugen` ausführen")
 
@@ -1185,7 +1202,9 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         maske = arr[..., 3] > 12
         zeilen = np.where(maske.any(axis=1))[0]
         spalten = np.where(maske.any(axis=0))[0]
-        if not eb.kachelbar and len(zeilen):
+        if eb.zeilen:
+            img = img.crop((0, eb.zeilen[0], img.width, eb.zeilen[1]))
+        elif not eb.kachelbar and len(zeilen):
             # Einzelstück: ringsum auf den Inhalt beschneiden; die Liefergröße folgt dem Seitenverhältnis
             box = (max(0, int(spalten[0]) - 4), max(0, int(zeilen[0]) - 4),
                    min(img.width, int(spalten[-1]) + 5), min(img.height, int(zeilen[-1]) + 5))
@@ -1234,6 +1253,10 @@ def _speichere(eb: Ebene, img: Image.Image, schluessel: str, beschreibung: str, 
                       if not eb.kachelbar else
                       "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung"
                       + (" -> Freistellen" if eb.transparent_oben else "")),
+        **({"nacharbeit": {"werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
+                           **({"inseln": [asdict(i) for i in eb.inseln], "prompt": nacharbeit.INSEL_PROMPT} if eb.inseln else
+                              {"seeds": list(eb.wolke_seeds or ()), "prompts": [nacharbeit.FELS_PROMPT, nacharbeit.WOLKEN_PROMPT]})}}
+           if eb.inseln or eb.wolke_seeds else {}),
         "beschreibung": beschreibung,
         "prompt": f"{eb.stil or (SATZ['aussen'] if eb.stil_aussen else HIMMEL_STIL)} {eb.prompt}",
         "datum": date.today().isoformat(),

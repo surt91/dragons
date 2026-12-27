@@ -233,7 +233,7 @@ export const KLAMM: FlugSatz = {
     { bild: 'minispiele/klamm-decke', faktor: 0.45, y: 0, b: 1100, h: 210 },
     { bild: 'minispiele/klamm-grund-nah', faktor: 0.85, y: 455, b: 1280, h: 85, vorne: true },
   ],
-  start: [{ bild: 'minispiele/klamm-einflug', faktor: 0.45, versatz: -40, y: -20, b: 360, h: 600 }],
+  start: [{ bild: 'minispiele/klamm-einflug', faktor: 0.45, versatz: -40, y: -20, b: 360, h: 583 }],
   ziel: [{ bild: 'minispiele/klamm-horst', faktor: 1, versatz: 100, y: 220, b: 188, h: 340 }],
 };
 

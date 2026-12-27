@@ -122,15 +122,7 @@ Durchsicht aller Räume und Fenster am Bildschirmfoto. Wichtigstes zuerst; was o
 
 | Bild | Fehler | Was sich ändern soll | Werkzeug |
 |---|---|---|---|
-| `trophaeenzimmer/waechtertuer-1…3` | Täfelung und Sockelleiste links und rechts der Wächtertür sind verschmiert und in Stufen abgesetzt; der Leuchter hat andere Form, Höhe und Flamme als die der Nachbarabschnitte (Stufe 3: Kristall statt Gold) | Täfelung läuft gerade und auf gleicher Höhe bis an den Türrahmen; Leuchter wie in `ehrenhalle` derselben Stufe | `abschnitte.py` |
-| `trophaeenzimmer/eingang-1`, `eingang-2` | Leuchter weicht in Form, Höhe und Brennzustand vom Nachbarabschnitt ab | gleicher Leuchter wie in `ehrenhalle` derselben Stufe | `abschnitte.py` |
-| `kontor/kontor-1…3` und Winterfassungen | Naht im Boden zwischen Arbeitszimmer und Bauwinkel: Dielenfugen versetzt, Ton und Maserung wechseln | Dielen laufen durch; Ton links und rechts gleich | `einmalen.py`, `umzeichnen.py` |
-| `labor/labor-1` und Winterfassung | Linker Raumteil: Pfosten steht schräg, das gerahmte Bild hängt perspektivisch verzerrt auf der geraden Wand | Pfosten senkrecht, Bild in reiner Vorderansicht; zusammen mit der Werkecke (`esse-1`) erledigen, sonst bringt die Vorlage den Fehler wieder mit | `umzeichnen.py` (`flicken`) |
-| `kontor/kontor-1` und Winterfassung | Aktenschrank glatt und flach gemalt, ohne die Tusche und Schraffur des Schreibtischs daneben | Schrank im Strich des Raums nachzeichnen | `umzeichnen.py` (`flicken`) |
-| `hof/hof-fruehling`, `hof-sommer`, `hof-herbst` | Linker Wegrand unten (etwa 45 % der Breite, 83 % der Höhe des Ausschnitts) ist verwischt, der Weg reißt dort ab | Wegrand mit Steinen und Gras fortsetzen, in allen drei Jahreszeiten an derselben Stelle | `umzeichnen.py` (`flicken`) |
-| `minispiele/klamm-einflug` | Dampf rechts am Felsen endet in einer harten weißen Kante, wirkt wie ausgeschnitten | Dampf weglassen oder weich in den Nebel der Klamm auslaufen lassen | `boden_parallax.py` |
-| `minispiele/brandung-klippen-fern` | Unterer Teil der rechten Insel ist halb durchsichtig, der Horizont scheint durch den Fels | Fels bis zur Wasserlinie deckend, darunter kurze Gischtkante | `boden_parallax.py` |
-| `kontor/karte` | Das Land um den Bergsee endet links und rechts in senkrechten Kanten und wirkt wie eingeklebt (geringer Vorrang) | Hänge unregelmäßig ins Papier auslaufen lassen; danach die Karte im Kontor neu einmalen (`wandkarte_kontor.py`) | `umzeichnen.py` (`flicken`) |
+| `labor/labor-1`, rechter Raumteil | Pfosten (Bild-x 1830–1910) steht schräg, das gerahmte Bild daneben hängt perspektivisch verzerrt; ab Bild-x 1944 schließt `labor/werkecke-1` an | Zusammen mit der Werkecke (`esse-1`) erledigen, wie links: Pfosten senkrecht, Bild in reiner Vorderansicht | `ausbessern.py` (`labor-pfosten` als Muster) |
 
 ### Schießstand, Stufe 2
 

@@ -86,5 +86,45 @@
   "naehte": {},
   "geliefert": "2026-11-29 11:24",
   "webp_qualitaet": 82,
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "23527f27",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "eingang-1",
+        "seed": null,
+        "modell": null,
+        "verfahren": "nachbarwand",
+        "ausschnitt": [
+          0,
+          0,
+          640,
+          480
+        ],
+        "umriss": [
+          [
+            [
+              214,
+              0
+            ],
+            [
+              400,
+              0
+            ],
+            [
+              400,
+              236
+            ],
+            [
+              214,
+              236
+            ]
+          ]
+        ],
+        "saum": 24.3
+      }
+    ]
+  }
 }

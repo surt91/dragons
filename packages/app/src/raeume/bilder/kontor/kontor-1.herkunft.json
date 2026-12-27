@@ -50,5 +50,184 @@
   "lieferung": {
     "guete": 80,
     "guete_2x": 76
+  },
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "23527f27",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "boden-1",
+        "seed": null,
+        "modell": null,
+        "verfahren": "boden",
+        "ausschnitt": [
+          1496,
+          580,
+          2224,
+          900
+        ],
+        "umriss": [
+          [
+            [
+              1586,
+              900
+            ],
+            [
+              1586,
+              739
+            ],
+            [
+              1894,
+              739
+            ],
+            [
+              1894,
+              685
+            ],
+            [
+              1963,
+              685
+            ],
+            [
+              1963,
+              745
+            ],
+            [
+              2060,
+              746
+            ],
+            [
+              2060,
+              900
+            ]
+          ]
+        ],
+        "saum": 3.1
+      },
+      {
+        "stelle": "wandkarte-1",
+        "seed": 5,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Repair one part of this old hand-drawn parchment map: the green mountain valley around the lake. On its far left side and on its far right side the watercolour of the hills stops abruptly in a straight vertical edge, as if it had been cut out and glued on. Let the hills run out naturally into the bare parchment on both sides instead: the washes dissolve in soft, uneven, irregular brush edges that end at clearly different distances, some tongues of pale green and ochre reaching further out, others stopping earlier, fading lighter towards the outside; the ink contour lines of the slopes continue a little way beyond the colour, get thinner and end in a few short loose hatching strokes; one or two tiny fir trees and grass tufts stand loosely at the outermost slopes. No straight edge, no vertical edge, no frame. Keep everything else exactly unchanged: the lake, the mountains, the existing fir trees, the parchment with its stains and folds, the dotted path, the forest, the clouds, the tower. No text, no letters.",
+        "ausschnitt": [
+          600,
+          104,
+          864,
+          272
+        ],
+        "dauer": 4.1,
+        "umriss": [
+          [
+            [
+              657,
+              115
+            ],
+            [
+              694,
+              115
+            ],
+            [
+              688,
+              135
+            ],
+            [
+              680,
+              150
+            ],
+            [
+              680,
+              176
+            ],
+            [
+              666,
+              168
+            ],
+            [
+              657,
+              150
+            ]
+          ],
+          [
+            [
+              753,
+              115
+            ],
+            [
+              792,
+              115
+            ],
+            [
+              792,
+              176
+            ],
+            [
+              772,
+              176
+            ],
+            [
+              769,
+              150
+            ],
+            [
+              759,
+              135
+            ]
+          ]
+        ],
+        "ausgleich": null,
+        "saum": 7.2
+      },
+      {
+        "stelle": "schrank-1",
+        "seed": 1,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "In this hand-coloured pen drawing of a study, the filing cabinet in the middle still looks like a flat, smooth digital mock-up. Redraw the filing cabinet as a real old oak cabinet, made by the same carpenter and drawn by the same hand as the oak desk at the left: lively warm brown ink outlines of varying strength, strong visible oak grain with long dark pen strokes and a few knots on every drawer front and on the side posts, dense parallel hatching in the shadow under the top board, below every drawer edge, inside the drawer gaps and along the right side, transparent watercolour washes that vary between honey and chestnut brown. Every drawer front has a narrow bevelled frame line running around it like the drawers of the desk. The cabinet keeps exactly its position, size, outline and construction: top board, four drawers of the same height, two short feet, and on each drawer the same brass label holder with a pull in exactly the same place; the label holders stay empty. Keep the desk, the wall, the floor and everything else exactly unchanged. No text, no letters.",
+        "ausschnitt": [
+          1400,
+          400,
+          1960,
+          760
+        ],
+        "dauer": 8.1,
+        "umriss": [
+          [
+            [
+              1660,
+              424
+            ],
+            [
+              1900,
+              424
+            ],
+            [
+              1900,
+              742
+            ],
+            [
+              1660,
+              742
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 0.9993,
+          "massstab_y": 1.0027,
+          "matrix": [
+            [
+              0.99929,
+              9e-05,
+              0.36352
+            ],
+            [
+              0.00053,
+              1.00274,
+              6.33122
+            ]
+          ]
+        },
+        "saum": 10.5
+      }
+    ]
   }
 }

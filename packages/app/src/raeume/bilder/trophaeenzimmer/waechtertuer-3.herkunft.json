@@ -10,5 +10,62 @@
     900
   ],
   "geliefert": "2026-12-01",
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "23527f27",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "tuer-3",
+        "seed": 3,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Upscale and refine this hand-coloured pen drawing of the wall of a festive trophy hall to crisp high resolution. Keep every object, line, moulding, panel, wallpaper leaf, wood grain, proportion, colour and tone 100% identical in the exact same position. Only sharpen the warm brown ink lines and the fine hatching. The big door frame stands cleanly in front of the wall: a crisp ink outline all around it, with the straight wall panelling, gold rail and skirting board running right up to the frame and disappearing behind it. Mouldings, wainscoting panels, the skirting board and the floorboards run perfectly straight and level. Add nothing new, no text, no letters.",
+        "ausschnitt": [
+          200,
+          0,
+          800,
+          856
+        ],
+        "dauer": 30.5,
+        "umriss": [
+          [
+            [
+              240,
+              0
+            ],
+            [
+              760,
+              0
+            ],
+            [
+              760,
+              812
+            ],
+            [
+              240,
+              812
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 1.0032,
+          "massstab_y": 1.0031,
+          "matrix": [
+            [
+              1.00321,
+              0.00195,
+              -7.29578
+            ],
+            [
+              0.00017,
+              1.00306,
+              -0.72232
+            ]
+          ]
+        },
+        "saum": 25.4
+      }
+    ]
+  }
 }

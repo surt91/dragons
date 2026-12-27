@@ -109,5 +109,85 @@
     "urteil": "ansehen"
   },
   "stem_erweitert": "grau-s4",
-  "geliefert_erweitert": "2026-11-15 00:09"
+  "geliefert_erweitert": "2026-11-15 00:09",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "23527f27",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "labor-pfosten",
+        "seed": null,
+        "modell": null,
+        "verfahren": "labor",
+        "ausschnitt": [
+          208,
+          0,
+          608,
+          640
+        ],
+        "umriss": [
+          [
+            [
+              256,
+              208
+            ],
+            [
+              362,
+              208
+            ],
+            [
+              362,
+              64
+            ],
+            [
+              466,
+              64
+            ],
+            [
+              469,
+              180
+            ],
+            [
+              482,
+              200
+            ],
+            [
+              482,
+              306
+            ],
+            [
+              522,
+              330
+            ],
+            [
+              530,
+              446
+            ],
+            [
+              420,
+              510
+            ],
+            [
+              425,
+              456
+            ],
+            [
+              369,
+              456
+            ],
+            [
+              369,
+              400
+            ],
+            [
+              256,
+              400
+            ]
+          ]
+        ],
+        "saum": 15.7
+      }
+    ]
+  }
 }

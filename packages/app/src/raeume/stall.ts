@@ -30,7 +30,7 @@ import { coachesAmPlatz } from './trainingsplatz.ts';
 import type { BoxtuerVariante, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Schreibfläche der gemalten Schiefertafel (Bildanteile u0, v0, u1, v1). */
-const SCHIEFERTAFEL_FLAECHE = [0.17, 0.4, 0.83, 0.93] as const;
+const SCHIEFERTAFEL_FLAECHE = [0.17, 0.4, 0.83, 0.89] as const;
 /** Messingplatte des Namensschilds und Holzfläche des Warnschilds (Bildanteile). */
 export const NAMENSSCHILD_FLAECHE = [0.1, 0.25, 0.9, 0.85] as const;
 const WARNSCHILD_FLAECHE = [0.12, 0.35, 0.85, 0.84] as const;

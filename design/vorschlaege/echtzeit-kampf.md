@@ -91,7 +91,7 @@ Reflexe erscheinen vor dem Kampf in der Lage („deine Reflexe: besser“).
 - **Finte = Abbruch:** Mitten im Anlauf bricht der Gegner ab, der Ring zerspringt; er ist kurz offen, dann folgt sofort der echte Angriff mit vollem Anlauf. Wer schon abgewehrt hat, hat Kraft verschenkt. Schwache Gegner finten nicht, starke öfter, vor allem wenn sie oft gekontert werden. Das zuerst gebaute Umschwenken (Vorstoß wird Odem oder umgekehrt) war beim zweiten Probespiel zu schwer.
 - **Ruhiges Auge:** einmal je Kampf auf Knopfdruck (Leertaste). Einige Sekunden lang dauern die Anläufe des Gegners länger, auch der laufende, und seine Finten haben einen gestrichelten Ring. Die eigenen Angriffe bleiben schnell.
 - **Feine Zeichen entfallen**, sie gehen in Echtzeit unter.
-- **Eigene Finte** (Auftraggeber 2026-12-27): Eine Abwehrtaste in der ersten Hälfte des eigenen Anlaufs bricht ihn ab, ein Teil der Kraft kommt zurück. Der Gegner wehrt manchmal voreilig ab und fällt dann herein; je öfter der Spieler täuscht, desto seltener. Wer hereinfällt, kann länger nicht abwehren. Diese längere Sperre gilt vorerst nur für den Gegner; für beide Seiten wäre sie ein Mittel gegen reines Kontern.
+- **Eigene Finte** (Auftraggeber 2026-12-27): Eine Abwehrtaste in der ersten Hälfte des eigenen Anlaufs bricht ihn ab, ein Teil der Kraft kommt zurück. Der Gegner wehrt manchmal voreilig ab und fällt dann herein; je öfter der Spieler täuscht, desto seltener. Wer hereinfällt, kann länger nicht abwehren. Diese längere Sperre gilt nur für den Gegner.
 
 ### Mut und Ende
 
@@ -132,14 +132,14 @@ Was daraus folgt:
 
 - Die Regeln tragen: Reagieren schlägt Hämmern, und die Zucht bleibt entscheidend.
 - Die Rangfolge der Arten ähnelt dem heutigen K.-o.-Kampf, in dem Glutdrache und Lindwurm die übrigen fast immer schlagen. Der Lindwurm liegt nun aber deutlich vor dem Glutdrachen. Das gehört in die Abstimmung.
-- Reines Kontern darf bei gutem Spiel nicht die beste Lösung bleiben. Stellschrauben sind Finten und ein kürzerer Nachlauf nach Kontern.
+- Reines Kontern ist bei gutem Spiel stark. Das darf so sein (Auftraggeber 2026-12-27).
 - Simulierte Piloten ersetzen keinen Menschen. Ob 0,7 s fair wirken, zeigt nur ein spielbarer Prototyp.
 
 ### Erstes Probespiel (Auftraggeber 2026-12-27)
 
 - Das Spielgefühl stimmt; der zweite Versuch gegen einen mittleren Gegner war gewonnen.
 - **Ohne Ring nicht zu schaffen:** Der Ring gehört fest zum Spiel. Haltungen und feine Zeichen allein reichen in Echtzeit nicht; keine Regel darf davon abhängen, sie zu erkennen.
-- **Offene Zeit nach einem Konter etwas verlängert.** In der Simulation trifft der sofortige Gegenangriff bei mittlerem Können nun in rund 75 % statt 40 % der Fälle. Dafür gewinnt reines Kontern bei hohem Können über 90 % der Kämpfe (vorher gut 40 %; der simulierte Konterer schlägt immer 0,25 s nach dem Konter zu). Finten müssen das auffangen.
+- **Offene Zeit nach einem Konter etwas verlängert.** In der Simulation trifft der sofortige Gegenangriff bei mittlerem Können nun in rund 75 % statt 40 % der Fälle. Dafür gewinnt reines Kontern bei hohem Können über 90 % der Kämpfe (vorher gut 40 %; der simulierte Konterer schlägt immer 0,25 s nach dem Konter zu).
 
 ### Zweites Probespiel und Messung mit Finten, Ruhigem Auge und Mut (2026-12-27)
 
@@ -151,7 +151,7 @@ Der Auftraggeber gewann gegen „mittel“, nicht gegen „stark“, und fand da
 | stark, drückt früh | 85 % | 28 % | 86 % |
 | stark, wartet bis zuletzt | 86 % | 85 % | 84 % |
 
-- Der Abbruch bestraft reines Kontern nicht: Die verschenkte Abwehr kostet nur etwas Kraft, und bis zum echten Angriff ist die nächste wieder möglich. Gegen reines Kontern braucht es also ein anderes Mittel (offen).
+- Der Abbruch bestraft reines Kontern nicht: Die verschenkte Abwehr kostet nur etwas Kraft, und bis zum echten Angriff ist die nächste wieder möglich. Kontern darf eine starke Strategie bleiben (Auftraggeber 2026-12-27).
 - Die Messungen zu Mut und Ruhigem Auge stammen aus der Fassung mit Umschwenken.
 - **Eigene Finten** (simulierter Spieler, der auch angreift; täuscht bei 70 % seiner freien Angriffe an, sofern die Kraft für Finte und Angriff reicht): Siege gegen „leicht“ 84 % ohne und mit Finten, gegen „mittel“ 55 % → 66 %, gegen „stark“ 20 % → 31 %. Gut 40 % der Finten gelingen gegen „mittel“ und „stark“, knapp 20 % gegen „leicht“, weil schwache Gegner langsamer und seltener reagieren.
 - Mut verschiebt die Rangfolge der Arten kaum (höchstens 3 Prozentpunkte). Der Lindwurm bleibt mit rund 90 % zu stark, der Wyvern mit unter 30 % zu schwach.

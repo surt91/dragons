@@ -26,4 +26,4 @@ Bänder- und K.-o.-Kampf spielen sich gleich. Der Auftraggeber möchte den Kampf
 
 - Kern und App hängen nicht an der Bildrate; das Ergebnis lässt sich nachrechnen.
 - Bis zum Einbau stehen zwei Regelwerke für den Kampf mit Lebensleiste nebeneinander. Fällt der Prototyp durch, wird der Zweig verworfen.
-- Schwierigkeit der Proben, Rangfolge der Arten und der Wert des reinen Konterns müssen abgestimmt werden.
+- Schwierigkeit der Proben und Rangfolge der Arten müssen abgestimmt werden. Kontern darf eine starke Strategie sein (Auftraggeber 2026-12-27).

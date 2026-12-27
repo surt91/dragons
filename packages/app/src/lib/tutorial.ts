@@ -84,11 +84,11 @@ export const TUTORIAL_SCHRITTE: readonly TutorialSchritt[] = [
   {
     id: 'tag',
     titel: 'Ein besonderer Tag',
-    aufgabe: 'Nutze in der Box eines Drachen einen besonderen Tag für einen Ausflug.',
+    aufgabe: 'Wähle im Plan der Jahreszeit bei einem Drachen „Ausflug …“ und brich auf.',
     info: 'besondererTag',
     zielRaum: 'stall',
-    zielUnterRaum: 'box',
-    sprung: { raum: 'stall' },
+    zielFenster: 'jahreszeit',
+    sprung: { raum: 'stall', fenster: { art: 'jahreszeit' } },
   },
   {
     id: 'post',

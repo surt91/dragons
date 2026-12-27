@@ -113,8 +113,8 @@ class Jahr {
     return (await s.hash()).startsWith(ziel);
   }
 
-  /** In die Box des ersten Drachen im Stall und dort einen Gegenstand anklicken (Bürste, Ball, Sattel). */
-  async gegenstandInDerBox(gegenstand: string, text: string): Promise<boolean> {
+  /** In die Box des ersten Drachen im Stall und dort einen Gegenstand anklicken (Bürste, Ball, Sattel); `fenster`: Anfang des Titels, den er öffnet. */
+  async gegenstandInDerBox(gegenstand: string, text: string, fenster: string): Promise<boolean> {
     const s = this.s;
     if (!(await this.raum('2', '#/stall'))) return false;
     await s.hotspot('Box von');
@@ -123,12 +123,12 @@ class Jahr {
     const p = await s.treffer(gegenstand, text);
     if (!p) return false;
     await s.klickeBuehne(p[0], p[1]);
-    return (await s.warteAufFenster((t) => !!t?.startsWith('Zuwendung'), 3000))?.startsWith('Zuwendung') ?? false;
+    return (await s.warteAufFenster((t) => !!t?.startsWith(fenster), 3000))?.startsWith(fenster) ?? false;
   }
 
   async ausflug(): Promise<void> {
     const s = this.s;
-    if (!(await this.gegenstandInDerBox('ball', 'Ausflug'))) return pruefe(false, 'Ball öffnet die Zuwendung');
+    if (!(await this.gegenstandInDerBox('ball', 'Ausflug', 'Zuwendung'))) return pruefe(false, 'Ball öffnet die Zuwendung');
     await s.foto('34-zuwendung-box');
     pruefe(await s.klickeKnopf('Ziel wählen'), 'Ausflug: Reisekarte öffnen');
     pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Ausflug mit'), 3000))?.startsWith('Ausflug mit'), `Reisekarte: „${await s.fensterTitel()}“`);
@@ -150,9 +150,7 @@ class Jahr {
 
   async technik(): Promise<void> {
     const s = this.s;
-    if (!(await this.gegenstandInDerBox('sattel', 'Kampftechnik'))) return pruefe(false, 'Sattel öffnet die Zuwendung');
-    pruefe(await s.klickeKnopf('Techniken'), 'Technik üben öffnen');
-    pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Technik üben'), 3000))?.startsWith('Technik üben'), `Fenster „${await s.fensterTitel()}“`);
+    if (!(await this.gegenstandInDerBox('sattel', 'Kampftechnik', 'Technik üben'))) return pruefe(false, 'Sattel öffnet die Techniken');
     await s.foto('38-technik-ueben');
     pruefe(await s.klickeKnopf('Üben (1 Tag)'), 'Technik: einen Tag üben');
     pruefe(await s.warteAufText('1 von 3', 3000), 'Fortschritt 1 von 3');
@@ -1167,6 +1165,69 @@ test('Menü: Häufig und Drachen ohne Scrollen, Einträge wechseln Raum und Fens
   await expect(fenster.locator('[data-menue-drachen] li').filter({ hasText: 'unterwegs' })).toHaveCount(1);
   await fenster.locator('[data-menue-ort="labor"]').getByRole('button', { name: 'Werkbank' }).click();
   await expect.poll(() => s.zustand()).toMatchObject({ raum: 'labor', fenster: 'werkbank' });
+});
+
+test('Ausflug und Technik: kurze Wege aus Plan und Box, zurück dorthin, gesperrter Knopf mit Grund', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const fenster = page.locator('[data-fensterschicht]');
+  const zeile = (id: string) => fenster.locator(`[data-plan-drache="${id}"]`);
+  const erwarte = (raum: string, art: string): Promise<void> => expect.poll(() => s.zustand()).toMatchObject({ raum, fenster: art });
+
+  await test.step('Plan: „Ausflug …“ und „Technik …“ öffnen gleich die Wahl, Esc und Zurück führen in den Plan', async () => {
+    await s.gehe('/?demo=ausgebaut#/stall');
+    await s.raumBereit();
+    await s.taste('j');
+    await erwarte('stall', 'jahreszeit');
+    await zeile('D3').getByRole('button', { name: 'Technik …' }).click();
+    await erwarte('stall', 'technik');
+    await s.taste('Escape');
+    await erwarte('stall', 'jahreszeit');
+    await zeile('D3').getByRole('button', { name: 'Ausflug …' }).click();
+    await erwarte('stall', 'ausflug');
+    await page.goBack();
+    await erwarte('stall', 'jahreszeit');
+  });
+
+  await test.step('Zwei Klicks bis zum Aufbruch; der begonnene Ausflug wird im Plan fortgesetzt', async () => {
+    await zeile('D3').getByRole('button', { name: 'Ausflug …' }).click();
+    await fenster.getByRole('button', { name: 'Aufbrechen' }).first().click();
+    await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
+    await s.taste('Escape');
+    await erwarte('stall', 'jahreszeit');
+    await expect(zeile('D1').getByRole('button', { name: 'Ausflug …' })).toHaveAccessibleDescription(/begonnenen Ausflug/);
+    await zeile('D3').getByRole('button', { name: 'Fortsetzen' }).click();
+    await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
+  });
+
+  await test.step('Box: der Sattel öffnet die Techniken und nennt den Grund, wenn Üben nicht geht', async () => {
+    await s.schliesseAlles();
+    await s.setzeHash('#/box/D3');
+    await s.raumBereit();
+    const sattel = await s.treffer('sattel', 'Erst den begonnenen Ausflug zu Ende bringen.');
+    pruefe(sattel, 'die Statuszeile nennt am Sattel den Grund');
+    if (sattel) await s.klickeBuehne(sattel[0], sattel[1]);
+    await erwarte('box', 'technik');
+    await expect(fenster.locator('[data-technik-grund]')).toContainText('Erst den begonnenen Ausflug zu Ende bringen.');
+    await s.taste('Escape');
+    await erwarte('box', '');
+  });
+
+  await test.step('Plan: ein Schlüpfling kann noch nichts davon, die gesperrten Knöpfe nennen den Grund', async () => {
+    await s.gehe('/?demo=schlupf#/stall?fenster=jahreszeit');
+    const ausflug = zeile('D3').getByRole('button', { name: 'Ausflug …' });
+    const technik = zeile('D3').getByRole('button', { name: 'Technik …' });
+    await expect(ausflug).toBeDisabled();
+    await expect(ausflug).toHaveAccessibleDescription(/noch zu klein für einen Ausflug/);
+    await expect(technik).toBeDisabled();
+    await expect(technik).toHaveAccessibleDescription(/noch zu jung für Techniken/);
+    // der Zettel erscheint, sobald man über den gesperrten Knopf fährt
+    await technik.scrollIntoViewIfNeeded();
+    const k = (await technik.boundingBox())!;
+    await page.mouse.move(k.x + k.width / 2, k.y + k.height / 2);
+    await expect(fenster.getByText(/noch zu jung für Techniken/)).toBeVisible();
+    await s.foto('plan-gesperrter-knopf');
+  });
 });
 
 test('Kinderstube: Jungtier vermitteln', async ({ page }) => {

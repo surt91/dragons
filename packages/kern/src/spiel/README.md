@@ -222,7 +222,7 @@ Je Jahreszeit gibt es `SCHWERPUNKTE_JE_JAHRESZEIT` **Schwerpunkte** und `BESONDE
 | `setzeZuwendung(stand, liste)` | ganzen Plan ersetzen (Rest frei; löscht alle Hinweise) | `pruefeZuwendung` |
 | `bestaetigeZuwendung(stand)` | Plan der Jahreszeit bestätigen (Halt „Jahreszeit“ erledigt, Hinweise gelöscht) | |
 | `zuwendungsplan(stand)` | **Fenster „Jahreszeit planen“:** `{ jahreszeit, saison, bestaetigt, plaetze: [{ platz, schwerpunkt, name, text, grund }], frei, hinweise, jeDrache, besondereTage }`; `grund` ≠ `null`: der Schwerpunkt wirkt gerade nicht (z. B. Training mit einem Schlüpfling) | |
-| `moeglicheZuwendung(stand, zielId)` | **Boxansicht / Ei-Fenster:** `{ schwerpunkte: [{ schwerpunkt, name, beschreibung, imPlan, grund }], besondereTage: [{ art, name, beschreibung, grund }] }`; am Ei leer | |
+| `moeglicheZuwendung(stand, zielId)` | **Boxansicht / Plan der Jahreszeit / Ei-Fenster:** `{ schwerpunkte: [{ schwerpunkt, name, beschreibung, imPlan, grund }], besondereTage: [{ art, name, beschreibung, grund }] }`; am Ei leer | |
 | `schwerpunktText(sp)` | „Training Rennen“, „Pflegen“, „Spielen“ | |
 
 **Frei werdende Schwerpunkte:** Verkauf, Vermittlung und Abschied geben alle Schwerpunkte des Drachen frei, der Ruhestand nur das Training. Der Hinweis steht in `zuwendungsplan(stand).hinweise` (`FreierSchwerpunkt` `{ platz, vorher, name, grund, woche }`), bis der Platz neu vergeben oder der Plan bestätigt wird; der Halt „Abschied“ bzw. „Jahreszeit“ erwähnt ihn.
@@ -234,7 +234,7 @@ Einzeln eingesetzt, **sie verfallen am Ende der Jahreszeit** (kein Ansparen). Je
 | Funktion | Zweck | Prüfung |
 |---|---|---|
 | `besondereTage(stand)` | `{ saison, jahreszeit, gesamt, uebrig, genutzt: GenutzterTag[], letzteWoche, ausflugLaeuft }` | `pruefeBesondererTag` (Tag übrig, kein Ausflug offen) |
-| `uebeTechnik(stand, drachenId, technikId)` | **Technik üben:** ein Teil des Wegs (`TECHNIK.tage` Tage bis gelernt, mit Mentor `TECHNIK.tageMitMentor`), Erfahrung, etwas Erschöpfung; gelernt → Fortschritt `TECHNIK.tage` und Lebensbuch | `pruefeTechnik` (nur die Kampftechniken mit `lernweg.weg: 'uebung'`; ab halbstark, höchstens `TECHNIK.maxAktiv` begonnene, gelernte oder gerade gelehrte) |
+| `uebeTechnik(stand, drachenId, technikId)` | **Technik üben:** ein Teil des Wegs (`TECHNIK.tage` Tage bis gelernt, mit Mentor `TECHNIK.tageMitMentor`), Erfahrung, etwas Erschöpfung; gelernt → Fortschritt `TECHNIK.tage` und Lebensbuch | `pruefeTechnik` (nur die Kampftechniken mit `lernweg.weg: 'uebung'`; ab halbstark, höchstens `TECHNIK.maxAktiv` begonnene, gelernte oder gerade gelehrte); ob überhaupt eine geht: `pruefeTechnikUeben(stand, drachenId)` |
 | `technikInfo(stand, drachenId)` | **Fenster „Technik üben“:** alle Techniken mit `lernart` (`uebung` oder `lehrauftrag`), `wirkungText` (Meistertechniken), `fortschritt`, `tage`, `mentor`, `gelernt`, `aktiv`, `anwendungText`, `grund` | |
 | `technikMentor(stand, d, technikId)`, `technikTage(stand, d, technikId)` | **Mentor:** ein Ruheständler, der die Technik beherrscht und vor dem Drachen geschlüpft ist; mit ihm reichen `TECHNIK.tageMitMentor` Übungstage | |
 | `vergesseTechnik(stand, drachenId, technikId)` | Platz für eine neue Technik (kein besonderer Tag) | `pruefeVergessen` |

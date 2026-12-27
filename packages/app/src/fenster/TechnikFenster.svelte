@@ -1,14 +1,15 @@
 <!--
-  Technik üben (besonderer Tag, aus der Boxansicht über den Sattel): alle Techniken je Disziplin mit Fortschritt
-  (ein Tag = ein Drittel des Wegs, mit Mentor die Hälfte: `t.tage`), gelernt bzw. begonnen, Anwendungsfall, Üben und
-  Vergessen (höchstens vier begonnene oder gelernte Techniken je Drache, ein laufender Lehrauftrag belegt einen Platz;
-  Vergessen kostet keinen Tag). Meistertechniken (ADR 0022) übt man nicht: Sie zeigen ihre Wirkung im Minispiel und
-  führen zum Trainingsplatz, wo ein Coach sie lehrt; läuft ein Lehrauftrag, steht sein Fortschritt hier.
+  Technik üben (besonderer Tag; Sattel in der Boxansicht, Plan der Jahreszeit, Zuwendung): alle Techniken je Disziplin
+  mit Fortschritt (ein Tag = ein Drittel des Wegs, mit Mentor die Hälfte: `t.tage`), gelernt bzw. begonnen,
+  Anwendungsfall, Üben und Vergessen (höchstens vier begonnene oder gelernte Techniken je Drache, ein laufender
+  Lehrauftrag belegt einen Platz; Vergessen kostet keinen Tag). Meistertechniken (ADR 0022) übt man nicht: Sie zeigen ihre
+  Wirkung im Minispiel und führen zum Trainingsplatz, wo ein Coach sie lehrt; läuft ein Lehrauftrag, steht sein
+  Fortschritt hier. Kann der Drache gerade gar nicht üben, steht der Grund oben; das Fenster bleibt trotzdem nutzbar.
 -->
 <script lang="ts">
   import {
     DISZIPLINEN, DISZIPLIN_NAMEN, RENNKLASSEN, RENNKLASSE_REIHENFOLGE, TECHNIK, type TechnikInfo, type TechnikLernart, belegteTechnikPlaetze,
-    besondereTage, lehrauftraege, pruefeVergessen, technikInfo, uebeTechnik, vergesseTechnik,
+    besondereTage, lehrauftraege, pruefeTechnikUeben, pruefeVergessen, technikInfo, uebeTechnik, vergesseTechnik,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -33,6 +34,7 @@
   const liste = $derived(d ? technikInfo(s, drachenId) : []);
   const tage = $derived(besondereTage(s));
   const aktiv = $derived(d ? belegteTechnikPlaetze(s, d) : 0);
+  const grund = $derived(pruefeTechnikUeben(s, drachenId));
   const auftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId));
   /** Abzeichen je Lernart (Kampftechniken aus besonderen Tagen tragen keins) und Reihenfolge: Meistertechniken oben in ihrer Gruppe. */
   const LERNART = {
@@ -77,6 +79,7 @@
 {#if d}
   <Fenster breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig" onschliessen={schliessen}>
     <p class="klein">{aktiv} von {TECHNIK.maxAktiv} Techniken begonnen oder gelernt<Info von="technikUeben" />.</p>
+    {#if grund}<p data-technik-grund><Piktogramm name="warnung" /> {grund}</p>{/if}
     {#if auftrag}<p class="klein" data-lehrauftrag-hinweis>{auftrag.coach} lehrt {auftrag.technik}, {auftrag.wochen} von {auftrag.gesamt} Wochen<Info von="lehrauftrag" />.</p>{/if}
     <div class="zwei-spalten gruppen">
       {#each gruppen as g (g.schluessel)}

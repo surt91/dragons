@@ -90,7 +90,7 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
 
 Schauvorbereitung und Brutpflege als besondere Tage sind entfallen ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 
-- Die Zuwendung wird **im Raum vergeben**: Man klickt im Stall auf den Drachen und wählt in der Boxansicht einen Schwerpunkt oder einen besonderen Tag.
+- Die Zuwendung wird **im Raum vergeben**: Man klickt im Stall auf den Drachen und wählt in der Boxansicht einen Schwerpunkt oder einen besonderen Tag. Auch der Plan der Jahreszeit führt je Drache gleich zu Ausflug und Technik.
 - Eine Jahreszeit mit 3–8 Drachen, fünf Schwerpunkten und drei besonderen Tagen verlangt kleine, angenehme Entscheidungen. Wem gebe ich in diesem Frühling Zeit, und wofür hebe ich die besonderen Tage auf?
 - Personal erweitert die Kapazität nicht, macht die Zuwendung aber freier, weil es die Routine übernimmt.
 - **Risiko:** Das gemütliche Wochenritual geht verloren. Der Einzelschritt um eine Woche bleibt deshalb erhalten, und der Spieltest muss zeigen, ob das Ritual vermisst wird.

@@ -9,7 +9,7 @@
  */
 import {
   type AnlageId, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type LocusId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
-  type Taetigkeit, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt, LOCI,
+  type SchwerpunktArt, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt, LOCI,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
 import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
@@ -60,7 +60,7 @@ export type FensterAuftrag =
   | { art: 'steckbrief'; drachenId: string; reiter?: SteckbriefReiter }
   /** Zwei Drachen nebeneinander; ohne `mit` schlägt das Fenster einen zweiten vor. */
   | { art: 'vergleich'; drachenId: string; mit?: string }
-  | { art: 'zuwendung'; zielId: string; taetigkeit?: Taetigkeit }
+  | { art: 'zuwendung'; zielId: string; taetigkeit?: SchwerpunktArt }
   | { art: 'name'; drachenId: string }
   | { art: 'futterplan'; drachenId?: string }
   | { art: 'plaene' }

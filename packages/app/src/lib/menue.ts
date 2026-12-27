@@ -30,7 +30,7 @@ export interface MenueOrt {
 export const drachenZiel = (drachenId: string): MenueZiel & { readonly fenster: { readonly art: 'steckbrief' } } =>
   ({ raum: 'box', parameter: drachenId, fenster: { art: 'steckbrief', drachenId } });
 
-/** Zur offenen Szene, sonst zum Plan der Jahreszeit: Dort wählt man den Drachen, das Ausflugsfenster braucht einen. */
+/** Zur offenen Szene, sonst zum Plan der Jahreszeit: Das Ausflugsfenster braucht einen Drachen, und dort steht „Ausflug …“ bei jedem. */
 function ausflugZiel(s: Spielstand): MenueZiel | { grund: string } {
   const offen = laufenderAusflug(s);
   if (offen) return { raum: 'box', parameter: offen.drachenId, fenster: { art: 'ausflug', drachenId: offen.drachenId } };
@@ -141,7 +141,7 @@ export const NICHT_IM_MENUE: { readonly [A in FensterArt]: string | null } = {
   schubladenschrank: null,
   // Abschnitt „Drachen“ (`drachenZiel`)
   steckbrief: null,
-  vergleich: AM_DRACHEN, zuwendung: AM_DRACHEN, name: AM_DRACHEN, futterplan: AM_DRACHEN, technik: AM_DRACHEN,
+  vergleich: AM_DRACHEN, zuwendung: AM_DRACHEN, name: AM_DRACHEN, futterplan: AM_DRACHEN, technik: 'gehört zu einem Drachen: Sattel in der Box oder Plan der Jahreszeit',
   weiterFragen: FOLGT, probe: FOLGT, tag: FOLGT, bindungsmoment: FOLGT, abschied: FOLGT, minispiel: FOLGT, ergebnis: FOLGT,
   preisverleihung: FOLGT, rivalenVorstellung: FOLGT,
   spielstaende: SPIELSTAND, gestuete: SPIELSTAND, gruenden: SPIELSTAND, einstieg: SPIELSTAND,

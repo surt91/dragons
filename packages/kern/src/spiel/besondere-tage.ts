@@ -290,6 +290,18 @@ export function pruefeTechnik(stand: Spielstand, drachenId: string, technikId: s
   return schonungsGrund(stand, drachenId) ?? technikLernGrund(stand, drachenId, def);
 }
 
+/**
+ * Prüft, ob ein Drache gerade irgendeine Kampftechnik üben kann; Grund oder `null`. Der Grund gilt der ersten Technik,
+ * die er noch nicht beherrscht.
+ */
+export function pruefeTechnikUeben(stand: Spielstand, drachenId: string): string | null {
+  const d = stand.drachen[drachenId];
+  const offen = Object.values(TECHNIKEN).filter((t) => t.lernweg.weg === 'uebung' && (d?.techniken?.[t.id] ?? 0) < TECHNIK.tage);
+  if (offen.length === 0) return `${d?.rufname ?? 'Der Drache'} beherrscht schon alle Kampftechniken.`;
+  const gruende = offen.map((t) => pruefeTechnik(stand, drachenId, t.id));
+  return gruende.includes(null) ? null : gruende[0]!;
+}
+
 /** Techniken eines Drachen mit Fortschritt – für die Boxansicht und das Fenster „Technik üben“. */
 export function technikInfo(stand: Spielstand, drachenId: string): TechnikInfo[] {
   const d = stand.drachen[drachenId];

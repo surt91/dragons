@@ -57,6 +57,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0057](0057-zweige-und-releases-ab-1-0.md) | Zweige und Releases ab 1.0: Alltag auf `develop`, jeder Merge auf `main` ist ein Release | angenommen (gilt ab 1.0) | 2026-12-26 |
 | [0058](0058-spielbuehne-fuellt-den-bildschirm.md) | Die Spielbühne füllt im Lauf den Bildschirm: Anzeigen und Steuerung als Bänder, Titel und Leiste ruhen | angenommen (Ringvorführung abgenommen mit Änderungen: kein Rahmen, flacheres unteres Band; Rennen, Zielschießen und Kampf gebaut) | 2026-12-27 |
 | [0059](0059-sprachausgabe-stimmen.md) | Sprachausgabe: feste Aufnahmen mit Qwen3-TTS, eine Stimme je Figur, wörtliche Rede wie im Hörspiel | angenommen, Umsetzung nach 1.0 |
+| [0061](0061-echtzeit-kampf.md) | Echtzeit-Kampf mit Lebensleiste: Anlauf und sofortige Abwehr, abgeleitete Reflexe, ersetzt den rundenweisen K.-o.-Kampf nach 1.0 (Prototyp) | angenommen | 2026-12-27 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

@@ -19,7 +19,7 @@ import {
 
 /**
  * Tempo des Kampfs in Sekunden (Stellwerte der Darstellung, vorläufig, abzunehmen). Ohne Bedenkzeit dauert ein Gang
- * etwa 3,5 Sekunden; mit vier Sekunden Bedenkzeit und den im Mittel vier Gängen eines Kampfs gut eine halbe Minute.
+ * etwa 4 Sekunden; mit vier Sekunden Bedenkzeit und den im Mittel vier Gängen eines Kampfs gut eine halbe Minute.
  */
 export const KAMPF_TEMPO = {
   /** Der Gegner nimmt die Haltung ein, … */
@@ -28,8 +28,11 @@ export const KAMPF_TEMPO = {
   fein: 0.55,
   /** Bis zum Höhepunkt der Ausführungen (Vorstoß 0,52 s, Odem 0,7 s in der Darstellung); dann fällt der Treffer. */
   ausfuehrung: 0.75,
-  /** Band fällt, Richter hebt und senkt die Tafel, die Ausführungen laufen zu Ende (Odem 1,8 s, Schweifhieb 1,4 s). */
-  treffer: 1.4,
+  /**
+   * Band fällt, die Ausführungen laufen zu Ende (Odem 1,8 s, Schweifhieb 1,4 s), der Richter hebt und senkt die Tafel:
+   * Ganz oben steht sie davon 1,3 s, genug zum Lesen (Auftraggeber 2026-12-27).
+   */
+  treffer: 2,
   /** Verbeugen am Ende, bevor das Ergebnis kommt. */
   ende: 2.2,
   /** Nach so vielen Sekunden Bedenkzeit ein leiser Hinweis (nie ein automatisches Kommando). */

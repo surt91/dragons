@@ -299,7 +299,7 @@ export const FENSTER: Eintrag[] = [
     `68b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },
   ])),
   // Nächster Gang: Der Bericht des letzten Gangs steht im unteren Band, während die neue Ansage läuft
-  ['68b-kampf-naechster-gang-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=6.6', [1280, 720], { minispiel: true }],
+  ['68b-kampf-naechster-gang-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=7.2', [1280, 720], { minispiel: true }],
   // Breite Bildschirme: das Minispielfenster wächst nur bis zu einem 16:9-Streifen (L3)
   ['68b-kampf-wahl-2560x1080', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7', [2560, 1080], { minispiel: true }],
   // Erklärzettel am Kommando und aufgeklappter Spickzettel unter der Bühne (K4)

@@ -43,7 +43,7 @@
       <li class="frage">
         <Piktogramm name={f.halt.art === 'jahreszeit' ? 'kalender' : 'pokal'} />
         <span>{f.text}</span>
-        <button class="knopf klein" type="button" onclick={() => hin(f)}>{f.halt.festtagId && offenerSelbstStart(s, f.halt.festtagId) ? 'Jetzt antreten' : haltZiel(s, f.halt).knopf}</button>
+        <button class="knopf leise klein" type="button" onclick={() => hin(f)}>{f.halt.festtagId && offenerSelbstStart(s, f.halt.festtagId) ? 'Jetzt antreten' : haltZiel(s, f.halt).knopf}</button>
       </li>
     {/each}
   </ul>

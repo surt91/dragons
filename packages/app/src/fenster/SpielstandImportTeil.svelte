@@ -115,7 +115,7 @@
     {#if mitWarnung && spiel.speichert}
       <span data-import-weiteres><Aktionsknopf grund={laedt ? 'Wird geladen …' : weiteresGestuetGrund()} onclick={alsWeiteres}><Piktogramm name="plus" /> Als weiteres Gestüt</Aktionsknopf></span>
     {/if}
-    <button class="knopf" class:leise={mitWarnung && spiel.speichert} type="button" disabled={laedt} onclick={bestaetigen} data-import-bestaetigen>
+    <button class="knopf" class:leise={mitWarnung && spiel.speichert} class:moos={mitWarnung && !spiel.speichert} type="button" disabled={laedt} onclick={bestaetigen} data-import-bestaetigen>
       <Piktogramm name="laden" /> {laedt ? 'Wird geladen …' : mitWarnung ? 'Laden und ersetzen' : 'Spielstand laden'}
     </button>
     <button class="knopf leise" type="button" disabled={laedt} onclick={onabbrechen} data-import-abbrechen>Abbrechen</button>

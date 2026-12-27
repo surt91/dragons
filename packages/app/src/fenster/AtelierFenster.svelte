@@ -262,11 +262,11 @@
 
   <nav class="atelier-reiter" aria-label="Bereiche des Ateliers">
     {#if konfig}
-      <button class="knopf" class:leise={reiter !== 'umdekorieren'} type="button" onclick={() => (reiter = 'umdekorieren')}>Räume umdekorieren</button>
-      <button class="knopf" class:leise={reiter !== 'portraets'} type="button" onclick={() => (reiter = 'portraets')}>Drachen-Porträts</button>
+      <button class="knopf umschalter" type="button" aria-pressed={reiter === 'umdekorieren'} onclick={() => (reiter = 'umdekorieren')}>Räume umdekorieren</button>
+      <button class="knopf umschalter" type="button" aria-pressed={reiter === 'portraets'} onclick={() => (reiter = 'portraets')}>Drachen-Porträts</button>
     {/if}
-    <button class="knopf" class:leise={reiter !== 'wappen'} type="button" onclick={() => (reiter = 'wappen')}>Wappen ändern</button>
-    <button class="knopf" class:leise={reiter !== 'server'} type="button" onclick={() => (reiter = 'server')}>Bildserver</button>
+    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'wappen'} onclick={() => (reiter = 'wappen')}>Wappen ändern</button>
+    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'server'} onclick={() => (reiter = 'server')}>Bildserver</button>
   </nav>
 
   {#if reiter === 'umdekorieren' && konfig}
@@ -348,7 +348,7 @@
             {#each vorschauen as v, idx (v.entwurf.id)}
               <div class="atelier-entwurf-karte">
                 <img src={v.url} alt="Entwurf {idx + 1} für {aktivesZiel.titel}" />
-                <button class="knopf klein" type="button" onclick={() => uebernehmeEntwurf(v)}>Entwurf {idx + 1} übernehmen</button>
+                <button class="knopf leise klein" type="button" onclick={() => uebernehmeEntwurf(v)}>Entwurf {idx + 1} übernehmen</button>
               </div>
             {/each}
           </div>
@@ -366,7 +366,7 @@
                   </span>
                   <span class="atelier-aktionen">
                     {#if !aktiv}
-                      <button class="knopf klein" type="button" onclick={() => atelierDeko.waehleFassung(aktivesZiel.bildId, f.id)}>Aufhängen</button>
+                      <button class="knopf leise klein" type="button" onclick={() => atelierDeko.waehleFassung(aktivesZiel.bildId, f.id)}>Aufhängen</button>
                     {/if}
                     <button class="knopf leise klein" type="button" onclick={() => atelierDeko.entferneFassung(aktivesZiel.bildId, f.id)}>Entfernen</button>
                   </span>
@@ -400,7 +400,7 @@
               </span>
             </span>
             <span class="atelier-aktionen">
-              <button class="knopf klein" type="button" disabled={maltId !== null} onclick={() => auftragPortraet(d.id)}>
+              <button class="knopf leise klein" type="button" disabled={maltId !== null} onclick={() => auftragPortraet(d.id)}>
                 {maltId === d.id ? 'Malt …' : bild ? 'Neu malen' : 'Porträt malen'}
               </button>
               {#if bild}
@@ -463,7 +463,7 @@
   {/if}
 
   {#snippet fuss()}
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

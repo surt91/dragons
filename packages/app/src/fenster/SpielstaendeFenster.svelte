@@ -77,7 +77,7 @@
     <h3>Eigene Sicherung<Info von="spielstandSicherung" /></h3>
     <p class="klein">Sichert Spielstand, Wappen und Atelier-Bilder zusammen in einer Datei.</p>
     <div class="reihe">
-      <button class="knopf" type="button" disabled={sichert} onclick={sichern} data-export-datei>
+      <button class="knopf leise" type="button" disabled={sichert} onclick={sichern} data-export-datei>
         <Piktogramm name="herunterladen" /> {sichert ? 'Wird gesichert …' : 'Als Datei speichern'}
       </button>
       <button class="knopf leise" type="button" onclick={() => dateiFeld?.click()} data-import-datei>
@@ -106,7 +106,7 @@
       <p>Dein Stand <strong>{spiel.stand.gestuet.name}, {datumText(spiel.stand.woche)}</strong> wird ersetzt.</p>
       <div class="reihe">
         <button class="knopf leise" type="button" disabled={sichert || laedt} onclick={sichern}><Piktogramm name="herunterladen" /> {sichert ? 'Wird gesichert …' : gesichert ? 'Noch einmal sichern' : 'Erst sichern'}</button>
-        <button class="knopf" type="button" disabled={laedt} onclick={() => frage && laden(frage)}><Piktogramm name="laden" /> {laedt ? 'Wird geladen …' : 'Laden und ersetzen'}</button>
+        <button class="knopf moos" type="button" disabled={laedt} onclick={() => frage && laden(frage)}><Piktogramm name="laden" /> {laedt ? 'Wird geladen …' : 'Laden und ersetzen'}</button>
         <button class="knopf leise" type="button" onclick={() => { frage = null; gesichert = false; }}>Abbrechen</button>
       </div>
       {#if gesichert}<p class="klein"><Piktogramm name="haken" /> Gesichert.</p>{/if}
@@ -120,7 +120,7 @@
             <strong>{e.titel}</strong>{#if e.jahr !== null && !(e.titel.includes(`Jahr ${e.jahr}`) && (!e.jahreszeit || e.titel.includes(e.jahreszeit)))}<span class="leise klein"> · Jahr {e.jahr}{e.jahreszeit ? `, ${e.jahreszeit}` : ''}{e.woche !== null ? `, Woche ${e.woche}` : ''}</span>{/if}
             {#if e.beschreibung}<br /><span class="klein">{e.beschreibung}</span>{/if}
           </span>
-          <button class="knopf klein" type="button" onclick={() => { importVorschau = null; frage = e; }}><Piktogramm name="laden" /> Laden …</button>
+          <button class="knopf leise klein" type="button" onclick={() => { importVorschau = null; frage = e; }}><Piktogramm name="laden" /> Laden …</button>
         </li>
       {/each}
     </ul>

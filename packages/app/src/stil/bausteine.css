@@ -40,6 +40,14 @@
 
 /* ------------------------------------------------------------------ Knöpfe: Etiketten */
 
+/*
+ * Eine Regel für die Farbe (Auftraggeber 2026-12-27):
+ * - Rot (`knopf`): nur die Haupthandlung eines Fensters, höchstens einmal je Fenster. Ohne Haupthandlung kein Rot.
+ * - Grün (`knopf moos`): nur das Bestätigen in einer Rückfrage („Ja, verkaufen“).
+ * - Schlicht (`knopf leise`): alles andere, auch „Schließen“, „Fertig“ und der Knopf, der erst zur Rückfrage führt.
+ * - Umschalter (`knopf umschalter` mit `aria-pressed`): eine Wahl, keine Handlung; gewählt ist er unterstrichen.
+ */
+
 .knopf {
   display: inline-flex;
   align-items: center;
@@ -74,11 +82,13 @@
   outline-offset: 3px;
 }
 .knopf.leise,
+.knopf.umschalter,
 .knopf.see {
   border-image-source: var(--etikett-hell);
   color: var(--tinte);
 }
 .knopf.leise:hover:not(:disabled),
+.knopf.umschalter:hover:not(:disabled),
 .knopf.see:hover:not(:disabled) {
   color: var(--tinte);
 }
@@ -88,6 +98,20 @@
 .knopf.moos {
   border-image-source: var(--etikett-gruen);
   color: var(--hell);
+}
+/* Gewählt: rote Tinte und ein Strich darunter (die Form trägt die Aussage, nicht nur die Farbe) */
+.knopf.umschalter[aria-pressed='true']:not(:disabled) {
+  color: var(--rote-tinte);
+}
+:where(.knopf.umschalter) {
+  position: relative;
+}
+.knopf.umschalter[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.1rem -2px;
+  height: 3px;
+  background: currentcolor;
 }
 /* Gesperrt: bleibt ein Etikett, liegt aber flach und blass auf dem Papier */
 .knopf:disabled,

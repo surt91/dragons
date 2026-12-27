@@ -33,6 +33,7 @@ Messung und Verfahren: [`werkzeuge/leistung/`](../../werkzeuge/leistung/README.m
 | Firefox (Kontrolle, 2026-11-15): Im Ei-Fenster des Lindwurms (`54e-lindwurm-ei`) war die Zeile „Potenzial · Knochenleuchte“ halb angeschnitten – am 2026-11-22 `schnittkante.ts` um Debounce-Fallback & ganzzahlige Schritte erweitert | Firefox-Lauf der Oberflächenprüfung 2026-11-15 | zur Abnahme | beim nächsten `--firefox`-Lauf (`54e-lindwurm-ei`) gegenprüfen |
 | Firefox: Im Ei-Fenster wird das Bild im stehenden Kopf über `animation-timeline` kleiner. Kann der Browser das nicht, schneidet der Rand das Bild oben an; Name und Knöpfe bleiben zu sehen (U10, nur in Chromium geprüft) | Umbau U10, 2026-12-27 | offen | beim nächsten `--firefox`-Lauf `oberflaeche-ei.pw.ts` und `54e-lindwurm-ei` ansehen |
 | Abschlussprüfung lokal (Rechenserver aus) mit 8 Workern: Bei 30 GB ging der Speicher aus, das System beendete einen Testbrowser („Target crashed“). Zwei Durchspieltests wurden rot, einzeln wiederholt grün | Abschlussprüfung 2026-12-26 | beobachten | lokal weniger Worker, wenn es wieder vorkommt; daneben keine Aufnahmen laufen lassen |
+| `68b-kampf-treffer-1280x720` ist in der Oberflächenprüfung mit großer Schrift rot (eine angeschnittene Zeile im Kampfbericht); schon vor A8, auf dem Stand `57c2494b` nachgestellt | Knopffarben (A8) 2026-12-27 | offen | mit dem Umbau der Minispiele beheben |
 
 ## Dokumente und Repo
 

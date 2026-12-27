@@ -86,13 +86,13 @@
       {#if auftrag}
         {#if abbrechenFragen}
           <span>Lehrauftrag wirklich abbrechen?</span>
-          <button class="knopf" type="button" onclick={abbrechen}>Ja, abbrechen</button>
+          <button class="knopf moos" type="button" onclick={abbrechen}>Ja, abbrechen</button>
           <button class="knopf leise" type="button" onclick={() => (abbrechenFragen = false)}>Nein</button>
         {:else}
           <Aktionsknopf art="leise" grund={pruefeLehrauftragAbbruch(s, coachId)} onclick={() => (abbrechenFragen = true)}>Abbrechen …</Aktionsknopf>
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: coachId })}>Gespräch</button>
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'steckbrief', drachenId: auftrag.drachenId })}>Steckbrief</button>
-          <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+          <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
         {/if}
       {:else}
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: coachId })}>Gespräch</button>

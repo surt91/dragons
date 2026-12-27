@@ -17,6 +17,8 @@
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   const info = $derived(haltInfo(s));
+  /** Steht genau eine Entscheidung an, ist sie die Haupthandlung; bei mehreren hat keine den Vorrang. */
+  const eineOffen = $derived(info.halte.filter(istOffen).length === 1);
   const datum = $derived(kalender(s.woche));
   /** Bericht dieses Halts: aus „Weiter“ (bis zur aktuellen Woche), sonst nichts (nach dem Laden steht er im Brief). */
   const bericht = $derived(spiel.bericht && spiel.bericht.bis === s.woche ? spiel.bericht : null);
@@ -74,7 +76,7 @@
               {#if h.dringend && offen}<span class="abzeichen glut"><Piktogramm name="uhr" /> dringend</span>{/if}
             </span>
           </span>
-          <button class="knopf klein" class:leise={!offen} type="button" onclick={() => oberflaeche.gehe(ziel)}>{ziel.knopf}</button>
+          <button class="knopf klein" class:leise={!(offen && eineOffen)} type="button" onclick={() => oberflaeche.gehe(ziel)}>{ziel.knopf}</button>
         </li>
       {/each}
     </ul>
@@ -109,7 +111,7 @@
     {#if preisFesttag}{@const festtagId = preisFesttag}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } })}><Piktogramm name="pokal" /> Preisverleihung</button>{/if}
     {#if brief}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: brief.id })}><Piktogramm name="buch" /> Bericht als Brief</button>{/if}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

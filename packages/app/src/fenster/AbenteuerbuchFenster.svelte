@@ -223,7 +223,7 @@
                     {#if e.werkbankText}<p class="klein anmerkung" data-werkbank-hinweis>{e.werkbankText}<Info von="werkbank" /></p>{/if}
                   {/if}
                   {#if e.zustand !== 'abgeschlossen' && !e.unterwegs}
-                    <button class="knopf klein" type="button" data-expedition-planen={e.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: e.id })}><Piktogramm name="karte" /> Planen</button>
+                    <button class="knopf leise klein" type="button" data-expedition-planen={e.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: e.id })}><Piktogramm name="karte" /> Planen</button>
                   {/if}
                 </section>
               {:else if e.art === 'szene'}
@@ -237,7 +237,7 @@
                   {#if e.zustand === 'geruecht'}
                     {@const wbGrund = drachenId ? pruefeWerkbankSzene(s, drachenId, e.szeneId) : KEIN_DRACHE}
                     <p class="spur-aktion" data-buch-werkbank={e.szeneId}>
-                      <Aktionsknopf art="klein" grund={wbGrund} onclick={() => starteWerkbank(e.szeneId)}>
+                      <Aktionsknopf art="leise klein" grund={wbGrund} onclick={() => starteWerkbank(e.szeneId)}>
                         <Piktogramm name="stern" /> {spurKnopfText(seite.ziel)}
                       </Aktionsknopf>
                     </p>
@@ -256,7 +256,7 @@
   {/if}
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'karte' })}><Piktogramm name="karte" /> Wandkarte</button>
-    <button class="knopf" class:leise={buch.seiten.length === 0} type="button" onclick={schliessen}>Zuklappen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Zuklappen</button>
   {/snippet}
 </Fenster>
 
@@ -299,7 +299,7 @@
     <p class="naechster" data-naechster={n.ziel}>{e.naechsteText}</p>
     {#if n.fehltText}<p class="fehlt" data-fehlt>{n.fehltText}</p>{/if}
     <p class="spur-aktion" data-buch-spur={`${geruecht}:${n.ziel}`}>
-      <Aktionsknopf art="klein" grund={spurGrund} onclick={() => starteSpur(geruecht, n.ziel)}>
+      <Aktionsknopf art="leise klein" grund={spurGrund} onclick={() => starteSpur(geruecht, n.ziel)}>
         <Piktogramm name="stern" /> {spurKnopfText(n.ziel)}
       </Aktionsknopf>
     </p>
@@ -313,7 +313,7 @@
           <strong>{n.ort}</strong>
           {#if n.fehltText}<span class="klein fehlt" data-fehlt>{n.fehltText}</span>{/if}
           <span class="spur-aktion" data-buch-spur={`${geruecht}:${n.ziel}`}>
-            <Aktionsknopf art="klein" grund={spurGrund} onclick={() => starteSpur(geruecht, n.ziel)}>
+            <Aktionsknopf art="leise klein" grund={spurGrund} onclick={() => starteSpur(geruecht, n.ziel)}>
               <Piktogramm name="stern" /> {spurKnopfText(n.ziel)}
             </Aktionsknopf>
           </span>

@@ -44,6 +44,11 @@
   const letzte = $derived(s.wettbewerb.ergebnisse.findLast((e) => e.festtag !== f.id) ?? s.wettbewerb.ergebnisse.at(-1));
   const offen = $derived(s.wettbewerb.offeneStarts.filter((x) => x.festtag === f.id));
   const selbstOffen = $derived(offeneSelbstStarts(s, f.id));
+  /**
+   * Die eine Haupthandlung (roter Knopf): erst der nächste eigene Start, dann das Austragen, sonst das Anmelden. Die
+   * übrigen Knöpfe bleiben schlicht.
+   */
+  const haupthandlung = $derived(selbstOffen.length > 0 ? 'antreten' : brett.heute && offen.length > 0 ? 'austragen' : 'anmelden');
   const belegt = $derived(n.starts.filter((x) => belegtNennung(x.modus)).length);
   const kampfModus = $derived(brett.eintraege.find((e) => e.kampf)?.kampf?.modus ?? null);
 
@@ -343,9 +348,9 @@
                     <span class="klein">Anmelden<Info von="anmelden" />:</span>
                     <div class="anmelde-knoepfe">
                       {#if a?.selbstMoeglich}
-                        <Aktionsknopf art="klein" {grund} onclick={() => anmelden(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> {p.eintraege[0]!.kampf ? 'Selbst kämpfen' : 'Selbst führen'}</Aktionsknopf>
+                        <Aktionsknopf art={haupthandlung === 'anmelden' ? 'klein' : 'leise klein'} {grund} onclick={() => anmelden(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> {p.eintraege[0]!.kampf ? 'Selbst kämpfen' : 'Selbst führen'}</Aktionsknopf>
                       {/if}
-                      <Aktionsknopf art={a?.selbstMoeglich ? 'leise klein' : 'klein'} {grund} onclick={() => anmelden(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
+                      <Aktionsknopf art={haupthandlung === 'anmelden' && !a?.selbstMoeglich ? 'klein' : 'leise klein'} {grund} onclick={() => anmelden(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
                     </div>
                   </div>
                 {/if}
@@ -399,7 +404,7 @@
                   {#if !x.gewertet && (x.fuehrung === 'selbst' || pruefeFuehrung(s, x.startId, 'selbst') === null)}
                     <span class="reihe">
                       {#if x.fuehrung === 'selbst'}
-                        <button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'minispiel', startId: x.startId })}><Piktogramm name="start" /> {pruefeAntreten(s, x.startId) === null ? 'Antreten' : 'Lauf werten'}</button>
+                        <button class="knopf klein" class:leise={x.startId !== selbstOffen[0]} type="button" onclick={() => oberflaeche.oeffne({ art: 'minispiel', startId: x.startId })}><Piktogramm name="start" /> {pruefeAntreten(s, x.startId) === null ? 'Antreten' : 'Lauf werten'}</button>
                         {#if pruefeFuehrung(s, x.startId, 'personal') === null}<button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'personal'))}>Personal führt</button>{/if}
                       {:else}
                         <button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'selbst'))}><span aria-hidden="true">★</span> Selbst führen</button>
@@ -412,7 +417,7 @@
           </ul>
           {#if offen.length > 0}
             <p class="austragen">
-              <button class="knopf moos" type="button" onclick={austragen}><Piktogramm name="start" /> Starts austragen</button>
+              <button class="knopf" class:leise={haupthandlung !== 'austragen'} type="button" onclick={austragen}><Piktogramm name="start" /> Starts austragen</button>
               <span class="klein">{selbstOffen.length > 1 ? 'Zuerst spielst du deine beiden Starts.' : selbstOffen.length > 0 ? 'Zuerst spielst du deinen Start.' : 'Das Personal führt alle Starts.'}</span>
             </p>
           {:else if n.starts.length > 0}

@@ -159,9 +159,9 @@
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}><Piktogramm name="futter" /> Futterpläne</button>
     {#if plan.bestaetigt}
-      <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+      <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
     {:else}
-      <button class="knopf moos" type="button" onclick={bestaetigen}><Piktogramm name="haken" /> Plan bestätigen</button>
+      <button class="knopf" type="button" onclick={bestaetigen}><Piktogramm name="haken" /> Plan bestätigen</button>
     {/if}
   {/snippet}
 </Fenster>

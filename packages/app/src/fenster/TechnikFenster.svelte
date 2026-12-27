@@ -106,7 +106,7 @@
                       <span class="klein">{t.fortschritt} von {t.tage} Tagen</span>
                     </div>
                     {#if t.mentor && !t.gelernt}<span class="klein">Mentor: {t.mentor}<Info von="mentor" /></span>{/if}
-                    {#if !t.gelernt}<Aktionsknopf art="klein" grund={t.grund} onclick={() => ueben(t)}>Üben (1 Tag)</Aktionsknopf>{/if}
+                    {#if !t.gelernt}<Aktionsknopf art="leise klein" grund={t.grund} onclick={() => ueben(t)}>Üben (1 Tag)</Aktionsknopf>{/if}
                   {:else if t.lernart === 'lehrauftrag'}
                     {#if !t.gelernt && auftrag?.technikId !== t.id}<button class="knopf klein leise" type="button" data-zum-trainingsplatz onclick={zumTrainingsplatz}>Zum Trainingsplatz</button>{/if}
                   {:else}
@@ -115,7 +115,7 @@
                   {#if t.aktiv}
                     {#if vergessenFragen === t.id}
                       <span class="klein">{t.name} wirklich vergessen?</span>
-                      <button class="knopf klein" type="button" onclick={() => vergessen(t)}>Ja, vergessen</button>
+                      <button class="knopf moos klein" type="button" onclick={() => vergessen(t)}>Ja, vergessen</button>
                       <button class="knopf leise klein" type="button" onclick={() => (vergessenFragen = null)}>Nein</button>
                     {:else}
                       <Aktionsknopf art="leise klein" grund={pruefeVergessen(s, drachenId, t.id)} onclick={() => (vergessenFragen = t.id)}>Vergessen</Aktionsknopf>
@@ -128,7 +128,7 @@
         </section>
       {/each}
     </div>
-    {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Fertig</button>{/snippet}
+    {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>{/snippet}
   </Fenster>
 {:else}
   <Fenster titel="Technik üben" breite="schmal" onschliessen={schliessen}><p>Diesen Drachen gibt es nicht im Gestüt.</p></Fenster>

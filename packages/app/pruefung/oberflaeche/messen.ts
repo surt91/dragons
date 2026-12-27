@@ -9,6 +9,8 @@
  * - Bühne: Bedienelemente ganz sichtbar und nicht überdeckt, Schiebepfeile nur in Panoramen.
  * - Bücher und Fensterkörper: nichts über den Falz, nichts seitlich abgeschnitten, hängender Einzug, keine halb
  *   angeschnittene Zeile an der Unterkante, keine halb leere Sicht.
+ * - Knopffarben: höchstens ein roter Knopf (Haupthandlung) je Fenster, auch außerhalb des Sichtfelds; die Knöpfe im
+ *   Minispiel selbst zählen nicht.
  * - Kontrast: Lage, Farbe und Deckkraft jeder sichtbaren Textzeile; `kontrast.ts` rechnet daraus mit einem Bild des
  *   Grundes ohne Schrift (`OHNE_TEXT`) den Kontrast nach WCAG.
  *
@@ -338,8 +340,21 @@ export const PRUEFEN = `(() => {
       }
     }
   }
+  // Rot ist die Haupthandlung: höchstens ein Knopf je Fenster trägt das rote Etikett (stil/bausteine.css)
+  const probe = document.body.appendChild(document.createElement('i'));
+  probe.style.borderImageSource = 'var(--etikett-rot)';
+  // Der Pfad in der Variable gilt je Stildatei anders; verglichen wird deshalb der Dateiname
+  const etikett = (el) => /([^/"]+)"?\\)$/.exec(getComputedStyle(el).borderImageSource)?.[1];
+  const rot = etikett(probe);
+  probe.remove();
+  const mehrfachRot = [];
+  if (!rot) mehrfachRot.push({ el: 'Stilvariable --etikett-rot fehlt' });
+  for (const f of document.querySelectorAll('[data-fensterart]')) {
+    const rote = [...f.querySelectorAll('button, a[href]')].filter((b) => !b.closest('[data-minispiel]') && sichtbar(b) && etikett(b) === rot);
+    if (rote.length > 1) mehrfachRot.push({ el: pfad(f) + ': ' + rote.map((b) => '„' + b.textContent.trim().replace(/\\s+/g, ' ') + '“').join(', ') });
+  }
   const fenster = [...document.querySelectorAll('[data-fensterart]')].map((f) => { const k = f.querySelector(':scope > [data-schnitt]'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
-  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, falz, abgeschnitten, pfeilFehler, einzug, angeschnitten, halbleer, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
+  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, falz, abgeschnitten, pfeilFehler, einzug, angeschnitten, halbleer, mehrfachRot, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
 })()`;
 
 export const OHNE_TEXT = `(() => { const s = document.createElement('style'); s.id = 'ohne-text'; s.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'; document.head.append(s); })()`;

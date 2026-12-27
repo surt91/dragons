@@ -104,7 +104,7 @@
       {@const alt = plaetzeFuer(ort)[tausch.platz]}
       <div data-tausch>
         <Rueckfrage frage="Tauschen?" text="{alt?.name} kommt dafür in die Truhe.">
-          <button class="knopf klein" type="button" onclick={() => tausch && aufFestenPlatz(tausch.stueck, tausch.ort, tausch.platz)}>Tauschen</button>
+          <button class="knopf moos klein" type="button" onclick={() => tausch && aufFestenPlatz(tausch.stueck, tausch.ort, tausch.platz)}>Tauschen</button>
           <button class="knopf leise klein" type="button" onclick={() => (tausch = null)}>Abbrechen</button>
         </Rueckfrage>
       </div>
@@ -169,7 +169,7 @@
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einraeumen', moebel: 'pokalschrank' })}>Pokalschrank</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einraeumen', moebel: 'vitrine' })}>Vitrine</button>
-    <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 

@@ -79,6 +79,7 @@ export const FENSTER: Eintrag[] = [
   ['48-ahnengalerie', '?demo=zucht#/kontor?fenster=notizbuch:ahnen'],
   ['49-sonnenwiese', '?demo=ausgebaut#/hof?fenster=sonnenwiese'],
   ['50-menue', '?demo=ausgebaut#/hof?fenster=menue'],
+  ['50b-menue-spielstand', '?demo=ausgebaut#/hof?fenster=menue', [1600, 900], { klick: '[data-fensterart] [role="tab"]:nth-child(3)' }],
   ['51-handbuch', '?demo=ausgebaut#/kontor?fenster=handbuch:rueckdeckung'],
   ['52-ausbau', '?demo=ausgebaut#/hof?fenster=ausbau:stall'],
   ['53-bauplaene', '?demo=ausgebaut#/kontor?fenster=bauplaene'],

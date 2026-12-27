@@ -284,7 +284,7 @@
                 <li>
                   <DrachenKopf aussehen={drachenAussehen(s, k.drachenId)} groesse={44} />
                   <span><strong>{k.rufname}</strong><br /><span class="klein leise">{k.art}</span></span>
-                  <Aktionsknopf grund={k.grund} onclick={() => liefere(a.id, k.drachenId)}>Liefern</Aktionsknopf>
+                  <Aktionsknopf art={auftrag.kandidaten.length === 1 ? '' : 'leise'} grund={k.grund} onclick={() => liefere(a.id, k.drachenId)}>Liefern</Aktionsknopf>
                 </li>
               {/each}
             </ul>
@@ -345,7 +345,7 @@
       {#if urkundenFesttag}{@const festtagId = urkundenFesttag}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } })}>Preisverleihung</button>{/if}
       {#if art?.namenHinweis}
         {#each unbenannt.slice(0, 3) as d (d.id)}
-          <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>
+          <button class="knopf" class:leise={unbenannt.length > 1} type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>
         {/each}
       {/if}
       {#if art?.anschlagbrett}<button class="knopf leise" type="button" onclick={() => { oberflaeche.betrete('stadt'); oberflaeche.oeffne({ art: 'anschlagbrett' }); }}>Zum Anschlagbrett</button>{/if}

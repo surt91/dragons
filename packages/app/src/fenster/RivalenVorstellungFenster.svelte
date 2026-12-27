@@ -57,7 +57,7 @@
     </div>
     {#snippet fuss()}
       <button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'rivale', rivaleId: v.rivale })}><Piktogramm name="buch" /> Dossier ansehen</button>
-      <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+      <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>
 {:else}

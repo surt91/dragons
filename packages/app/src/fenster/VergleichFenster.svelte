@@ -192,7 +192,7 @@
       {@const p = paar.paarung}
       <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', ...p })}><Piktogramm name="herz" /> Im Paarungsbuch</button>
     {/if}
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

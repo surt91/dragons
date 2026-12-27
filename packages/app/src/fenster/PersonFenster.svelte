@@ -77,14 +77,14 @@
     {#snippet fuss()}
       {#if fragen}
         <span>{p.name} wirklich entlassen?</span>
-        <button class="knopf" type="button" onclick={() => { if (spiel.tue((st) => entlassePersonal(st, p.id), `${p.name} hat das Gestüt verlassen.`)) schliessen(); }}>Ja</button>
+        <button class="knopf moos" type="button" onclick={() => { if (spiel.tue((st) => entlassePersonal(st, p.id), `${p.name} hat das Gestüt verlassen.`)) schliessen(); }}>Ja</button>
         <button class="knopf leise" type="button" onclick={() => (fragen = false)}>Nein</button>
       {:else}
         <Aktionsknopf art="leise" grund={pruefeEntlassen(s, p.id)} onclick={() => (fragen = true)}>Entlassen …</Aktionsknopf>
         {#if !status.fortbildung && !status.ausgelernt && p.id !== STALLBURSCHE.id}
-          <Aktionsknopf grund={status.fortbildungGrund} onclick={() => spiel.tue((st) => schickeAufFortbildung(st, p.id), `${p.name} reist zur Fortbildung ab.`)}>Fortbildung</Aktionsknopf>
+          <Aktionsknopf art="leise" grund={status.fortbildungGrund} onclick={() => spiel.tue((st) => schickeAufFortbildung(st, p.id), `${p.name} reist zur Fortbildung ab.`)}>Fortbildung</Aktionsknopf>
         {/if}
-        <button class="knopf" type="button" onclick={schliessen}>Danke</button>
+        <button class="knopf leise" type="button" onclick={schliessen}>Danke</button>
       {/if}
     {/snippet}
   </Fenster>

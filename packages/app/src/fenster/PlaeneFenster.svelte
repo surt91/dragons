@@ -52,7 +52,7 @@
         <label class="feld inline"><span>Versorgung für</span>
           <select bind:value={phase}>{#each LEBENSPHASEN_ALLE as p (p)}<option value={p}>{phaseName(p)}</option>{/each}</select>
         </label>
-        <button class="knopf" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
+        <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
       </div>
       <div class="plaene">
         {#each plaene as p, i (p.id)}
@@ -112,7 +112,7 @@
     </div>
   {/if}
   {#snippet fuss()}
-    <button class="knopf" type="button" onclick={() => oberflaeche.schliesseOberstes()}>Fertig</button>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.schliesseOberstes()}>Fertig</button>
   {/snippet}
 </Fenster>
 

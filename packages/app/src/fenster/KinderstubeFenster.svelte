@@ -96,7 +96,7 @@
               <p class="klein">Noch {anzahl(tier.wochenBisErwachsen, 'Woche', 'Wochen')} bis zum Erwachsenwerden.<Info von="kinderstube" /></p>
             {/if}
             <div class="reihe">
-              {#if !d.benannt}<button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> Namen geben</button>{/if}
+              {#if !d.benannt}<button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> Namen geben</button>{/if}
               <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuwendung', zielId: d.id })}><Piktogramm name="herz" /> Zuwendung</button>
               <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'steckbrief', drachenId: d.id })}>Steckbrief</button>
               <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'vergleich', drachenId: d.id })}><Piktogramm name="waage" /> Vergleichen</button>
@@ -175,7 +175,7 @@
         {#if verkaufFragen}
           <span class="reihe" role="group" aria-label="Verkauf bestätigen">
             <span class="klein">Wirklich verkaufen?</span>
-            <button class="knopf klein" type="button" onclick={() => verkaufen(d.id, kurzname(d))}>Ja, für {formatGold(tier.verkaufspreis)}</button>
+            <button class="knopf moos klein" type="button" onclick={() => verkaufen(d.id, kurzname(d))}>Ja, für {formatGold(tier.verkaufspreis)}</button>
             <button class="knopf leise klein" type="button" onclick={() => (verkaufFragen = false)}>Nein</button>
           </span>
         {:else}
@@ -191,7 +191,7 @@
   {#snippet fuss()}
     {#if d}<DrachenKopf aussehen={drachenAussehen(s, d.id)} groesse={40} />{/if}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('bruthaus')}>Zum Bruthaus</button>
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

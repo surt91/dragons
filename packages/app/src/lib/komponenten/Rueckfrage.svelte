@@ -1,6 +1,6 @@
 <!--
-  Rückfrage in einem Fenster: Frage, ein Satz zur Folge und die Knöpfe als Inhalt. Rot ist höchstens der Knopf für die
-  Haupthandlung, der andere ist `leise`. Wer die Frage stellt, setzt den Fokus.
+  Rückfrage in einem Fenster: Frage, ein Satz zur Folge und die Knöpfe als Inhalt. Bestätigt wird grün
+  (`knopf moos`), der andere Knopf ist `leise`. Wer die Frage stellt, setzt den Fokus.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';

@@ -65,7 +65,7 @@
           </li>
         {:else}
           <li class="reihe" data-ruhestand={d.id}><span>{kurzname(d)}</span>
-            <Aktionsknopf art="klein" grund={pruefeRuhestand(s, d.id)} onclick={() => frage(d.id)}>In den Ruhestand</Aktionsknopf>
+            <Aktionsknopf art="leise klein" grund={pruefeRuhestand(s, d.id)} onclick={() => frage(d.id)}>In den Ruhestand</Aktionsknopf>
           </li>
         {/if}
       {/each}
@@ -73,7 +73,7 @@
   {/if}
   {#snippet fuss()}
     {#if info.naechsteStufe}
-      <Aktionsknopf grund={info.ausbauGrund} onclick={() => spiel.tue((st) => baueAus(st, 'sonnenwiese'), `${info.naechsteStufe?.name} angelegt.`)}>
+      <Aktionsknopf art="leise" grund={info.ausbauGrund} onclick={() => spiel.tue((st) => baueAus(st, 'sonnenwiese'), `${info.naechsteStufe?.name} angelegt.`)}>
         Ausbauen · {formatGold(info.naechsteStufe.preis)}
       </Aktionsknopf>
     {/if}

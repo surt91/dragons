@@ -71,7 +71,7 @@
         <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}>Alle Pläne</button>
         {#if trainingsplatz(s).sichtbar}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Training</button>{/if}
-        <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+        <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
       {/if}
     {/snippet}
   </Fenster>

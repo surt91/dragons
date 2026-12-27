@@ -78,7 +78,15 @@ Nicht gezählt sind Hörfehler der Spracherkennung, die bei allen vier gleich au
 
 **Noten des Auftraggebers (2026-12-27, blind, Schnitt aus fünf Texten, 1 ist am besten):** Qwen3-TTS 2,4, ZONOS3-Mini 2,6, VoxCPM2 3,2, MOSS-TTS Local 3,4. Zwischen den ersten beiden liegt insgesamt nur ein Notenpunkt, das ist kein Sieger. Vorschlag, abzunehmen: Die zweite Runde läuft nur noch mit diesen beiden.
 
-Hörseite (blind, mit Auflösung), Aufnahmen und Skripte liegen lokal unter `input/stimmen-2026-12-27/`. Noch offen: ein Brief über viele Sätze, mehrere Fassungen je Satz, eigener Stimmentwurf von VoxCPM2, Zeit und Speicher auf der Grafikkarte.
+**Wünsche des Auftraggebers (2026-12-27):** Tempo und Stärke der Betonung sollen je Figur verschieden sein und ihren Charakter zeigen. Der Erzähler bekommt eine tiefere „Märchenonkel“-Stimme. Qwen klang weniger monoton, betonte aber manchmal seltsam.
+
+**Zweite Runde (2026-12-27, Urteil steht aus):** nur Qwen3-TTS und ZONOS3-Mini, neue Vorlagen je Figur (Jost gemütlich, Rieke schnell und kräftig betont, Adelheid langsam und sparsam betont, Erzähler tief und langsam), dazu fünf Märchenonkel zur Auswahl. Gelernt:
+
+- **Die Vorlage bestimmt Tempo und Ausdruck.** Sie muss so gesprochen sein, wie die Figur klingen soll; eine beschleunigte Vorlage macht auch die Figur schneller.
+- **ZONOS3 braucht die Vorlage als Ton, nicht nur als Stimmabdruck.** In Runde 1 bekam es nur den Abdruck, daher war der Vergleich zu seinen Ungunsten. Der volle Weg geht mit der Hauptfassung in Transformers und dem Kodierer ZAC-1 (zusammen rund 7 GB) und kostet auf der CPU 1,5 bis 4 s je Sekunde Ton.
+- **ZONOS3 hat einen Regler für das Sprechtempo,** Qwen beim Klonen nicht. Gemessen spricht Rieke mit ZONOS3 5,1 und der Erzähler 3,1 Silben je Sekunde; mit Qwen sind es 4,4 und 4,4.
+
+Hörseite (blind, mit Auflösung), Aufnahmen und Skripte liegen lokal unter `input/stimmen-2026-12-27/`. Runde 2 im Unterordner `runde2/`. Noch offen: ein Brief über viele Sätze, mehrere Fassungen je Satz mit automatischer Auswahl, Zeit und Speicher auf der Grafikkarte.
 
 ## Weitere Schritte
 

@@ -8,7 +8,7 @@ import { BESONDERE_TAGE } from './daten/zuwendung.ts';
 import { VORHABEN, VORHABEN_TEXTE, type VorhabenDef, type VorhabenId } from './daten/vorhaben.ts';
 import { type BesondereTage, besondereTage } from './besondere-tage.ts';
 import { type Verborgenes, bindungsZuwachs, deckeAuf, mitBindung, mitLebensbuch, saisonSchluessel, verborgenes } from './drachenleben.ts';
-import { eigeneDrachen, festerZufall, fuelleText, halterDef, idNummer, istEigen, kannFliegen, JAHRESZEIT_NAMEN, kalender, lebensphase, mitDrache, phaenotypVon } from './grundlagen.ts';
+import { eigeneDrachen, festerZufall, fuelleText, halterDef, hebeGlanz, idNummer, istEigen, kannFliegen, JAHRESZEIT_NAMEN, kalender, lebensphase, mitDrache, phaenotypVon } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
 import { aufnahmen } from './sprechen.ts';
 import { sprichVorhaben } from './sprechtexte.ts';
@@ -148,7 +148,7 @@ export function wirkeVorhaben(stand: Spielstand): { stand: Spielstand; ereigniss
     const zuwachs = bindungsZuwachs(d, lebensphase(d, s.woche), (w.bindung ?? 0) * gernFaktor(def, d));
     const b = mitBindung({
       ...d,
-      glanz: vierStellen(d.glanz + (w.glanz ?? 0)),
+      glanz: w.glanz ? hebeGlanz(d.glanz, w.glanz.zuwachs, w.glanz.bis) : d.glanz,
       praesentation: vierStellen(d.praesentation + (w.praesentation ?? 0)),
       praegung: { ...d.praegung, zuwendung: d.praegung.zuwendung + (w.praegung ?? 0) },
     }, d.bindung + zuwachs, s.woche);

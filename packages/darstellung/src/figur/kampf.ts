@@ -577,7 +577,7 @@ function jubel(f: Gliederfigur, t: number, m: Morphs): Stellung {
   blick(f, p, 30, e);
   p.kiefer = kieferMaximum(f) * 0.8 * glocke(t, 0.3, 0.5, 0.9, 1.3);
   const faecheln = Math.sin((TAU * t) / 1.4);
-  p.fluegelInnen -= grad(24 + 4 * faecheln) * e;
+  p.fluegelInnen -= grad(6 + 4 * faecheln) * e;
   p.fluegelHand -= grad(26) * e;
   schwanz(f, p, -5 * e, -8 * e);
   return p;

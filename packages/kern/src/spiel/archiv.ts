@@ -110,6 +110,7 @@ function benoetigteDrachen(stand: Spielstand): Set<string> {
     for (const r of stand.trophaeenzimmer.rahmen) erinnerungsDrachen(r.erinnerung, behalten);
     for (const g of stand.trophaeenzimmer.gemalt) erinnerungsDrachen(g, behalten);
   }
+  for (const f of stand.fotos ?? []) merke(f.drachenId);
   if (stand.werkbank) {
     for (const g of Object.values(stand.werkbank.gefertigt)) merke(g.drachenId);
   }

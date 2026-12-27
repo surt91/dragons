@@ -397,6 +397,8 @@ export interface SichtbareInfo {
     readonly erschoepfungStufe: 'frisch' | 'muede' | 'erschoepft';
     readonly uebergewicht: boolean;
     readonly endgroesseGemindert: boolean;
+    /** Glänzt durch ein Vorhaben gerade mehr, als Futter und Pflege schaffen. */
+    readonly hochglanz: boolean;
   };
   /** Ausgeprägte Erbkrankheiten sind sichtbar (Symptome). */
   readonly erkrankungen: readonly ErbkrankheitId[];
@@ -540,6 +542,7 @@ export function sichtbareInfo(
       erschoepfungStufe: d.erschoepfung >= AUFZUCHT.erschoepfungHoch ? 'erschoepft' : d.erschoepfung >= AUFZUCHT.erschoepfungSichtbar ? 'muede' : 'frisch',
       uebergewicht: d.uebergewicht >= 0.3,
       endgroesseGemindert: d.endgroesse < 0.97,
+      hochglanz: d.glanz > 1,
     },
     erkrankungen: ph.erkrankungen.map((e) => e.id),
     traeger,

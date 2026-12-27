@@ -12,7 +12,7 @@ import type { Stellwerte } from './daten/schwierigkeit.ts';
 import { futterpreis } from './stellwerte.ts';
 import { EIGENHEITEN_ZUWEISUNG, ERFAHRUNG } from './daten/drachenleben.ts';
 import { erfahrungsZuwachs, mitErfahrung } from './drachenleben.ts';
-import { anlagenStufe, eigenerDrache, istEigen, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
+import { anlagenStufe, eigenerDrache, hebeGlanz, istEigen, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE } from './daten/wirtschaft.ts';
 import {
   DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type FutterId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensphase,
@@ -192,7 +192,7 @@ export function entwickleDrache(
 
   // Glanz aus Fett und Pigmenten (+ optionaler Farbkundler-Bonus), Präsentation (+ optionaler Farbkundler-Bonus).
   const glanzZiel = 0.4 + 0.3 * Math.min(1, c.fett) + 0.3 * Math.min(1, c.pigmente);
-  const glanz = Math.min(1, d.glanz + (glanzZiel - d.glanz) * 0.3 + (optionen.glanzBonus ?? 0));
+  const glanz = hebeGlanz(d.glanz + (glanzZiel - d.glanz) * 0.3, optionen.glanzBonus ?? 0);
   praesentation = Math.min(1, praesentation + (optionen.praesentationBonus ?? 0));
   const r = (x: number) => Math.round(x * 10000) / 10000;
   const sorten = Object.values(plan.futter).filter((x) => (x ?? 0) > 0).length;

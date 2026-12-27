@@ -259,6 +259,15 @@ export function symmetrieAuspraegung(drache: Drache, phaenotyp: Phaenotyp = phae
   return Math.max(0, Math.round(phaenotyp.potenzial.symmetrie - 40 * (1 - drache.endgroesse)));
 }
 
+/**
+ * Hebt den Glanz um `zuwachs`, höchstens bis `bis`. Futter und Pflege reichen bis 1; nur Vorhaben wie die „Große Schau“
+ * gehen darüber (Hochglanz, ADR 0062). Was schon über `bis` liegt, bleibt; der Überschuss klingt in der Aufzucht ab.
+ */
+export function hebeGlanz(glanz: number, zuwachs: number, bis = 1): number {
+  return Math.max(glanz, Math.min(bis, Math.round((glanz + zuwachs) * 10000) / 10000));
+}
+
+/** Glanz-Ausprägung; auf Hochglanz (`glanz` über 1) auch über der genetischen Obergrenze. */
 export function glanzAuspraegung(drache: Drache, phaenotyp: Phaenotyp = phaenotypVon(drache)): number {
   return Math.round(phaenotyp.potenzial.glanz * drache.glanz);
 }

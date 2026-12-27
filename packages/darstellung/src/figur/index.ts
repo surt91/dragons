@@ -27,3 +27,4 @@ export {
   type KampfOptionen, type KampfSchritt, type KampfFolgeOptionen, type GangAngaben, type GangAusgang, type KampfMasse, type KampfPaar,
 } from './kampf.ts';
 export { BAND_FALL, BAND_FARBEN } from './baender.ts';
+export { FOTO_AUSGAENGE, FOTO_GRIFFE, FOTO_REGLER_TEXT, type FotoGriff, fotoGriffe, fotoHaltung, fotoReglerFuer, fotoStellung, type FotoReglerwerte } from './fotopose.ts';

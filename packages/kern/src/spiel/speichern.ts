@@ -30,8 +30,9 @@ import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { SCHWIERIGKEITEN } from './daten/schwierigkeit.ts';
 import { GRUENDUNGSWEG_NAME, WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruendung.ts';
+import { FOTO_AUGEN, FOTO_FORMATE, FOTO_ORTE, FOTO_POSEN } from './daten/foto.ts';
 import { SZENARIEN } from './daten/szenarien.ts';
-import { DISZIPLINEN, type Drache, type GebaeudeId, type HortQuelle, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
+import { DISZIPLINEN, type Drache, type Foto, type GebaeudeId, type HortQuelle, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
 
@@ -174,7 +175,8 @@ function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
  * Regel für Unbekanntes beim Laden (ADR 0038), Teil „still weglassen“: IDs, die nur Erinnerung oder Besitz ohne
  * eigene Folgen sind, fallen weg, wenn ihr Katalog sie nicht mehr kennt (etwa eine gestrichene Szene oder ein
  * umbenanntes Andenken). Betroffen: erlebte Szenen, Gerüchte und Gegenstände (`stand.ausfluege`), besondere
- * Fundstücke des Gestüts, Glücksbringer und die Hort-Kennung im Lebensbuch (der Text des Eintrags bleibt). Was den
+ * Fundstücke des Gestüts, Glücksbringer, Fotos mit unbekanntem Ort, Pose oder Format und die Hort-Kennung im Lebensbuch
+ * (der Text des Eintrags bleibt). Was den
  * Stand unspielbar machte (Genome, Wappen, Grad, Startweg), ist dagegen ein Fehler (`deserialisiere`). Liefert
  * denselben Stand, wenn nichts unbekannt ist.
  */
@@ -209,8 +211,15 @@ function ohneUnbekannteIds(stand: Spielstand): Spielstand {
     drachenGeaendert = true;
     return [id, { ...d, lebensbuch, ...(glueck ? { gluecksbringer: glueck } : {}) }];
   }));
-  if (ausfluege === a && zimmer === z && expeditionen === ex && !drachenGeaendert) return stand;
-  return { ...stand, ausfluege, trophaeenzimmer: zimmer, expeditionen, drachen };
+  const fotos = stand.fotos?.filter((f) => fotoBekannt(f) && Object.hasOwn(stand.drachen, f.drachenId));
+  const album = fotos?.length === stand.fotos?.length ? stand.fotos : fotos;
+  if (ausfluege === a && zimmer === z && expeditionen === ex && !drachenGeaendert && album === stand.fotos) return stand;
+  return { ...stand, ausfluege, trophaeenzimmer: zimmer, expeditionen, drachen, ...(album ? { fotos: album } : {}) };
+}
+
+function fotoBekannt(f: Foto): boolean {
+  const e = f.einstellung;
+  return Object.hasOwn(FOTO_ORTE, f.ort) && FOTO_POSEN.includes(e.pose) && FOTO_FORMATE.includes(e.format) && FOTO_AUGEN.includes(e.augen);
 }
 
 let SZENEN_IDS: ReadonlySet<string> | null = null;

@@ -170,6 +170,13 @@ export {
 export {
   moeglicheTage, type MoeglicherTag,
 } from './zuwendung.ts';
+export {
+  ALBUM, FOTO_AUGEN, FOTO_FORMATE, FOTO_GRENZEN, FOTO_ORTE, FOTO_POSEN, FOTO_REGLER,
+  type FotoAugen, type FotoFormat, type FotoOrtDef, type FotoOrtId, type FotoPose, type FotoRegler,
+} from './daten/foto.ts';
+export {
+  album, entferneFoto, fotoAnsicht, fotoOrte, fotoPosen, macheFoto, pruefeFoto, pruefeFotoDrache, type FotoAnsicht, type FotoOrt,
+} from './foto.ts';
 export { VORHABEN, type VorhabenDef, type VorhabenFuer, type VorhabenId } from './daten/vorhaben.ts';
 export {
   aktivesVorhaben, jahreszeitplan, pruefeVorhaben, pruefeVorhabenZiel, vorhabenFuer, waehleVorhaben,

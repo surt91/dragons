@@ -27,12 +27,14 @@ Das freie Spiel gibt kein Ziel vor. Der Ideen-Pool wünscht vorgegebene Gestüte
 
 | Szenario | Stufe | Ziel | Frist | Quote | Median | eigener Weltsamen |
 |---|---|---|---|---|---|---|
-| Erstes Vertrauen | leicht | Bindung „Verbunden“ | 1 Jahr | 40/40 | Woche 7 von 24 | Woche 9 |
-| Die erste Schleife | leicht | Sieg in der Dorfschau | 1 Jahr | 40/40 | Woche 4 von 24 | Woche 2 |
+| Erstes Vertrauen | leicht | Bindung „Verbunden“ | 1 Jahr | 40/40 | Woche 7 von 24 | Woche 8 |
+| Die erste Schleife | leicht | Sieg in der Dorfschau | 1 Jahr | 40/40 | Woche 4 von 24 | Woche 5 |
 | Das Schneekleid | leicht | Funkendrache, helles Kleid | 3 Jahre | 39/40 | Woche 12 von 72 | Woche 13 |
-| Das Märchengeweih | mittel | Funkendrache, Geweih, glatter Rücken | 4 Jahre | 39/40 | Woche 48 von 96 | Woche 75 |
-| Das Netz in der Glut | mittel | Glutdrache, Netzmuster, Keulenschwanz | 6 Jahre | 39/40 | Woche 61 von 144 | Woche 74 |
-| Der Weiße Hirsch | schwer | Funkendrache, helles Kleid, Geweih, glatter Rücken | 8 Jahre | 35/40 | Woche 126 von 192 | Woche 126 |
+| Das Märchengeweih | mittel | Funkendrache, Geweih, glatter Rücken | 4 Jahre | 34/40 | Woche 61 von 96 | Woche 49 |
+| Das Netz in der Glut | mittel | Glutdrache, Netzmuster, Keulenschwanz | 6 Jahre | 40/40 | Woche 61 von 144 | Woche 38 |
+| Der Weiße Hirsch | schwer | Funkendrache, helles Kleid, Geweih, glatter Rücken | 8 Jahre | 28/40 | Woche 123 von 192 | Woche 62 |
+
+Stand 2026-12-27, nach den Vorhaben der Jahreszeit ([ADR 0062](0062-vorhaben-der-jahreszeit.md)). Vorher lagen „Das Märchengeweih“ bei 39/40 und „Der Weiße Hirsch“ bei 35/40; dessen Weltsamen ist seither ein anderer.
 
 Die Quoten sind keine Vorhersage für Menschen: Der simulierte Spieler weiß, dass die gesuchten Merkmale verdeckt vererbt werden, macht aber auch Fehler, die ein Mensch vermeidet. Die Tests prüfen für jedes Szenario, dass das Ziel am Anfang offen ist, dass jedes gesuchte Merkmal bei Nachkommen der Gründer auftritt und dass der simulierte Spieler es mit dem festen Weltsamen schafft.
 

@@ -17,6 +17,7 @@ Der Plan der Jahreszeit bestand aus fünf Plätzen für Pflegen und Spielen. Die
 4. **Die Bindung sinkt nicht mehr** durch fehlende Zuwendung. Sie wächst durch gemeinsam Erlebtes: Vorhaben, eigene Starts, Ausflüge, Techniken.
 5. Bürste und Ball in der Box bleiben als kleine Geste ohne Wert (`lib/gesten.ts`). Der Drache selbst führt zur Zuwendung.
 6. Verlässt der gewählte Drache das Gestüt oder geht er auf eine Expedition, entfällt das Vorhaben, und der Spieler darf neu wählen.
+7. **Hochglanz** *(Auftraggeber 2026-12-27)*: „Frühjahrsputz“ und „Große Schau“ heben den Glanz über das Maximum, das Futter und Pflege erreichen (`jeWoche.glanz.bis`). Danach klingt er in wenigen Wochen ab; der Steckbrief zeigt ihn an. In der Schau bringt die „Große Schau“ damit ein bis zwei Punkte mehr auf den Schauwert.
 
 Abweichungen vom Entwurf:
 

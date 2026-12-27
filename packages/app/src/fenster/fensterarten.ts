@@ -8,6 +8,8 @@ import type { AuftragVon, FensterArt, FensterAuftrag } from '../lib/fenster.ts';
 import { spiel } from '../lib/spiel.svelte.ts';
 import AbschiedFenster from './AbschiedFenster.svelte';
 import AbenteuerbuchFenster from './AbenteuerbuchFenster.svelte';
+import AlbumFenster from './AlbumFenster.svelte';
+import FotoFenster from './FotoFenster.svelte';
 import AktenschrankFenster from './AktenschrankFenster.svelte';
 import BesuchFenster from './BesuchFenster.svelte';
 import SzenarioFenster from './SzenarioFenster.svelte';
@@ -139,6 +141,8 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   kinderstube: (f, schliessen) => zeige(KinderstubeFenster, { drachenId: f.drachenId, schliessen }),
   standardtafel: (f, schliessen) => zeige(StandardtafelFenster, { artId: f.artId, drachenId: f.drachenId, schliessen }),
   jahreswertung: (f, schliessen) => zeige(JahreswertungFenster, { jahr: f.jahr, schliessen }),
+  foto: (f, schliessen) => zeige(FotoFenster, { drachenId: f.drachenId, schliessen }),
+  album: (f, schliessen) => zeige(AlbumFenster, { fotoId: f.fotoId, schliessen }),
   chronik: (f, schliessen) => zeige(ChronikFenster, { jahr: f.jahr, schliessen }),
   ei: (f, schliessen) => zeige(EiFenster, { eiId: f.eiId, schliessen }),
   eierkiste: (_, schliessen) => zeige(EierkisteFenster, { schliessen }),

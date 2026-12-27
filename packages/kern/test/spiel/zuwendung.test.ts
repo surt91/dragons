@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BESONDERE_TAGE, JAHRESZEIT_NAMEN, type Jahreszeit, type Spielstand, VORHABEN, type VorhabenId, WOCHEN_JE_JAHR, aktivesVorhaben, beendeWoche,
+  BESONDERE_TAGE, JAHRESZEIT_NAMEN, type Jahreszeit, type Spielstand, VORHABEN, type VorhabenDef, type VorhabenId, WOCHEN_JE_JAHR, aktivesVorhaben, beendeWoche,
   besondereTage, chronikJahre, deserialisiere, jahreszeitplan, lebensendeAlter, moeglicheTage, neuesSpiel, pruefeVorhaben, schickeInRuhestand, serialisiere,
   sichtbareInfo, verborgenes, verkaufeDrache, vermittleDrache, waehleTraining, waehleVorhaben, AUSFLUG_SZENEN, erzeugeZufall,
 } from '../../src/index.ts';
 import { waehleSzene } from '../../src/spiel/ausflug.ts';
+import { hebeGlanz } from '../../src/spiel/grundlagen.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, mitAnlage, mitVorhaben, wochen } from './hilfen.ts';
 
 const IDS = Object.keys(VORHABEN) as VorhabenId[];
@@ -134,6 +135,25 @@ describe('Vorhaben wirken', () => {
     const t = waehleTraining(mitAnlage(s, 'flugparcours'), a, 'rennen');
     const tempo = (x: Spielstand) => wochen(x, 3).drachen[a]!.entwicklung.geschwindigkeit;
     expect(tempo(mitVorhaben(t, 'flugsommer', a))).toBeGreaterThan(tempo(mitVorhaben(t, 'kennenlernen', a)));
+  });
+
+  it('nur Vorhaben heben den Glanz über 1, höchstens bis zu ihrer Grenze, und danach klingt er ab', () => {
+    const { s, a } = gestuet();
+    const glanz = (x: Spielstand): number => x.drachen[a]!.glanz;
+    const poliert = aendereDrache(s, a, { glanz: 1 });
+    expect(glanz(beendeWoche(poliert).stand)).toBeLessThanOrEqual(1);
+    for (const [id, def] of Object.entries(VORHABEN) as [VorhabenId, VorhabenDef][]) {
+      const g = def.jeWoche.glanz;
+      if (!g) continue;
+      let x = mitVorhaben(poliert, id, def.fuer === 'startbereiter' ? a : null);
+      let hoechster = 0;
+      for (let i = 0; i < 4; i++) { x = beendeWoche(x).stand; hoechster = Math.max(hoechster, glanz(x)); }
+      expect(hoechster, id).toBeLessThanOrEqual(g.bis);
+      expect(hebeGlanz(1, g.zuwachs, g.bis), id).toBeGreaterThan(1);
+    }
+    const danach = glanz(beendeWoche(aendereDrache(s, a, { glanz: 1.15 })).stand);
+    expect(danach).toBeLessThan(1.15);
+    expect(danach).toBeGreaterThan(1);
   });
 
   it('auf Spurensuche führt der Drache zu einer neuen Szene, solange es am Ziel eine gibt', () => {

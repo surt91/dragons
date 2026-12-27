@@ -2935,3 +2935,50 @@ test('Mehrere Gestüte: Import als weiteres, zwei Tabs, geleerter Browserspeiche
   await page.waitForFunction((v) => localStorage.getItem('drachengestuet.plaetze.v1') !== v, vorher);
   await buehne.waitFor();
 });
+
+test('Fotomodus: Pose am Drachen ziehen, ins Album kleben, herunterladen, herausnehmen', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe(`/?seed=${SEED}#/hof`);
+  await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 5000);
+  await s.schliesseAlles();
+  const id = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('drachengestuet.spielstand.v1'))!)!).stand.drachen)[0]!);
+  await s.gehe(`/#/box/${id}?fenster=steckbrief:${id}`);
+  await page.locator('[data-fotografieren]').click();
+  const gemalt = async (nach: number): Promise<number> => {
+    await page.waitForFunction((n) => Number(document.querySelector('[data-foto]')?.getAttribute('data-foto-gemalt')) > n, nach, { timeout: 60_000 });
+    return Number(await page.locator('[data-foto]').getAttribute('data-foto-gemalt'));
+  };
+  let bild = await gemalt(0);
+  pruefe((await page.locator('[data-foto-ort]').count()) === 1, 'Am Anfang ist nur der Stall offen');
+
+  await page.locator('[data-foto-pose="wachsam"]').click();
+  bild = await gemalt(bild);
+  await page.locator('[data-foto-schritt="fein"]').click();
+  const hals = page.locator('[data-foto-regler="hals"]');
+  pruefe((await hals.inputValue()) === '0', 'Der Halsregler steht in der Mitte');
+  const griff = (await page.locator('[data-foto-griff="kopf"]').boundingBox())!;
+  const [x, y] = [griff.x + griff.width / 2, griff.y + griff.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 40, { steps: 4 });
+  await page.mouse.up();
+  await gemalt(bild);
+  pruefe(Number(await hals.inputValue()) < -0.1, 'Ziehen am Kopf senkt den Hals');
+
+  await page.locator('[data-foto-einkleben] button').click();
+  await page.locator('[data-album="1"] [data-album-gross] [data-bild="fertig"]').waitFor({ timeout: 60_000 });
+  await s.foto('fotoalbum');
+  const [datei] = await Promise.all([page.waitForEvent('download'), page.locator('[data-album-herunterladen]').click()]);
+  pruefe(/^foto-.+\.png$/.test(datei.suggestedFilename()), 'Das Foto kommt als Bilddatei');
+
+  // Das Album liegt im Spielstand
+  await s.schliesseAlles();
+  await page.reload();
+  await page.locator('.raumbuehne').waitFor();
+  await s.taste('m');
+  await page.getByRole('button', { name: /^Fotoalbum/ }).click();
+  await page.locator('[data-album="1"]').waitFor();
+  await page.locator('[data-album-entfernen]').click();
+  await page.locator('[data-album-entfernen-ja]').click();
+  await page.locator('[data-album-leer]').waitFor();
+});

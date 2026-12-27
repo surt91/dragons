@@ -178,7 +178,7 @@
   const dracheVon = (id: string) => s.drachen[id];
 </script>
 
-<Fenster breite="voll" schnitt="spalten" titel="Anschlagbrett" untertitel="{f.name}{meister ? ` (${meister})` : ''} · {brett.heute ? 'diese Woche' : `in ${anzahl(wochenBis, 'Woche', 'Wochen')} (Woche ${f.wocheImJahr})`}" onschliessen={schliessen}>
+<Fenster breite="voll" titel="Anschlagbrett" untertitel="{f.name}{meister ? ` (${meister})` : ''} · {brett.heute ? 'diese Woche' : `in ${anzahl(wochenBis, 'Woche', 'Wochen')} (Woche ${f.wocheImJahr})`}" onschliessen={schliessen}>
   <div class="brett">
     <div class="haupt">
       <div class="regel">
@@ -240,7 +240,7 @@
         {@const istSchauMeisterschaft = refV.disziplin === 'schau' && schauformatVon(refV) === 'meisterschaft'}
         {@const istSchiessMeisterschaft = refV.disziplin === 'zielschiessen' && schiessformatVon(refV) === 'meisterschaft'}
         {@const schilder = p.eintraege.flatMap((e) => aushaengeschilderImFeld(s.zufall.seed, e.veranstaltung))}
-        <article class="plakat" class:meisterschafts-plakat={istMeister} data-plakat={p.schluessel} data-disziplin={p.disziplin} data-schnittspalte>
+        <article class="plakat" class:meisterschafts-plakat={istMeister} data-plakat={p.schluessel} data-disziplin={p.disziplin}>
           {#if istMeister}
             <div class="meister-banner" data-plakat-meisterschaft>
               <span aria-hidden="true">★</span>
@@ -382,7 +382,7 @@
       {/if}
     </div>
 
-    <aside class="seite" data-schnittspalte>
+    <aside class="seite">
       {#if brett.heute}
         <section class="nennungen" aria-label="Deine Anmeldungen" data-nennungen>
           <h3>Deine Anmeldungen <span class="klein leise">({belegt} von {NENNUNGSLIMIT}{n.starts.length > belegt && zusatz ? `, dazu ${zusatz.text}` : ''})</span></h3>

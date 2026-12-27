@@ -962,8 +962,8 @@ body.spiel-aktiv {
   --kreuz-groesse: 2.2rem;
   /* Papier des Fensters als Hintergrund, für alles, was Inhalt zudeckt; jede Fensterart setzt ihres */
   --fenstergrund: var(--papier);
-  /* Verlauf an der Unterkante scrollender Bereiche: knapp anderthalb Zeilen */
-  --verlaufshoehe: 1.4lh;
+  /* Verlauf an der Unterkante scrollender Bereiche: nur die unterste Zeile wird blass */
+  --verlaufshoehe: 1.2lh;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1078,24 +1078,27 @@ body.spiel-aktiv {
 .fenster-koerper.mehr-oben {
   scrollbar-color: rgb(110 76 40 / 0.9) rgb(110 76 40 / 0.14);
 }
-/* Unteres Ende je Spalte (Schnittrand.svelte, Lage aus schnittkante.ts): Papier über dem Rest unter der letzten ganzen
-   Zeile oder ein Verlauf. Liegt ohne eigene Höhe hinter dem Scrollbereich und ragt über seine Unterkante hinauf, über
-   die Bilder im Inhalt (Drachenbilder bis z-index 2); im Buch liegt der Falz (::after, gleiche Ebene, später im Baum)
-   darüber. Fängt keine Zeiger ab: Klick und Mausrad gehen an den Inhalt. */
-.schnitt-abdeckung {
+/* Unteres Ende, solange Inhalt folgt (Schnittrand.svelte): Verlauf ins Papier über die ganze Breite. Steht hinter dem
+   Scrollbereich und ragt ohne eigenen Platz über dessen Unterkante hinauf, links bis über seinen Innenabstand, rechts bis
+   an die Bildlaufleiste; über den Bildern im Inhalt (Drachenbilder bis z-index 2), im Buch unter dem Falz (::after,
+   gleiche Ebene, später im Baum). Fängt keine Zeiger ab: Klick und Mausrad gehen an den Inhalt. */
+.schnitt-verlauf {
   position: relative;
   z-index: 4;
   flex: none;
-  height: 0;
-  pointer-events: none;
-}
-.schnitt-abdeckung > span {
-  position: absolute;
-  background: var(--fenstergrund);
-}
-.schnitt-abdeckung > .verlauf {
   height: var(--verlaufshoehe);
+  margin: calc(-1 * var(--verlaufshoehe)) 0 0 -0.65rem;
+  background: var(--fenstergrund);
   mask-image: linear-gradient(transparent, #000 90%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.schnitt-verlauf.sichtbar {
+  opacity: 1;
+}
+.buchseite > .schnitt-verlauf {
+  margin-inline: -0.35rem 0.35rem;
 }
 .mehr-hinweis {
   flex: none;

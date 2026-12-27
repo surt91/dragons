@@ -186,7 +186,7 @@
   const EMPFOHLEN = { klassisch: true, markt: false, werkstatt: false } as const satisfies Record<Gruendungsweg, boolean>;
 </script>
 
-<Fenster art="blatt" schnitt={importVorschau ? undefined : 'spalten'} titel={TITEL[schritt]} breite={BREITE[schritt]} untertitel={schritt === 'urkunde' ? undefined : `${name.trim() || '…'} · ${SCHWIERIGKEIT_NAME[grad]}`} onschliessen={abbrechen}>
+<Fenster art="blatt" titel={TITEL[schritt]} breite={BREITE[schritt]} untertitel={schritt === 'urkunde' ? undefined : `${name.trim() || '…'} · ${SCHWIERIGKEIT_NAME[grad]}`} onschliessen={abbrechen}>
   <div data-gruenden={schritt} data-voreinstellung={grad} data-startweg={weg}>
     {#if importVorschau}
       <SpielstandImportTeil
@@ -198,7 +198,7 @@
       />
     {:else if schritt === 'urkunde'}
       <div class="gruenden-urkunde">
-        <div class="gruenden-formular" data-schnittspalte>
+        <div class="gruenden-formular">
           <label class="feld"><span>Name des Gestüts<Info von="zwingername" /></span>
             <input type="text" bind:value={name} maxlength={URKUNDE.nameHoechstens} data-feld="name" /></label>
           <label class="feld"><span>Kürzel<Info von="kennzeichen" /></span>
@@ -233,7 +233,7 @@
             </label><Info von="tutorial" />
           </span>
         </div>
-        <div data-schnittspalte><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} {grad} {weg} /></div>
+        <div><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} {grad} {weg} /></div>
       </div>
     {:else if schritt === 'start'}
       <p>Für dein erstes Spiel genügt der klassische Start.</p>

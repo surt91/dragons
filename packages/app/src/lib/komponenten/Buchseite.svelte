@@ -5,22 +5,22 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { SCHNITT_LEER, type Schnittzustand, schnittBeobachten } from './schnittkante.ts';
+  import { BILDLAUF_LEER, type Bildlauf, bildlaufBeobachten } from './bildlauf.ts';
   import Schnittrand from './Schnittrand.svelte';
 
   let { name, children }: { name: string; children: Snippet } = $props();
   let fluss = $state<HTMLElement | null>(null);
-  let zustand = $state<Schnittzustand>(SCHNITT_LEER);
+  let bildlauf = $state<Bildlauf>(BILDLAUF_LEER);
   $effect(() => {
     const f = fluss;
     if (!f) return;
-    return schnittBeobachten(f, (z) => (zustand = z));
+    return bildlaufBeobachten(f, (b) => (bildlauf = b));
   });
 </script>
 
 <section class="buchseite" aria-label={name}>
-  <div class="buchseite-fluss" class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} data-schnitt="spalte" bind:this={fluss}>
+  <div class="buchseite-fluss" class:mehr-oben={bildlauf.mehrOben} class:mehr-unten={bildlauf.mehrUnten} data-schnitt bind:this={fluss}>
     {@render children()}
   </div>
-  <Schnittrand {zustand} />
+  <Schnittrand {bildlauf} />
 </section>

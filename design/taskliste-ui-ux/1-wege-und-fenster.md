@@ -19,7 +19,7 @@ Pfade ab `packages/app/src/`.
   - Werkbank, Ausflug und Expedition ergänzen. Atelier und Jahreswertung unter Stadt. „Truhe“ wird zu „Finanzen“ und „Trophäentruhe“.
   - Das Fenster wird so hoch, wie der Bildschirm erlaubt.
   - Tastaturhilfe aus `NAVIGATION` (`raeume/index.ts`) erzeugen; Taste 7 fehlt heute.
-- [ ] **U2 · Ortsnamen in der Leiste.** Ab etwa 1600 px neben dem Symbol, darunter klein unter dem Symbol; bei keiner Größe ohne Namen. Regeln in `stil/spiel.css` (heute `max-width: 1950px`), Platz gibt die Statuszeile ab.
+- [x] **U2 · Ortsnamen in der Leiste.** Ab etwa 1600 px neben dem Symbol, darunter klein unter dem Symbol; bei keiner Größe ohne Namen. Regeln in `stil/spiel.css` (heute `max-width: 1950px`), Platz gibt die Statuszeile ab.
   - „+1“ wird zum schlichten Knopf „1 Woche“ (im selben Zug, weil er denselben Platz braucht).
   - Eigenes Piktogramm für die Stadt statt der Waage: Tor oder Marktstand **(abzunehmen)**.
   - Taste H zeigt auf der Übersicht zusätzlich die Namen der Gebäude als Schilder.

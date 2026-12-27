@@ -12,7 +12,7 @@
  * und Gestüt, nicht aus seinem Genom. So werden Rivalen nicht über die Generationen stärker.
  */
 import { type Phaenotyp } from '../genetik/phaenotyp.ts';
-import { type Handhabung, KAMPF, KAMPF_KO, KOMMANDO, KOMMANDOS, type Kommando, ANSAGE } from './daten/minispiele.ts';
+import { type Handhabung, KAMPF, KAMPF_ECHTZEIT, KAMPF_KO, KOMMANDO, KOMMANDOS, type Kommando, ANSAGE } from './daten/minispiele.ts';
 import { type Kampfattribute, type Ligaausgang, NPC_ARTWERTE, NPC_FELD, type RivaleId } from './daten/wettbewerb.ts';
 import type { SpielArt } from './daten/arten.ts';
 import { erfahrungsFaktor } from './drachenleben.ts';
@@ -22,6 +22,7 @@ import { auspraegung, festerZufall, phaenotypVon } from './grundlagen.ts';
 import {
   type Kaempfer, type Kampfaufgabe, type Kampfwerte, type Neigung, erzeugePilot, koSieger, simuliereKampf,
 } from './minispiele/kampf.ts';
+import type { Echtzeitaufgabe } from './minispiele/echtzeitkampf.ts';
 import type { Drache, Kampfart, Liga } from './typen.ts';
 import { aufgabenSeed } from './wettbewerb-leistung.ts';
 import { rundeErgebnis } from './wettbewerb-einheit.ts';
@@ -263,6 +264,26 @@ export function probeKampfaufgabe(o: {
     seed: o.seed, eigen: kaempfer(kampfwerte(o.eigen), o.handhabung ?? OHNE_TECHNIK),
     gegner: { ...gegner, neigung: { ...gegner.neigung, finte } },
     ...(o.art ? { art: o.art } : {}),
+  };
+}
+
+/** Reflexe im Echtzeit-Kampf (ADR 0061): abgeleitet aus Wendigkeit und Gelassenheit, kein eigenes Attribut. */
+export function kampfreflexe(a: { readonly wendigkeit: number; readonly gelassenheit: number }): number {
+  return KAMPF_ECHTZEIT.reflexe.wendigkeit * a.wendigkeit + KAMPF_ECHTZEIT.reflexe.gelassenheit * a.gelassenheit;
+}
+
+/** Echtzeit-Kampf ohne Start (Prototyp auf der Entwicklerseite): eigene Attribute gegen einen Gegner aus den Artwerten. */
+export function probeEchtzeitaufgabe(o: {
+  readonly seed: number; readonly eigen: Kampfattribute & { readonly gelassenheit: number }; readonly gegnerart: SpielArt; readonly niveau: number; readonly fuehrung: number;
+}): Echtzeitaufgabe {
+  const npc: KampfNpc = { art: o.gegnerart, niveau: o.niveau, erfahrung: 0, bindungO: 0, p: o.fuehrung, tagesform: 0, schluessel: `probe:${o.gegnerart}` };
+  return {
+    seed: o.seed,
+    eigen: { werte: kampfwerte(o.eigen), reflexe: kampfreflexe(o.eigen) },
+    gegner: {
+      werte: npcKampfwerte(npc, false), fuehrung: o.fuehrung,
+      reflexe: kampfreflexe({ wendigkeit: npcAttribute(npc).wendigkeit, gelassenheit: NPC_ARTWERTE[o.gegnerart].gelassenheit }),
+    },
   };
 }
 

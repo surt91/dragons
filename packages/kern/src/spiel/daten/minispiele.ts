@@ -661,6 +661,49 @@ export const KAMPF_KO = {
   wertung: { schadenAnteil: 60, restLpAnteil: 35 },
 } as const;
 
+/** Kommandos des Echtzeit-Kampfs nach ihrer Rolle: Angriffe brauchen Anlauf, Abwehr wirkt sofort. */
+export type Angriffskommando = Extract<Kommando, 'vorstoss' | 'odem'>;
+export type Schutzkommando = Exclude<Kommando, Angriffskommando>;
+
+/**
+ * Stellwerte des Echtzeit-Kampfs (ADR 0061, Prototyp; Startwerte aus design/vorschlaege/echtzeit-kampf.md). Zeiten in
+ * Sekunden, je Schritt gerundet; Wertepaare `[grund, je]` des Piloten gelten als `grund + je · Führungsgüte`.
+ */
+export const KAMPF_ECHTZEIT = {
+  schritteJeSekunde: 60,
+  /** Danach entscheidet der höhere Anteil der Lebenspunkte. */
+  hoechstdauer: 120,
+  /** Welche Abwehr zu welchem Angriff passt (dieselben Vorteile wie in `AUFLOESUNG`). */
+  konter: { vorstoss: 'ausweichen', odem: 'abwehr' } as const satisfies Readonly<Record<Angriffskommando, Schutzkommando>>,
+  /** Anteile der Attribute an den Reflexen. */
+  reflexe: { wendigkeit: 0.6, gelassenheit: 0.4 },
+  anlauf: { vorstoss: 0.9, odem: 1.1 } as const satisfies Readonly<Record<Angriffskommando, number>>,
+  /** Anlauf mal `(Reflexe des Verteidigers / Reflexe des Angreifers) ^ exponent`, in diesen Grenzen. */
+  reflexwirkung: { exponent: 0.4, grenzen: [0.7, 1.45] as const },
+  halten: { ausweichen: 0.45, abwehr: 0.7 } as const satisfies Readonly<Record<Schutzkommando, number>>,
+  /** Nach einer Abwehr, die nichts gekontert hat, geht so lange keine neue. */
+  sperre: 0.35,
+  nachlauf: { normal: 0.5, gekontert: 0.9 },
+  schaden: { basis: 22, exponent: 0.5, grenzen: [8, 45] as const },
+  /** Anteil des Schadens, der trotz passender Abwehr bleibt; `matt`: so viel mal mehr, wenn die Kraft fehlte. */
+  rest: { anteil: 0.2, grenzen: [0.08, 0.4] as const, matt: 2 },
+  falscheAbwehr: 0.85,
+  kosten: { vorstoss: 3, odem: 3, ausweichen: 1.5, abwehr: 1 } as const satisfies Readonly<Record<Kommando, number>>,
+  /** Kraft je Sekunde als Anteil von `Kampfwerte.erholung`. */
+  nachfuellen: 0.7,
+  pilot: {
+    auftakt: 0.6,
+    reaktion: { mittel: [0.75, -0.35] as const, streuung: 0.08, min: 0.25 },
+    aufmerksam: [0.6, 0.38] as const,
+    richtig: [0.62, 0.36] as const,
+    /** So kurz vor dem Treffer hebt er frühestens die Abwehr. */
+    vorhalt: 0.3,
+    pause: { min: 0.2, spanne: [2.2, -1] as const },
+    /** Je höher, desto lieber greift er mit dem an, was er besser kann. */
+    vorliebe: 3,
+  },
+} as const;
+
 /** Stufen der Lage im Kampf (App: „Vorstoß: du stark · er mittel“), schwächste zuerst. */
 export const KAMPF_STUFEN = ['schwach', 'mittel', 'gut', 'stark'] as const;
 export type KampfStufe = (typeof KAMPF_STUFEN)[number];

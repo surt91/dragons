@@ -25,7 +25,7 @@ export {
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type ProbenMass, type SchiessProbenWertung, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
-  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, KAMPF_STUFEN, KAMPF_LAGE, KAMPF_AUSSICHT, type KampfStufe, KAMPF, KAMPF_KO, KAMPFART_NAMEN, KAMPFART_REGEL, type KampfartRegelDef, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
+  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, KAMPF_STUFEN, KAMPF_LAGE, KAMPF_AUSSICHT, type KampfStufe, KAMPF, KAMPF_KO, KAMPF_ECHTZEIT, type Angriffskommando, type Schutzkommando, KAMPFART_NAMEN, KAMPFART_REGEL, type KampfartRegelDef, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
   type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type KampfAttribut,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
@@ -35,6 +35,8 @@ export * as schiessstand from './minispiele/schiessstand.ts';
 export * as kartelesen from './minispiele/kartelesen.ts';
 /** Bänderkampf und K.-o.-Kampf (wettbewerbe.md, ADR 0028, ADR 0036): Gang für Gang, Ansage und Finte, Piloten und Bezug (ohne DOM). */
 export * as kampf from './minispiele/kampf.ts';
+/** Echtzeit-Kampf mit Lebensleiste (ADR 0061, Prototyp): Schrittfunktion, Piloten, Nachspielen (ohne DOM). */
+export * as echtzeitkampf from './minispiele/echtzeitkampf.ts';
 export {
   kampfVerlauf, kampfBilanz, type KampfBilanz, blickMitAuge, kampfLage, kampfartVon, maxGaengeVon, koSieger, koSiegerAus, type Lage as KampfLage, KAMPF_HOECHSTWERTUNG, type Kampfaufgabe, type Kampfzustand, type KampfZug, type Ansage, type Gang,
   type Gangausgang, type Kampfwerte, type Kaempfer, type Kampfbezug, type Kampfergebnis, type Seite,
@@ -267,7 +269,7 @@ export {
   type Minispielaufgabe, type FeldStarter, type FeldRenngegner, type SchauGegner, schauMeisterschaftsGegner, type SchiessGegner, type GegnerSchuss, schiessMeisterschaftsGegner, gegnerImFeld, kampfgegner, kampfgegnerIndex, kampfBeiP, kampfMitZuegen, startKampfwerte,
   type Kampfgegner, type Kampfgegnerwahl, type Kampfausgang,
 } from './wettbewerb-wertung.ts';
-export { kampfwerte, kampfattributeVon, kampfBasiswert, probeKampfaufgabe, ligaausgangAus, type KampfNpc } from './wettbewerb-kampf.ts';
+export { kampfwerte, kampfattributeVon, kampfBasiswert, probeKampfaufgabe, probeEchtzeitaufgabe, kampfreflexe, ligaausgangAus, type KampfNpc } from './wettbewerb-kampf.ts';
 export {
   ligaMitglieder, ligaPaarungen, spieltagIndex, wertetAlsLiga, istGesetztImKampf, SPIELTAG_WOCHEN, type Ligateam, type Ligapaarung,
 } from './kampfliga-plan.ts';

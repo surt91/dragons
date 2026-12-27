@@ -15,7 +15,9 @@
   import { onMount, type Snippet } from 'svelte';
   import type { HTMLCanvasAttributes } from 'svelte/elements';
   import type { Disziplin } from '@drachen/kern';
+  import { BILDLAUF_LEER, type Bildlauf, bildlaufBeobachten } from '../lib/komponenten/bildlauf.ts';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import Schnittrand from '../lib/komponenten/Schnittrand.svelte';
   import type { Spielschleife } from './spielschleife.svelte.ts';
   import { ausstieg } from './ausstieg.svelte.ts';
 
@@ -62,11 +64,13 @@
     unten: Snippet;
     /** Rechts neben der Bühne (auf schmaler Fläche darunter): etwa Kommandos und Bericht – nie über den Figuren. */
     neben?: Snippet;
+    /** Ist `neben` höher als die Bühne: sein Ende zeigen (was gerade geschehen ist) oder seinen Anfang (was zu tun ist). */
+    nebenEnde?: boolean;
   }
 
   let {
     schleife, minispiel, beschreibung, bild, ansage, leinwand = $bindable(null), zeiger = {}, mauszeiger, grund = 'var(--leinwand-grund)',
-    abstand = 'var(--a2)', format, fuellend, ontaste, onloesen, oben, ueberlagerung, unten, neben, ...rest
+    abstand = 'var(--a2)', format, fuellend, ontaste, onloesen, oben, ueberlagerung, unten, neben, nebenEnde = false, ...rest
   }: Props = $props();
 
   let wurzel = $state<HTMLDivElement | null>(null);
@@ -82,6 +86,20 @@
   // Die Nachfrage hält das Spiel an (auch über das Schließkreuz des Fensters)
   $effect(() => {
     if (aus?.fragt) schleife.pausieren();
+  });
+
+  // Die Spalte neben der Bühne scrollt für sich, wenn sie höher ist als die Bühne; ihr unteres Ende zeigt der Schnittrand
+  let nebenFluss = $state<HTMLElement | null>(null);
+  let bildlauf = $state<Bildlauf>(BILDLAUF_LEER);
+  $effect(() => {
+    const f = nebenFluss;
+    if (!f) return;
+    return bildlaufBeobachten(f, (b) => (bildlauf = b));
+  });
+  // Erscheint der Hinweis „weiter unten“, wird der Bereich kleiner: dann noch einmal. Dazwischen scrollt der Spieler.
+  const nebenLaeuftUeber = $derived(bildlauf.ueberlauf);
+  $effect(() => {
+    if (nebenLaeuftUeber) nebenFluss?.scrollTo({ top: nebenEnde ? nebenFluss.scrollHeight : 0 });
   });
 
   // Fokus auf die Spielfläche: zu Beginn und nach jeder Pause
@@ -204,7 +222,12 @@
       {@render ueberlagerung?.()}
     </div>
   </div>
-  {#if neben}<div class="spielbuehne-neben">{@render neben()}</div>{/if}
+  {#if neben}
+    <div class="spielbuehne-neben">
+      <div class="spielbuehne-neben-fluss" data-schnitt bind:this={nebenFluss}>{@render neben()}</div>
+      <Schnittrand {bildlauf} />
+    </div>
+  {/if}
   </div>
 
   {#if voll}<div class="spielbuehne-band band-unten" data-band="unten">{@render unten()}</div>{:else}{@render unten()}{/if}
@@ -270,9 +293,23 @@
     min-height: min(9rem, var(--volle-breite));
   }
   .spielbuehne-neben {
+    /* Papier der Spielfläche, in das der Schnittrand ausblendet */
+    --fenstergrund: var(--pergament);
     flex: 0 1 24rem;
     min-width: 14rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .spielbuehne-neben-fluss {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
+    scrollbar-width: thin;
+    /* Was angesprungen wird (Tastatur), bleibt nicht unter dem Verlauf liegen */
+    scroll-padding-bottom: var(--verlaufshoehe);
+    /* Platz für den Ring um das gewählte Kommando; der negative Außenabstand hält den Text an seinem Platz */
+    margin: -0.35rem -0.35rem 0;
+    padding: 0.35rem 0.35rem 0;
   }
   /* Schmale Fläche: was neben der Bühne steht, kommt darunter */
   @container (max-width: 52rem) {

@@ -20,6 +20,6 @@ Figuren sollen beim Anklicken sprechen, Briefe und Abenteuer sollen vorgelesen w
 ## Konsequenzen
 
 - Die Vorlagen liegen im Repo (je Figur rund 0,3 MB): Ohne sie lässt sich keine Stimme genau wiederherstellen.
-- Aufnahme und Server müssen dasselbe Modell nutzen, sonst wechselt die Stimme. Ob Qwen neben dem Bildmodell auf die Grafikkarte passt, ist noch zu messen.
+- Aufnahme und Server müssen dasselbe Modell nutzen, sonst wechselt die Stimme. Qwen passt neben dem Bildmodell auf die Grafikkarte, wenn es zuerst geladen wird (Messung im Konzept).
 - Neue Figuren brauchen Entwurf und Hörprobe; der Weg steht im Skill `sprachaufnahmen`.
 - Verworfen: Namen in fertige Aufnahmen schneiden (die Satzmelodie bricht) und die Stimme des Browsers (je nach Gerät anders).

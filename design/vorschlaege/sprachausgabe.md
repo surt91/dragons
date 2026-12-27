@@ -75,6 +75,9 @@ Aufnahmen und Hörseiten der vier Runden liegen lokal unter `input/stimmen-2026-
 
 ## Offen
 
-- **Qwen3-TTS auf der Grafikkarte neben dem Bildmodell:** nicht gemessen. Das Bildmodell belegt bis zu 15 von 16 GB; auf der CPU ist Qwen für Texte mit Namen zu langsam. Geht es nicht nebeneinander, kommt ZONOS3 für diesen Weg wieder infrage, müsste dann aber auch die Aufnahmen sprechen (gleiche Stimme auf beiden Wegen).
+- **Vorlesedienst auf der Grafikkarte:** Platz ist da (gemessen am 2026-12-27 mit Qwen3-TTS 1.7B in bfloat16, Bilder 1920 × 576). Qwen belegt rund 5 GB und braucht 1,2 bis 1,3 s je Sekunde Ton, ein Brief von 16 s also etwa 21 s; rechnen gleichzeitig Bilder, 1,9 s. Ein Bild dauert neben dem ruhenden Qwen 3,9 statt 3,7 s, neben dem rechnenden rund 5 s.
+  - **Die Reihenfolge zählt:** Ist das Bildmodell schon geladen, bleiben nur 3 bis 4 GB, und Qwen scheitert beim Laden. ComfyUI macht nicht von selbst Platz. Erst `POST /free` mit `{"unload_models": true, "free_memory": true}`, dann Qwen laden; das Bildmodell lädt beim nächsten Auftrag in rund 5 s nach und kommt mit dem Rest aus. Der Auftraggeber hat das Entladen freigegeben (2026-12-27).
+  - **Langsamer als Echtzeit:** Texte mit Namen vorab rechnen, sobald der Brief ankommt, nicht erst beim Klick; sonst läuft die feste Aufnahme.
+  - **Offen:** Wer den Dienst startet und ob er geladen bleibt, größere Bildformate daneben, schnelleres Rechnen (FlashAttention, Übersetzen des Modells).
 - Darf auf dem Rechenserver die ComfyUI-Erweiterung [TTS Audio Suite](https://github.com/diodiogod/TTS-Audio-Suite) samt Modellen eingerichtet werden (braucht einen Neustart von ComfyUI)? Die Aufnahmen brauchen sie nicht, nur der Weg zur Laufzeit.
 - Vor einer Veröffentlichung: Kennzeichnung künstlicher Stimmen (KI-Verordnung, Artikel 50; Regeln der Shops) und Weitergabe der Referenzclips klären.

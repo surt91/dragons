@@ -272,16 +272,12 @@ export const PRUEFEN = `(() => {
   const weltBreite = welt ? parseFloat(welt.style.width) : 0;
   const pfeile = [...document.querySelectorAll('[data-buehne] [data-buehne-pfeil]')].length;
   const pfeilFehler = weltBreite && weltBreite <= 1600 && pfeile ? [{ el: 'Schiebepfeile ohne Panorama', breite: weltBreite }] : [];
-  // Bedienelemente der Bühne überdecken sich nicht (Raumtitel, Namensschilder, Rosetten, Beschriftungen, Pfeilspitzen)
+  // Bedienelemente der Bühne überdecken sich nicht (Raumtitel, Namensschilder, Rosetten, Beschriftungen, Pfeile)
   const ueberdeckt = [];
   if (flaeche) {
-    const teile = [...document.querySelectorAll('[data-buehne] :is([data-buehne-titel], [data-buehne-schild], [data-buehne-rosetten], [data-buehne-beschriftung], [data-buehne-platzhalter])')]
+    const teile = [...document.querySelectorAll('[data-buehne] :is([data-buehne-titel], [data-buehne-schild], [data-buehne-rosetten], [data-buehne-beschriftung], [data-buehne-platzhalter], [data-buehne-pfeil]:not([data-ende]))')]
       .map((el) => ({ el, r: el.getBoundingClientRect() }))
       .filter(({ r }) => r.width > 0 && r.right > flaeche.left && r.left < flaeche.right);
-    for (const p of document.querySelectorAll('[data-buehne] [data-buehne-pfeil]:not([data-ende])')) {
-      const r = p.getBoundingClientRect(), m = (r.top + r.bottom) / 2, s = r.height / ((r.bottom - r.top) || 1);
-      teile.push({ el: p, r: { left: r.left, right: r.right, top: m - 30, bottom: m + 30 } });
-    }
     for (let i = 0; i < teile.length; i++) for (let j = i + 1; j < teile.length; j++) {
       const a = teile[i], c = teile[j];
       if (a.el.contains(c.el) || c.el.contains(a.el)) continue;

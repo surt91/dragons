@@ -222,7 +222,7 @@
   const schilder = $derived(szene.schilder.filter((s) => !s.nurMitHotspots || oberflaeche.hotspotsZeigen));
   let titelEl = $state<HTMLElement | null>(null);
   let titelLage = $state<{ x: number; y: number } | null>(null);
-  const HINDERNISSE = '[data-buehne-schild], [data-buehne-rosetten], [data-buehne-beschriftung], [data-buehne-platzhalter]';
+  const HINDERNISSE = '[data-buehne-schild], [data-buehne-rosetten], [data-buehne-beschriftung], [data-buehne-platzhalter], [data-buehne-pfeil]:not([data-ende])';
   function titelPlatzieren(): void {
     if (!buehne || !titelEl) return;
     const b = buehne.getBoundingClientRect();
@@ -237,12 +237,6 @@
     const imBild = (r: DOMRect) => ({ x0: (r.left - b.left) / s, y0: (r.top - b.top) / s, x1: (r.right - b.left) / s, y1: (r.bottom - b.top) / s });
     const hindernisse = [...buehne.querySelectorAll<HTMLElement>(HINDERNISSE)].map((e) => imBild(e.getBoundingClientRect()))
       .filter((r) => r.x1 > 0 && r.x0 < sicht && r.x1 - r.x0 > 0);
-    // Pfeilspitzen der Panoramen (mittig am Rand)
-    for (const p of buehne.querySelectorAll<HTMLElement>('[data-buehne-pfeil]:not([data-ende])')) {
-      const r = imBild(p.getBoundingClientRect());
-      const m = (r.y0 + r.y1) / 2;
-      hindernisse.push({ ...r, y0: m - 34, y1: m + 34 });
-    }
     const rand = 12;
     const unten = BUEHNE.hoehe - rand - h;
     // Mitte oben: wo die Raumdaten sie wollen (Welt-x, `titelMitte`), sonst die Mitte des Ausschnitts
@@ -379,6 +373,22 @@
     onaktion(aktiv.hotspot.aktion);
   }
 
+  /** Blick um einen festen Schritt schieben (Bühnenpixel): Pfeiltasten und Tippen auf ein Pfeilschild. */
+  function schieben(nach: -1 | 1): void {
+    blick = begrenzeBlick(blick + nach * 320, szene.breite);
+  }
+
+  /**
+   * Die Pfeilschilder am Rand sehen aus wie die Blätterpfeile der Box, also schiebt auch ein Klick. Unter der Maus
+   * gleitet der Blick schon (der Klick setzt ihn höchstens wieder in Gang), ein Finger schiebt um einen Schritt.
+   */
+  function pfeilKlicken(e: MouseEvent, nach: -1 | 1): void {
+    e.stopPropagation();
+    if (editor) return;
+    if (richtung) scrollen();
+    else schieben(nach);
+  }
+
   let takt = 0;
   function scrollen(): void {
     cancelAnimationFrame(takt);
@@ -415,7 +425,7 @@
     if ((e.target as HTMLElement).closest?.('input, textarea, select')) return;
     if (panorama && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
-      blick = begrenzeBlick(blick + (e.key === 'ArrowLeft' ? -320 : 320), szene.breite);
+      schieben(e.key === 'ArrowLeft' ? -1 : 1);
     }
   }
 
@@ -686,8 +696,8 @@
   {#if panorama}
     {@const linksEnde = blick <= minBlick(szene.breite)}
     {@const rechtsEnde = blick >= maxBlick(szene.breite)}
-    <div class="buehne-pfeil links" class:aktiv={richtung < 0} class:ende={linksEnde} data-buehne-pfeil="links" data-ende={linksEnde ? '' : undefined} aria-hidden="true"></div>
-    <div class="buehne-pfeil rechts" class:aktiv={richtung > 0} class:ende={rechtsEnde} data-buehne-pfeil="rechts" data-ende={rechtsEnde ? '' : undefined} aria-hidden="true"></div>
+    <div class="buehne-pfeil links" class:aktiv={richtung < 0} class:ende={linksEnde} data-buehne-pfeil="links" data-ende={linksEnde ? '' : undefined} aria-hidden="true" onclick={(e) => pfeilKlicken(e, -1)}><Piktogramm name="pfeilLinks" /></div>
+    <div class="buehne-pfeil rechts" class:aktiv={richtung > 0} class:ende={rechtsEnde} data-buehne-pfeil="rechts" data-ende={rechtsEnde ? '' : undefined} aria-hidden="true" onclick={(e) => pfeilKlicken(e, 1)}><Piktogramm name="pfeilRechts" /></div>
   {/if}
 
   <svelte:element

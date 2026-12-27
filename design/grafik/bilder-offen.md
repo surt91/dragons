@@ -123,6 +123,7 @@ Durchsicht aller Räume und Fenster am Bildschirmfoto. Wichtigstes zuerst; was o
 | Bild | Fehler | Was sich ändern soll | Werkzeug |
 |---|---|---|---|
 | `labor/labor-1`, rechter Raumteil | Pfosten (Bild-x 1830–1910) steht schräg, das gerahmte Bild daneben hängt perspektivisch verzerrt; ab Bild-x 1944 schließt `labor/werkecke-1` an | Zusammen mit der Werkecke (`esse-1`) erledigen, wie links: Pfosten senkrecht, Bild in reiner Vorderansicht | `ausbessern.py` (`labor-pfosten` als Muster) |
+| `kontor/karte` | Kompassrose unten rechts ist am rechten Bildrand leicht angeschnitten | Rose ganz im Bild, übrige Karte unverändert | Ausschnitt umzeichnen (`umzeichnen.py flicken`) |
 
 ### Schießstand, Stufe 2
 

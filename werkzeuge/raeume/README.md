@@ -175,7 +175,7 @@ Am Stoß zweier Abschnitte sprangen Leisten, Tapete und Maserung um einige Pixel
 Streifen der Wandvorlage in 2× nach; er wird auf beide Bilder gerichtet und über die Naht gelegt. Fallen:
 
 - **Zuletzt laufen lassen:** `nachbessern.py`, `ausbessern.py` und `abschnitte.py` setzen die Nähte eines Abschnitts zurück. Danach
-  committen, die Revision in `naehte.py` (`VORHER`) eintragen und `liefern`.
+  committen, die Revision in `naehte.py` (`NEU_GELIEFERT`) eintragen und `liefern --stufen=<stufe>`.
 - Der Versatz geht gerade von einer Seite zur anderen über; läuft er zur Mitte auf null aus, bekommen Leisten und Dielenfugen eine
   Welle. In x wird er über viele Zeilen gemittelt, sonst zittern die senkrechten Rahmen.
 - 1×- und 2×-Fassung weichen in Ton und Lage voneinander ab; jede bekommt ihren eigenen Streifen. Den verkleinerten 2×-Streifen
@@ -186,6 +186,9 @@ Streifen der Wandvorlage in 2× nach; er wird auf beide Bilder gerichtet und üb
 Je Eintrag in `STELLEN` ein Ausschnitt der 2×-Fassung, eine Vorarbeit und ein Umriss mit weichem Rand; Ausgang ist die Git-Revision
 `VORHER`. `erzeugen <stelle>`, `bogen <stelle>` (Vergleichsblatt), Seed eintragen, `liefern <schlüssel>`.
 
+- **Auch die 1×-Fassung ansehen.** Der Bogen zeigt nur 2×. Die geänderte Stelle wird verkleinert ins 1×-Bild gesetzt; hängt dort etwas
+  anders (Leuchter, die `nachbessern.py` je Auflösung eigens ausgerichtet hat), passt sie nicht. Dann den Schlüssel in
+  `EINFACH_AUS_DOPPELT` eintragen: 1× entsteht ganz aus 2×.
 - **Zuerst rechnen, dann malen.** Meist gibt es denselben Gegenstand im Raum schon unbeschädigt (Wand im Nachbarabschnitt, Diele neben
   der Naht, Wegrand weiter oben). Ein solches Stück, auf den Verlauf geschoben und im Ton angeglichen, trifft den Strich genau
   (`prompt=None`). Qwen verzieht Gesimse, glättet Dielen und malte am Weg statt kurzer Tuschestriche einen dunklen Grasstreifen.

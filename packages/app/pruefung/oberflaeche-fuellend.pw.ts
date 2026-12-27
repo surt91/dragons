@@ -353,6 +353,20 @@ test('Schießmeisterschaft: Die Zwischenwertung ist ganz zu sehen und mit der Ta
   await expect(page.locator('[data-minispiel="zielschiessen"]')).toBeFocused();
 });
 
+test('Schaumeisterschaft: Esc führt von der Zwischenwertung in den Finalring', async ({ page }) => {
+  const s = new Spieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  // Hält kurz nach der Vorrunde an; dann wartet die Zwischenwertung auf den Spieler
+  await s.gehe('/?demo=schaumeisterschaft#/stadt?fenster=minispiel:erster&test=gut&halt=37');
+  const wertung = page.locator('[data-schau-cut="weiter"]');
+  await expect(wertung).toBeVisible({ timeout: s.ms(120_000) });
+  await expect(page.locator('[data-finalring-start]')).toBeFocused();
+  await expect(page.locator('[data-finalring-start]')).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(wertung).toHaveCount(0);
+  await expect(page.locator('[data-minispiel="schau"]')).toContainText('Finalring');
+});
+
 /** Im Kampf steht die Spalte mit den Kommandos neben dem Bild; der Bericht liegt im Band darunter, wo auf 16:9 Platz übrig ist. */
 const ANTEILE_KAMPF = [
   { breite: 1280, hoehe: 720, mindestens: 60 },

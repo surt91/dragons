@@ -1,16 +1,16 @@
 /**
  * Kampfturnier zur Kampfmeisterschaft (ADR 0034, ADR 0039: Wintersonnwende): Setzliste aus der Tabelle
  * aller Spieltage, K.-o.-Baum (Viertelfinale → Halbfinale →
- * Finale), volle Kraft je Runde, Verlängerungsgang nach sieben Gängen, Blessur nur bei Ausscheiden ab 2 Bändern
- * Rückstand, eigene Nennungs-/Selbstführungsregeln, Turnierpokal (mit Altstand-Verträglichkeit), Rivalen und Ausschnitt.
+ * Finale) in Echtzeit bis zum K. o., volle Kraft je Runde, Blessur nur bei Ausscheiden mit wenig Lebenspunkten,
+ * eigene Nennungs-/Selbstführungsregeln, Turnierpokal (mit Altstand-Verträglichkeit), Rivalen und Ausschnitt.
  */
 import { describe, expect, it } from 'vitest';
 import {
   rivaleVon,
-  AUFLOESUNG, CHAMPION_SIEGE, KAMPF, KAMPF_KO, KAMPFLIGA, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, LIGEN, NENNUNGSLIMIT,
+  CHAMPION_SIEGE, KAMPFLIGA, LIGEN, NENNUNGSLIMIT,
   RIVALEN_MIT_GESICHT, SELBST_GEFUEHRT_JE_FESTTAG, SPIELTAG_WOCHEN, TURNIER_PAARUNGEN, TURNIERRUNDE, TURNIERRUNDEN,
   type Spielstand, type TurnierErgebnis, WETTBEWERBSMODUS, anschlagbrett, belegtNennung, bereiteStartVor, deserialisiere,
-  ehrentitel, einerJeGestuet, festtageImJahr, kampf, kampfVerlauf, koSieger, ligatabelle, ligatabelleBisWoche, nennungen,
+  ehrentitel, einerJeGestuet, festtageImJahr, echtzeitkampf, koSiegerAus, ligatabelle, ligatabelleBisWoche, nennungen,
   offeneSelbstStarts, pokale, preiseAmFesttag, pruefeSelbstFuehren, pruefeStart, rivaleBegegnet, schonungsGrund,
   selbstGruppe, serialisiere, spielplan, startvorbereitung, trophaeen, trophaeenGroesse, turnierSetzliste,
   turnierStatusImJahr, turnierViertelfinalGegner, werteStartAus, werteTurnierRundeAus, zeitungsausschnitte, zuchtRufDeckel,
@@ -19,7 +19,7 @@ import {
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 
-const { erzeugePilot, spieleKampf } = kampf;
+const { echtzeitBeiP, echtzeitEingaben } = echtzeitkampf;
 
 function turnierTag(jahr = 1) {
   return festtageImJahr(jahr).find((f) => f.veranstaltungen.some((v) => v.modus === 'turnier'))!;
@@ -46,29 +46,11 @@ function mitKaempfern(seed = 10, anzahl = 5): { s: Spielstand; ids: string[] } {
   return { s, ids };
 }
 
-function kaempfer(w: number, lp = 110): kampf.Kaempfer {
-  return {
-    werte: { vorstoss: w, abwehr: w, ausweichen: w, odem: w, lp, kraft: 100, erholung: 10, mut: 50 },
-    kosten: { vorstoss: KOMMANDO.vorstoss.kosten, abwehr: KOMMANDO.abwehr.kosten, ausweichen: KOMMANDO.ausweichen.kosten, odem: KOMMANDO.odem.kosten },
-    auge: 0,
-  };
-}
-
-function koAufgabe(seed: number, eigen: kampf.Kaempfer, gegner: kampf.Kaempfer, gewichte?: Partial<Record<Kommando, number>>): Kampfaufgabe {
-  return {
-    art: 'ko',
-    seed,
-    eigen,
-    gegner: {
-      ...gegner,
-      neigung: {
-        gewichte: { vorstoss: 0, abwehr: 1, ausweichen: 0, odem: 0, ...gewichte },
-        finte: 0,
-        verrat: 1,
-      },
-      fuehrung: 0.5,
-    },
-  };
+/** Der K.-o.-Kampf einer Turnierrunde. */
+function koKampf(s: Spielstand, startId: string): echtzeitkampf.Echtzeitaufgabe {
+  const { aufgabe: a } = startvorbereitung(s, startId);
+  if (a.disziplin !== 'kampf' || a.aufgabe.art !== 'ko') throw new Error('kein K.-o.-Kampf');
+  return a.aufgabe;
 }
 
 describe('Wettbewerbsmodus und Turniertag', () => {
@@ -157,33 +139,12 @@ describe('Setzliste und Paarungen', () => {
   });
 });
 
-describe('K.-o.-Modus mit Lebenspunkten und Tiebreak', () => {
-  it('endet bei LP <= 0 oder nach KAMPF_KO.maxGaenge; bei Cap entscheiden Rest-LP-Anteil, Wertung, dann Setzplatz', () => {
-    // 15x Abwarten (abwehr vs abwehr bei exakt gleichen Werten) → Cap nach maxGaenge, volle LP auf beiden Seiten
-    const aCap = koAufgabe(1, kaempfer(60), kaempfer(60), { abwehr: 1 });
-    const zCap = kampfVerlauf(aCap, Array.from({ length: KAMPF_KO.maxGaenge }, () => ({ kommando: 'abwehr' as const })));
-    expect(zCap.vorbei).toBe(true);
-    expect(zCap.gaenge).toHaveLength(KAMPF_KO.maxGaenge);
-    expect(zCap.eigen.lp).toBe(110);
-    expect(zCap.gegner.lp).toBe(110);
-    expect(koSieger(zCap, true)).toBe('eigen');
-    expect(koSieger(zCap, false)).toBe('gegner');
-
-    // Wiederholte Treffer (Sieger-Kommando gegen Abwehr) bringen den Gegner auf 0 LP und beenden den Kampf vor maxGaenge
-    const siegGegenAbwehr = KOMMANDOS.find((k) => {
-      const p = AUFLOESUNG[k].abwehr;
-      return p.art === 'vergleich' && p.vorteil === 'ich';
-    })!;
-    const zKo = spieleKampf(aCap, () => siegGegenAbwehr);
-    expect(zKo.vorbei).toBe(true);
-    expect(zKo.gegner.lp).toBe(0);
-    expect(zKo.eigen.lp).toBe(110);
-    expect(zKo.gaenge.length).toBeLessThan(KAMPF_KO.maxGaenge);
-    expect(koSieger(zKo, false)).toBe('eigen');
-
-    // Bei LP-Gleichstand zählt vor dem Setzplatz die höhere Wertung
-    const zEigenWertung = { ...zCap, ergebnis: { ...zCap.ergebnis!, wertung: { eigen: 50, gegner: 40 } } };
-    expect(koSieger(zEigenWertung, false)).toBe('eigen');
+describe('Sieger einer Turnierrunde', () => {
+  it('ohne Sieger im Kampf entscheidet die Wertung, dann der Setzplatz', () => {
+    expect(koSiegerAus('gegner', { eigen: 90, gegner: 10 }, true)).toBe('gegner');
+    expect(koSiegerAus('keiner', { eigen: 50, gegner: 40 }, false)).toBe('eigen');
+    expect(koSiegerAus('keiner', { eigen: 50, gegner: 50 }, true)).toBe('eigen');
+    expect(koSiegerAus('keiner', { eigen: 50, gegner: 50 }, false)).toBe('gegner');
   });
 });
 
@@ -215,16 +176,11 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
     // Drei Runden spielen und Zwischenstand über serialisiere/deserialisiere sichern
     for (const erwarteteRunde of TURNIERRUNDEN) {
       s = deserialisiere(serialisiere(s));
-      const vb = startvorbereitung(s, startId);
-      expect(vb.aufgabe.disziplin).toBe('kampf');
-      if (vb.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
-      // Jede Runde startet mit voller Ausgangs-Kraft und LP, im K.-o.-Modus (ADR 0036)
-      expect(vb.aufgabe.aufgabe.art).toBe('ko');
-      expect(vb.start.turnier?.runde).toBe(erwarteteRunde);
-      const kampfSim = spieleKampf(vb.aufgabe.aufgabe, erzeugePilot('ideal', 77));
-      expect(koSieger(kampfSim, true)).toBe('eigen');
-      const zuege = kampfSim.gaenge.map((g) => ({ kommando: g.kommando, ...(g.auge ? { auge: true as const } : {}) }));
-      const erg = werteTurnierRundeAus(s, startId, { zuege });
+      expect(startvorbereitung(s, startId).start.turnier?.runde).toBe(erwarteteRunde);
+      const a = koKampf(s, startId);
+      const pilot = Array.from({ length: 30 }, (_, i) => i).find((i) => echtzeitBeiP(a, 1, i).sieger === 'eigen');
+      expect(pilot).toBeDefined();
+      const erg = werteTurnierRundeAus(s, startId, { eingaben: echtzeitEingaben(a, 1, pilot) });
       if (erwarteteRunde !== 'finale') {
         expect(erg.weiter).toBe(true);
         if (!erg.weiter) throw new Error('sollte weitergehen');
@@ -241,7 +197,7 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
         for (const m of erg.ergebnis.turnier!.spiele) {
           expect(m.lp).toBeDefined();
           expect(m.lpMax).toBeDefined();
-          expect(m.gaenge).toBeGreaterThan(0);
+          expect(m.dauer).toBeGreaterThan(0);
         }
         expect(schonungsGrund(s, id)).toBeNull();
       }
@@ -306,15 +262,11 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
       );
       const tv = turnierVeranstaltung('dorf');
       const vor = bereiteStartVor(schwach, tv.id, id);
-      const vb = startvorbereitung(vor.stand, vor.vorbereitung.start.id);
-      if (vb.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
-      const a = vb.aufgabe.aufgabe;
-      const simSchwach = spieleKampf(a, erzeugePilot('zufall', seed));
-      const zuege = simSchwach.gaenge.map((g) => ({ kommando: g.kommando, ...(g.auge ? { auge: true as const } : {}) }));
-      const aus = werteTurnierRundeAus(vor.stand, vor.vorbereitung.start.id, { zuege });
+      const a = koKampf(vor.stand, vor.vorbereitung.start.id);
+      const aus = werteTurnierRundeAus(vor.stand, vor.vorbereitung.start.id, { eingaben: echtzeitEingaben(a, 0, seed) });
       if (aus.weiter) continue;
       ersterAus ??= aus.ergebnis.turnier ?? null;
-      const eigenAnteil = simSchwach.eigen.lp / Math.max(1, a.eigen.werte.lp);
+      const eigenAnteil = echtzeitBeiP(a, 0, seed).eigen.lp / Math.max(1, a.eigen.werte.lp);
       const geschont = schonungsGrund(aus.stand, id) !== null;
       if (eigenAnteil <= 0.25 && geschont) klarVerlorenBlessuren++;
       if (eigenAnteil > 0.25 && geschont) knappVerlorenBlessuren++;

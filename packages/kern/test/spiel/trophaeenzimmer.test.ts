@@ -465,7 +465,7 @@ describe('Wandstücke', () => {
     const teilnehmer = [0, 1].map((i) => ({ setzplatz: i + 1, name: `K${i}`, art: 'glutdrache' as const, gestuet: 'x', ...(i === 1 ? { eigen: true as const } : {}) }));
     const turnier = (sieger: 0 | 1): StartErgebnis => ({
       ...ergebnis('dorf', 'kampf', 4, 11), meisterschaft: true,
-      turnier: { teilnehmer: teilnehmer as never, spiele: [{ runde: 'viertelfinale', paarung: 0, teilnehmer: [0, 1], sieger, lp: [0, 1], lpMax: [5, 5], gaenge: 3 }] },
+      turnier: { teilnehmer: teilnehmer as never, spiele: [{ runde: 'viertelfinale', paarung: 0, teilnehmer: [0, 1], sieger, lp: [0, 1], lpMax: [5, 5], dauer: 30 }] },
     });
     expect(seit(mitErgebnissen(s2, turnier(0)), 'schildUndSchwert')).toBe(14);
     const w = wandstuecke(mitErgebnissen(s2, turnier(1))).find((x) => x.id === 'schildUndSchwert');

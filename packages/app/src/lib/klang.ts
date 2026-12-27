@@ -5,7 +5,14 @@
  */
 import type { RaumId } from './fenster.ts';
 
-export const KLANG_ARTEN = ['klick', 'blatt', 'zu', 'raum', 'weiter', 'erfolg', 'fehler'] as const;
+/**
+ * K.-o.-Kampf (ADR 0061): `anlaufVorstoss` (dumpfes Scharren) und `anlaufOdem` (Einatmen) lassen den Angriff auch hören,
+ * bevor er trifft.
+ */
+export const KAMPFKLAENGE = ['anlaufVorstoss', 'anlaufOdem', 'finte', 'konter', 'treffer', 'ko'] as const;
+export type Kampfklang = (typeof KAMPFKLAENGE)[number];
+
+export const KLANG_ARTEN = ['klick', 'blatt', 'zu', 'raum', 'weiter', 'erfolg', 'fehler', ...KAMPFKLAENGE] as const;
 type KlangArt = (typeof KLANG_ARTEN)[number];
 
 export interface RaumklangProfil {
@@ -118,6 +125,28 @@ class Klangwerk {
         break;
       case 'fehler':
         this.ton(ctx, jetzt, 'sine', 210, 165, 0.06, 0.12);
+        break;
+      case 'anlaufVorstoss':
+        this.rauschImpuls(ctx, jetzt, 260, 1.4, 0.16, 0.12);
+        this.ton(ctx, jetzt, 'triangle', 95, 150, 0.12, 0.26);
+        break;
+      case 'anlaufOdem':
+        this.rauschImpuls(ctx, jetzt, 900, 1.1, 0.07, 0.4);
+        this.rauschImpuls(ctx, jetzt + 0.16, 1700, 1.3, 0.09, 0.36);
+        break;
+      case 'finte':
+        this.ton(ctx, jetzt, 'triangle', 620, 260, 0.07, 0.1);
+        break;
+      case 'konter':
+        this.ton(ctx, jetzt, 'triangle', 880, 860, 0.09, 0.16);
+        this.ton(ctx, jetzt + 0.02, 'sine', 1320, 1300, 0.06, 0.22);
+        break;
+      case 'treffer':
+        this.rauschImpuls(ctx, jetzt, 340, 0.8, 0.2, 0.14);
+        this.ton(ctx, jetzt, 'sine', 150, 60, 0.16, 0.2);
+        break;
+      case 'ko':
+        this.ton(ctx, jetzt + 0.05, 'sine', 196, 98, 0.12, 0.7);
         break;
       default:
         art satisfies never;

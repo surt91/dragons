@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_KO, KAMPF_PUNKTE, KAMPF_TECHNIK, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD,
+  AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_PUNKTE, KAMPF_TECHNIK, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD,
   type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, koBlessurChance, mitBlessur, pruefeAusflugswahl, blickMitAuge, kampfBilanz,
   einsatzGrund, festtageImJahr, gegnerfeld, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, uebungsgegner, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
@@ -26,10 +26,10 @@ function kaempfer(w: number, anders: Partial<Record<Kommando | 'lp' | 'kraft' | 
 }
 
 function aufgabe(
-  seed: number, eigen: kampf.Kaempfer, gegner: kampf.Kaempfer, fuehrung = 0.5, art?: Kampfaufgabe['art'],
+  seed: number, eigen: kampf.Kaempfer, gegner: kampf.Kaempfer, fuehrung = 0.5,
 ): Kampfaufgabe {
   const gewichte = { vorstoss: 1, abwehr: 1, ausweichen: 1, odem: 1 };
-  return { seed, eigen, gegner: { ...gegner, neigung: { gewichte, finte: 0.2, verrat: 0.6 }, fuehrung }, ...(art ? { art } : {}) };
+  return { art: 'baender', seed, eigen, gegner: { ...gegner, neigung: { gewichte, finte: 0.2, verrat: 0.6 }, fuehrung } };
 }
 
 function siegquote(n: number, a: (i: number) => Kampfaufgabe, pilot: kampf.Pilotart | number): number {
@@ -310,7 +310,7 @@ describe('Kampf im Wettbewerb', () => {
         const r = bereiteStartVor(s, v.id, ids[0]!);
         const aufgabe = r.vorbereitung.aufgabe;
         if (aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
-        const q = kampfSiegquote({ ...aufgabe, aufgabe: { ...aufgabe.aufgabe, gegner: { ...aufgabe.aufgabe.gegner } } });
+        const q = kampfSiegquote(aufgabe);
         const k = KAMPF_AUSSICHT;
         const erwartet = q >= k.favorit ? 'favorit' : q >= k.podium ? 'podium' : q >= k.aussenseiter ? 'aussenseiter' : 'chancenlos';
         // Die Aussicht rechnet ohne die verborgene Tagesform des Gegners; höchstens eine Stufe Abstand
@@ -486,6 +486,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     const lauf = uebungslauf(gebaut, ids[0]!, { disziplin: 'kampf', gegnerId: ids[1]!, fuehrung: 'selbst' });
     if (lauf.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
     const a = lauf.aufgabe.aufgabe;
+    if (a.art !== 'baender') throw new Error('kein Bänderkampf');
     expect(a.zweispieler).toBe(true);
     expect(kampf.kampfVerlauf(a, [])).toMatchObject({ ansage: null, augeUebrig: 0, vorbei: false });
     expect(() => kampf.blickMitAuge(a, [])).toThrow(/Zweispieler/);
@@ -601,110 +602,6 @@ describe('Techniken, Kampfring und Übungskampf', () => {
       // Der Lindwurm stößt stärker vor als der Wyvern, der Wyvern weicht besser aus
       expect(l.vorstoss.ueberlegen).toBe('ich');
       expect(l.ausweichen.ueberlegen).toBe('er');
-    });
-  });
-
-  describe('K.-o.-Kampfmodus mit Lebenspunkten (ADR 0036)', () => {
-    it('LP-Formel skaliert mit Konstitution und Panzerung', () => {
-      const zaeh = probeKampfaufgabe({
-        seed: 1, art: 'ko', gegnerart: 'wyvern',
-        eigen: { ...NPC_ARTWERTE.glutdrache, konstitution: 90, panzerung: 90 },
-      });
-      const zart = probeKampfaufgabe({
-        seed: 1, art: 'ko', gegnerart: 'wyvern',
-        eigen: { ...NPC_ARTWERTE.glutdrache, konstitution: 20, panzerung: 20 },
-      });
-      expect(zaeh.eigen.werte.lp).toBe(Math.round(KAMPF_KO.lp.grund + KAMPF_KO.lp.jeKonstitution * 90 + KAMPF_KO.lp.jePanzerung * 90));
-      expect(zaeh.eigen.werte.lp).toBeGreaterThan(zart.eigen.werte.lp);
-      const s = { baender: 3, lp: 110, kraft: 8, punkte: 0 };
-      const g = loeseGang(aufgabe(1, kaempfer(40), kaempfer(40), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
-      expect(g.wert.eigen).toBe(40);
-      expect(g.wert.gegner).toBe(40);
-    });
-
-    it('variabler Schaden steigt mit Überlegenheit und Offensive; Bänder bleiben im K.-o.-Kampf unberührt', () => {
-      const s = { baender: 3, lp: 120, kraft: 8, punkte: 0 };
-      const knapp = loeseGang(aufgabe(1, kaempfer(38), kaempfer(30), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
-      const ueberlegen = loeseGang(aufgabe(1, kaempfer(60), kaempfer(30), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
-      const abwehrKonter = loeseGang(aufgabe(1, kaempfer(60), kaempfer(30), 0.5, 'ko'), s, s, 'abwehr', 'odem');
-      expect(knapp.ausgang).toBe('gewonnen');
-      expect(ueberlegen.ausgang).toBe('gewonnen');
-      expect(ueberlegen.schaden.gegner).toBeGreaterThan(knapp.schaden.gegner);
-      expect(ueberlegen.schaden.eigen).toBe(0);
-      expect(ueberlegen.schaden.gegner).toBeGreaterThan(abwehrKonter.schaden.gegner);
-      const z = simuliereKampf(aufgabe(4, kaempfer(45), kaempfer(35), 0.5, 'ko'), erzeugePilot('sauber', 4));
-      expect(z.eigen.baender).toBe(KAMPF.baender);
-      expect(z.gegner.baender).toBe(KAMPF.baender);
-      expect(Math.min(z.eigen.lp, z.gegner.lp)).toBe(0);
-    });
-
-    it('Streifschaden bei standgehalten skaliert mit Angriffsstärke und Verteidigungswert; Abwehr verursacht keinen Streifschaden', () => {
-      const s = { baender: 3, lp: 120, kraft: 8, punkte: 0 };
-      const gegenLeicht = loeseGang(aufgabe(1, kaempfer(50), kaempfer(50, { abwehr: 30 }), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
-      const gegenSchwer = loeseGang(aufgabe(1, kaempfer(50), kaempfer(50, { abwehr: 85 }), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
-      expect(gegenLeicht.ausgang).toBe('standgehalten');
-      expect(gegenSchwer.ausgang).toBe('standgehalten');
-      expect(gegenLeicht.schaden.gegner).toBeGreaterThan(gegenSchwer.schaden.gegner);
-      expect(gegenSchwer.schaden.gegner).toBeGreaterThanOrEqual(KAMPF_KO.streifschaden.min);
-      // Abwehr vs Vorstoß im Patt: Angreifer streift Verteidiger, Abwehr selbst verursacht keinen Streifschaden
-      const abwehrPatt = loeseGang(aufgabe(1, kaempfer(50), kaempfer(60), 0.5, 'ko'), s, s, 'vorstoss', 'abwehr');
-      expect(abwehrPatt.ausgang).toBe('standgehalten');
-      expect(abwehrPatt.schaden.gegner).toBeGreaterThan(0);
-      expect(abwehrPatt.schaden.eigen).toBe(0);
-      // Zwei Abwehren warten ab → 0 Schaden, Satz ohne „Band“
-      const ruhe = loeseGang(aufgabe(1, kaempfer(50), kaempfer(50), 0.5, 'ko'), s, s, 'abwehr', 'abwehr');
-      expect(ruhe.ausgang).toBe('abgewartet');
-      expect(ruhe.schaden).toEqual({ eigen: 0, gegner: 0 });
-      expect(ruhe.satz).not.toMatch(/Band/i);
-    });
-
-    it('Wertung im K.-o.-Kampf bleibt konsistent mit kampfwertung (< 100 ohne Sieg, >= 100 mit Sieg)', () => {
-      for (let i = 1; i <= 40; i++) {
-        const a = probeKampfaufgabe({ seed: i, art: 'ko', eigen: NPC_ARTWERTE.glutdrache, gegnerart: SPIEL_ARTEN[i % SPIEL_ARTEN.length]! });
-        const z = simuliereKampf(a, erzeugePilot(0.6, i));
-        const e = z.ergebnis!;
-        expect(kampfwertung(e.wertung.eigen).sieg).toBe(e.sieger === 'eigen');
-        expect(kampfwertung(e.wertung.gegner).sieg).toBe(e.sieger === 'gegner');
-        if (e.sieger !== 'eigen') expect(e.wertung.eigen).toBeLessThan(KAMPF_PUNKTE.sieg);
-        if (e.sieger !== 'gegner') expect(e.wertung.gegner).toBeLessThan(KAMPF_PUNKTE.sieg);
-        // Determinismus beim Nachspielen
-        const zuege = z.gaenge.map((g) => ({ kommando: g.kommando }));
-        expect(kampfVerlauf(a, zuege).ergebnis).toEqual(e);
-      }
-    });
-
-    it('Piloten-Reihenfolge und Kampfdauer im K.-o.-Modus: Zufall < sauber < aufmerksam < ideal, ~4–7 Gänge', () => {
-      let gaenge = 0, n = 0;
-      const siege = { zufall: 0, sauber: 0, aufmerksam: 0, ideal: 0 };
-      for (const art of SPIEL_ARTEN) {
-        for (let seed = 1; seed <= 30; seed++) {
-          const a = probeKampfaufgabe({ seed, art: 'ko', eigen: NPC_ARTWERTE[art], gegnerart: art, fuehrung: 0.6 });
-          for (const p of ['zufall', 'sauber', 'aufmerksam', 'ideal'] as const) {
-            const z = simuliereKampf(a, p === 'aufmerksam' ? aufmerksamerZug : erzeugePilot(p, seed * 7 + 1));
-            if (z.ergebnis!.sieger === 'eigen') siege[p]++;
-            if (p === 'aufmerksam') { gaenge += z.gaenge.length; n++; }
-          }
-        }
-      }
-      expect(siege.zufall).toBeLessThan(siege.sauber);
-      expect(siege.sauber).toBeLessThan(siege.aufmerksam);
-      expect(siege.aufmerksam).toBeLessThan(siege.ideal);
-      const schnitt = gaenge / n;
-      expect(schnitt).toBeGreaterThanOrEqual(3.5);
-      expect(schnitt).toBeLessThanOrEqual(7.5);
-    });
-
-    it('Übungskampf am Kampfring unterstützt K.-o.-Modus', () => {
-      const { s, ids } = kampfstall(3);
-      const mitRing = baueAus(s, 'kampfring');
-      const lauf = uebungslauf(mitRing, ids[0]!, { disziplin: 'kampf', art: 'ko', gegnerId: ids[1]!, fuehrung: 'ki' });
-      expect(lauf.aufgabe.disziplin).toBe('kampf');
-      if (lauf.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
-      expect(lauf.aufgabe.aufgabe.art).toBe('ko');
-      const sim = simuliereKampf(lauf.aufgabe.aufgabe, erzeugePilot('sauber', 1));
-      const erg = uebungsErgebnis(lauf, { zuege: sim.gaenge.map((g) => ({ kommando: g.kommando })) });
-      expect(erg.p).toBeGreaterThanOrEqual(0);
-      expect(erg.p).toBeLessThanOrEqual(1);
     });
   });
 });

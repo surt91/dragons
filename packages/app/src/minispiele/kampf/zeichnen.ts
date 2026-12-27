@@ -17,6 +17,7 @@ import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type FigurenPlatz, type
 import { kulissenBild } from '../kulissenbild.ts';
 import { HALTEN, PULT_RAND, RICHTER_X, type RichterBild, hochgehalten, papptafel, zeichnePult, zeichneRichterfigur } from '../richterpult.ts';
 import { schriftImBild } from '../schrift.ts';
+import type { Anlaufring } from './echtzeit/ablauf.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 export const KAMPF_BREITE = 960;
@@ -60,7 +61,11 @@ interface KampfSeiteBild {
   /** Im K.-o.-Kampf (ADR 0036): keine Turnierbänder an der Figur und keine Bänder im Sand. */
   readonly ohneBaender?: boolean;
   /** Schwebende Schadensanzeige über dem getroffenen Drachen (K.-o.-Kampf). */
-  readonly schaden?: { readonly wert: number; readonly streif: boolean; readonly t: number } | null;
+  readonly schaden?: { readonly wert: number; readonly streif: boolean; readonly t: number; readonly wort?: string } | null;
+  /** Echtzeit-Kampf: Ring über dem Angreifer, der bis zum Treffer schrumpft (`rest` 1 bis 0), mit dem Zeichen des Angriffs. */
+  readonly anlauf?: Anlaufring | null;
+  /** Echtzeit-Kampf: auf eine Finte hereingefallen; ein Schild lädt zum Angriff ein. */
+  readonly getaeuscht?: boolean;
   /** Die Kraft reicht für kein starkes Kommando: Er keucht (Dampfwölkchen am Maul). */
   readonly keucht: boolean;
 }
@@ -451,7 +456,7 @@ function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: Kam
   // über dem Scheitel der Figur (ohne Figur: über dem Umriss), nie über den oberen Bühnenrand hinaus
   const scheitel = BODEN_Y + (s.figur ? s.figur.rahmen.y : -100);
   const y = Math.max(28, scheitel - 26 - (b.bewegung ? 34 * u : 16));
-  const text = `−${sch.wert}`;
+  const text = sch.wort ? `${sch.wort} −${sch.wert}` : `−${sch.wert}`;
   ctx.save();
   ctx.globalAlpha = deckkraft;
   ctx.font = schriftImBild('anzeige', sch.streif ? 22 : 30);
@@ -468,6 +473,80 @@ function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: Kam
   papier(ctx, schild, sch.streif ? '#f2e0b4' : '#f7e9cf', 1.6);
   ctx.fillStyle = sch.streif ? '#7a4d16' : '#9c2419';
   ctx.fillText(text, x, y + 1);
+  ctx.restore();
+}
+
+/** Kleines Schild mit einem Wort, mittig um (0, `y`). */
+function wortschild(ctx: CanvasRenderingContext2D, wort: string, y: number): void {
+  ctx.setLineDash([]);
+  ctx.font = schriftImBild('schild', 18);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const breite = ctx.measureText(wort).width + 18;
+  const schild = new Path2D();
+  schild.roundRect(-breite / 2, y - 14, breite, 26, 6);
+  papier(ctx, schild, '#f7e9cf', 1.4);
+  ctx.fillStyle = '#9c2419';
+  ctx.fillText(wort, 0, y);
+}
+
+/** Ring des Anlaufs vor dem Maul des Angreifers: Er läuft ab, bis der Angriff trifft. Pfeil: Vorstoß, Flamme: Odem. */
+function anlaufRing(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite, s: KampfSeiteBild): void {
+  if (!s.anlauf && !s.getaeuscht) return;
+  const richtung = seite === 'eigen' ? 1 : -1;
+  const maul = s.figur?.maul ?? [60, -90];
+  // etwas hinter dem Maul, damit sich zwei Ringe nicht berühren
+  const x = standX(b)[seite] + richtung * (maul[0] - 34), y = Math.max(84, BODEN_Y + maul[1] - 92);
+  ctx.save();
+  ctx.translate(x, y);
+  if (!s.anlauf) {
+    wortschild(ctx, 'Reingefallen!', 0);
+    ctx.restore();
+    return;
+  }
+  const scheibe = new Path2D();
+  scheibe.arc(0, 0, 25, 0, Math.PI * 2);
+  papier(ctx, scheibe, '#f7e9cf', 1.4);
+  ctx.strokeStyle = '#9c2419';
+  ctx.lineWidth = 7;
+  // Vom Ruhigen Auge erkannte Finte: gestrichelt, dazu das Wort
+  ctx.setLineDash(s.anlauf.finte === 'erkannt' ? [7, 7] : []);
+  if (s.anlauf.finte === 'zersprungen') {
+    // Der Ring springt in Stücken auseinander und verblasst
+    const weg = 1 - s.anlauf.rest;
+    ctx.save();
+    ctx.globalAlpha *= 1 - weg * weg;
+    for (let i = 0; i < 6; i++) {
+      const mitte = (i + 0.5) * Math.PI / 3;
+      ctx.beginPath();
+      ctx.arc(Math.cos(mitte) * 22 * weg, Math.sin(mitte) * 22 * weg, 30, mitte - 0.34, mitte + 0.34);
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, s.anlauf.rest));
+    ctx.stroke();
+  }
+  const z = new Path2D();
+  switch (s.anlauf.kommando) {
+    case 'vorstoss':
+      for (const [px, py] of [[-15, -5], [1, -5], [1, -13], [16, 0], [1, 13], [1, 5], [-15, 5]] as const) z.lineTo(richtung * px, py);
+      break;
+    case 'odem':
+      z.moveTo(0, -17);
+      z.bezierCurveTo(4, -8, 13, -3, 11, 7);
+      z.bezierCurveTo(9, 17, -9, 17, -11, 7);
+      z.bezierCurveTo(-12, 0, -6, -2, -5, -8);
+      z.bezierCurveTo(-1, -6, 1, -11, 0, -17);
+      break;
+    default: s.anlauf.kommando satisfies never;
+  }
+  z.closePath();
+  // Das Zeichen einer geplatzten Finte ist grau: Hier kommt nichts mehr
+  ctx.fillStyle = s.anlauf.finte === 'zersprungen' ? '#a89a84' : s.anlauf.kommando === 'odem' ? '#d2601c' : '#2a1f16';
+  ctx.fill(z);
+  if (s.anlauf.finte) wortschild(ctx, s.anlauf.finte === 'erkannt' ? 'Finte' : 'Finte!', -50);
   ctx.restore();
 }
 
@@ -521,6 +600,8 @@ export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b:
   drache(ctx, b, 'gegner', b.gegner);
   keuchen(ctx, b, 'eigen', b.eigen);
   keuchen(ctx, b, 'gegner', b.gegner);
+  anlaufRing(ctx, b, 'eigen', b.eigen);
+  anlaufRing(ctx, b, 'gegner', b.gegner);
   schadensAnzeige(ctx, b, 'eigen', b.eigen);
   schadensAnzeige(ctx, b, 'gegner', b.gegner);
 }

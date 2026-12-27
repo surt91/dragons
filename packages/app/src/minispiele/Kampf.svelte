@@ -1,18 +1,19 @@
 <!--
-  Kampf – Minispiel der Disziplin Kampf (ADR 0028): ein Bänderkampf nach Turnierregeln gegen einen Gegner, der mit dem
-  Körper ansagt, was er vorhat. Ablauf und Bedienung: kampf/KampfSpiel.svelte; was wann zu sehen ist: kampf/ablauf.ts.
+  Kampf – Minispiel der Disziplin Kampf. Die Aufgabe des Kerns sagt, welche Kampfart (`aufgabe.art`): der Bänderkampf der
+  Liga, Gang für Gang (ADR 0028; kampf/KampfSpiel.svelte), oder der Kampf bis zum K. o. in Echtzeit in Turnier und
+  Abenteuern (ADR 0061; kampf/echtzeit/EchtzeitSpiel.svelte). Hier steht, was beide teilen: Einführung und Abschluss.
 
   Schnittstelle (gemeinsam für alle Minispiele, siehe typen.ts):
     Eingabe  { aussehen, seed, assistenz? }, die Kampfaufgabe des Kerns (`Minispielaufgabe` „kampf“), der Gegner (Name,
              Gestüt, Art, Aushängeschild) und die Kennung der Veranstaltung (wer richtet)
-    Ausgabe  onergebnis({ ausfuehrung: { zuege }, ergebnis: Kampfwertung, assistenz, teilwerte, dauer })
+    Ausgabe  onergebnis({ ausfuehrung: { zuege } bzw. { eingaben }, ergebnis: Kampfwertung, assistenz, teilwerte, dauer })
 
   Der Kern spielt die Kommandos nach und wertet selbst (`werteStartAus` bzw. `uebungsErgebnis`); die Wertung im Ergebnis
-  ist dieselbe Zahl (`kampfVerlauf`). Im Assistenzmodus führt der Kern den Kampf (leere Liste von Kommandos).
+  ist dieselbe Zahl. Im Assistenzmodus führt der Kern den Kampf (`ASSISTENZ_P`).
 -->
 <script lang="ts">
   import {
-    ARTEN, KAMPF, KAMPFART_REGEL, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, PROBEN_KULISSEN, kampfLage, kampfartVon, type Kampfaufgabe, baenderStand, ligaausgangAus,
+    ARTEN, ASSISTENZ_P, KAMPF, KAMPFART_REGEL, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, PROBEN_KULISSEN, kampfLage, type JedeKampfaufgabe, baenderStand, ligaausgangAus,
   } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import { punkteText } from '../lib/texte.ts';
@@ -25,7 +26,9 @@
   import { festkulisse } from './festkulisse.ts';
   import { ladeKulisse } from './kulissenbild.ts';
   import { richterDerVeranstaltung } from './schau/logik.ts';
+  import Kampftempowahl from '../lib/komponenten/Kampftempowahl.svelte';
   import KampfSpiel from './kampf/KampfSpiel.svelte';
+  import EchtzeitSpiel from './kampf/echtzeit/EchtzeitSpiel.svelte';
   import Spickzettel from './kampf/Spickzettel.svelte';
   import { lageText } from './kampf/texte.ts';
   import { type Kampfpaar, ladeKampfpaar } from './kampf/figur.ts';
@@ -35,7 +38,7 @@
 
   interface Props extends MinispielProps {
     /** Aufgabe des Kerns für diesen Kampf. */
-    aufgabe: Kampfaufgabe;
+    aufgabe: JedeKampfaufgabe;
     gegner: KampfGegner;
     /** Kennung der Veranstaltung (Hash von Festtag und Veranstaltung): bestimmt, wer richtet; ohne Angabe der Seed. */
     richterKennung?: number;
@@ -48,7 +51,7 @@
   const kulisseBild = $derived(probe ? PROBEN_ANSICHT[probe.kulisse].bild : festkulisse('kampf', jahreszeit));
   $effect(() => { if (!assistenz) ladeKulisse(kulisseBild); });
   const richter = $derived(richterDerVeranstaltung(richterKennung ?? seed));
-  const kampfart = $derived(kampfartVon(aufgabe));
+  const kampfart = $derived(aufgabe.art);
   const artRegel = $derived(KAMPFART_REGEL[kampfart]);
   const lage = $derived(kampfLage(aufgabe));
   const infoThema = $derived.by(() => {
@@ -89,8 +92,15 @@
     return () => { aktuell = false; };
   });
 
-  /** Im Assistenzmodus führt der Kern den Kampf: eine leere Liste von Kommandos. */
-  const assistenzErgebnis: MinispielErgebnis = { ausfuehrung: { zuege: [] }, ergebnis: null, assistenz: true, teilwerte: {}, dauer: 0 };
+  /** Im Assistenzmodus führt der Kern den Kampf: im Bänderkampf eine leere Liste von Kommandos, sonst die Führungsgüte. */
+  const assistenzErgebnis = $derived.by((): MinispielErgebnis => {
+    const gemeinsam = { ergebnis: null, assistenz: true, teilwerte: {}, dauer: 0 };
+    switch (aufgabe.art) {
+      case 'baender': return { ausfuehrung: { zuege: [] }, ...gemeinsam };
+      case 'ko': return { ausfuehrung: ASSISTENZ_P, ...gemeinsam };
+      default: return aufgabe satisfies never;
+    }
+  });
 
   /** Ausgang nach Bändern am Ende (Bänderkampf) bzw. Sieg/Niederlage (K.-o.-Kampf). */
   function ausgangVon(e: MinispielErgebnis): Ligaausgang {
@@ -115,7 +125,7 @@
     }
   }
 
-  /** Ergebniszeile: Bänder + Ligapunkte (Bänderkampf) bzw. Rest-LP und Gänge (K.-o.-Kampf). */
+  /** Ergebniszeile: Bänder + Ligapunkte (Bänderkampf) bzw. Rest-LP und Dauer (K.-o.-Kampf). */
   function ausgang(e: MinispielErgebnis): string {
     switch (kampfart) {
       case 'baender': {
@@ -127,9 +137,8 @@
       case 'ko': {
         const lpE = e.teilwerte['lpEigen'] ?? 0;
         const lpG = e.teilwerte['lpGegner'] ?? 0;
-        const g = e.teilwerte['gaenge'] ?? 0;
         const wer = zweispieler ? `${drache} gegen ${gegner.name}` : `gegen ${gegner.name}`;
-        return `${wer} · ${lpE} : ${lpG} LP · ${g} ${g === 1 ? 'Gang' : 'Gänge'}`;
+        return `${wer} · ${lpE} : ${lpG} LP · ${Math.round(e.dauer)} Sekunden`;
       }
       default: return kampfart satisfies never;
     }
@@ -180,41 +189,70 @@
       <span class="leise">{ARTEN[gegner.art].name} · {gegner.gestuet}</span>
     </p>
     <p class="klein" data-kampfart={kampfart}><strong>{artRegel.name}</strong>{#if !probe}<Info von={infoThema} />{/if}: {artRegel.kurz}</p>
-    <ul class="klein">
-      {#if zweispieler}
-        <li>Zweispieler-Übungskampf: Erst wählt <strong>{drache}</strong> verdeckt, danach <strong>{gegner.name}</strong> (mit <kbd>1</kbd>–<kbd>4</kbd>, Pfeilen + Eingabe oder Klick).</li>
-      {:else}
-        <li>Schau, wie {gegner.name} ansetzt, dann wähle mit <kbd>1</kbd>–<kbd>4</kbd> oder per Klick, ohne Zeitdruck.</li>
-      {/if}
-      <li>Auch <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd> wählen; <kbd>Leertaste</kbd> überspringt die Bewegungen.</li>
-      {#if !zweispieler && aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
-      {#if artRegel.mitBaendern}
+    {#if aufgabe.art === 'baender'}
+      <ul class="klein">
+        {#if zweispieler}
+          <li>Zweispieler-Übungskampf: Erst wählt <strong>{drache}</strong> verdeckt, danach <strong>{gegner.name}</strong> (mit <kbd>1</kbd>–<kbd>4</kbd>, Pfeilen + Eingabe oder Klick).</li>
+        {:else}
+          <li>Schau, wie {gegner.name} ansetzt, dann wähle mit <kbd>1</kbd>–<kbd>4</kbd> oder per Klick, ohne Zeitdruck.</li>
+        {/if}
+        <li>Auch <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd> wählen; <kbd>Leertaste</kbd> überspringt die Bewegungen.</li>
+        {#if !zweispieler && aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
         <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{probe ? '' : ` · Richter: ${richter.name}`}</li>
-      {:else}
-        <li>{drache}: {aufgabe.eigen.werte.lp} LP · {gegner.name}: {aufgabe.gegner.werte.lp} LP{probe ? '' : ` · Richter: ${richter.name}`}</li>
+      </ul>
+      {#if !zweispieler}
+        <details data-spickzettel-einfuehrung>
+          <summary>Spickzettel</summary>
+          <Spickzettel figur={paar?.gegner ?? null} />
+        </details>
       {/if}
-    </ul>
-    {#if !zweispieler}
-      <details data-spickzettel-einfuehrung>
-        <summary>Spickzettel</summary>
-        <Spickzettel figur={paar?.gegner ?? null} />
-      </details>
+    {:else}
+      <ul class="klein" data-echtzeit-einfuehrung>
+        {#if zweispieler}
+          <li><strong>{drache}</strong>: <kbd>D</kbd> Vorstoß, <kbd>W</kbd> Odem, <kbd>A</kbd> Ausweichen, <kbd>S</kbd> Abwehr.</li>
+          <li><strong>{gegner.name}</strong>: <kbd>←</kbd> Vorstoß, <kbd>↑</kbd> Odem, <kbd>→</kbd> Ausweichen, <kbd>↓</kbd> Abwehr.</li>
+          <li>Gegen einen Vorstoß hilft Ausweichen, gegen Odem Abwehr.</li>
+        {:else}
+          <li><strong>Er duckt sich</strong> zum Vorstoß: Weich aus mit <kbd>←</kbd> oder <kbd>A</kbd>.</li>
+          <li><strong>Er holt Luft</strong> für Odem: Wehr ab mit <kbd>↓</kbd> oder <kbd>S</kbd>.</li>
+          <li><strong>Greif an</strong> mit <kbd>→</kbd> oder <kbd>D</kbd> (Vorstoß), <kbd>↑</kbd> oder <kbd>W</kbd> (Odem).</li>
+        {/if}
+        <li>Nach einem Konter ist der Angreifer kurz offen.</li>
+        <li><strong>Finte</strong><Info von="kampfTaeuschung" />: Drück früh im eigenen Angriff eine Abwehrtaste.</li>
+        {#if !zweispieler && aufgabe.eigen.auge > 0}<li><kbd>Leertaste</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
+        <li>{drache}: {aufgabe.eigen.werte.lp} LP · {gegner.name}: {aufgabe.gegner.werte.lp} LP{probe ? '' : ` · Richter: ${richter.name}`}</li>
+      </ul>
+      <Kampftempowahl />
     {/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={probe ? null : { name: richter.name, bild: richterBild }} {kulisseBild} {seed} {testmodus} {haltBei}
-      onfertig={beenden} />
+    {@const pult = probe ? null : { name: richter.name, bild: richterBild }}
+    {#if aufgabe.art === 'baender'}
+      <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={pult} {kulisseBild} {seed} {testmodus} {haltBei} onfertig={beenden} />
+    {:else}
+      <EchtzeitSpiel {aufgabe} {drache} {gegner} {paar} richter={pult} {kulisseBild} {testmodus} {haltBei} onfertig={beenden} />
+    {/if}
   {/snippet}
   {#snippet zusatz(e)}
     <p class="kampf-ausgang" data-kampfausgang><strong>{ausgang(e)}</strong>{#if !zweispieler && !probe}<Info von={infoThema} />{/if}</p>
   {/snippet}
   {#snippet details(e)}
+    {@const n = (id: string): number => e.teilwerte[id] ?? 0}
     <dl class="steckbrief">
-      <dt>Gänge</dt>
-      <dd>{e.teilwerte['gaenge'] ?? 0}: gewonnen {e.teilwerte['gewonnen'] ?? 0}, verloren {e.teilwerte['verloren'] ?? 0}</dd>
-      {#if !zweispieler}
-        <dt>Finten</dt>
-        <dd>{e.teilwerte['finten'] ?? 0}, davon durchschaut {e.teilwerte['fintenDurchschaut'] ?? 0}<Info von="kampfFinte" /></dd>
+      {#if aufgabe.art === 'baender'}
+        <dt>Gänge</dt>
+        <dd>{n('gaenge')}: gewonnen {n('gewonnen')}, verloren {n('verloren')}</dd>
+        {#if !zweispieler}
+          <dt>Finten</dt>
+          <dd>{n('finten')}, davon durchschaut {n('fintenDurchschaut')}<Info von="kampfFinte" /></dd>
+        {/if}
+      {:else}
+        <dt>{zweispieler ? `Angriffe von ${gegner.name}` : 'Angriffe des Gegners'}</dt>
+        <dd>{n('gekontert')} gekontert, {n('falsch')} falsch abgewehrt, {n('offen')} voll getroffen</dd>
+        <dt>{zweispieler ? `Angriffe von ${drache}` : 'Deine Angriffe'}</dt>
+        <dd>{n('eigeneAngriffe')}, davon {n('durchgekommen')} durchgekommen</dd>
+        {#if n('finten') > 0 && !zweispieler}<dt>Finten des Gegners</dt><dd>{n('finten')}, darauf hereingefallen {n('hereingefallen')}</dd>{/if}
+        {#if n('eigeneFinten') > 0}<dt>{zweispieler ? `Finten von ${drache}` : 'Deine Finten'}</dt><dd>{n('eigeneFinten')}, davon {n('gelungen')} gelungen</dd>{/if}
       {/if}
     </dl>
   {/snippet}

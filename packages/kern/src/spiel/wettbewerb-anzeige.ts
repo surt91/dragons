@@ -13,7 +13,6 @@ import {
 import { SPIELTAG_WOCHEN, spieltagIndex } from './kampfliga-plan.ts';
 import { turnierViertelfinalGegner } from './kampfturnier.ts';
 import { KAMPF_AUSSICHT } from './daten/minispiele.ts';
-import { erzeugePilot } from './minispiele/kampf.ts';
 import { stellwerte } from './stellwerte.ts';
 import { ehrenplatz, gestuetsName, ordnung, ordnungFuer, platzUnter, rivaleVon } from './wettbewerb-einheit.ts';
 import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
@@ -218,7 +217,7 @@ export function kampfSiegquote(a: Extract<Minispielaufgabe, { disziplin: 'kampf'
   let siege = 0;
   for (let i = 0; i < k.versuche; i++) {
     const p = k.p[i % k.p.length]!;
-    if (kampfBeiP(a, p, erzeugePilot(p, aufgabenSeed(a.aufgabe.seed, `aussicht:${i}`))).sieger === 'eigen') siege++;
+    if (kampfBeiP(a, p, aufgabenSeed(a.aufgabe.seed, `aussicht:${i}`)).sieger === 'eigen') siege++;
   }
   return siege / k.versuche;
 }

@@ -1,7 +1,8 @@
 /**
  * Der Kampf im Wettbewerb (wettbewerbe.md, Kampf): Kampfwerte aus den Attributen, die Kämpfer der Gegner mit ihrer
  * Neigung, die Paarungen einer Veranstaltung und ein eigener Drache als Gegner im Übungskampf. Die Logik eines Kampfs selbst
- * steht in `minispiele/kampf.ts`; hier entsteht seine Aufgabe.
+ * steht in `minispiele/kampf.ts` (Bänder, rundenweise) und `minispiele/echtzeitkampf.ts` (K. o., Echtzeit); hier entsteht
+ * seine Aufgabe.
  *
  * Paarung (Kampfliga, ADR 0033): Wer an einem Spieltag gegen wen kämpft, sagt der Spielplan (`kampfliga-plan.ts`). Je
  * Gestüt kämpft einer, also nie ein eigener gegen einen eigenen. Startet kein eigener Drache, kämpft sein Gegner laut
@@ -12,7 +13,7 @@
  * und Gestüt, nicht aus seinem Genom. So werden Rivalen nicht über die Generationen stärker.
  */
 import { type Phaenotyp } from '../genetik/phaenotyp.ts';
-import { type Handhabung, KAMPF, KAMPF_KO, KOMMANDO, KOMMANDOS, type Kommando, ANSAGE } from './daten/minispiele.ts';
+import { type Handhabung, KAMPF, KAMPF_ECHTZEIT, KOMMANDO, KOMMANDOS, type Kommando, ANSAGE } from './daten/minispiele.ts';
 import { type Kampfattribute, type Ligaausgang, NPC_ARTWERTE, NPC_FELD, type RivaleId } from './daten/wettbewerb.ts';
 import type { SpielArt } from './daten/arten.ts';
 import { erfahrungsFaktor } from './drachenleben.ts';
@@ -20,8 +21,11 @@ import { type Veranstaltung } from './festtage.ts';
 import type { Ligapaarung, Ligateam } from './kampfliga-plan.ts';
 import { auspraegung, festerZufall, phaenotypVon } from './grundlagen.ts';
 import {
-  type Kaempfer, type Kampfaufgabe, type Kampfwerte, type Neigung, erzeugePilot, koSieger, simuliereKampf,
+  type Kaempfer, type Kampfaufgabe, type Kampfwerte, type Neigung, erzeugePilot, koSiegerAus, simuliereKampf,
 } from './minispiele/kampf.ts';
+import {
+  type EchtzeitKaempfer, type Echtzeitaufgabe, echtzeitWertung, erzeugeEchtzeitpilot, gegnerPilot, spieleEchtzeit,
+} from './minispiele/echtzeitkampf.ts';
 import type { Drache, Kampfart, Liga } from './typen.ts';
 import { aufgabenSeed } from './wettbewerb-leistung.ts';
 import { rundeErgebnis } from './wettbewerb-einheit.ts';
@@ -60,10 +64,15 @@ export function kampfwerte(attr: Kampfattribute, faktor = 1): Kampfwerte {
   return {
     vorstoss: gespreizt('vorstoss'), abwehr: gespreizt('abwehr'), ausweichen: gespreizt('ausweichen'),
     odem: gespreizt('odem'),
-    lp: Math.round(KAMPF_KO.lp.grund + KAMPF_KO.lp.jeKonstitution * attr.konstitution + KAMPF_KO.lp.jePanzerung * attr.panzerung),
+    lp: Math.round(KAMPF_ECHTZEIT.lp.grund + KAMPF_ECHTZEIT.lp.jeKonstitution * attr.konstitution + KAMPF_ECHTZEIT.lp.jePanzerung * attr.panzerung),
     kraft: runde1(KAMPF.kraft.grund + KAMPF.kraft.jeAusdauer * attr.ausdauer),
     erholung: Math.round((KAMPF.erholung.grund + KAMPF.erholung.jeKonstitution * attr.konstitution) * 100) / 100, mut: attr.mut,
   };
+}
+
+/** Reflexe im K.-o.-Kampf (ADR 0061): abgeleitet aus Wendigkeit und Gelassenheit, kein eigenes Attribut. */
+export function kampfreflexe(a: { readonly wendigkeit: number; readonly gelassenheit: number }): number {
+  return KAMPF_ECHTZEIT.reflexe.wendigkeit * a.wendigkeit + KAMPF_ECHTZEIT.reflexe.gelassenheit * a.gelassenheit;
 }
 
 /** Kampf-Basiswert (für Anzeige und Startaussicht): Mittel der Wucht der vier Kommandos. */
@@ -71,15 +80,26 @@ export function kampfBasiswert(w: Kampfwerte): number {
   return runde1(KOMMANDOS.reduce((s, k) => s + w[k], 0) / KOMMANDOS.length);
 }
 
-/** Kämpfer aus Werten und Handhabung (Kosten nach Techniken, nie unter 0; Ruhiges Auge). */
-export function kaempfer(werte: Kampfwerte, h: Pick<Handhabung, 'vorstossKosten' | 'odemKosten' | 'ausweichenKosten' | 'ruhigesAuge'>): Kaempfer {
+type Kampfhandhabung = Pick<Handhabung, 'vorstossKosten' | 'odemKosten' | 'ausweichenKosten' | 'ruhigesAuge'>;
+
+/** Kraft je Kommando nach Techniken, nie unter 0. */
+function kostenMit(grund: Readonly<Record<Kommando, number>>, h: Kampfhandhabung): Record<Kommando, number> {
   const verschiebung: Readonly<Record<Kommando, number>> = { vorstoss: h.vorstossKosten, abwehr: 0, ausweichen: h.ausweichenKosten, odem: h.odemKosten };
   const kosten = {} as Record<Kommando, number>;
-  for (const k of KOMMANDOS) kosten[k] = Math.max(0, KOMMANDO[k].kosten + verschiebung[k]);
-  return { werte, kosten, auge: Math.max(0, h.ruhigesAuge) };
+  for (const k of KOMMANDOS) kosten[k] = Math.max(0, grund[k] + verschiebung[k]);
+  return kosten;
 }
 
-const OHNE_TECHNIK = { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 0 } as const;
+const GRUNDKOSTEN = {
+  vorstoss: KOMMANDO.vorstoss.kosten, abwehr: KOMMANDO.abwehr.kosten, ausweichen: KOMMANDO.ausweichen.kosten, odem: KOMMANDO.odem.kosten,
+} as const satisfies Readonly<Record<Kommando, number>>;
+
+/** Kämpfer aus Werten und Handhabung (Kosten nach Techniken; Ruhiges Auge). */
+export function kaempfer(werte: Kampfwerte, h: Kampfhandhabung): Kaempfer {
+  return { werte, kosten: kostenMit(GRUNDKOSTEN, h), auge: Math.max(0, h.ruhigesAuge) };
+}
+
+export const OHNE_TECHNIK = { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 0 } as const;
 
 // ---------------------------------------------------------------- Gegner
 
@@ -135,10 +155,22 @@ function neigungMitWesen(
   return { gewichte, finte: Math.round((f0 + (f1 - f0) * z.zahl()) * 1000) / 1000, verrat: Math.min(0.9, Math.max(0.2, verrat)) };
 }
 
-/** Der Gegner als ansagender Kämpfer einer Kampfaufgabe. */
-export function npcAnsager(seed: number, n: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean): Kampfaufgabe['gegner'] {
+/** Was beide Kampfarten von einem Gegner brauchen: seine Techniken, wie er kämpft und geführt wird und seine Reflexe. */
+export interface Kampfgegnerdaten {
+  readonly werte: Kampfwerte;
+  readonly handhabung: Kampfhandhabung;
+  readonly neigung: Neigung;
+  readonly fuehrung: number;
+  readonly reflexe: number;
+}
+
+/** Ein Gegner aus dem Gegnerfeld. */
+export function npcGegner(seed: number, n: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean): Kampfgegnerdaten {
   const werte = npcKampfwerte(n, mitTagesform);
-  return { ...kaempfer(werte, OHNE_TECHNIK), neigung: neigung(seed, n.schluessel, npcKampfwerte(n, false), n.art), fuehrung: Math.min(fuehrungHoechstens, n.p) };
+  return {
+    werte, handhabung: OHNE_TECHNIK, neigung: neigung(seed, n.schluessel, npcKampfwerte(n, false), n.art), fuehrung: Math.min(fuehrungHoechstens, n.p),
+    reflexe: kampfreflexe({ wendigkeit: npcAttribute(n).wendigkeit, gelassenheit: NPC_ARTWERTE[n.art].gelassenheit }),
+  };
 }
 
 // ---------------------------------------------------------------- Paarungen
@@ -158,37 +190,41 @@ export function gastkaempfer(seed: number, liga: Liga, schluessel: string, mitte
   return { art: gewaehlt, niveau: mittel, erfahrung: Math.round((e0 + e1) / 2), bindungO: 0, p, tagesform: 0, schluessel: `gast:${schluessel}` };
 }
 
-/** Ergebnis eines Kampfs zwischen zwei Gegnern: der erste antwortet, der zweite sagt an; dazu Bänder bzw. LP am Ende. */
-export function npcKampf(
-  seed: number, schluessel: string, antwortet: KampfNpc, sagtAn: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean,
-  ko?: { readonly antwortetHoeherGesetzt: boolean },
-): {
+/** Bänderkampf zwischen zwei Gegnern: der erste antwortet, der zweite sagt an; Wertungen und Bänder am Ende. */
+function npcKampf(seed: number, schluessel: string, antwortet: KampfNpc, sagtAn: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean): {
   readonly antwortet: number;
   readonly sagtAn: number;
   readonly baender: { readonly antwortet: number; readonly sagtAn: number };
-  readonly lp?: { readonly antwortet: number; readonly sagtAn: number };
-  readonly lpMax?: { readonly antwortet: number; readonly sagtAn: number };
-  readonly gaenge: number;
-  readonly sieger?: 'antwortet' | 'sagtAn';
 } {
-  const a: Kampfaufgabe = {
-    seed: aufgabenSeed(seed, `kampf:${schluessel}`),
-    eigen: kaempfer(npcKampfwerte(antwortet, mitTagesform), OHNE_TECHNIK),
-    gegner: npcAnsager(seed, sagtAn, fuehrungHoechstens, mitTagesform),
-    ...(ko ? { art: 'ko' as const } : {}),
-  };
+  const a = baenderkampf(
+    aufgabenSeed(seed, `kampf:${schluessel}`), kaempfer(npcKampfwerte(antwortet, mitTagesform), OHNE_TECHNIK),
+    npcGegner(seed, sagtAn, fuehrungHoechstens, mitTagesform),
+  );
   const z = simuliereKampf(a, erzeugePilot(Math.min(fuehrungHoechstens, antwortet.p), aufgabenSeed(seed, `pilot:${antwortet.schluessel}`)));
   const e = z.ergebnis!;
   return {
     antwortet: rundeErgebnis('kampf', e.wertung.eigen), sagtAn: rundeErgebnis('kampf', e.wertung.gegner),
     baender: { antwortet: z.eigen.baender, sagtAn: z.gegner.baender },
-    ...(ko ? {
-      lp: { antwortet: z.eigen.lp, sagtAn: z.gegner.lp },
-      lpMax: { antwortet: a.eigen.werte.lp, sagtAn: a.gegner.werte.lp },
-      sieger: koSieger(z, ko.antwortetHoeherGesetzt) === 'eigen' ? 'antwortet' as const : 'sagtAn' as const,
-    } : {}),
-    gaenge: z.gaenge.length,
   };
+}
+
+/** K.-o.-Kampf zwischen zwei Gegnern im Turnier: Sieger (0 der erste), Lebenspunkte am Ende und Dauer in Sekunden. */
+export function npcEchtzeitkampf(
+  seed: number, schluessel: string, npcs: readonly [KampfNpc, KampfNpc], fuehrungHoechstens: number, ersterHoeherGesetzt: boolean,
+): { readonly sieger: 0 | 1; readonly lp: readonly [number, number]; readonly lpMax: readonly [number, number]; readonly dauer: number } {
+  const [erster, zweiter] = npcs.map((n) => npcGegner(seed, n, fuehrungHoechstens, true)) as [Kampfgegnerdaten, Kampfgegnerdaten];
+  const grund = echtzeitkampf(aufgabenSeed(seed, `kampf:${schluessel}`), echtzeitKaempfer(erster, true), zweiter);
+  const a: Echtzeitaufgabe = { ...grund, eigen: { ...grund.eigen, finte: erster.neigung.finte } };
+  const z = spieleEchtzeit(a, erzeugeEchtzeitpilot(a, 'eigen', erster.fuehrung, aufgabenSeed(seed, `pilot:${npcs[0].schluessel}`)), gegnerPilot(a));
+  return {
+    sieger: koSiegerAus(z.sieger!, echtzeitWertung(a, z), ersterHoeherGesetzt) === 'eigen' ? 0 : 1,
+    lp: [z.eigen.lp, z.gegner.lp], lpMax: [a.eigen.werte.lp, a.gegner.werte.lp], dauer: kampfdauer(z.schritt),
+  };
+}
+
+/** Dauer eines K.-o.-Kampfs in Sekunden (eine Nachkommastelle) aus seinen Schritten. */
+export function kampfdauer(schritte: number): number {
+  return Math.round(10 * schritte / KAMPF_ECHTZEIT.schritteJeSekunde) / 10;
 }
 
 /** Ergebnis eines Gegners an einem Spieltag: Wertung ohne und mit verborgener Tagesform, Bänder am Ende (mit Tagesform). */
@@ -227,43 +263,97 @@ export function ligaFeld(
   return neu.map((x) => x!);
 }
 
-/** Kampfaufgabe des eigenen Drachen gegen einen Gegner (seine Kampfwerte, seine Handhabung). */
+// ---------------------------------------------------------------- Aufgaben
+
+/** Aufgabe eines Kampfs, je nach Kampfart (`art`): rundenweise um Bänder oder in Echtzeit bis zum K. o. */
+export type JedeKampfaufgabe = Kampfaufgabe | Echtzeitaufgabe;
+
+function baenderkampf(seed: number, eigen: Kaempfer, g: Kampfgegnerdaten): Kampfaufgabe {
+  return { art: 'baender', seed, eigen, gegner: { ...kaempfer(g.werte, g.handhabung), neigung: g.neigung, fuehrung: g.fuehrung } };
+}
+
+/** Kämpfer im K.-o.-Kampf. Finten gibt ihm die Aufgabe: Der Spieler täuscht selbst. */
+function echtzeitKaempfer(k: Pick<Kampfgegnerdaten, 'werte' | 'handhabung' | 'reflexe'>, buesst: boolean): EchtzeitKaempfer {
+  return {
+    werte: k.werte, reflexe: k.reflexe, kosten: kostenMit(KAMPF_ECHTZEIT.kosten, k.handhabung), auge: Math.max(0, k.handhabung.ruhigesAuge),
+    finte: 0, buesst,
+  };
+}
+
+/** Was der K.-o.-Kampf von einem Gegner braucht. */
+export type Echtzeitgegner = Omit<Kampfgegnerdaten, 'neigung'> & { readonly neigung: Pick<Neigung, 'finte'> };
+
+function echtzeitkampf(seed: number, eigen: EchtzeitKaempfer, g: Echtzeitgegner): Echtzeitaufgabe {
+  // Das Ruhige Auge hat nur der Spieler, wie im Bänderkampf
+  return { art: 'ko', seed, eigen, gegner: { ...echtzeitKaempfer(g, true), auge: 0, finte: g.neigung.finte, fuehrung: g.fuehrung } };
+}
+
+/** K.-o.-Kampf eines eigenen Drachen gegen einen Gegner. */
+export function eigenerEchtzeitkampf(seed: number, eigen: Pick<Kampfgegnerdaten, 'werte' | 'handhabung' | 'reflexe'>, gegner: Echtzeitgegner): Echtzeitaufgabe {
+  return echtzeitkampf(seed, echtzeitKaempfer(eigen, false), gegner);
+}
+
+/** Kampfaufgabe des eigenen Drachen gegen einen Gegner (seine Kampfwerte, seine Handhabung, seine Reflexe). */
 export function eigeneKampfaufgabe(
-  seed: number, schluessel: string, werte: Kampfwerte, handhabung: Handhabung, gegner: Kampfaufgabe['gegner'],
-  art?: Kampfart,
-): Kampfaufgabe {
-  return { seed: aufgabenSeed(seed, `kampf:${schluessel}`), eigen: kaempfer(werte, handhabung), gegner, ...(art ? { art } : {}) };
+  seed: number, schluessel: string, eigen: Pick<Kampfgegnerdaten, 'werte' | 'handhabung' | 'reflexe'>, gegner: Kampfgegnerdaten, art: Kampfart,
+): JedeKampfaufgabe {
+  const s = aufgabenSeed(seed, `kampf:${schluessel}`);
+  switch (art) {
+    case 'baender': return baenderkampf(s, kaempfer(eigen.werte, eigen.handhabung), gegner);
+    case 'ko': return eigenerEchtzeitkampf(s, eigen, gegner);
+    default: return art satisfies never;
+  }
+}
+
+/** Zweispieler-Übungskampf: Beide Drachen führt ein Mensch, zu gleichen Bedingungen. */
+export function alsZweispieler(a: JedeKampfaufgabe): JedeKampfaufgabe {
+  switch (a.art) {
+    case 'baender': return { ...a, zweispieler: true };
+    case 'ko': return { ...a, zweispieler: true, eigen: { ...a.eigen, auge: 0, buesst: true } };
+    default: return a satisfies never;
+  }
 }
 
 /**
  * Ein eigener Drache als ansagender Gegner (Übungskampf am Kampfring, Spieltest 2, Nr. 29): seine Kampfwerte und
  * Techniken, die Neigung aus seinem eigenen Wesen, geführt mit `fuehrung`.
  */
-export function eigenerAnsager(
-  seed: number, schluessel: string, werte: Kampfwerte, handhabung: Handhabung, wesen: { readonly aggression: number; readonly gelassenheit: number },
-  fuehrung: number,
-): Kampfaufgabe['gegner'] {
-  return { ...kaempfer(werte, handhabung), neigung: neigungMitWesen(seed, schluessel, werte, wesen), fuehrung };
+export function eigenerGegner(
+  seed: number, schluessel: string, werte: Kampfwerte, handhabung: Handhabung,
+  wesen: { readonly aggression: number; readonly gelassenheit: number; readonly wendigkeit: number }, fuehrung: number,
+): Kampfgegnerdaten {
+  return { werte, handhabung, neigung: neigungMitWesen(seed, schluessel, werte, wesen), fuehrung, reflexe: kampfreflexe(wesen) };
 }
 
-/**
- * Ein Kampf ohne Start (Entwicklerseite): der eigene Drache mit diesen Kampfattributen und Techniken gegen einen Gegner
- * der Art mit den Werten seiner Art (Niveau 1, ohne Erfahrung), geführt mit `fuehrung`. `finte` ersetzt, wie oft er
- * fintet (sonst aus dem Seed gezogen), damit sich Finten gezielt ausprobieren lassen.
- */
-export function probeKampfaufgabe(o: {
-  readonly seed: number; readonly eigen: Kampfattribute;
-  readonly handhabung?: Pick<Handhabung, 'vorstossKosten' | 'odemKosten' | 'ausweichenKosten' | 'ruhigesAuge'>;
-  readonly gegnerart: SpielArt; readonly fuehrung?: number; readonly finte?: number; readonly art?: Kampfart;
-}): Kampfaufgabe {
-  const npc: KampfNpc = { art: o.gegnerart, niveau: 1, erfahrung: 0, bindungO: 0, p: o.fuehrung ?? 0.5, tagesform: 0, schluessel: `probe:${o.gegnerart}` };
-  const gegner = npcAnsager(o.seed, npc, 1, false);
-  const finte = o.finte === undefined ? gegner.neigung.finte : Math.min(ANSAGE.finteHoechstens, Math.max(0, o.finte));
-  return {
-    seed: o.seed, eigen: kaempfer(kampfwerte(o.eigen), o.handhabung ?? OHNE_TECHNIK),
-    gegner: { ...gegner, neigung: { ...gegner.neigung, finte } },
-    ...(o.art ? { art: o.art } : {}),
+/** Ein Kampf ohne Start (Entwicklerseite, Tests): eigene Attribute und Techniken gegen einen Gegner aus den Artwerten. */
+export interface Probekampf {
+  readonly seed: number;
+  readonly eigen: Kampfattribute & { readonly gelassenheit?: number };
+  readonly handhabung?: Kampfhandhabung;
+  readonly gegnerart: SpielArt;
+  /** Faktor auf die Körperwerte des Gegners (sonst 1). */
+  readonly niveau?: number;
+  readonly fuehrung?: number;
+  /** Ersetzt, wie oft er fintet (sonst aus dem Seed gezogen), damit sich Finten gezielt ausprobieren lassen. */
+  readonly finte?: number;
+}
+
+function probegegner(o: Probekampf): Kampfgegnerdaten {
+  const npc: KampfNpc = {
+    art: o.gegnerart, niveau: o.niveau ?? 1, erfahrung: 0, bindungO: 0, p: o.fuehrung ?? 0.5, tagesform: 0, schluessel: `probe:${o.gegnerart}`,
   };
+  const g = npcGegner(o.seed, npc, 1, false);
+  const finte = o.finte === undefined ? g.neigung.finte : Math.min(ANSAGE.finteHoechstens, Math.max(0, o.finte));
+  return { ...g, neigung: { ...g.neigung, finte } };
+}
+
+export function probeKampfaufgabe(o: Probekampf): Kampfaufgabe {
+  return baenderkampf(o.seed, kaempfer(kampfwerte(o.eigen), o.handhabung ?? OHNE_TECHNIK), probegegner(o));
+}
+
+export function probeEchtzeitaufgabe(o: Probekampf): Echtzeitaufgabe {
+  const reflexe = kampfreflexe({ wendigkeit: o.eigen.wendigkeit, gelassenheit: o.eigen.gelassenheit ?? 50 });
+  return eigenerEchtzeitkampf(o.seed, { werte: kampfwerte(o.eigen), handhabung: o.handhabung ?? OHNE_TECHNIK, reflexe }, probegegner(o));
 }
 
 /**

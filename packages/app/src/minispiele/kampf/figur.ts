@@ -8,7 +8,7 @@
  * `kampfPaar` sagt: Der Odem des kürzeren reicht hinüber, jeder Vorstoß bis an den Gegner.
  */
 import type { Aussehen, FeinesZeichen, Kommando, Zeichen } from '@drachen/kern';
-import { BAND_FALL, type BandSeite, KAMPF_ZEICHEN, type KampfBewegung, kampfMasse, kampfPaar, kampfStellung, mische, weich } from '@drachen/darstellung';
+import { BAND_FALL, type BandSeite, KAMPF_BEWEGUNG, KAMPF_ZEICHEN, type KampfBewegung, kampfMasse, kampfPaar, kampfStellung, mische, weich } from '@drachen/darstellung';
 import { type SpielFigur, type Teilesatz, drachenSpielFigur } from '../../lib/drachenbilder.ts';
 import type { KampfGegner } from './gegner.ts';
 import { BAND_REIHENFOLGE, type Band } from './texte.ts';
@@ -17,7 +17,7 @@ import { BAND_REIHENFOLGE, type Band } from './texte.ts';
 export type Bewegungswunsch =
   | { readonly art: 'bereit' }
   /** Ansage: Haltung des groben Zeichens; das feine Zeichen kommt nach dem Anlauf dazu. */
-  | { readonly art: 'ansage'; readonly zeichen: Zeichen; readonly fein: FeinesZeichen | null }
+  | { readonly art: 'ansage'; readonly zeichen: Zeichen; readonly fein: FeinesZeichen | null; /** Finte im Echtzeit-Kampf: wie weit er sich schon wieder in den Stand gelöst hat (0–1). */ readonly geloest?: number }
   | { readonly art: 'ausfuehrung'; readonly kommando: Kommando }
   /** Nach gelungenem Ausweichen: der Schweifhieb, der das Band holt. */
   | { readonly art: 'konter' }
@@ -76,6 +76,12 @@ const KAMPFFIGUR_GROESSE = { breite: 720, hoehe: 440 } as const;
 /** So lange fliegt und fällt ein abgerissenes Band an der Figur; danach liegt es im Sand. */
 export const BAND_FAELLT = BAND_FALL;
 
+/** Wann eine Ausführung trifft (s ab ihrem Beginn): Der Echtzeit-Kampf streckt sie auf die Länge des Anlaufs. */
+export const HOEHEPUNKT: Readonly<Record<Kommando, number>> = {
+  vorstoss: KAMPF_BEWEGUNG.vorstoss.hoehepunkt, abwehr: KAMPF_BEWEGUNG.abwehr.hoehepunkt,
+  ausweichen: KAMPF_BEWEGUNG.ausweichen.hoehepunkt, odem: KAMPF_BEWEGUNG.odem.hoehepunkt,
+};
+
 /** Bewegung der Darstellung je Wunsch. */
 function bewegungFuer(w: Bewegungswunsch): KampfBewegung {
   switch (w.art) {
@@ -116,6 +122,7 @@ function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
     zeichne(ctx, w, t, haengen, seite, abriss) {
       let p = kampfStellung(f, bewegungFuer(w), t, { weite, fein: w.art === 'ansage' ? w.fein : null });
       if (w.art !== 'ansage' && w.art !== 'bereit' && t < UEBERGANG) p = mische(kampfStellung(f, 'kampfstand', t), p, weich(t / UEBERGANG));
+      if (w.art === 'ansage' && w.geloest) p = mische(p, kampfStellung(f, 'kampfstand', 0), weich(w.geloest));
       p.band = bandZustand(haengen, abriss);
       ctx.save();
       ctx.scale(s, s);

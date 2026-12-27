@@ -63,7 +63,7 @@ export const waechterSteinkreis = {
       wahl: [
         {
           text: 'Den wilden Wyvern herausfordern',
-          probe: { art: 'disziplin', kulisse: 'steinkreis', schwierigkeit: 42 },
+          probe: { art: 'disziplin', kulisse: 'steinkreis', schwierigkeit: 36 },
           ergebnis: {
             text: '{name} besteht im ehrlichen Kräftemessen. Der wilde Wyvern senkt anerkennend den Kopf, stößt sich vom Felsen ab und verschwindet im Nebel.',
             bindung: 3, erfahrung: { disziplin: 'kampf', wert: 1.5 }, schliesstAb: true,

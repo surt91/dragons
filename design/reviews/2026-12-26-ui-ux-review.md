@@ -52,7 +52,7 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 | A5 Schriften | Schriften der Oberfläche, unter 14 px Atkinson |
 | A7 Drachenschwanz | Bleibt am Bildrand angeschnitten: So steht der Drache in angemessener Größe da (gegen den Vorschlag, 2026-12-27) |
 | A8 Stallboxen | Dunkles Inneres mit Balken |
-| A8 Richter | Der Schaurichter mit den hochgehaltenen Tafeln gefällt und bleibt; er wirkt nicht schwebend. Der Kampfrichter verhält sich künftig wie er. Ein Versuch zeigt den Richter außerhalb des Bildes |
+| A8 Richter | Der Schaurichter mit den hochgehaltenen Tafeln gefällt und bleibt; er wirkt nicht schwebend. Der Kampfrichter verhält sich künftig wie er. Nach dem Versuch „außerhalb des Bildes“ (in der Schau zu eng) bleibt der Richter in beiden Spielen im Bild, und die Tafel im Kampf steht ganz oben 1,3 s statt 0,7 s (2026-12-27) |
 | A8 Karte lesen | Neue Kacheln malen |
 | A8 Knopffarben | Rot nur für die Haupthandlung, Grün nur zum Bestätigen in Rückfragen, „Schließen“ schlicht |
 

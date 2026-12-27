@@ -1,5 +1,5 @@
 <!--
-  Fuß des Steckbriefs, auf allen Seiten des Registers gleich: links das Alltägliche (Zuwendung, Futterplan, Vergleichen),
+  Fuß des Steckbriefs, auf allen Seiten des Registers gleich: links das Alltägliche (Zuwendung, Futterplan, Vergleichen, Foto),
   rechts „Abgeben …“ und „Schließen“. Hinter „Abgeben …“ stehen an Ort und Stelle Ruhestand, Vermitteln und Verkaufen,
   dahinter die Rückfrage. Den Schritt hält das Fenster (`schritt`), damit Esc und × ihn einzeln zurückgehen können.
   Haken: `data-steckbrief-fuss` (Schritt), `data-abgabe` (Weg).
@@ -25,7 +25,7 @@
 
 <script lang="ts">
   import {
-    halterFuerVermittlung, pruefeRuhestand, pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, type SichtbareInfo, unterwegs,
+    halterFuerVermittlung, pruefeFotoDrache, pruefeRuhestand, pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, type SichtbareInfo, unterwegs,
     verkaufeDrache, verkaufspreis, verkaufsRuf, vermittleDrache, vermittlungspreis,
   } from '@drachen/kern';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -103,6 +103,9 @@
       {/if}
       {#if info.ort !== null}
         <button class="knopf leise" type="button" data-vergleichen onclick={() => oberflaeche.oeffne({ art: 'vergleich', drachenId })}><Piktogramm name="waage" /> Vergleichen</button>
+      {/if}
+      {#if pruefeFotoDrache(s, drachenId) === null}
+        <button class="knopf leise" type="button" data-fotografieren onclick={() => oberflaeche.oeffne({ art: 'foto', drachenId })}><Piktogramm name="foto" /> Foto</button>
       {/if}
     </div>
     <div>

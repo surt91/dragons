@@ -12,7 +12,12 @@ import { type GelesenesPaket, erzeugeSpielstandPaket, leseSpielstandPaket } from
 
 /** Bietet einen Text als JSON-Datei zum Herunterladen an. */
 export function ladeHerunter(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  bieteAn(name, new Blob([text], { type: 'application/json' }));
+}
+
+/** Bietet eine Datei zum Herunterladen an. */
+export function bieteAn(name: string, inhalt: Blob): void {
+  const url = URL.createObjectURL(inhalt);
   const a = document.createElement('a');
   a.href = url;
   a.download = name;

@@ -93,6 +93,10 @@ export type FensterAuftrag =
   | { art: 'jahreswertung'; jahr?: number }
   /** `jahr`: aufgeschlagene Seite, sonst die jüngste. */
   | { art: 'chronik'; jahr?: number }
+  /** Fotomodus (ADR 0063): einen Drachen in Pose stellen und fotografieren. */
+  | { art: 'foto'; drachenId: string }
+  /** Fotoalbum (ADR 0063), optional bei einem Foto aufgeschlagen. */
+  | { art: 'album'; fotoId?: string }
   | { art: 'freieBox' }
   | { art: 'ei'; eiId: string }
   | { art: 'eierkiste' }
@@ -208,7 +212,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean | 'nurEsc' } = {
   abenteuerbuch: true, karte: true, werkbank: true, expedition: true,
   ausbau: true, bauplaene: true, steckbrief: true, vergleich: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
   halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, abschied: true, kinderstube: true,
-  standardtafel: true, jahreswertung: true, chronik: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
+  standardtafel: true, jahreswertung: true, chronik: true, foto: 'nurEsc', album: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
   geraet: true, geraete: true, codex: true, atelier: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true, gestuete: true,
   person: true, gesinde: true, haendler: true, geraetehaendler: true, kraemer: true, anschlagbrett: true, anlage: true, lehrauftrag: true,
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
@@ -249,7 +253,7 @@ const HAELT_AUF: { readonly [A in FensterArt]: string | null } = {
   anschlagbrett: null, anlage: null, lehrauftrag: null, uebungslauf: null, ergebnis: null, preisverleihung: null, post: null, brief: null,
   kalender: null, einraeumen: null, truhe: null, schubladenschrank: null, erinnerung: null, wandstueck: null, stueck: null, finanzen: null,
   notizbuch: null, rivale: null, rivalenVorstellung: null, pinnwand: null, aktenschrank: null, training: null, sonnenwiese: null, menue: null,
-  handbuch: null, chronik: null, hoffest: null, zuchttausch: null, besuch: null, szenario: null,
+  handbuch: null, chronik: null, foto: null, album: null, hoffest: null, zuchttausch: null, besuch: null, szenario: null,
 };
 
 /** Warum der Spieler an diesem Fenster gerade nicht vorbeikommt, sonst `null`. */
@@ -332,6 +336,8 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   standardtafel: (wert, zusatz) => ({ art: 'standardtafel', ...(istSpielArt(wert) ? { artId: wert } : {}), ...(zusatz ? { drachenId: zusatz } : {}) }),
   jahreswertung: (wert) => ({ art: 'jahreswertung', ...mitJahr(wert) }),
   chronik: (wert) => ({ art: 'chronik', ...mitJahr(wert) }),
+  foto: (wert) => (wert ? { art: 'foto', drachenId: wert } : null),
+  album: (wert) => (wert ? { art: 'album', fotoId: wert } : { art: 'album' }),
   freieBox: nurArt('freieBox'),
   ei: (wert, _, st) => {
     if (wert !== 'gelege') return wert ? { art: 'ei', eiId: wert } : null;

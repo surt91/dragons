@@ -22,6 +22,8 @@
  * - `zielschiessen`: der Stand `ausgebaut` bis zum übernächsten Festtag (ADR 0018): Schießmeister Konrad ist angestellt,
  *   am nächsten Festtag schoss ein Drache selbst geführt im Dorfschießen (Pokal, Jahreswertung, Ergebnis), heute ist er
  *   wieder im Zielschießen genannt und tritt selbst an
+ * - `schiessmeisterschaft`: der Stand `zielschiessen` weiter bis zur Meisterschaft im Zielschießen (ADR 0043): Ein Drache
+ *   ist in der Dorfliga genannt und tritt selbst an (Zwischenwertungen und Scheibenduell)
  * - `trainingsplatz`: der Stand `ausgebaut` mit Trainingsplatz (ADR 0022): Präsentationsring Stufe 1, Großer
  *   Flugparcours (Stufe 2), Schießstand nicht gebaut; Flugjockey Wendel hat einem Drachen eine Meistertechnik gelehrt
  *   (gelernt) und lehrt gerade einem zweiten die nächste (laufender Lehrauftrag)
@@ -84,11 +86,11 @@ import {
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
-  absoluteWoche, meisterschaftsWoche,
+  absoluteWoche, meisterschaftsWoche, naechsteMeisterschaft,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
-  'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
+  'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'schiessmeisterschaft', 'trainingsplatz', 'trophaeenzimmer',
   'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
@@ -552,6 +554,23 @@ function zielschiessen(): Demo {
   bericht = r.bericht ?? bericht;
   for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
   if (schuetze) s = selbstStart(s, schuetze, 'zielschiessen');
+  return { stand: s, bericht };
+}
+
+/** Vom Stand `zielschiessen` weiter bis zur Meisterschaft im Zielschießen; der erste Drache, der darf, tritt selbst an. */
+function schiessmeisterschaft(): Demo {
+  let { stand: s, bericht } = zielschiessen();
+  const ziel = naechsteMeisterschaft('zielschiessen', s.woche);
+  for (let i = 0; i < 24 && s.woche < ziel; i++) {
+    const r = bisFesttag(s);
+    s = r.stand;
+    bericht = r.bericht ?? bericht;
+  }
+  for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  for (const d of stallDrachen(s)) {
+    s = selbstStart(s, d.id, 'zielschiessen');
+    if (s.wettbewerb.offeneStarts.some((x) => x.drachenId === d.id)) break;
+  }
   return { stand: s, bericht };
 }
 
@@ -1143,7 +1162,7 @@ function grauschwingeDemo(): Demo {
 }
 
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
-  start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
+  start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, schiessmeisterschaft, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
   expedition: expeditionDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
   himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo,

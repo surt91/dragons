@@ -1,6 +1,6 @@
 # 0058 – Die Spielbühne füllt im Lauf den Bildschirm
 
-- Status: angenommen (Auftraggeber am 2026-12-26); Ringvorführung am 2026-12-27 abgenommen mit zwei Änderungen (kein Rahmen um die ganze Bühne, flacheres unteres Band); Rennen gebaut am 2026-12-27, Zielschießen und Kampf folgen
+- Status: angenommen (Auftraggeber am 2026-12-26); Ringvorführung am 2026-12-27 abgenommen mit zwei Änderungen (kein Rahmen um die ganze Bühne, flacheres unteres Band); Rennen und Zielschießen gebaut am 2026-12-27, der Kampf folgt
 - Datum: 2026-12-27
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [ADR 0046](0046-kein-zweiter-versuch.md) (Aufgeben mit Rückfrage bleibt)
 
@@ -28,6 +28,13 @@ In der Ringvorführung nahm das Bild 16 % des Bildschirms ein (1280 × 720), bei
 - **Die Streckenleiste liegt am oberen Bildrand**, die Wimpel der Gegner hängen an ihr. Im Band hätte sie eine zweite Zeile gebraucht. Tore, Brocken und Thermik beginnen darunter.
 - **Zustände stehen nur da, wenn sie gelten**, links oben im Bild, hinter dem eigenen Drachen, wo nichts mehr kommt. Jeder hat seine feste Zeile und steht mindestens so lange, dass man ihn lesen kann.
 - **Bedeckt** wird nur unten ein Streifen Boden (`BEDECKBAR` in `RennSpiel.svelte`).
+
+## Zielschießen (Wettbewerb, Meisterschaft, Proben, Übungslauf)
+
+- **Oben eine Zeile:** Sanduhr, Wind, Punkte und Platz bzw. Etappe, im Finale der Stand im Duell, in Proben „Ziele stehen noch“; rechts Pause, „Aufgeben“. Sanduhr und Wind stehen links und rücken nie. Ein sehr langer Name des Finalgegners wird gekürzt, ganz steht er auf dem Schild im Bild.
+- **Unten eine Zeile:** „Halten zum Laden“ und die Tasten.
+- **Die Zwischenwertung der Meisterschaft** liegt über dem Bild, ihr Knopf bekommt den Fokus. „Weiter“ im Band und Esc führen ebenso in die nächste Etappe.
+- **Bedeckt** wird nur unten ein schmaler Streifen unter dem Schussbrett (`BEDECKBAR` in `ZielSpiel.svelte`). Oben bleibt alles frei: Gegen den Abfall hält die Hand weit über die hängenden Ziele.
 
 ## Weitere Spiele
 

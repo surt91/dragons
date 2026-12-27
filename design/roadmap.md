@@ -42,7 +42,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   3. Oberfläche: Töne, Berührung, Zweispieler, Kampftempo in den Einstellungen
   4. Einbau in Turnier, beide Proben und Übungskampf; der rundenweise K.-o.-Zweig entfällt
 - **Sprachausgabe mit eigener Stimme je Figur** (Auftraggeber 2026-12-26: nach 1.0; [Konzept](vorschlaege/sprachausgabe.md)): Figuren sprechen beim Anklicken, Abenteuer und Briefe werden vorgelesen. Texte ohne Namen kommen immer aus mitgelieferten Aufnahmen; Texte mit Namen spricht der eigene ComfyUI-Server, ohne ihn die Aufnahme mit „dein Drache“
-  1. ~~Modell-Evaluation~~ (erledigt 2026-12-27: Qwen3-TTS, sechs Stimmen gewählt, [ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md)); offen: Stimmen der übrigen Figuren
+  1. ~~Modell-Evaluation~~ (erledigt 2026-12-27: Qwen3-TTS, Stimmen für alle 36 Sprecher gewählt, [ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md))
   2. Sprüche beim Anklicken
   3. Erzähler für die Abenteuer, wörtliche Rede mit der Stimme der Figur
   4. Briefe als Aufnahmen

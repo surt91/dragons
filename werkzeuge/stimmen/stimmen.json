@@ -34,5 +34,185 @@
     "text": "Grüß dich! Bleib ruhig stehen, die Bienen tun dir nichts. Ein bisschen Rauch, ein bisschen Geduld, dann läuft das schon. Schau, da vorne sitzt die Königin!",
     "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German village beekeeper, man around sixty, friendly rustic baritone, hearty and unhurried, a little raspy, chuckling warmth, native German speaker." },
     "gewaehlt": "Auftraggeber 2026-12-27, Runde 4"
+  },
+  "ricarda": {
+    "figur": "Ricarda Kaltfurt", "spielweise": "schnell, knapp, kühl, leicht spöttisch",
+    "text": "Zwölf Starts, neun Siege. Ich schreibe alles auf, auch deine. Du willst mich schlagen? Dann trainiere härter! Ich bin jeden Morgen vor Sonnenaufgang draußen.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "An ambitious German stable owner, woman of thirty-two, cool low mezzo, fast and precise, short sentences, a hint of mockery, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 2; nur in Stichproben gehört"
+  },
+  "ottilie": {
+    "figur": "Dr. Ottilie Silberquell", "spielweise": "lebhaft neugierig, denkt laut",
+    "text": "Interessant, höchst interessant! Siehst du diese Linie hier? Drei Generationen, und jedes Mal derselbe Schimmer. Warum nur? Das müssen wir genauer untersuchen.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A learned German lady around sixty, warm mid-range voice, lively curiosity, thinking aloud, small pauses before important words, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"
+  },
+  "jakob": {
+    "figur": "Jakob Wolkenweid", "spielweise": "sonnig, gemütlich, weich",
+    "text": "Ja, grüß dich! Setz dich her, der Most ist frisch gepresst. Meine Hummel ist heute Vorletzte geworden, und weißt du was? Sie hat gestrahlt wie die Sonne!",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A big-hearted young German countryman, thirty-three years old, soft round tenor, sunny and easygoing, medium slow pace, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 2; nur in Stichproben gehört"
+  },
+  "bertram": {
+    "figur": "Meister Bertram Glutgrund", "spielweise": "sehr langsam, wortkarg, leise, im Kern freundlich",
+    "text": "Setz dich. Das Feuer brennt. Fünfzig Jahre mache ich das, und ich lerne noch. Dein Drache steht gut. Den Rücken gerade halten. Mehr sage ich nicht.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "An old weathered German man, seventy-two years old, dark hoarse baritone, quiet, honest, hidden kindness, unhurried, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"
+  },
+  "merle": {
+    "figur": "Kundschafterin Merle", "spielweise": "praktisch, gleichmäßig, trockener Humor",
+    "text": "Riechst du das? In einer Stunde regnet es. Wir nehmen den oberen Weg, der ist länger, aber trocken. Und lass die Finger von den roten Beeren, ja?",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German scout and ranger, woman around thirty, warm grounded mezzo, dry humour, practical, steady medium pace, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 1; nur in Stichproben gehört"
+  },
+  "wendel": {
+    "figur": "Flugjockey Wendel", "spielweise": "leise, schnell, angespannt wie vor dem Rennen",
+    "text": "Spürst du den Wind? Der kommt von Westen, der trägt uns. Kopf runter, Flügel eng, und dann warten. Warten. Jetzt!",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A serious young German jockey, man of twenty-six, light dry tenor, quick and quiet, tense like before a race, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 2; nur in Stichproben gehört"
+  },
+  "ilka": {
+    "figur": "Flugjockey Ilka", "spielweise": "schnell und frech, tief statt schrill",
+    "text": "Hast du das gesehen? Zwei Sekunden unter der Bestzeit. Nicht reden, aufsteigen. Wer bremst, der verliert, so einfach ist das.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 6, "beschreibung": "A daring German racing pilot, woman around twenty-seven, low husky alto, fast and cheeky, speaking not shouting, low pitch, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 4; nur in Stichproben gehört"
+  },
+  "handlerin": {
+    "figur": "Schau-Handlerin Ammerland", "spielweise": "gelassen, fließend, anspruchsvoll, aber freundlich",
+    "text": "Kopf hoch, Schultern zurück, und jetzt langsam an den Richtern vorbei. Sehr schön! Siehst du, wie das Licht auf den Schuppen spielt? Genau so gewinnt man.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German ballet-mistress type, woman of thirty-five, silky low mezzo, composed, flowing pace, demanding but kind, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"
+  },
+  "konrad": {
+    "figur": "Schießmeister Konrad", "spielweise": "trocken, klar, abgemessen",
+    "text": "Ruhig. Ganz ruhig. Einatmen, halten, und erst dann das Feuer. Nicht hetzen. Ein Schuss, der sitzt, ist besser als zehn daneben.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A disciplined German instructor, man of fifty, dry firm voice, military clarity, measured pace, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 2; nur in Stichproben gehört"
+  },
+  "bruno": {
+    "figur": "Arenameister Bruno", "spielweise": "rau und bestimmt, ohne zu schreien",
+    "text": "Steh. Schau mich an. Angst hat jeder, das ist in Ordnung. Aber zurückweichen, das machen wir nicht. Noch einmal von vorn, und diesmal mit Herz.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 6, "beschreibung": "A German arena coach, man around forty-five, powerful rough bass voice, low pitch, commanding without shouting, big heart, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 4; nur in Stichproben gehört"
+  },
+  "rudi": {
+    "figur": "Talentspäher Rudi", "spielweise": "jung, flott, neugierig, etwas unsicher",
+    "text": "Oh, der da! Nein, warte, der andere! Der hat was, das sehe ich. Glaube ich jedenfalls. Darf ich noch einmal näher ran?",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A bright young German man, twenty years old, cheerful clear voice, curious, slightly unsure, quick pace, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 2; nur in Stichproben gehört"
+  },
+  "marga": {
+    "figur": "Talentspäherin Marga", "spielweise": "sachlich, genau, trocken",
+    "text": "Lass sehen. Schulter, gut. Atem, sehr gut. Die linke Schwinge zieht ein wenig, das hat dir niemand gesagt, oder? Ich sage es dir. Dafür bezahlst du mich.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A seasoned German expert, woman around fifty-five, firm low alto, matter-of-fact, exact, dry, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 1; nur in Stichproben gehört"
+  },
+  "hella": {
+    "figur": "Tierärztin Hella", "spielweise": "ruhig, zugewandt, aufmunternd",
+    "text": "Schhh, ist ja gut, mein Großer. Ich schaue nur kurz nach dem Flügel. Tut das weh? Nein? Prima. In drei Tagen fliegst du wieder, versprochen.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A caring young German vet, thirty-two years old, tender clear voice, calm, natural, encouraging, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"
+  },
+  "lorenz": {
+    "figur": "Farbkundler Lorenz", "spielweise": "genau, aber begeistert, wechselndes Tempo",
+    "text": "Halt, nicht bewegen! Dieses Licht! Siehst du das Kupfer unter dem Grün? Ganz zart, wie Herbstlaub im Wasser. Wunderbar. Ich brauche sofort meine Farbkarten.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A bookish German gentleman around forty-two, warm mid baritone, precise yet passionate, varied tempo, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"
+  },
+  "verena": {
+    "figur": "Anatomin Verena", "spielweise": "nüchtern, gleichmäßig, trockener Humor",
+    "text": "Hier, fühl mal. Das ist der Ansatz vom zweiten Flügelpaar. Verdeckt, aber da. Knochen lügen nicht. Menschen schon eher.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German anatomist, woman around forty-five, low sober alto, factual, even pace, dry humour, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 1; nur in Stichproben gehört"
+  },
+  "kaspar": {
+    "figur": "Krämer Kaspar", "spielweise": "lebhaft, verschmitzt, freundlich",
+    "text": "Komm nur herein. Seil? Habe ich. Laterne? Habe ich zwei. Und dieser Spaten hier, der hat schon meinem Großvater gedient. Fast wie neu.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 6, "beschreibung": "A sly but kind German trader, man around forty-eight, dark slightly rough baritone, lively rhythm, low pitch, never shouting, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 6; nur in Stichproben gehört"
+  },
+  "zahnrad": {
+    "figur": "Meister Zahnrad", "spielweise": "alt, pingelig, entzückt, kurze Sätze",
+    "text": "Moment, Moment, nicht anfassen! Das Rädchen hier läuft gegen das kleine, und das kleine treibt die Nadel. Hörst du es ticken? Tick, tick, tick. Herrlich!",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "An old German clockmaker, man around seventy-five, thin friendly aged tenor, fussy, delighted, quick little phrases, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 1; nur in Stichproben gehört"
+  },
+  "agathe": {
+    "figur": "Vermittlerin Agathe", "spielweise": "warm, überzeugend, saubere Pausen",
+    "text": "Einen Augenblick, ich habe da genau die Richtige für dich. Fleißig, pünktlich, und mit Drachen hat sie auch schon gearbeitet. Soll ich sie gleich rufen?",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A clever German office lady, woman of thirty-eight, smooth warm voice, persuasive, neat pauses, medium pace, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 2; nur in Stichproben gehört"
+  },
+  "siegelmann": {
+    "figur": "Frau Siegelmann", "spielweise": "förmlich, knapp, amtlich",
+    "text": "Name? Zwinger? Und bitte leserlich. Der Antrag kommt links auf den Stapel, die Gebühr rechts in die Schale. So. Und nun das Siegel. Ordnung muss sein.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A strict German registrar, woman around fifty-five, clipped dry alto, formal, exact, flat official intonation, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 1; nur in Stichproben gehört"
+  },
+  "malerin": {
+    "figur": "Malerin", "spielweise": "verträumt, verspielt, unregelmäßiger Rhythmus",
+    "text": "Bleib genau so! Das Licht fällt gerade so schön auf die Schuppen. Ein Tupfer Ocker, ein Hauch Gold … Ach, und jetzt hast du geblinzelt. Macht nichts!",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German painter, woman around thirty, dreamy warm mezzo, playful, irregular artistic rhythm, smiling, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 1; nur in Stichproben gehört"
+  },
+  "hollerbusch": {
+    "figur": "Hanne Hollerbusch", "spielweise": "langsam, leicht singend, freundlich brüchig",
+    "text": "Komm in den Garten, der Salbei blüht! Und tritt mir nicht auf den Kleinen, der schläft da unter dem Holunder. Riech mal, ist das nicht herrlich?",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "An old-fashioned German country woman around sixty-five, slightly cracked friendly voice, slow, sing-song, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"
+  },
+  "gerda": {
+    "figur": "Schmiedin Gerda", "spielweise": "tief, direkt, ruhig, trocken herzlich",
+    "text": "Tür zu, das Feuer zieht. So. Was soll es werden, Haken oder Hufeisen? Halt mal den Hammer. Schwer, was? Den schwinge ich seit zwanzig Jahren.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 6, "beschreibung": "A strong German blacksmith, woman around forty-five, very deep chest voice, low pitch, blunt and calm, dry warmth, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 4; nur in Stichproben gehört"
+  },
+  "anselm": {
+    "figur": "Pfarrer Anselm", "spielweise": "klangvoll, ruhig, mit Augenzwinkern",
+    "text": "Friede sei mit dir, tritt ein. Hörst du die Glocken? Gestern habe ich den Drachen aus der Arche Noah vorgelesen. Sie waren ganz still. Nun ja, fast.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A good-humoured German priest, man around fifty-five, sonorous full voice, calm, a twinkle in the eye, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"
+  },
+  "moosgrund": {
+    "figur": "Familie Moosgrund (die Mutter)", "spielweise": "weich, fröhlich, ein wenig müde",
+    "text": "Kinder, nicht so laut! Einer nach dem anderen! Ja, der Drache darf auch mitessen. Entschuldige, bei uns ist immer was los. Möchtest du Kuchen?",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A kind German farmer's wife, woman around thirty-five, soft natural voice, happy, a bit tired, medium pace, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"
+  },
+  "wiebke": {
+    "figur": "Kapitänin Wiebke Strand", "spielweise": "tief, rau, langsam rollend, nordisch ruhig",
+    "text": "Moin. Pack mit an, die Flut wartet nicht. Siehst du die Wolke da hinten? Die bringt Wind. Guten Wind. Also, Leinen los.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 6, "beschreibung": "A bold German sea captain, woman around sixty, deep raspy alto, low pitch, slow rolling rhythm, speaking calmly, warm authority, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 4; nur in Stichproben gehört"
+  },
+  "ole": {
+    "figur": "Hofgärtner Ole", "spielweise": "förmlich, gleichmäßig, höflich",
+    "text": "Vorsicht bitte, die Rosen sind frisch geschnitten. Diese hier heißt Königin der Nacht. Man muss ihr Zeit geben, wissen Sie. Wie einem jungen Drachen.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A dignified old German court servant, man around sixty-five, polished low voice, ceremonious, even pace, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 3; nur in Stichproben gehört"
+  },
+  "mathilde": {
+    "figur": "Dorflehrerin Mathilde", "spielweise": "sehr deutlich, aufmunternd",
+    "text": "Guten Morgen, Kinder! Wer weiß noch, wie viele Zehen ein Wyvern hat? Ja, Lotte? Richtig! Sehr gut aufgepasst. Und jetzt alle die Tafeln heraus.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German village teacher, woman around forty-five, clear friendly mezzo, very distinct articulation, encouraging, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 1; nur in Stichproben gehört"
+  },
+  "fritz": {
+    "figur": "Postmeister Fritz", "spielweise": "eilig, stolz, ohne zu rufen",
+    "text": "Eilpost. Drei Briefe, ein Paket, und das hier brummt. Was ist da drin? Ach, egal, unterschreiben. Ich muss über den Pass, bevor es schneit.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 6, "beschreibung": "A zealous German postman, man of forty-five, warm low baritone, rapid, proud, never shouting, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 5; nur in Stichproben gehört"
+  },
+  "koehler": {
+    "figur": "Der alte Köhler", "spielweise": "sehr alt, brüchig, langsam, murmelnd",
+    "text": "Wer ist da? Ach, Besuch. Selten hier oben. Setz dich, aber nicht auf den Meiler! Der glüht drinnen noch drei Tage. Man muss horchen, ob er schläft.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A very old German forest man, seventy-eight years old, cracked rough voice, slow, muttering, sudden urgency, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 2; nur in Stichproben gehört"
+  },
+  "fischerin": {
+    "figur": "Die Fischerin", "spielweise": "schlicht, erstaunt, ruhig",
+    "text": "Die Netze sind schon wieder leer, und zerrissen obendrein! Das war kein Hecht, sage ich dir. Da draußen ist etwas. Hast du die Lichter gesehen?",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German fisherwoman around forty, weather-worn mezzo, plain, astonished, natural coastal calm, native German speaker." },
+    "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 1; nur in Stichproben gehört"
   }
 }

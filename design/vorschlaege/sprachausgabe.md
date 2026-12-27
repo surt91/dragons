@@ -45,7 +45,7 @@ Vier Modelle mit Apache-2.0-Lizenz, dieselben fünf Texte, blind benotet vom Auf
 | [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | 3,2 | 2,12 % | 7 bis 8 s |
 | [MOSS-TTS Local v1.5](https://github.com/OpenMOSS/MOSS-TTS) (kleine Fassung) | 3,4 | 1,4 % (Fassung nicht genannt) | 6 s |
 
-In Runde 2 (nur noch Qwen und ZONOS3, je zwei Einstellungen) wählte er für Adelheid und den Erzähler blind beide Male Qwen3-TTS in der Standardeinstellung. In Runde 3 standen Jost, Rieke und der Erzähler fest, in Runde 4 Odila, Imker Bode und die Hörspielfassung.
+In Runde 2 (nur noch Qwen und ZONOS3, je zwei Einstellungen) wählte er für Adelheid und den Erzähler blind beide Male Qwen3-TTS in der Standardeinstellung. In Runde 3 standen Jost, Rieke und der Erzähler fest, in Runde 4 Odila, Imker Bode und die Hörspielfassung. Runde 5 brachte Entwürfe für die übrigen 30 Figuren; ausgewählt sind sie nach Messwerten und Porträt (ADR 0059, Punkt 4).
 
 **Was wir gelernt haben:**
 
@@ -56,7 +56,7 @@ In Runde 2 (nur noch Qwen und ZONOS3, je zwei Einstellungen) wählte er für Ade
 
 Ausgeschieden ohne Hörprobe: [Reverb-TTS](https://huggingface.co/software-mansion/Reverb-TTS) und [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) (nur nicht kommerziell), [Fish Audio S2 Pro und Drama 3](https://github.com/fishaudio/fish-speech) (Lizenz), [Chatterbox](https://github.com/resemble-ai/chatterbox) (eingestellt), [KugelAudio 0 Open](https://www.kugelaudio.com/en/articles/open-source-self-hosted-tts-models-2026) (kein Klonen).
 
-Aufnahmen und Hörseiten der vier Runden liegen lokal unter `input/stimmen-2026-12-27/`.
+Aufnahmen und Hörseiten der fünf Runden liegen lokal unter `input/stimmen-2026-12-27/`.
 
 ## Weitere Schritte
 

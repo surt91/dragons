@@ -68,7 +68,7 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `probebild.py`, `probeszenen.py` | Probebilder aus dem Export (dieselbe Darstellung wie die Bühne); Szenen und Worst-Case-Belegungen; Boxtür-Pose als Kopf-Ausschnitt des Drachen-Exports (`boxtuer_bauen`) |
 | `pruefen.py` | Überlappungsprüfung, Worst-Case-Probebilder, Farbigkeit (`--farbigkeit`) und Abschnittsnähte (`--naehte`) |
 | `app_liefern.py` | Lieferung in die App (Schlüssel der App, Ebenenpaare, `schattenVersatz`, In-situ-Anker, `FLICKEN`: bearbeitete Ausschnitte nur innerhalb eines Rechtecks zurück in einen Hintergrund); schreibt `<schlüssel>.herkunft.json` neben jedes gelieferte Bild |
-| `nachbessern.py` | **Nachbessern ohne neue Erzeugung**: rechnet Farbbrüche, Flickkanten und Störendes aus gelieferten Raumbildern heraus und schneidet die Fensterausblicke je Jahreszeit (`FENSTER`, Box und Labor). Aufträge als Daten (`AUFTRAEGE`), Ausgang ist die Git-Revision `VORHER`, damit ein zweiter Lauf nicht doppelt nachbessert. Erst `--aus <Ordner>` ansehen, dann `--liefern` und das Manifest neu schreiben. Wird ein Raumbild neu gemalt: Auftrag löschen, oder das neue Bild committen, die Revision in `NEU_GEMALT` eintragen und neu liefern |
+| `nachbessern.py` | **Nachbessern ohne neue Erzeugung**: rechnet Farbbrüche, Flickkanten und Störendes aus gelieferten Raumbildern heraus und schneidet die Fensterausblicke je Jahreszeit (`FENSTER`, Box und Labor). Aufträge als Daten (`AUFTRAEGE`), Ausgang ist die Git-Revision `VORHER`, damit ein zweiter Lauf nicht doppelt nachbessert. Erst `--aus <Ordner>` ansehen, dann `--liefern` und das Manifest neu schreiben. Wird ein Raumbild neu gemalt: Auftrag löschen, oder das neue Bild committen, die Revision in `NEU_GEMALT` eintragen und neu liefern. **Nadelbäume im Herbst sind grün** (Auftraggeber 2026-12-27), bunt werden nur Laubbäume und Büsche (`nadelbaeume_gruen`): Farbe und Kontrast kommen Stufe für Stufe von echten Fichten desselben Bilds; ein bloßer Farbton machte die Bäume flach und ließ orange Säume stehen. Was Laub ist, zeigen die anderen Jahreszeiten (im Winter kahl). Nach einer Änderung an der Übersicht `--ausblick <jahreszeit>`: schneidet die Fensterausblicke von Kontor, Box und Labor neu |
 | `ausbessern.py` | **Einzelne Schadstellen** gelieferter Raumbilder ausbessern, alles andere bleibt Pixel für Pixel stehen (Abschnitt „Ausbessern“) |
 | `szenen_nachliefern.py` | Szenenbilder der Abenteuer aus den Originalen bzw. neuen Rohbildern (`--neu <Ordner>`) in 1500 × 1000 px ausliefern, mit Herkunft |
 
@@ -181,8 +181,9 @@ Je Eintrag in `STELLEN` ein Ausschnitt der 2×-Fassung, eine Vorarbeit und ein U
 - **Der Rand des Ausschnitts ist nicht der Bildrand:** Nur am echten Bildrand geht die Maske ohne Auslauf hinaus.
 - **Im Spiel ansehen**, nicht nur den Ausschnitt: Eine Kante quer durch die Tapete fiel erst dort auf.
 - **Spätere Läufe anderer Werkzeuge** (`umzeichnen.py`, `abschnitte.py`, `einmalen.py`, `wandkarte_kontor.py`, `upscale_2x.py`) gehen von
-  ihren eigenen Vorlagen aus und bringen die alten Fehler zurück; danach `ausbessern.py liefern` wiederholen (nach neuer Malerei mit neuer
-  Revision in `VORHER`). `nachbessern.py --liefern` bricht bei ausgebesserten Bildern ab.
+  ihren eigenen Vorlagen aus und bringen die alten Fehler zurück; danach committen, die Revision in `NEU_GEMALT` eintragen und
+  `ausbessern.py erzeugen` und `liefern` wiederholen. `nachbessern.py --liefern` bricht bei ausgebesserten Bildern ab, außer mit
+  `--ausgebesserte-neu`.
 
 ### Neu aufbauen (Räume mit Maßstabsfehlern) und neue Bilder
 

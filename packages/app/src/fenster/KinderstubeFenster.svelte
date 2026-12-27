@@ -4,7 +4,7 @@
   Eigenheiten, Bindung, Potenzial (mit Knochenleuchte) – und die drei Wege mit ihren Folgen: behalten (braucht eine
   Box, sonst Notunterbringung), an einen Halter vermitteln (Erlös, Ruf, Briefe vom Halter) oder beim
   Händler verkaufen (voller Preis, man hört nichts mehr). Ohne Entscheidung zieht ein erwachsenes Jungtier nach der
-  Bedenkzeit in den Stall.
+  Bedenkzeit in den Stall. Ohne Jungtiere ein schmales Fenster mit dem Weg zum Paarungsbuch.
 -->
 <script lang="ts">
   import {
@@ -67,9 +67,9 @@
   }
 </script>
 
-<Fenster breite="voll" titel="Kinderstube" untertitel="{info.tiere.length} von {anzahl(info.plaetze, 'Platz', 'Plätzen')} belegt" onschliessen={schliessen}>
+<Fenster breite={tier ? 'voll' : 'schmal'} titel="Kinderstube" untertitel="{info.tiere.length} von {anzahl(info.plaetze, 'Platz', 'Plätzen')} belegt" onschliessen={schliessen}>
   {#if !tier || !d || !sicht}
-    <p>Die Kinderstube ist leer.<Info von="kinderstube" /></p>
+    <p data-kinderstube-leer>Hier wächst gerade kein Jungtier auf.<Info von="kinderstube" /></p>
   {:else}
     {#if info.tiere.length > 1}
       <div class="reiter" role="tablist" aria-label="Jungtiere">
@@ -190,7 +190,8 @@
   {/if}
   {#snippet fuss()}
     {#if d}<DrachenKopf aussehen={drachenAussehen(s, d.id)} groesse={40} />{/if}
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('bruthaus')}>Zum Bruthaus</button>
+    {#if tier}<button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('bruthaus')}>Zum Bruthaus</button>
+    {:else}<button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung' })}><Piktogramm name="herz" /> Paarungsbuch</button>{/if}
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>

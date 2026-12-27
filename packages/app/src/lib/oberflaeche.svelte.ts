@@ -7,9 +7,10 @@ import {
   type Ausfuehrung, type Brief, type Halt, type RivaleId, type RivalenErstbegegnung, laufenderAusflug, offenerSelbstStart, preiseAmFesttag,
   pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus, werteTurnierRundeAus,
 } from '@drachen/kern';
-import { type Aktion, type FensterAuftrag, type RaumId, danebenSchliesst, fensterSchluessel, haeltAuf, wegklickbar } from './fenster.ts';
+import { type Aktion, type FensterAuftrag, type RaumId, type SteckbriefReiter, danebenSchliesst, fensterSchluessel, haeltAuf, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
-import { navigation } from './navigation.svelte.ts';
+import { type Blaetterrichtung, blaetterziele } from './blaettern.ts';
+import { navigation, raumDerRoute } from './navigation.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
 import { bewegungReduziert, einstellungen } from './einstellungen.svelte.ts';
 import { klang } from './klang.ts';
@@ -53,6 +54,9 @@ class Oberflaeche {
   private abgewiesen = $state<string | null>(null);
   /** Was über dem obersten Fenster liegt und vor ihm zugeht (`meldeEbene`), oberstes zuletzt. */
   private ebenen: readonly (() => void)[] = [];
+
+  /** Aufgeschlagene Seite des obersten Steckbriefs (er meldet sie); Blättern nimmt sie mit. */
+  steckbriefReiter: SteckbriefReiter = 'steckbrief';
 
   constructor() {
     navigation.verbindeFenster({ offen: () => this.fenster.length, zurueck: () => this.zurueck() });
@@ -246,10 +250,51 @@ class Oberflaeche {
     return this.abgewiesen !== null && grund !== null ? `„${this.abgewiesen}“ geht gerade nicht: ${grund}` : null;
   }
 
-  /** Aktion eines Hotspots ausführen: Raum betreten oder Fenster öffnen. */
+  /** Aktion eines Hotspots ausführen: Raum betreten, Fenster öffnen oder in der Box blättern. */
   fuehreAus(a: Aktion): void {
-    if (a.art === 'raum') this.betrete(a.raum, a.parameter);
-    else this.oeffne(a.fenster);
+    switch (a.art) {
+      case 'raum': return this.betrete(a.raum, a.parameter);
+      case 'fenster': return this.oeffne(a.fenster);
+      case 'blaettern': return this.blaettereZu(a.drachenId);
+      default: return a satisfies never;
+    }
+  }
+
+  /** Der Drache, von dem aus man blättert: der des obersten Steckbriefs, ohne offenes Fenster der in der Box. */
+  private get aufgeschlagen(): string | null {
+    if (this.oben) return this.oben.art === 'steckbrief' ? this.oben.drachenId : null;
+    return this.dracheInDerBox;
+  }
+
+  private get dracheInDerBox(): string | null {
+    return raumDerRoute(navigation.route) === 'box' ? navigation.route.parameter ?? null : null;
+  }
+
+  /** Pfeiltaste in Box und Steckbrief; `false`, wenn es hier nichts zu blättern gibt. */
+  blaettere(richtung: Blaetterrichtung): boolean {
+    const von = this.aufgeschlagen;
+    // ein Erklärzettel über dem Steckbrief geht zuerst zu
+    if (von === null || this.ebenen.length > 0) return false;
+    const ziel = blaetterziele(spiel.stand, von).find((z) => z.richtung === richtung);
+    if (ziel) this.blaettereZu(ziel.drachenId);
+    return ziel !== undefined;
+  }
+
+  /**
+   * Zeigt in Box bzw. Steckbrief einen anderen Drachen. Der Steckbrief behält die aufgeschlagene Seite und schließt eine
+   * offene Rückfrage (er baut sich neu auf). Steht dahinter die Box desselben Drachen, blättert sie mit; jeder andere Raum
+   * bleibt. Der Verlauf des Browsers wächst dabei nicht (`navigation.blaettere`).
+   */
+  blaettereZu(drachenId: string): void {
+    const von = this.aufgeschlagen;
+    if (von === null) throw new Error('Blättern geht nur in der Box und im Steckbrief.');
+    this.status = null;
+    if (this.dracheInDerBox === von) navigation.blaettere('box', drachenId);
+    if (this.oben) {
+      const darunter = this.fenster.slice(0, -1).filter((f) => f.art !== 'steckbrief' || f.drachenId !== drachenId);
+      this.setzeStapel([...darunter, { art: 'steckbrief', drachenId, reiter: this.steckbriefReiter }]);
+    }
+    klang.spiele('blatt', einstellungen.ton);
   }
 
   betrete(raum: RaumId, parameter?: string): void {

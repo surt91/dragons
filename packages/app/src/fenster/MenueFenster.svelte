@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import {
-    SCHWIERIGKEIT_NAME, abwesenheitsGrund, eigeneDrachen, setzeAssistenzmodus, setzeOhneAbschied, sichtbareInfo, urkundeVon, zuchtnotizbuch,
+    SCHWIERIGKEIT_NAME, abwesenheitsGrund, drachenNachWohnort, setzeAssistenzmodus, setzeOhneAbschied, urkundeVon,
   } from '@drachen/kern';
   import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -43,14 +43,11 @@
   const atelierPortraets = $derived(reiter === 'spielstand' ? Object.keys(ladePortraets()).length : 0);
   const atelierDekos = $derived(Object.keys(atelierDeko.datensaetze).length);
 
-  /** Alle eigenen Drachen nach Wohnort; leere Wohnorte fehlen. */
-  const WOHNORTE = ['box', 'notunterbringung', 'kinderstube', 'bruthaus', 'sonnenwiese'] as const;
-  const wohnorte = $derived.by(() => {
-    if (reiter !== 'funktionen') return [];
-    const notizbuch = zuchtnotizbuch(s);
-    const drachen = eigeneDrachen(s).map((d) => ({ id: d.id, name: kurzname(d), ort: sichtbareInfo(s, d.id, notizbuch).ort, fort: abwesenheitsGrund(s, d.id) }));
-    return WOHNORTE.map((ort) => ({ ort, name: ortText({ ort, halter: null }).kurz, drachen: drachen.filter((d) => d.ort === ort) })).filter((w) => w.drachen.length > 0);
-  });
+  /** Alle eigenen Drachen nach Wohnort, in der Reihenfolge, in der auch Box und Steckbrief blättern. */
+  const wohnorte = $derived(reiter !== 'funktionen' ? [] : drachenNachWohnort(s).map(({ ort, drachen }) => ({
+    ort, name: ortText({ ort, halter: null }).kurz,
+    drachen: drachen.map((d) => ({ id: d.id, name: kurzname(d), fort: abwesenheitsGrund(s, d.id) })),
+  })));
 
   async function exportieren(): Promise<void> {
     exportiert = true;
@@ -204,6 +201,7 @@
         <dt><kbd>Tab</kbd> / <kbd>Enter</kbd></dt><dd>Dinge im Raum anwählen und benutzen</dd>
         <dt><kbd>H</kbd></dt><dd>alle Hotspots hervorheben, auf der Übersicht mit Namen</dd>
         <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>in breiten Räumen zur Seite blicken</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>in Box und Steckbrief: voriger bzw. nächster Drache</dd>
         <dt><kbd>Esc</kbd></dt><dd>Fenster schließen bzw. zurück</dd>
         <dt><kbd>W</kbd></dt><dd>„Weiter“: die Zeit läuft bis zum nächsten Halt</dd>
         <dt><kbd>Umschalt</kbd> + <kbd>W</kbd></dt><dd>nur eine Woche weiter</dd>

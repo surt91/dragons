@@ -17,7 +17,7 @@ import { mitLebensbuch } from './drachenleben.ts';
 import { festtageImJahr, imWettbewerb, mitFesttag } from './festtage.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, aussehenVon, festerZufall, fuelleText, hauptart, idNummer, istZuchtreif, kalender,
-  lebensphase, lebtInDerLinie, mitDrache, phaenotypVon, unterbringung,
+  lebensphase, lebtInDerLinie, mitDrache, phaenotypVon, unterbringung, type Wohnort, wohnortVon,
 } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
 import { zuchtRuf } from './wettbewerb.ts';
@@ -159,7 +159,7 @@ export function halterBriefe(stand: Spielstand): { stand: Spielstand; ereignisse
 
 // ---------------------------------------------------------------- Abfrage: die eigene Linie
 
-export type LinienOrt = 'box' | 'notunterbringung' | 'bruthaus' | 'kinderstube' | 'sonnenwiese' | 'halter' | 'verabschiedet';
+export type LinienOrt = Wohnort | 'halter' | 'verabschiedet';
 
 export interface LinienEintrag {
   readonly id: string;
@@ -218,9 +218,7 @@ export function zuchtbuch(stand: Spielstand): LinienEintrag[] {
       const ende = d.status === 'verabschiedet' ? lebensende(d) : null;
       const bezug = ende ?? stand.woche;
       const phase = lebensphase(d, bezug);
-      const ort: LinienOrt = d.status === 'verabschiedet' ? 'verabschiedet' : d.status === 'halter' ? 'halter'
-        : d.status === 'ruhestand' ? 'sonnenwiese' : phase === 'schluepfling' ? 'bruthaus' : d.kinderstube ? 'kinderstube'
-          : u.notunterbringung.includes(d.id) ? 'notunterbringung' : 'box';
+      const ort: LinienOrt = d.status === 'verabschiedet' ? 'verabschiedet' : d.status === 'halter' ? 'halter' : wohnortVon(d, phase, u);
       const h = d.beiHalter ? HALTER.find((x) => x.id === d.beiHalter!.id) : undefined;
       const eingetragen = istEingetragen(stand, d.id);
       const alter = alterInWochen(d, bezug);

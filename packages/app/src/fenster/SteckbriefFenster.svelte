@@ -26,6 +26,8 @@
   import Info from '../lib/komponenten/Info.svelte';
   import { gibtBild } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
+  import Blaetterpfeile from '../lib/komponenten/Blaetterpfeile.svelte';
+  import { blaetterziele } from '../lib/blaettern.ts';
   import Wunschzielmarke from '../lib/komponenten/Wunschzielmarke.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -48,8 +50,13 @@
   $effect.pre(() => {
     reiter = start;
   });
+  $effect(() => {
+    oberflaeche.steckbriefReiter = reiter;
+  });
 
   const s = $derived(spiel.stand);
+  /** Voriger und nächster Drache des Gestüts; ohne sie hat der Kopf keine Pfeile. */
+  const blaettern = $derived(blaetterziele(s, drachenId));
   /** Titel, die der Drache heute trägt (Meister bis zur nächsten Meisterschaft derselben Disziplin und Liga, Champion), der wichtigste zuerst (Spieltest 2, Nr. 20). */
   const titel = $derived(ehrentitel(s, drachenId));
   const info = $derived(s.drachen[drachenId] ? sichtbareInfo(s, drachenId, zuchtnotizbuch(s)) : undefined);
@@ -379,6 +386,7 @@
       <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId })}><Piktogramm name="buch" /> Linie im Zuchtbuch</button>
       <p class="klein leise">Kennzeichen {info.kennzeichen}{info.ort ? ` · wohnt: ${{ box: 'im Stall', notunterbringung: 'in der Notunterbringung', bruthaus: 'im Bruthaus', kinderstube: 'in der Kinderstube', sonnenwiese: 'auf der Sonnenwiese', halter: info.halter ? `bei ${info.halter.name} in ${info.halter.ort}` : 'bei einem Halter' }[info.ort]}` : ''}</p>
     {/if}
+    {#snippet titelknoepfe()}<Blaetterpfeile ziele={blaettern} />{/snippet}
     {#snippet fuss()}<SteckbriefFuss {drachenId} {info} bind:schritt={abgabe} />{/snippet}
   </Fenster>
 {:else}

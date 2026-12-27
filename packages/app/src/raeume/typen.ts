@@ -397,12 +397,14 @@ export interface Schild {
   /** Mitte des Schilds; beim Fähnchen die Aufhängung (Mitte der Oberkante). */
   readonly x: number;
   readonly y: number;
+  /** Leer beim `pfeil`: Dort nennt der Hotspot das Ziel. */
   readonly text: string;
   readonly klein?: string;
   /** `faehnchen`: Stoffanhänger unter einem Namensschild mit dem Zustand des Drachen (Stall). */
-  readonly art?: 'messing' | 'holz' | 'leer' | 'warnung' | 'faehnchen';
+  /** `pfeil`: kleines Etikett mit einem Zeichen statt Text (Box: zum vorigen und nächsten Drachen). */
+  readonly art?: 'messing' | 'holz' | 'leer' | 'warnung' | 'faehnchen' | 'pfeil';
   /** Piktogramm vor dem Text. */
-  readonly zeichen?: 'karte' | 'verband' | 'pokal';
+  readonly zeichen?: 'karte' | 'verband' | 'pokal' | 'pfeilLinks' | 'pfeilRechts';
   readonly rosetten?: readonly ('gold' | 'silber' | 'bronze')[];
   /** Steht nur da, solange alle Hotspots gezeigt werden (Taste H): Ortsnamen der Übersicht. */
   readonly nurMitHotspots?: true;

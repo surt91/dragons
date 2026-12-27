@@ -29,13 +29,15 @@
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
   import { BUEHNE } from '../raeume/typen.ts';
   import { begrenzeBlick as begrenzen, blickFuer as blickFuerSicht, blickGrenzen, randRichtung as randRichtungSicht, reserveSeiten, wandert } from '../lib/komponenten/buehnenpassung.ts';
-  import type { Aktion } from '../lib/fenster.ts';
+  import type { Aktion, RaumId } from '../lib/fenster.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
   import { EINLAGEN } from './einlagen.ts';
 
   interface Props {
     szene: Szene;
+    /** Parameter der Route (Box: der Drache). */
+    parameter?: string;
     /** CSS-Pixel je Bühnenpixel (für die Pixeldichte der Drachenbilder). */
     skala: number;
     onaktion: (a: Aktion) => void;
@@ -52,7 +54,7 @@
     tutorialZiel?: (aktion: Aktion) => boolean;
   }
 
-  let { szene, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite, ruht = false, tutorialZiel }: Props = $props();
+  let { szene, parameter, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite, ruht = false, tutorialZiel }: Props = $props();
 
   /** Seitenreserve des Raumbilds (Bühnenpixel links und rechts über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
   const reserve = $derived(szene.variante.seitenreserve ?? 0);
@@ -66,7 +68,7 @@
   const maxBlick = (breite: number): number => blickGrenzen(breite, reserve, sicht).max;
   const minBlick = (breite: number): number => blickGrenzen(breite, reserve, sicht).min;
   const randRichtung = (x: number, breite: number): -1 | 0 | 1 => (breite > BUEHNE.breite ? randRichtungSicht(x, breite, reserve, sicht) : 0);
-  const blickFuer = (b: number, x0: number, x1: number, breite: number): number => (breite > BUEHNE.breite ? blickFuerSicht(b, x0, x1, breite, reserve, sicht) : (breite - sicht) / 2);
+  const blickFuer = (b: number, x0: number, x1: number, breite: number, rand?: number): number => (breite > BUEHNE.breite ? blickFuerSicht(b, x0, x1, breite, reserve, sicht, rand) : (breite - sicht) / 2);
   const panorama = $derived(kernPanorama && wandert(szene.breite, reserve, sicht));
 
   let buehne = $state<HTMLElement | null>(null);
@@ -86,7 +88,7 @@
   const BLENDE_FRIST_MS = 6000;
 
   const dichte = $derived(Math.min(2.5, Math.max(1, Math.round(skala * Math.max(1, globalThis.devicePixelRatio || 1) * 2) / 2)));
-  const ort = $derived(`${szene.raum}|${szene.variante.id}|${szene.titel}`);
+  const ort = $derived(`${szene.raum}|${parameter ?? ''}|${szene.variante.id}|${szene.titel}`);
   const lageSchluessel = (id: string, raumOrt = ort): string => `${raumOrt}|${id}`;
   const figurenIds = $derived(szene.objekte.filter((o) => o.art === 'drache' || o.art === 'ei').map((o) => o.id));
   const fertigeFiguren = $derived(figurenIds.filter((id) => lageSchluessel(id) in lagen).length);
@@ -94,27 +96,59 @@
   const ladeProzent = $derived(figurenIds.length > 0 ? Math.max(0, Math.min(100, Math.round((fertigeFiguren / figurenIds.length) * 100))) : 100);
 
   /**
-   * Blick beim Betreten: Räume ohne Panorama mittig; im Panorama `?blick=` (0 … 1, nur der erste Raum), sonst die
-   * Mitte laut Raumdaten (`blickStart`), sonst beim ersten Raum der linke Rand und danach die Mitte.
+   * Blick beim Betreten: Räume ohne Panorama mittig; im Panorama `?blick=` (0 … 1, nur der erste Raum), sonst der
+   * Ausschnitt, mit dem man den Raum in dieser Sitzung verlassen hat, sonst die Mitte laut Raumdaten (`blickStart`),
+   * sonst beim ersten Raum der linke Rand und danach die Mitte. Wer aus einer Box kommt, sieht dabei immer deren Tür.
    */
   function anfangsBlick(erst: boolean): number {
     if (szene.breite <= BUEHNE.breite) return (szene.breite - sicht) / 2;
     const g = blickGrenzen(szene.breite, reserve, sicht);
     if (erst && startBlick !== undefined) return g.min + startBlick * (g.max - g.min);
+    const gemerkt = verlasseneBlicke.get(szene.raum);
+    if (gemerkt !== undefined) return gemerkt;
     if (szene.variante.blickStart !== undefined) return szene.variante.blickStart - sicht / 2;
     return erst ? g.min : (szene.breite - sicht) / 2;
   }
 
+  /** Je Panorama der Blick, mit dem man es verlassen hat; nur für diese Sitzung, nicht im Spielstand. */
+  const verlasseneBlicke = new Map<RaumId, number>();
+  type Aufenthalt = { readonly raum: RaumId; readonly parameter: string | undefined; readonly breite: number };
+  let hier: Aufenthalt | null = null;
+
+  /** Blick beim Betreten von `davor` aus; kam man aus der Box eines Drachen, ist seine Tür ganz im Bild. */
+  function blickBeimBetreten(davor: Aufenthalt | null): number {
+    const start = begrenzeBlick(anfangsBlick(davor === null), szene.breite);
+    if (davor?.parameter === undefined) return start;
+    const tuer = szene.flaechen.find(({ hotspot: { aktion: a } }) => {
+      switch (a.art) {
+        case 'raum': return a.raum === davor.raum && a.parameter === davor.parameter;
+        // die leere Box eines Drachen, der unterwegs ist: Ihre Tür öffnet den Steckbrief
+        case 'fenster': return a.fenster.art === 'steckbrief' && a.fenster.drachenId === davor.parameter;
+        case 'blaettern': return false;
+        default: return a satisfies never;
+      }
+    });
+    if (!tuer) return start;
+    const r = polygonRahmen(tuer.punkte);
+    return blickFuer(start, r.x0, r.x1, szene.breite, 0);
+  }
+
   // Raumwechsel: Blick zurücksetzen, Blende halten, bis alle Figuren der Szene ihr Standbild gemeldet haben
-  let ersterRaum = true;
   let blendeLauf = 0;
   $effect(() => {
     void ort;
     untrack(() => {
-      blick = begrenzeBlick(anfangsBlick(ersterRaum), szene.breite);
+      const davor = hier;
+      if (davor && davor.breite > BUEHNE.breite) verlasseneBlicke.set(davor.raum, blick);
+      hier = { raum: szene.raum, parameter, breite: szene.breite };
+      blick = blickBeimBetreten(davor);
       aktiv = null;
       richtung = 0;
-      if (!ersterRaum) {
+      // Beim Blättern bleibt der Pfeil unter Maus und Fokus, er nennt jetzt aber den nächsten Drachen
+      const unter = buehne?.querySelector<HTMLElement>('[data-buehne-schild][data-hotspot]:is(:hover, :focus)')?.dataset['buehneSchild'];
+      const schild = schilder.find((s) => s.id === unter);
+      if (schild) schildAktiv(schild, true);
+      if (davor) {
         blendeLauf++;
         const lauf = blendeLauf;
         const reduziert = bewegungReduziert();
@@ -135,7 +169,6 @@
           }
         }
       }
-      ersterRaum = false;
     });
   });
 
@@ -585,7 +618,7 @@
           }}
         >
           {#if s.zeichen}<Piktogramm name={s.zeichen} />{/if}
-          <span class="schild-text">{s.text}</span>
+          {#if s.text}<span class="schild-text">{s.text}</span>{/if}
           {#if s.klein}<small>{s.klein}</small>{/if}
           {#if s.rosetten?.length}
             <span class="rosetten" data-buehne-rosetten aria-hidden="true">

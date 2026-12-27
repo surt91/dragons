@@ -143,6 +143,10 @@ export {
   freieNester, freieWiesenplaetze, unterbringung, drachenNachWohnort, nachbardrachen, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
   geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, darfInRennklasse, pruefeRufname, type Kalenderdatum, type Unterbringung, type NestBelegung,
 } from './grundlagen.ts';
+/** Sprachausgabe (ADR 0059): welche Aufnahme zu welchem Text gehört und die Liste aller Sprechtexte. */
+export { STIMMEN, type StimmeId } from './daten/stimmen.ts';
+export { aufnahmeId, aufnahmen, sprechfassung, type Sprechtext } from './sprechen.ts';
+export { alleSprechtexte, sprichGesuch, type SprechtextEintrag } from './sprechtexte.ts';
 export { neuesSpiel, pruefeNeuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen, type Gruenderwahl } from './neues-spiel.ts';
 /** Gründung (ADR 0031): Urkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt. */
 export {

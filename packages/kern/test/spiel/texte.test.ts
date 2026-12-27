@@ -22,7 +22,8 @@ import { ehrengastKandidat, aendereDrache, fuegeTierHinzu, leeresGestuet, reich,
 
 /** Wörter ohne Briefschluss (Grußformel und Name in den letzten beiden Zeilen eines Absatzes zählen mit). */
 function woerter(text: string): number {
-  return text.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+  // Was hinter `|` im Platzhalter steht, sagt nur die Aufnahme (ADR 0059)
+  return text.replace(/\{(\w+)\|[^}]*\}/g, '{$1}').split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
 }
 
 /** Sätze: Satzzeichen, auf die ein Großbuchstabe oder das Ende folgt (Doppelpunkte zählen nicht). */

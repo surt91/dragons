@@ -138,7 +138,7 @@ export const netzdieb = {
           text: '{name} spielen lassen',
           oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
           ergebnis: {
-            text: '{name} spielt mit dem Kleinen im Becken; zum Abschied schenkt er {name} eine grüne Kugel. Am Morgen hängen alle Netze am Steg, und die Fischer raunen vom kalten Licht im Leuchtturm.',
+            text: '{name} spielt mit dem Kleinen im Becken; zum Abschied schenkt er {name|deinem Drachen} eine grüne Kugel. Am Morgen hängen alle Netze am Steg, und die Fischer raunen vom kalten Licht im Leuchtturm.',
             bindung: 3, stimmung: 2, fundstueck: 'glaskugel', beiname: 'gezeitenfreund', geruecht: 'laterne', schliesstAb: true,
           },
         },

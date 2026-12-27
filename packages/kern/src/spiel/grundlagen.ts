@@ -612,7 +612,8 @@ export function aufzaehlung(namen: readonly string[]): string {
 
 /**
  * Füllt die Platzhalter eines Spieltexts: `{name}` (Rufname, bei unbenannten Schlüpflingen der Platzhaltername), `{er}`/`{Er}` (er/sie), `{ihn}` (ihn/sie), `{ihm}`
- * (ihm/ihr) nach dem Geschlecht des Drachen, dazu beliebige weitere aus `extra` (z. B. `{festtag}`).
+ * (ihm/ihr) nach dem Geschlecht des Drachen, dazu beliebige weitere aus `extra` (z. B. `{festtag}`). Was hinter einem `|`
+ * steht (`{name|deinem Drachen}`), sagt nur die Aufnahme (`sprechfassung`).
  */
 export function fuelleText(
   text: string, d: (Pick<Drache, 'rufname' | 'geschlecht'> & Partial<Pick<Drache, 'name' | 'benannt'>>) | null, extra: Readonly<Record<string, string>> = {},
@@ -623,7 +624,7 @@ export function fuelleText(
     ...(d ? { name: d.benannt === false && d.name ? d.name : d.rufname, er: w ? 'sie' : 'er', Er: w ? 'Sie' : 'Er', ihn: w ? 'sie' : 'ihn', ihm: w ? 'ihr' : 'ihm' } : {}),
     ...extra,
   };
-  return text.replace(/\{(\w+)\}/g, (ganz, k: string) => werte[k] ?? ganz);
+  return text.replace(/\{(\w+)(?:\|[^}]*)?\}/g, (ganz, k: string) => werte[k] ?? ganz);
 }
 
 /** Merkt ein Ereignis aus einer Aktion des Spielers (z. B. einem besonderen Tag) für den Brief über den Zeitraum. */

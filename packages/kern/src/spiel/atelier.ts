@@ -5,8 +5,10 @@
  */
 import { ATELIER_BRIEF, DEKO_RAUM_AKKUSATIV } from './daten/atelier.ts';
 import { GEBAEUDE, KOSTEN } from './daten/wirtschaft.ts';
-import { gebaeudeStufe } from './grundlagen.ts';
+import { fuelleText, gebaeudeStufe } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichAtelierbrief } from './sprechtexte.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import {
   type AtelierAuftrag, type AtelierBriefziel, type AtelierDekoEintrag, type DekoRaumId, type GebaeudeId, type Spielstand,
@@ -88,8 +90,8 @@ function schreibeAtelierBrief(stand: Spielstand, ziel: AtelierBriefziel, name: s
   const t = ATELIER_BRIEF.anlass[ziel.art];
   return schreibeBrief(stand, {
     art: 'atelier', absender: ATELIER_BRIEF.absender, betreff: t.betreff.replace('{name}', name),
-    text: `${t.text.replace('{name}', name)}\n\n${briefschluss(ATELIER_BRIEF.gruss, ATELIER_BRIEF.absender)}`,
-    atelier: ziel, ...(folgen.length > 0 ? { folgen } : {}), ...(drachenId ? { drachenId } : {}),
+    text: `${fuelleText(t.text, null, { name })}\n\n${briefschluss(ATELIER_BRIEF.gruss, ATELIER_BRIEF.absender)}`,
+    atelier: ziel, aufnahmen: aufnahmen(sprichAtelierbrief(ziel.art)), ...(folgen.length > 0 ? { folgen } : {}), ...(drachenId ? { drachenId } : {}),
   });
 }
 

@@ -2,7 +2,7 @@ import type { AbenteuerDef } from '../abenteuerketten.ts';
 
 /** Brief von Odila nach dem Öffnen der Wächterhalle (Grauschwinge-Überarbeitung 2026-12-12). */
 const BRIEF_ODILA_GEWOELBE = {
-  absender: 'Odila vom Bergsee',
+  absender: 'Odila vom Bergsee', stimme: 'odila',
   betreff: 'Das alte Gewölbe unter deinem Haus',
   text: 'Meine Dohle brachte deine Nachricht noch vor der Dämmerung. Also standen die sieben Sockel all die Jahre genau unter deinem Dach.\n\nDie alte Nebenwarte hat ihren Wächter nie vergessen. Jedes Bannstück, das du birgst und löst, findet dort nun seinen würdigen Platz.\n\nMit dankbarem Gruß\nOdila vom Bergsee',
 } as const;
@@ -124,7 +124,7 @@ export const vergessenesGewoelbe = {
         {
           text: 'Still an den Sockeln entlanggehen',
           ergebnis: {
-            text: 'Schritt für Schritt gehst du mit {name} an den sieben Sockeln vorbei. Die Halle des Wächters wartet nun hinter dem Tor im Trophäenzimmer auf die Bannstücke des Fahlen.',
+            text: 'Schritt für Schritt gehst du mit {name|deinem Drachen} an den sieben Sockeln vorbei. Die Halle des Wächters wartet nun hinter dem Tor im Trophäenzimmer auf die Bannstücke des Fahlen.',
             bindung: 3, stimmung: 1, brief: BRIEF_ODILA_GEWOELBE, schliesstAb: true,
           },
         },

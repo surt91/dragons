@@ -116,7 +116,7 @@ export const gefallenerStern = {
           text: 'Das Eis weghauchen',
           oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 40 },
           ergebnis: {
-            text: 'Ein einziger warmer Atemstoß von {name} lässt das klare Eis wie Tau zerfließen. Sternenstein und Splitter liegen frei.',
+            text: 'Ein einziger warmer Atemstoß von {name|deinem Drachen} lässt das klare Eis wie Tau zerfließen. Sternenstein und Splitter liegen frei.',
             bindung: 3, stimmung: 2, schliesstAb: true,
           },
         },

@@ -86,7 +86,7 @@ export const lichterfest = {
         {
           text: 'Für {name}',
           ergebnis: {
-            text: 'Du stellst das Licht zwischen die Vorderpranken von {name}. {Er} rührt sich nicht; die Kinder gehen im Bogen um euch herum und flüstern.',
+            text: 'Du stellst das Licht zwischen die Vorderpranken von {name|deinem Drachen}. {Er} rührt sich nicht; die Kinder gehen im Bogen um euch herum und flüstern.',
             bindung: 4, stimmung: 2, fundstueck: 'kerzenstumpf', schliesstAb: true,
           },
         },

@@ -55,7 +55,7 @@ export const kaltesLicht = {
         {
           text: 'Die Laterne vorsichtig anhauchen',
           ergebnis: {
-            text: 'Du hältst die Laterne ans offene Bogenfenster, und ein kleiner warmer Hauch von {name} lässt erste Tropfen vom Glas perlen. Oben in der Galerie lässt sich das Eis lösen.',
+            text: 'Du hältst die Laterne ans offene Bogenfenster, und ein kleiner warmer Hauch von {name|deinem Drachen} lässt erste Tropfen vom Glas perlen. Oben in der Galerie lässt sich das Eis lösen.',
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
@@ -88,7 +88,7 @@ export const kaltesLicht = {
         {
           text: 'Die Laterne mitnehmen',
           ergebnis: {
-            text: 'Du packst die Laterne sorgsam ein und steigst den Turm hinab zu {name}. Zu Hause wird sich zeigen, was ihr fehlt.',
+            text: 'Du packst die Laterne sorgsam ein und steigst den Turm hinab zu {name|deinem Drachen}. Zu Hause wird sich zeigen, was ihr fehlt.',
             bindung: 2, schliesstAb: true,
           },
         },
@@ -108,7 +108,7 @@ export const kaltesLicht = {
           text: 'Den Frost mit Odem tauen',
           oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 35 },
           ergebnis: {
-            text: 'Von der offenen Brüstung draußen lässt ein ruhiger, warmer Atemzug von {name} den Frost perlen. Der Docht bleibt dunkel, aber nun lässt sich die Laterne gut tragen.',
+            text: 'Von der offenen Brüstung draußen lässt ein ruhiger, warmer Atemzug von {name|deinem Drachen} den Frost perlen. Der Docht bleibt dunkel, aber nun lässt sich die Laterne gut tragen.',
             bindung: 3, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
         },

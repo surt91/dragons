@@ -20,6 +20,8 @@ import {
   lebensphase, lebtInDerLinie, mitDrache, phaenotypVon, unterbringung, type Wohnort, wohnortVon,
 } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichHalterbrief } from './sprechtexte.ts';
 import { zuchtRuf } from './wettbewerb.ts';
 import { standardtreue } from './standard.ts';
 import { DISZIPLINEN, type Drache, type EiBesonderheit, LEISTUNGSATTRIBUTE, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
@@ -151,6 +153,7 @@ export function halterBriefe(stand: Spielstand): { stand: Spielstand; ereignisse
       text: `Gute Nachrichten: ${d.rufname} holt ${erfolg}. ${akzent}\n\n`
         + (halter ? briefschluss(halter.gruss, halter.name) : 'Herzliche Grüße'),
       ...(ruf > 0 ? { folgen: [`Ruf +${ruf}`] } : {}),
+      ...(halter ? { aufnahmen: aufnahmen(sprichHalterbrief(halter, 'erfolg')) } : {}),
     });
     ereignisse.push({ art: 'zuchtbuch', text: `${erfolg} für ${d.rufname} bei ${halter?.name ?? 'einem Halter'}.`, drachenId: id });
   }

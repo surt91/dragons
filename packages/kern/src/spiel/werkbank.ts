@@ -18,6 +18,8 @@ import { mitLebensbuch } from './drachenleben.ts';
 import { geloesteBannstuecke, nimmFundstueckAuf } from './fundstuecke.ts';
 import { auspraegung, eigeneDrachen, fuelleText, gebaeudeStufe, istEigen, mitDrache, mitZeitraumEreignis } from './grundlagen.ts';
 import { schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichAbenteuerbrief } from './sprechtexte.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { type Ereignis, type Spielstand, Spielfehler, type WerkbankStand } from './typen.ts';
@@ -177,7 +179,10 @@ function stelleFertig(stand: Spielstand, id: RezeptId, drachenId: string | undef
   s = { ...s, werkbank: { ...w, gefertigt: { ...w.gefertigt, [id]: { woche: s.woche, ...(drachenId ? { drachenId } : {}) } } } };
   // R3 / R6: Beim Lösen des 6. Bannstücks schickt Odila ihren kurzen Aufbruchs-Brief zur Gruft (aufbewahrbar).
   if (e.art === 'bannstueck' && geloesteBannstuecke(s) >= LOESBARE_BANNSTUECKE && s.ausfluege.erlebt['gruft-ruhe']?.abgeschlossen === undefined) {
-    s = schreibeBrief(s, { art: 'abenteuerbrief', ...BRIEF_ODILA_AUFBRUCH });
+    s = schreibeBrief(s, {
+      art: 'abenteuerbrief', absender: BRIEF_ODILA_AUFBRUCH.absender, betreff: BRIEF_ODILA_AUFBRUCH.betreff, text: BRIEF_ODILA_AUFBRUCH.text,
+      aufnahmen: aufnahmen(sprichAbenteuerbrief(BRIEF_ODILA_AUFBRUCH)),
+    });
   }
   return { stand: s, ereignis: { art: 'werkbank', text: fuelleText(WERKBANK_TEXTE.fertig, null, { stueck: ergebnisName(e) }), ...(drachenId ? { drachenId } : {}) } };
 }

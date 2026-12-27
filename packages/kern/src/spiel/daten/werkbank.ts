@@ -144,6 +144,7 @@ export const WERKBANK_TEXTE = {
 /** Odilas kurzer Aufbruchs-Brief zur Gruft, sobald alle 6 Bannstücke an der Werkbank gelöst sind (R3). */
 export const BRIEF_ODILA_AUFBRUCH = {
   absender: 'Odila vom Bergsee',
+  stimme: 'odila',
   betreff: 'Alle sechs Bannstücke sind gelöst',
   text: 'Meine Dohle spürte den Wechsel schon über dem See: Der Frost über den Ruinen bricht.\n\nAlle sechs Bannstücke tragen wieder ihre Wärme. Jetzt ist die Stunde gekommen, mit deinem stärksten Gefährten die Treppe unter dem Burghof hinabzusteigen und Grauschwinge endlich Ruhe zu schenken.\n\nIch warte am Abend in deiner Halle.\nOdila vom Bergsee',
 } as const;

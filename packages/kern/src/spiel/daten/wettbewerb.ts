@@ -573,8 +573,8 @@ export const EHRENGAST = {
   brief: {
     absender: 'Hofmarschallamt',
     betreff: 'Einladung an den Hof für {name}',
-    text: 'man spricht bei Hofe von {name}. Nicht von Preisen, sondern davon, wie vertraut Sie beide miteinander sind '
-      + 'und was Sie gemeinsam erlebt haben.\n\nSeine Majestät wünscht, {name} mit eigenen Augen zu sehen. '
+    text: 'man spricht bei Hofe von {name|Ihrem Drachen}. Nicht von Preisen, sondern davon, wie vertraut Sie beide miteinander sind '
+      + 'und was Sie gemeinsam erlebt haben.\n\nSeine Majestät wünscht, {name|Ihren Drachen} mit eigenen Augen zu sehen. '
       + 'Wir laden Sie beide herzlich als Ehrengäste zu den Königlichen Wettbewerben ein.\n\nMit vorzüglicher Hochachtung\nDas Hofmarschallamt',
     folgen: [
       '{name} darf in der Königlichen Liga starten: Schau, Rennen und Zielschießen',

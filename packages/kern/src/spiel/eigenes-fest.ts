@@ -15,6 +15,8 @@ import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { RIVALEN_MIT_GESICHT, rivaleBegegnet, rivalenGestuet, zuechter, zuechterName } from './rivalen.ts';
 import { schreibeFestdank } from './rivalen-post.ts';
 import { mitVerhaeltnis, rivalenVerhaeltnis } from './rivalen-verhaeltnis.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichHoffest } from './sprechtexte.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { Spielfehler, type Spielstand } from './typen.ts';
 
@@ -108,7 +110,7 @@ export function meldeEigenesFest(stand: Spielstand): Spielstand {
   const e = stand.eigenesFest;
   if (e?.woche !== stand.woche) return stand;
   return schreibeBrief(stand, {
-    art: 'einladung', absender: ABSENDER.stallbursche, betreff: FEST_BRIEF.betreff, festtagId: baueEigenesFest(e.woche, e).id,
+    art: 'einladung', absender: ABSENDER.stallbursche, betreff: FEST_BRIEF.betreff, aufnahmen: aufnahmen(sprichHoffest()), festtagId: baueEigenesFest(e.woche, e).id,
     text: `${FEST_BRIEF.text.replace('{gaeste}', aufzaehlung(e.gaeste.map(gastName)))}\n\n${briefschluss(JOST_BRIEF.gruss, JOST_BRIEF.name)}`,
   });
 }

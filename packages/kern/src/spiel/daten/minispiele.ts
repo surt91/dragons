@@ -683,7 +683,8 @@ export const KAMPF_ECHTZEIT = {
   halten: { ausweichen: 0.45, abwehr: 0.7 } as const satisfies Readonly<Record<Schutzkommando, number>>,
   /** Nach einer Abwehr, die nichts gekontert hat, geht so lange keine neue. */
   sperre: 0.35,
-  nachlauf: { normal: 0.5, gekontert: 0.9 },
+  /** `gekontert` (Auftraggeber 2026-12-27: etwas länger): Bei gleichen Reflexen sitzt ein Vorstoß, der gleich nach dem Konter beginnt; der langsamere Odem noch nicht. */
+  nachlauf: { normal: 0.5, gekontert: 1.15 },
   schaden: { basis: 22, exponent: 0.5, grenzen: [8, 45] as const },
   /** Anteil des Schadens, der trotz passender Abwehr bleibt; `matt`: so viel mal mehr, wenn die Kraft fehlte. */
   rest: { anteil: 0.2, grenzen: [0.08, 0.4] as const, matt: 2 },

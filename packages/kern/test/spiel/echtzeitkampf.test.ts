@@ -51,6 +51,12 @@ describe('Echtzeit-Kampf', () => {
     }
   });
 
+  it('nach einem Konter sitzt ein schneller Vorstoß bei gleichen Reflexen, ein Odem nicht sicher', () => {
+    const offen = KAMPF_ECHTZEIT.nachlauf.gekontert;
+    expect(KAMPF_ECHTZEIT.anlauf.vorstoss + 0.2).toBeLessThan(offen);
+    expect(KAMPF_ECHTZEIT.anlauf.odem + 0.2).toBeGreaterThan(offen);
+  });
+
   it('Abwehr wirkt schon im Schritt des Kommandos', () => {
     const a = aufgabe();
     const ende = ek.anlaufDauer('vorstoss', a.gegner, a.eigen);

@@ -406,7 +406,7 @@ function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: Kam
   const text = `−${sch.wert}`;
   ctx.save();
   ctx.globalAlpha = deckkraft;
-  ctx.font = schriftImBild('ziffern', sch.streif ? 22 : 30);
+  ctx.font = schriftImBild('anzeige', sch.streif ? 22 : 30);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const breite = Math.max(sch.streif ? 54 : 68, ctx.measureText(text).width + 22);

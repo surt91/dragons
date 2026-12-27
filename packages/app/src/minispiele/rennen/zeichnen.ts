@@ -357,7 +357,7 @@ function ziel(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
     }
   }
   ctx.fillStyle = '#2a1f16';
-  ctx.font = schriftImBild('titel', 18);
+  ctx.font = schriftImBild('anzeige', 18);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText('Ziel', x + 20, 16);
@@ -547,7 +547,7 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   if (text) {
     const a = b.zeit >= 0 && b.zeit < 0.8 ? 1 - glatt(b.zeit / 0.8) : 1;
     ctx.globalAlpha = a;
-    ctx.font = schriftImBild(b.zeit < 0 ? 'ziffern' : 'titel', 80);
+    ctx.font = schriftImBild('anzeige', 80);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 7;

@@ -322,7 +322,7 @@ function papptafel(ctx: CanvasRenderingContext2D, s: Schild, bewegung: boolean, 
   ctx.font = schriftImBild('schild', titelGroesse(h), titelGroesse(s.kleinsteHoehe));
   ctx.fillText(s.titel, 0, -h * 0.27, b - 8);
   ctx.fillStyle = s.hervor ? '#a1261b' : '#2a1f16';
-  ctx.font = schriftImBild('ziffern', Math.round(h * 0.48));
+  ctx.font = schriftImBild('anzeige', Math.round(h * 0.48));
   ctx.fillText(s.wert, 0, h * 0.15, b - 8);
   ctx.restore();
 }
@@ -735,7 +735,7 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
     const a = 1 - (zeit - b.rueckmeldung.zeit) / 0.7;
     const y = L.y - 26 - (b.bewegung ? (1 - a) * 10 : 0);
     ctx.globalAlpha = Math.min(1, a * 1.5);
-    ctx.font = schriftImBild('titel', 20);
+    ctx.font = schriftImBild('anzeige', 20);
     const text = b.rueckmeldung.gut ? `${b.rueckmeldung.text}!` : b.rueckmeldung.text;
     const breite = ctx.measureText(text).width + 26;
     ctx.fillStyle = 'rgba(251, 246, 234, 0.95)';
@@ -852,7 +852,7 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
   const bisTakt = zeit >= programm.erscheinung.ende && zeit < ersterTakt ? ersterTakt - zeit : pause?.naechsterTakt ? pause.rest : null;
   if (bisTakt !== null) {
     const rest = Math.ceil(bisTakt - 1e-6);
-    ctx.font = schriftImBild('ziffern', 84);
+    ctx.font = schriftImBild('anzeige', 84);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(251, 246, 234, 0.92)';

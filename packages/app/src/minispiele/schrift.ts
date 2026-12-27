@@ -6,7 +6,7 @@
  * Geladen sind die Schriften schon vor dem Start der App: Das Vorladen holt in Stufe 1 alle `@font-face` der
  * Stilblätter, auch die, die nur die Leinwand braucht (lib/vorladen/laden.ts).
  *
- * Keine der Schriften hat ✓, ✗ oder ♥, IM Fell English auch kein Minus (−): Zeichen malen, Werte mit Minus als `ziffern`.
+ * Keine der Schriften hat ✓, ✗ oder ♥, IM Fell English auch kein Minus (−): Zeichen malen, Werte mit Minus als `anzeige`.
  */
 
 /** Dieselben Familien wie `--schrift-titel` und `--schrift-text` in stil/grundlagen.css; die Leinwand kennt kein `var()`. */
@@ -15,12 +15,12 @@ export const TEXT = "'EB Garamond', 'P052', 'Palatino Linotype', Georgia, serif"
 const ATKINSON = "'Atkinson Hyperlegible Next Variable', sans-serif";
 
 const ROLLEN = {
-  /** Kurze Worte groß im Bild: „Los!“, „Ziel“, Banner, Rückmeldung. IM Fell English gibt es nur in 400 (kein künstliches Fett). */
+  /** Kurze Worte groß auf Papier: Meldungen am Schießstand. IM Fell English gibt es nur in 400 (kein künstliches Fett). */
   titel: { familie: TITEL, gewicht: 400 },
   /** Namen, Schilder, Zettel, Sprechblase. */
   schild: { familie: TEXT, gewicht: 600 },
-  /** Punkte, Schaden, Countdown. */
-  ziffern: { familie: TEXT, gewicht: 700 },
+  /** Punkte, Schaden, Countdown, Rückmeldung im Takt und was ohne Papier auf dem Bild steht („Los!“, „Ziel“): kräftig, damit es sich abhebt. */
+  anzeige: { familie: TEXT, gewicht: 700 },
 } as const;
 
 export type SchriftRolle = keyof typeof ROLLEN;

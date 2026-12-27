@@ -582,7 +582,7 @@ function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   papier(ctx, brett, '#9a7246', 1.2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = schriftImBild('ziffern', 14);
+  ctx.font = schriftImBild('anzeige', 14);
   for (let i = 0; i < n; i++) {
     const x = x0 + 6 + abstand / 2 + i * abstand;
     const { schuss, dran } = schiessstand.brettPlatz(s, z, i);

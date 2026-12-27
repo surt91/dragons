@@ -372,6 +372,7 @@
   mauszeiger="var(--zeiger-pfeil)"
   format={{ breite: KAMPF_BREITE, hoehe: KAMPF_HOEHE }}
   ontaste={taste}
+  nebenEnde={PHASE[ab.phase].aufgeloest && !PHASE[ab.phase].ansage}
   data-kampfart={kampfart}
   data-phase={ab.phase}
   data-gang={gangNummer(ab)}

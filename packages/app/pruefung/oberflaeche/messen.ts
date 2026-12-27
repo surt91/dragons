@@ -26,6 +26,8 @@ export const PRUEFEN = `(() => {
   // absolut gesetzt mit Bezug außerhalb des Scrollbereichs k (z. B. das Daumenregister am Seitenrand): wird von ihm
   // weder beschnitten noch gescrollt
   const ausserhalb = (el, k) => { for (let a = el; a && a !== k; a = a.parentElement) { const pos = getComputedStyle(a).position; if ((pos === 'absolute' || pos === 'fixed') && !(a.offsetParent && k.contains(a.offsetParent))) return true; } return false; };
+  // Unterkante des innersten Scrollbereichs zwischen el und k: Was darunter liegt, ist nicht zu sehen
+  const clipVon = (el, k) => { for (let a = el; a && a !== k; a = a.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(a).overflowY)) { const r = a.getBoundingClientRect(); return r.top + a.clientTop + a.clientHeight; } return Infinity; };
   const pfad = (el) => { const t = []; for (let a = el; a && t.length < 4 && a !== document.body; a = a.parentElement) t.unshift(a.tagName.toLowerCase() + (a.classList.length ? '.' + [...a.classList].slice(0, 2).join('.') : '')); return t.join(' > '); };
   // Scrollbereiche der Fenster (Fensterkörper, einzeln scrollende Buchseite: Haken data-schnitt) und der Verlauf über
   // ihrer Unterkante (Haken data-schnittverlauf daneben). Als Verlauf gilt nur, was wirklich gemalt ist, eine Zeile hoch
@@ -61,8 +63,8 @@ export const PRUEFEN = `(() => {
       let alpha = 1;
       for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); alpha *= +s.opacity; const m = /opacity\\(([\\d.]+)\\)/.exec(s.filter); if (m) alpha *= +m[1]; }
       const cs = getComputedStyle(el);
-      // unter dem Verlauf an der Unterkante eines Scrollbereichs gilt eine Zeile nicht als lesbar
-      const ende = bereiche.find((b) => b.k.contains(el) && !ausserhalb(el, b.k))?.verlauf?.top ?? Infinity;
+      // unter dem Verlauf an der Unterkante des innersten Scrollbereichs gilt eine Zeile nicht als lesbar
+      const ende = bereiche.findLast((b) => b.k.contains(el) && !ausserhalb(el, b.k))?.verlauf?.top ?? Infinity;
       const r = document.createRange(); r.selectNodeContents(n);
       for (const q of r.getClientRects()) {
         const l = Math.max(q.left, clip.l), o = Math.max(q.top, clip.t), re = Math.min(q.right, clip.r), u = Math.min(q.bottom, clip.b, ende);
@@ -221,13 +223,14 @@ export const PRUEFEN = `(() => {
     while ((n = w.nextNode())) {
       // unsichtbare Namen (nur für Bildschirmleser) und das Daumenregister neben dem Körper zählen nicht
       if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true }) || n.parentElement.closest('.unsichtbar') || ausserhalb(n.parentElement, k)) continue;
+      const clip = clipVon(n.parentElement, k);
       const r = document.createRange(); r.selectNodeContents(n);
-      const z = [...r.getClientRects()].find((q) => { const luft = Math.max(2, q.height / 8 + 1); return q.width > 1 && q.top < unten - luft && q.bottom > unten + luft; });
+      const z = [...r.getClientRects()].find((q) => { const luft = Math.max(2, q.height / 8 + 1); return q.width > 1 && q.top < unten - luft && Math.min(q.bottom, clip) > unten + luft; });
       if (z) { angeschnitten.push({ el: pfad(n.parentElement) + ' „' + n.data.trim().slice(0, 40) + '“', kante: Math.round(unten), zeile: Math.round(z.top) }); break; }
     }
     for (const b of k.querySelectorAll('img, canvas, svg, .drachenbild, button, select, input')) {
       const q = b.getBoundingClientRect();
-      if (q.height > 1 && b.checkVisibility() && !ausserhalb(b, k) && q.top < unten - 2 && q.bottom > unten + 2) { angeschnitten.push({ el: pfad(b) + ' (Bild oder Knopf)', kante: Math.round(unten), zeile: Math.round(q.top) }); break; }
+      if (q.height > 1 && b.checkVisibility() && !ausserhalb(b, k) && q.top < unten - 2 && Math.min(q.bottom, clipVon(b.parentElement, k)) > unten + 2) { angeschnitten.push({ el: pfad(b) + ' (Bild oder Knopf)', kante: Math.round(unten), zeile: Math.round(q.top) }); break; }
     }
   }
   // Leere über der Unterkante, obwohl Inhalt folgt: höchstens eine Zeilenhöhe unter dem letzten sichtbaren Inhalt, im
@@ -239,14 +242,13 @@ export const PRUEFEN = `(() => {
     if (!weiter) continue;
     const buch = k.matches('[data-fensterart="buch"] > *'), mitte = (links + rechts) / 2;
     const stand = (buch ? [{ name: 'Seite links', l: links, r: mitte }, { name: 'Seite rechts', l: mitte, r: rechts }] : [{ name: 'Sicht', l: links, r: rechts }]).map((sp) => ({ ...sp, unten: oben, weiter: false }));
-    const clipVon = (el) => { for (let a = el; a && a !== k; a = a.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(a).overflowY)) { const r = a.getBoundingClientRect(); return r.top + a.clientTop + a.clientHeight; } return Infinity; };
     const zaehle = (q, el) => {
       const x = (q.left + q.right) / 2;
       if (q.width < 1 || q.height < 1) return;
       const sp = stand.find((d) => x >= d.l && x < d.r);
       if (!sp) return;
       if (q.top >= unten - 2) sp.weiter = true;
-      else sp.unten = Math.max(sp.unten, Math.min(q.bottom, unten, clipVon(el)));
+      else sp.unten = Math.max(sp.unten, Math.min(q.bottom, unten, clipVon(el, k)));
     };
     const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
     let n;

@@ -16,7 +16,7 @@ import { ERWARTET, FENSTER, type Erwartet, type Optionen } from './oberflaeche/f
 import { KONTRAST_GRENZE, type Kontrastzeile, type Textzeile, kontrastInDerSeite } from './oberflaeche/kontrast.ts';
 import { MIT_TEXT, OHNE_TEXT, PRUEFEN } from './oberflaeche/messen.ts';
 import { Spieler, abfragen } from './spieler.ts';
-import { ERGEBNIS } from './umgebung.ts';
+import { BASIS, ERGEBNIS } from './umgebung.ts';
 
 const ZIEL = join(ERGEBNIS, 'fenster');
 
@@ -164,6 +164,11 @@ for (const [name, adresse, groesse, optionen = {}] of FENSTER) {
   const [breite, hoehe]: [number, number] = groesse ?? [1600, 900];
   test(name, async ({ page }) => {
     const s = new Spieler(page);
+    // Kein Fenster holt beim Ansehen etwas von einem anderen Server (Atelier: Bildserver)
+    const fremd = new Set<string>();
+    page.on('request', (r) => {
+      if (/^(https?|wss?):/.test(r.url()) && new URL(r.url()).origin !== BASIS) fremd.add(new URL(r.url()).origin);
+    });
     await page.setViewportSize({ width: breite, height: hoehe });
     const [suche, hash] = adresse.split('#');
     await s.gehe(`/${suche}#${hash}`);
@@ -231,6 +236,7 @@ for (const [name, adresse, groesse, optionen = {}] of FENSTER) {
     for (const e of ERWARTET.filter((e) => aufnahmen.includes(e.aufnahme) && !getroffen.has(e))) {
       test.info().annotations.push({ type: 'Hinweis', description: `erwarteter Befund tritt nicht mehr auf: ${e.aufnahme} (${ARTEN[e.art as Art] ?? e.art}, ${e.datum}) – Eintrag in ERWARTET löschen` });
     }
+    expect.soft([...fremd], 'keine Verbindung zu einem anderen Server').toEqual([]);
     for (const b of befunde) expect.soft(false, b).toBe(true);
   });
 }

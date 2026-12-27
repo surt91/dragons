@@ -262,11 +262,11 @@
 
   <nav class="atelier-reiter" aria-label="Bereiche des Ateliers">
     {#if konfig}
-      <button class="knopf umschalter" type="button" aria-pressed={reiter === 'umdekorieren'} onclick={() => (reiter = 'umdekorieren')}>Räume umdekorieren</button>
-      <button class="knopf umschalter" type="button" aria-pressed={reiter === 'portraets'} onclick={() => (reiter = 'portraets')}>Drachen-Porträts</button>
+      <button class="knopf umschalter" type="button" aria-pressed={reiter === 'umdekorieren'} data-atelier-reiter="umdekorieren" onclick={() => (reiter = 'umdekorieren')}>Räume umdekorieren</button>
+      <button class="knopf umschalter" type="button" aria-pressed={reiter === 'portraets'} data-atelier-reiter="portraets" onclick={() => (reiter = 'portraets')}>Drachen-Porträts</button>
     {/if}
-    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'wappen'} onclick={() => (reiter = 'wappen')}>Wappen ändern</button>
-    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'server'} onclick={() => (reiter = 'server')}>Bildserver</button>
+    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'wappen'} data-atelier-reiter="wappen" onclick={() => (reiter = 'wappen')}>Wappen ändern</button>
+    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'server'} data-atelier-reiter="server" onclick={() => (reiter = 'server')}>Bildserver</button>
   </nav>
 
   {#if reiter === 'umdekorieren' && konfig}
@@ -453,7 +453,7 @@
       </label>
       <div class="atelier-aktionen">
         <button class="knopf leise" type="button" disabled={prueft} onclick={verbinde}>{prueft ? 'Prüfe …' : 'Verbindung prüfen'}</button>
-        <button class="knopf" type="button" onclick={speichereServer}>Speichern</button>
+        <button class="knopf" type="button" onclick={speichereServer} data-atelier-speichern>Speichern</button>
         {#if konfig}
           <button class="knopf leise" type="button" onclick={trenneServer}>Trennen</button>
         {/if}
@@ -610,14 +610,5 @@
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
-  }
-  .atelier-feld input,
-  .atelier-feld select {
-    padding: 0.35rem 0.5rem;
-    border: 1px solid rgb(110 80 40 / 0.35);
-    border-radius: 3px;
-    background: var(--papier-hell, #fffdf7);
-    color: var(--tinte);
-    font: inherit;
   }
 </style>

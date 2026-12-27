@@ -8,7 +8,7 @@ import { ausflugsziele } from './ausflug.ts';
 import { pruefeTechnikUeben } from './besondere-tage.ts';
 import { hatEigenheit } from './drachenleben.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
-import { alterInWochen, eigeneDrachen, idNummer, mitDrache } from './grundlagen.ts';
+import { alterInWochen, eigeneDrachen, hebeGlanz, idNummer, mitDrache } from './grundlagen.ts';
 import type { BesondererTagArt, Drache, Ereignis, Spielstand } from './typen.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { vierStellen, wirkeVorhaben } from './vorhaben.ts';
@@ -53,7 +53,7 @@ function pflege(d: Drache, woche: number): Drache {
   const jung = alterInWochen(d, woche) < EIGENHEITEN_AB_WOCHE;
   return {
     ...d,
-    glanz: vierStellen(d.glanz + f * ZUWENDUNG.personalGlanz),
+    glanz: hebeGlanz(d.glanz, f * ZUWENDUNG.personalGlanz),
     praesentation: vierStellen(d.praesentation + ZUWENDUNG.personalPraesentation),
     ...(jung ? { praegung: { ...d.praegung, zuwendung: d.praegung.zuwendung + ZUWENDUNG.praegungJeWoche } } : {}),
   };

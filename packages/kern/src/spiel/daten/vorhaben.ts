@@ -26,7 +26,8 @@ export type VorhabenFuer = 'drache' | 'startbereiter' | 'flieger' | 'vermittelte
 export interface VorhabenWochenwirkung {
   /** Bindung (Grundwert vor Phasen- und Dämpfungsfaktor). */
   readonly bindung?: number;
-  readonly glanz?: number;
+  /** Glanz; `bis` über 1 ist Hochglanz: mehr, als Futter und Pflege schaffen, danach klingt er in wenigen Wochen ab. */
+  readonly glanz?: { readonly zuwachs: number; readonly bis: number };
   readonly praesentation?: number;
   readonly stimmung?: number;
   /** Zusätzliche Prägung durch Zuwendung in der Jugend. */
@@ -92,11 +93,11 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   fruehjahrsputz: {
     id: 'fruehjahrsputz', name: 'Frühjahrsputz', jahreszeit: 'fruehling', fuer: 'alle',
     beschreibung: 'Bring den ganzen Stall auf Hochglanz, damit sich alle Drachen wohlfühlen und besser zeigen.',
-    jeWoche: { bindung: 2, stimmung: 1, glanz: 0.03, praesentation: 0.01 },
+    jeWoche: { bindung: 2, stimmung: 1, glanz: { zuwachs: 0.03, bis: 1.05 }, praesentation: 0.01 },
     abschluss: {
       betreff: 'Der Stall ist sauber',
       text: 'Kein Spinnennetz hängt mehr im Stall, und jede Kralle ist gefeilt. Ein paar Drachen haben beim Schrubben mitgeholfen, die anderen haben im Eimer gebadet.',
-      folgen: ['Mehr Glanz und Präsentation für alle Drachen'],
+      folgen: ['Hochglanz für ein paar Wochen', 'Mehr Präsentation für alle Drachen'],
     },
   },
   badetage: {
@@ -122,11 +123,11 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
   grosseSchau: {
     id: 'grosseSchau', name: 'Große Schau', jahreszeit: 'herbst', fuer: 'startbereiter',
     beschreibung: 'Bereite einen Drachen auf die Schau vor, damit er glänzt und sich besser zeigt.',
-    jeWoche: { bindung: 5, stimmung: 1, glanz: 0.08, praesentation: 0.02 },
+    jeWoche: { bindung: 5, stimmung: 1, glanz: { zuwachs: 0.08, bis: 1.15 }, praesentation: 0.02 },
     abschluss: {
       betreff: '{name} glänzt',
       text: 'Wir haben {name} so oft poliert, dass sich die Hühner in den Schuppen spiegeln. {Er} hält inzwischen von selbst still, sobald ich mit der Bürste komme.',
-      folgen: ['Mehr Glanz und Präsentation für {name}'],
+      folgen: ['Hochglanz für ein paar Wochen', 'Mehr Präsentation für {name}'],
     },
   },
   spurensuche: {

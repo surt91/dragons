@@ -243,7 +243,7 @@ export interface Drache {
   readonly zertifikate: readonly Zertifikat[];
   /** Erreichter Anteil des Potenzials je Leistungsattribut (0–1). Ausprägung = Potenzial · Entwicklung · Altersfaktor. */
   readonly entwicklung: Readonly<Record<Leistungsattribut, number>>;
-  /** Anteil der genetischen Glanz-Obergrenze (0–1), folgt Fett- und Pigmentversorgung und Pflege. */
+  /** Anteil der genetischen Glanz-Obergrenze, folgt Fett- und Pigmentversorgung und Pflege (bis 1); Vorhaben heben ihn kurz darüber (`hebeGlanz`). */
   readonly glanz: number;
   /** Endgrößenfaktor (0,75–1); sinkt bei Mangel im kritischen Wachstumsfenster dauerhaft. */
   readonly endgroesse: number;

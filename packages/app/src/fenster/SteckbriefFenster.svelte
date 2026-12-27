@@ -202,9 +202,10 @@
           {/if}
           <h3>Vorlieben</h3>
           <p class="klein">Lieblingsfutter: <strong>{futter(info.vorlieben.lieblingsfutter)}</strong> · Abneigung: <strong>{futter(info.vorlieben.abneigung)}</strong> · Lieblingsbeschäftigung: <strong>{beschaeftigung(info.vorlieben.beschaeftigung)}</strong></p>
-          {#if info.zustand.erschoepft || info.zustand.uebergewicht || info.zustand.endgroesseGemindert || info.erkrankungen.length}
+          {#if info.zustand.erschoepft || info.zustand.uebergewicht || info.zustand.endgroesseGemindert || info.zustand.hochglanz || info.erkrankungen.length}
             <h3>Zustand</h3>
             <ul class="liste-schlicht klein">
+              {#if info.zustand.hochglanz}<li data-hochglanz><Piktogramm name="stern" /> auf Hochglanz, noch für ein paar Wochen</li>{/if}
               {#if info.zustand.erschoepft}<li><Piktogramm name="warnung" /> {info.zustand.erschoepfungStufe === 'erschoepft' ? 'erschöpft' : 'etwas müde'}<Info von="erschoepfung" /></li>{/if}
               {#if info.zustand.uebergewicht}<li><Piktogramm name="warnung" /> übergewichtig<Info von="uebergewicht" /></li>{/if}
               {#if info.zustand.endgroesseGemindert}<li><Piktogramm name="warnung" /> Endgröße durch Mangel gemindert<Info von="versorgung" /></li>{/if}

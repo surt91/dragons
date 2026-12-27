@@ -28,6 +28,7 @@ Je Punkt: Verständlich? Texte gut? Zahlen (Kosten, Fristen, Belohnung) stimmig?
 - [ ] **G6 Verkauf beim Krämer** ([ADR 0055](entscheidungen/0055-verkauf-beim-kraemer.md)) → [Krämer Kaspar](http://localhost:5180/?demo=kraemer#/stadt?fenster=kraemer)
 - [ ] **G7 Szenarien** ([ADR 0056](entscheidungen/0056-szenario-modus.md)) → [Auswahl](http://localhost:5180/?demo=start#/hof?fenster=gruenden:szenario), [laufend](http://localhost:5180/?demo=szenario#/hof?fenster=szenario), [geschafft](http://localhost:5180/?demo=szenarioGeschafft#/hof?fenster=szenario), [verfehlt](http://localhost:5180/?demo=szenarioVerfehlt#/hof?fenster=szenario)
 - [ ] **G8 Spieltest Spätspiel:** ein paar Jahre im eigenen Gestüt spielen. Halten Hoffest und Reisen das Gold in Bewegung, ohne dass es dauernd fehlt? (In 8 von 30 simulierten Läufen lag der Ruf mit Hoffest niedriger als ohne, [Balancing](beobachtungen/spielgefuehl-und-balancing.md).)
+- [ ] **G9 Vorhaben der Jahreszeit** ([ADR 0061](entscheidungen/0061-vorhaben-der-jahreszeit.md)) → [Wahl im Frühling](http://localhost:5180/?demo=start#/stall?fenster=jahreszeit), [Winter mit Rückblick](http://localhost:5180/?demo=abenteuer#/stall?fenster=jahreszeit), [Bürste und Ball](http://localhost:5180/?demo=start#/box/D1): Fällt die Wahl schwer genug? Vermisst du Pflegen und Spielen? Ist „Zeit für die Jungen“ (statt „Kinderstube“) gut?
 
 ---
 

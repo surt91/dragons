@@ -60,24 +60,19 @@ Die Bindung ist ein Wert von 0 bis 100. Sie wächst durch Zuwendung, gemeinsame 
 | Seelenband | 80–100 | Korridor-Obergrenze +4 %; der Drache begleitet den Spieler in der Gestütsübersicht; eigene Ereigniskette |
 
 - Die Korridor-Wirkung erweitert nur die Obergrenze. Die Garantie aus [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) bleibt bestehen: Bei einem Basiswert-Abstand größer als die Korridorbreite entscheidet weiter der Drache.
-- **Vernachlässigung:** Ohne persönliche Zuwendung sinkt die Bindung langsam, aber nie unter „Vertraut“. Pfleger halten diesen Sockel.
-- Coaches trainieren wirksam, bauen aber keine Bindung zum Spieler auf. Das ist ein bewusster Zielkonflikt: Trainiert wird in der gewählten Disziplin mit dem Coach; Bindung bringen Pflegen, Spielen und die besonderen Tage. Ein eigenes „Selbst trainieren“ gibt es nicht mehr ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
+- **Bindung sinkt nicht** ([ADR 0061](../entscheidungen/0061-vorhaben-der-jahreszeit.md)): Sie wächst durch gemeinsam Erlebtes. Wer wenig mit einem Drachen unternimmt, bleibt auf der Stufe stehen.
+- Coaches trainieren wirksam, bauen aber keine Bindung zum Spieler auf. Das ist ein bewusster Zielkonflikt: Trainiert wird in der gewählten Disziplin mit dem Coach; Bindung bringen das Vorhaben der Jahreszeit, die besonderen Tage und eigene Starts. Ein eigenes „Selbst trainieren“ gibt es nicht mehr ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 - **Bindungsmomente** ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), Vorschlag 7 der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#zu-7--drachenleben-zuerst-als-text)): Erreicht ein Drache „Verbunden“ oder „Seelenband“, gibt es eine kurze Szene und eine neue Möglichkeit – bei „Verbunden“ das Reiten mit weiteren Ausflugszielen, bei „Seelenband“ das Begleiten in der Gestütsübersicht. Eine Stufe ist damit ein Moment, nicht nur zwei Prozentpunkte Korridor.
 
 **Ehrengast der Königlichen Liga** ([ADR 0047](../entscheidungen/0047-ehrengast-der-koeniglichen-liga.md)): Wer das Seelenband hat, gemeinsam Abenteuer bestanden und lange gestartet ist, wird an den Hof eingeladen ([Wettbewerbe](wettbewerbe.md#ligen-als-leiter)).
 
 ## Zuwendung je Jahreszeit
 
-Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md). Sie ersetzt die fünf Tagewerke je Woche, die der Spieler bisher jede Woche neu vergab, obwohl es dafür selten einen Anlass gab. Die Grundversorgung (Futterplan und Training durch Personal) braucht weiterhin keine Zuwendung. Startwerte im Langzeit-Slice:
+Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md) und [ADR 0061](../entscheidungen/0061-vorhaben-der-jahreszeit.md). Die Grundversorgung macht das Personal: Futterplan, Training und tägliche Pflege (Glanz, Grundstimmung, Grundprägung der Jungen; `ZUWENDUNG`).
 
-### Schwerpunkte
+### Vorhaben
 
-Zu Beginn jeder Jahreszeit legt der Spieler **fünf Schwerpunkte** fest: wem er sich womit widmet. Jeder Schwerpunkt wirkt jede Woche so wie bisher ein Tagewerk. Er lässt sich jederzeit umstellen.
-
-| Schwerpunkt | Wirkung je Woche |
-|---|---|
-| Pflegen (Schuppen polieren, Krallen) | Glanz ↑, Stimmung ↑, Bindung ↑ |
-| Spielen / Lieblingsbeschäftigung | Bindung ↑↑, Stimmung ↑; deckt Eigenheiten und Vorlieben auf |
+Zu Beginn jeder Jahreszeit nimmt sich der Spieler **etwas vor**: eines von vier Vorhaben, meist mit einem Drachen. „Kennenlernen“ und „Wanderzeit“ gibt es immer, zwei weitere gehören zur Jahreszeit, etwa der Flugsommer oder die Geschichten am Feuer. Das Vorhaben wirkt jede Woche, bei der passenden Lieblingsbeschäftigung stärker, und endet mit einem Brief des Stallburschen. Liste, Wirkungen und Texte: `VORHABEN` in `daten/vorhaben.ts`.
 
 ### Besondere Tage
 
@@ -90,8 +85,8 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
 
 Schauvorbereitung und Brutpflege als besondere Tage sind entfallen ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 
-- Die Zuwendung wird **im Raum vergeben**: Man klickt im Stall auf den Drachen und wählt in der Boxansicht einen Schwerpunkt oder einen besonderen Tag. Auch der Plan der Jahreszeit führt je Drache gleich zu Ausflug und Technik.
-- Eine Jahreszeit mit 3–8 Drachen, fünf Schwerpunkten und drei besonderen Tagen verlangt kleine, angenehme Entscheidungen. Wem gebe ich in diesem Frühling Zeit, und wofür hebe ich die besonderen Tage auf?
+- Die Zuwendung wird **im Raum vergeben**: Man klickt im Stall auf den Drachen und setzt in der Boxansicht einen besonderen Tag ein. Auch der Plan der Jahreszeit führt je Drache gleich zu Ausflug und Technik. Bürste und Ball in der Box sind kleine Gesten ohne Wirkung.
+- Eine Jahreszeit mit 3–8 Drachen, einem Vorhaben und drei besonderen Tagen verlangt kleine, angenehme Entscheidungen. Was nehme ich mir in diesem Frühling vor, mit wem, und wofür hebe ich die besonderen Tage auf?
 - Personal erweitert die Kapazität nicht, macht die Zuwendung aber freier, weil es die Routine übernimmt.
 - **Risiko:** Das gemütliche Wochenritual geht verloren. Der Einzelschritt um eine Woche bleibt deshalb erhalten, und der Spieltest muss zeigen, ob das Ritual vermisst wird.
 
@@ -210,6 +205,6 @@ Der Spieler zeigt einen passenden Drachen. Das stärkt die Bindung, bei einem Z�
 Für die Umsetzung in `packages/kern/src/spiel`:
 
 - je Drache: Bindung, Stimmung, Eigenheiten (mit Aufgedeckt-Status), Vorlieben, Erfahrung je Disziplin, Techniken, Hort, Lebensbuch, Verletzungen
-- je Jahreszeit: Schwerpunkte und ihre Verteilung, besondere Tage (Ausflüge, Technik üben)
+- je Jahreszeit: Vorhaben, besondere Tage (Ausflüge, Technik üben)
 - je Gestüt: Sonnenwiese, Ahnengalerie, Vermittlungen, Briefe, Kinderstube, Zuchtbuch
 - in der Welt: Halter mit ihrer Nachzucht ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md))

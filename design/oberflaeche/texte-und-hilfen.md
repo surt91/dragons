@@ -93,7 +93,7 @@ Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme 
 - **Bedienung:** Klick, Tippen oder die Eingabetaste öffnen den Zettel; Zeigen mit der Maus öffnet ihn nach kurzer Verzögerung. Escape, Zurück im Browser oder ein Klick daneben schließt ihn. Es ist immer nur ein Zettel offen.
 - **Ein Eintrag je Begriff:** Jede Erklärung steht genau einmal in einem Katalog. Dieselbe Sache wird überall mit denselben Worten erklärt.
 - **Handbuch:** Alle Erklärungen stehen, nach Themen geordnet, in einem Buch im Kontor und im Menü.
-- **Sparsam setzen:** Ein Info-Zeichen bekommt, was ein Begriff des Spiels ist oder eine Regel hat (Standardtreue, Schwerpunkt, Rückdeckung). Alltagswörter bekommen keines. Je Fenster steht das Zeichen beim ersten Vorkommen des Begriffs.
+- **Sparsam setzen:** Ein Info-Zeichen bekommt, was ein Begriff des Spiels ist oder eine Regel hat (Standardtreue, Vorhaben, Rückdeckung). Alltagswörter bekommen keines. Je Fenster steht das Zeichen beim ersten Vorkommen des Begriffs.
 - **Kein Erklärtext im Fenster:** Hinweisabsätze und Info-Kästen entfallen. Dauerhaft sichtbar bleibt nur, was eine Entscheidung unmittelbar betrifft, als Zustand in einem Satz („Die Prüfgebühr fällt auch bei Ablehnung an.“).
 
 Abgrenzung: Die Statuszeile sagt, was ein Klick tut. Das Info-Zeichen sagt, was etwas bedeutet.
@@ -105,7 +105,7 @@ Ein Wort je Sache. Die Spalte „Erklärung“ ist zugleich der Ausgangstext fü
 | Begriff | Erklärung |
 |---|---|
 | Halt | Die Zeit hält an, wenn etwas deine Entscheidung braucht. Danach geht es mit „Weiter“ weiter. |
-| Schwerpunkt | Zuwendung, die jede Woche wirkt: Pflegen oder Spielen. Du hast fünf und kannst sie jederzeit umstellen. |
+| Vorhaben | Was du dir für eine Jahreszeit vornimmst, meist mit einem Drachen. Es wirkt jede Woche, und am Ende schreibt dir Jost davon. |
 | Besonderer Tag | Ein einzelner Tag für einen Ausflug oder eine Kampftechnik. Du hast drei je Jahreszeit; ungenutzte verfallen. |
 | Festtag | Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch die Kampfliga. Du meldest bis zu drei Drachen an; der Ligakampf kommt dazu. |
 | Anmelden | Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei. Nicht „nennen“ (Spieltest 2, Nr. 17). |

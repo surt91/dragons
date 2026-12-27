@@ -41,8 +41,8 @@
   "sprache": {
     "register": "gemischt",
     "registerHinweis": "In Abenteuern, Bindungsmomenten und Einladungen im warmen 'du'; in amtlichen Siegerurkunden und Ehreneinladungen im feierlichen 'Sie'.",
-    "ton": "ruhig, bildhaft, erzählerisch und ausdrucksvoll",
-    "satzbau": "klare, gut vorlesbare Sätze mit natürlicher Spannungskurve (höchstens ~15 Wörter im Schnitt)",
+    "ton": "ruhig, warm, bildhaft-märchenhaft und leicht verständlich (auch für jüngere Spieler ab etwa zehn Jahren)",
+    "satzbau": "klare, gut vorlesbare Hauptsätze (meist höchstens 15 Wörter) mit natürlicher Spannungskurve; Gedankenstriche nur sehr sparsam für bewusste Pausen",
     "wortschatz": [
       "Drachenruh",
       "Legenden",
@@ -53,7 +53,8 @@
       "Es war einmal, vor langer, langer Zeit, da lebte hinter den sieben Bergen ein uralter Drache."
     ],
     "stilgrenzen": [
-      "keine trockene Bedienungsanleitung",
+      "keine trockene Bedienungsanleitung oder Behördensprache",
+      "keine schwer verständlichen Fach- oder Fremdwörter (etwa Alpin- oder Baujargon) und keine doppeldeutigen Ausdrücke",
       "keine hektische Modernität oder Umgangssprache"
     ]
   },

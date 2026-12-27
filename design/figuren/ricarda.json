@@ -25,7 +25,10 @@
   },
   "bilder": {
     "portraet": "packages/app/src/raeume/bilder/portraets/zuechter-kaltfurt.webp",
-    "ganzkoerper": null
+    "ganzkoerper": null,
+    "siegel": [
+      "packages/app/src/stil/papier/siegel-kaltfurt.webp"
+    ]
   },
   "aussehen": {
     "statur": "schlank, sportlich-straff",

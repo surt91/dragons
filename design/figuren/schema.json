@@ -149,6 +149,15 @@
             "pattern": "^packages/app/src/raeume/bilder/.+\\.webp$"
           },
           "description": "Optional: Szenenbilder, in denen die Figur zu sehen ist."
+        },
+        "siegel": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^packages/app/src/stil/papier/siegel-.+\\.webp$"
+          },
+          "description": "Optional: Wachssiegel, mit denen diese Figur oder Institution ihre Briefe siegelt."
         }
       }
     },
@@ -253,6 +262,7 @@
           "required": ["gruss", "unterschrift"],
           "properties": {
             "stil": { "type": "string", "minLength": 1 },
+            "siegelHinweis": { "type": "string", "minLength": 1 },
             "gruss": { "type": "string", "minLength": 1 },
             "abschiedsgruss": { "type": "string", "minLength": 1 },
             "unterschrift": { "type": "string", "minLength": 1 }

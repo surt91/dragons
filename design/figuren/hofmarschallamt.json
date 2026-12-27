@@ -13,11 +13,19 @@
   "kennungen": {
     "absender": ["Hofmarschallamt"]
   },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null,
+    "siegel": [
+      "packages/app/src/stil/papier/siegel-gold.webp"
+    ]
+  },
   "sprache": {
     "register": "sie",
     "ton": "sehr gehoben, feierlich, würdevoll und anerkennend",
     "brief": {
       "stil": "höfisch-amtlich mit persönlicher Wertschätzung für die Bindung zwischen Züchter und Drache",
+      "siegelHinweis": "goldenes Wachssiegel auf der königlichen Ehreneinladung",
       "gruss": "Mit vorzüglicher Hochachtung",
       "unterschrift": "Das Hofmarschallamt"
     },

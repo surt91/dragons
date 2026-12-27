@@ -15,12 +15,21 @@
   "kennungen": {
     "absender": ["Verband der Drachenzüchter", "Festkomitee"]
   },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null,
+    "siegel": [
+      "packages/app/src/stil/papier/siegel-rot.webp",
+      "packages/app/src/stil/papier/siegel-gold.webp"
+    ]
+  },
   "sprache": {
     "register": "gemischt",
     "registerHinweis": "Amtliche Schreiben, Urkunden, Bescheide und Ehreneinladungen siezen gehoben ('Sie/Ihr/Ihnen'); Festtags-Einladungen des Festkomitees duzen herzlich.",
     "ton": "bei Bescheiden und Urkunden gehoben, feierlich und leicht altmodisch; bei Festtags-Einladungen herzlich und einladend",
     "brief": {
       "stil": "amtlich-feierlich ohne Umgangssprache",
+      "siegelHinweis": "rotes Wachssiegel für Verbandsbescheide und Festtags-Einladungen, goldenes Wachssiegel für Urkunden und Jahres-Ehrungen",
       "gruss": "Mit vorzüglicher Hochachtung",
       "unterschrift": "Verband der Drachenzüchter"
     },

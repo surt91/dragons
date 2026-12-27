@@ -19,6 +19,7 @@ import {
   ZUECHTER,
 } from '@drachen/kern';
 import { PERSONAL_SPRUECHE, STADT_SPRUECHE } from '../src/lib/sprueche.ts';
+import { rivalenSiegel } from '../src/lib/komponenten/siegel.ts';
 
 interface FigurSteckbrief {
   readonly $schema: string;
@@ -51,6 +52,7 @@ interface FigurSteckbrief {
     readonly portraet: string | null;
     readonly ganzkoerper: string | null;
     readonly szenen?: readonly string[];
+    readonly siegel?: readonly string[];
   };
   readonly aussehen?: Readonly<Record<string, unknown>>;
   readonly charakter?: Readonly<Record<string, unknown>>;
@@ -81,6 +83,9 @@ const FIGUREN: readonly { readonly datei: string; readonly daten: FigurSteckbrie
 
 const BILDER_GLOB = import.meta.glob('../src/raeume/bilder/**/*.webp', { query: '?url' });
 const VORHANDENE_BILDER = new Set(Object.keys(BILDER_GLOB).map((p) => p.replace('../', 'packages/app/')));
+
+const SIEGEL_GLOB = import.meta.glob('../src/stil/papier/siegel-*.webp', { query: '?url' });
+const VORHANDENE_SIEGEL = new Set(Object.keys(SIEGEL_GLOB).map((p) => p.replace('../', 'packages/app/')));
 
 const QUELLEN_GLOB = import.meta.glob(
   [
@@ -250,9 +255,10 @@ describe('Figurenverzeichnis (design/figuren/)', () => {
     }
   });
 
-  it('verweist nur auf existierende Bild- und Quellenpfade und erfasst alle Porträts und Ganzkörperbilder', () => {
+  it('verweist nur auf existierende Bild-, Siegel- und Quellenpfade und erfasst alle Porträts, Ganzkörperbilder und Siegel', () => {
     const verlinktePortraets = new Set<string>();
     const verlinkteFiguren = new Set<string>();
+    const verlinkteSiegel = new Set<string>();
 
     for (const { datei, daten } of FIGUREN) {
       for (const quelle of daten.quellen) {
@@ -269,7 +275,19 @@ describe('Figurenverzeichnis (design/figuren/)', () => {
       for (const szene of daten.bilder?.szenen ?? []) {
         expect(VORHANDENE_BILDER.has(szene), `${datei}: fehlendes Szenenbild ${szene}`).toBe(true);
       }
+      for (const siegel of daten.bilder?.siegel ?? []) {
+        expect(VORHANDENE_SIEGEL.has(siegel), `${datei}: fehlendes Siegel ${siegel}`).toBe(true);
+        verlinkteSiegel.add(siegel);
+      }
+      if (daten.kennungen?.rivale) {
+        const erwartet = rivalenSiegel(daten.kennungen.rivale as keyof typeof ZUECHTER);
+        expect(daten.bilder?.siegel, `${datei}: Rivalen-Siegel`).toEqual([
+          `packages/app/src/stil/papier/${erwartet}.webp`,
+        ]);
+      }
     }
+
+    expect([...verlinkteSiegel].sort()).toEqual([...VORHANDENE_SIEGEL].sort());
 
     const allePortraets = [...VORHANDENE_BILDER]
       .filter((p) => p.startsWith('packages/app/src/raeume/bilder/portraets/'))

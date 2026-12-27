@@ -25,7 +25,10 @@
   },
   "bilder": {
     "portraet": "packages/app/src/raeume/bilder/portraets/zuechter-wolkenweid.webp",
-    "ganzkoerper": null
+    "ganzkoerper": null,
+    "siegel": [
+      "packages/app/src/stil/papier/siegel-wolkenweid.webp"
+    ]
   },
   "aussehen": {
     "statur": "kräftig, gemütlich-bäuerlich",

@@ -26,7 +26,10 @@
   },
   "bilder": {
     "portraet": "packages/app/src/raeume/bilder/portraets/zuechter-silberquell.webp",
-    "ganzkoerper": null
+    "ganzkoerper": null,
+    "siegel": [
+      "packages/app/src/stil/papier/siegel-silberquell.webp"
+    ]
   },
   "aussehen": {
     "statur": "schlank, aufrecht, professoral-gepflegt",

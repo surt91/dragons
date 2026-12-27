@@ -26,7 +26,10 @@
   },
   "bilder": {
     "portraet": "packages/app/src/raeume/bilder/portraets/zuechter-glutgrund.webp",
-    "ganzkoerper": null
+    "ganzkoerper": null,
+    "siegel": [
+      "packages/app/src/stil/papier/siegel-glutgrund.webp"
+    ]
   },
   "aussehen": {
     "statur": "breitschultrig, schwer und handfest",

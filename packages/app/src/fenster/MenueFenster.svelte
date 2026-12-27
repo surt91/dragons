@@ -202,7 +202,7 @@
       </dl>
       <dl class="steckbrief">
         <dt><kbd>Tab</kbd> / <kbd>Enter</kbd></dt><dd>Dinge im Raum anwählen und benutzen</dd>
-        <dt><kbd>H</kbd></dt><dd>alle Hotspots hervorheben</dd>
+        <dt><kbd>H</kbd></dt><dd>alle Hotspots hervorheben, auf der Übersicht mit Namen</dd>
         <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>in breiten Räumen zur Seite blicken</dd>
         <dt><kbd>Esc</kbd></dt><dd>Fenster schließen bzw. zurück</dd>
         <dt><kbd>W</kbd></dt><dd>„Weiter“: die Zeit läuft bis zum nächsten Halt</dd>

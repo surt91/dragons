@@ -5,7 +5,7 @@
  * Anker: `<gebaeude>-<stufe>` (Fußpunkt und Breite des Gebäudes je Ausbaustufe; Bauplätze aus dem Spike, per
  * Farbsegmentierung gefunden), `wiese-i`
  * (Ruheständler), `liebling` (Drache mit Seelenband), `trainingsplatz` (ab der ersten Anlage, links vom Kontor).
- * Sonnenwiese ohne Schild und kein Briefkasten (Spieltest 2, Nr. 9).
+ * `schild-…` (Ortsschilder mit Taste H, wo kein Gebäude steht). Kein Briefkasten (Spieltest 2, Nr. 9).
  * Flächen: `tor` (Weg zur Stadt), `sonnenwiese`.
  */
 import { gibtBild } from '../bilder.ts';
@@ -59,6 +59,9 @@ export const HOF: Variante = {
     // Abstand zu allen Gebäuden in allen Stufen und Jahreszeiten: test/hof-ueberdeckung.test.ts.
     trainingsplatz: { x: 265, y: 495, b: 166 },
     'trainingsplatz-winter': { x: 269, y: 498, b: 170 },
+    // Ortsschilder ohne Gebäude (Taste H): Sonnenwiese unter dem Raumtitel, Stadt auf dem Weg zum Tor
+    'schild-sonnenwiese': { x: 800, y: 215 },
+    'schild-tor': { x: 800, y: 835 },
     // Unterstand der Großen Sonnenwiese (Stufe 2): rechts auf der Sonnenwiese, vor dem Bruthaus.
     'sonnenwiese-unterstand': { x: 895, y: 290, b: 140 },
   },

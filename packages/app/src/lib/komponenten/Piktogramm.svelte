@@ -15,6 +15,9 @@
       '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 13v3.5M8.5 20h7M10 16.5h4l.5 3.5h-5l.5-3.5Z"/>',
     waage:
       '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.6 2.6 0 0 0 5 0L19 7Z"/><circle cx="12" cy="4" r="1"/>',
+    // Stadttor: zwei Türme mit spitzem Dach, dazwischen Mauer und Torbogen (Ort Stadt; die Waage steht für Handel und Vergleich)
+    stadttor:
+      '<path d="M3 20V9.5L5.5 4 8 9.5V20M16 20V9.5L18.5 4 21 9.5V20"/><path d="M3 9.5h5M16 9.5h5M8 11.5h8"/><path d="M9.7 20v-3.2a2.3 2.3 0 0 1 4.6 0V20"/><path d="M2 20h7.7M14.3 20H22"/>',
     kolben:
       '<path d="M9.5 3h5M10.5 3v6L5.2 18.2A1.9 1.9 0 0 0 6.9 21h10.2a1.9 1.9 0 0 0 1.7-2.8L13.5 9V3"/><path d="M7.4 15h9.2"/><circle cx="11" cy="17.6" r=".7" fill="currentColor"/><circle cx="14" cy="18.4" r=".5" fill="currentColor"/>',
     regler:

@@ -7,7 +7,7 @@
  *
  * Alle Koordinaten sind Bühnenpixel: 1600 × 900, Ursprung oben links; Panoramen sind breiter und scrollen.
  */
-import type { Aussehen, Disziplin, EiAussehen, ErinnerungsArt, Jahreszeit, Pose, Seltenheit, Spielstand } from '@drachen/kern';
+import type { Aussehen, Disziplin, EiAussehen, ErinnerungsArt, GebaeudeId, Jahreszeit, Pose, Seltenheit, Spielstand } from '@drachen/kern';
 import type { Aktion, RaumId } from '../lib/fenster.ts';
 import type { DrachenRaum } from './drachenmassstab.ts';
 import type { Seitenreserve } from '../lib/komponenten/buehnenpassung.ts';
@@ -412,6 +412,8 @@ export interface Schild {
 export interface Szene {
   readonly raum: RaumId;
   readonly titel: string;
+  /** Was ein Klick auf das Titelschild tut; `szeneFuer` setzt es aus `RaumDef.ausbau`. */
+  readonly titelHotspot?: Hotspot;
   /** Was der Raum gerade zu melden hat (Schonung, unterwegs); steht in der Statuszeile, solange nichts überfahren wird. */
   readonly meldung?: string;
   readonly variante: Variante;
@@ -440,6 +442,8 @@ export interface RaumDef {
   zurueck(k: RaumKontext): RaumId | null;
   /** Welcher Eintrag der Schnellnavigation hervorgehoben ist, solange man hier ist (`null`: keiner, etwa in der Box). */
   readonly leistenEintrag: RaumId | null;
+  /** Gebäude, dessen Ausbau das Titelschild öffnet (`Szene.titelHotspot`); `null`: Das Schild bleibt ein bloßes Schild. */
+  readonly ausbau: GebaeudeId | null;
   /** Alle Varianten (für Editor und Tests). */
   readonly varianten: readonly Variante[];
   /** Variante zum Spielstand (Ausbaustufe, Ort). */

@@ -242,6 +242,7 @@ export const BRUTHAUS_RAUM: RaumDef = {
   name: 'Bruthaus',
   zurueck: () => 'hof',
   leistenEintrag: 'bruthaus',
+  ausbau: 'bruthaus',
   varianten: BRUTHAUS_VARIANTEN,
   variante: (k) => bruthausVariante(gebaeudeStufe(k.stand, 'bruthaus')),
   aufbauen: aufbauenBruthaus,

@@ -68,6 +68,7 @@ export const HAENDLERHOF_RAUM: RaumDef = {
   // ein Hof am Markt: zurück in die Stadt, die bleibt in der Leiste hervorgehoben
   zurueck: () => 'stadt',
   leistenEintrag: 'stadt',
+  ausbau: null,
   varianten: [HAENDLERHOF],
   variante: () => HAENDLERHOF,
   aufbauen: aufbauenHaendlerhof,

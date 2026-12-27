@@ -16,7 +16,7 @@ export interface EinlageProps {
   /** Sichtbare Breite in Bühnenpixeln. */
   readonly sicht: number;
   /** Hotspot unter dem Zeiger bzw. im Fokus (Art und Kennung wie in der Szene), sonst `null`. */
-  readonly aktiv: { readonly art: 'objekt' | 'flaeche' | 'schild'; readonly id: string } | null;
+  readonly aktiv: { readonly art: 'objekt' | 'flaeche' | 'schild' | 'titel'; readonly id: string } | null;
 }
 
 export const EINLAGEN = {

@@ -448,6 +448,17 @@ describe('Szenen aus dem Spielstand', () => {
     expect(schluepfling[0]!.hotspot?.aktion).toMatchObject({ art: 'fenster', fenster: { art: 'name' } });
   });
 
+  it('Titelschild: führt in Räumen mit Ausbau zu ihrem Gebäude, auch auf der höchsten Stufe; sonst ist es kein Hotspot', () => {
+    const gebaeude = Object.fromEntries(RAUM_IDS.flatMap((r) => (RAEUME[r].ausbau ? [[r, RAEUME[r].ausbau]] : [])));
+    expect(gebaeude).toEqual({ stall: 'stall', bruthaus: 'bruthaus', labor: 'labor', kontor: 'kontor' });
+    for (const [raum, g] of Object.entries(gebaeude)) {
+      expect(szeneFuer(raum as RaumId, start).titelHotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'ausbau', gebaeude: g } });
+    }
+    expect(szeneFuer('hof', start).titelHotspot).toBeUndefined();
+    const voll = baueAus(baueAus(reich(start), 'stall'), 'stall');
+    expect(szeneFuer('stall', voll).titelHotspot?.text).toBe('Steinstall – Ausbau ansehen');
+  });
+
   it('Labor: genau die gekauften Geräte und angestellten Wissenschaftler', () => {
     const leer = szeneFuer('labor', start);
     expect(ids(leer).filter((i) => i.startsWith('geraet-'))).toHaveLength(0);

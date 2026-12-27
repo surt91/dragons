@@ -242,7 +242,7 @@ export const KATALOG = {
   gold: e('gestuet', 'Gold', 'Dein Geld liegt in der Truhe. Futter, Unterhalt und Personal kosten jede Woche.'),
   futterplan: e('gestuet', 'Futterplan', 'Legt fest, was ein Drache frisst. Jede Lebensphase hat einen Standardplan. Wer trainiert, braucht mehr Eiweiß und Fett.', ['versorgung']),
   versorgung: e('gestuet', 'Versorgung', 'Wie gut das Futter den Bedarf deckt. Mangel im Wachstum kostet dauerhaft Größe.'),
-  ausbau: e('gestuet', 'Ausbau', 'Größere Gebäude haben mehr Platz: mehr Boxen, Nester oder Stellplätze. Jede Stufe kostet Gold.'),
+  ausbau: e('gestuet', 'Ausbau', 'Größere Gebäude haben mehr Boxen, Nester oder Stellplätze. Jede Stufe kostet Gold. Den Bauplan zeigt das Schild oben im Raum oder der Bautisch im Kontor.'),
   trophaeenzimmer: e('gestuet', 'Trophäenzimmer', 'Hier steht alles, was dein Gestüt gewonnen und gefunden hat. Ein Klick auf ein Stück erzählt seine Geschichte; mit „Umräumen“ ziehst du es an einen freien Platz. Mit jeder Stufe des Kontors wird es größer und prächtiger.', ['pokalschrank', 'vitrine', 'ehrenplatz', 'wandplatz', 'erinnerungswand']),
   pokalschrank: e('gestuet', 'Pokalschrank', 'Hier stellst du deine Trophäen auf. Das oberste Fach ist doppelt so hoch: Nur dort stehen große Stücke, auf zwei Plätzen. Räumst du nicht selbst ein, stehen dort und auf den Ehrenplätzen die wertvollsten.', ['grosseTrophaee', 'ehrenplatz', 'wandplatz']),
   grosseTrophaee: e('gestuet', 'Großes Stück', 'Meistertitel ab der Regionalliga, Championtitel aus drei Siegen ab der Regionalliga und alles aus der Königlichen Liga sind große Stücke. Sie stehen im obersten Fach des Pokalschranks oder auf einem Ehrenplatz.'),

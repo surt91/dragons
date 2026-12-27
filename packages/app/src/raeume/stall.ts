@@ -294,6 +294,7 @@ export const STALL_RAUM: RaumDef = {
   name: 'Stall',
   zurueck: () => 'hof',
   leistenEintrag: 'stall',
+  ausbau: 'stall',
   varianten: STALL_VARIANTEN,
   variante: (k) => stallVariante(gebaeudeStufe(k.stand, 'stall')),
   aufbauen: aufbauenStall,

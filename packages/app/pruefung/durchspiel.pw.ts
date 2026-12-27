@@ -1496,6 +1496,45 @@ test('Himmelsdrache: kaufen, anmelden, ein Flugrennen fliegen', async ({ page })
   await s.schliesseAlles();
 });
 
+test('Titelschild: öffnet per Klick und Tastatur den Ausbau des Raums; ohne Ausbau bloßes Schild', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const schild = page.locator('[data-buehne-titel]');
+  const titel = page.locator('[data-fensterschicht] [data-fenstertitel]');
+  await s.gehe('/?demo=ausgebaut#/stall');
+  pruefe(await s.raumBereit(), 'Stall betreten');
+  const knopf = page.getByRole('button', { name: /stall – Ausbau ansehen$/ });
+  await knopf.hover();
+  await expect(page.locator('[data-statuszeile]')).toHaveText(/stall – Ausbau ansehen$/);
+  // Das Schild fängt den Klick: genau ein Fenster, nichts von dahinter
+  await knopf.click();
+  await expect(titel).toHaveText('Bauplan: Stall');
+  await s.taste('Escape');
+  await expect(titel).toHaveCount(0);
+  await expect(schild).toBeFocused();
+
+  for (const [raum, name] of [['bruthaus', 'Bruthaus'], ['labor', 'Labor'], ['kontor', 'Kontor']] as const) {
+    await s.setzeHash(`#/${raum}`);
+    pruefe(await s.raumBereit(), `${name} betreten`);
+    // mit Tab vom letzten Ding im Raum auf das Schild
+    await page.locator('[data-buehne-hotspots] button').last().focus();
+    await s.taste('Tab');
+    await expect(schild).toBeFocused();
+    await expect(page.locator('[data-statuszeile]')).toHaveText(/ – Ausbau ansehen$/);
+    await s.taste('Enter');
+    await expect(titel).toHaveText(`Bauplan: ${name}`);
+    await s.taste('Escape');
+    await expect(titel).toHaveCount(0);
+    await expect(schild).toBeFocused();
+  }
+
+  for (const raum of ['hof', 'stadt', 'box/D3', 'trophaeenzimmer']) {
+    await s.setzeHash(`#/${raum}`);
+    pruefe(await s.raumBereit(), `${raum} betreten`);
+    await expect(schild).toBeVisible();
+    pruefe((await s.zaehle('button[data-buehne-titel]')) === 0, `${raum}: Das Schild ist kein Knopf`);
+  }
+});
+
 test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page }) => {
   const s = await neuerSpieler(page);
   const j = new Jahr(s);

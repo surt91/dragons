@@ -276,6 +276,7 @@
 
 <Seitenkopf titel="Minispiele ausprobieren" symbol="wuerfel">
   <p>Entwicklerseite: alle Spiele mit deinen Drachen testen, ohne Start; p ist die Lage im Leistungskorridor.</p>
+  <p><a href="#/minispiele?prototyp=echtzeit">Prototyp: Echtzeit-Kampf mit Lebensleiste ►</a></p>
 </Seitenkopf>
 
 <div class="aufbau">

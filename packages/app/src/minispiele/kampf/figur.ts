@@ -8,7 +8,7 @@
  * `kampfPaar` sagt: Der Odem des kürzeren reicht hinüber, jeder Vorstoß bis an den Gegner.
  */
 import type { Aussehen, FeinesZeichen, Kommando, Zeichen } from '@drachen/kern';
-import { BAND_FALL, type BandSeite, KAMPF_ZEICHEN, type KampfBewegung, kampfMasse, kampfPaar, kampfStellung, mische, weich } from '@drachen/darstellung';
+import { BAND_FALL, type BandSeite, KAMPF_BEWEGUNG, KAMPF_ZEICHEN, type KampfBewegung, kampfMasse, kampfPaar, kampfStellung, mische, weich } from '@drachen/darstellung';
 import { type SpielFigur, type Teilesatz, drachenSpielFigur } from '../../lib/drachenbilder.ts';
 import type { KampfGegner } from './gegner.ts';
 import { BAND_REIHENFOLGE, type Band } from './texte.ts';
@@ -75,6 +75,12 @@ const KAMPFFIGUR_GROESSE = { breite: 720, hoehe: 440 } as const;
 
 /** So lange fliegt und fällt ein abgerissenes Band an der Figur; danach liegt es im Sand. */
 export const BAND_FAELLT = BAND_FALL;
+
+/** Wann eine Ausführung trifft (s ab ihrem Beginn): Der Echtzeit-Kampf streckt sie auf die Länge des Anlaufs. */
+export const HOEHEPUNKT: Readonly<Record<Kommando, number>> = {
+  vorstoss: KAMPF_BEWEGUNG.vorstoss.hoehepunkt, abwehr: KAMPF_BEWEGUNG.abwehr.hoehepunkt,
+  ausweichen: KAMPF_BEWEGUNG.ausweichen.hoehepunkt, odem: KAMPF_BEWEGUNG.odem.hoehepunkt,
+};
 
 /** Bewegung der Darstellung je Wunsch. */
 function bewegungFuer(w: Bewegungswunsch): KampfBewegung {

@@ -12,7 +12,7 @@ Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen
   - [x] Ringvorführung: Rahmen weg, unteres Band flacher (dabei M4 „Takt“)
   - [x] Rennen samt Schlucht-Proben (dabei M3, Zustände nur, wenn sie gelten)
   - [x] Zielschießen samt Proben
-  - [ ] Schaumeisterschaft: Esc bei der Zwischenwertung lässt die Schau hinter der Tafel weiterlaufen (im Zielschießen behoben)
+  - [x] Schaumeisterschaft: Esc bei der Zwischenwertung lässt die Schau hinter der Tafel weiterlaufen
   - [ ] Kampf
   - [ ] „Karte lesen“ (DOM-Raster ohne Leinwand); die Kampf-Proben erben die Bühne
   - Den Punkt in den [Beobachtungen](../beobachtungen/wettbewerbe.md) schließen.

@@ -1,6 +1,6 @@
 # 0058 – Die Spielbühne füllt im Lauf den Bildschirm
 
-- Status: angenommen (Auftraggeber am 2026-12-26); Ringvorführung am 2026-12-27 abgenommen mit zwei Änderungen (kein Rahmen um die ganze Bühne, flacheres unteres Band); Rennen und Zielschießen gebaut am 2026-12-27, der Kampf folgt
+- Status: angenommen (Auftraggeber am 2026-12-26); Ringvorführung am 2026-12-27 abgenommen mit zwei Änderungen (kein Rahmen um die ganze Bühne, flacheres unteres Band); Rennen, Zielschießen und Kampf gebaut am 2026-12-27
 - Datum: 2026-12-27
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [ADR 0046](0046-kein-zweiter-versuch.md) (Aufgeben mit Rückfrage bleibt)
 
@@ -36,9 +36,17 @@ In der Ringvorführung nahm das Bild 16 % des Bildschirms ein (1280 × 720), bei
 - **Die Zwischenwertung der Meisterschaft** liegt über dem Bild, ihr Knopf bekommt den Fokus. „Weiter“ im Band und Esc führen ebenso in die nächste Etappe.
 - **Bedeckt** wird nur unten ein schmaler Streifen unter dem Schussbrett (`BEDECKBAR` in `ZielSpiel.svelte`). Oben bleibt alles frei: Gegen den Abfall hält die Hand weit über die hängenden Ziele.
 
+## Kampf (Wettbewerb, Turnier, Proben, Übungskampf, Zweispieler)
+
+- **Rechts eine schmale Spalte** (`neben`) auf eigenem Papier, in voller Höhe zwischen den Bändern: die Kommandos zweizeilig, darunter die Tasten, im Zweispieler-Kampf darüber „Am Zug“. Jeder Knopf hat schon Platz für „wirkt nur halb“, „Am Zug“ schon für „Wahl ändern“, damit nichts rückt.
+- **Unten der Gangbericht** in zwei Spalten, in fester Höhe für den längsten Bericht (vier Zeilen). Das Band ist hier höher als eine Zeile Knöpfe, kostet aber auf 16:9 fast nichts: Weil die Spalte die Breite begrenzt, bliebe unter dem Bild ohnehin so viel frei. Neben den Kommandos bräuchte der Bericht eine breitere Spalte und passte mit großer Schrift trotzdem nicht ohne Scrollen.
+- **Oben eine Zeile:** beide Parteien gleich breit, damit die Gangzahl nie rückt, dann Spickzettel, Pause, „Aufgeben“. Wird es eng, entfallen erst „höchstens“ und bei Lebenspunkten der Balken der Kraft (die Zahl bleibt), dann werden sehr lange Namen gekürzt.
+- **Der Spickzettel (H) liegt links oben im Bild**, über dem eigenen Drachen und links vom Pult: Dort ist Himmel, und die Ansage steht rechts. Er steht nur, solange die Ansage zu deuten ist, und gibt das Bild frei, wenn die Drachen kämpfen. Auf schmalen Fenstern steht er unter den Kommandos.
+- **Bedeckt** wird nichts: Der Hut des Richters reicht fast an den oberen Rand, gefallene Bänder liegen unten im Sand.
+
 ## Weitere Spiele
 
-Ein Spiel folgt, indem es `fuellend` angibt und seine Anzeigen und Steuerung in schmale Bänder bringt. Proben und Übungsläufe folgen damit von selbst, denn ihre Fenster reichen die Angabe schon weiter. Im Kampf steht die Spalte `neben` rechts vom Bild; sie braucht dann einen eigenen Papiergrund. Ohne Fenster (Entwicklerseite) bleibt die Bühne, wie sie ist.
+Ein Spiel folgt, indem es `fuellend` angibt und seine Anzeigen und Steuerung in schmale Bänder bringt. Proben und Übungsläufe folgen damit von selbst, denn ihre Fenster reichen die Angabe schon weiter. Ohne Fenster (Entwicklerseite) bleibt die Bühne, wie sie ist.
 
 ## Verworfen
 

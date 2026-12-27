@@ -40,6 +40,11 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 - **Retro-Filter**: optionale Darstellung mit reduzierter Palette und leichtem Dithering, als Augenzwinkern an die 90er.
 - **Ausrüstung am Drachen**: Geschirr, Sattel, Schauschmuck als Sprites am Skelett; eingefärbt wie die Teile.
+  - **Als Schmuck mit Geschichte** (festgehalten 2026-12-27, für nach 1.0; Umfang noch nicht entschieden): wenige Plätze (Horn/Kopf, Hals, Rücken) und etwa 8 bis 12 Einzelstücke statt eines RPG-Inventars, ohne Rucksack und Seltenheitsstufen.
+    - Wofür: Auszeichnungen der Laufbahn (Meisterschärpe, Hornreif), Erbstücke, die beim Abschied mit den Namen aller Träger an einen Nachkommen gehen, Schabracke in Gestütsfarben, Stücke von der Werkbank, einzelne Aufträge beim Goldschmied oder Sattler als Ziel für spätes Gold.
+    - Keine Wirkung auf die Wertung: Zucht entscheidet, und Gegenstände erhöhen keine Wettbewerbswerte ([Abenteuer](systeme/abenteuer.md#entschieden)). Dort steht auch „kein Inventar je Drache“; das wäre für getragenen Schmuck neu zu entscheiden.
+    - Höchstens im [Echtzeit-Kampf](vorschlaege/echtzeit-kampf.md) zu prüfen: Rüstung als Abwägung (mehr Schutz, weniger Tempo), mit gleicher Auswahl für alle Gegner.
+    - Risiko Grafik: Jedes Stück muss an allen Arten, Hornformen, Altersstufen und Posen sitzen und darf Farben und Muster nicht verdecken. Zuerst ein Spike mit einem Halsreif an allen Arten.
 - ~~**Gestütswappen**~~: zu Beginn Farben und Symbol wählen; erscheint auf Bannern, Briefsiegeln und Rosetten. → umgesetzt mit die Gründungsurkunde ([Spielstart](systeme/spielstart.md#gründungsurkunde)); siehe auch das eigene Siegel unten.
 - **Zeitung**: Der „Drachenkurier“ berichtet wöchentlich über Turniere, Moden und Rivalen – auch über Drachen aus eigener Zucht. Nachrichten über die eigene Nachzucht kommen inzwischen als Schlupfbriefe und Briefe der Halter ([ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md)); die Zeitung selbst bleibt eine Idee.
 - **Besuch**: Rivalen, die Gräfin oder Kinder aus dem Dorf besuchen das Gestüt und wollen einen bestimmten Drachen sehen. → in der [Roadmap](roadmap.md), nach 1.0.

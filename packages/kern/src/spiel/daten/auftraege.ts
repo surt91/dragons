@@ -194,7 +194,7 @@ export const DECK_ANFRAGER: readonly DeckAnfragerDef[] = [
   { id: 'tannenhang', name: 'Meister Dietrich', gestuet: 'Zwinger Tannenhang', ort: 'Tannenhang', gruss: 'Freundliche Grüße vom Tannenhang' },
   { id: 'weiherhof', name: 'Frau Klara', gestuet: 'Weiherhof', ort: 'Mühlweiher', gruss: 'Herzliche Grüße vom Weiherhof' },
   { id: 'steinhorst', name: 'Herr Lambert', gestuet: 'Gestüt Steinhorst', ort: 'Steinhorst', gruss: 'Mit bestem Gruß' },
-  { id: 'rosental', name: 'Züchterin Mathilde', gestuet: 'Drachenhof Rosental', ort: 'Rosental', gruss: 'Herzliche Grüße aus dem Rosental' },
+  { id: 'rosental', name: 'Züchterin Mechthild', gestuet: 'Drachenhof Rosental', ort: 'Rosental', gruss: 'Herzliche Grüße aus dem Rosental' },
 ] as const;
 
 /** Ortsangabe mit passender Präposition („auf Gestüt Birkengrund“, „im Zwinger Tannenhang“, „auf dem Weiherhof“). */

@@ -30,5 +30,8 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 - Idee des Auftraggebers (2026-11-17): epische Abenteuer, etwa ein langer Weg gegen einen Skelettdrachen mit sieben Phylakterien und einem Weisen, der es erklärt; als Belohnung ein neuer Abschnitt des Trophäenzimmers ([Abenteuer](systeme/abenteuer.md#ideen-für-später), [Trophäenzimmer](systeme/trophaeenzimmer.md#ideen-für-später); der Raum ist dafür schon aus Abschnitten gebaut, [ADR 0026](entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.md))
 - weitere Aufträge an den Künstler (Siegerbild, Familienbild, Rassetafel, Postkarten, Drachenkurier …)
 - Geldsenken des Spätspiels (Habitate, weitere Künstleraufträge); *Auftraggeber 2026-12-10: keine Senke vor 1.0*
+- **Dem Coach beim Führen zuschauen** (Auftraggeber 2026-12-27; [Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-12-27)): Führt ein Coach, gibt es in allen Wettbewerben zwei Schaltflächen, zuschauen oder gleich das Ergebnis. Beim Zuschauen fehlen die Kommandoknöpfe, der Coach ist im Bild, eine Zeile sagt „Bruno führt“, und „Zum Ergebnis“ kürzt ab
+  1. Kämpfe (Bänderkampf und K.-o.-Kampf): Der Kern rechnet den Kampf des Coaches schon Schritt für Schritt
+  2. Schau, Rennen und Zielschießen: brauchen einen Lauf, der zum Ergebnis des Coaches passt
 - Schnee- und Regenpartikel, Postbote als Figur (*Auftraggeber 2026-12-10: nach 1.0*)
 - New Game+ und weitere Ideen aus dem [Ideen-Pool](ideen-pool.md)

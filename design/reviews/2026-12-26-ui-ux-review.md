@@ -47,7 +47,7 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 | M3 Rennen | Kein Umriss um den eigenen Drachen, er ist gut genug zu erkennen; keine Schilder an Thermik, Sonnenstein, Schrittmacher und Toren (beides gegen den Vorschlag) |
 | A1 Jahreszeit | Gleich neue Bilder, keine Farbanpassung. Schau, Kampf und Schießbahnen für Herbst und Winter, die Schau auch für den Sommer. Rennen nur Winter |
 | A2 Stallschild | Nur der Name, Zustände als Fähnchen |
-| A4 Flache Formen | Laterne, Schießstand und Richterpult malen |
+| A4 Flache Formen | Laterne, Schießstand und Richterpult malen. Thermik schlicht und prozedural bewegt: Linien, die sich wie warme Luft langsam von unten nach oben schlängeln (2026-12-27) |
 | A5 Schriften | Schriften der Oberfläche, unter 14 px Atkinson |
 | A8 Stallboxen | Dunkles Inneres mit Balken |
 | A8 Richter | Der Schaurichter mit den hochgehaltenen Tafeln gefällt und bleibt; er wirkt nicht schwebend. Der Kampfrichter verhält sich künftig wie er. Ein Versuch zeigt den Richter außerhalb des Bildes |

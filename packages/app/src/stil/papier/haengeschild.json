@@ -1,0 +1,12 @@
+{
+  "bild": "haengeschild.webp",
+  "modell": "Nano Banana (Antigravity, agy -p)",
+  "prompt": "Draw one single object: a blank hanging wooden sign for a dragon stable, wide and low (the board about four times as wide as high). One solid horizontal oak plank with slightly uneven, hand-sawn edges, gently rounded corners, fine horizontal wood grain and a narrow darker carved groove running around just inside its edge. It hangs from exactly two short iron chains of three or four links each, one near the left end and one near the right end, fixed to small forged iron eyelets at the top edge of the plank; the chains go straight up and end at the same height. The middle of the plank is calm, light honey-coloured wood, evenly lit, completely blank: no letters, numbers, symbols, no trophy, no writing of any kind, because text will be printed there later. Seen exactly from the front, perfectly level, no perspective. Style: exactly like the attached references (image 1: the name plate it hangs under, image 2: the stable wall): hand-coloured European storybook pen drawing, warm dark-brown ink outlines, fine hatching, transparent watercolour washes, soft light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency — no white backdrop, no checkerboard pattern, no drop shadow). Centered composition with clear margins around the subject so nothing is cropped at the edges.",
+  "referenzen": [
+    "app:stall/namensschild",
+    "app:stall/stall-2 (Ausschnitt)"
+  ],
+  "nachbearbeitung": "Ketten oben gekürzt (ab Zeile 205), Rand beschnitten, auf 660 px Breite verkleinert",
+  "original": "input/stall-zustandsschild-2026-12-27/zustandsschild.png",
+  "erzeugt": "2026-12-27"
+}

@@ -14,6 +14,8 @@ import {
   type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, istAushaengeschild, rivaleBegegnet, rivalenGestuet, siegerDerRangliste, trittAb, vorgestellterNachfolger,
   zuechter, zuechterName,
 } from './rivalen.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichRivalenbrief } from './sprechtexte.ts';
 import type { Spielstand, StartErgebnis } from './typen.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
 import { feldBesetzung } from './wettbewerb-wertung.ts';
@@ -116,7 +118,7 @@ function schreibe(
     art: 'rivale', absender: `${zuechterName(z)}, ${rivalenGestuet(id)}`,
     betreff: fuelleText(vorlage.betreff, d, werte),
     text: `${fuelleText(vorlage.text, d, werte)}\n\n${briefschluss(z.gruss, z.unterschrift)}`,
-    rivale: { id, anlass, fassung },
+    rivale: { id, anlass, fassung }, aufnahmen: aufnahmen(sprichRivalenbrief(z, vorlage.text)),
     ...(folgen.length > 0 ? { folgen } : {}),
     ...(e ? { drachenId: e.drachenId, veranstaltungId: e.veranstaltungId } : {}),
   });

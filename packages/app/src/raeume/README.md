@@ -74,7 +74,7 @@ Namensschild. Jeder Drache schaut mit Hals und Kopf über seine Tür (`DrachenOb
 - **Darstellung:** `drachenbilder.ts` holt das Bild aus der Papierfigur (`figurBoxtuerSchritte(figur, { variante,
   massstab, kauStufe, tuerHoehe })` → `BoxtuerBild` mit `tuerkante`, `halsBreite` und beim Fressen `schnauze`).
 - **An der Tür** (alles gemalt): Namensschild `stall/namensschild` mit Gravur (nur der Name; ohne Namen „Namen
-  geben“), darunter höchstens ein **Fähnchen** (`Schild` mit `art: 'faehnchen'`, Stoff im Stil) mit Piktogramm und Text:
+  geben“), darunter höchstens ein **Holzschild an zwei Ketten** (`Schild` mit `art: 'haengeschild'`, Bild `stil/papier/haengeschild.webp`, Auftraggeber 2026-12-27) mit Piktogramm und Text:
   unterwegs vor geschont vor Ehrentitel, sonst keines (Auftraggeber 2026-12-26); bis zu drei Rosetten der Titel (`requisiten/rosette-<gold|silber|bronze>`, ohne Bodenschatten),
   Trog außen an der Halbtür mit dem Futter laut Plan (`stall/tuertrog-<futter>`). Eine **freie Box** ist leer –
   kein Schild, kein Trog; die Tür nennt „Freie Box“.

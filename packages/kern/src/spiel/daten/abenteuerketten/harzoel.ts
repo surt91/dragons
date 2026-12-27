@@ -57,7 +57,7 @@ export const harzoel = {
           },
           {
             text: '{name} trockenreiben',
-            ergebnis: { text: 'Du reibst {name} den Tang aus den Schuppen, und Wiebke lacht über das zufriedene Brummen.', bindung: 0.5, stimmung: 1 },
+            ergebnis: { text: 'Du reibst {name|deinem Drachen} den Tang aus den Schuppen, und Wiebke lacht über das zufriedene Brummen.', bindung: 0.5, stimmung: 1 },
           },
         ],
       },

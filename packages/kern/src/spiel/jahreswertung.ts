@@ -17,6 +17,8 @@ import {
 import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
 import { absoluteWoche, kalender, mitDrache } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichVerband } from './sprechtexte.ts';
 import { type Disziplin, DISZIPLINEN, type Ehrung, type Ereignis, type Liga, type Platzierung, type Spielstand } from './typen.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
 import { stellwerte } from './stellwerte.ts';
@@ -208,6 +210,7 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
           : `${beehrt} Ihr Gestüt belegt Platz ${erste.rang} ${ARTIKEL[DISZIPLIN[erste.disziplin].genus].imDativ} ${DISZIPLIN_NAMEN[erste.disziplin]} der ${ligaImDativ(erste.liga)}. ${gratulation}`;
     s = schreibeBrief(s, {
       art: 'ehrung', absender: ABSENDER.verband, betreff: `Jahreswertung der Gestüte, Jahr ${jahr}`,
+      aufnahmen: aufnahmen(sprichVerband(erste ? 'ehrung' : 'ohneEhrung')),
       text: `Das Zuchtjahr ${jahr} ist beendet. ${eigen}\n\n${briefschluss(AMTLICHER_GRUSS, ABSENDER.verband)}`,
       ...(ehrungen.length > 0 ? { folgen: ehrungen.map((e) => `${name(e)}: ${e.preisgeld} Gold${rufFolge(e)}`) } : {}),
     });

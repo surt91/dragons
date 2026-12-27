@@ -144,6 +144,10 @@ export {
   geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, darfInRennklasse, pruefeRufname, type Kalenderdatum, type Unterbringung, type NestBelegung,
   fuelleText, halterDef,
 } from './grundlagen.ts';
+/** Sprachausgabe (ADR 0059): welche Aufnahme zu welchem Text gehört und die Liste aller Sprechtexte. */
+export { STIMMEN, type StimmeId } from './daten/stimmen.ts';
+export { aufnahmeId, aufnahmen, sprechfassung, type Sprechtext } from './sprechen.ts';
+export { alleSprechtexte, sprichGesuch, type SprechtextEintrag } from './sprechtexte.ts';
 export { neuesSpiel, pruefeNeuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen, type Gruenderwahl } from './neues-spiel.ts';
 /** Gründung (ADR 0031): Urkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt. */
 export {
@@ -392,10 +396,14 @@ export {
   stellePersonalEin, pruefeEntlassen, entlassePersonal, personalKandidaten, personalAusgelernt, personalErfahrungSchwelle, personalAbwesend,
   personalStatus, fortbildungPreis, pruefeFortbildung, schickeAufFortbildung, setzeAssistenzmodus, setzeOhneAbschied,
   wappenAendernPreis, pruefeWappenAenderung, aendereWappen,
-  DEKO_RAUM_GEBAEUDE, dekoRaumStufe, istUmdekorierenKostenlosNachAusbau, umdekorierPreis, pruefeUmdekorieren,
-  beauftrageUmdekorieren, erstatteUmdekorieren,
   type GebaeudeInfo, type PersonalEntwicklungInfo,
 } from './gestuet.ts';
+/** Atelier der Malerin (ADR 0010): Umdekorieren als laufender Auftrag, Briefe der Malerin. */
+export {
+  DEKO_RAUM_GEBAEUDE, dekoRaumStufe, istUmdekorierenKostenlosNachAusbau, umdekorierPreis, pruefeUmdekorieren,
+  beauftrageUmdekorieren, liefereEntwuerfe, erstatteUmdekorieren, meldePortraet,
+} from './atelier.ts';
+export { DEKO_RAUM_AKKUSATIV } from './daten/atelier.ts';
 /** Stellwerte eines Schwierigkeitsgrads (Code-Review F13): die eine Stelle für Startgold, Preise und Gegnerstärke. */
 export {
   STELLGROESSEN, SCHWIERIGKEITEN, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, SCHWIERIGKEIT_NAME, type Stellgroesse, type Stellwerte,

@@ -7,6 +7,7 @@ import {
   pruefeBehalten, pruefeBesondererTag, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
   setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, WILDFANGREISE, type Drache, type ExpeditionDef, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
+  beauftrageUmdekorieren, erstatteUmdekorieren, liefereEntwuerfe, meldePortraet,
   brecheAuf, einladungsDisziplin, FESTTAGE, RIVALEN_BRIEFE, RIVALEN_VORSTELLUNG, AUFTRAGGEBER, DECK_ANFRAGER, beiGestuet, ART_GENITIV,
 } from '../../src/index.ts';
 import type { GebaeudeId, GeraetId } from '../../src/index.ts';
@@ -21,7 +22,8 @@ import { ehrengastKandidat, aendereDrache, fuegeTierHinzu, leeresGestuet, reich,
 
 /** Wörter ohne Briefschluss (Grußformel und Name in den letzten beiden Zeilen eines Absatzes zählen mit). */
 function woerter(text: string): number {
-  return text.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+  // Was hinter `|` im Platzhalter steht, sagt nur die Aufnahme (ADR 0059)
+  return text.replace(/\{(\w+)\|[^}]*\}/g, '{$1}').split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
 }
 
 /** Sätze: Satzzeichen, auf die ein Großbuchstabe oder das Ende folgt (Doppelpunkte zählen nicht). */
@@ -31,7 +33,7 @@ function saetze(text: string): number {
 
 const BRIEF_WOERTER: Readonly<Record<BriefArt, number>> = {
   zeitraum: 70, einladung: 65, urkunde: 50, verband: 60, ehrung: 50, abschied: 70, mitteilung: 65,
-  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60, auftrag: 75, deckanfrage: 65, abenteuerbrief: 80, ehreneinladung: 70, besuch: 60, vorhaben: 60,
+  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60, auftrag: 75, deckanfrage: 65, abenteuerbrief: 80, ehreneinladung: 70, besuch: 60, vorhaben: 60, atelier: 60,
 };
 const FOLGE_WOERTER = 15;
 const BERICHT_ZEILEN = 7;
@@ -377,6 +379,13 @@ function seltene(): { briefe: Brief[]; namen: Set<string> } {
       for (let i = 0; i < w; i++) s = beendeWoche(s).stand;
     }
     merke(s);
+  }
+  // Briefe der Malerin (ADR 0010): fertige Entwürfe, gescheiterter Auftrag, Porträt.
+  {
+    const bestellt = beauftrageUmdekorieren(reich(neuesSpiel(5)), 'trophaeenzimmer', 'ansicht', 'Kupfer und Glas');
+    merke(liefereEntwuerfe(bestellt, true));
+    merke(erstatteUmdekorieren(bestellt, true));
+    merke(meldePortraet(bestellt, eigeneDrachen(bestellt)[0]!.id));
   }
   // Einladung an den Hof (ADR 0047).
   merke(beendeWoche(ehrengastKandidat().s).stand);

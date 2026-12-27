@@ -39,6 +39,8 @@ import { freieSzeneZurueckgestellt, neuesGeruechtZeile } from './geruecht-folge.
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, probenSperre, werteProbeAus } from './abenteuer-probe.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichAbenteuerbrief, sprichSzene } from './sprechtexte.ts';
 import {
   alleErfuellt, fehlendeGegenstaende, fehltText, lageVon, szeneMoeglich, szenenBild, szenenText, voraussetzungErfuellt, wahlErscheint,
 } from './voraussetzungen.ts';
@@ -205,6 +207,8 @@ export interface AusflugSzene {
   readonly bild: string;
   readonly titel: string;
   readonly text: string;
+  /** Aufnahmen zum Text (ADR 0059). */
+  readonly aufnahmen: readonly string[];
   /**
    * Die Wahlmöglichkeiten, die dem Drachen offen stehen; `waehleImAusflug(stand, index, ausfuehrung?)`. Eine vom Wesen
    * oder einem Wert geöffnete Wahl fehlt, wenn sie ihm nicht offen ist (ADR 0032), darum zählt `index`, nicht die Stelle.
@@ -263,6 +267,7 @@ function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef): Ausfl
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten, amHof: ziel.amHof }, szeneId: def.id, bild: szenenBild(def, a, lage),
     titel: fuelleText(def.titel, d), text: fuelleText(szenenText(def, a, lage), d),
+    aufnahmen: aufnahmen(sprichSzene(szenenText(def, a, lage))),
     wahl: def.wahl.flatMap((w: AusflugWahlDef, i): AusflugWahl[] => {
       const offen = wahlOffen(stand, d, w);
       const gesperrt = (w.probe?.art === 'disziplin' ? schonung : null) ?? (w.probe ? probenSperre(d, w.probe) : null);
@@ -356,6 +361,8 @@ export function beginneProbe(stand: Spielstand, wahl: WahlIndex): Spielstand {
 }
 
 export interface AusflugErgebnis extends TagErgebnis {
+  /** Aufnahmen zum Text (ADR 0059). */
+  readonly aufnahmen: readonly string[];
   /** Die gewählte Möglichkeit. */
   readonly wahl: string;
   /** Neu entdeckte Eigenheit oder Vorliebe (Text) oder `null`. */
@@ -583,6 +590,7 @@ export function waehleImAusflug(
       absender: e.brief.absender,
       betreff: fuelleText(e.brief.betreff, d),
       text: fuelleText(e.brief.text, d),
+      aufnahmen: aufnahmen(sprichAbenteuerbrief(e.brief)),
     });
     wirkungen.push(`Neuer Brief: ${e.brief.betreff}`);
   }
@@ -590,7 +598,7 @@ export function waehleImAusflug(
   return {
     stand: fertig.stand,
     ergebnis: {
-      art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), wirkungen,
+      art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), aufnahmen: aufnahmen(sprichSzene(e.text)), wirkungen,
       bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ? HORTSTUECKE[e.fundstueck].text : null, probe,
       folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge) : null,
       geruechte: aufgenommen.neu.map((g) => GERUECHTE[g].text),

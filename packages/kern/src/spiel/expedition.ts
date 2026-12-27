@@ -39,6 +39,8 @@ import { reitGrund } from './bindungsmomente.ts';
 import { mitLebensbuch, wesenZuege } from './drachenleben.ts';
 import { erzeugeWildDrache, selteneAllele } from './erzeugung.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichExpedition } from './sprechtexte.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import {
@@ -401,7 +403,7 @@ function eineExpeditionImWochenwechsel(stand: Spielstand, u: LaufendeExpedition)
   if (stand.woche === halbzeitWoche(u) && stand.woche < zurueck) {
     const absender = EXPEDITION.absender;
     const s = schreibeBrief(stand, {
-      art: 'unterwegs', absender, betreff: `Von unterwegs: ${def.name}`, text: brief(def.unterwegs, d, absender),
+      art: 'unterwegs', absender, betreff: `Von unterwegs: ${def.name}`, text: brief(def.unterwegs, d, absender), aufnahmen: aufnahmen(sprichExpedition(def.unterwegs)),
       drachenId: d.id, folgen: [zurueckText(zurueck)],
     });
     return { stand: s, ereignisse: [{ art: 'expedition', text: fuelleText(EXPEDITION_TEXTE.brief, d, { expedition: def.name }), drachenId: d.id }] };
@@ -537,6 +539,7 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
   const text = guete !== null ? `${def.erfolg.text}${zugabe ? ` ${zugabe}` : ''}` : def.misserfolg;
   s = schreibeBrief(s, {
     art: 'rueckkehr', absender, betreff: `Zurück: ${def.name}`, text: brief(text, d, absender), drachenId: d.id, folgen,
+    aufnahmen: aufnahmen(guete !== null ? sprichExpedition(def.erfolg.text, zugabe ?? '') : sprichExpedition(def.misserfolg)),
   });
   const zeile = fuelleText(guete !== null ? EXPEDITION_TEXTE.gelungenZeile : EXPEDITION_TEXTE.misslungenZeile, d, { expedition: def.name });
   const ereignisse: Ereignis[] = [{ art: 'expedition', text: zeile, drachenId: d.id }];

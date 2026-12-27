@@ -691,9 +691,19 @@ Sperrgründe: `TROPHAEENZIMMER_GRUENDE`; Aktionen werfen `Spielfehler` `trophaee
 
 **Ton (`ton?: BriefTon`, `'amtlich' | 'alltag'`; [Texte und Hilfen](../../../../design/oberflaeche/texte-und-hilfen.md#ton-der-briefe)):** Sehr offizielle Briefe siezen und sind gehoben formuliert (`amtlich`, Grußformel `AMTLICHER_GRUSS`). Alltägliche Post duzt schlicht und freundlich (`alltag`). In keinem Brief steht Umgangssprache. Der Ton je Briefart steht **nur** in `BRIEF_TON` (`daten/post.ts`); jeder neue Brief bekommt ihn beim Schreiben, `BriefEntwurf` hat kein Feld dafür. Briefe ohne Feld gelten als `alltag` (`briefTon(brief)`). Die Zeilen in `folgen` sind Zustände ohne Anrede. Absender: `ABSENDER`.
 
+**Atelier der Malerin (ADR 0010, `atelier.ts`, Texte in `daten/atelier.ts`):** `beauftrageUmdekorieren(stand, raum, ansicht, wunsch)` bucht ab und legt `atelier.auftrag` an (höchstens einer; `pruefeUmdekorieren`). Gemalt wird in der App; sie beendet den Auftrag mit `liefereEntwuerfe(stand, brief)` oder `erstatteUmdekorieren(stand, brief)` (Gold und Vorzustand zurück) und meldet Porträts mit `meldePortraet`. `brief`: ob die Malerin schreibt (`BriefArt` `atelier`, Feld `Brief.atelier` = worum es geht).
+
 **Textregeln (ADR 0016, [Texte und Hilfen](../../../../design/oberflaeche/texte-und-hilfen.md)):** Der Kern liefert Zustände, Gründe, Beschriftungen und Erzählung, aber keine Regel-Erklärungen – die stehen im Erklär-Katalog der App. Briefe, Halt-Texte, Gründe, Beschreibungen und Ausflugsszenen sind kurz; die Grenzen und die Ton-Regeln hält `test/spiel/texte.test.ts` fest. Anrede „du“, in Briefen nach ihrem Ton; feste Begriffe aus „Texte und Hilfen“.
 
 `markiereGelesen(stand, briefId)`, `markiereAlleGelesen(stand)`, `ungelesenePost(stand)` (Höhe des Poststapels, Zahl am Postsymbol).
+
+## Sprachausgabe (ADR 0059, `sprechen.ts`, `sprechtexte.ts`)
+
+Der Kern spielt nichts ab. Er sagt, welche festen Aufnahmen zu einem Text gehören: `Brief.aufnahmen`, `AusflugSzene.aufnahmen`, `AusflugErgebnis.aufnahmen`, `RivalenVorstellung.aufnahmen` und der Moment eines Besuchs, jeweils in der Reihenfolge des Vorlesens. Fehlt das Feld, gibt es keine Aufnahme (Brief über den Zeitraum).
+
+- **Sprechfassung** (`sprechfassung`): der Text ohne Namen. `{name}` wird „dein Drache“ (`SPRECHWORTE`); wo ein anderer Fall nötig ist, steht er im Platzhalter: `{name|deinem Drachen}`. Was hinter `|` steht, sagt nur die Aufnahme, der Brief zeigt den Namen. Ein Platzhalter ohne Sprechwort ist ein Fehler. Im Code zusammengesetzte Briefe haben eine eigene, allgemeine Fassung in `BRIEF_SPRECHFASSUNG`. Die Anrede wird nicht gesprochen.
+- **Kennung** (`aufnahmeId`): Prüfsumme aus Stimme und Sprechfassung, zugleich der Dateiname. Wer einen Text ändert, bekommt eine neue Kennung ohne Datei; der Test der App meldet sie, bis neu aufgenommen ist.
+- **`alleSprechtexte()`** ist die Aufnahmeliste. Sie und die Stellen, die Aufnahmen nennen, benutzen dieselben Bausteine (`sprich…`). Invariante (Test): Jede genannte Kennung steht auf der Liste.
 
 ## Lieferaufträge und Deckanfragen (ADR 0035, `auftraege.ts`)
 

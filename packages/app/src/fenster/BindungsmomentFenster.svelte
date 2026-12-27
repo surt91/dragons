@@ -41,7 +41,7 @@
 </script>
 
 {#if info}
-  <Fenster art="pergament" titel={info.titel} onschliessen={schliessen}>
+  <Fenster art="pergament" titel={info.titel} aufnahmen={brief?.aufnahmen} onschliessen={schliessen}>
     {#if brief}<p class="kopf klein">{brief.absender} · {datumText(brief.woche)}</p>{/if}
     <div class="bild"><DrachenBild aussehen={info.aussehen} alt="{info.name}, {info.stufe === 'seelenband' ? 'im Seelenband' : 'verbunden'}" groesse="mittel" /></div>
     {#each absaetze as a, i (i)}

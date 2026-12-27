@@ -139,6 +139,21 @@ export function dekoZieleFuerRaum(stand: Spielstand, raum: DekoRaumId): readonly
   }
 }
 
+/**
+ * Bringt einen Entwurf auf das Maß des Raumbilds (der Server malt in Vielfachen von 16) und packt ihn als WebP: Das PNG des
+ * Servers wäre etwa zehnmal so groß, und das Musterbuch hebt je Bild bis zu zwölf Fassungen auf.
+ */
+async function alsRaumbild(entwurf: Blob, { breite, hoehe }: { readonly breite: number; readonly hoehe: number }): Promise<Blob> {
+  const quelle = await createImageBitmap(entwurf);
+  const leinwand = new OffscreenCanvas(breite, hoehe);
+  const g = leinwand.getContext('2d');
+  if (!g) throw new Error('Der Entwurf konnte nicht gepackt werden.');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(quelle, 0, 0, breite, hoehe);
+  quelle.close();
+  return leinwand.convertToBlob({ type: 'image/webp', quality: 0.9 });
+}
+
 export interface ErzeugterEntwurf {
   readonly id: string;
   readonly seed: number;
@@ -171,15 +186,19 @@ export async function erzeugeDekoEntwuerfe(
     readonly onFortschritt?: (text: string) => void;
     readonly fetchFn?: typeof fetch;
     readonly pruefeFn?: (originalUrl: string, entwurfBlob: Blob) => Promise<DekoPruefErgebnis>;
+    readonly packeFn?: (entwurf: Blob, mass: { readonly breite: number; readonly hoehe: number }) => Promise<Blob>;
+    /** Bricht vor dem nächsten Schritt ab (Auftrag zurückgezogen, anderer Stand geladen). */
+    readonly signal?: AbortSignal;
   } = {},
 ): Promise<EntwurfsErgebnis> {
   const anzahl = optionen.anzahl ?? 3;
   const fetchFn = optionen.fetchFn ?? fetch;
   const pruefeFn = optionen.pruefeFn ?? pruefeEntwurfBilder;
+  const packeFn = optionen.packeFn ?? alsRaumbild;
   const basisSeed = optionen.basisSeed ?? Math.floor(Date.now() % 1_000_000);
   const originalUrl = bildUrl(ziel.bildId);
   const eintrag = bild(ziel.bildId);
-  const { breite, hoehe } = berechneZielgroesse(eintrag.breite, eintrag.hoehe);
+  const { breite, hoehe } = berechneZielgroesse(eintrag.breite, eintrag.hoehe, UMDEKORIEREN.maxKante);
 
   optionen.onFortschritt?.('Die Malerin spannt die Vorlage auf die Staffelei …');
   const origRes = await fetchFn(originalUrl);
@@ -196,6 +215,7 @@ export async function erzeugeDekoEntwuerfe(
   for (let i = 0; i < anzahl; i++) {
     let gefunden = false;
     for (let versuch = 1; versuch <= DEKO_PRUEFUNG.maxVersucheJeEntwurf && !gefunden; versuch++) {
+      optionen.signal?.throwIfAborted();
       const seed = basisSeed + seedVersatz * 997 + 17;
       seedVersatz++;
       optionen.onFortschritt?.(
@@ -203,13 +223,16 @@ export async function erzeugeDekoEntwuerfe(
           ? `Entwurf ${i + 1} von ${anzahl} wird gemalt …`
           : `Entwurf ${i + 1} von ${anzahl} wird überarbeitet (Versuch ${versuch}) …`,
       );
+      const { turbo, schritte, cfg, negativ } = UMDEKORIEREN;
       const wf = baueQwenWorkflow({
-        prompt, breite, hoehe, seed, ...UMDEKORIEREN, referenzen: [refName], praefix: `drachen-deko-${ziel.raum}`,
+        prompt, breite, hoehe, seed, turbo, schritte, cfg, negativ, referenzen: [refName], praefix: `drachen-deko-${ziel.raum}`,
       });
-      const blob = await fuehreComfyWorkflowAus(konfig, wf, `drachen-deko-${ziel.raum}-${seed}`, { fetchFn });
+      const blob = await fuehreComfyWorkflowAus(konfig, wf, `drachen-deko-${ziel.raum}-${seed}`, {
+        fetchFn, ...(optionen.signal ? { signal: optionen.signal } : {}),
+      });
       const pruefung = await pruefeFn(originalUrl, blob);
       if (pruefung.ok) {
-        entwuerfe.push({ id: `${ziel.bildId}:${Date.now()}:${seed}`, seed, blob, pruefung });
+        entwuerfe.push({ id: `${ziel.bildId}:${Date.now()}:${seed}`, seed, blob: await packeFn(blob, eintrag), pruefung });
         gefunden = true;
       } else {
         verworfen++;

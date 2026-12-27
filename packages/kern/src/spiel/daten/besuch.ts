@@ -116,7 +116,7 @@ export const BESUCH_GAESTE = {
       'Die Kinder stehen erst mucksmäuschenstill am Zaun. Dann senkt {name} den Kopf, und Lene legt {ihm} vorsichtig die Hand auf die Schuppen. '
         + '„Ganz warm!“, flüstert sie. Am Ende will keines nach Hause.',
       'Till versteckt sich hinter den anderen, bis {name} ihm den Apfel aus der Hand nimmt. Da lacht er so laut, dass die Tauben auffliegen. '
-        + 'Den ganzen Heimweg hört man ihn von {name} erzählen.',
+        + 'Den ganzen Heimweg hört man ihn von {name|deinem Drachen} erzählen.',
     ],
     lebensbuch: 'Besuch aus dem Dorf: Die Kinder wollten gar nicht mehr nach Hause.',
   },
@@ -126,10 +126,10 @@ export const BESUCH_GAESTE = {
     briefe: [{
       betreff: 'Ich komme auf der Durchreise vorbei',
       text: 'Meine Kutsche führt mich demnächst an deinem Gestüt vorüber. Ich gedenke, kurz haltzumachen.\n\n'
-        + 'Man erzählt sich, bei dir gebe es {wunsch} zu sehen. Davon überzeuge ich mich lieber selbst. Um Umstände bitte ich nicht.',
+        + 'Man erzählt sich, bei dir gebe es {wunsch|besondere Drachen} zu sehen. Davon überzeuge ich mich lieber selbst. Um Umstände bitte ich nicht.',
     }],
     momente: [
-      'Die Gräfin umrundet {name} einmal, die Hände hinter dem Rücken. {name} hält ihrem Blick stand. „Nun“, sagt sie schließlich, '
+      'Die Gräfin umrundet {name|deinen Drachen} einmal, die Hände hinter dem Rücken. {name} hält ihrem Blick stand. „Nun“, sagt sie schließlich, '
         + '„das hätte ich hier nicht erwartet.“ Beim Abschied streift sie den Handschuh ab und streicht {ihm} über den Hals.',
     ],
     lebensbuch: 'Die Gräfin von Ammerland kam eigens vorbei und zog für {ihn} den Handschuh aus.',
@@ -143,7 +143,7 @@ export const BESUCH_GAESTE = {
         + 'Ich bin bald in der Gegend und möchte {wunsch} aus der Nähe sehen. Eine Viertelstunde genügt mir.',
     }],
     momente: [
-      'Ricarda klappt ihr Buch auf, sieht {name} an und schreibt nichts. {name} stupst mit der Nase gegen den Einband. „Schon gut“, murmelt sie '
+      'Ricarda klappt ihr Buch auf, sieht {name|deinen Drachen} an und schreibt nichts. {name} stupst mit der Nase gegen den Einband. „Schon gut“, murmelt sie '
         + 'und steckt den Stift weg. Aus der Viertelstunde wird ein ganzer Nachmittag.',
     ],
     lebensbuch: 'Ricarda Kaltfurt kam zu Besuch und vergaß neben {ihm} ihr Notizbuch.',
@@ -185,7 +185,7 @@ export const BESUCH_GAESTE = {
         + 'Ich möchte {wunsch} sehen. Koch nichts und räum nicht auf. Ich schaue nur.',
     }],
     momente: [
-      'Meister Glutgrund sagt lange nichts. Er hält {name} die vernarbte Hand hin, und {name} legt den Kopf hinein. „Gut gehalten“, brummt er. '
+      'Meister Glutgrund sagt lange nichts. Er hält {name|deinem Drachen} die vernarbte Hand hin, und {name} legt den Kopf hinein. „Gut gehalten“, brummt er. '
         + 'Von ihm ist das eine lange Rede.',
     ],
     lebensbuch: 'Meister Glutgrund sah {ihn} lange an und sagte: „Gut gehalten.“',

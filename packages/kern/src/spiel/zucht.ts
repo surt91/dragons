@@ -32,6 +32,8 @@ import {
   freieNester, gebaeudeStufe, geraeteAmEi, hauptart, idNummer, kalender, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichVerband } from './sprechtexte.ts';
 import { type Drache, type Ei, type EiBesonderheit, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Brutdauer im Nest in Wochen je Brutmodus. */
@@ -339,7 +341,7 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
     ereignisse.push({ art: 'schlupf', text: `Im Bruthaus ist ${geschlechtText} geschlüpft.`, drachenId: kind.id });
     if (e.besonderheit) ereignisse.push({ art: 'mutation', text: `Etwas Besonderes bei ${kennzeichen}: ${e.besonderheit.text}`, drachenId: kind.id });
     s = schreibeBrief(s, {
-      art: 'verband', absender: ABSENDER.verband, betreff: `Eintragung ${kennzeichen}`, drachenId: kind.id,
+      art: 'verband', absender: ABSENDER.verband, betreff: `Eintragung ${kennzeichen}`, drachenId: kind.id, aufnahmen: aufnahmen(sprichVerband('eintragung')),
       text: `Der Verband beglückwünscht Sie zum Nachwuchs. Das ${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'} von ${mutterName(e)} `
         + `und ${s.drachen[e.vater]?.rufname ?? e.vater} ist unter dem Kennzeichen ${kennzeichen} im Zuchtbuch eingetragen.`
         + (e.besonderheit ? ` Besonders vermerkt sei: ${e.besonderheit.text}` : '')

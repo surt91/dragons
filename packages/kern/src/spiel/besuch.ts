@@ -18,6 +18,8 @@ import {
 import { briefschluss, schreibeBrief } from './post.ts';
 import { rivalenGestuet, zuechter, zuechterName } from './rivalen.ts';
 import { mitVerhaeltnis, rivalenVerhaeltnis } from './rivalen-verhaeltnis.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichBesuchsbrief, sprichSzene } from './sprechtexte.ts';
 import { type Besuch, type Drache, Spielfehler, type Spielstand } from './typen.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 
@@ -117,7 +119,7 @@ export interface BesuchInfo {
   /** Alle eigenen Drachen, die den Wunsch erfüllen (nur solange der Besuch offen ist). */
   readonly kandidaten: readonly BesuchsKandidat[];
   /** Nach dem Zeigen: der Drache und der Moment in Worten. */
-  readonly moment: { readonly drachenId: string; readonly name: string; readonly text: string; readonly folgen: readonly string[] } | null;
+  readonly moment: { readonly drachenId: string; readonly name: string; readonly text: string; readonly aufnahmen: readonly string[]; readonly folgen: readonly string[] } | null;
 }
 
 const nameVon = (d: Drache): string => fuelleText('{name}', d);
@@ -131,7 +133,7 @@ function moment(stand: Spielstand, b: Besuch): BesuchInfo['moment'] {
   const rivale = besuchsRivale(b.gast);
   const v = rivale ? rivalenVerhaeltnis(stand, rivale) : null;
   return {
-    drachenId: d.id, name: nameVon(d), text: fuelleText(text, d),
+    drachenId: d.id, name: nameVon(d), text: fuelleText(text, d), aufnahmen: aufnahmen(sprichSzene(text)),
     folgen: [`${nameVon(d)}: Bindung gestärkt`, ...(v ? [`${auftritt(b.gast).name}: Verhältnis ${v.name}`] : [])],
   };
 }
@@ -235,6 +237,7 @@ export function besuchImWochenwechsel(stand: Spielstand): Spielstand {
   const wer = auftritt(gast);
   return schreibeBrief({ ...stand, besuch: { gast, wunsch, woche: stand.woche, ausgang: { art: 'offen' } } }, {
     art: 'besuch', absender: wer.name, betreff: brief.betreff,
-    text: `${brief.text.replace('{wunsch}', besuchsWunschText(wunsch))}\n\n${briefschluss(wer.gruss, wer.unterschrift)}`,
+    text: `${fuelleText(brief.text, null, { wunsch: besuchsWunschText(wunsch) })}\n\n${briefschluss(wer.gruss, wer.unterschrift)}`,
+    aufnahmen: aufnahmen(sprichBesuchsbrief(gast, brief.text)),
   });
 }

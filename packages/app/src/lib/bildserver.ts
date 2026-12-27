@@ -154,10 +154,14 @@ export function bauePortraetPrompt(name: string, art: string, aussehen: Aussehen
   return teile.join(' ');
 }
 
+/** Maße gemalter Porträts. */
+const PORTRAET = { breite: 768, hoehe: 896 } as const;
+export const PORTRAET_VERHAELTNIS = PORTRAET.breite / PORTRAET.hoehe;
+
 /** Erzeugt ein Drachen-Porträt über den konfigurierten ComfyUI-Server (Qwen-Image 2.1 Turbo). */
 export async function maleDrachenPortraet(konfig: BildserverKonfig, drachenId: string, prompt: string): Promise<string> {
   const seed = Math.floor(Date.now() % 1_000_000);
-  const workflow = baueQwenWorkflow({ prompt, breite: 768, hoehe: 896, seed, turbo: true, praefix: `drachen-portraet-${drachenId}` });
+  const workflow = baueQwenWorkflow({ prompt, ...PORTRAET, seed, turbo: true, praefix: `drachen-portraet-${drachenId}` });
   const blob = await fuehreComfyWorkflowAus(konfig, workflow, `drachen-atelier-${drachenId}`);
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();

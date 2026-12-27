@@ -15,7 +15,7 @@ export const meeresleuchten = {
         {
           text: 'Tief übers Wasser gleiten',
           ergebnis: {
-            text: 'Der Luftzug von {name} streift die Wellenkämme und zieht leuchtende Bänder aus blauem Licht, bevor ihr am stillen Strand aufsetzt.',
+            text: 'Der Luftzug von {name|deinem Drachen} streift die Wellenkämme und zieht leuchtende Bänder aus blauem Licht, bevor ihr am stillen Strand aufsetzt.',
             bindung: 2, stimmung: 2, schliesstAb: true,
           },
         },

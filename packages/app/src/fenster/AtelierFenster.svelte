@@ -4,60 +4,77 @@
     Server-Einrichtung.
   - Das Wappen des Gestüts ändert nur die Malerin (auch ohne laufenden Bildserver, Entscheidung 2026-11-17).
   - Mit eingerichtetem Bildserver malt sie Drachen-Porträts und dekoriert alle begehbaren Haupträume mit
-    Entwurfsauswahl (2–3 Entwürfe), Nieten-/Strukturprüfung und Musterbuch um.
+    Entwurfsauswahl (2–3 Entwürfe), Nieten-/Strukturprüfung und Musterbuch um. Sie malt weiter, wenn das Fenster zu ist
+    (`lib/atelier.svelte.ts`), und schreibt, wenn sie fertig ist; `ziel` schlägt auf, wovon der Brief handelt.
+  - Lupe auf der jetzigen Ansicht und auf jedem Entwurf; Haken: `data-atelier-auftrag`, `data-atelier-entwuerfe`.
 -->
 <script lang="ts">
   import {
     DEKO_RAEUME, WAPPEN_FARBEN, WAPPEN_SYMBOLE, WAPPEN_VORGABE, type DekoRaumId, type Wappen, type WappenFarbe,
-    type WappenSymbol, aendereWappen, beauftrageUmdekorieren, eigeneDrachen, erstatteUmdekorieren,
-    istUmdekorierenKostenlosNachAusbau, pruefeUmdekorieren, pruefeWappenAenderung, sichtbareInfo, umdekorierPreis,
+    type WappenSymbol, DEKO_RAUM_AKKUSATIV, type AtelierBriefziel, aendereWappen, beauftrageUmdekorieren, eigeneDrachen, erstatteUmdekorieren,
+    istUmdekorierenKostenlosNachAusbau, pruefeUmdekorieren, pruefeWappenAenderung, umdekorierPreis,
     wappenAendernPreis,
   } from '@drachen/kern';
-  import { onMount } from 'svelte';
+  import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
+  import Grossansicht from '../lib/komponenten/Grossansicht.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import LupeKnopf from '../lib/komponenten/LupeKnopf.svelte';
   import WappenBild from '../lib/komponenten/WappenBild.svelte';
+  import { atelier } from '../lib/atelier.svelte.ts';
   import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
-  import {
-    bauePortraetPrompt, entfernePortraet, ladeBildserver, ladePortraets, maleDrachenPortraet, pruefeBildserver,
-    speichereBildserver,
-  } from '../lib/bildserver.ts';
-  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import type { WartenderEntwurf } from '../lib/atelier-speicher.ts';
+  import { PORTRAET_VERHAELTNIS, entfernePortraet, ladePortraets, pruefeBildserver } from '../lib/bildserver.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { stadtspruch } from '../lib/spruchwahl.ts';
   import { formatGold } from '../lib/texte.ts';
   import {
-    DEKO_RAUM_META, STIL_VORSCHLAEGE, type ErzeugterEntwurf, ausbauHinweisFuerRaum, dekoZieleFuerRaum,
-    erzeugeDekoEntwuerfe, stilNachHauptdrache,
+    DEKO_RAUM_META, STIL_VORSCHLAEGE, ausbauHinweisFuerRaum, dekoZieleFuerRaum, stilNachHauptdrache,
   } from '../lib/umdekorieren.ts';
   import { FARBEN_DER_WAHL, SYMBOLE_DER_WAHL } from '../lib/wappen.ts';
+  import { bild as raumbild } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
 
   interface Props {
+    ziel?: AtelierBriefziel | undefined;
     schliessen: () => void;
   }
 
   type AtelierReiter = 'umdekorieren' | 'portraets' | 'wappen' | 'server';
 
-  let { schliessen }: Props = $props();
+  let { ziel, schliessen }: Props = $props();
+  const spruch = stadtspruch('malerin');
   const s = $derived(spiel.stand);
   const aktuellesWappen = $derived<Wappen>(s.gestuet.wappen);
 
-  const startKonfig = ladeBildserver();
-  let konfig = $state(startKonfig);
-  let reiter = $state<AtelierReiter>(startKonfig ? 'umdekorieren' : 'server');
+  /** Was zuerst aufgeschlagen ist. */
+  function startReiter(): AtelierReiter {
+    if (!atelier.konfig) return 'server';
+    switch (ziel?.art) {
+      case 'portraet': return 'portraets';
+      case 'entwuerfe': case 'ohneEntwurf': case undefined: return 'umdekorieren';
+      default: return ziel satisfies never;
+    }
+  }
+
+  const startKonfig = atelier.konfig;
+  const konfig = $derived(atelier.konfig);
+  let reiter = $state<AtelierReiter>(untrack(startReiter));
   let adresse = $state(startKonfig?.adresse ?? 'http://localhost:8188');
   let kopfzeile = $state(startKonfig?.kopfzeile ?? '');
   let serverStatus = $state<string | null>(null);
   let prueft = $state(false);
 
   // ---- Porträts
-  let portraets = $state<Record<string, string>>(ladePortraets());
-  let maltId = $state<string | null>(null);
-  let malMeldung = $state<string | null>(null);
+  let portraets = $derived.by(() => {
+    // Neu lesen, sobald eins fertig ist
+    void atelier.portraetVon;
+    return ladePortraets();
+  });
 
   // ---- Wappen
   let entwurfFeld = $state<WappenFarbe>(WAPPEN_VORGABE.feld);
@@ -76,20 +93,28 @@
   const drachen = $derived(eigeneDrachen(s));
 
   // ---- Umdekorieren
-  let dekoRaum = $state<DekoRaumId>('kontor');
+  const auftrag = $derived(s.atelier.auftrag ?? null);
+  /** Aufgeschlagen ist, wovon der Brief handelt, sonst der laufende Auftrag, sonst wartende Entwürfe. */
+  const start = untrack((): { readonly raum: DekoRaumId; readonly ansicht: string } => {
+    if (ziel && ziel.art !== 'portraet') return ziel;
+    if (auftrag) return auftrag;
+    const wartend = Object.values(atelierDeko.datensaetze).find((x) => x.entwuerfe);
+    return wartend?.entwuerfe ? { raum: wartend.entwuerfe.raum, ansicht: wartend.bildId } : { raum: 'kontor', ansicht: '' };
+  });
+  let dekoRaum = $state<DekoRaumId>(start.raum);
   const dekoZiele = $derived(dekoZieleFuerRaum(s, dekoRaum));
-  let zielIndex = $state(0);
+  let zielIndex = $state(untrack(() => Math.max(0, dekoZiele.findIndex((z) => z.bildId === start.ansicht))));
   const aktivesZiel = $derived(dekoZiele[zielIndex] ?? dekoZiele[0] ?? null);
   let dekoBeschreibung = $state('');
-  let dekoLaeuft = $state(false);
   let dekoMeldung = $state<string | null>(null);
 
   interface EntwurfsVorschau {
-    readonly entwurf: ErzeugterEntwurf;
+    readonly entwurf: WartenderEntwurf;
     readonly url: string;
   }
   let vorschauen = $state.raw<readonly EntwurfsVorschau[]>([]);
-  let vorschauBeschreibung = $state('');
+  /** Bild unter der Lupe. */
+  let gross = $state.raw<{ readonly titel: string; readonly url: string; readonly verhaeltnis: number } | null>(null);
 
   $effect(() => {
     void atelierDeko.lade();
@@ -105,88 +130,47 @@
     if (!dekoBeschreibung.trim() && gemerkt) dekoBeschreibung = gemerkt;
   });
 
-  // Bezahlte Entwürfe der Malerin sind weg, wenn das Fenster zugeht, auch solange sie noch malt
-  onMount(() => oberflaeche.meldeEntwurf(() => dekoLaeuft || vorschauen.length > 0, () => 'Die Entwürfe der Malerin gehen verloren.'));
-
-  // Object-URLs beim Verlassen des Fensters freigeben
-  $effect(() => () => {
-    for (const v of vorschauen) URL.revokeObjectURL(v.url);
+  // Object-URLs der wartenden Entwürfe; ein neuer Datensatz löst die alten ab
+  $effect(() => {
+    const neu = (wartende?.liste ?? []).map((entwurf) => ({ entwurf, url: URL.createObjectURL(entwurf.blob) }));
+    vorschauen = neu;
+    return () => {
+      for (const v of neu) URL.revokeObjectURL(v.url);
+    };
   });
 
   const dekoPreis = $derived(umdekorierPreis(s, dekoRaum));
   const dekoKostenlos = $derived(istUmdekorierenKostenlosNachAusbau(s, dekoRaum));
   const dekoAusbauHinweis = $derived(ausbauHinweisFuerRaum(s, dekoRaum));
   const dekoGrund = $derived(aktivesZiel ? pruefeUmdekorieren(s, dekoRaum, dekoBeschreibung) : 'Dieser Raum ist noch nicht gebaut.');
+  const ansichtUrl = $derived(aktivesZiel ? (atelierDeko.urlFuer(aktivesZiel.bildId) ?? bildUrl(aktivesZiel.bildId)) : '');
   const drachenStil = $derived(stilNachHauptdrache(s));
   const musterbuchSatz = $derived(aktivesZiel ? (atelierDeko.datensaetze[aktivesZiel.bildId] ?? null) : null);
+  const wartende = $derived(musterbuchSatz?.entwuerfe ?? null);
+  const verhaeltnis = $derived.by(() => {
+    if (!aktivesZiel) return 1;
+    const { breite, hoehe } = raumbild(aktivesZiel.bildId);
+    return breite / hoehe;
+  });
 
-  function verwerfeVorschauen(): void {
-    for (const v of vorschauen) URL.revokeObjectURL(v.url);
-    vorschauen = [];
-  }
+  /** Zusatz in den Auswahllisten: Hier warten Entwürfe. */
+  const hatEntwuerfe = (bildId: string): boolean => atelierDeko.datensaetze[bildId]?.entwuerfe !== undefined;
 
-  async function starteUmdekorieren(): Promise<void> {
-    if (!konfig || !aktivesZiel || dekoLaeuft) return;
-    const wunsch = dekoBeschreibung.trim();
-    const grund = pruefeUmdekorieren(s, dekoRaum, wunsch);
-    if (grund) {
-      dekoMeldung = grund;
-      return;
-    }
-    verwerfeVorschauen();
-    dekoLaeuft = true;
-    dekoMeldung = 'Die Malerin richtet ihre Farben her …';
-    let bezahlt = 0;
-    let vorher: { readonly stufe: number; readonly beschreibung: string } | null = null;
-    try {
-      const ok = spiel.tue((st) => {
-        const res = beauftrageUmdekorieren(st, dekoRaum, wunsch);
-        bezahlt = res.bezahlt;
-        vorher = res.vorher;
-        return res.stand;
-      });
-      if (!ok) {
-        dekoLaeuft = false;
-        return;
-      }
-      const ergebnis = await erzeugeDekoEntwuerfe(konfig, aktivesZiel, wunsch, {
-        anzahl: 3,
-        onFortschritt: (text) => (dekoMeldung = text),
-      });
-      if (ergebnis.entwuerfe.length === 0) {
-        spiel.tue((st) => erstatteUmdekorieren(st, dekoRaum, bezahlt, vorher));
-        dekoMeldung = bezahlt > 0
-          ? `„Damit bin ich nicht zufrieden“ – alle Entwürfe verworfen, ${formatGold(bezahlt)} erstattet.`
-          : '„Damit bin ich nicht zufrieden“ – kein Entwurf hat die Prüfung bestanden.';
-        return;
-      }
-      vorschauBeschreibung = wunsch;
-      vorschauen = ergebnis.entwuerfe.map((e) => ({ entwurf: e, url: URL.createObjectURL(e.blob) }));
-      dekoMeldung = ergebnis.verworfen > 0
-        ? `${ergebnis.entwuerfe.length} Entwürfe bereit (${ergebnis.verworfen} schwache aussortiert).`
-        : `${ergebnis.entwuerfe.length} Entwürfe bereit – wähle deinen Favoriten.`;
-    } catch (err) {
-      spiel.tue((st) => erstatteUmdekorieren(st, dekoRaum, bezahlt, vorher));
-      const text = err instanceof Error ? err.message : 'Das Umdekorieren ist fehlgeschlagen.';
-      dekoMeldung = bezahlt > 0 ? `${text} (${formatGold(bezahlt)} erstattet.)` : text;
-    } finally {
-      dekoLaeuft = false;
-    }
+  function starteUmdekorieren(): void {
+    if (!aktivesZiel) return;
+    const { bildId } = aktivesZiel;
+    dekoMeldung = null;
+    spiel.tue((st) => beauftrageUmdekorieren(st, dekoRaum, bildId, dekoBeschreibung));
   }
 
   async function uebernehmeEntwurf(v: EntwurfsVorschau): Promise<void> {
-    if (!aktivesZiel) return;
+    if (!aktivesZiel || !wartende) return;
+    const { bildId, titel } = aktivesZiel;
     await atelierDeko.uebernehmeFassung({
-      id: v.entwurf.id,
-      bildId: aktivesZiel.bildId,
-      raum: dekoRaum,
-      beschreibung: vorschauBeschreibung || dekoBeschreibung.trim(),
-      seed: v.entwurf.seed,
-      erstelltAm: Date.now(),
-      blob: v.entwurf.blob,
+      id: v.entwurf.id, bildId, raum: wartende.raum, beschreibung: wartende.beschreibung,
+      seed: v.entwurf.seed, erstelltAm: Date.now(), blob: v.entwurf.blob,
     });
-    verwerfeVorschauen();
-    dekoMeldung = `Neuer Stil für ${aktivesZiel.titel} übernommen und im Musterbuch abgelegt.`;
+    dekoMeldung = `Neuer Stil für ${titel} übernommen und im Musterbuch abgelegt.`;
   }
 
   async function verbinde(): Promise<void> {
@@ -200,40 +184,17 @@
   function speichereServer(): void {
     const sauber = adresse.trim();
     if (!sauber) {
-      speichereBildserver(null);
-      konfig = null;
+      atelier.richteServerEin(null);
       serverStatus = 'Bildserver entfernt – die Malerin ist wieder auf Reisen.';
       return;
     }
-    const neu = { adresse: sauber, ...(kopfzeile.trim() ? { kopfzeile: kopfzeile.trim() } : {}) };
-    speichereBildserver(neu);
-    konfig = ladeBildserver();
+    atelier.richteServerEin({ adresse: sauber, ...(kopfzeile.trim() ? { kopfzeile: kopfzeile.trim() } : {}) });
     serverStatus = 'Bildserver gespeichert.';
   }
 
   function trenneServer(): void {
-    speichereBildserver(null);
-    konfig = null;
+    atelier.richteServerEin(null);
     serverStatus = 'Bildserver getrennt – das Atelier ist verschlossen.';
-  }
-
-  async function auftragPortraet(drachenId: string): Promise<void> {
-    if (!konfig) return;
-    const d = s.drachen[drachenId];
-    if (!d) return;
-    maltId = drachenId;
-    malMeldung = `Die Malerin grundiert die Leinwand für ${kurzname(d)} …`;
-    try {
-      const info = sichtbareInfo(s, drachenId);
-      const prompt = bauePortraetPrompt(kurzname(d), info.art, drachenAussehen(s, drachenId));
-      const url = await maleDrachenPortraet(konfig, drachenId, prompt);
-      portraets = { ...portraets, [drachenId]: url };
-      malMeldung = `Das Porträt von ${kurzname(d)} ist fertig.`;
-    } catch (err) {
-      malMeldung = err instanceof Error ? err.message : 'Das Bild konnte nicht gemalt werden.';
-    } finally {
-      maltId = null;
-    }
   }
 
   function loeschePortraet(drachenId: string): void {
@@ -244,8 +205,8 @@
   }
 </script>
 
-<Fenster breite="breit" titel="Atelier der Malerin" untertitel={konfig ? 'Geöffnet' : 'Verschlossen – auf Reisen'} onschliessen={schliessen}>
-  {#snippet portraet()}<Portraet name="Malerin" rolle={konfig ? 'Atelier im Gestüt' : 'Auf Reisen'} bild="portraets/malerin" />{/snippet}
+<Fenster breite="breit" titel="Atelier der Malerin" untertitel={konfig ? 'Geöffnet' : 'Verschlossen – auf Reisen'} aufnahmen={konfig ? spruch.aufnahmen : undefined} onschliessen={schliessen}>
+  {#snippet portraet()}<Portraet name="Malerin" rolle={konfig ? 'Atelier in der Stadt' : 'Auf Reisen'} bild="portraets/malerin" />{/snippet}
 
   {#if !konfig}
     <div class="atelier-reisen" data-atelier-zustand="verschlossen">
@@ -254,9 +215,10 @@
         <strong>Schild an der Tür:</strong> „Auf Reisen.“ <Info von="atelier" />
       </p>
     </div>
+    {#if auftrag}<p data-atelier-auftrag={auftrag.raum}>Dein Auftrag für {DEKO_RAUM_AKKUSATIV[auftrag.raum]} wartet, bis sie zurück ist.</p>{/if}
   {:else}
     <p class="klein" data-atelier-zustand="offen">
-      „Sag mir, was ich dir malen darf: Räume, Porträts oder ein neues Wappen.“ <Info von="atelier" />
+      „{spruch.text}“ <Info von="atelier" />
     </p>
   {/if}
 
@@ -271,12 +233,19 @@
 
   {#if reiter === 'umdekorieren' && konfig}
     <div class="atelier-deko" data-atelier-umdekorieren>
+      {#if auftrag}
+        <div class="atelier-auftrag" data-atelier-auftrag={auftrag.raum}>
+          <p>„Ich male gerade Entwürfe für {DEKO_RAUM_AKKUSATIV[auftrag.raum]}. Geh ruhig, ich schreibe dir, sobald sie fertig sind.“</p>
+          <p class="klein" role="status">{atelier.fortschritt ?? ''}</p>
+          <button class="knopf leise klein" type="button" data-atelier-zurueckziehen onclick={() => spiel.tue((st) => erstatteUmdekorieren(st, false), 'Auftrag zurückgezogen.')}>Auftrag zurückziehen{auftrag.bezahlt > 0 ? ` (${formatGold(auftrag.bezahlt)} zurück)` : ''}</button>
+        </div>
+      {/if}
       <div class="atelier-deko-wahl">
         <label class="atelier-feld">
           <span class="klein"><strong>Raum</strong></span>
-          <select bind:value={dekoRaum} onchange={() => { zielIndex = 0; verwerfeVorschauen(); dekoMeldung = null; }}>
+          <select bind:value={dekoRaum} onchange={() => { zielIndex = 0; dekoMeldung = null; }}>
             {#each DEKO_RAEUME as r (r)}
-              <option value={r}>{DEKO_RAUM_META[r].name}{istUmdekorierenKostenlosNachAusbau(s, r) ? ' (Ausbau – kostenlos)' : ''}</option>
+              <option value={r}>{DEKO_RAUM_META[r].name}{istUmdekorierenKostenlosNachAusbau(s, r) ? ' (Ausbau – kostenlos)' : ''}{dekoZieleFuerRaum(s, r).some((z) => hatEntwuerfe(z.bildId)) ? ' · Entwürfe warten' : ''}</option>
             {/each}
           </select>
         </label>
@@ -284,9 +253,9 @@
         {#if dekoZiele.length > 1}
           <label class="atelier-feld">
             <span class="klein"><strong>Ansicht / Abschnitt</strong></span>
-            <select bind:value={zielIndex} onchange={() => { verwerfeVorschauen(); dekoMeldung = null; }}>
+            <select bind:value={zielIndex} onchange={() => { dekoMeldung = null; }}>
               {#each dekoZiele as z, idx (z.bildId)}
-                <option value={idx}>{z.titel}{atelierDeko.urlFuer(z.bildId) ? ' · umdekoriert' : ''}</option>
+                <option value={idx}>{z.titel}{atelierDeko.urlFuer(z.bildId) ? ' · umdekoriert' : ''}{hatEntwuerfe(z.bildId) ? ' · Entwürfe warten' : ''}</option>
               {/each}
             </select>
           </label>
@@ -295,11 +264,10 @@
 
       {#if aktivesZiel}
         <div class="atelier-deko-aktuell">
-          <img
-            class="atelier-deko-bild"
-            src={atelierDeko.urlFuer(aktivesZiel.bildId) ?? bildUrl(aktivesZiel.bildId)}
-            alt="Aktuelle Ansicht: {aktivesZiel.titel}"
-          />
+          <div class="atelier-lupenbild">
+            <img class="atelier-deko-bild" src={ansichtUrl} alt="Aktuelle Ansicht: {aktivesZiel.titel}" />
+            <LupeKnopf label="Groß zeigen: {aktivesZiel.titel}" onclick={() => (gross = { titel: aktivesZiel.titel, url: ansichtUrl, verhaeltnis })} />
+          </div>
           <div class="atelier-deko-info">
             <p class="klein"><strong>{aktivesZiel.titel}</strong></p>
             <p class="klein leise">{atelierDeko.urlFuer(aktivesZiel.bildId) ? 'Umdekoriert' : 'Standard-Ansicht'}</p>
@@ -314,30 +282,28 @@
 
         <label class="atelier-feld">
           <span class="klein"><strong>Gewünschter Stil</strong></span>
-          <input type="text" bind:value={dekoBeschreibung} placeholder="z. B. Kupfer und buntes Glas, Blumenkästen …" disabled={dekoLaeuft} />
+          <input type="text" bind:value={dekoBeschreibung} placeholder="z. B. Kupfer und buntes Glas, Blumenkästen …" disabled={auftrag !== null} />
         </label>
 
         <div class="atelier-stil-chips" aria-label="Stil-Vorschläge">
           {#each STIL_VORSCHLAEGE as v (v.name)}
-            <button class="knopf leise klein" type="button" disabled={dekoLaeuft} onclick={() => (dekoBeschreibung = v.text)}>{v.name}</button>
+            <button class="knopf leise klein" type="button" disabled={auftrag !== null} onclick={() => (dekoBeschreibung = v.text)}>{v.name}</button>
           {/each}
           {#if drachenStil}
-            <button class="knopf leise klein" type="button" disabled={dekoLaeuft} onclick={() => (dekoBeschreibung = drachenStil.text)}>{drachenStil.name}</button>
+            <button class="knopf leise klein" type="button" disabled={auftrag !== null} onclick={() => (dekoBeschreibung = drachenStil.text)}>{drachenStil.name}</button>
           {/if}
         </div>
 
         <div class="atelier-aktionen">
-          <Aktionsknopf grund={dekoLaeuft ? 'Die Malerin arbeitet bereits …' : dekoGrund} onclick={starteUmdekorieren}>
-            {#if dekoLaeuft}
-              Malt Entwürfe …
-            {:else if dekoKostenlos}
-              Entwürfe malen (kostenlos nach Ausbau)
+          <Aktionsknopf grund={dekoGrund} onclick={starteUmdekorieren}>
+            {#if dekoKostenlos}
+              {wartende ? 'Neue Entwürfe' : 'Entwürfe'} malen (kostenlos nach Ausbau)
             {:else}
-              Entwürfe malen ({formatGold(dekoPreis)})
+              {wartende ? 'Neue Entwürfe' : 'Entwürfe'} malen ({formatGold(dekoPreis)})
             {/if}
           </Aktionsknopf>
           {#if vorschauen.length > 0}
-            <button class="knopf leise klein" type="button" onclick={verwerfeVorschauen}>Entwürfe verwerfen</button>
+            <button class="knopf leise klein" type="button" onclick={() => atelierDeko.setzeEntwuerfe(aktivesZiel.bildId, null)}>Entwürfe verwerfen</button>
           {/if}
         </div>
 
@@ -347,7 +313,10 @@
           <div class="atelier-entwuerfe" data-atelier-entwuerfe>
             {#each vorschauen as v, idx (v.entwurf.id)}
               <div class="atelier-entwurf-karte">
-                <img src={v.url} alt="Entwurf {idx + 1} für {aktivesZiel.titel}" />
+                <div class="atelier-lupenbild">
+                  <img src={v.url} alt="Entwurf {idx + 1} für {aktivesZiel.titel}" />
+                  <LupeKnopf label="Groß zeigen: Entwurf {idx + 1}" onclick={() => (gross = { titel: `Entwurf ${idx + 1} für ${aktivesZiel.titel}`, url: v.url, verhaeltnis })} />
+                </div>
                 <button class="knopf leise klein" type="button" onclick={() => uebernehmeEntwurf(v)}>Entwurf {idx + 1} übernehmen</button>
               </div>
             {/each}
@@ -380,7 +349,7 @@
       {/if}
     </div>
   {:else if reiter === 'portraets' && konfig}
-    {#if malMeldung}<p class="klein">{malMeldung}</p>{/if}
+    {#if atelier.portraetVon}{@const modell = s.drachen[atelier.portraetVon]}<p>„Ich male gerade {modell ? kurzname(modell) : 'ein Porträt'}. Geh ruhig, ich schreibe dir, sobald das Bild fertig ist.“</p>{/if}
     {#if drachen.length === 0}
       <p class="klein leise">Derzeit leben keine Drachen im Gestüt.</p>
     {:else}
@@ -400,10 +369,11 @@
               </span>
             </span>
             <span class="atelier-aktionen">
-              <button class="knopf leise klein" type="button" disabled={maltId !== null} onclick={() => auftragPortraet(d.id)}>
-                {maltId === d.id ? 'Malt …' : bild ? 'Neu malen' : 'Porträt malen'}
+              <button class="knopf leise klein" type="button" disabled={atelier.portraetVon !== null} onclick={() => atelier.malePortraet(d.id)}>
+                {atelier.portraetVon === d.id ? 'Malt …' : bild ? 'Neu malen' : 'Porträt malen'}
               </button>
               {#if bild}
+                <button class="knopf leise klein" type="button" onclick={() => (gross = { titel: `Porträt von ${kurzname(d)}`, url: bild, verhaeltnis: PORTRAET_VERHAELTNIS })}>Groß zeigen</button>
                 <button class="knopf leise klein" type="button" onclick={() => loeschePortraet(d.id)}>Original</button>
               {/if}
             </span>
@@ -466,6 +436,12 @@
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
+
+{#if gross}
+  <Grossansicht titel={gross.titel} verhaeltnis={gross.verhaeltnis} schliessen={() => (gross = null)}>
+    <img class="atelier-gross" src={gross.url} alt={gross.titel} />
+  </Grossansicht>
+{/if}
 
 <style>
   .atelier-reisen {
@@ -553,6 +529,27 @@
     flex-direction: column;
     gap: 0.3rem;
     align-items: flex-start;
+  }
+  .atelier-lupenbild {
+    position: relative;
+    display: grid;
+  }
+  .atelier-gross {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .atelier-auftrag {
+    display: grid;
+    justify-items: start;
+    gap: 0.3rem;
+    padding: 0.5rem 0.7rem;
+    background: var(--papier-hell);
+    border: 1px solid rgb(110 80 40 / 0.25);
+    border-radius: 3px;
+  }
+  .atelier-auftrag p {
+    margin: 0;
   }
   .atelier-stil-chips {
     display: flex;

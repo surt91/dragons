@@ -16,7 +16,7 @@ export const burgbrunnen = {
         {
           text: 'Hinunterrufen',
           ergebnis: {
-            text: 'Dein Ruf hallt zurück, dann kreischt es dreistimmig. Zwei gelbe Augen steigen auf: Ein Uhu landet auf dem Rand und mustert {name}.',
+            text: 'Dein Ruf hallt zurück, dann kreischt es dreistimmig. Zwei gelbe Augen steigen auf: Ein Uhu landet auf dem Rand und mustert {name|deinen Drachen}.',
             bindung: 1.5, stimmung: 1, schliesstAb: true,
           },
         },

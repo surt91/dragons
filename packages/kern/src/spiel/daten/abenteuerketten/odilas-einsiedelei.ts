@@ -10,7 +10,7 @@ export const odilasEinsiedelei = {
       id: 'odila-pfad',
       ziel: 'bergsee',
       titel: 'Der Pfad zur Einsiedelei',
-      text: 'Am sonnigen Ufer des Bergsees windet sich der schmale Pfad hinauf zur Steinhütte. Auf einem niedrigen Steinmännchen sitzt eine schwarze Dohle und blickt {name} wachsam entgegen. An der Schwelle stutzt Odila über den Namen deines Gestüts: Dein Herrenhaus steht auf einer alten Nebenwarte der Drachenreiter – mit einem vergessenen Gewölbe darunter.',
+      text: 'Am sonnigen Ufer des Bergsees windet sich der schmale Pfad hinauf zur Steinhütte. Auf einem niedrigen Steinmännchen sitzt eine schwarze Dohle und blickt {name|deinem Drachen} wachsam entgegen. An der Schwelle stutzt Odila über den Namen deines Gestüts: Dein Herrenhaus steht auf einer alten Nebenwarte der Drachenreiter – mit einem vergessenen Gewölbe darunter.',
       erzaehlt: 'gewoelbe',
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [

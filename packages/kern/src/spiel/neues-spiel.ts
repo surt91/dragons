@@ -27,6 +27,8 @@ import { bereinigeRufname, fuelleText, hauptart, idNummer, mitDrache, zufallsnam
 import { frischesAngebot } from './markt.ts';
 import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { JOST_BRIEF } from './daten/post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichWillkommen } from './sprechtexte.ts';
 import { startgeld, stellwerte } from './stellwerte.ts';
 import {
   type Drache, type GebaeudeId, type Lebensphase, type Plan, type Schwierigkeit, SPIELSTAND_VERSION, Spielfehler, type Spielstand, type Wappen,
@@ -253,7 +255,9 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     };
   }
 
-  stand = schreibeBrief(stand, { art: 'mitteilung', absender: ABSENDER.stallbursche, betreff: 'Willkommen im Gestüt', text: willkommen(stand, wahl.weg, ids, paar !== null, mitEi) });
+  stand = schreibeBrief(stand, { art: 'mitteilung', absender: ABSENDER.stallbursche, betreff: 'Willkommen im Gestüt', text: willkommen(stand, wahl.weg, ids, paar !== null, mitEi),
+    aufnahmen: aufnahmen(sprichWillkommen(wahl.weg, mitEi ? 'ei' : paar !== null ? 'paar' : 'leer')),
+  });
 
   const marktStrom = zufallsstrom(stand);
   return starteZeit(frischesAngebot(marktStrom.stand, marktStrom.zufall));

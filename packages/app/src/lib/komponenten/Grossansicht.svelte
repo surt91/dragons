@@ -7,7 +7,15 @@
   import type { Snippet } from 'svelte';
   import { oberflaeche } from '../oberflaeche.svelte.ts';
 
-  let { titel, schliessen, children }: { titel: string; schliessen: () => void; children: Snippet } = $props();
+  interface Props {
+    titel: string;
+    schliessen: () => void;
+    children: Snippet;
+    /** Breite durch Höhe eines einzelnen Bilds: Es füllt das Fenster, so weit es passt. */
+    verhaeltnis?: number;
+  }
+
+  let { titel, schliessen, children, verhaeltnis }: Props = $props();
 
   let dialog = $state<HTMLDialogElement | null>(null);
 
@@ -32,7 +40,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (Escape und der Knopf schließen auch) -->
-<dialog bind:this={dialog} class="grossansicht" aria-label={titel} data-grossansicht onclick={schliessen} oncancel={(e) => { e.preventDefault(); schliessen(); }}>
+<dialog bind:this={dialog} class="grossansicht" class:bildfuellend={verhaeltnis !== undefined} style:--bildverhaeltnis={verhaeltnis} aria-label={titel} data-grossansicht onclick={schliessen} oncancel={(e) => { e.preventDefault(); schliessen(); }}>
   {@render children()}
   <button type="button" class="knopf leise" onclick={schliessen}>Schließen</button>
 </dialog>
@@ -53,6 +61,9 @@
     color: var(--tinte);
     box-shadow: var(--schatten-hoch);
     cursor: var(--zeiger-benutzen);
+  }
+  .grossansicht.bildfuellend {
+    width: min(96vw, calc((96vh - 6rem) * var(--bildverhaeltnis) + 2rem));
   }
   .grossansicht::backdrop {
     background: var(--grossansicht-schleier);

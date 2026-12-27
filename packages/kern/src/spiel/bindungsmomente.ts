@@ -13,6 +13,8 @@ import { BINDUNGSMOMENTE, BINDUNGSMOMENT_ABSENDER, BINDUNGSMOMENT_MOEGLICHKEIT }
 import { bindungsstufe, staerksterWesenszug } from './drachenleben.ts';
 import { aussehenVon, eigeneDrachen, fuelleText, idNummer, kannFliegen, lebensphase, mitDrache, phaenotypVon } from './grundlagen.ts';
 import { schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichSzene } from './sprechtexte.ts';
 import { type Brief, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 import { istUnterwegs } from './unterwegs.ts';
 
@@ -49,8 +51,11 @@ function reitZiele(): string {
  * gefallen ist (Erinnerungswand im Trophäenzimmer).
  */
 export function bindungsmomentSzene(d: Drache, stufe: 'verbunden' | 'seelenband'): { titel: string; text: string } {
-  const def = BINDUNGSMOMENTE[stufe];
-  return { titel: fuelleText(def.titel, d), text: fuelleText(def.szenen[staerksterWesenszug(d) ?? 'freundlich'], d) };
+  return { titel: fuelleText(BINDUNGSMOMENTE[stufe].titel, d), text: fuelleText(szenenvorlage(d, stufe), d) };
+}
+
+function szenenvorlage(d: Drache, stufe: 'verbunden' | 'seelenband'): string {
+  return BINDUNGSMOMENTE[stufe].szenen[staerksterWesenszug(d) ?? 'freundlich'];
 }
 
 /** Szene (nach dem Wesen des Drachen) und die neue Möglichkeit als Folgen (nach Stufe und Alter). */
@@ -73,7 +78,7 @@ export function schreibeBindungsmomente(stand: Spielstand): { stand: Spielstand;
     let d = s.drachen[d0.id]!;
     for (const m of d.bindungsmomente!.filter((x) => x.briefId === null)) {
       const { titel, text, folgen } = momentText(d, m.stufe, s.woche);
-      s = schreibeBrief(s, { art: 'bindungsmoment', absender: BINDUNGSMOMENT_ABSENDER, betreff: titel, text, folgen, drachenId: d.id });
+      s = schreibeBrief(s, { art: 'bindungsmoment', absender: BINDUNGSMOMENT_ABSENDER, betreff: titel, text, folgen, drachenId: d.id, aufnahmen: aufnahmen(sprichSzene(szenenvorlage(d, m.stufe))) });
       const brief = s.post[s.post.length - 1]!;
       briefe.push(brief);
       d = { ...d, bindungsmomente: d.bindungsmomente!.map((x) => (x === m ? { ...x, briefId: brief.id } : x)) };

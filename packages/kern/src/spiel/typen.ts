@@ -801,8 +801,7 @@ export interface LaufenderAusflug {
  */
 export type BriefArt =
   | 'zeitraum' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
-  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief' | 'ehreneinladung' | 'besuch'
-  | 'vorhaben';
+  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief' | 'ehreneinladung' | 'besuch' | 'atelier' | 'vorhaben';
 
 /**
  * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,
@@ -849,6 +848,10 @@ export interface Brief {
   readonly auftragId?: string;
   /** Deckanfrage (`art` = `deckanfrage`, ADR 0035): ID der Anfrage in `stand.auftraege`. */
   readonly deckanfrageId?: string;
+  /** Brief der Malerin (`art` = `atelier`, ADR 0010): worum es geht. */
+  readonly atelier?: AtelierBriefziel;
+  /** Aufnahmen zum Vorlesen (ADR 0059, `aufnahmeId`), in dieser Reihenfolge. Fehlt bei Briefen, die niemand vorliest. */
+  readonly aufnahmen?: readonly string[];
 }
 
 // ---------------------------------------------------------------- Lieferaufträge & Deckanfragen (ADR 0035)
@@ -1344,9 +1347,28 @@ export interface AtelierDekoEintrag {
   readonly beschreibung: string;
 }
 
+/** Bezahlter Auftrag, an dem die Malerin gerade arbeitet. */
+export interface AtelierAuftrag {
+  readonly raum: DekoRaumId;
+  /** Welches Bild des Raums (Schlüssel der App; der Kern deutet ihn nicht). */
+  readonly ansicht: string;
+  readonly beschreibung: string;
+  readonly bezahlt: number;
+  /** Eintrag des Raums vor dem Auftrag; gilt wieder, wenn der Auftrag ohne Entwürfe endet. */
+  readonly vorher: AtelierDekoEintrag | null;
+}
+
 export interface AtelierStand {
   readonly deko: Readonly<Partial<Record<DekoRaumId, AtelierDekoEintrag>>>;
+  /** Laufender Auftrag, höchstens einer; fehlt = die Malerin hat nichts zu tun. */
+  readonly auftrag?: AtelierAuftrag;
 }
+
+/** Worum es in einem Brief der Malerin geht und was das Atelier dazu aufschlägt. */
+export type AtelierBriefziel =
+  | { readonly art: 'entwuerfe'; readonly raum: DekoRaumId; readonly ansicht: string }
+  | { readonly art: 'ohneEntwurf'; readonly raum: DekoRaumId; readonly ansicht: string }
+  | { readonly art: 'portraet' };
 
 /** Warum „Weiter“ anhält (ADR 0013). */
 export type HaltArt =

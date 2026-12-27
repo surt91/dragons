@@ -96,3 +96,7 @@ Vorschläge des Agenten, nach Nutzen geordnet:
 ## Vorhaben der Jahreszeit (2026-12-26)
 
 Gebaut am 2026-12-27: [ADR 0061](entscheidungen/0061-vorhaben-der-jahreszeit.md), samt den Abweichungen vom Entwurf.
+
+## Vom Auftraggeber (2026-12-27)
+
+- **Echte Drachennamen in der Sprachausgabe:** Der eigene ComfyUI-Server spricht Briefe und Abenteuer zur Laufzeit mit dem Namen des Drachen, statt „dein Drache“ aus der Aufnahme. Bewusst zurückgestellt, es bleibt vorerst bei den Aufnahmen ([ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md)). Konzept, Messwerte und offene Fragen: [Sprachausgabe](vorschlaege/sprachausgabe.md#idee-texte-mit-namen-über-den-server)

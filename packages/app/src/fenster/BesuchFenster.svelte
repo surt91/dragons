@@ -34,7 +34,7 @@
 {#snippet gastPortraet()}{#if b}<Portraet name={b.name} rolle={b.rolle} {bild} />{/if}{/snippet}
 
 {#if b}
-  <Fenster titel="Besuch" untertitel={bild ? undefined : b.name} portraet={bild ? gastPortraet : undefined} onschliessen={schliessen}>
+  <Fenster titel="Besuch" untertitel={bild ? undefined : b.name} portraet={bild ? gastPortraet : undefined} aufnahmen={b.status === 'gezeigt' ? b.moment?.aufnahmen : undefined} onschliessen={schliessen}>
     <div class="besuch" data-besuch={b.status}>
       {#if b.status === 'offen'}
         <p class="besuch-wunsch">„Zeigst du {b.rivale ? 'mir' : 'uns'} {b.wunsch}?“</p>

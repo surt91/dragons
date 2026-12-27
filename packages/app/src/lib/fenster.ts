@@ -9,7 +9,7 @@
  */
 import type { Geste } from './gesten.ts';
 import {
-  type AnlageId, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type LocusId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
+  type AnlageId, type AtelierBriefziel, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type LocusId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
   type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt, LOCI,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
@@ -101,7 +101,8 @@ export type FensterAuftrag =
   | { art: 'geraet'; geraet: GeraetId }
   | { art: 'geraete' }
   | { art: 'codex' }
-  | { art: 'atelier' }
+  /** Atelier der Malerin; `ziel` schlägt auf, wovon ihr Brief handelt. */
+  | { art: 'atelier'; ziel?: AtelierBriefziel }
   /** Zuchtbuch (Kontor; früher „Stammbaum“ im Archivregal): die Linie, die zwölf Plätze, ein gewähltes Tier, die Spur eines Merkmals. */
   | { art: 'zuchtbuch'; drachenId?: string; reiter?: ZuchtbuchReiter; merkmal?: LocusId }
   /** Deckkatalog des Verbands (Verbandshaus, Paarungsbuch), optional für ein Weibchen. */

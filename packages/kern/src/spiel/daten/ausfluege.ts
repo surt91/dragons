@@ -7,6 +7,7 @@
  * Platzhalter in allen Texten (`AUSFLUG_PLATZHALTER`): `{name}` Rufname, `{er}`/`{Er}` (er/sie), `{ihn}` (ihn/sie),
  * `{ihm}` (ihm/ihr) nach dem Geschlecht des Drachen. Szenen mit `passtZu` kommen bei passenden Drachen öfter vor.
  */
+import type { StimmeId } from './stimmen.ts';
 import type { HortstueckId } from './hortstuecke.ts';
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
 import type { Beschaeftigung, Disziplin, EigenheitId, Jahreszeit, Lebensphase, Leistungsattribut } from '../typen.ts';
@@ -123,7 +124,7 @@ export interface AusflugErgebnisDef {
   /** E3 (Abenteuer-Katalog): legt ein einmaliges wildes Ei dieser Art ins Bruthaus (Eierkiste). */
   readonly wildesEi?: SpielArt;
   /** E4 (Abenteuer-Katalog): legt einen persönlichen Alltagsbrief in die Post. */
-  readonly brief?: { readonly absender: string; readonly betreff: string; readonly text: string };
+  readonly brief?: { readonly absender: string; readonly stimme: StimmeId; readonly betreff: string; readonly text: string };
 }
 
 /**
@@ -391,7 +392,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'wald-eichhoernchen', ziel: 'wald', titel: 'Ein frecher Gast',
-    text: 'Ein Eichhörnchen keift {name} von einem Ast aus an. {name} legt den Kopf schief und schaut fragend zu dir.',
+    text: 'Ein Eichhörnchen keift {name|deinen Drachen} von einem Ast aus an. {name} legt den Kopf schief und schaut fragend zu dir.',
     passtZu: { eigenheiten: ['schmetterlingsjaeger', 'draufgaenger'], beschaeftigung: ['spielen'] },
     wahl: [
       {
@@ -476,7 +477,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'kueste-fischer', ziel: 'kueste', titel: 'Der alte Fischer',
-    text: 'Am Steg flickt ein alter Fischer seine Netze. Er wirft {name} einen misstrauischen Blick zu.',
+    text: 'Am Steg flickt ein alter Fischer seine Netze. Er wirft {name|deinem Drachen} einen misstrauischen Blick zu.',
     passtZu: { wesen: ['vorsichtig', 'gelassen'] },
     wahl: [
       {
@@ -497,7 +498,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'kueste-strandgut', ziel: 'kueste', titel: 'Die Strandgutsammlerin',
-    text: 'Eine alte Frau liest grüne Glasschwimmer zwischen Treibholz auf. Sie winkt {name} zu und deutet hinüber zum schmalen Leuchtturm auf der Landzunge.',
+    text: 'Eine alte Frau liest grüne Glasschwimmer zwischen Treibholz auf. Sie winkt {name|deinem Drachen} zu und deutet hinüber zum schmalen Leuchtturm auf der Landzunge.',
     passtZu: { eigenheiten: ['gesellig'], wesen: ['gelassen', 'neugierig'] },
     wahl: [
       {
@@ -603,12 +604,12 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'bergsee-einsiedelei', ziel: 'bergsee', titel: 'Rauch über der Einsiedelei',
-    text: 'Über dem steilen Ufer steigt aus einer kleinen Steinhütte ein dünner Faden Rauch auf. Auf dem Schindeldach sitzt eine einzelne schwarze Dohle und mustert {name}.',
+    text: 'Über dem steilen Ufer steigt aus einer kleinen Steinhütte ein dünner Faden Rauch auf. Auf dem Schindeldach sitzt eine einzelne schwarze Dohle und mustert {name|deinen Drachen}.',
     passtZu: { wesen: ['vorsichtig', 'neugierig'], eigenheiten: ['gesellig'] },
     wahl: [
       {
         text: 'Leise näher herangehen',
-        ergebnis: { text: 'Hinter den Kiefern schlägt kurz eine hölzerne Tür, dann bleibt es still. Die Dohle wirft {name} eine blanke Nadel aus Messing vor die Krallen.', fundstueck: 'messingnadel', bindung: 1.5, aufdecken: 0.3 },
+        ergebnis: { text: 'Hinter den Kiefern schlägt kurz eine hölzerne Tür, dann bleibt es still. Die Dohle wirft {name|deinem Drachen} eine blanke Nadel aus Messing vor die Krallen.', fundstueck: 'messingnadel', bindung: 1.5, aufdecken: 0.3 },
       },
       {
         text: 'Vom Ufer aus grüßen',
@@ -687,12 +688,12 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'ruinen-dohlen', ziel: 'ruinen', titel: 'Dohlen im Glockenstuhl',
-    text: 'Oben im zerbrochenen Giebel der Burgkapelle hängt eine große, stumme Glocke. Zwei schwarze Dohlen hüpfen über das Balkenwerk und keckern auf {name} hinab.',
+    text: 'Oben im zerbrochenen Giebel der Burgkapelle hängt eine große, stumme Glocke. Zwei schwarze Dohlen hüpfen über das Balkenwerk und keckern auf {name|deinen Drachen} hinab.',
     passtZu: { wesen: ['neugierig', 'gelassen'], eigenheiten: ['sternengucker'] },
     wahl: [
       {
         text: 'Hinauf zu den Dohlen',
-        ergebnis: { text: 'Die Dohlen flattern erst auf, dann setzt sich eine keck auf das Horn von {name}. In der Kapelle schimmert Moos.', bindung: 1.5, stimmung: 1, aufdecken: 0.3 },
+        ergebnis: { text: 'Die Dohlen flattern erst auf, dann setzt sich eine keck auf das Horn von {name|deinem Drachen}. In der Kapelle schimmert Moos.', bindung: 1.5, stimmung: 1, aufdecken: 0.3 },
       },
       {
         text: 'In die Kapelle blicken',
@@ -703,7 +704,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   // ------------------------------------------------------------ Wolkenkamm (reitend)
   S({
     id: 'wolkenkamm-aufstieg', ziel: 'wolkenkamm', titel: 'Über den Wolken',
-    text: 'Du sitzt auf dem Rücken von {name}, und ihr steigt durch die Wolken. Oben liegt ein weißes Meer in der Sonne.',
+    text: 'Du sitzt auf dem Rücken von {name|deinem Drachen}, und ihr steigt durch die Wolken. Oben liegt ein weißes Meer in der Sonne.',
     passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
     wahl: [
       {
@@ -821,7 +822,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   // ------------------------------------------------------------ Nebelinseln (reitend)
   S({
     id: 'nebelinseln-landung', ziel: 'nebelinseln', titel: 'Landung im Nebel',
-    text: 'Ihr fliegt übers Meer zu den Nebelinseln. Der Nebel ist so dicht, dass du kaum den Kopf von {name} siehst.',
+    text: 'Ihr fliegt übers Meer zu den Nebelinseln. Der Nebel ist so dicht, dass du kaum den Kopf von {name|deinem Drachen} siehst.',
     passtZu: { wesen: ['gelassen', 'vorsichtig'] },
     wahl: [
       {
@@ -847,7 +848,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Still abwarten',
-        ergebnis: { text: 'Ihr setzt euch still an den Rand. Nach und nach kehren die Möwen zurück. Eine landet sogar auf dem Schwanz von {name}.', bindung: 2, aufdecken: 0.4 },
+        ergebnis: { text: 'Ihr setzt euch still an den Rand. Nach und nach kehren die Möwen zurück. Eine landet sogar auf dem Schwanz von {name|deinem Drachen}.', bindung: 2, aufdecken: 0.4 },
       },
       {
         text: 'Am Strand nach Treibgut suchen',
@@ -921,7 +922,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Im Lichtstrahl verweilen',
-        ergebnis: { text: 'Die Schuppen von {name} leuchten im plötzlichen Licht wie Edelsteine. Selbst nach dem Zuziehen des Nebels hält die gute Stimmung an.', stimmung: 2, erfahrung: { disziplin: 'schau', wert: 1 }, bindung: 1.5 },
+        ergebnis: { text: 'Die Schuppen von {name|deinem Drachen} leuchten im plötzlichen Licht wie Edelsteine. Selbst nach dem Zuziehen des Nebels hält die gute Stimmung an.', stimmung: 2, erfahrung: { disziplin: 'schau', wert: 1 }, bindung: 1.5 },
       },
       {
         text: 'Fische in der Bucht fangen',
@@ -1087,7 +1088,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'lichterfest-geruecht', ziel: 'bergsee', titel: 'Spiegelglattes Wasser',
-    text: 'Am Kieselstrand liegen flache Steine auf einem Treibholzstamm. Ein Hirtenmädchen zählt die Ringe auf dem spiegelglatten See und lächelt {name} an.',
+    text: 'Am Kieselstrand liegen flache Steine auf einem Treibholzstamm. Ein Hirtenmädchen zählt die Ringe auf dem spiegelglatten See und lächelt {name|deinen Drachen} an.',
     passtZu: { wesen: ['gelassen', 'neugierig'] },
     wahl: [
       {
@@ -1108,7 +1109,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'schlitten-geruecht', ziel: 'wald', titel: 'Schlitten am Waldrand',
-    text: 'Am Birkenzaun oberhalb der Dorfwiese lehnen zwei alte Hörnerschlitten. Zwei Kinder aus Birkenried mustern {name} mit großen, begeisterten Augen.',
+    text: 'Am Birkenzaun oberhalb der Dorfwiese lehnen zwei alte Hörnerschlitten. Zwei Kinder aus Birkenried mustern {name|deinen Drachen} mit großen, begeisterten Augen.',
     passtZu: { wesen: ['ehrgeizig', 'ungestuem'] },
     wahl: [
       {

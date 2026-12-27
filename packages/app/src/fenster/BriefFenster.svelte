@@ -92,6 +92,7 @@
     besuch: { ...STANDARD, besuch: true },
     vorhaben: { ...STANDARD, tierBild: true },
     ehreneinladung: { ...STANDARD, tierBild: true, urkunde: { titel: 'Einladung an den Hof', farbe: 'hof' } },
+    atelier: STANDARD,
   } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
 
   let { briefId, schliessen }: Props = $props();
@@ -137,6 +138,7 @@
   /** Wiederkehrende Briefabsender mit eigenem Porträt (Daten statt Fallunterscheidung). */
   const ABSENDER_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
     'Odila vom Bergsee': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
+    'Die Malerin': { bild: 'portraets/malerin', name: 'Malerin', rolle: 'Atelier in der Stadt' },
   };
   const absenderPortraet = $derived(brief ? (ABSENDER_PORTRAET[brief.absender] ?? null) : null);
   /** Urkunden und Ehrungen stehen als Urkundenblatt mit Rahmen, Überschrift und Siegel im Brief. */
@@ -194,7 +196,7 @@
 {/snippet}
 
 {#if brief}
-  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag gesiegelt' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} portraet={absenderPortraet ? briefPortraet : undefined} onschliessen={schliessen}>
+  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag gesiegelt' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} portraet={absenderPortraet ? briefPortraet : undefined} aufnahmen={brief.aufnahmen} onschliessen={schliessen}>
     {#snippet briefkopf()}
       {#if amtlich}
         <Siegel groesse="3.2rem" baender={false} />
@@ -361,6 +363,7 @@
           <button class="knopf" class:leise={unbenannt.length > 1} type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>
         {/each}
       {/if}
+      {#if brief.atelier}{@const ziel = brief.atelier}<button class="knopf leise" type="button" data-ins-atelier onclick={() => oberflaeche.ersetze({ art: 'atelier', ziel })}>Ins Atelier</button>{/if}
       {#if art?.anschlagbrett}<button class="knopf leise" type="button" onclick={() => { oberflaeche.betrete('stadt'); oberflaeche.oeffne({ art: 'anschlagbrett' }); }}>Zum Anschlagbrett</button>{/if}
       {#if drache && (drache.status === 'stall' || drache.status === 'ruhestand')}<button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('box', drache.id)}>Zu {kurzname(drache)}</button>{/if}
       {#if naechster}<button class="knopf leise" type="button" onclick={() => { oberflaeche.schliesse(); oberflaeche.oeffneBrief(naechster); }}>Nächster Brief ({ungelesenePost(s)})</button>{/if}

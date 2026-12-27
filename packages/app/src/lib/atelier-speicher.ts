@@ -24,11 +24,26 @@ export interface MusterbuchFassung {
   readonly blob: Blob;
 }
 
+/** Entwurf der Malerin, über den noch nicht entschieden ist. */
+export interface WartenderEntwurf {
+  readonly id: string;
+  readonly seed: number;
+  readonly blob: Blob;
+}
+
+export interface WartendeEntwuerfe {
+  readonly raum: DekoRaumId;
+  readonly beschreibung: string;
+  readonly liste: readonly WartenderEntwurf[];
+}
+
 export interface BildDekoDatensatz {
   readonly bildId: string;
   /** ID der aktiven Fassung aus `fassungen` oder `null` (= Originalbild). */
   readonly aktivId: string | null;
   readonly fassungen: readonly MusterbuchFassung[];
+  /** Entwürfe zur Wahl; fehlt = keine. Sie gehören nicht zum Musterbuch und kommen nicht in die Datei des Gestüts. */
+  readonly entwuerfe?: WartendeEntwuerfe;
 }
 
 function oeffneDb(platz: PlatzId = offenerPlatz()): Promise<IDBDatabase | null> {
@@ -91,7 +106,30 @@ async function ladeBildDeko(bildId: string): Promise<BildDekoDatensatz | null> {
   }
 }
 
-/** Speichert eine neue Fassung im Musterbuch und setzt sie direkt als aktiv (kappt auf `MAX_FASSUNGEN_JE_BILD`). */
+/** Schreibt einen Datensatz; einer ohne Fassungen und Entwürfe wird gelöscht. Liefert, was danach gilt. */
+async function schreibe(satz: BildDekoDatensatz): Promise<BildDekoDatensatz | null> {
+  const leer = satz.fassungen.length === 0 && !satz.entwuerfe;
+  const db = await oeffneDb();
+  if (db) {
+    try {
+      if (leer) await transaktion(db, 'readwrite', (s) => s.delete(satz.bildId));
+      else await transaktion(db, 'readwrite', (s) => s.put(satz));
+    } finally {
+      db.close();
+    }
+  }
+  return leer ? null : satz;
+}
+
+/** Legt fertige Entwürfe zur Wahl bereit (ältere desselben Bilds weichen) oder räumt sie mit `null` weg. */
+export async function speichereEntwuerfe(bildId: string, entwuerfe: WartendeEntwuerfe | null): Promise<BildDekoDatensatz | null> {
+  const bestehend = await ladeBildDeko(bildId);
+  return schreibe({
+    bildId, aktivId: bestehend?.aktivId ?? null, fassungen: bestehend?.fassungen ?? [], ...(entwuerfe ? { entwuerfe } : {}),
+  });
+}
+
+/** Speichert eine neue Fassung im Musterbuch, setzt sie direkt als aktiv und räumt die übrigen Entwürfe weg (kappt auf `MAX_FASSUNGEN_JE_BILD`). */
 export async function speichereFassung(fassung: MusterbuchFassung): Promise<BildDekoDatensatz> {
   const bestehend = await ladeBildDeko(fassung.bildId);
   const fassungen = [fassung, ...(bestehend?.fassungen ?? []).filter((f) => f.id !== fassung.id)].slice(0, MAX_FASSUNGEN_JE_BILD);
@@ -130,17 +168,7 @@ export async function loescheFassung(bildId: string, fassungId: string): Promise
   if (!bestehend) return null;
   const fassungen = bestehend.fassungen.filter((f) => f.id !== fassungId);
   const aktivId = bestehend.aktivId === fassungId ? null : bestehend.aktivId;
-  const neu: BildDekoDatensatz = { bildId, aktivId, fassungen };
-  const db = await oeffneDb();
-  if (db) {
-    try {
-      if (fassungen.length === 0) await transaktion(db, 'readwrite', (s) => s.delete(bildId));
-      else await transaktion(db, 'readwrite', (s) => s.put(neu));
-    } finally {
-      db.close();
-    }
-  }
-  return fassungen.length === 0 ? null : neu;
+  return schreibe({ ...bestehend, aktivId, fassungen });
 }
 
 /** Ersetzt alle gespeicherten Deko-Datensätze atomar (für den Import eines Spielstand-Pakets). */

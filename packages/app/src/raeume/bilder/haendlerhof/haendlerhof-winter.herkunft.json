@@ -16,5 +16,332 @@
     2607,
     900
   ],
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "23527f27",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "kahl-hof-links",
+        "seed": 5,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Repaint the trees and bushes of this winter picture so that they are completely bare. The large old trees and the small trees and hedges in the distance are still drawn with full white leafy crowns: that is wrong, it is deep winter. Remove every leaf, every leaf outline and every cloud-like or scalloped crown contour. In their place each trunk divides into a natural open crown of bare branches that fork again and again into many fine thin twigs, with the pale sky and the snowy hills clearly visible between the twigs; only thin lines of snow lie on the upper side of the thicker branches. The trees keep their position, height, width and their trunks. Distant trees and hedges are bare too, drawn paler and finer in soft blue-grey. Keep everything else exactly unchanged: the barn, the houses, the fence and its posts, the snow, the hills, the pale cream sky. No leaves, no foliage, no round white crowns, no evergreen trees, no new objects, no text. Same hand as the rest of the picture: delicate brown-grey pen and pencil linework, light blue-grey hatching, transparent watercolour on cream paper.",
+        "ausschnitt": [
+          0,
+          88,
+          400,
+          520
+        ],
+        "dauer": 32.3,
+        "umriss": [
+          [
+            [
+              0,
+              100
+            ],
+            [
+              190,
+              100
+            ],
+            [
+              190,
+              161
+            ],
+            [
+              160,
+              172
+            ],
+            [
+              120,
+              185
+            ],
+            [
+              66,
+              212
+            ],
+            [
+              50,
+              211
+            ],
+            [
+              50,
+              228
+            ],
+            [
+              74,
+              234
+            ],
+            [
+              74,
+              246
+            ],
+            [
+              108,
+              252
+            ],
+            [
+              112,
+              262
+            ],
+            [
+              112,
+              468
+            ],
+            [
+              0,
+              468
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 0.998,
+          "massstab_y": 0.9778,
+          "matrix": [
+            [
+              0.99798,
+              -4e-05,
+              0.87042
+            ],
+            [
+              0.00014,
+              0.9778,
+              9.02937
+            ]
+          ]
+        },
+        "saum": 9.1
+      },
+      {
+        "stelle": "kahl-hof-mitte",
+        "seed": 2,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Repaint the trees and bushes of this winter picture so that they are completely bare. The large old trees and the small trees and hedges in the distance are still drawn with full white leafy crowns: that is wrong, it is deep winter. Remove every leaf, every leaf outline and every cloud-like or scalloped crown contour. In their place each trunk divides into a natural open crown of bare branches that fork again and again into many fine thin twigs, with the pale sky and the snowy hills clearly visible between the twigs; only thin lines of snow lie on the upper side of the thicker branches. The trees keep their position, height, width and their trunks. Distant trees and hedges are bare too, drawn paler and finer in soft blue-grey. Keep everything else exactly unchanged: the barn, the houses, the fence and its posts, the snow, the hills, the pale cream sky. No leaves, no foliage, no round white crowns, no evergreen trees, no new objects, no text. Same hand as the rest of the picture: delicate brown-grey pen and pencil linework, light blue-grey hatching, transparent watercolour on cream paper.",
+        "ausschnitt": [
+          960,
+          88,
+          1640,
+          480
+        ],
+        "dauer": 4.1,
+        "umriss": [
+          [
+            [
+              1040,
+              100
+            ],
+            [
+              1632,
+              100
+            ],
+            [
+              1632,
+              368
+            ],
+            [
+              1616,
+              384
+            ],
+            [
+              1629,
+              392
+            ],
+            [
+              1629,
+              432
+            ],
+            [
+              1590,
+              445
+            ],
+            [
+              981,
+              445
+            ],
+            [
+              981,
+              256
+            ],
+            [
+              1018,
+              250
+            ],
+            [
+              1040,
+              232
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 0.9986,
+          "massstab_y": 0.9756,
+          "matrix": [
+            [
+              0.99863,
+              -0.00402,
+              1.64274
+            ],
+            [
+              0.00124,
+              0.97556,
+              11.97759
+            ]
+          ]
+        },
+        "saum": 3.4
+      },
+      {
+        "stelle": "kahl-hof-rechts",
+        "seed": 2,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Repaint the trees and bushes of this winter picture so that they are completely bare. The large old trees and the small trees and hedges in the distance are still drawn with full white leafy crowns: that is wrong, it is deep winter. Remove every leaf, every leaf outline and every cloud-like or scalloped crown contour. In their place each trunk divides into a natural open crown of bare branches that fork again and again into many fine thin twigs, with the pale sky and the snowy hills clearly visible between the twigs; only thin lines of snow lie on the upper side of the thicker branches. The trees keep their position, height, width and their trunks. Distant trees and hedges are bare too, drawn paler and finer in soft blue-grey. Keep everything else exactly unchanged: the barn, the houses, the fence and its posts, the snow, the hills, the pale cream sky. No leaves, no foliage, no round white crowns, no evergreen trees, no new objects, no text. Same hand as the rest of the picture: delicate brown-grey pen and pencil linework, light blue-grey hatching, transparent watercolour on cream paper.",
+        "ausschnitt": [
+          1567,
+          88,
+          2607,
+          488
+        ],
+        "dauer": 6.2,
+        "umriss": [
+          [
+            [
+              1640,
+              100
+            ],
+            [
+              2607,
+              100
+            ],
+            [
+              2607,
+              449
+            ],
+            [
+              1640,
+              449
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 0.9987,
+          "massstab_y": 0.9967,
+          "matrix": [
+            [
+              0.99866,
+              0.001,
+              -1.82278
+            ],
+            [
+              -0.0,
+              0.99668,
+              1.54317
+            ]
+          ]
+        },
+        "saum": 9.7
+      },
+      {
+        "stelle": "kahl-hof-buesche",
+        "seed": 2,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Deep winter: the low bushes beside and in front of the two small houses still carry dense leaves. Repaint only these bushes as completely bare shrubs: loose open tangles of thin brown-grey twigs rising from the snow, a little snow between them, house walls and snow visible through the twigs. No leaves, no dense dark foliage, no round leafy shapes. Keep the houses with every window, door, beam and roof, the bare trees, the hills, the snow and the fence posts exactly unchanged. No new objects, no text. Same hand as the rest of the picture: delicate brown-grey pen and pencil linework, light blue-grey hatching, transparent watercolour on cream paper.",
+        "ausschnitt": [
+          1592,
+          336,
+          2072,
+          480
+        ],
+        "dauer": 4.1,
+        "umriss": [
+          [
+            [
+              1597,
+              384
+            ],
+            [
+              1631,
+              384
+            ],
+            [
+              1637,
+              434
+            ],
+            [
+              1597,
+              434
+            ]
+          ],
+          [
+            [
+              1711,
+              416
+            ],
+            [
+              1758,
+              408
+            ],
+            [
+              1792,
+              408
+            ],
+            [
+              1808,
+              420
+            ],
+            [
+              1808,
+              453
+            ],
+            [
+              1711,
+              445
+            ]
+          ],
+          [
+            [
+              1854,
+              420
+            ],
+            [
+              1888,
+              404
+            ],
+            [
+              1960,
+              404
+            ],
+            [
+              2008,
+              420
+            ],
+            [
+              2008,
+              452
+            ],
+            [
+              1854,
+              460
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 0.9769,
+          "massstab_y": 1.0072,
+          "matrix": [
+            [
+              0.97692,
+              0.00059,
+              10.01026
+            ],
+            [
+              0.00033,
+              1.00722,
+              -0.77729
+            ]
+          ]
+        },
+        "saum": 6.8
+      }
+    ]
+  }
 }

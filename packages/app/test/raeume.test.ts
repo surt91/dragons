@@ -521,6 +521,16 @@ describe('Szenen aus dem Spielstand', () => {
     }
   });
 
+  it('Labor: Das rechte Bücherregal öffnet in jeder Stufe den Codex, frei von Zuchtbuch und Labortafel', () => {
+    for (const [i, v] of LABOR_VARIANTEN.entries()) {
+      const sz = szeneFuer('labor', { ...start, gebaeude: { ...start.gebaeude, labor: i + 1 } });
+      const regale = sz.flaechen.filter((f) => ['codex', 'regal', 'geraete'].includes(f.id)).map((f) => ({ id: f.id, umfang: polygonRahmen(f.punkte) }));
+      expect(regale, v.id).toHaveLength(3);
+      expect(ueberlappungen(regale), v.id).toEqual([]);
+      expect(sz.flaechen.find((f) => f.id === 'codex')?.hotspot.aktion, v.id).toEqual({ art: 'fenster', fenster: { art: 'codex' } });
+    }
+  });
+
   it('Kontor: gemalter Poststapel in der Höhe der ungelesenen Briefe, gemalter Kalender, keine Trophäen', () => {
     const sz = szeneFuer('kontor', start);
     const ungelesen = start.post.filter((b) => !b.gelesen).length;

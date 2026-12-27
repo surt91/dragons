@@ -10,7 +10,7 @@
  * Verhältnis übertragen.
  * `<name>-insitu`: Lage eines in situ gemalten Ausschnitts (Verfahren A, werkzeuge/raeume/insitu.py) – Bild
  * `labor/insitu/<variante>-<name>` als Ebenenpaar; ohne Ausschnitt gilt das Sprite am normalen Anker.
- * Flächen: `regal` (Archiv mit Stammbäumen), `geraete` (Wandbord bzw. Anatomietafel: Geräteübersicht), `ausgang`.
+ * Flächen: `regal` (Archiv mit Stammbäumen), `geraete` (unteres Wandbord bzw. Anatomietafel: Geräteübersicht), `codex` (oberes Wandbord bzw. Bücherregal rechts), `ausgang`.
  *
  * Größen nach der gemalten Tischkante (0,9 m): Menschen ≈ 1,7 m stehen vorn 380–400 px hoch (die Spike-Werte von
  * 515 px machten sie im Verhältnis zum Tisch über 2 m groß). Werte aus werkzeuge/raeume/raeume.py.
@@ -91,7 +91,8 @@ const LABOR_1: Variante = {
   belegt: {},
   flaechen: {
     regal: [[125, 120], [330, 120], [330, 320], [125, 320]],
-    geraete: [[1270, 170], [1470, 170], [1470, 320], [1270, 320]],
+    codex: [[1274, 120], [1468, 120], [1468, 212], [1274, 212]],
+    geraete: [[1270, 214], [1458, 214], [1458, 322], [1270, 322]],
     ...AUSGANG,
   },
 };
@@ -123,6 +124,7 @@ const LABOR_2: Variante = {
   belegt: {},
   flaechen: {
     regal: [[110, 95], [330, 95], [330, 470], [110, 470]],
+    codex: [[1254, 88], [1486, 88], [1470, 466], [1260, 466]],
     geraete: [[612, 152], [980, 152], [980, 420], [612, 420]],
     ...AUSGANG,
   },
@@ -161,6 +163,7 @@ const LABOR_3: Variante = gibtBild('labor/labor-3')
     belegt: {},
     flaechen: {
       regal: [[235, 330], [385, 330], [385, 600], [235, 600]],
+      codex: [[1246, 330], [1420, 330], [1414, 606], [1250, 606]],
       geraete: [[650, 352], [960, 352], [960, 568], [650, 568]],
       ...AUSGANG,
     },

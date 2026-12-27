@@ -1,6 +1,7 @@
 <!--
   Rückfrage vor „Weiter“: Der Plan der Jahreszeit ist noch nicht bestätigt, am Festtag ist niemand genannt, oder der
-  selbst geführte Start wartet noch auf das Minispiel. Je Anlass ein Weg dorthin; „Trotzdem weiter“ lässt die Zeit laufen.
+  selbst geführte Start wartet noch auf das Minispiel. Je Anlass ein Weg dorthin; „Trotzdem weiter“ lässt die Zeit
+  laufen, „Noch nicht“ schließt nur.
 -->
 <script lang="ts">
   import { bestaetigeZuwendung, offenerSelbstStart } from '@drachen/kern';
@@ -37,7 +38,7 @@
   }
 </script>
 
-<Fenster titel={einzel ? 'Eine Woche weiter?' : 'Weiter?'} breite="schmal" onschliessen={schliessen}>
+<Fenster titel={einzel ? 'Eine Woche weiter?' : 'Weiter?'} breite="mittel" onschliessen={schliessen}>
   <ul class="liste-schlicht">
     {#each fragen as f (f.halt.schluessel)}
       <li class="frage">
@@ -50,6 +51,7 @@
   {#snippet fuss()}
     {#if planOffen}<button class="knopf moos" type="button" onclick={() => weiter(true)}><Piktogramm name="haken" /> Bestätigen, weiter</button>{/if}
     <button class="knopf leise" type="button" onclick={() => weiter(false)}><Piktogramm name="pfeilRechts" /> Trotzdem weiter</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Noch nicht</button>
   {/snippet}
 </Fenster>
 

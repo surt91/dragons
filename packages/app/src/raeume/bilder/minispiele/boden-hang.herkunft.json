@@ -9,8 +9,38 @@
     53
   ],
   "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "nacharbeit": {
+    "werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
+    "papier": {
+      "fest": 25,
+      "anteil": 0.4,
+      "heller_fels": [
+        [
+          0,
+          0,
+          1920,
+          768
+        ]
+      ],
+      "zart": [
+        [
+          340,
+          89,
+          495,
+          115
+        ],
+        [
+          1395,
+          130,
+          1500,
+          153
+        ]
+      ]
+    }
+  },
   "beschreibung": "Begehbarer Geröllhang für das Bodenrennen (oben gezackte Hangkante, nahtlos kachelbar)",
-  "datum": "2026-12-06",
+  "prompt": "A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything. Wide horizontal side-view of a broad, open sunlit alpine mountain scree slope filling the lower 85 percent of the image from edge to edge, with a slightly jagged rocky ridge line along the top border against a plain flat pure white empty sky strip in the very top 15 percent. The slope itself is a calm, even, passable ochre-sandstone and warm dusty earth hillside with subtle slanted geological rock strata lines, fine inked hatching, small scattered pebbles, and occasional tiny tufts of dry mountain grass. Calm, uncluttered surface without large boulders, without paths, without trees, without animals, without text.",
+  "datum": "2026-12-27",
   "groesse": [
     1920,
     640

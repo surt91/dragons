@@ -86,16 +86,15 @@ Vorschlag: **Reflexe = 60 % Wendigkeit + 40 % Gelassenheit**, abgeleitet statt a
 
 Reflexe erscheinen vor dem Kampf in der Lage („deine Reflexe: besser“).
 
-### Finten, feine Zeichen, Ruhiges Auge
+### Finten und Ruhiges Auge (Auftraggeber 2026-12-27)
 
-- **Finte des Gegners:** Er bricht einen Anlauf in der ersten Hälfte ab, zahlt einen Teil der Kraft und lockt so die Abwehr heraus. Danach folgt der echte Angriff mit vollem Anlauf, damit er lesbar bleibt.
-- **Feines Zeichen:** Glühen die Nüstern oder graben sich die Krallen ein, ist der Angriff meist echt. Schweifspitze und Schuppen entfallen, weil Abwehr nicht mehr angesagt wird.
-- **Ruhiges Auge:** einmal je Kampf für einige Sekunden längere Anläufe des Gegners, und Finten sind als solche markiert.
-- Finten des Spielers gibt es zunächst nicht. Sie wären später leicht zu ergänzen.
+- **Finte = Umschwenken:** Mitten im Anlauf wird aus dem gezeigten Angriff der andere; der Ring wechselt das Zeichen und beginnt neu, mit genug Zeit zum Reagieren. Sie kostet zusätzlich Kraft. Schwache Gegner finten nicht, starke öfter, vor allem wenn sie oft gekontert werden. Ein Abbruch des Anlaufs als zweite Art der Finte ist nicht gewählt.
+- **Ruhiges Auge:** einmal je Kampf auf Knopfdruck (Leertaste). Einige Sekunden lang dauern die Anläufe des Gegners länger, auch der laufende, und seine Finten haben einen gestrichelten Ring. Die eigenen Angriffe bleiben schnell.
+- **Feine Zeichen entfallen**, sie gehen in Echtzeit unter. Finten des Spielers gibt es zunächst nicht.
 
 ### Mut und Ende
 
-- Mut wirkt wie bisher: Wer nach Lebenspunkten zurückliegt, trifft mit wenig Mut schwächer.
+- **Mut** (Auftraggeber 2026-12-27): Bei wenig Lebenspunkten bäumt sich ein mutiger Drache auf, seine Kraft füllt sich schneller; ein ängstlicher verzagt, sie füllt sich langsamer.
 - K. o. bei null Lebenspunkten. Nach Ablauf der Höchstzeit entscheidet der höhere Anteil. Gehen beide im selben Moment k. o., gewinnt im Turnier der höher Gesetzte; eine Abenteuerprobe gilt als nicht bestanden.
 
 ## Startwerte und Proberechnung
@@ -140,6 +139,19 @@ Was daraus folgt:
 - Das Spielgefühl stimmt; der zweite Versuch gegen einen mittleren Gegner war gewonnen.
 - **Ohne Ring nicht zu schaffen:** Der Ring gehört fest zum Spiel. Haltungen und feine Zeichen allein reichen in Echtzeit nicht; keine Regel darf davon abhängen, sie zu erkennen.
 - **Offene Zeit nach einem Konter etwas verlängert.** In der Simulation trifft der sofortige Gegenangriff bei mittlerem Können nun in rund 75 % statt 40 % der Fälle. Dafür gewinnt reines Kontern bei hohem Können über 90 % der Kämpfe (vorher gut 40 %; der simulierte Konterer schlägt immer 0,25 s nach dem Konter zu). Finten müssen das auffangen.
+
+### Messung mit Finten, Ruhigem Auge und Mut (2026-12-27)
+
+Simulierter Spieler mit menschenähnlicher Reaktion (0,45 s, 15 % falsche Taste), der nur kontert, bei gleichen Drachen:
+
+| Gegner | drückt, sobald er den Angriff erkennt | wartet, bis der Ring fast leer ist |
+|---|---|---|
+| mittel | 87 % Siege ohne Finten, 60 % mit | 90 % ohne, 90 % mit |
+| stark | 85 % ohne, 28 % mit | 86 % ohne, 85 % mit |
+
+- Umschwenken bestraft zu frühes Drücken deutlich. Gegen Spieler, die bis zuletzt warten, hilft es nicht; dafür bräuchte es ein weiteres Mittel. Erst das Probespiel zeigt, ob Menschen das überhaupt durchhalten.
+- Mut verschiebt die Rangfolge der Arten kaum (höchstens 3 Prozentpunkte). Der Lindwurm bleibt mit rund 90 % zu stark, der Wyvern mit unter 30 % zu schwach.
+- Das Ruhige Auge bringt zwischen gleichen simulierten Kämpfern etwa 7 Prozentpunkte.
 
 ## Gegner und Personal
 

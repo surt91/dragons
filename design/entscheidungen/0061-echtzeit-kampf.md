@@ -13,13 +13,14 @@ Bänder- und K.-o.-Kampf spielen sich gleich. Der Auftraggeber möchte den Kampf
 1. Echtzeit **ersetzt** den rundenweisen K.-o.-Kampf in Turnier, Kampfproben und Übungskampf. Gegen Zeitdruck helfen Kampftempo und Assistenzmodus.
 2. **Reflexe** sind aus Wendigkeit und Gelassenheit abgeleitet, kein neues Attribut mit Genen.
 3. Ohne genug Kraft ist ein **Angriff gesperrt**; Abwehr geht immer, dann schwächer.
-4. Es kommt **nach 1.0**, auf dem Zweig `post-1.0/echtzeit-kampf`.
+4. **Finten** sind ein Umschwenken im Anlauf, das **Ruhige Auge** eine Zeitlupe auf Knopfdruck, **Mut** bestimmt bei wenig Lebenspunkten, wie schnell sich die Kraft füllt. Der Ring über dem Angreifer gehört fest zum Spiel.
+5. Es kommt **nach 1.0**, auf dem Zweig `post-1.0/echtzeit-kampf`.
 
 ## Stand des Prototyps
 
 - Kern: `minispiele/echtzeitkampf.ts` (feste Schritte, Piloten, Nachspielen aus Kommandos mit Schrittnummer), Zahlen in `KAMPF_ECHTZEIT`.
 - App: `minispiele/kampf/echtzeit/`, spielbar unter `#/minispiele?prototyp=echtzeit`.
-- Es fehlen Finten, feine Zeichen, Ruhiges Auge, Mut, Ton, Zweispieler und die Wertung.
+- Es fehlen Ton, Zweispieler und die Wertung.
 
 ## Konsequenzen
 

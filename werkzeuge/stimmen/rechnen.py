@@ -4,6 +4,7 @@ rechnen.py entwuerfe|aufnahmen <teil>/<teile>   – liest auftrag.json und stimm
 """
 import glob
 import json
+import os
 import sys
 import time
 
@@ -21,7 +22,7 @@ if not liste:
     sys.exit()
 
 modell = {"entwuerfe": "VoiceDesign", "aufnahmen": "Base"}[was]
-pfad = glob.glob(f"hf/hub/models--Qwen--Qwen3-TTS-12Hz-1.7B-{modell}/snapshots/*")[0]
+pfad = glob.glob(f"{os.environ['HF_HUB_CACHE']}/models--Qwen--Qwen3-TTS-12Hz-1.7B-{modell}/snapshots/*")[0]
 m = Qwen3TTSModel.from_pretrained(pfad, device_map="cpu", dtype=torch.bfloat16)
 for a in liste:
     beginn = time.time()

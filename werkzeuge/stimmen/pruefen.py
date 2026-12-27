@@ -5,6 +5,7 @@ den Schnitt). Kommt ohne torch aus: Whisper und torch stürzen im selben Prozess
 """
 import glob
 import json
+import os
 import re
 
 import jiwer
@@ -13,7 +14,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 
 auftrag = json.load(open("auftrag.json"))
-hoerer = WhisperModel(glob.glob("hf/hub/models--Systran--faster-whisper-medium/snapshots/*")[0], device="cpu", compute_type="int8", cpu_threads=10)
+hoerer = WhisperModel(glob.glob(f"{os.environ['HF_HUB_CACHE']}/models--Systran--faster-whisper-medium/snapshots/*")[0], device="cpu", compute_type="int8", cpu_threads=10)
 
 
 def glatt(s):

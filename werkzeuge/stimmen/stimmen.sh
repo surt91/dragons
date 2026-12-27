@@ -5,13 +5,14 @@
 #
 # Aufbau des Auftrags, Verfahren und Fallen: README.md in diesem Ordner.
 # Läuft neben der Bilderzeugung: nur CPU, höchstens 12 Kerne, niedrigste Priorität, feste Speichergrenze.
-# Alles liegt dort unter /tmp/drachen/stimmen und wird am Ende gelöscht (mit --behalten bleibt es für den nächsten Lauf).
+# Die Modelle bleiben dort in ~/drachen-sprachmodelle. Alles andere liegt unter /tmp/drachen/stimmen und wird am Ende
+# gelöscht (mit --behalten bleibt es für den nächsten Lauf).
 set -euo pipefail
 
 hier="$(cd "$(dirname "$0")" && pwd)"
 behalten=""
 [[ "${1:-}" == "--behalten" ]] && { behalten=1; shift; }
-[[ $# -eq 2 && -f "$1" ]] || { sed -n '2,8p' "$0" >&2; exit 2; }
+[[ $# -eq 2 && -f "$1" ]] || { sed -n '2,9p' "$0" >&2; exit 2; }
 auftrag="$1" ziel="$2"
 python3 -m json.tool "$auftrag" >/dev/null
 
@@ -22,7 +23,7 @@ dort=/tmp/drachen/stimmen
 fern() { ssh -o BatchMode=yes "$host" "$@"; }
 
 if fern "kill -0 \$(cat $dort/pid 2>/dev/null) 2>/dev/null"; then echo "Dort läuft schon ein Stimmenauftrag." >&2; exit 1; fi
-fern "rm -rf $dort/aus $dort/pid && mkdir -p $dort/aus $dort/cache $dort/hf"
+fern "rm -rf $dort/aus $dort/pid && mkdir -p $dort/aus $dort/cache ~/drachen-sprachmodelle"
 rsync -a "$hier"/{rechnen.py,pruefen.py,stimmen.json,vorlagen} "$host:$dort/"
 rsync -a "$auftrag" "$host:$dort/auftrag.json"
 
@@ -30,7 +31,7 @@ fern "cat > $dort/lauf.sh" <<'DORT'
 set -uo pipefail
 cd /tmp/drachen/stimmen && echo $$ >pid && ulimit -c 0
 export UV_CACHE_DIR=$PWD/cache/uv UV_PYTHON_INSTALL_DIR=$PWD/py UV_NO_CONFIG=1 TMPDIR=$PWD/cache XDG_CACHE_HOME=$PWD/cache
-export HF_HOME=$PWD/hf HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1
+export HF_HOME=$PWD/cache/hf HF_HUB_CACHE=$HOME/drachen-sprachmodelle HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1
 export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
 umgebung() { [[ -x $1/bin/python ]] || { uv venv -q --managed-python -p 3.12 "$1" && uv pip install -q -p "$1/bin/python" --torch-backend cpu "${@:2}"; }; }
 laden() { v-qwen/bin/python -c 'import sys; from huggingface_hub import snapshot_download as s; s(sys.argv[1])' "$1" >"cache/$(basename "$1").log" 2>&1 || { echo "FEHLER beim Laden von $1"; tail -2 "cache/$(basename "$1").log"; return 1; }; }

@@ -35,6 +35,17 @@ describe('Gestütschronik (ADR 0052)', () => {
     expect(seite.ruf).toEqual({ ende: t.gestuet.ruf, veraenderung: null });
   });
 
+  it('hält nur beim Jahreswechsel etwas fest, mit Ruf und Gold nach der Abrechnung', () => {
+    const s = neuesSpiel(1);
+    expect(s.chronik).toBeUndefined();
+    expect(wochen(reich(s), WOCHEN_JE_JAHR - 1).chronik).toBeUndefined();
+    const t = wochen(reich(s), WOCHEN_JE_JAHR);
+    expect(t.chronik).toHaveLength(1);
+    expect(t.chronik![0]).toMatchObject({ jahr: 1, ruf: t.gestuet.ruf, gold: Math.round(t.gestuet.geld) });
+    expect(wochen(t, 1).chronik).toEqual(t.chronik);
+    expect(deserialisiere(serialisiere(t))).toEqual(t);
+  });
+
   it('ein leeres Jahr ergibt eine leere Seite', () => {
     const s = wochen(reich(leeresGestuet(3)), 2 * WOCHEN_JE_JAHR);
     expect(chronik(s, 2)).toEqual({
@@ -91,7 +102,7 @@ describe('Gestütschronik (ADR 0052)', () => {
 
   it('kappt die festgehaltenen Jahre', () => {
     const s = wochen(reich(leeresGestuet(6)), WOCHEN_JE_JAHR - 1);
-    const viele = Array.from({ length: CHRONIK.jahreMax }, (_, i) => ({ jahr: i - CHRONIK.jahreMax + 1, geburten: 0, beiHaltern: 0, abgegeben: 0, ruf: 0 }));
+    const viele = Array.from({ length: CHRONIK.jahreMax }, (_, i) => ({ jahr: i - CHRONIK.jahreMax + 1, geburten: 0, beiHaltern: 0, abgegeben: 0, ruf: 0, gold: 0 }));
     const t = wochen({ ...s, chronik: viele }, 1);
     expect(t.chronik).toHaveLength(CHRONIK.jahreMax);
     expect(t.chronik!.at(-1)!.jahr).toBe(1);

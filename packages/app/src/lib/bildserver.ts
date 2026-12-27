@@ -113,6 +113,8 @@ export function ersetzePortraets(portraets: Readonly<Record<string, string>>): b
     else s.setItem(portraetSchluessel(), JSON.stringify(sauber));
     return true;
   } catch {
+    // Die alten gehören zu anderen Drachen
+    s.removeItem(portraetSchluessel());
     return false;
   }
 }

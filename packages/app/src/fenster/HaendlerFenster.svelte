@@ -55,7 +55,7 @@
             <Wunschzielmarke stand={wunschzielStand(s, a.aussehen)} />
           </span>
           <span class="preis"><strong>{formatGold(a.preis)}</strong>
-            <Aktionsknopf art="klein" grund={pruefeKauf(s, a.id)} onclick={() => spiel.tue((st) => kaufeDrache(st, a.id), `Der Drache gehört jetzt zu deinem Gestüt (${formatGold(a.preis)}).`)}><Piktogramm name="waage" /> Kaufen</Aktionsknopf>
+            <Aktionsknopf art="leise klein" grund={pruefeKauf(s, a.id)} onclick={() => spiel.tue((st) => kaufeDrache(st, a.id), `Der Drache gehört jetzt zu deinem Gestüt (${formatGold(a.preis)}).`)}><Piktogramm name="waage" /> Kaufen</Aktionsknopf>
           </span>
         </li>
       {/each}
@@ -71,7 +71,7 @@
             {#if verkaufFragen === d.id}
               <span class="reihe">
                 {#if verkaufsRuf(s, d.id) !== 0}<span class="klein" data-verkauf-ruf>{rufText(verkaufsRuf(s, d.id))}</span>{/if}
-                <button class="knopf klein" type="button" onclick={() => { verkaufFragen = null; spiel.tueMit((st) => verkaufeDrache(st, d.id), (r) => verkauftText(kurzname(d), r)); }}>Ja, verkaufen</button>
+                <button class="knopf moos klein" type="button" onclick={() => { verkaufFragen = null; spiel.tueMit((st) => verkaufeDrache(st, d.id), (r) => verkauftText(kurzname(d), r)); }}>Ja, verkaufen</button>
                 <button class="knopf leise klein" type="button" onclick={() => (verkaufFragen = null)}>Nein</button>
               </span>
             {:else}

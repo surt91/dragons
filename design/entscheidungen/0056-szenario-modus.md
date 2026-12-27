@@ -1,6 +1,6 @@
 # 0056 – Szenario-Modus: vorgegebenes Gestüt, ein Ziel, eine Frist
 
-- Status: angenommen (Feature aus dem Ideen-Pool, nach 1.0); Auswahl, Fristen, Belohnung und Texte sind abzunehmen
+- Status: angenommen (Feature aus dem Ideen-Pool, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Auswahl, Fristen, Belohnung und Texte sind abzunehmen
 - Datum: 2026-12-25
 - Betrifft: Spielstart ([ADR 0031](0031-spielstart-gruendung-werkstatt-markt.md)), Pinnwand ([ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md)), mehrere Gestüte ([ADR 0050](0050-mehrere-gestuete.md)), Halte ([ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md))
 

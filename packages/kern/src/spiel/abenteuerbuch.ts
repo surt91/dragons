@@ -28,6 +28,7 @@ import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugszielId
 import type { ExpeditionId } from './daten/expeditionen.ts';
 import { ABENTEUER_IDS, type AbenteuerDef, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
 import { WERKBANK_SZENEN } from './daten/werkbank.ts';
+import { angeboteneZiele } from './ausflug.ts';
 import { type ExpeditionInfo, type ExpeditionZustand, expeditionen } from './expedition.ts';
 import {
   AUSFLUG_SZENEN, SCHATZSUCHEN, SCHATZSUCHE_IDS, SZENEN_KETTEN, type SchatzsucheDef, type SchatzsucheId, kettenSzenen,
@@ -517,12 +518,19 @@ export type KartenZustand = 'unbekannt' | 'besucht' | 'abgeschlossen';
 export interface KartenOrt {
   /** Unbekannt (noch nie dort), besucht, abgeschlossen (ein Schatz gehoben, ein Abenteuer abgeschlossen oder eine Expedition gelungen). */
   readonly zustand: KartenZustand;
+  /** Die Reisekarte bietet das Ziel als Ausflug an (`angeboteneZiele`): Es steht auch vor dem ersten Besuch mit Namen auf der Karte. */
+  readonly angeboten: boolean;
   /** Schatzsuchen, deren Schatz hier gehoben ist (je eine gemalte Einzelheit, etwa ein Kreuz). */
   readonly gehoben: readonly SchatzsucheId[];
   /** Eine bekannte Schatzsuche oder ein bekanntes Abenteuer ist hier noch offen (das Buch nennt sie schon). */
   readonly offen: boolean;
-  /** Bekannte Expeditionen, die hier beginnen: Zustand im Buch und ob gerade ein Drache dorthin unterwegs ist. */
-  readonly expeditionen: readonly { readonly id: ExpeditionId; readonly name: string; readonly zustand: EintragZustand; readonly unterwegs: boolean }[];
+  /**
+   * Bekannte Expeditionen, die hier beginnen: Zustand im Buch, ob gerade ein Drache dorthin unterwegs ist und ob sie noch
+   * zu unternehmen ist (`offen`: weder gelungen noch unterwegs; was für den Aufbruch noch fehlt, sagt die Planung).
+   */
+  readonly expeditionen: readonly {
+    readonly id: ExpeditionId; readonly name: string; readonly zustand: EintragZustand; readonly unterwegs: boolean; readonly offen: boolean;
+  }[];
 }
 
 /** Hat eine bekannte Kette (Schatzsuche oder Abenteuer) gerade eine offene Station an diesem Ziel? */
@@ -533,9 +541,10 @@ function offeneSpurAmZiel(stand: Spielstand, ziel: AusflugszielId): boolean {
 
 /**
  * Die Karte im Kontor füllt sich mit dem Erlebten: je Ausflugsziel derselbe Stand wie im Abenteuerbuch, nichts
- * gespeichert. Sie verrät nicht mehr als das Buch.
+ * gespeichert. Sie verrät nicht mehr als das Buch und die Reisekarte, deren Ziele der Spieler ohnehin kennt.
  */
 export function karte(stand: Spielstand): Readonly<Record<AusflugszielId, KartenOrt>> {
+  const angebot = new Set(angeboteneZiele().map((z) => z.id));
   const ort = (ziel: AusflugszielId): KartenOrt => {
     const l = zielLage(stand, ziel);
     const gehoben = l.schatzsuchen.filter((s) => s.zustand === 'abgeschlossen').map((s) => s.id);
@@ -543,12 +552,15 @@ export function karte(stand: Spielstand): Readonly<Record<AusflugszielId, Karten
     const gelungen = l.expeditionen.some((x) => x.zustand === 'abgeschlossen');
     const zustand: KartenZustand = gehoben.length > 0 || abenteuerFertig || gelungen ? 'abgeschlossen' : l.besucht ? 'besucht' : 'unbekannt';
     return {
-      zustand, gehoben,
+      zustand, angeboten: angebot.has(ziel), gehoben,
       offen: l.schatzsuchen.some((s) => s.zustand !== 'abgeschlossen')
         || l.abenteuer.some((x) => x.zustand !== 'abgeschlossen')
         || l.szenen.some((s) => s.zustand === 'geruecht')
         || offeneSpurAmZiel(stand, ziel),
-      expeditionen: l.expeditionen.map((x) => ({ id: x.id, name: x.name, zustand: x.zustand, unterwegs: x.unterwegs !== null })),
+      expeditionen: l.expeditionen.map((x) => {
+        const unterwegs = x.unterwegs !== null;
+        return { id: x.id, name: x.name, zustand: x.zustand, unterwegs, offen: !unterwegs && x.zustand !== 'abgeschlossen' };
+      }),
     };
   };
   return Object.fromEntries(ZIELE.map((z) => [z, ort(z)])) as Record<AusflugszielId, KartenOrt>;

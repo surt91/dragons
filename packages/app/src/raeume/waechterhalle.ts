@@ -96,6 +96,7 @@ export const WAECHTERHALLE_RAUM: RaumDef = {
   name: 'Halle des Wächters',
   zurueck: () => 'trophaeenzimmer',
   leistenEintrag: 'kontor',
+  ausbau: null,
   varianten: WAECHTERHALLE_VARIANTEN,
   variante: (k) => (grauschwingeZurRuhe(k.stand) ? WAECHTERHALLE_SKELETT : WAECHTERHALLE_LEER),
   aufbauen: aufbauenWaechterhalle,

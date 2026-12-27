@@ -42,9 +42,9 @@
   </p>
 
   <nav class="codex-reiter" aria-label="Bereiche des Codex">
-    <button class="knopf" class:leise={reiter !== 'arten'} type="button" onclick={() => (reiter = 'arten')}>Arten &amp; Hybride</button>
-    <button class="knopf" class:leise={reiter !== 'gene'} type="button" onclick={() => (reiter = 'gene')}>Gene &amp; Allele</button>
-    <button class="knopf" class:leise={reiter !== 'besonderheiten'} type="button" onclick={() => (reiter = 'besonderheiten')}>Besonderheiten</button>
+    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'arten'} data-codex-reiter="arten" onclick={() => (reiter = 'arten')}>Arten &amp; Hybride</button>
+    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'gene'} data-codex-reiter="gene" onclick={() => (reiter = 'gene')}>Gene &amp; Allele</button>
+    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'besonderheiten'} data-codex-reiter="besonderheiten" onclick={() => (reiter = 'besonderheiten')}>Besonderheiten</button>
   </nav>
 
   {#if reiter === 'arten'}
@@ -90,9 +90,9 @@
     {/if}
   {:else if reiter === 'gene'}
     <div class="codex-filter" role="group" aria-label="Gengruppen filtern">
-      <button class="knopf klein" class:leise={gruppeFilter !== 'alle'} type="button" onclick={() => (gruppeFilter = 'alle')}>Alle</button>
+      <button class="knopf umschalter klein" type="button" aria-pressed={gruppeFilter === 'alle'} onclick={() => (gruppeFilter = 'alle')}>Alle</button>
       {#each daten.gengruppen as g (g.gruppe)}
-        <button class="knopf klein" class:leise={gruppeFilter !== g.gruppe} type="button" onclick={() => (gruppeFilter = g.gruppe)}>
+        <button class="knopf umschalter klein" type="button" aria-pressed={gruppeFilter === g.gruppe} onclick={() => (gruppeFilter = g.gruppe)}>
           {g.name} ({g.entdeckt}/{g.gesamt})
         </button>
       {/each}
@@ -143,7 +143,7 @@
   {/if}
 
   {#snippet fuss()}
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 
@@ -153,6 +153,7 @@
     flex-wrap: wrap;
     gap: 0.8rem;
     align-items: center;
+    max-width: none;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid rgb(110 80 40 / 0.25);
   }
@@ -171,14 +172,20 @@
   .codex-karte {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 0.25rem;
     padding: 0.5rem 0.6rem;
     background: var(--papier-hell, rgb(255 250 238 / 0.55));
     border: 1px solid rgb(110 80 40 / 0.28);
     border-radius: 3px;
   }
+  /* Noch nicht Entdecktes tritt zurück, ohne blass zu werden: leise Tinte, die Karte nur gestrichelt umrandet */
   .codex-offen {
-    opacity: 0.65;
+    color: var(--tinte-leise);
+  }
+  .codex-karte.codex-offen {
+    border-style: dashed;
+    background: none;
   }
   .codex-zeile {
     display: flex;

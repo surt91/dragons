@@ -7,12 +7,22 @@ import {
   type Ausfuehrung, type Brief, type Halt, type RivaleId, type RivalenErstbegegnung, laufenderAusflug, offenerSelbstStart, preiseAmFesttag,
   pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus, werteTurnierRundeAus,
 } from '@drachen/kern';
-import { type Aktion, type FensterAuftrag, type RaumId, wegklickbar } from './fenster.ts';
+import { type Aktion, type FensterAuftrag, type RaumId, type SteckbriefReiter, danebenSchliesst, fensterSchluessel, haeltAuf, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
-import { navigation } from './navigation.svelte.ts';
+import { type Blaetterrichtung, blaetterziele } from './blaettern.ts';
+import { navigation, raumDerRoute } from './navigation.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
 import { bewegungReduziert, einstellungen } from './einstellungen.svelte.ts';
 import { klang } from './klang.ts';
+
+/** Ein ungespeicherter Entwurf in einem Fenster (`meldeEntwurf`). */
+interface Entwurf {
+  readonly schluessel: string;
+  /** Weicht der Inhalt gerade vom Anfang ab? */
+  readonly geaendert: () => boolean;
+  /** Was mit dem Verwerfen geschieht, ein Satz für die Rückfrage. */
+  readonly folge: () => string;
+}
 
 class Oberflaeche {
   /** Offene Fenster, oberstes zuletzt. */
@@ -27,6 +37,30 @@ class Oberflaeche {
   editor = $state(false);
   /** Rivalen aus dem laufenden Festtag, deren Vorstellungs-Szene am Ende unter Ergebnis/Preisverleihung erscheint. */
   private wartendeVorstellungen: RivaleId[] = [];
+  /** Schließen-Logik der aufgebauten Fenster (`meldeSchliessweg`); sie gilt nur, solange ihr Fenster oben liegt. */
+  private schliesswege: readonly { readonly schluessel: string; readonly schliessen: () => void }[] = [];
+  /**
+   * Schlüssel der noch offenen Fenster, die ein gerade beendeter Festtag geöffnet hat (`schliesseFesttagAb`). Sie halten auf
+   * wie `HAELT_AUF`, aber nur dieses eine Mal: Ein Ergebnis, das der Spieler später nachschlägt, sperrt nichts.
+   */
+  private festtagsfenster = $state<readonly string[]>([]);
+  /** Schlüssel des Fensters, dessen Inhalt den ganzen Bildschirm füllt (`meldeFuellend`). */
+  private fuellendes = $state<string | null>(null);
+  /** Entwürfe der aufgebauten Fenster (`meldeEntwurf`). */
+  private entwuerfe = $state.raw<readonly Entwurf[]>([]);
+  /** Das oberste Fenster fragt „Entwurf verwerfen?“. */
+  private fragtVerwerfen = $state(false);
+  /** Was der Spieler zuletzt vergeblich wollte (`vomSpieler`), etwa „Stall“. */
+  private abgewiesen = $state<string | null>(null);
+  /** Was über dem obersten Fenster liegt und vor ihm zugeht (`meldeEbene`), oberstes zuletzt. */
+  private ebenen: readonly (() => void)[] = [];
+
+  /** Aufgeschlagene Seite des obersten Steckbriefs (er meldet sie); Blättern nimmt sie mit. */
+  steckbriefReiter: SteckbriefReiter = 'steckbrief';
+
+  constructor() {
+    navigation.verbindeFenster({ offen: () => this.fenster.length, zurueck: () => this.zurueck() });
+  }
 
   get oben(): FensterAuftrag | undefined {
     return this.fenster.at(-1);
@@ -35,30 +69,232 @@ class Oberflaeche {
   oeffne(f: FensterAuftrag): void {
     this.status = null;
     // dasselbe Fenster nicht doppelt stapeln
-    const gleich = (a: FensterAuftrag) => JSON.stringify(a) === JSON.stringify(f);
-    this.fenster = [...this.fenster.filter((a) => !gleich(a)), f];
+    const gleich = (a: FensterAuftrag) => fensterSchluessel(a) === fensterSchluessel(f);
+    this.setzeStapel([...this.fenster.filter((a) => !gleich(a)), f]);
     klang.spiele(f.art === 'preisverleihung' ? 'erfolg' : 'blatt', einstellungen.ton);
   }
 
   /** Ersetzt das oberste Fenster (z. B. Post → Brief ohne Rückweg). */
   ersetze(f: FensterAuftrag): void {
-    this.fenster = [...this.fenster.slice(0, -1), f];
+    this.setzeStapel([...this.fenster.slice(0, -1), f]);
     klang.spiele('blatt', einstellungen.ton);
   }
 
+  /**
+   * Das gezeigte Fenster meldet an, was beim Schließen geschieht (`Fenster.svelte`, `onschliessen`). Liefert die
+   * Abmeldung; sie lässt die Logik eines Fensters stehen, das inzwischen nachgerückt ist.
+   */
+  meldeSchliessweg(schliessen: () => void): () => void {
+    if (!this.oben) throw new Error('Ein Fenster meldet seinen Schließweg an, aber keines ist offen.');
+    const weg = { schluessel: fensterSchluessel(this.oben), schliessen };
+    this.schliesswege = [...this.schliesswege, weg];
+    return () => {
+      this.schliesswege = this.schliesswege.filter((w) => w !== weg);
+    };
+  }
+
+  /**
+   * Der Inhalt des gezeigten Fensters füllt ab jetzt den ganzen Bildschirm (laufendes Minispiel, ADR 0058). Zettel warten so
+   * lange. Liefert die Abmeldung.
+   */
+  meldeFuellend(): () => void {
+    if (!this.oben) throw new Error('Ein Fenster will den Bildschirm füllen, aber keines ist offen.');
+    const schluessel = fensterSchluessel(this.oben);
+    this.fuellendes = schluessel;
+    const weiter = spiel.haltMeldungenAn();
+    return () => {
+      if (this.fuellendes === schluessel) this.fuellendes = null;
+      weiter();
+    };
+  }
+
+  /** Eine Spielbühne füllt den ganzen Bildschirm: Leiste und Tutorial-Karte ruhen. Ein Fenster darüber holt sie zurück. */
+  get buehneFuellt(): boolean {
+    return this.fuellendes !== null && this.oben !== undefined && fensterSchluessel(this.oben) === this.fuellendes;
+  }
+
+  /**
+   * Das gezeigte Fenster (oder ein Teil davon, etwa der Plan-Editor) meldet einen Entwurf an. Solange `geaendert` wahr
+   * ist – der Inhalt weicht vom Anfang ab –, schließt ein Klick daneben nicht, × und Esc fragen „Entwurf verwerfen?“, und
+   * Tasten wie Leiste führen nicht daran vorbei (`vomSpieler`). Liefert die Abmeldung.
+   */
+  meldeEntwurf(geaendert: () => boolean, folge: () => string = () => 'Deine Eingaben gehen verloren.'): () => void {
+    if (!this.oben) throw new Error('Ein Fenster meldet einen Entwurf an, aber keines ist offen.');
+    const entwurf: Entwurf = { schluessel: fensterSchluessel(this.oben), geaendert, folge };
+    this.entwuerfe = [...this.entwuerfe, entwurf];
+    return () => {
+      this.entwuerfe = this.entwuerfe.filter((e) => e !== entwurf);
+    };
+  }
+
+  private entwurfVon(f: FensterAuftrag): Entwurf | undefined {
+    return this.entwuerfe.find((e) => e.schluessel === fensterSchluessel(f) && e.geaendert());
+  }
+
+  /**
+   * Fenster, die aufgebaut sind: das oberste und darunter jene, deren Eingaben oder Folgen sonst verloren gingen (etwa die
+   * Gründung unter dem Handbuch). Ein Minispiel gehört nicht dazu: Es soll nicht verdeckt beginnen oder weiterlaufen.
+   */
+  get aufgebaut(): readonly FensterAuftrag[] {
+    return this.fenster.filter((f) => f === this.oben || (wegklickbar(f) && (haeltAuf(f) !== null || this.entwurfVon(f) !== undefined)));
+  }
+
+  /**
+   * Der eine Weg, auf dem der Spieler das oberste Fenster schließt: Schließkreuz, Esc, Klick daneben und Zurück im
+   * Browser. Hat es einen ungespeicherten Entwurf, fragt es erst nach; steht die Frage schon da, heißt derselbe Weg
+   * „weiter bearbeiten“.
+   */
+  schliesseOberstes(): void {
+    if (!this.oben) return;
+    if (this.fragtVerwerfen) this.behalteEntwurf();
+    else if (this.entwurfVon(this.oben)) this.fragtVerwerfen = true;
+    else this.geheSchliessweg(this.oben);
+  }
+
+  /**
+   * Eine Großansicht oder ein Erklärzettel über dem Fenster meldet sich an: Zurück im Browser schließt sie zuerst. (Esc
+   * fangen sie selbst ab.) Liefert die Abmeldung.
+   */
+  meldeEbene(schliessen: () => void): () => void {
+    this.ebenen = [...this.ebenen, schliessen];
+    return () => {
+      this.ebenen = this.ebenen.filter((e) => e !== schliessen);
+    };
+  }
+
+  /** Zurück im Browser bei offenem Fenster (navigation.svelte.ts): was Esc täte; im laufenden Minispiel nichts. */
+  private zurueck(): void {
+    if (!this.oben || !wegklickbar(this.oben) || spiel.verdraengt) return;
+    const ebene = this.ebenen.at(-1);
+    if (ebene) ebene();
+    else this.schliesseOberstes();
+  }
+
+  /** Klick neben das Fenster: schließt nur, wenn das Fenster es erlaubt und nichts verloren geht. */
+  klickDaneben(): void {
+    if (this.oben && danebenSchliesst(this.oben) && !this.entwurfVon(this.oben)) this.schliesseOberstes();
+  }
+
+  /** Die Rückfrage „Entwurf verwerfen?“ des obersten Fensters: ihr Satz zur Folge, sonst `null`. */
+  get verwerfenFrage(): string | null {
+    return this.fragtVerwerfen && this.oben ? this.entwurfVon(this.oben)?.folge() ?? null : null;
+  }
+
+  /** Antwort „Weiter bearbeiten“. */
+  behalteEntwurf(): void {
+    this.fragtVerwerfen = false;
+  }
+
+  /** Antwort „Verwerfen“: Das Fenster geht auf seinem gewöhnlichen Weg zu. */
+  verwerfeEntwurf(): void {
+    this.fragtVerwerfen = false;
+    if (this.oben) this.geheSchliessweg(this.oben);
+  }
+
+  /** Es gilt die Logik, die das Fenster angemeldet hat. Hat es keine (es wird noch aufgebaut), geht es einfach zu. */
+  private geheSchliessweg(f: FensterAuftrag): void {
+    const weg = this.schliesswege.findLast((w) => w.schluessel === fensterSchluessel(f));
+    if (weg) weg.schliessen();
+    else this.schliesse();
+  }
+
+  /** Nimmt das oberste Fenster vom Stapel, ohne dessen Schließen-Logik (die ruft selbst hierher). */
   schliesse(): void {
     if (this.fenster.length > 0) klang.spiele('zu', einstellungen.ton);
-    this.fenster = this.fenster.slice(0, -1);
+    this.setzeStapel(this.fenster.slice(0, -1));
   }
 
   schliesseAlle(): void {
-    this.fenster = [];
+    this.setzeStapel([]);
   }
 
-  /** Aktion eines Hotspots ausführen: Raum betreten oder Fenster öffnen. */
+  private setzeStapel(fenster: FensterAuftrag[]): void {
+    this.fenster = fenster;
+    this.festtagsfenster = this.festtagsfenster.filter((k) => fenster.some((f) => fensterSchluessel(f) === k));
+    this.fragtVerwerfen = false;
+    this.abgewiesen = null;
+    navigation.fensterGeaendert();
+  }
+
+  /** Warum Tasten und Leiste den Spieler gerade nicht weiterführen (oberstes Fenster zuerst), sonst `null`. */
+  get sperre(): string | null {
+    for (const f of this.fenster.toReversed()) {
+      const grund = haeltAuf(f) ?? (this.entwurfVon(f) ? 'Entwurf noch offen.' : null)
+        ?? (this.festtagsfenster.includes(fensterSchluessel(f)) ? 'Festtag noch nicht zu Ende.' : null);
+      if (grund) return grund;
+    }
+    return null;
+  }
+
+  /**
+   * Liegt unter dem obersten Fenster noch etwas vom gerade beendeten Festtag? Dann bieten seine Szenen keinen Knopf an, der in
+   * einen anderen Raum führt und den Rest ungesehen schlösse.
+   */
+  get festtagWartet(): boolean {
+    return this.fenster.slice(0, -1).some((f) => this.festtagsfenster.includes(fensterSchluessel(f)));
+  }
+
+  /**
+   * Der Weg des Spielers an den offenen Fenstern vorbei: Tasten, Leiste, Tutorial-Karte. Er überspringt keine Folge und
+   * verwirft keinen Entwurf; hält ein Fenster auf (`sperre`), geschieht nichts, und die Statuszeile sagt warum. Was Fenster
+   * und Abläufe selbst auslösen (`betrete`, `oeffne`, `gehe`, `weiter`), geht nicht hier entlang und gilt immer.
+   */
+  vomSpieler(name: string, tun: () => void): void {
+    if (this.sperre === null) tun();
+    else this.abgewiesen = name;
+  }
+
+  /** Satz der Statuszeile, wenn der Spieler gerade aufgehalten wurde; er verschwindet mit dem Grund. */
+  get abweisung(): string | null {
+    const grund = this.sperre;
+    return this.abgewiesen !== null && grund !== null ? `„${this.abgewiesen}“ geht gerade nicht: ${grund}` : null;
+  }
+
+  /** Aktion eines Hotspots ausführen: Raum betreten, Fenster öffnen oder in der Box blättern. */
   fuehreAus(a: Aktion): void {
-    if (a.art === 'raum') this.betrete(a.raum, a.parameter);
-    else this.oeffne(a.fenster);
+    switch (a.art) {
+      case 'raum': return this.betrete(a.raum, a.parameter);
+      case 'fenster': return this.oeffne(a.fenster);
+      case 'blaettern': return this.blaettereZu(a.drachenId);
+      default: return a satisfies never;
+    }
+  }
+
+  /** Der Drache, von dem aus man blättert: der des obersten Steckbriefs, ohne offenes Fenster der in der Box. */
+  private get aufgeschlagen(): string | null {
+    if (this.oben) return this.oben.art === 'steckbrief' ? this.oben.drachenId : null;
+    return this.dracheInDerBox;
+  }
+
+  private get dracheInDerBox(): string | null {
+    return raumDerRoute(navigation.route) === 'box' ? navigation.route.parameter ?? null : null;
+  }
+
+  /** Pfeiltaste in Box und Steckbrief; `false`, wenn es hier nichts zu blättern gibt. */
+  blaettere(richtung: Blaetterrichtung): boolean {
+    const von = this.aufgeschlagen;
+    // ein Erklärzettel über dem Steckbrief geht zuerst zu
+    if (von === null || this.ebenen.length > 0) return false;
+    const ziel = blaetterziele(spiel.stand, von).find((z) => z.richtung === richtung);
+    if (ziel) this.blaettereZu(ziel.drachenId);
+    return ziel !== undefined;
+  }
+
+  /**
+   * Zeigt in Box bzw. Steckbrief einen anderen Drachen. Der Steckbrief behält die aufgeschlagene Seite und schließt eine
+   * offene Rückfrage (er baut sich neu auf). Steht dahinter die Box desselben Drachen, blättert sie mit; jeder andere Raum
+   * bleibt. Der Verlauf des Browsers wächst dabei nicht (`navigation.blaettere`).
+   */
+  blaettereZu(drachenId: string): void {
+    const von = this.aufgeschlagen;
+    if (von === null) throw new Error('Blättern geht nur in der Box und im Steckbrief.');
+    this.status = null;
+    if (this.dracheInDerBox === von) navigation.blaettere('box', drachenId);
+    if (this.oben) {
+      const darunter = this.fenster.slice(0, -1).filter((f) => f.art !== 'steckbrief' || f.drachenId !== drachenId);
+      this.setzeStapel([...darunter, { art: 'steckbrief', drachenId, reiter: this.steckbriefReiter }]);
+    }
+    klang.spiele('blatt', einstellungen.ton);
   }
 
   betrete(raum: RaumId, parameter?: string): void {
@@ -197,6 +433,7 @@ class Oberflaeche {
       ...momente.map((briefId): FensterAuftrag => ({ art: 'bindungsmoment', briefId })),
     ];
     this.oeffneStapel(stapel);
+    this.festtagsfenster = stapel.map(fensterSchluessel);
   }
 
   private merkeVorstellungen(neue: readonly RivalenErstbegegnung[]): void {

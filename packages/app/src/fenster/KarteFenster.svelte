@@ -1,9 +1,9 @@
 <!--
-  Wandkarte im Kontor, groß (design/systeme/abenteuer.md, „Karte im Kontor“): die Gegend mit Gestüt und Stadt; jedes
-  Ausflugsziel, an dem das Gestüt war, steht darauf, eines mit gehobenem Schatz mit Kreuz, eines, von dem man nur gehört
-  hat, gestrichelt. Unbekanntes bleibt unbeschriftet – die Karte verrät nicht mehr als das Abenteuerbuch (`karte(stand)`).
+  Wandkarte im Kontor, groß (design/systeme/abenteuer.md, „Karte im Kontor“): die Gegend mit Gestüt und Stadt und
+  alle Ziele, die auch das Ausflugsfenster anbietet: vor dem ersten Besuch blass mit Kreis (die Legende erklärt ihn), eines, von dem
+  man nur gehört hat, gestrichelt, eines mit gehobenem Schatz mit Kreuz. Was dort wartet, verrät die Karte nicht (`karte(stand)`).
   Ein Klick auf einen Ort öffnet unterhalb der Karte eine schlanke Aktionszeile (offene Spuren, Drache, Aufbrechen,
-  Im Buch lesen); die Stadt bleibt über die Karte erreichbar. Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
+  Expedition planen, Im Buch lesen; am noch nicht besuchten Ziel „Ausflug planen“ zum Plan der Jahreszeit); die Stadt bleibt über die Karte erreichbar. Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
 -->
 <script lang="ts">
   import {
@@ -12,6 +12,7 @@
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import AusflugPlanen from '../lib/komponenten/AusflugPlanen.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -108,13 +109,13 @@
         data-karte-ziel={z.id}
         data-ansicht={z.ansicht}
         aria-pressed={ausgewaehlt === z.id}
-        aria-label="{z.name}{KARTEN_ANSICHT_TEXT[z.ansicht] ? `: ${KARTEN_ANSICHT_TEXT[z.ansicht]}` : ''}{z.ort.offen ? ', Spur offen' : ''}{z.ort.expeditionen.map((x) => `, Expedition ${x.name}${x.unterwegs ? ' unterwegs' : ''}`).join('')}"
+        aria-label="{z.name}{KARTEN_ANSICHT_TEXT[z.ansicht] ? `: ${KARTEN_ANSICHT_TEXT[z.ansicht]}` : ''}{z.ort.offen ? ', Spur offen' : ''}{z.ort.expeditionen.filter((x) => x.offen).map((x) => `, Expedition ${x.name}`).join('')}"
         onclick={() => waehleOrt(z.id)}
       >
         {#each z.ort.gehoben as g (g)}<span class="kreuz" aria-hidden="true" data-gehoben={g}>✕</span>{/each}
-        <span class="ziel-name">{z.name}</span>
+        <span class="ziel-name">{#if z.ansicht === 'unbesucht'}<span class="kreis" aria-hidden="true">○</span>{' '}{/if}{z.name}</span>
         {#if z.ort.offen}<span class="offen" aria-hidden="true">?</span>{/if}
-        {#each z.ort.expeditionen as x (x.id)}<span class="fahne" class:gelungen={x.zustand === 'abgeschlossen'} class:unterwegs={x.unterwegs} aria-hidden="true" data-karte-expedition={x.id} data-zustand={x.zustand}>⚑</span>{/each}
+        {#each z.ort.expeditionen.filter((x) => x.offen) as x (x.id)}<span class="fahne" aria-hidden="true" data-karte-expedition={x.id}>⚑</span>{/each}
       </button>
     {/each}
   </figure>
@@ -145,6 +146,16 @@
           </Aktionsknopf>
         </span>
       {/if}
+      {#if kartenAnsicht(orte[ausgewaehlt]) === 'unbesucht'}<AusflugPlanen art="klein leise" />{/if}
+      {#each orte[ausgewaehlt].expeditionen as x (x.id)}
+        {#if x.unterwegs}
+          <span class="klein leise" data-karte-unterwegs={x.id}>Expedition {x.name}: unterwegs</span>
+        {:else if x.offen}
+          <button class="knopf leise klein" type="button" data-karte-expedition-planen={x.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: x.id })}>
+            <span class="fahne" aria-hidden="true">⚑</span> Expedition planen: {x.name}
+          </button>
+        {/if}
+      {/each}
       {#if hatBuchseite}
         <button class="knopf klein leise" type="button" data-karte-buch onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch', ziel: ausgewaehlt! })}>
           <Piktogramm name="buch" /> Im Buch lesen
@@ -156,12 +167,13 @@
     <span><span class="kreuz" aria-hidden="true">✕</span> Schatz gehoben</span>
     <span><span class="offen" aria-hidden="true">?</span> Spur offen</span>
     <span><span class="fahne" aria-hidden="true">⚑</span> Expedition<Info von="expedition" /></span>
+    <span><span class="kreis" aria-hidden="true">○</span> {KARTEN_ANSICHT_TEXT.unbesucht}</span>
     <span>gestrichelt: nur gehört<Info von="wandkarte" /></span>
   </p>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch{#if buchNeu > 0} <span class="abzeichen glut" data-neu>{buchNeu} neu</span>{/if}</button>
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="waage" /> In die Stadt</button>
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="stadttor" /> In die Stadt</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 
@@ -203,17 +215,22 @@
     box-shadow: var(--schatten-etikett-flach);
   }
   button.ort:hover {
-    background: var(--wasch-tief);
+    /* Lasur über deckendem Papier: sonst scheint die Karte durch die Schrift */
+    background: linear-gradient(var(--wasch-tief), var(--wasch-tief)), var(--papier-hell);
   }
   button.ort:focus-visible {
     outline: 3px solid var(--fokus);
     outline-offset: 2px;
   }
   .ort.gewaehlt {
-    background: var(--wasch-tief);
+    background: linear-gradient(var(--wasch-tief), var(--wasch-tief)), var(--papier-hell);
     box-shadow: 0 0 0 2px var(--glut);
   }
+  /* bleibt am unteren Rand sichtbar, auch wenn die Karte die Höhe füllt: Sonst scheint ein Klick auf einen Ort nichts zu tun */
   .karten-aktion {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -223,7 +240,8 @@
     padding: 0.45rem 0.75rem;
     border: 1px solid var(--tinte-hauch);
     border-radius: 3px;
-    background: var(--wasch);
+    background: var(--papier-hell);
+    box-shadow: var(--schatten-etikett-flach);
   }
   .aktion-ort {
     font-family: var(--schrift-titel);
@@ -236,6 +254,12 @@
     border-radius: 3px;
     background: var(--papier-hell);
     color: var(--tinte);
+  }
+  /* blass über Rand, Schriftton und Schriftgewicht, nicht über Deckkraft: Die Schrift behält ihren Kontrast */
+  .ziel[data-ansicht='unbesucht'] {
+    border-color: var(--tinte-hauch);
+    font-weight: 400;
+    color: var(--tinte-leise);
   }
   .ziel[data-ansicht='gehoert'] {
     border-style: dashed;
@@ -255,21 +279,20 @@
     font-weight: 700;
     color: var(--glut-tief);
   }
-  .fahne {
+  .fahne,
+  .kreis {
     font-style: normal;
     color: var(--tinte-leise);
   }
-  .fahne.gelungen {
-    color: var(--moos);
-  }
-  .fahne.unterwegs {
-    color: var(--glut-tief);
+  .knopf .fahne {
+    color: inherit;
   }
   .legende {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem 1.2rem;
     justify-content: center;
+    max-width: none;
     margin: 0.6rem 0 0;
   }
 </style>

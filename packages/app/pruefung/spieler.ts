@@ -70,6 +70,7 @@ export class Spieler {
   /**
    * Wartet, bis die Seite nach einem Ereignis ruht: zwei Bilder (Svelte-Effekte, Fokus nach `tick`) und das Ende aller
    * endlichen CSS-Animationen und Übergänge (Fenster blenden ein). Endlose Animationen (Flackern, Flammen) zählen nicht.
+   * Ebenso wenig, was am Bildlauf statt an der Uhr hängt (Kopf des Ei-Fensters): Das endet nie von selbst.
    */
   async ruhe(): Promise<void> {
     await this.page.evaluate(
@@ -77,7 +78,7 @@ export class Spieler {
         new Promise<boolean>((ok) =>
           requestAnimationFrame(() =>
             requestAnimationFrame(() => {
-              const endlich = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+              const endlich = document.getAnimations().filter((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
               void Promise.race([Promise.all(endlich.map((a) => a.finished.catch(() => null))), new Promise((z) => setTimeout(z, maxMs))]).then(() =>
                 requestAnimationFrame(() => ok(true)),
               );
@@ -265,6 +266,17 @@ export class Spieler {
   /** Zustand der App aus den Haken am Spiel. */
   zustand(): Promise<Zustand> {
     return this.auswerten(`(() => { const s = document.querySelector('[data-raum]')?.dataset ?? {}; return { raum: s.raum, fenster: s.fenster, woche: Number(s.woche), beschaeftigt: s.beschaeftigt === 'ja' }; })()`);
+  }
+
+  async klickeKreuz(): Promise<void> {
+    await this.page.locator('[data-fensterschicht]').getByRole('button', { name: 'Schließen (Esc)' }).click();
+    await this.ruhe();
+  }
+
+  /** Klick auf die abgedunkelte Bühne neben dem Fenster. */
+  async klickeDaneben(): Promise<void> {
+    await this.page.locator('[data-fensterschicht]').click({ position: { x: 4, y: 4 } });
+    await this.ruhe();
   }
 
   /** Schließt Fenster mit Escape, bis keins mehr offen ist (die Rückfrage „Weiter?“ bleibt). */

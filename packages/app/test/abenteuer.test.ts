@@ -5,13 +5,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUSFLUG_SZENEN, AUSFLUGSZIELE, type AusflugszielId, BESONDERE_FUNDSTUECKE, type FundstueckId, SELTENHEIT, type Spielstand, abenteuerbuch, abenteuerbuchSeite,
-  ausflugsProbe, ausruestung, baueAus, beginneAusflug, besondereTage, besitztFundstueck, gebaeudeStufe, geheGeruechtNach, geruechtSpuren, kalender, kartelesen, karte,
+  ausflugsProbe, ausflugsziele, ausruestung, baueAus, beginneAusflug, besondereTage, besitztFundstueck, eigeneDrachen, gebaeudeStufe, geheGeruechtNach, geruechtSpuren, kalender, kartelesen, karte,
   laufenderAusflug, moeglicheLagen, neuesSpiel, nimmFundstueckAuf, sichtbareInfo, stelleAuf, trophaeenzimmer, waehleImAusflug, zuchtnotizbuch,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import { GESTUET_LAGE, KARTE_BILD, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../src/lib/karte.ts';
 import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from '../src/minispiele/kartelesen/ansicht.ts';
+import { GELAENDE_BILDER, LANDMARKEN_BILDER, kachelFuer } from '../src/minispiele/kartelesen/kacheln.ts';
 import { BILDER, bild, gibtBild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
 import { WINTERFASSUNG, AUSFLUG_SZENEN_ERSATZBILD, SZENENBILD_FIGUR, SZENENBILD_LAGE, SZENEN_FIGUR_GRUND, SZENEN_LAGEN, ausflugSzeneBild, szenenbildFigur, szenenbildInWoche, szenenbildLage } from '../src/raeume/ausfluege.ts';
 import { erinnerungAnsicht } from '../src/raeume/trophaeen.ts';
@@ -24,10 +25,10 @@ describe('Vorführstand abenteuer', () => {
   const buch = abenteuerbuch(abenteuer);
   const schatzsuche = (ziel: AusflugszielId) => buch.seiten.find((x) => x.ziel === ziel)?.eintraege.find((e) => e.art === 'schatzsuche');
 
-  it('Köhlerin abgeschlossen mit dem Holzdrachen in der Truhe; Drachenreiter mit Plan der Burg; Wrack nur Gerücht, das Seil fehlt', () => {
+  it('Köhlerin abgeschlossen mit dem Holzdrachen in der Vitrine; Drachenreiter mit Plan der Burg; Wrack nur Gerücht, das Seil fehlt', () => {
     const koehlerin = schatzsuche('wald');
     expect(koehlerin?.zustand).toBe('abgeschlossen');
-    expect(trophaeenzimmer(abenteuer).truhe.some((x) => x.art === 'fundstueck' && x.fundstueck.id === 'holzdrache')).toBe(true);
+    expect(trophaeenzimmer(abenteuer).vitrine.stuecke.some((x) => x.art === 'fundstueck' && x.fundstueck.id === 'holzdrache')).toBe(true);
     const reiter = schatzsuche('ruinen');
     expect(reiter?.zustand).toBe('erlebt');
     expect(reiter?.art === 'schatzsuche' && reiter.funde).toContain('Plan der Burg');
@@ -81,14 +82,30 @@ describe('Fensteradressen', () => {
 });
 
 describe('Wandkarte und Kontor', () => {
-  it('unbekannte Ziele bleiben verborgen, bekannte stehen nach dem Kern auf der Karte', () => {
-    const orte = karte(stand0);
-    expect(Object.values(orte).map(kartenAnsicht).every((a) => a === 'verborgen')).toBe(true);
+  it('neues Spiel: genau die Ziele des Ausflugsfensters stehen als noch nicht besucht auf der Karte, auch die im Flug', () => {
+    const neu = neuesSpiel(4711);
+    const orte = karte(neu);
+    const unbesucht = (Object.keys(orte) as (keyof typeof orte)[]).filter((id) => kartenAnsicht(orte[id]) === 'unbesucht');
+    const id = eigeneDrachen(neu)[0]!.id;
+    expect(unbesucht).toEqual(ausflugsziele(neu, id).map((z) => z.id));
+    expect(unbesucht).toContain('wolkenkamm');
+    expect(kartenAnsicht(orte.gestuet)).toBe('verborgen');
+    // die Karte verrät nur das Ziel, nicht was dort wartet
+    for (const z of unbesucht) {
+      expect(orte[z]).toEqual({ zustand: 'unbekannt', angeboten: true, gehoben: [], offen: false, expeditionen: [] });
+      expect(abenteuerbuchSeite(neu, z)).toBeNull();
+    }
+    const danach = karte(waehleImAusflug(beginneAusflug(neu, id, 'wald').stand, 0).stand);
+    expect(['besucht', 'gehoert', 'abgeschlossen']).toContain(kartenAnsicht(danach.wald));
+    expect(danach.wald.zustand).not.toBe('unbekannt');
+  });
+
+  it('bekannte Ziele stehen nach dem Kern auf der Karte', () => {
     const k = karte(abenteuer);
     expect(kartenAnsicht(k.wald)).toBe('abgeschlossen');
     expect(kartenAnsicht(k.kueste)).toBe('gehoert');
     expect(kartenAnsicht(k.bergsee)).toBe('besucht');
-    expect(kartenAnsicht(k.wolkenkamm)).toBe('verborgen');
+    expect(kartenAnsicht(k.wolkenkamm)).toBe('unbesucht');
   });
 
   it('Lagen im Bild; die gemalte Karte entstand mit denselben (werkzeuge/raeume/layout.py, KARTE)', () => {
@@ -139,28 +156,27 @@ describe('Karte lesen: Ansicht', () => {
     expect(z[0]![1]!.zeiger).toBe(true);
     expect(gelaendeDerKarte(aufgabe)).toEqual(['wiese', 'sand']);
   });
+
+  it('jede Kachel und Landmarke ist gemalt; gleiche Kacheln liegen nie neben- oder untereinander', () => {
+    for (const { lichtung, varianten } of Object.values(GELAENDE_BILDER)) for (const b of [lichtung, ...varianten]) expect(gibtBild(b), b).toBe(true);
+    for (const b of Object.values(LANDMARKEN_BILDER)) expect(gibtBild(b), b).toBe(true);
+    const kachel = (spalte: number, zeile: number) => kachelFuer({ lage: { spalte, zeile }, gelaende: 'wald', landmarke: null });
+    for (let z = 0; z < 5; z++) for (let s = 0; s < 6; s++) {
+      expect(kachel(s, z)).not.toBe(kachel(s + 1, z));
+      expect(kachel(s, z)).not.toBe(kachel(s, z + 1));
+    }
+    expect(kachelFuer({ lage: { spalte: 0, zeile: 0 }, gelaende: 'wald', landmarke: 'eiche' })).toBe(GELAENDE_BILDER.wald.lichtung);
+  });
 });
 
 describe('Schätze in der Vitrine', () => {
   const schaetze = (Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]).filter((id) => BESONDERE_FUNDSTUECKE[id].herkunft === 'schatzsuche');
 
-  it('alle vier Schätze (je eine Seltenheit, 1×1 bis 3×2) liegen nach dem Fund in der Truhe und passen ab Kontor-Stufe 2 zusammen in die Vitrine', () => {
+  it('alle vier Schätze (je eine Seltenheit, 1×1 bis 3×2) stehen ab Kontor-Stufe 2 nach dem Fund zusammen in der Vitrine', () => {
     expect(new Set(schaetze.map((id) => BESONDERE_FUNDSTUECKE[id].seltenheit))).toEqual(new Set(Object.keys(SELTENHEIT)));
     let s: Spielstand = { ...abenteuer, gestuet: { ...abenteuer.gestuet, geld: 99999 } };
     while (gebaeudeStufe(s, 'kontor') < 2) s = baueAus(s, 'kontor');
     for (const id of schaetze) s = nimmFundstueckAuf(s, id, 'D1').stand;
-    expect(trophaeenzimmer(s).truhe.filter((x) => x.art === 'fundstueck' && schaetze.includes(x.fundstueck.id))).toHaveLength(4);
-    // die größten zuerst, jedes an die erste freie Lage
-    const nachGroesse = [...schaetze].sort((a, b) => {
-      const g = (id: FundstueckId) => SELTENHEIT[BESONDERE_FUNDSTUECKE[id].seltenheit].groesse;
-      return g(b).breite * g(b).hoehe - g(a).breite * g(a).hoehe;
-    });
-    for (const id of nachGroesse) {
-      const stueck = { art: 'fundstueck', id } as const;
-      const lage = moeglicheLagen(s, stueck, 'vitrine')[0];
-      expect(lage, id).toBeDefined();
-      s = stelleAuf(s, stueck, { ort: 'vitrine', lage: lage! });
-    }
     expect(trophaeenzimmer(s).vitrine.stuecke.filter((x) => x.art === 'fundstueck')).toHaveLength(4);
     // in der Vitrine des Raums stehen sie als gemaltes Bild
     const sz = szeneFuer('trophaeenzimmer', s);

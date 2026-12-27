@@ -139,7 +139,7 @@
               {@const auftrag = auftraege.find((a) => a.coachId === c.id)}
               <li data-coach={c.id}>
                 <span><strong>{c.name}</strong><br /><span class="klein leise">{auftrag ? `Lehrt ${auftrag.drache} ${auftrag.technik}.` : 'Lehrt gerade niemanden.'}</span></span>
-                <button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'lehrauftrag', coachId: c.id })}>Lehrauftrag</button>
+                <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'lehrauftrag', coachId: c.id })}>Lehrauftrag</button>
               </li>
             {/each}
           </ul>
@@ -157,7 +157,7 @@
     {#snippet fuss()}
       <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Alle Drachen</button>
       {#if bau.naechsteStufe}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'ausbau', gebaeude: anlage })}>Ausbau ansehen</button>{/if}
-      <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+      <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
     {/snippet}
   </Fenster>
 {:else}

@@ -1,0 +1,21 @@
+{
+  "art": "minispiel-kulisse",
+  "schluessel": "minispiele/kulisse-zielschiessen-scheiben-winter",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (gemini-4-neon-medium über agy)",
+  "werkzeug": "werkzeuge/nano_banana.py",
+  "verfahren": "Bearbeitung des Grundbilds, deckungsgleich; @2x mit werkzeuge/raeume/upscale_2x.py, 1× daraus verkleinert",
+  "beschreibung": "Schießbahn Scheiben im Winter",
+  "grundbild": "minispiele/kulisse-zielschiessen-scheiben",
+  "datum": "2026-12-26",
+  "groesse": [
+    1920,
+    1080
+  ],
+  "roh": "input/kulissen-jahreszeit-2026-12-26/kulisse-zielschiessen-scheiben-winter.jpg",
+  "roh_groesse": [
+    1344,
+    756
+  ],
+  "prompt": "Edit the attached picture: repaint the very same scene in winter. This is an overlay-exact edit: keep the camera, framing, crop, horizon line and EVERY built object exactly as it is, at exactly the same position, size, shape and perspective, line for line: the two wooden fences on the left and right with every single post, the wide open meadow between them, the tree line and the rolling hills behind. Tree trunks, the outlines of the hills and the edges of the ground stay in the same places too. Change ONLY season, foliage, ground cover, light and sky: Deep winter. The leafy trees are bare with snow on their branches, some bushes are snow-covered firs, there are no green leaves. The meadow is an even, calm blanket of snow with soft blue-grey shading and just a few dry blades of grass at the lower edge. Snow lies on the hills and as a thin cap on the fence rails and posts. Cool, bright winter daylight, pale blue sky with light clouds. The snow of the meadow is slightly shaded pale blue-grey, clearly darker than the paper white of the clouds. The meadow in the middle is where the game is played: keep it calm, even and uncluttered, without strong patterns or high contrast. Same hand-coloured pen drawing technique as the attached picture: warm brown ink outlines, fine hatching, transparent watercolour on cream paper, soft light. No new objects, no additional people, no animals, no dragons, no lettering, no frame."
+}

@@ -9,9 +9,25 @@
     372
   ],
   "verfahren": "t2i -> Grün-Key -> Freistellen -> beschnitten",
+  "nacharbeit": {
+    "werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
+    "papier": {
+      "fest": 25,
+      "anteil": 0.4,
+      "heller_fels": [
+        [
+          300,
+          560,
+          1024,
+          1024
+        ]
+      ],
+      "zart": []
+    }
+  },
   "beschreibung": "Der alte Horst am Ende der Klamm: Felsnadel mit großem Nest aus alten Ästen (Zielstück, freigestellt)",
   "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool overcast mountain palette of blue-grey slate, cold granite grey, misty white and muted dark moss green, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. A single natural, irregular, craggy spire of dark blue-grey slate rock seen exactly from the side, rising from the bottom edge to about two thirds of the height, with cracked weathered ledges, small tufts of dark moss and one tiny wind-bent dark pine on its flank, not carved, not a column, no straight edges; on its broken flat top sits a huge old abandoned eyrie: a wide, shallow nest of tangled weathered silver-grey branches, dry twigs and dark moss with a few long old branches sticking out sideways, ink pen contour lines and delicate hatching, the whole spire and nest fully visible and centred with space around it, on a completely plain flat pure white empty background. No eggs, no birds, no animals, no people, no other rocks, no sky colour, no text.",
-  "datum": "2026-12-08",
+  "datum": "2026-12-27",
   "groesse": [
     640,
     1156

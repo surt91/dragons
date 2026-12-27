@@ -4,16 +4,15 @@
  * „Weiter“ und zeigt den Plan zur Bestätigung. Fällt ein Ziel weg (verkauft, vermittelt, Abschied), wird der
  * Schwerpunkt frei, und `zuwendungsplan(...).hinweise` nennt ihn.
  *
- * Die besonderen Tage stehen in `besondere-tage.ts` und `ausflug.ts`; `moeglicheZuwendung` fasst für die Boxansicht
+ * Die besonderen Tage stehen in `besondere-tage.ts` und `ausflug.ts`; `moeglicheZuwendung` fasst für Boxansicht und Plan
  * alles zusammen, was man einem Drachen geben kann.
  */
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import type { Zufall } from '../zufall.ts';
 import { EIGENHEIT_WIRKUNG, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG } from './daten/drachenleben.ts';
-import { TECHNIKEN } from './daten/zuwendung.ts';
 import { ausflugsziele } from './ausflug.ts';
 import {
-  type BesondereTage, besondereTage, pruefeTechnik,
+  type BesondereTage, besondereTage, pruefeTechnikUeben,
 } from './besondere-tage.ts';
 import { bindungsZuwachs, deckeZufaelligAuf, hatEigenheit, mitBindung, saisonSchluessel } from './drachenleben.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
@@ -160,7 +159,7 @@ export interface MoeglicheZuwendung {
 }
 
 /**
- * Was man einem Drachen geben kann – für die Boxansicht: Schwerpunkte (Training je Disziplin, Pflegen, Spielen) und
+ * Was man einem Drachen geben kann – für Boxansicht und Plan der Jahreszeit: Schwerpunkte (Pflegen, Spielen) und
  * besondere Tage (Ausflug, Technik üben) mit Grund. Die Auswahl im Einzelnen liefern `ausflugsziele` und `technikInfo`.
  */
 export function moeglicheZuwendung(stand: Spielstand, zielId: string): MoeglicheZuwendung {
@@ -177,13 +176,12 @@ export function moeglicheZuwendung(stand: Spielstand, zielId: string): Moegliche
     imPlan: plan.filter((x) => x && x.ziel === sp.ziel && x.taetigkeit === sp.taetigkeit).length,
     grund: pruefeSchwerpunktZiel(stand, sp),
   }));
-  const erster = (gruende: (string | null)[]) => (gruende.some((g) => g === null) ? null : (gruende[0] ?? 'Nicht möglich.'));
-  const uebungsTechniken = Object.values(TECHNIKEN).filter((t) => t.lernweg.weg === 'uebung');
+  const ziele = ausflugsziele(stand, zielId).map((z) => z.grund);
   return {
     schwerpunkte,
     besondereTage: [
-      tag('ausflug', erster(ausflugsziele(stand, zielId).map((z) => z.grund))),
-      tag('technik', erster(uebungsTechniken.map((t) => pruefeTechnik(stand, zielId, t.id)))),
+      tag('ausflug', ziele.includes(null) ? null : (ziele[0] ?? 'Nicht möglich.')),
+      tag('technik', pruefeTechnikUeben(stand, zielId)),
     ],
   };
 }

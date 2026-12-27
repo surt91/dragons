@@ -13,6 +13,7 @@
     istUmdekorierenKostenlosNachAusbau, pruefeUmdekorieren, pruefeWappenAenderung, sichtbareInfo, umdekorierPreis,
     wappenAendernPreis,
   } from '@drachen/kern';
+  import { onMount } from 'svelte';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -24,6 +25,7 @@
     bauePortraetPrompt, entfernePortraet, ladeBildserver, ladePortraets, maleDrachenPortraet, pruefeBildserver,
     speichereBildserver,
   } from '../lib/bildserver.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
   import {
@@ -102,6 +104,9 @@
     const gemerkt = s.atelier.deko[dekoRaum]?.beschreibung;
     if (!dekoBeschreibung.trim() && gemerkt) dekoBeschreibung = gemerkt;
   });
+
+  // Bezahlte Entwürfe der Malerin sind weg, wenn das Fenster zugeht, auch solange sie noch malt
+  onMount(() => oberflaeche.meldeEntwurf(() => dekoLaeuft || vorschauen.length > 0, () => 'Die Entwürfe der Malerin gehen verloren.'));
 
   // Object-URLs beim Verlassen des Fensters freigeben
   $effect(() => () => {
@@ -257,11 +262,11 @@
 
   <nav class="atelier-reiter" aria-label="Bereiche des Ateliers">
     {#if konfig}
-      <button class="knopf" class:leise={reiter !== 'umdekorieren'} type="button" onclick={() => (reiter = 'umdekorieren')}>Räume umdekorieren</button>
-      <button class="knopf" class:leise={reiter !== 'portraets'} type="button" onclick={() => (reiter = 'portraets')}>Drachen-Porträts</button>
+      <button class="knopf umschalter" type="button" aria-pressed={reiter === 'umdekorieren'} data-atelier-reiter="umdekorieren" onclick={() => (reiter = 'umdekorieren')}>Räume umdekorieren</button>
+      <button class="knopf umschalter" type="button" aria-pressed={reiter === 'portraets'} data-atelier-reiter="portraets" onclick={() => (reiter = 'portraets')}>Drachen-Porträts</button>
     {/if}
-    <button class="knopf" class:leise={reiter !== 'wappen'} type="button" onclick={() => (reiter = 'wappen')}>Wappen ändern</button>
-    <button class="knopf" class:leise={reiter !== 'server'} type="button" onclick={() => (reiter = 'server')}>Bildserver</button>
+    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'wappen'} data-atelier-reiter="wappen" onclick={() => (reiter = 'wappen')}>Wappen ändern</button>
+    <button class="knopf umschalter" type="button" aria-pressed={reiter === 'server'} data-atelier-reiter="server" onclick={() => (reiter = 'server')}>Bildserver</button>
   </nav>
 
   {#if reiter === 'umdekorieren' && konfig}
@@ -343,7 +348,7 @@
             {#each vorschauen as v, idx (v.entwurf.id)}
               <div class="atelier-entwurf-karte">
                 <img src={v.url} alt="Entwurf {idx + 1} für {aktivesZiel.titel}" />
-                <button class="knopf klein" type="button" onclick={() => uebernehmeEntwurf(v)}>Entwurf {idx + 1} übernehmen</button>
+                <button class="knopf leise klein" type="button" onclick={() => uebernehmeEntwurf(v)}>Entwurf {idx + 1} übernehmen</button>
               </div>
             {/each}
           </div>
@@ -361,7 +366,7 @@
                   </span>
                   <span class="atelier-aktionen">
                     {#if !aktiv}
-                      <button class="knopf klein" type="button" onclick={() => atelierDeko.waehleFassung(aktivesZiel.bildId, f.id)}>Aufhängen</button>
+                      <button class="knopf leise klein" type="button" onclick={() => atelierDeko.waehleFassung(aktivesZiel.bildId, f.id)}>Aufhängen</button>
                     {/if}
                     <button class="knopf leise klein" type="button" onclick={() => atelierDeko.entferneFassung(aktivesZiel.bildId, f.id)}>Entfernen</button>
                   </span>
@@ -395,7 +400,7 @@
               </span>
             </span>
             <span class="atelier-aktionen">
-              <button class="knopf klein" type="button" disabled={maltId !== null} onclick={() => auftragPortraet(d.id)}>
+              <button class="knopf leise klein" type="button" disabled={maltId !== null} onclick={() => auftragPortraet(d.id)}>
                 {maltId === d.id ? 'Malt …' : bild ? 'Neu malen' : 'Porträt malen'}
               </button>
               {#if bild}
@@ -448,7 +453,7 @@
       </label>
       <div class="atelier-aktionen">
         <button class="knopf leise" type="button" disabled={prueft} onclick={verbinde}>{prueft ? 'Prüfe …' : 'Verbindung prüfen'}</button>
-        <button class="knopf" type="button" onclick={speichereServer}>Speichern</button>
+        <button class="knopf" type="button" onclick={speichereServer} data-atelier-speichern>Speichern</button>
         {#if konfig}
           <button class="knopf leise" type="button" onclick={trenneServer}>Trennen</button>
         {/if}
@@ -458,7 +463,7 @@
   {/if}
 
   {#snippet fuss()}
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 
@@ -605,14 +610,5 @@
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
-  }
-  .atelier-feld input,
-  .atelier-feld select {
-    padding: 0.35rem 0.5rem;
-    border: 1px solid rgb(110 80 40 / 0.35);
-    border-radius: 3px;
-    background: var(--papier-hell, #fffdf7);
-    color: var(--tinte);
-    font: inherit;
   }
 </style>

@@ -1,0 +1,98 @@
+name: Release
+
+# Jeder Merge auf main ist ein Release (ADR 0057): prüfen, auf GitHub Pages veröffentlichen, Tag und GitHub-Release
+# anlegen. Die Nummer steht in packages/app/package.json. Unter 1.0.0 läuft nur die Prüfung, es wird nichts veröffentlicht.
+on:
+  push:
+    branches: [main]
+
+# Ein Release zugleich, und keines bricht ein laufendes ab. Der Gruppenname muss sich von dem in ci.yml unterscheiden:
+# Aufgerufen läuft ci.yml in diesem Lauf mit und würde sonst auf ihn warten.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Versionsnummer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.pruefe.outputs.version }}
+      tag: ${{ steps.pruefe.outputs.tag }}
+      release: ${{ steps.pruefe.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Nummer neu und höher als das letzte Release?
+        id: pruefe
+        run: node werkzeuge/release/release.mjs pruefe
+
+  pruefen:
+    name: Prüfung
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      # GitHub Pages gibt es für private Repos nur in bezahlten Tarifen; solange das Repo privat ist, entfällt es.
+      seiten: ${{ needs.version.outputs.release == 'true' && !github.event.repository.private }}
+
+  # Voraussetzung in den Repo-Einstellungen: Settings → Pages → Source: „GitHub Actions“.
+  veroeffentlichen:
+    name: GitHub Pages
+    needs: [version, pruefen]
+    if: needs.version.outputs.release == 'true' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Auf GitHub Pages veröffentlichen
+        id: pages
+        uses: actions/deploy-pages@v5
+
+  # Erst nach der Veröffentlichung: Schlägt sie fehl, ist die Nummer noch frei. In einem privaten Repo wird sie übersprungen.
+  eintragen:
+    name: Tag und GitHub-Release
+    needs: [version, pruefen, veroeffentlichen]
+    if: >-
+      !cancelled() && needs.version.outputs.release == 'true' && needs.pruefen.result == 'success'
+      && (needs.veroeffentlichen.result == 'success' || needs.veroeffentlichen.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Release anlegen
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG gibt es schon."
+            exit 0
+          fi
+          node werkzeuge/release/release.mjs aenderungen > "$RUNNER_TEMP/aenderungen.md"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Drachengestüt ${TAG#v}" --notes-file "$RUNNER_TEMP/aenderungen.md"

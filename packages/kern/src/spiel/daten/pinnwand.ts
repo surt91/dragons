@@ -7,7 +7,7 @@
 import type { BriefArt } from '../typen.ts';
 
 /** Gruppen der Übersicht, in dieser Reihenfolge. Eine Gruppe ohne Einträge wird nicht gezeigt. */
-export const PINNWAND_GRUPPEN = ['auftraege', 'hinweise', 'unterwegs', 'festtag', 'laufendes', 'zeitung'] as const;
+export const PINNWAND_GRUPPEN = ['auftraege', 'hinweise', 'unterwegs', 'festtag', 'laufendes', 'ziel', 'zeitung'] as const;
 export type PinnwandGruppe = (typeof PINNWAND_GRUPPEN)[number];
 
 /** Überschrift je Gruppe (Beschriftung, höchstens drei Wörter). */
@@ -17,6 +17,7 @@ export const PINNWAND_GRUPPE = {
   unterwegs: { name: 'Unterwegs' },
   festtag: { name: 'Nächster Festtag' },
   laufendes: { name: 'Laufendes' },
+  ziel: { name: 'Nächstes Ziel' },
   zeitung: { name: 'Aus der Zeitung' },
 } as const satisfies Readonly<Record<PinnwandGruppe, { readonly name: string }>>;
 
@@ -36,11 +37,12 @@ export const PINNWAND_GRUPPE = {
  * - `schonung`: ein Drache, der nach einer Blessur geschont wird (ersetzt den Verband an der Box, Spieltest 10, Nr. 8).
  * - `besuch`: ein Gast, der einen Drachen sehen möchte (ADR 0054), bis zum Ende der Frist.
  * - `brief`: ein ungelesener Brief, der etwas verlangt (`PINNWAND_BRIEF`).
+ * - `ziel`: das nächste langfristige Ziel, höchstens eines (`naechstes-ziel.ts`).
  * - `ausschnitt`: Zeitungsausschnitt über einen Rivalen (`AUSSCHNITT_ANLAESSE`).
  * - `chronik`: am Jahresanfang die neue Seite der Gestütschronik (ADR 0052, `CHRONIK.zettelWochen`).
  */
 export const PINNWAND_ARTEN = [
-  'auftrag', 'szenario', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'besuch', 'brief', 'ausschnitt', 'chronik',
+  'auftrag', 'szenario', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'besuch', 'brief', 'ziel', 'ausschnitt', 'chronik',
 ] as const;
 export type PinnwandArt = (typeof PINNWAND_ARTEN)[number];
 
@@ -66,6 +68,7 @@ export const PINNWAND_ART = {
   schonung: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 30 },
   besuch: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 25 },
   brief: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 35 },
+  ziel: { gruppe: 'ziel', form: 'zettel', dringlichkeit: 5 },
   ausschnitt: { gruppe: 'zeitung', form: 'ausschnitt', dringlichkeit: 10 },
   chronik: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 20 },
 } as const satisfies Readonly<Record<PinnwandArt, { readonly gruppe: PinnwandGruppe; readonly form: Zettelform; readonly dringlichkeit: number }>>;
@@ -84,6 +87,16 @@ export const PINNWAND = {
   schlupfVorWochen: 2,
   ausschnittWochen: 4,
 } as const;
+
+/** Langfristige Ziele des Zettels „Nächstes Ziel“; bei gleichem Anteil gewinnt das frühere. */
+export const ZIEL_ARTEN = ['liga', 'farbschlag', 'ehrengast'] as const;
+export type ZielArt = (typeof ZIEL_ARTEN)[number];
+
+/**
+ * Ab wann ein Ziel begonnen ist und an der Pinnwand hängen darf: eigene Starts (Liga), bekannte reinerbige Tiere
+ * (Farbschlag), erfüllte Bedingungen (Ehrengast). Vorläufig, abzunehmen.
+ */
+export const ZIEL_AB = { liga: 1, farbschlag: 2, ehrengast: 2 } as const satisfies Readonly<Record<ZielArt, number>>;
 
 /**
  * Ungelesene Briefe, die an die Pinnwand kommen: nur, was nach einer Antwort oder Handlung verlangt – der Bescheid des
@@ -163,4 +176,13 @@ export const PINNWAND_TEXTE = {
   besuchFrist: 'Noch {wochen}.',
   besuchFristJetzt: 'Nur noch diese Woche.',
   briefVon: 'Von {absender}.',
+  /** Nächstes Ziel (G8), vorläufig, abzunehmen. */
+  zielLigaTitel: 'Noch {fehlt} Ruf bis zur {liga}',
+  zielLiga: 'Ruf {ist} von {soll}.',
+  zielFarbschlagTitel: 'Farbschlag „{auspraegung}“: {ist} von {soll} Tieren',
+  zielFarbschlagMerkmal: '{art} · {merkmal}.',
+  zielFarbschlag: 'Reinerbig aus {ist} von {soll} Generationen.',
+  zielFarbschlagBereit: 'Bereit für die Anmeldung beim Verband.',
+  zielEhrengastTitel: '{name} auf dem Weg zum Ehrengast',
+  zielEhrengast: '{ist} von {soll} Bedingungen erfüllt.',
 } as const;

@@ -13,7 +13,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [aufzucht.md](systeme/aufzucht.md) | Brut, Auswahl am Ei, Kinderstube, Lebensphasen, Futter, Training, Pflege | Entwurf (ADR 0012) |
 | | [drachenleben.md](systeme/drachenleben.md) | Persönlichkeit, Bindung, Zuwendung je Jahreszeit, Laufbahn, Hort, Ausflüge, Halter und Zuchtbuch, Abschied | Entwurf (ADR 0007, 0012, 0013) |
 | | [abenteuer.md](systeme/abenteuer.md) | Abenteuer, Schatzsuchen und Abenteuerbuch: eine Form aus Ausflügen, Gerüchte, Gegenstände als Schlüssel, Proben, „Karte lesen“, Expeditionen, Karte im Kontor, Werkbank | Entwurf |
-| | [abenteuer-katalog.md](systeme/abenteuer-katalog.md) | Neun weitere Abenteuer mit mehreren Szenen: Ablauf je Station, Beispieltexte, Bildmotive, was sie an Daten und kleinen Erweiterungen brauchen, offene Fragen | Vorschlag, abzunehmen |
+| | [abenteuer-katalog.md](systeme/abenteuer-katalog.md) | Neun weitere Abenteuer mit mehreren Szenen: Ablauf je Station, Beispieltexte, Bildmotive, was sie an Daten und kleinen Erweiterungen brauchen, offene Fragen | gebaut, Texte abgenommen 2026-12-26 |
 | | [grauschwinge-questlinie.md](systeme/grauschwinge-questlinie.md) | Überarbeitung der Grauschwinge-Questlinie: eigene Gewölbe-Questreihe, glaubwürdige Materialbeschaffung über Odila und Weltfiguren statt Zufallsfunden/Ritzungen, Szenenbilder und Proben | entschieden (2026-12-12), Umsetzung offen |
 | | [trophaeenzimmer.md](systeme/trophaeenzimmer.md) | Trophäenzimmer als eigener Raum hinter dem Kontor: Pokalschrank, Vitrine, Truhe und Schubladenschrank mit Ehrenplatz, Wandstücke, Erinnerungswand mit Gedenktafeln | Entwurf |
 | | [spielstart.md](systeme/spielstart.md) | Gründungsurkunde, Schwierigkeitsgrade, Gründerpaar mit Lehrgen, Startdrachen, Gründerwerkstatt mit Punktesystem | Entwurf |
@@ -29,6 +29,8 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [animationssystem.md](vorschlaege/animationssystem.md) | Animationssystem der Drachen: Varianten, Leib als verformte Haut, Vergleiche zu Halsstumpf (L3) und Posenbildern (L7) | B umgesetzt (ADR 0015, Punkt 7); L3, L7 zur Entscheidung |
 | | [einheitliche-drachen.md](vorschlaege/einheitliche-drachen.md) | Einheitliche Drachen: Ursachen (Kopfansatz, Schärfe, Verkleinerung), Ansätze, Taskliste-Entwurf; Bogen `demo/einheit.html` (mit E6 entfernt) | zur Entscheidung |
 | Oberfläche | [texte-und-hilfen.md](oberflaeche/texte-und-hilfen.md) | Textregeln, Erklärungen bei Bedarf über das Info-Zeichen, feste Begriffe, geplantes Tutorial | Entwurf (ADR 0016) |
+| | [sprachausgabe.md](vorschlaege/sprachausgabe.md) | Sprachausgabe: Sprüche beim Anklicken, Erzähler, vorgelesene Briefe; feste Aufnahmen, Namen über den eigenen Server, Ergebnis der Modell-Evaluation | Modell und erste Stimmen entschieden (ADR 0059), Umsetzung nach 1.0 |
+| | [echtzeit-kampf.md](vorschlaege/echtzeit-kampf.md) | Echtzeit-Kampf mit Lebensleiste: Steuerung, Regeln, Reflexe, Startwerte mit Proberechnung, Umsetzung in Schritten | angenommen (2026-12-27), Prototyp auf eigenem Zweig |
 | | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, neue Fenster, Platzhalterbilder, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
 | Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004, bestätigt durch ADR 0009) |
 | Planung | [roadmap.md](roadmap.md) | Was bis 1.0 noch offen ist und was danach kommt | Entwurf |
@@ -40,7 +42,9 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [balancing.md](balancing.md) | Befunde aus Spieldurchläufen | laufend |
 | | [titelideen.md](titelideen.md) | Titelvorschläge mit Kollisionsprüfung | entschieden: „Drachengestüt“ |
 | Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |
-| Reviews | [Abenteuer und Bilder 2026-12-24](reviews/2026-12-24-abenteuer-und-bilder.md) | Abenteuerlogik und Bildqualität, Befunde nach Schwere | offen |
+| Reviews | [UI/UX-Review 2026-12-26](reviews/2026-12-26-ui-ux-review.md) | Erreichbarkeit, Menüs und Wege (U1–U13), Minispiele (M1–M4) und Ästhetik (A1–A8) mit Vorschlägen und Entscheidungen | umgesetzt und abgenommen |
+| | [Game-Design-Review 2026-12-26](reviews/2026-12-26-game-design-review.md) | Entscheidungen, Anreize, Spannungsbogen und Spätspiel: neun Probleme mit Gegenmaßnahmen und Empfehlung | G4 und G8 umgesetzt und abgenommen, übrige entschieden |
+| | [Abenteuer und Bilder 2026-12-24](reviews/2026-12-24-abenteuer-und-bilder.md) | Abenteuerlogik und Bildqualität, Befunde nach Schwere | offen |
 | | [Spiel-Review 2026-12-23](reviews/2026-12-23-spiel-review.md) | Fehler, Balance, Lücken und Vorschläge vor 1.0 | Befunde F1–F11 behoben, Vorschläge im Ideen-Pool |
 | | [Konzept-Review 2026-11-06](reviews/2026-11-06-konzept-review.md) | Externes Review mit Bewertung und Einarbeitung | eingearbeitet |
 | | [Code-Review 2026-11-14](reviews/2026-11-14-code-review.md) | Wartbarkeit von Kern, App, Darstellung, Werkzeugen und Repo; Umbauplan nach Anlass | sechs Sofortpunkte umgesetzt, Rest in der Roadmap |
@@ -64,6 +68,7 @@ Nachschlagen nach Frage statt nach Dokument. Hier stehen nur Orte, keine Zahlen.
 | Malvorgaben einzelner Räume | [grafik/bildlisten-trophaeenzimmer-kontor.md](grafik/bildlisten-trophaeenzimmer-kontor.md) |
 | Prompts für Nano Banana | [grafik/nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md) |
 | Stil-Festlegungen (Papiertheater) | [grafik/papiertheater-umsetzung.md](grafik/papiertheater-umsetzung.md) |
+| Sprachaufnahmen | Skill `sprachaufnahmen` (`.agents/skills/`), [werkzeuge/stimmen/README.md](../werkzeuge/stimmen/README.md) |
 | Bilder erzeugen, Rechenserver | Skills `bilder-erzeugen` und `rechenserver` (`.agents/skills/`), [werkzeuge/README.md](../werkzeuge/README.md) |
 | Bilder, die noch erzeugt werden müssen (Todo-Liste, über `agy` oder von Hand) | [grafik/bilder-offen.md](grafik/bilder-offen.md) |
 | Hochauflösende Originale und Rohbilder (nicht in Git) | `input/`, `werkzeuge/raeume/roh/` |

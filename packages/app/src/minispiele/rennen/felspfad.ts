@@ -142,23 +142,15 @@ function sprite(ctx: CanvasRenderingContext2D, id: BildId, x: number, y: number,
   ctx.fill();
 }
 
-/** Namen der Gelände-Elemente für die Beschriftung (aus der Kulisse). */
-export interface GelaendeNamen {
-  readonly brocken: string;
-  readonly geroell: string;
-  readonly platte: string;
-  readonly sonnenstein: string;
-}
-
 /**
  * Das Gelände am Hang, an genau den Stellen, die der Kern wertet: Felsplatten und Geröll als Ellipse ihres Felds,
  * Sonnensteine im Feld ihrer Wärme, Felsbrocken in ihrem Trefferkreis (etwas größer gemalt, der Schatten zählt nicht).
- * Gestreifte Brocken liegen verrutscht und blasser da. Der nächste Sonnenstein trägt seinen Namen. Die Bilder bringt der
- * Boden-Satz der Strecke mit (`BodenSatz.gelaende`, Q3), passend zu seinem Grund.
+ * Gestreifte Brocken liegen verrutscht und blasser da. Nichts trägt ein Schild (Auftraggeber 2026-12-26); was wirkt, nennt
+ * die Zustandsleiste. Die Bilder bringt der Boden-Satz der Strecke mit (`BodenSatz.gelaende`, Q3), passend zu seinem Grund.
  */
 export function gelaende(
   ctx: CanvasRenderingContext2D, b: FelsBild, strecke: rennlauf.Strecke, z: rennlauf.RennZustand, kameraX: number,
-  bild: GelaendeSprites, namen: GelaendeNamen,
+  bild: GelaendeSprites,
 ): void {
   const s = b.s;
   const sichtbar = (x0: number, x1: number): boolean => (x1 - kameraX) * s > -60 && (x0 - kameraX) * s < b.breite + 60;
@@ -179,11 +171,6 @@ export function gelaende(
     const y = t.mitte * s;
     const puls = b.bewegung ? 1 + Math.sin(b.zeit * 3) * 0.04 : 1;
     sprite(ctx, bild.sonnenstein, x, y, (t.x1 - t.x0) * s * puls, t.hoehe * s * puls, 'rgba(240, 186, 110, 0.75)');
-    ctx.fillStyle = '#7d2c10';
-    ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(namen.sonnenstein, x, (t.mitte - t.hoehe / 2) * s - 2);
   }
   strecke.brocken.forEach((br, i) => {
     if (!sichtbar(br.x - br.r, br.x + br.r)) return;

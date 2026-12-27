@@ -1,8 +1,8 @@
 <!--
-  Ausflug (besonderer Tag, aus der Boxansicht): erst die Reisekarte mit den Zielen (Wald, Küste, Bergsee, Ruinen; im
-  Flug ab „Verbunden“ weitere), dann die Szene mit zwei bis vier Wahlmöglichkeiten (A–D). Die Wahl führt zum Ergebnis (Text und
-  Wirkungen). Solange sie aussteht, gehen „Weiter“ und weitere besondere Tage nicht – die Szene bleibt auch nach dem
-  Schließen bzw. Laden erhalten.
+  Ausflug (besonderer Tag; Plan der Jahreszeit, Zuwendung): erst die Reisekarte mit den Zielen (Wald, Küste, Bergsee,
+  Ruinen; im Flug ab „Verbunden“ weitere), dann die Szene mit zwei bis vier Wahlmöglichkeiten (A–D). Die Wahl führt zum
+  Ergebnis (Text und Wirkungen). Solange sie aussteht, gehen „Weiter“ und weitere besondere Tage nicht – die Szene bleibt
+  auch nach dem Schließen bzw. Laden erhalten.
 
   Eine Wahl, die nur manche Drachen haben (ADR 0032), steht nur da, wenn sie offen ist, mit dem Vermerk des Kerns
   („Weil Funkel mutig ist.“). Eine gesperrte Wahl nennt, was fehlt (Grund des Kerns). Eine Wahl mit Probe (ADR 0024) nennt Name und Art der Probe
@@ -173,12 +173,12 @@
                       {' · '}<span data-bannstuecke={bannGeloest}>{bannGeloest}/6 Bannstücke gelöst</span>{/if}
                   </p>
                   <div class="reihe">
-                    <Aktionsknopf {grund} onclick={() => spielen(w.index)}>{PROBEN_ART[w.probe.art].selbst}</Aktionsknopf>
+                    <Aktionsknopf art="leise" {grund} onclick={() => spielen(w.index)}>{PROBEN_ART[w.probe.art].selbst}</Aktionsknopf>
                     {#if !grund}<button class="knopf leise" type="button" onclick={() => waehle(w.index, 'allein')} data-allein>Allein versuchen</button>{/if}
                   </div>
                 </div>
               {:else}
-                <Aktionsknopf grund={pruefeAusflugswahl(s, w.index)} onclick={() => waehle(w.index)}>
+                <Aktionsknopf art="leise" grund={pruefeAusflugswahl(s, w.index)} onclick={() => waehle(w.index)}>
                   <span class="wahl-text"><strong>{buchstabe(stelle)}</strong> {w.text}{#if w.geoeffnet}<span class="klein wahl-vermerk" data-geoeffnet> · {w.geoeffnet}</span>{/if}</span>
                 </Aktionsknopf>
               {/if}
@@ -197,7 +197,7 @@
                   <span class="klein">{z.beschreibung}</span>
                   {#if gesuch.ziel === z.id && gesuch.gefunden < gesuch.hoechstens}<br /><span class="klein" data-kraemer-ziel={z.id}><Piktogramm name="waage" /> Krämer Kaspar sucht hier: {gesuch.name}</span>{/if}
                 </span>
-                <Aktionsknopf art="klein" grund={z.grund} onclick={() => los(z.id)}>Aufbrechen</Aktionsknopf>
+                <Aktionsknopf art="leise klein" grund={z.grund} onclick={() => los(z.id)}>Aufbrechen</Aktionsknopf>
                 {#if spur.gewaehlt}
                   {@const g = spur.gewaehlt.geruecht}
                   <div class="ziel-geruecht" data-geruecht-spur={z.id}>
@@ -211,7 +211,7 @@
                       <span class="klein">Gerücht<Info von="geruecht" />: {spur.gewaehlt.name}</span>
                     {/if}
                     <span class="klein ziel-geruecht-text">„{spur.gewaehlt.text}“</span>
-                    <Aktionsknopf art="klein" grund={spur.gewaehlt.grund} onclick={() => nachgehen(g, z.id)}>Gerücht nachgehen</Aktionsknopf>
+                    <Aktionsknopf art="leise klein" grund={spur.gewaehlt.grund} onclick={() => nachgehen(g, z.id)}>Gerücht nachgehen</Aktionsknopf>
                   </div>
                 {/if}
               </li>

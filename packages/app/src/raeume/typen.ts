@@ -7,7 +7,7 @@
  *
  * Alle Koordinaten sind Bühnenpixel: 1600 × 900, Ursprung oben links; Panoramen sind breiter und scrollen.
  */
-import type { Aussehen, Disziplin, EiAussehen, ErinnerungsArt, Jahreszeit, Pose, Seltenheit, Spielstand } from '@drachen/kern';
+import type { Aussehen, Disziplin, EiAussehen, ErinnerungsArt, GebaeudeId, Jahreszeit, Pose, Seltenheit, Spielstand } from '@drachen/kern';
 import type { Aktion, RaumId } from '../lib/fenster.ts';
 import type { DrachenRaum } from './drachenmassstab.ts';
 import type { Seitenreserve } from '../lib/komponenten/buehnenpassung.ts';
@@ -243,6 +243,11 @@ export interface Beschriftung {
   readonly schrift: 'kreide' | 'tinte' | 'druck' | 'gravur';
   /** Drehung in Grad (leicht schräg angepinnt). */
   readonly drehung?: number;
+  /**
+   * Schrift nur als Zierde des Bildes: Sie darf unter die Lesegrenze (`LESEGRENZE`, geometrie.ts) fallen, weil der
+   * Träger zu klein ist. Was dort steht, sagt der Hinweistext des Hotspots.
+   */
+  readonly zierschrift?: true;
 }
 
 /** Füllung: `bild` deckt sich mit dem Grundbild; sichtbar ist es von unten bis `anteil` zwischen v1 (leer) und v0 (voll). */
@@ -317,6 +322,11 @@ interface BoxtuerAngabe {
    * Ohne Angabe gibt es keine Kopfebene.
    */
   readonly kopfZ?: number;
+  /**
+   * Bühnen-y, unter dem vom Drachen nichts mehr zu sehen ist (beim Fressen hinter der Vorderwand des Trogs): Eine lange
+   * Schnauze schaute sonst unter dem Trog hervor.
+   */
+  readonly sichtbarBis?: number;
 }
 
 /** Ei aus dem Renderer. */
@@ -381,22 +391,31 @@ export interface Flaeche {
   readonly hotspot: Hotspot;
 }
 
-/** Namensschild bzw. Beschriftung (HTML, gut lesbar). */
+/** Namensschild, Fähnchen bzw. Beschriftung (HTML, gut lesbar). */
 export interface Schild {
   readonly id: string;
-  /** Mitte des Schilds. */
+  /** Mitte des Schilds; beim Fähnchen die Aufhängung (Mitte der Oberkante). */
   readonly x: number;
   readonly y: number;
+  /** Leer beim `pfeil`: Dort nennt der Hotspot das Ziel. */
   readonly text: string;
   readonly klein?: string;
-  readonly art?: 'messing' | 'holz' | 'leer' | 'warnung';
+  /** `faehnchen`: Stoffanhänger unter einem Namensschild mit dem Zustand des Drachen (Stall). */
+  /** `pfeil`: kleines Etikett mit einem Zeichen statt Text (Box: zum vorigen und nächsten Drachen). */
+  readonly art?: 'messing' | 'holz' | 'leer' | 'warnung' | 'faehnchen' | 'pfeil';
+  /** Piktogramm vor dem Text. */
+  readonly zeichen?: 'karte' | 'verband' | 'pokal' | 'pfeilLinks' | 'pfeilRechts';
   readonly rosetten?: readonly ('gold' | 'silber' | 'bronze')[];
+  /** Steht nur da, solange alle Hotspots gezeigt werden (Taste H): Ortsnamen der Übersicht. */
+  readonly nurMitHotspots?: true;
   readonly hotspot?: Hotspot;
 }
 
 export interface Szene {
   readonly raum: RaumId;
   readonly titel: string;
+  /** Was ein Klick auf das Titelschild tut; `szeneFuer` setzt es aus `RaumDef.ausbau`. */
+  readonly titelHotspot?: Hotspot;
   /** Was der Raum gerade zu melden hat (Schonung, unterwegs); steht in der Statuszeile, solange nichts überfahren wird. */
   readonly meldung?: string;
   readonly variante: Variante;
@@ -425,6 +444,8 @@ export interface RaumDef {
   zurueck(k: RaumKontext): RaumId | null;
   /** Welcher Eintrag der Schnellnavigation hervorgehoben ist, solange man hier ist (`null`: keiner, etwa in der Box). */
   readonly leistenEintrag: RaumId | null;
+  /** Gebäude, dessen Ausbau das Titelschild öffnet (`Szene.titelHotspot`); `null`: Das Schild bleibt ein bloßes Schild. */
+  readonly ausbau: GebaeudeId | null;
   /** Alle Varianten (für Editor und Tests). */
   readonly varianten: readonly Variante[];
   /** Variante zum Spielstand (Ausbaustufe, Ort). */

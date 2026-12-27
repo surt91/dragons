@@ -1,6 +1,6 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
 
-// L4 Abenteuer D (ADR 0032, vorläufig, abzunehmen): Kampfprobe gegen den wilden Wyvern und Bannstück 3.
+// L4 Abenteuer D (ADR 0032): Kampfprobe gegen den wilden Wyvern und Bannstück 3.
 export const waechterSteinkreis = {
   name: 'Der Wächter am Steinkreis',
   ziel: 'nebelinseln',

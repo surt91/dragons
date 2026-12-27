@@ -1,6 +1,6 @@
 /**
  * Zeichnet das Rennen (Canvas 2D, logische Größe 960 × 540) als gemalte Seitenansicht:
- * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Thermiksäulen,
+ * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Luftschlieren der Thermik,
  * Schrittmacher mit Windschatten (nur, wenn die Strecke einen hat; Renn-Proben fliegen allein) und der eigene Drache.
  * Das Bodenrennen zeichnet statt Himmel, Thermik und Toren den Geröllhang mit seinem Gelände (`felspfad.ts`, ADR 0044);
  * was wo steht, sagt `ZEICHNER` je Rennklasse (die Klasse trägt der Ebenen-Satz, `EbenenSatz.klasse`).
@@ -8,13 +8,16 @@
 import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
-import { type EbenenSatz, type Linien, type SatzJeKlasse, ebenenBilder, kachelEbenen, zeichneStreckenStuecke } from './ebenen.ts';
-import { RENN_KULISSE } from './kulisse.ts';
-import { kulissenBild } from '../kulissenbild.ts';
+import { type EbenenSatz, type Linien, type Luftstrich, type SatzJeKlasse, ebenenBilder, kachelEbenen, satzBilder, zeichneStreckenStuecke } from './ebenen.ts';
+import { type Luftlinie, type ThermikFarben, linienDer, zeichneThermik } from './thermik.ts';
+import { kulissenBild, ladeKulisse } from '../kulissenbild.ts';
+import { schriftImBild } from '../schrift.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
+/** Anzeige des Tempos: km/h je Weltpixel/s. Gesetzt, nicht gemessen: Beim Bezugstempo zeigt sie 64 km/h, etwa ein Galopprennen. */
+export const KMH_JE_PX = 0.2;
 /** Logische Pixel je Welteinheit. */
 const S = HOEHE / RENN_WELT_HOEHE;
 /** Anteil der Spritegröße, in dem ein Drache auf der Rennfläche erscheint (vor der Tiefenskala). */
@@ -67,7 +70,7 @@ export interface RennBild {
   /** Im Feldrennen (C8): alle Gegner mit aktuellem Zustand, Sprite, Flügelschlag und Tiefenebene. */
   feldgegner?: readonly FeldgegnerBild[];
   /**
-   * Gemalte Parallax-Ebenen der Strecke (Festtag je Rennklasse oder Ort der Renn-Probe, `ebenen.ts`). Ihre `klasse`
+   * Gemalte Parallax-Ebenen der Strecke (Festtag je Rennklasse und Jahreszeit oder Ort der Renn-Probe, `ebenen.ts`). Ihre `klasse`
    * entscheidet Flug- oder Bodenrennen; der Boden-Satz bringt sein Gelände mit.
    */
   ebenen: EbenenSatz;
@@ -94,6 +97,23 @@ const FLUG_TORE = {
   durch: 'minispiele/flug-tor-durch' as BildId,
   verpasst: 'minispiele/flug-tor-verfehlt' as BildId,
 } as const;
+
+/** Lädt die Bilder eines Satzes (und nur seine) schon mit der Vorschau, damit sie beim Start stehen. */
+export function ladeRennbilder(satz: EbenenSatz): void {
+  for (const id of satzBilder(satz)) ladeKulisse(id);
+}
+
+/** Farbe und Deckkraft der Luftlinien (Windschatten, darin fliegend, Sprint) je Strich des Satzes. */
+const LUFTLINIEN = {
+  weiss: { spur: 'rgba(255, 255, 255, 0.5)', drin: 'rgba(255, 255, 255, 0.9)', sprint: 'rgba(255, 250, 238, 0.85)' },
+  tusche: { spur: 'rgba(58, 74, 98, 0.4)', drin: 'rgba(58, 74, 98, 0.8)', sprint: 'rgba(58, 74, 98, 0.65)' },
+} as const satisfies Readonly<Record<Luftstrich, { readonly spur: string; readonly drin: string; readonly sprint: string }>>;
+
+/**
+ * Farben der Thermik, dieselben vor jeder Kulisse: Die dunkle Tusche trägt auf Himmel, Schnee und Nebel, die helle
+ * Lavierung darunter vor dunklem Fels und Wald.
+ */
+const THERMIK_FARBEN: ThermikFarben = { strich: 'rgba(150, 62, 26, 0.75)', lavierung: 'rgba(255, 220, 170, 0.45)', schimmer: '255, 200, 130' };
 
 /** Rückfall, solange die gemalten Parallax-Ebenen noch nachladen: Himmel, Sonne, Wolken und Bergketten. */
 function landschaft(ctx: CanvasRenderingContext2D, kameraX: number, zeit: number): void {
@@ -164,43 +184,17 @@ function boden(ctx: CanvasRenderingContext2D, kameraX: number): void {
   }
 }
 
+/** Luftlinien je Zone: Platz und Eigenart stehen fest, solange das Rennen läuft; ihre Windungen rechnet jedes Bild neu. */
+const WARME_LINIEN = new WeakMap<rennlauf.Thermik, readonly Luftlinie[]>();
+
+/** Thermiken der Strecke: aufsteigende Luft genau in der Zone, in der sie wirken (`thermik.ts`). */
 function thermiken(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
   for (const t of b.strecke.thermiken) {
-    const x0 = (t.x0 - kameraX) * S;
-    const x1 = (t.x1 - kameraX) * S;
-    if (x1 < -20 || x0 > BREITE + 20) continue;
-    const oben = (t.mitte - t.hoehe / 2) * S;
-    const unten = (t.mitte + t.hoehe / 2) * S;
-    const saeule = ctx.createLinearGradient(0, oben, 0, HOEHE);
-    saeule.addColorStop(0, 'rgba(233, 164, 106, 0.32)');
-    saeule.addColorStop(1, 'rgba(233, 164, 106, 0.08)');
-    ctx.fillStyle = saeule;
-    ctx.beginPath();
-    ctx.roundRect(x0, oben, x1 - x0, unten - oben, 26);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(168, 64, 28, 0.35)';
-    ctx.setLineDash([6, 6]);
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // aufsteigende Winkel als Zeichen (nicht nur Farbe)
-    ctx.strokeStyle = 'rgba(168, 64, 28, 0.55)';
-    ctx.lineWidth = 2.5;
-    const versatz = b.bewegung ? (b.zeit * 40) % 36 : 0;
-    for (let y = unten - 10 - versatz; y > oben + 8; y -= 36) {
-      for (let x = x0 + 22; x < x1 - 14; x += 44) {
-        ctx.beginPath();
-        ctx.moveTo(x - 8, y + 6);
-        ctx.lineTo(x, y - 2);
-        ctx.lineTo(x + 8, y + 6);
-        ctx.stroke();
-      }
-    }
-    ctx.fillStyle = '#7d2c10';
-    ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(RENN_KULISSE.flug.thermik, (x0 + x1) / 2, oben - 4);
+    const feld = { x: (t.x0 - kameraX) * S, y: (t.mitte - t.hoehe / 2) * S, b: (t.x1 - t.x0) * S, h: t.hoehe * S };
+    if (feld.x + feld.b < 0 || feld.x > BREITE) continue;
+    let linien = WARME_LINIEN.get(t);
+    if (!linien) WARME_LINIEN.set(t, (linien = linienDer(feld.b, feld.h, Math.round(t.x0 + t.mitte * 7919))));
+    zeichneThermik(ctx, feld, linien, THERMIK_FARBEN, b.bewegung ? b.zeit : 0);
   }
 }
 
@@ -287,8 +281,7 @@ const ZEICHNER: { readonly [K in Rennklasse]: Zeichner<SatzJeKlasse[K]> } = {
       bodenLandschaft(ctx, fels(b), satz, kameraX * S, linien(b, kameraX));
     },
     strecke: (ctx, b, satz, kameraX) => {
-      const k = RENN_KULISSE.boden;
-      gelaende(ctx, fels(b), b.strecke, b.zustand, kameraX, satz.gelaende, { ...k.hindernis, sonnenstein: k.thermik });
+      gelaende(ctx, fels(b), b.strecke, b.zustand, kameraX, satz.gelaende);
     },
   },
 };
@@ -327,22 +320,32 @@ function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
     wimpel(ctx, b, x, oben, -1, naechstes, i, torZustand);
     wimpel(ctx, b, x, unten, 1, naechstes, i, torZustand);
 
-    // Nummer bzw. Ergebnis als Zeichen
-    const beschriftungY = oben - 86;
-    ctx.font = '700 15px "Atkinson Hyperlegible Next Variable", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    if (ergebnis === 'durch') {
-      ctx.fillStyle = '#2f4419';
-      ctx.fillText(`✓ ${i + 1}`, x, beschriftungY);
-    } else if (ergebnis === 'verpasst') {
-      ctx.fillStyle = '#a1261b';
-      ctx.fillText(`✗ ${i + 1}`, x, beschriftungY);
-    } else {
-      ctx.fillStyle = naechstes ? '#7d2c10' : '#5b4936';
-      ctx.fillText(`${RENN_KULISSE.flug.hindernis.tor} ${i + 1}`, x, beschriftungY);
-    }
+    // Kein Schild am Tor (Auftraggeber 2026-12-26). Nur das Ergebnis bleibt als Zeichen: Die Wimpel unterscheidet allein die Farbe
+    if (!ergebnis) return;
+    torZeichen(ctx, x, oben - 96, ergebnis === 'durch');
   });
+}
+
+/** Haken oder Kreuz über einem Tor, gemalt: Die Schriften haben diese Zeichen nicht. */
+function torZeichen(ctx: CanvasRenderingContext2D, x: number, y: number, durch: boolean): void {
+  ctx.save();
+  ctx.strokeStyle = durch ? '#2f4419' : '#a1261b';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (durch) {
+    ctx.moveTo(x - 6, y);
+    ctx.lineTo(x - 1.5, y + 5);
+    ctx.lineTo(x + 7, y - 6);
+  } else {
+    ctx.moveTo(x - 5.5, y - 5.5);
+    ctx.lineTo(x + 5.5, y + 5.5);
+    ctx.moveTo(x + 5.5, y - 5.5);
+    ctx.lineTo(x - 5.5, y + 5.5);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 function ziel(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
@@ -356,7 +359,7 @@ function ziel(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
     }
   }
   ctx.fillStyle = '#2a1f16';
-  ctx.font = '700 18px "Fraunces Variable", Georgia, serif';
+  ctx.font = schriftImBild('anzeige', 18);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText('Ziel', x + 20, 16);
@@ -405,26 +408,33 @@ function windschattenSpur(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: n
   const von = rx - RENNLAUF.windschattenAbstand[1] * b.reise * S;
   const bis = rx - RENNLAUF.windschattenAbstand[0] * b.reise * S;
   if (bis < -10 || von > BREITE + 10) return;
-  ctx.strokeStyle = drin ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.5)';
+  const farben = LUFTLINIEN[b.ebenen.luftstrich];
+  ctx.strokeStyle = drin ? farben.drin : farben.spur;
   ctx.lineWidth = drin ? 3 : 2;
   const versatz = b.bewegung ? (b.zeit * 160) % 40 : 0;
+  // Jeder Strich für sich: Was an den Enden der Spur nur als Stummel hineinragt, blendet aus statt als Splitter zu stehen
+  const [strich, schritt] = [22, 40];
+  const deckung = ctx.globalAlpha;
   for (const dy of [-34, -12, 12, 34]) {
-    ctx.setLineDash([22, 18]);
-    ctx.lineDashOffset = versatz;
-    ctx.beginPath();
-    for (let x = von; x <= bis; x += 10) {
-      const welle = Math.sin((x + dy * 3) * 0.05) * 3;
-      if (x === von) ctx.moveTo(x, ry + dy + welle);
-      else ctx.lineTo(x, ry + dy + welle);
+    const hoehe = (x: number): number => ry + dy + Math.sin((x + dy * 3) * 0.05) * 3;
+    for (let anfang = von - versatz; anfang < bis; anfang += schritt) {
+      const x0 = Math.max(von, anfang);
+      const x1 = Math.min(bis, anfang + strich);
+      if (x1 <= x0) continue;
+      const mitte = (x0 + x1) / 2;
+      ctx.globalAlpha = deckung * ((x1 - x0) / strich) ** 2;
+      ctx.beginPath();
+      ctx.moveTo(x0, hoehe(x0));
+      ctx.lineTo(mitte, hoehe(mitte));
+      ctx.lineTo(x1, hoehe(x1));
+      ctx.stroke();
     }
-    ctx.stroke();
   }
-  ctx.setLineDash([]);
-  ctx.lineDashOffset = 0;
+  ctx.globalAlpha = deckung;
 }
 
-function geschwindigkeitsLinien(ctx: CanvasRenderingContext2D, x: number, y: number, zeit: number): void {
-  ctx.strokeStyle = 'rgba(255, 250, 238, 0.85)';
+function geschwindigkeitsLinien(ctx: CanvasRenderingContext2D, x: number, y: number, zeit: number, farbe: string): void {
+  ctx.strokeStyle = farbe;
   ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
   for (let i = 0; i < 5; i++) {
@@ -472,7 +482,7 @@ function zeichneFeldgegner(ctx: CanvasRenderingContext2D, g: FeldgegnerBild, kam
     ctx.fill();
   }
   // Kompaktes Namensfähnchen über dem Gegner
-  ctx.font = '600 11px "Atkinson Hyperlegible Next Variable", sans-serif';
+  ctx.font = schriftImBild('schild', 11);
   const breite = ctx.measureText(g.name).width + 10;
   const fx = gx - breite / 2;
   const fy = gy - 54 * skala;
@@ -509,11 +519,6 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
     const ry = rennlauf.linienHoehe(b.strecke, z.rivaleX) * S;
     if (rx > -150 && rx < BREITE + 150) {
       drache(ctx, b.rivale, rx, ry, 0, 0.9, b.bewegung ? Math.sin(b.zeit * 9) : 0, b.flug?.rivale, b.bewegung, b.zeit);
-      ctx.fillStyle = '#4a321c';
-      ctx.font = '600 13px "Atkinson Hyperlegible Next Variable", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('Schrittmacher', rx, ry - 52);
     }
   }
 
@@ -526,7 +531,7 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   // Eigener Drache
   const px = DRACHE_X;
   const py = z.y * S;
-  if (z.sprintet) geschwindigkeitsLinien(ctx, px, py, b.zeit);
+  if (z.sprintet) geschwindigkeitsLinien(ctx, px, py, b.zeit, LUFTLINIEN[b.ebenen.luftstrich].sprint);
   if (z.erschoepft) erschoepfung(ctx, px, py, b.zeit);
   if (b.sprite) {
     const neigung = Math.atan2(z.vy, z.tempo) * 0.8;
@@ -550,7 +555,7 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   if (text) {
     const a = b.zeit >= 0 && b.zeit < 0.8 ? 1 - glatt(b.zeit / 0.8) : 1;
     ctx.globalAlpha = a;
-    ctx.font = '700 80px "Fraunces Variable", Georgia, serif';
+    ctx.font = schriftImBild('anzeige', 80);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 7;

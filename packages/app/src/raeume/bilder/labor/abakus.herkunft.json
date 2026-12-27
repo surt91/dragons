@@ -1,103 +1,18 @@
 {
-  "art": "insitu",
-  "auftrag": "labor-abakus",
-  "seed": 4,
-  "prompt": "Image 1 shows a bright laboratory room with plastered walls, two arched windows, long plain wooden work tables along the back wall and a wooden plank floor with a red rectangular frame drawn on it. Draw an abacus of coloured beads exactly inside the red frame, filling it: an upright wooden abacus frame on two small feet with several rows of round beads in red, green, blue and amber, standing on the back part of the table top. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "referenzen": [
-    "app:labor/labor-1 (Ausschnitt ab 800,196, 2-fach, roter Zielrahmen (1290, 360, 1410, 482))"
-  ],
-  "hintergrund": "labor/labor-1",
-  "hintergrund_blob": "1328792330e1cbcc62138879ad1d7a3c1cf143e6",
-  "rahmen": [
-    1290,
-    360,
-    1410,
-    482
-  ],
-  "fenster": [
-    800,
-    196,
-    2.0
-  ],
+  "art": "objekt",
+  "schluessel": "labor/abakus",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 16.4,
-  "freistellen": {
-    "prompt": "Keep the abacus exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure magenta colour (#FF00FF) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "ausschnitt": [
-      731,
-      243,
-      1469,
-      657
-    ]
-  },
-  "registrierung": {
-    "massstab": 1.01,
-    "dx": 2,
-    "dy": -2,
-    "korrelation": 0.8494
-  },
-  "urteil": "ok",
-  "bbox_buehne": [
-    1299.0,
-    362.0,
-    1410.5,
-    471.5
+  "modell": "Nano Banana 3 (Antigravity image-generator, RGBA)",
+  "datum": "2026-12-26",
+  "prompt": "Redraw the object from the first attached image as a clean, high-resolution game asset: an abacus: an upright wooden frame on two small feet with five horizontal thin metal wires, each carrying round wooden beads, from top to bottom red, green, blue, blue and amber. The openings of the frame between the bead rows are EMPTY and fully transparent, one looks straight through them. Keep the same object, the same design, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and white fringes. The second attached image shows only the required finish and line quality, do not draw that object. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white or cream halo around it. Centered composition with clear margins so nothing is cropped. No table, no floor, no cast shadow, no letters, no numbers, no text.",
+  "groesse": [
+    450,
+    440
   ],
-  "zoom": 2.0,
-  "guete": 19.87,
-  "stem": "labor-abakus:s4",
-  "messung": {
-    "rechteck": [
-      842,
-      235,
-      1452,
-      672
-    ],
-    "drift_ring": 19.79,
-    "drift_global": 24.04,
-    "registrierung": {
-      "massstab": 1.0,
-      "dx": 0,
-      "dy": 0,
-      "korrelation": 0.8413
-    },
-    "flaeche_geraet": 51639,
-    "soll_flaeche": 32208,
-    "flaeche_objekt": 86538,
-    "flaeche_umfeld": 133719,
-    "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.0,
-    "unten": 549,
-    "oben": 333,
-    "mitte_x": 1096,
-    "hoehe": 299,
-    "breite": 336,
-    "fuss_abstand": -30,
-    "mitte_abstand": -4,
-    "ok": true,
-    "schatten_bbox": [
-      924,
-      235,
-      1425,
-      631
-    ],
-    "glanz_bbox": [
-      923,
-      235,
-      1278,
-      552
-    ],
-    "freistellen": {
-      "iou_differenzmaske": 0.333,
-      "versatz": [
-        0,
-        -8
-      ]
-    },
-    "massstab_ist": 0.98
-  },
-  "geliefert": "2026-11-13 23:08"
+  "roh": "laborgeraete-2026-12-26/abakus.png",
+  "roh_groesse": [
+    1024,
+    1024
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
 }

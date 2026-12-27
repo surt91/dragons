@@ -1,6 +1,7 @@
 <!--
   Lehrjahr-Tutorial auf der Bühne: kompakte Pergament-Karte oben links. Zeigt die aktuelle Aufgabe in einem Satz,
-  nutzt den Erklärungskatalog über `<Info>` und bietet Sprung, Überspringen und Beenden.
+  nutzt den Erklärungskatalog über `<Info>` und bietet Sprung, Überspringen und Beenden. Über dem Menü ruht sie: Sie läge
+  auf dessen Reitern und Einträgen, und das Menü schaltet sie selbst an und ab. Ebenso, solange eine Spielbühne den Bildschirm füllt.
 -->
 <script lang="ts">
   import Info from './Info.svelte';
@@ -13,12 +14,12 @@
   function dorthin(): void {
     const ziel = schritt?.sprung;
     if (!ziel) return;
-    oberflaeche.betrete(ziel.raum);
-    if (ziel.fenster) oberflaeche.oeffne(ziel.fenster);
+    // Die Karte liegt über den Fenstern: Auch dieser Weg überspringt keines, das aufhält
+    oberflaeche.vomSpieler('Dorthin', () => oberflaeche.gehe(ziel));
   }
 </script>
 
-{#if tutorial.aktiv}
+{#if tutorial.aktiv && oberflaeche.oben?.art !== 'menue' && !oberflaeche.buehneFuellt}
   <aside
     class="tutorial-karte"
     data-tutorial={schritt?.id ?? 'fertig'}
@@ -33,7 +34,7 @@
       <p class="tutorial-aufgabe">{schritt.aufgabe}</p>
       <div class="tutorial-aktionen">
         {#if schritt.sprung}
-          <button type="button" class="knopf klein" onclick={dorthin} data-tutorial-dorthin>Dorthin</button>
+          <button type="button" class="knopf leise klein" aria-disabled={oberflaeche.sperre !== null} title={oberflaeche.sperre} onclick={dorthin} data-tutorial-dorthin>Dorthin</button>
         {/if}
         <button type="button" class="knopf leise klein" onclick={() => tutorial.ueberspringe()} data-tutorial-weiter>Überspringen</button>
         <button type="button" class="knopf leise klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Beenden</button>
@@ -44,7 +45,7 @@
         <strong>Dein Gestüt läuft.</strong>
       </div>
       <div class="tutorial-aktionen">
-        <button type="button" class="knopf klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Schließen</button>
+        <button type="button" class="knopf leise klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Schließen</button>
       </div>
     {/if}
   </aside>

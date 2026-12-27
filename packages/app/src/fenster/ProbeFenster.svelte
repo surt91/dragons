@@ -13,7 +13,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    type Ausfuehrung, type ProbeAufgabe, type ProbenAusfuehrung, REFERENZ_AUSSEHEN, auspraegung, ausflugsProbe, aussehenVon, laufenderAusflug,
+    type Ausfuehrung, type ProbeAufgabe, type ProbenAusfuehrung, REFERENZ_AUSSEHEN, auspraegung, ausflugsProbe, aussehenVon, kalender, laufenderAusflug,
     type WahlIndex, beginneProbe, pruefeProbenbeginn, waechterName, waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -40,7 +40,7 @@
     const d = szene ? st.drachen[szene.drachenId] : undefined;
     // Eine schon begonnene Probe hat keinen zweiten Versuch; die Szene wertet sie (AusflugFenster)
     const aufgabe = st.zuwendung.ausflug?.probeBegonnen === undefined ? ausflugsProbe(st, wahl) : null;
-    return szene && d && aufgabe ? { szene, drache: d, aufgabe, aussehen: aussehenVon(d, st.woche), werte: auspraegung(d, st.woche) } : null;
+    return szene && d && aufgabe ? { szene, drache: d, aufgabe, aussehen: aussehenVon(d, st.woche), jahreszeit: kalender(st.woche).jahreszeit, werte: auspraegung(d, st.woche) } : null;
   });
 
   /** Zurück zur Szene: Die Wahl bleibt offen. */
@@ -148,12 +148,15 @@
   }
 </script>
 
-{#snippet fuss()}<button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>{/snippet}
+{#snippet fuss()}
+  <button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>
+  {@render aus.start?.()}
+{/snippet}
 
 {#if fest}
-  <Fenster breite="voll" klasse="mit-minispiel" titel={fest.szene.titel} untertitel="{fest.aufgabe.name} · {kurzname(fest.drache)} · {fest.szene.ziel.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
+  <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} titel={fest.szene.titel} untertitel="{fest.aufgabe.name} · {kurzname(fest.drache)} · {fest.szene.ziel.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
     <div class="probe-spiel" data-probe={fest.aufgabe.art} data-versuch={fest.aufgabe.versuch}>
-      <Minispiel einsatz={einsatz(fest.aufgabe)} aussehen={fest.aussehen} werte={fest.werte} drache={kurzname(fest.drache)} {testmodus} {haltBei} />
+      <Minispiel einsatz={einsatz(fest.aufgabe)} jahreszeit={fest.jahreszeit} aussehen={fest.aussehen} werte={fest.werte} drache={kurzname(fest.drache)} {testmodus} {haltBei} />
     </div>
   </Fenster>
 {:else}

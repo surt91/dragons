@@ -23,7 +23,7 @@ export const FENSTER: Eintrag[] = [
   ['03-steckbrief-lebensbuch', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:lebensbuch'],
   ['04-steckbrief-gene', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene'],
   // Daumenregister mit Tastaturfokus: Zettel mit dem Namen und Statuszeile
-  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(5)' }],
+  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(4)' }],
   ['05-steckbrief-abstammung', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:abstammung'],
   ['05b-vergleich', '?demo=ausgebaut#/box/D3?fenster=vergleich:D3'],
   ['05c-vergleich-gene', '?demo=zucht#/kontor?fenster=vergleich:D1:D3', [1600, 900], { zeige: '[data-vergleich-gene]' }],
@@ -32,12 +32,14 @@ export const FENSTER: Eintrag[] = [
   ['08-futterplan', '?demo=ausgebaut#/stall?fenster=futterplan:D3'],
   ['09-futterplaene', '?demo=ausgebaut#/stall?fenster=plaene'],
   ['10-plan-der-jahreszeit', '?demo=start#/hof?fenster=jahreszeit'],
+  ['10b-plan-der-jahreszeit-1280', '?demo=ausgebaut#/stall?fenster=jahreszeit', [1280, 720]],
   ['11-halt', '?demo=schlupf#/bruthaus?fenster=halt'],
   ['12-rueckfrage-weiter', '?demo=start#/hof?fenster=weiterFragen'],
   ['13-ausflug', '?demo=ausgebaut#/box/D3?fenster=ausflug:D3'],
   ['14-technik', '?demo=ausgebaut#/box/D3?fenster=technik:D3'],
   ['15-bindungsmoment', '?demo=ausgebaut#/kontor?fenster=bindungsmoment:erster'],
   ['16-kinderstube', '?demo=kinderstube#/bruthaus?fenster=kinderstube'],
+  ['16b-kinderstube-leer', '?demo=ausgebaut#/bruthaus?fenster=kinderstube'],
   ['17-standardtafel', '?demo=ausgebaut#/kontor?fenster=standardtafel:funkendrache:D3'],
   ['18-jahreswertung', '?demo=ausgebaut#/kontor?fenster=jahreswertung'],
   ['18b-chronik', '?demo=zucht#/kontor?fenster=chronik'],
@@ -65,6 +67,7 @@ export const FENSTER: Eintrag[] = [
   ['36-anschlagbrett', '?demo=ausgebaut#/stadt?fenster=anschlagbrett'],
   // Testmodus und Halt stehen hinter dem Hash (die Fensterschicht liest nur dort); vorn wirkten sie nicht
   ['37-minispiel', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=4', [1600, 900], { minispiel: true }],
+  ['37b-ringvorfuehrung-praesentation', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=18', [1280, 720], { minispiel: true }],
   ['38-ergebnis', '?demo=ausgebaut#/kontor?fenster=ergebnis:letzter'],
   ['39-post', '?demo=ausgebaut#/kontor?fenster=post'],
   ['40-brief-bericht', '?demo=schlupf#/kontor?fenster=brief:zeitraum'],
@@ -80,6 +83,7 @@ export const FENSTER: Eintrag[] = [
   ['48-ahnengalerie', '?demo=zucht#/kontor?fenster=notizbuch:ahnen'],
   ['49-sonnenwiese', '?demo=ausgebaut#/hof?fenster=sonnenwiese'],
   ['50-menue', '?demo=ausgebaut#/hof?fenster=menue'],
+  ['50b-menue-spielstand', '?demo=ausgebaut#/hof?fenster=menue', [1600, 900], { klick: '[data-fensterart] [role="tab"]:nth-child(3)' }],
   ['51-handbuch', '?demo=ausgebaut#/kontor?fenster=handbuch:rueckdeckung'],
   ['52-ausbau', '?demo=ausgebaut#/hof?fenster=ausbau:stall'],
   ['53-bauplaene', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
@@ -159,6 +163,7 @@ export const FENSTER: Eintrag[] = [
   ['59e-abenteuerbuch-leer', '?demo=start#/kontor?fenster=abenteuerbuch'],
   ['59f-wandkarte', '?demo=abenteuer#/kontor?fenster=karte'],
   ['59g-wandkarte-1280', '?demo=abenteuer#/kontor?fenster=karte', [1280, 720]],
+  ['59g2-wandkarte-neu', '?demo=start#/kontor?fenster=karte', [1280, 720], { klick: '[data-karte-ziel="wald"]' }],
   ['59h-kontor-abenteuer-hotspots', '?demo=abenteuer#/kontor?hotspots'],
   ['59i-ausflug-karte-lesen', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=ausflug:D1'],
   ['59i2-ausflug-szenenbild-wachturm', '?demo=abenteuer&ausflug=D1:ruinen:ruinen-turm#/box/D1?fenster=ausflug:D1'],
@@ -312,7 +317,7 @@ export const FENSTER: Eintrag[] = [
   ['67l-himmelsdrache-rivalin-kaltfurt', '?demo=himmelsdrache#/kontor?fenster=rivale:kaltfurt'],
   ['67m-himmelsdrache-ei', '?demo=himmelsdrache#/bruthaus?fenster=ei:gelege'],
   ...[4, 12, 26].map((t): Eintrag => [`67n-flugrennen-himmelsdrache-${t}s`, `?demo=himmelsdrache#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [1600, 900], { gross: false, minispiel: true }]),
-  // Kampf (ADR 0028, Vorführstand `kampf`): Plakat, Einführung mit Spickzettel, Minispiel in Ansage, Wahl, Ausführung und
+  // Kampf (ADR 0028, Vorführstand `kampf`): Plakat, Einführung (Spickzettel zu und aufgeklappt), Minispiel in Ansage, Wahl, Ausführung und
   // Treffer (Testmodus), eine aufgedeckte Finte (Entwicklerseite), Ergebnis, Schonung, Kampfring und Übungskampf
   ['68-kampf-anschlagbrett', '?demo=kampf#/stadt?fenster=anschlagbrett'],
   // Kampfliga (ADR 0033): Tabelle und Spielplan unter den Plakaten, Jahresende mit Tabelle, Ligapokal im Pokalschrank
@@ -326,10 +331,15 @@ export const FENSTER: Eintrag[] = [
   ['68p-turnier-pokale-schrank', '?demo=trophaeenzimmer&trophaeen=viele#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
   ['68q-turnier-pokale-raum', '?demo=trophaeenzimmer&trophaeen=viele#/trophaeenzimmer?blick=0'],
   ['68a-kampf-einfuehrung', '?demo=kampf#/stadt?fenster=minispiel:erster'],
+  // hohe Einführung auf kleinem Bildschirm: Die Unterkante blendet aus, statt viel Papier leer zu lassen (A6)
+  ['68a-kampf-einfuehrung-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster', [1280, 720]],
+  ['68a2-kampf-einfuehrung-spickzettel', '?demo=kampf#/stadt?fenster=minispiel:erster', [1600, 900], { aufklappen: '[data-spickzettel-einfuehrung]' }],
   // Der Testmodus setzt im ersten Gang das Ruhige Auge ein: Ansage, Wahl, sichere Ansage, Ausführung, Treffer
   ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
     `68b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },
   ])),
+  // Nächster Gang: Der Bericht des letzten Gangs steht im unteren Band, während die neue Ansage läuft
+  ['68b-kampf-naechster-gang-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=7.2', [1280, 720], { minispiel: true }],
   // Breite Bildschirme: das Minispielfenster wächst nur bis zu einem 16:9-Streifen (L3)
   ['68b-kampf-wahl-2560x1080', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7', [2560, 1080], { minispiel: true }],
   // Erklärzettel am Kommando und aufgeklappter Spickzettel unter der Bühne (K4)
@@ -359,6 +369,18 @@ export const FENSTER: Eintrag[] = [
   ['71b-auftraege-brief-auftrag', '?demo=auftraege#/kontor?fenster=brief:auftrag'],
   ['71c-auftraege-brief-deckanfrage', '?demo=auftraege#/kontor?fenster=brief:deckanfrage'],
   ['71d-auftraege-deckkatalog', '?demo=auftraege#/stadt?fenster=deckkatalog'],
+  // Codex im Labor: je Reiter, mit entdeckten und unbekannten Einträgen; am Anfang ohne Hybride
+  ['72-codex', '?demo=ausgebaut#/labor?fenster=codex'],
+  ['72b-codex-gene', '?demo=ausgebaut#/labor?fenster=codex', [1600, 900], { klick: '[data-codex-reiter="gene"]' }],
+  ['72c-codex-besonderheiten', '?demo=ausgebaut#/labor?fenster=codex', [1600, 900], { klick: '[data-codex-reiter="besonderheiten"]' }],
+  ['72d-codex-start-1280', '?demo=start#/labor?fenster=codex', [1280, 720]],
+  // Atelier: verreist (ohne Bildserver) und offen. „Speichern“ übernimmt nur die Vorgabe des Felds im Browserspeicher und
+  // verbindet nicht; „Verbindung prüfen“ und das Malen lösen die Einträge nie aus
+  ['73-atelier-verreist', '?demo=ausgebaut#/stadt?fenster=atelier'],
+  ['73b-atelier-wappen', '?demo=ausgebaut#/stadt?fenster=atelier', [1600, 900], { klick: '[data-atelier-reiter="wappen"]' }],
+  ['73c-atelier-umdekorieren', '?demo=ausgebaut#/stadt?fenster=atelier', [1600, 900], { klick: ['[data-atelier-speichern]', '[data-atelier-reiter="umdekorieren"]'] }],
+  ['73d-atelier-portraets', '?demo=ausgebaut#/stadt?fenster=atelier', [1600, 900], { klick: ['[data-atelier-speichern]', '[data-atelier-reiter="portraets"]'] }],
+  ['73e-atelier-bildserver-1280', '?demo=ausgebaut#/stadt?fenster=atelier', [1280, 720], { klick: '[data-atelier-speichern]' }],
   // Gestüt gründen (ADR 0031): Urkunde, Startweg, Gründungsmarkt, Werkstatt je Voreinstellung und mit zu wenig Punkten;
   // der Weltsamen kommt aus `seed` (Markt und Muster gleich bei jedem Lauf)
   ...([[1600, 900], [1280, 720], [1920, 1080]] as [number, number][]).flatMap(([b, h]): Eintrag[] => [

@@ -231,6 +231,7 @@ export const KONTOR_RAUM: RaumDef = {
   name: 'Kontor',
   zurueck: () => 'hof',
   leistenEintrag: 'kontor',
+  ausbau: 'kontor',
   varianten: KONTOR_VARIANTEN,
   variante: (k) => kontorVariante(gebaeudeStufe(k.stand, 'kontor')),
   aufbauen: aufbauenKontor,

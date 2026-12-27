@@ -1,7 +1,7 @@
 <!--
   Steckbrief (Boxansicht, Namensschild, Porträt) als Buch: Reiter Steckbrief (Werte, Wesen, Bindung, Eigenheiten,
-  Vorlieben, Zustand, Verkauf, Vermittlung an einen Halter, Ruhestand), Lebensbuch, Gene und Abstammung (mit Weg ins
-  Zuchtbuch). Zeigt nur, was der Spieler sehen kann (`sichtbareInfo`).
+  Vorlieben, Zustand), Lebensbuch, Gene und Abstammung (mit Weg ins Zuchtbuch). Was man mit dem Drachen tun kann, steht
+  auf jeder Seite im Fuß (SteckbriefFuss.svelte). Zeigt nur, was der Spieler sehen kann (`sichtbareInfo`).
 -->
 <script module lang="ts">
   import type { WerteVergleich } from '../lib/texte.ts';
@@ -12,28 +12,30 @@
 <script lang="ts">
   import {
     bestleistungen, type EhrengastBedingung, type EhrengastSchritt, ehrengastWeg, ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
-    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type BeinameId, type HortQuelle, type LocusId, pruefeBeinameWahl, pruefeRuhestand,
-    pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, verkaufsRuf, vermittleDrache, vermittlungspreis,
+    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type BeinameId, type HortQuelle, type LocusId, pruefeBeinameWahl,
+    schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung,
     waehleBeiname, zuchtnotizbuch,
     wunschzielStand,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import SteckbriefFuss, { type Abgabeschritt, schrittZurueck } from './SteckbriefFuss.svelte';
   import WertZeile from '../lib/komponenten/WertZeile.svelte';
   import TrainingsListe from '../lib/komponenten/TrainingsListe.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Register from '../lib/komponenten/Register.svelte';
-  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { gibtBild } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
+  import Blaetterpfeile from '../lib/komponenten/Blaetterpfeile.svelte';
+  import { blaetterziele } from '../lib/blaettern.ts';
   import Wunschzielmarke from '../lib/komponenten/Wunschzielmarke.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { SteckbriefReiter } from '../lib/fenster.ts';
-  import { genZusatz } from '../lib/katalog.ts';
+  import { type InfoSchluessel, genZusatz } from '../lib/katalog.ts';
   import {
-    alterText, attributName, bestleistungOrt, bestleistungText, datumText, formatAnteil, formatEins, formatGold, genotypText, rufText, verkauftText, geschlechtText, geschlechtZeichen, krankheitName,
+    alterText, attributName, bestleistungOrt, bestleistungText, datumText, formatAnteil, formatEins, formatGold, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
     locusName, phaseName, quelleText, traegerText, zertifikatText,
   } from '../lib/texte.ts';
 
@@ -48,8 +50,13 @@
   $effect.pre(() => {
     reiter = start;
   });
+  $effect(() => {
+    oberflaeche.steckbriefReiter = reiter;
+  });
 
   const s = $derived(spiel.stand);
+  /** Voriger und nächster Drache des Gestüts; ohne sie hat der Kopf keine Pfeile. */
+  const blaettern = $derived(blaetterziele(s, drachenId));
   /** Titel, die der Drache heute trägt (Meister bis zur nächsten Meisterschaft derselben Disziplin und Liga, Champion), der wichtigste zuerst (Spieltest 2, Nr. 20). */
   const titel = $derived(ehrentitel(s, drachenId));
   const info = $derived(s.drachen[drachenId] ? sichtbareInfo(s, drachenId, zuchtnotizbuch(s)) : undefined);
@@ -67,6 +74,7 @@
     seelenband: () => 'Seelenband erreicht',
     hort: (x: EhrengastSchritt) => `${x.ist} von ${x.soll} Stücken im Hort`,
     starts: (x: EhrengastSchritt) => `${x.ist} von ${x.soll} Starts`,
+    erfolg: (x: EhrengastSchritt) => (x.erfuellt ? 'Siege oder Meisterschaft ab der Regionalliga' : `${x.ist} von ${x.soll} Siegen ab der Regionalliga, oder eine Meisterschaft`),
   } as const satisfies Record<EhrengastBedingung, (x: EhrengastSchritt) => string>;
   const besten = $derived(bestleistungen(s, drachenId));
   const lehrauftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId) ?? null);
@@ -82,10 +90,22 @@
   /** Nach einer Blessur geschont (der Kern sperrt Start, Training und Expedition). */
   const schonung = $derived(schonungsGrund(s, drachenId));
   const genotypen = $derived(info ? (Object.entries(info.genotyp) as [LocusId, (typeof info.genotyp)[string]][]) : []);
-  let verkaufFragen = $state(false);
-  let vermittelnFragen = $state(false);
-  /** Lebt im Gestüt (Stall, Nest, Kinderstube, Wiese): Vermittlung an einen Halter möglich (Prüfung im Kern). */
-  const imGestuet = $derived(info?.ort === 'box' || info?.ort === 'notunterbringung' || info?.ort === 'bruthaus' || info?.ort === 'kinderstube' || info?.ort === 'sonnenwiese');
+  /** Je Erklärung das erste Gen in der Tabelle: Nur dort steht das Info-Zeichen. */
+  const ersterZusatz = $derived.by(() => {
+    const erste = new Map<InfoSchluessel, LocusId>();
+    for (const [locus, g] of genotypen) {
+      const i = genZusatz(locus, g)?.info;
+      if (i && !erste.has(i)) erste.set(i, locus);
+    }
+    return erste;
+  });
+  /** Wie weit „Abgeben …“ im Fuß ist; Esc, × und Klick daneben gehen erst dort einen Schritt zurück. */
+  let abgabe = $state<Abgabeschritt>('zu');
+  function einenSchrittZurueck(): void {
+    const davor = schrittZurueck(abgabe);
+    if (davor === null) schliessen();
+    else abgabe = davor;
+  }
 
   const WESEN = ['gelassenheit', 'mut', 'aggression', 'ehrgeiz', 'intelligenz'] as const;
   const ZUCHT = ['fruchtbarkeit', 'gelegegroesse', 'lebensdauer', 'brutpflege'] as const;
@@ -129,26 +149,13 @@
   const beschaeftigung = (b: string | null): string => (b ? (BESCHAEFTIGUNGEN as Record<string, { name: string } | undefined>)[b]?.name ?? b : '?');
   const futter = (f: string | null): string => (f ? FUTTER[f as keyof typeof FUTTER]?.name ?? f : '?');
 
-  function vermitteln(): void {
-    vermittelnFragen = false;
-    const name = info?.rufname;
-    const r = spiel.tueMit((st) => vermittleDrache(st, drachenId), (r) => `${name} lebt jetzt bei ${r.halter.name} in ${r.halter.ort} (${formatGold(r.erloes)}${r.rufAenderung > 0 ? `, Ruf +${r.rufAenderung}` : ''}).`);
-    if (r) oberflaeche.betrete('stall');
-  }
-
-  function verkaufen(): void {
-    verkaufFragen = false;
-    const name = info?.rufname ?? 'Der Drache';
-    const r = spiel.tueMit((st) => verkaufeDrache(st, drachenId), (r) => verkauftText(name, r));
-    if (r) oberflaeche.betrete('stall');
-  }
   function beinameWaehlen(id: BeinameId): void {
     spiel.tue((st) => waehleBeiname(st, drachenId, id));
   }
 </script>
 
 {#if info}
-  <Fenster art="buch" breite="breit" titel={info.beiname ? `${info.name}, ${info.beiname}` : info.name} untertitel="{REITER.find((r) => r.id === reiter)?.name} · {info.art} · {geschlechtZeichen(info.geschlecht)} {geschlechtText(info.geschlecht)} · {phaseName(info.lebensphase)}, {alterText(info.alterWochen)}" onschliessen={schliessen}>
+  <Fenster art="buch" breite="breit" titel={info.beiname ? `${info.name}, ${info.beiname}` : info.name} untertitel="{REITER.find((r) => r.id === reiter)?.name} · {info.art} · {geschlechtZeichen(info.geschlecht)} {geschlechtText(info.geschlecht)} · {phaseName(info.lebensphase)}, {alterText(info.alterWochen)}" onschliessen={einenSchrittZurueck}>
     {#if titel.length > 0}<p class="sb-ehrentitel" data-ehrentitel><Piktogramm name="pokal" /> {titel.join(' · ')}<Info von="meisterschaft" /></p>{/if}
     <Register name="Seiten des Steckbriefs" eintraege={REITER} gewaehlt={reiter} onwaehle={(id) => (reiter = id)} />
 
@@ -193,7 +200,7 @@
               {#if info.eigenheiten.unbekannt > 0}<li class="leise">{info.eigenheiten.unbekannt} noch unbekannt</li>{/if}
             </ul>
           {/if}
-          <h3>Vorlieben<Info von="vorlieben" /></h3>
+          <h3>Vorlieben</h3>
           <p class="klein">Lieblingsfutter: <strong>{futter(info.vorlieben.lieblingsfutter)}</strong> · Abneigung: <strong>{futter(info.vorlieben.abneigung)}</strong> · Lieblingsbeschäftigung: <strong>{beschaeftigung(info.vorlieben.beschaeftigung)}</strong></p>
           {#if info.zustand.erschoepft || info.zustand.uebergewicht || info.zustand.endgroesseGemindert || info.erkrankungen.length}
             <h3>Zustand</h3>
@@ -201,7 +208,7 @@
               {#if info.zustand.erschoepft}<li><Piktogramm name="warnung" /> {info.zustand.erschoepfungStufe === 'erschoepft' ? 'erschöpft' : 'etwas müde'}<Info von="erschoepfung" /></li>{/if}
               {#if info.zustand.uebergewicht}<li><Piktogramm name="warnung" /> übergewichtig<Info von="uebergewicht" /></li>{/if}
               {#if info.zustand.endgroesseGemindert}<li><Piktogramm name="warnung" /> Endgröße durch Mangel gemindert<Info von="versorgung" /></li>{/if}
-              {#each info.erkrankungen as k (k)}<li><Piktogramm name="warnung" /> erkrankt: {krankheitName(k)}<Info von="erbkrankheit" /></li>{/each}
+              {#each info.erkrankungen as k, i (k)}<li><Piktogramm name="warnung" /> erkrankt: {krankheitName(k)}{#if i === 0}<Info von="erbkrankheit" />{/if}</li>{/each}
             </ul>
           {/if}
         </section>
@@ -212,8 +219,7 @@
               {@const gesperrt = id === 'potenzial' && !info.potenzial}
               <button
                 type="button"
-                class="knopf klein"
-                class:leise={sicht !== id}
+                class="knopf umschalter klein"
                 aria-pressed={sicht === id}
                 disabled={gesperrt}
                 title={gesperrt ? 'Erst mit der Knochenleuchte' : undefined}
@@ -231,52 +237,15 @@
             {#each WESEN as w (w)}<WertZeile name={attributName(w)} wert={info.wesen[w]} />{/each}
             {#each ZUCHT as z (z)}<WertZeile name={attributName(z)} wert={info.zucht[z]} />{/each}
           </div>
-          {#if info.zuchtreif}<p class="klein">Zuchtreif<Info von="zuchtreif" />{#if info.legepauseBis !== null}, Legepause<Info von="legepause" /> bis {datumText(info.legepauseBis)}{/if}</p>{/if}
+          {#if info.zuchtreif}<p class="klein">Zuchtreif{#if info.legepauseBis !== null}, Legepause<Info von="legepause" /> bis {datumText(info.legepauseBis)}{/if}</p>{/if}
         </section>
       </div>
-      <div class="reihe aktionen">
-        {#if !fort && (info.ort === 'box' || info.ort === 'notunterbringung' || info.ort === 'bruthaus' || info.ort === 'kinderstube' || info.ort === 'sonnenwiese')}
-          <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuwendung', zielId: drachenId })}><Piktogramm name="herz" /> Zuwendung</button>
-        {/if}
-        {#if info.ort !== null}
-          <button class="knopf leise" type="button" data-vergleichen onclick={() => oberflaeche.oeffne({ art: 'vergleich', drachenId })}><Piktogramm name="waage" /> Vergleichen</button>
-        {/if}
-        {#if imStall && info.plan}
-          <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'futterplan', drachenId })}><Piktogramm name="futter" /> Plan: {info.plan.name}</button>
-        {/if}
-        {#if imStall}
-          <Aktionsknopf art="leise" grund={pruefeRuhestand(s, drachenId)} onclick={() => spiel.tue((st) => schickeInRuhestand(st, drachenId), `${info.rufname} zieht auf die Sonnenwiese.`)}>In den Ruhestand</Aktionsknopf>
-          {#if verkaufFragen}
-            <span class="reihe" role="group" aria-label="Verkauf bestätigen">
-              <span>{info.rufname} für {formatGold(verkaufspreis(s, drachenId))} verkaufen?{#if verkaufsRuf(s, drachenId) !== 0} <span data-verkauf-ruf>({rufText(verkaufsRuf(s, drachenId))})</span>{/if}</span>
-              <button class="knopf" type="button" onclick={verkaufen}>Ja</button>
-              <button class="knopf leise" type="button" onclick={() => (verkaufFragen = false)}>Nein</button>
-            </span>
-          {:else}
-            <Aktionsknopf art="leise" grund={pruefeVerkauf(s, drachenId)} onclick={() => (verkaufFragen = true)}>
-              <Piktogramm name="waage" /> Verkaufen · {formatGold(verkaufspreis(s, drachenId))}
-            </Aktionsknopf>
-            {#if s.drachen[drachenId]?.hoechsterloes !== undefined}<Info von="wildfangReise" />{/if}
-          {/if}
-        {/if}
-        {#if imGestuet}
-          {#if vermittelnFragen}
-            <span class="reihe" role="group" aria-label="Vermittlung bestätigen">
-              <span>{info.rufname} für {formatGold(vermittlungspreis(s, drachenId))} vermitteln?</span>
-              <button class="knopf" type="button" onclick={vermitteln}>Ja</button>
-              <button class="knopf leise" type="button" onclick={() => (vermittelnFragen = false)}>Nein</button>
-            </span>
-          {:else}
-            <Aktionsknopf art="leise" grund={pruefeVermittlung(s, drachenId)} onclick={() => (vermittelnFragen = true)}>
-              <Piktogramm name="person" /> Vermitteln · {formatGold(vermittlungspreis(s, drachenId))}
-            </Aktionsknopf><Info von="vermitteln" />
-          {/if}
-        {/if}
-        {#if info.ort === 'halter'}
+      {#if info.ort === 'halter'}
+        <div class="reihe">
           <span class="klein">Lebt {info.halter ? `bei ${info.halter.name} in ${info.halter.ort}` : 'bei einem Halter'}.</span>
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId })}><Piktogramm name="buch" /> Im Zuchtbuch</button>
-        {/if}
-      </div>
+        </div>
+      {/if}
     {:else if reiter === 'laufbahn'}
       <div class="zwei-spalten">
         <section data-laufbahn-training>
@@ -396,7 +365,7 @@
               <tbody>
                 {#each genotypen as [locus, g] (locus)}
                   {@const zusatz = genZusatz(locus, g)}
-                  <tr><th scope="row">{#if g.sicherheit >= 1 && info.ort !== null}<button type="button" class="sb-spur" title="Spur im Stammbaum" data-merkmalsspur={locus} onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId, merkmal: locus })}>{locusName(locus)}</button>{:else}{locusName(locus)}{/if}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
+                  <tr><th scope="row">{#if g.sicherheit >= 1 && info.ort !== null}<button type="button" class="sb-spur" title="Spur im Stammbaum" data-merkmalsspur={locus} onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId, merkmal: locus })}>{locusName(locus)}</button>{:else}{locusName(locus)}{/if}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info && ersterZusatz.get(zusatz.info) === locus}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
                 {/each}
               </tbody>
             </table>
@@ -425,6 +394,8 @@
       <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId })}><Piktogramm name="buch" /> Linie im Zuchtbuch</button>
       <p class="klein leise">Kennzeichen {info.kennzeichen}{info.ort ? ` · wohnt: ${{ box: 'im Stall', notunterbringung: 'in der Notunterbringung', bruthaus: 'im Bruthaus', kinderstube: 'in der Kinderstube', sonnenwiese: 'auf der Sonnenwiese', halter: info.halter ? `bei ${info.halter.name} in ${info.halter.ort}` : 'bei einem Halter' }[info.ort]}` : ''}</p>
     {/if}
+    {#snippet titelknoepfe()}<Blaetterpfeile ziele={blaettern} />{/snippet}
+    {#snippet fuss()}<SteckbriefFuss {drachenId} {info} bind:schritt={abgabe} />{/snippet}
   </Fenster>
 {:else}
   <Fenster titel="Steckbrief" breite="schmal" onschliessen={schliessen}><p>Diesen Drachen gibt es nicht.</p></Fenster>
@@ -457,11 +428,6 @@
   .unterwegs {
     font-weight: 600;
     color: var(--glut-tief);
-  }
-  .aktionen {
-    margin-top: 1.2rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid rgb(110 80 40 / 0.3);
   }
   /* Lebensbuch: zwei echte Spalten je Eintrag (Datum | Text), Folgezeilen bündig mit dem Text; im Buch läuft die
      Liste von der linken auf die rechte Seite */

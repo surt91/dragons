@@ -1,6 +1,6 @@
 # 0054 – Besuch auf dem Gestüt: Gäste wollen einen bestimmten Drachen sehen
 
-- Status: angenommen (Auftraggeber am 2026-12-24, nach 1.0); die Einzelheiten sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); die Einzelheiten sind abzunehmen
 - Datum: 2026-12-24
 - Betrifft: [Drachenleben](../systeme/drachenleben.md), [Wirtschaft](../systeme/wirtschaft-und-progression.md); ergänzt 0027 (Rivalen mit Gesichtern), 0030 (Pinnwand) und 0049 (Verhältnis)
 

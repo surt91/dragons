@@ -770,7 +770,7 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
     const schluss = waehleImAusflug(richtig.stand, 1);
     s = schluss.stand;
     expect(schluss.ergebnis.wirkungen.join(' ')).toMatch(/Messingkompass/);
-    expect(trophaeenzimmer(s).truhe.some((x) => x.stueck.art === 'fundstueck' && x.stueck.id === 'kompass')).toBe(true);
+    expect(trophaeenzimmer(s).vitrine.stuecke.some((x) => x.stueck.art === 'fundstueck' && x.stueck.id === 'kompass')).toBe(true);
     // 5. Buch und Karte: abgeschlossen, mit Schatz und Finder.
     const fertig = abenteuerbuchSeite(s, 'kueste')!.eintraege.find((e) => e.art === 'schatzsuche')!;
     expect(fertig).toMatchObject({
@@ -779,8 +779,8 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
     });
     // Mit dem Wrack kennt das Gestüt die Expedition zu den Nordklippen (Teil 3); sie steht auf der Karte an der Küste.
     expect(karte(s).kueste).toEqual({
-      zustand: 'abgeschlossen', gehoben: ['wrack'], offen: false,
-      expeditionen: [{ id: 'nordklippen', name: 'Die Nordklippen', zustand: 'geruecht', unterwegs: false }],
+      zustand: 'abgeschlossen', angeboten: true, gehoben: ['wrack'], offen: false,
+      expeditionen: [{ id: 'nordklippen', name: 'Die Nordklippen', zustand: 'geruecht', unterwegs: false, offen: true }],
     });
     // Danach kommt der Schritt nicht wieder; die Küste bietet wieder Alltägliches.
     expect(SCHATZSUCHEN.wrack.schritte.every((x) => !szeneMoeglich(SZENE(x.id), s.ausfluege))).toBe(true);
@@ -893,7 +893,7 @@ describe('Abenteuerbuch', () => {
     s = waehleImAusflug(inSzene(s, a, 'nebelinseln-landung'), 1).stand;
     expect(abenteuerbuchSeite(s, 'nebelinseln')).toMatchObject({ besucht: true });
     expect(karte(s).nebelinseln).toMatchObject({ zustand: 'besucht', offen: true });
-    expect(karte(s).ruinen).toEqual({ zustand: 'unbekannt', gehoben: [], offen: false, expeditionen: [] });
+    expect(karte(s).ruinen).toEqual({ zustand: 'unbekannt', angeboten: true, gehoben: [], offen: false, expeditionen: [] });
   });
 
   it('Speichern und Laden: Gerüchte, Gegenstände und Gelesenes bleiben; fehlt das Gelesene, ist alles neu', () => {
@@ -1017,7 +1017,7 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     s = r5.stand;
     expect(r5.ergebnis.folge).toBeNull();
     expect(besitztFundstueck(s, 'wilddrachenhorn')).toBe(true);
-    expect(trophaeenzimmer(s).truhe.some((x) => x.stueck.art === 'fundstueck' && x.stueck.id === 'wilddrachenhorn')).toBe(true);
+    expect(trophaeenzimmer(s).vitrine.stuecke.some((x) => x.stueck.art === 'fundstueck' && x.stueck.id === 'wilddrachenhorn')).toBe(true);
     const seite = abenteuerbuchSeite(s, 'wolkenkamm')!;
     expect(seite.eintraege.find((e) => e.schluessel === 'abenteuer:wilddrachenhorn')).toMatchObject({
       art: 'abenteuer', zustand: 'abgeschlossen', naechste: [],

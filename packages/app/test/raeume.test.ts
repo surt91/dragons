@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, GEBAEUDE, type GebaeudeId, type GeraetId, PERSONAL_KANDIDATEN, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
-  stellePersonalEin, PINNWAND, pinnwand, sehePinnwandAn, ungelesenePost,
+  DISZIPLINEN, GEBAEUDE, type GebaeudeId, type GeraetId, PERSONAL_KANDIDATEN, type Spielstand, baueAus, beendeWoche, gebaeudeInfo, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
+  stellePersonalEin, PINNWAND, pinnwand, pruefeTechnikUeben, sehePinnwandAn, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, istPlatzhalter, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
 import { NAVIGATION, RAEUME, raumSichtbar, sichtbareNavigation, szeneFuer, zurueckAus } from '../src/raeume/index.ts';
@@ -12,6 +12,7 @@ import { BRUTHAUS_VARIANTEN } from '../src/raeume/daten/bruthaus.ts';
 import { BOX_NEST, BOX_STALL } from '../src/raeume/daten/box.ts';
 import { LABOR_VARIANTEN } from '../src/raeume/daten/labor.ts';
 import { HOF } from '../src/raeume/daten/hof.ts';
+import { HOF_GEBAEUDE } from '../src/raeume/hof.ts';
 import { LABOR_GERAETE } from '../src/raeume/labor.ts';
 import { ueberlappungen } from '../src/raeume/ebenen.ts';
 import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geometrie.ts';
@@ -90,6 +91,17 @@ describe('Raumdaten', () => {
       for (let n = 1; n <= tueren.length; n++) {
         for (const p of ['trog', 'schild', 'fressen', 'rosette']) expect(v.anker[`${p}-${n}`], `${v.id} ${p}-${n}`).toBeDefined();
         expect(v.flaechen[`tuer-${n}`], `${v.id} Fläche tuer-${n}`).toBeDefined();
+      }
+    }
+  });
+
+  it('Stall: Beim ersten Betreten ist die erste Box ganz im Bild', () => {
+    for (const v of STALL_VARIANTEN) {
+      const links = v.blickStart! - 800;
+      expect(links, v.id).toBe(0);
+      for (const [x] of v.flaechen['tuer-1']!) {
+        expect(x, v.id).toBeGreaterThanOrEqual(links);
+        expect(x, v.id).toBeLessThanOrEqual(links + 1600);
       }
     }
   });
@@ -192,11 +204,14 @@ describe('Szenen aus dem Spielstand', () => {
     expect(sz.flaechen.find((f) => f.id === 'tor')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'stadt' });
   });
 
-  it('Übersicht ohne Briefkasten und ohne Schild an der Sonnenwiese (Spieltest 2, Nr. 9)', () => {
+  it('Übersicht ohne Briefkasten; Ortsschilder nur mit Taste H, mit den Namen der Leiste (Spieltest 2, Nr. 9; U2)', () => {
     const sz = szeneFuer('hof', start);
     expect(ungelesenePost(start)).toBeGreaterThan(0);
     expect(ids(sz)).not.toContain('briefkasten');
-    expect(sz.schilder).toEqual([]);
+    expect(sz.schilder.map((x) => x.text)).toEqual(['Stall', 'Bruthaus', 'Kontor', 'Sonnenwiese', 'Stadt']);
+    expect(sz.schilder.every((x) => x.nurMitHotspots && !x.hotspot)).toBe(true);
+    // Der Kern nennt die Gebäude, die Raumdefinition die Orte der Leiste: gleiche Namen
+    for (const g of HOF_GEBAEUDE) expect(gebaeudeInfo(start, g.id).name).toBe(RAEUME[g.raum].name);
   });
 
   it('Stall: Stallbursche und Coaches stehen im Gang vor dem Wandfuß, keiner vor einer Tür (Spieltest 2, Nr. 8)', () => {
@@ -358,6 +373,8 @@ describe('Szenen aus dem Spielstand', () => {
         if (d.boxtuer?.variante === 'fressen') {
           expect(d.boxtuer.kopfZ, `${w} ${n}`).toBeGreaterThan(hinten.z ?? hinten.y);
           expect(d.boxtuer.kopfZ, `${w} ${n}`).toBeLessThan(vorn.z ?? vorn.y);
+          // Unter dem Trog schaut keine Schnauze hervor
+          expect(d.boxtuer.sichtbarBis, `${w} ${n}`).toBeLessThan(objektRahmen(vorn)!.y1);
         } else expect(d.boxtuer?.kopfZ).toBeUndefined();
         expect([vorn.x, vorn.y, vorn.b]).toEqual([hinten.x, hinten.y, hinten.b]);
         expect(vorn.bild).toBe('stall/tuertrog-rand');
@@ -416,7 +433,8 @@ describe('Szenen aus dem Spielstand', () => {
     const sz = szeneFuer('stall', s);
     expect(objekteArt(sz, 'drache')).toHaveLength(4);
     const warnschild = objekteArt(sz, 'bild').find((o) => o.id === 'warnschild');
-    expect(warnschild?.beschriftung?.zeilen.map((z) => z.text)).toEqual(['Notunterbringung', '1 Tier ohne Box']);
+    expect(warnschild?.beschriftung?.zeilen.map((z) => z.text)).toEqual(['1 Tier', 'ohne Box']);
+    expect(warnschild?.hotspot?.text).toBe('Notunterbringung: 1 Tier ohne Box – Stall ausbauen');
     expect(warnschild?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'ausbau', gebaeude: 'stall' } });
     expect(ids(sz).filter((i) => i.startsWith('stroh-'))).toHaveLength(1);
     expect(sz.titel).toContain('1 in Notunterbringung');
@@ -441,6 +459,17 @@ describe('Szenen aus dem Spielstand', () => {
     expect(schluepfling[0]!.hotspot?.aktion).toMatchObject({ art: 'fenster', fenster: { art: 'name' } });
   });
 
+  it('Titelschild: führt in Räumen mit Ausbau zu ihrem Gebäude, auch auf der höchsten Stufe; sonst ist es kein Hotspot', () => {
+    const gebaeude = Object.fromEntries(RAUM_IDS.flatMap((r) => (RAEUME[r].ausbau ? [[r, RAEUME[r].ausbau]] : [])));
+    expect(gebaeude).toEqual({ stall: 'stall', bruthaus: 'bruthaus', labor: 'labor', kontor: 'kontor' });
+    for (const [raum, g] of Object.entries(gebaeude)) {
+      expect(szeneFuer(raum as RaumId, start).titelHotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'ausbau', gebaeude: g } });
+    }
+    expect(szeneFuer('hof', start).titelHotspot).toBeUndefined();
+    const voll = baueAus(baueAus(reich(start), 'stall'), 'stall');
+    expect(szeneFuer('stall', voll).titelHotspot?.text).toBe('Steinstall – Ausbau ansehen');
+  });
+
   it('Labor: genau die gekauften Geräte und angestellten Wissenschaftler', () => {
     const leer = szeneFuer('labor', start);
     expect(ids(leer).filter((i) => i.startsWith('geraet-'))).toHaveLength(0);
@@ -452,9 +481,9 @@ describe('Szenen aus dem Spielstand', () => {
     expect(ids(sz).filter((i) => i.startsWith('geraet-')).sort()).toEqual(['geraet-messstand', 'geraet-pigmentprisma']);
     expect(ids(sz)).toContain('person-tieraerztin-hella');
     expect(sz.flaechen.filter((f) => f.id.startsWith('frei-'))).toHaveLength(Object.keys(LABOR_GERAETE).length - 2);
-    // keine gezeichnete Tafel mehr: Die Belegung steht im Raumtitel, die Übersicht öffnet ein gemalter Gegenstand
+    // keine gezeichnete Tafel mehr: Die Belegung steht im Fenster „Labortafel“, das ein gemalter Gegenstand öffnet
     expect(ids(sz)).not.toContain('tafel');
-    expect(sz.titel).toMatch(/von \d+ Stellplätzen/);
+    expect(sz.titel).toBe('Laborkammer');
     expect(sz.flaechen.find((f) => f.id === 'geraete')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'geraete' } });
   });
 
@@ -500,6 +529,16 @@ describe('Szenen aus dem Spielstand', () => {
       const frei = sz.flaechen.filter((f) => f.id.startsWith('frei-')).map((f) => ({ id: f.id, umfang: polygonRahmen(f.punkte) }));
       const neu = ['frei-knochenleuchte', 'frei-musterlinse', 'frei-skelettspiegel'];
       expect(ueberlappungen(frei).filter((u) => neu.includes(u.a) || neu.includes(u.b)), v.id).toEqual([]);
+    }
+  });
+
+  it('Labor: Das rechte Bücherregal öffnet in jeder Stufe den Codex, frei von Zuchtbuch und Labortafel', () => {
+    for (const [i, v] of LABOR_VARIANTEN.entries()) {
+      const sz = szeneFuer('labor', { ...start, gebaeude: { ...start.gebaeude, labor: i + 1 } });
+      const regale = sz.flaechen.filter((f) => ['codex', 'regal', 'geraete'].includes(f.id)).map((f) => ({ id: f.id, umfang: polygonRahmen(f.punkte) }));
+      expect(regale, v.id).toHaveLength(3);
+      expect(ueberlappungen(regale), v.id).toEqual([]);
+      expect(sz.flaechen.find((f) => f.id === 'codex')?.hotspot.aktion, v.id).toEqual({ art: 'fenster', fenster: { art: 'codex' } });
     }
   });
 
@@ -690,7 +729,17 @@ describe('Szenen aus dem Spielstand', () => {
     expect(objekteArt(szeneFuer('box', start, 'D999'), 'drache')).toHaveLength(0);
   });
 
-  it('Box: das Porträt bleibt in allen drei Varianten in der lichten Weite des Rahmens', () => {
+  it('Box: der Sattel öffnet immer die Techniken und nennt den Grund, wenn Üben gerade nicht geht', () => {
+    const d = stallDrachen(start)[0]!;
+    const sattel = (s: Spielstand) => szeneFuer('box', s, d.id).objekte.find((o) => o.id === 'sattel')?.hotspot;
+    const technik = { art: 'fenster', fenster: { art: 'technik', drachenId: d.id } };
+    expect(sattel(start)).toMatchObject({ text: 'Sattel: Kampftechnik üben', aktion: technik });
+    const ruhe: Spielstand = { ...start, drachen: { ...start.drachen, [d.id]: { ...d, status: 'ruhestand' } } };
+    expect(pruefeTechnikUeben(ruhe, d.id)).not.toBeNull();
+    expect(sattel(ruhe)).toMatchObject({ text: `Sattel: Kampftechnik üben – ${pruefeTechnikUeben(ruhe, d.id)}`, aktion: technik });
+  });
+
+  it('Box: das Porträt bleibt in allen drei Varianten zwischen den Holzleisten des Rahmens', () => {
     const [a] = stallDrachen(start);
     const ruhe: Spielstand = { ...start, drachen: { ...start.drachen, [a!.id]: { ...a!, status: 'ruhestand' } } };
     const nest: Spielstand = { ...start, drachen: { ...start.drachen, [a!.id]: { ...a!, kinderstube: true } } };
@@ -702,12 +751,12 @@ describe('Szenen aus dem Spielstand', () => {
       if (rahmen?.art !== 'bild' || rahmen.h === undefined) throw new Error('Rahmen fehlt');
       const portraet = sz.objekte.find((o) => o.id === 'portraet');
       if (portraet?.art !== 'drache' || !portraet.portraet) throw new Error('Porträt fehlt');
-      const { innen } = bilderrahmen(rahmen.x, rahmen.y, rahmen.h);
+      const { innen, holzkante } = bilderrahmen(rahmen.x, rahmen.y, rahmen.h);
       const p = portraet.portraet;
-      expect(portraet.x - p.breite / 2).toBeGreaterThanOrEqual(innen.x0 - 0.01);
-      expect(portraet.x + p.breite / 2).toBeLessThanOrEqual(innen.x1 + 0.01);
-      expect(portraet.y - p.hoehe).toBeGreaterThanOrEqual(innen.y0 - 0.01);
-      expect(portraet.y).toBeLessThanOrEqual(innen.y1 + 0.01);
+      expect(portraet.x - p.breite / 2).toBeGreaterThanOrEqual(holzkante.x0 - 0.01);
+      expect(portraet.x + p.breite / 2).toBeLessThanOrEqual(holzkante.x1 + 0.01);
+      expect(portraet.y - p.hoehe).toBeGreaterThanOrEqual(holzkante.y0 - 0.01);
+      expect(portraet.y).toBeLessThanOrEqual(holzkante.y1 + 0.01);
       // die lichte Weite liegt im gezeichneten Rahmen (das Bild wird nur über die Höhe gesetzt)
       const g = bild('requisiten/bilderrahmen');
       const rb = (rahmen.h * g.breite) / g.hoehe;

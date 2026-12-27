@@ -1,6 +1,6 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
 
-// L4 Abenteuer C (ADR 0032, vorläufig, abzunehmen): Odila vom Bergsee erklärt die Bannstücke.
+// L4 Abenteuer C (ADR 0032): Odila vom Bergsee erklärt die Bannstücke.
 export const odilasEinsiedelei = {
   name: 'Odilas Einsiedelei',
   ziel: 'bergsee',

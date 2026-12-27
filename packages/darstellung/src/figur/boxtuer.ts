@@ -406,12 +406,21 @@ interface BoxtuerAufbau {
   welt: Rechteck;
   hals: { x: number; breite: number } | null;
   spitze: Punkt;
+  /** Breite (Welt), in der das Bild an der Hinterkante des Schnitts ausläuft; 0: gar nicht. */
+  auslauf: number;
 }
 
 const AUFBAUTEN = new WeakMap<Papierfigur, Map<string, BoxtuerAufbau>>();
 
 /** Rand (Anteil der Kopfhöhe), um den der Ausschnitt des Standbilds für die übrigen Kaustufen wächst. */
 const KAU_LUFT = 0.06;
+
+/**
+ * Auslaufen eines flach ansetzenden Halses (`ganzerHals`) an der Hinterkante des Schnitts, Anteil der Kopfhöhe: Ragt der
+ * Rücken über die Tür (Lindwurm, Himmelsdrache), endet das Bild sonst mit einer senkrechten Kante; so verliert er sich im
+ * Dunkel der Box.
+ */
+const HALS_AUSLAUF = 0.45;
 
 /**
  * Aufbau der Boxtür für eine Figur und Variante, in Schritten (je Figur gemerkt): Die Türkante folgt dem Standbild
@@ -431,11 +440,12 @@ function* boxtuerAufbau(figur: Papierfigur, o: BoxtuerOptionen): Generator<void,
   const pr = kopfProbe(figur, l0, kopf);
   const spitze = pr?.spitze ?? auf(l0.lage[g.kopf]!, g.schnauze);
   const y = tuerLinie(g, l0, o, spitze);
-  const kante: Schnittkante = { y, hinten: hintenSchnitt(g, l0, y, haltung(g, o.variante)), frei: kopf };
+  const h = haltung(g, o.variante);
+  const kante: Schnittkante = { y, hinten: hintenSchnitt(g, l0, y, h), frei: kopf };
   const r = boxtuerGrenzen(figur, l0, kante, pr?.grenzen ?? teileGrenzen(figur, l0, kopf));
   const luft = (loesungen.length > 1 ? KAU_LUFT : 0.02) * g.aussehen.kopfHoehe;
   const welt = { minX: r.minX - luft, minY: r.minY - luft, maxX: r.maxX + luft, maxY: r.maxY + luft };
-  const aufbau = { loesungen, ohne, kante, welt, hals: halsAnDerKante(g, l0, y), spitze };
+  const aufbau = { loesungen, ohne, kante, welt, hals: halsAnDerKante(g, l0, y), spitze, auslauf: h.ganzerHals ? HALS_AUSLAUF * g.aussehen.kopfHoehe : 0 };
   je.set(schluessel, aufbau);
   yield;
   return aufbau;
@@ -447,13 +457,14 @@ function* boxtuerAufbau(figur: Papierfigur, o: BoxtuerOptionen): Generator<void,
  * Ausschnitt.
  */
 export function* figurBoxtuerSchritte(figur: Papierfigur, o: BoxtuerOptionen): Generator<void, BoxtuerBild, void> {
-  const { loesungen, ohne, kante, welt, hals, spitze } = yield* boxtuerAufbau(figur, o);
+  const { loesungen, ohne, kante, welt, hals, spitze, auslauf } = yield* boxtuerAufbau(figur, o);
   const l = loesungen[Math.max(0, Math.min(loesungen.length - 1, Math.round(o.kauStufe ?? 0)))]!;
   const bild = figurBild(figur, l, { massstab: o.massstab, dichte: o.dichte ?? 1, rand: 2, grenzen: welt, ohne, kante });
   const kopf = o.kopfMaske ? yield* kopfUmriss(figur, loesungen, { massstab: o.massstab, dichte: o.dichte ?? 1, rand: 2, grenzen: welt }) : null;
   const m = bild.massstab;
   const x = hals?.x ?? halsKreuzung(figur.glieder, loesungen[0]!, kante.y) ?? (welt.minX + welt.maxX) / 2;
   const zuBild = (p: Punkt): Punkt => [(p[0] - bild.welt.minX) * m, (bild.welt.maxY - p[1]) * m];
+  if (auslauf > 0 && Number.isFinite(kante.hinten)) auslaufenLassen(bild.canvas, zuBild([kante.hinten, 0])[0], auslauf * m, o.dichte ?? 1);
   return {
     ...bild,
     tuerkante: zuBild([x, kante.y]),
@@ -461,6 +472,21 @@ export function* figurBoxtuerSchritte(figur: Papierfigur, o: BoxtuerOptionen): G
     ...(o.variante === 'fressen' ? { schnauze: zuBild(spitze) } : {}),
     ...(kopf ? { kopf } : {}),
   };
+}
+
+/** Blendet das Bild von der Hinterkante `x0` an über `breite` (beides CSS-Pixel) weich ein; links davon bleibt nichts. */
+function auslaufenLassen(canvas: HTMLCanvasElement, x0: number, breite: number, dichte: number): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const verlauf = ctx.createLinearGradient(x0 * dichte, 0, (x0 + breite) * dichte, 0);
+  verlauf.addColorStop(0, 'rgba(0, 0, 0, 1)');
+  verlauf.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = verlauf;
+  ctx.fillRect(0, 0, (x0 + breite) * dichte, canvas.height);
+  ctx.restore();
 }
 
 /** Umriss des Kopfes aller Lösungen (Kaustufen) in einem Bild: nur die Kopfteile, ohne Schatten, übereinander. */

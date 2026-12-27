@@ -117,7 +117,7 @@
   {/if}
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'farbschlag', artId: art })}><Piktogramm name="farbe" /> Farbschläge{anmeldbar.length ? ` · ${anmeldbar.length} bereit` : ''}</button>
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

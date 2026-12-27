@@ -50,5 +50,134 @@
   "lieferung": {
     "guete": 80,
     "guete_2x": 76
+  },
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "23527f27",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "boden-2",
+        "seed": null,
+        "modell": null,
+        "verfahren": "boden",
+        "ausschnitt": [
+          1496,
+          580,
+          2224,
+          900
+        ],
+        "umriss": [
+          [
+            [
+              1586,
+              900
+            ],
+            [
+              1586,
+              739
+            ],
+            [
+              1894,
+              739
+            ],
+            [
+              1894,
+              685
+            ],
+            [
+              1963,
+              685
+            ],
+            [
+              1963,
+              745
+            ],
+            [
+              2060,
+              746
+            ],
+            [
+              2060,
+              900
+            ]
+          ]
+        ],
+        "saum": 0.5
+      },
+      {
+        "stelle": "wandkarte-2",
+        "seed": 1,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Repair one part of this old hand-drawn parchment map: the green mountain valley around the lake. On its far left side and on its far right side the watercolour of the hills stops abruptly in a straight vertical edge, as if it had been cut out and glued on. Let the hills run out naturally into the bare parchment on both sides instead: the washes dissolve in soft, uneven, irregular brush edges that end at clearly different distances, some tongues of pale green and ochre reaching further out, others stopping earlier, fading lighter towards the outside; the ink contour lines of the slopes continue a little way beyond the colour, get thinner and end in a few short loose hatching strokes; one or two tiny fir trees and grass tufts stand loosely at the outermost slopes. No straight edge, no vertical edge, no frame. Keep everything else exactly unchanged: the lake, the mountains, the existing fir trees, the parchment with its stains and folds, the dotted path, the forest, the clouds, the tower. No text, no letters.",
+        "ausschnitt": [
+          616,
+          104,
+          880,
+          272
+        ],
+        "dauer": 6.1,
+        "umriss": [
+          [
+            [
+              671,
+              115
+            ],
+            [
+              708,
+              115
+            ],
+            [
+              702,
+              135
+            ],
+            [
+              694,
+              150
+            ],
+            [
+              694,
+              176
+            ],
+            [
+              680,
+              168
+            ],
+            [
+              671,
+              150
+            ]
+          ],
+          [
+            [
+              762,
+              115
+            ],
+            [
+              801,
+              115
+            ],
+            [
+              801,
+              176
+            ],
+            [
+              781,
+              176
+            ],
+            [
+              778,
+              150
+            ],
+            [
+              768,
+              135
+            ]
+          ]
+        ],
+        "ausgleich": null,
+        "saum": 7.4
+      }
+    ]
   }
 }

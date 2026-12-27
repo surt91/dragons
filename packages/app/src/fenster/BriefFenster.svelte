@@ -5,8 +5,8 @@
   gezeichneten Schlüpfling (`schlupfbriefInfo`), den Halter und was bekannt ist, und bieten das Eintragen ins
   Zuchtbuch an (bei vollem Buch mit dem Eintrag, der weicht). Briefe über ein Tier (Erfolg beim Halter, Abschied,
   Verband) zeigen es ebenfalls. Briefe der Rivalen (ADR 0027) zeigen das Aushängeschild, von dem sie erzählen, und führen
-  zum Dossier; statt des roten Siegels am Fuß tragen sie das Siegel ihres Gestüts (`rivalenSiegel`, ein Klick
-  darauf tut nichts). Bindungsmomente zeigt ein eigenes Fenster.
+  zum Dossier. Am Fuß der Alltagspost siegeln Rivalen mit dem Siegel ihres Gestüts (`rivalenSiegel`) und das Festkomitee
+  rot (`rotesSiegel`); private Briefe (Merle, Halter, Stallbursche …) tragen keines. Bindungsmomente zeigt ein eigenes Fenster.
 
   Papier nach dem Ton des Briefs (`briefTon`, design/oberflaeche/texte-und-hilfen.md): Amtliche Briefe des Verbands
   stehen auf förmlichem Briefpapier mit gedrucktem Kopf (Siegel, Absender in Kapitälchen, Datum), Alltagspost auf
@@ -23,7 +23,7 @@
   import { untrack } from 'svelte';
   import Urkunde from '../lib/komponenten/Urkunde.svelte';
   import Siegel from '../lib/komponenten/Siegel.svelte';
-  import { rivalenSiegel } from '../lib/komponenten/siegel.ts';
+  import { type SiegelName, rivalenSiegel } from '../lib/komponenten/siegel.ts';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -50,7 +50,7 @@
     /** Zeigt das Tierbild (`drache`), sofern kein Schlupfbrief. */
     readonly tierBild: boolean;
     /** Urkundenblatt statt Briefpapier (Überschrift und Siegelfarbe). */
-    readonly urkunde: { readonly titel: string; readonly farbe: 'rot' | 'gold' } | null;
+    readonly urkunde: { readonly titel: string; readonly farbe: 'rot' | 'gold' | 'hof' } | null;
     /** Bericht über einen Zeitraum (Finanzen, „Was jetzt ansteht“). */
     readonly zeitraum: boolean;
     /** Nennt unbenannte Jungtiere mit „Namen geben“. */
@@ -63,16 +63,18 @@
     readonly anschlagbrett: boolean;
     /** Kündigt einen Besuch an und führt zu ihm, solange er der jüngste ist (`besuchInfo`). */
     readonly besuch: boolean;
+    /** Alltagspost mit dem roten Siegel: nur, was Verband oder Festkomitee schickt. Private Briefe tragen keines. */
+    readonly rotesSiegel: boolean;
   }
 
   const STANDARD: BriefAnzeige = {
-    tierBild: false, urkunde: null, zeitraum: false, namenHinweis: false, schlupf: false, ehrung: false, anschlagbrett: false, besuch: false,
+    tierBild: false, urkunde: null, zeitraum: false, namenHinweis: false, schlupf: false, ehrung: false, anschlagbrett: false, besuch: false, rotesSiegel: false,
   };
 
   /** Darstellung und Zusatzaktionen je Briefart – vollständig, damit eine neue BriefArt hier einen Typfehler meldet. */
   const BRIEF_ANZEIGE = {
     zeitraum: { ...STANDARD, zeitraum: true, namenHinweis: true },
-    einladung: { ...STANDARD, anschlagbrett: true },
+    einladung: { ...STANDARD, anschlagbrett: true, rotesSiegel: true },
     urkunde: { ...STANDARD, tierBild: true, urkunde: { titel: 'Urkunde', farbe: 'rot' } },
     verband: { ...STANDARD, tierBild: true },
     ehrung: { ...STANDARD, urkunde: { titel: 'Ehrung', farbe: 'gold' }, ehrung: true },
@@ -88,7 +90,7 @@
     deckanfrage: { ...STANDARD, tierBild: true },
     abenteuerbrief: STANDARD,
     besuch: { ...STANDARD, besuch: true },
-    ehreneinladung: { ...STANDARD, tierBild: true, urkunde: { titel: 'Einladung an den Hof', farbe: 'gold' } },
+    ehreneinladung: { ...STANDARD, tierBild: true, urkunde: { titel: 'Einladung an den Hof', farbe: 'hof' } },
   } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
 
   let { briefId, schliessen }: Props = $props();
@@ -129,8 +131,8 @@
   const tierBild = $derived(!schlupf && drache && art?.tierBild ? drache : undefined);
   /** Brief eines Rivalen: das Aushängeschild, von dem er erzählt. */
   const schild = $derived(brief ? aushaengeschildImBrief(s.zufall.seed, brief) : null);
-  /** Brief eines Rivalen: das Siegel seines Gestüts statt des roten am Fuß der Alltagspost. */
-  const absenderSiegel = $derived(brief?.rivale ? rivalenSiegel(brief.rivale.id) : null);
+  /** Siegel am Fuß der Alltagspost: Rivalen siegeln mit dem ihres Gestüts, das Festkomitee rot; private Briefe tragen keines. */
+  const absenderSiegel = $derived<SiegelName | null>(brief?.rivale ? rivalenSiegel(brief.rivale.id) : art?.rotesSiegel ? 'siegel-rot' : null);
   /** Wiederkehrende Briefabsender mit eigenem Porträt (Daten statt Fallunterscheidung). */
   const ABSENDER_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
     'Odila vom Bergsee': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
@@ -191,7 +193,7 @@
 {/snippet}
 
 {#if brief}
-  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag eigenes-siegel' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} portraet={absenderPortraet ? briefPortraet : undefined} onschliessen={schliessen}>
+  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag gesiegelt' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} portraet={absenderPortraet ? briefPortraet : undefined} onschliessen={schliessen}>
     {#snippet briefkopf()}
       {#if amtlich}
         <Siegel groesse="3.2rem" baender={false} />
@@ -293,7 +295,7 @@
                 <li>
                   <DrachenKopf aussehen={drachenAussehen(s, k.drachenId)} groesse={44} />
                   <span><strong>{k.rufname}</strong><br /><span class="klein leise">{k.art}</span></span>
-                  <Aktionsknopf grund={k.grund} onclick={() => liefere(a.id, k.drachenId)}>Liefern</Aktionsknopf>
+                  <Aktionsknopf art={auftrag.kandidaten.length === 1 ? '' : 'leise'} grund={k.grund} onclick={() => liefere(a.id, k.drachenId)}>Liefern</Aktionsknopf>
                 </li>
               {/each}
             </ul>
@@ -342,7 +344,7 @@
     {/if}
     {#snippet fuss()}
       {#if absenderSiegel && !amtlich && !urkunde}
-        <span class="absender-siegel" data-briefsiegel={brief.rivale?.id}><Siegel siegel={absenderSiegel} groesse="100%" /></span>
+        <span class="absender-siegel" data-briefsiegel={absenderSiegel}><Siegel siegel={absenderSiegel} groesse="100%" /></span>
       {/if}
       {#if inDerLinie && (schlupf?.drache || tierBild)}
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId: inDerLinie.id })}><Piktogramm name="buch" /> Im Zuchtbuch</button>
@@ -355,7 +357,7 @@
       {#if urkundenFesttag}{@const festtagId = urkundenFesttag}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } })}>Preisverleihung</button>{/if}
       {#if art?.namenHinweis}
         {#each unbenannt.slice(0, 3) as d (d.id)}
-          <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>
+          <button class="knopf" class:leise={unbenannt.length > 1} type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>
         {/each}
       {/if}
       {#if art?.anschlagbrett}<button class="knopf leise" type="button" onclick={() => { oberflaeche.betrete('stadt'); oberflaeche.oeffne({ art: 'anschlagbrett' }); }}>Zum Anschlagbrett</button>{/if}
@@ -375,7 +377,7 @@
     gap: 0.35rem;
     color: var(--tinte-leise);
   }
-  /* Siegel des Absenders an der Stelle des roten Siegels der Alltagspost (spiel.css, `.fenster.alltag .fenster-fuss`) */
+  /* Den Platz links im Fuß hält spiel.css frei (`.fenster.alltag.gesiegelt .fenster-fuss`) */
   .absender-siegel {
     position: absolute;
     left: 0;

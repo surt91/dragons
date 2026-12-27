@@ -1,8 +1,8 @@
 # 0022 – Trainingsplatz und Meistertechniken: Anlagen als Ort, Übungsläufe ohne Lohn, Meistertechniken vom Coach
 
-- Status: angenommen (Richtung vom Auftraggeber am 2026-11-15 entschieden, „wie empfohlen“ zur Vorlage „Trainingsplatz und weitere Techniken“, Zuschnitt „Mittel“); im Kern umgesetzt. Die Einzelheiten unter „Vorläufig, abzunehmen“ warten auf seinen Spieltest.
+- Status: angenommen (Richtung vom Auftraggeber am 2026-11-15 entschieden, „wie empfohlen“ zur Vorlage „Trainingsplatz und weitere Techniken“, Zuschnitt „Mittel“); im Kern umgesetzt. Die Einzelheiten unter „Vorläufig, abzunehmen“ hat er am 2026-12-26 abgenommen (Abnahmeliste, Block C).
 - Datum: 2026-11-15
-- Geändert durch: [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md), [ADR 0039](0039-training-getrennt-vom-futter.md), [ADR 0044](0044-bodenrennen-ohne-tore.md) – was dort entschieden ist, gilt vor diesem ADR
+- Geändert durch: [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md), [ADR 0039](0039-training-getrennt-vom-futter.md), [ADR 0044](0044-bodenrennen-ohne-tore.md) – was dort entschieden ist, gilt vor diesem ADR, [ADR 0060](0060-techniken-ohne-grenze.md) (keine Technikplätze mehr)
 - Ergänzt: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Techniken an besonderen Tagen), [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (Minispiele als seltene Höhepunkte), [ADR 0021](0021-anschauliche-wertung.md) (Wertung aus dem Minispiel, Bezugsläufe)
 - Betrifft: [Wirtschaft und Progression](../systeme/wirtschaft-und-progression.md#gestüt-ausbau), [Aufzucht](../systeme/aufzucht.md#training), [Drachenleben](../systeme/drachenleben.md#laufbahn-und-erfahrung), [Wettbewerbe](../systeme/wettbewerbe.md#coaches), [Raumansichten](../oberflaeche/raumansichten.md), [Roadmap](../roadmap.md) Phase 5 „Trainingsplatz mit Anlagen; weitere Techniken“
 

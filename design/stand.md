@@ -2,25 +2,23 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten nach den Regeln für Arbeitsdokumente in [AGENTS.md](../AGENTS.md#aufbau).
 
-Stand: 2026-12-24. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
+Stand: 2026-12-27. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
 
 ## Gerade in Arbeit
 
-- **Dies ist der Probe-Branch `post-1.0/integration`**, nicht `main`: acht Post-1.0-Features zusammengeführt (ADR 0049–0056), je Feature ein eigener Branch `post-1.0/…`. Nicht gepusht; nach `main` erst nach 1.0 und Abnahme. Kleine Korrekturen kommen auf den Feature-Branch und werden hierher gemergt.
-- Vor 1.0 bleibt der Spielstand bei Version 7. Kommt das hier erst nach dem Einfrieren von `version-7.json` dazu, sind alle neuen Felder optional und brauchen keine Migration.
+- **Labor-Bilder (Auftraggeber 2026-12-26):** Acht Geräte neu, Papierreste an Figuren und Porträts gelöst. Offen: Werkecke (Esse, Rückwand, Pfosten), Resonator, vier Figuren, Porträt Wolkenweid; Prompts oben in der [Bilderliste](grafik/bilder-offen.md), Rohbilder lokal unter `input/*-2026-12-26/`.
+
+- **Vorgezogene Features (Auftraggeber 2026-12-27):** ADR 0049 und 0051–0056 sind eingebaut. Der Auftraggeber nimmt sie ab ([Block G](abnahme-1-0-devserver.md)); Befunde danach umsetzen. Echtzeit-Kampf und Fotomodus bleiben auf ihren Zweigen `post-1.0/…`.
 
 ## Hier weitermachen
 
-1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (P7) und [Abnahme im Devserver](abnahme-1-0-devserver.md).
-2. **Offene Bilder:** [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand).
-3. **Abschluss:** Alle Funktionen vor 1.0 sind umgesetzt, Chromium- und Firefox-Lauf grün (2026-12-24). Offen: Befunde der Abnahme umsetzen, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).
+1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: E3 und Block G) aufnehmen und umsetzen.
+2. **Offene Bilder** (Pflicht vor 1.0, [Roadmap](roadmap.md)): [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand).
+3. **Abschluss:** Offen nach den Punkten oben: Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teile 1–3 abgenommen am 2026-12-11, offen dort nur der Raumumbau im Atelier, seit 2026-12-11 mit freierem Verfahren); lokale Bildliste `packages/app/screenshots/zur-abnahme-2026-12-11.md` (K und H abgenommen am 2026-12-11; offen nur Teil G ohne Bild). Bildliste `zur-abnahme-2026-12-14.md` und Bildbogen Q1–Q9 `zur-abnahme-2026-12-15-proben.md` vollständig abgenommen (Brandung Q9 am 2026-12-16).
-- **Post-1.0 zur Abnahme (2026-12-25):** Zahlen und Texte in ADR 0049–0056; Fragen zum Fotomodus auf `post-1.0/fotomodus` (`design/vorschlaege/fotomodus.md`).
-- **Neu zur Abnahme (2026-12-24):** Schwellen, Name und Brieftext der Ehrengäste ([ADR 0047](entscheidungen/0047-ehrengast-der-koeniglichen-liga.md)), Einzelheiten der eigenen Zuchtziele ([ADR 0048](entscheidungen/0048-eigene-zuchtziele.md)).
-- **Spieltest:** Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
+- **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (E3 und die vorgezogenen Features, Block G; der frühere Spieltest ist abgenommen). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
 
 Offene Balancefragen (Spieltest-Feinabstimmung, Spätspiel-Gold): [Balancing](balancing.md), [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md), [Wettbewerbe](beobachtungen/wettbewerbe.md).

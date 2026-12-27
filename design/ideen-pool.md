@@ -31,7 +31,7 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 ## Aus dem Konzept-Review (2026-11-06)
 
 - **Erbgelehrte als Schlussfolgerungsmaschine**: Statt nur Gene zu enthüllen, berechnet sie aus Stammbaum und Aussehen Wahrscheinlichkeiten für unbekannte Allele (Bayes über den Stammbaum). Damit unterscheiden sich Wissenschaftler qualitativ von Geräten. Aufwand: hoch.
-- **Szenario-/Rätselmodus**: vorgegebenes Start-Gestüt und ein Ziel in N Jahren („Züchte einen weißen Vierhörner“). Dient zugleich als Tutorial-Leiter und als Endgame-Inhalt. → in der [Roadmap](roadmap.md), nach 1.0.
+- **Szenario-/Rätselmodus**: vorgegebenes Start-Gestüt und ein Ziel in N Jahren („Züchte einen weißen Vierhörner“). Dient zugleich als Tutorial-Leiter und als Endgame-Inhalt. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
 - **Lebendes Rassebuch**: Standards driften mit den Moden; geschlossene Zuchtbücher erzeugen Inzuchtdruck und erfordern beantragte Einkreuzprogramme.
 - ~~**Vermächtnis**~~ → übernommen in [Drachenleben](systeme/drachenleben.md#alter-abschied-und-vermächtnis).
 - **New Game+**: Die eigene anerkannte Rasse wird in der nächsten Partie zur Wildpopulation oder Grundart.
@@ -42,7 +42,7 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 - **Ausrüstung am Drachen**: Geschirr, Sattel, Schauschmuck als Sprites am Skelett; eingefärbt wie die Teile.
 - ~~**Gestütswappen**~~: zu Beginn Farben und Symbol wählen; erscheint auf Bannern, Briefsiegeln und Rosetten. → umgesetzt mit die Gründungsurkunde ([Spielstart](systeme/spielstart.md#gründungsurkunde)); siehe auch das eigene Siegel unten.
 - **Zeitung**: Der „Drachenkurier“ berichtet wöchentlich über Turniere, Moden und Rivalen – auch über Drachen aus eigener Zucht. Nachrichten über die eigene Nachzucht kommen inzwischen als Schlupfbriefe und Briefe der Halter ([ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md)); die Zeitung selbst bleibt eine Idee.
-- **Besuch**: Rivalen, die Gräfin oder Kinder aus dem Dorf besuchen das Gestüt und wollen einen bestimmten Drachen sehen. → in der [Roadmap](roadmap.md), nach 1.0.
+- **Besuch**: Rivalen, die Gräfin oder Kinder aus dem Dorf besuchen das Gestüt und wollen einen bestimmten Drachen sehen. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
 - **Fotoalbum**: Schnappschüsse besonderer Momente (erster Sieg, Schlupf) für das Lebensbuch. → teilweise geplant: Momente und die erste Schleife hängen an der [Erinnerungswand](systeme/trophaeenzimmer.md#trophäenzimmer-als-ort).
 - **Wunschbilder mit Bezug zum Spiel**: Die Malerin schlägt von sich aus Motive vor, wenn etwas Besonderes passiert („Darf ich Glimmers ersten Sieg malen?“).
 - **Galerie-Abend**: Ab der Ausbaustufe Galerie lädt man Rivalen und Gäste zur Ausstellung ein; rein kosmetisches Ereignis mit Briefen und Kommentaren.
@@ -83,7 +83,35 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 Vorschläge des Agenten, nach Nutzen geordnet:
 
-- **Eigener Festtag auf dem Gestüt:** Einmal im Jahr lädt das Gestüt ein: Disziplin, Preisgeld und Gäste wählen, Rivalen kommen zu Besuch. Gibt dem Spätspiel ein Ziel und dem Gold einen Zweck, mit Räumen, Rivalen und Minispielen, die es schon gibt. → in der [Roadmap](roadmap.md), nach 1.0.
-- **Zuchttausch mit Rivalen:** ein Ei gegen ein Ei, abhängig vom Verhältnis. Frisches Blut mit Geschichte statt aus dem Katalog. → in der [Roadmap](roadmap.md), nach 1.0.
-- **Gestütschronik:** zum Jahresende eine Doppelseite mit Geburten, Abschieden, Siegen und schönsten Momenten. Vieles davon steht schon in den Lebensbüchern. → in der [Roadmap](roadmap.md), nach 1.0.
-- **Mehrere Gestüte nebeneinander:** benannte Plätze für Spielstände. Die automatischen Sicherungen decken bisher nur das Zurückholen ab. → in der [Roadmap](roadmap.md), nach 1.0.
+- **Eigener Festtag auf dem Gestüt:** Einmal im Jahr lädt das Gestüt ein: Disziplin, Preisgeld und Gäste wählen, Rivalen kommen zu Besuch. Gibt dem Spätspiel ein Ziel und dem Gold einen Zweck, mit Räumen, Rivalen und Minispielen, die es schon gibt. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
+- **Zuchttausch mit Rivalen:** ein Ei gegen ein Ei, abhängig vom Verhältnis. Frisches Blut mit Geschichte statt aus dem Katalog. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
+- **Gestütschronik:** zum Jahresende eine Doppelseite mit Geburten, Abschieden, Siegen und schönsten Momenten. Vieles davon steht schon in den Lebensbüchern. → umgesetzt, mit 1.0 ([Roadmap](roadmap.md)).
+- **Mehrere Gestüte nebeneinander:** benannte Plätze für Spielstände. Die automatischen Sicherungen decken bisher nur das Zurückholen ab. → umgesetzt, vorgezogen vor 1.0 (Auftraggeber 2026-12-26, [ADR 0050](entscheidungen/0050-mehrere-gestuete.md)).
+
+## Vorhaben der Jahreszeit (2026-12-26)
+
+Aus dem Gespräch mit dem Auftraggeber zu G7 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md). Gewünscht sind ein Vorhaben je Jahreszeit und Angebote, die mit der Jahreszeit wechseln; → in der [Roadmap](roadmap.md), nach 1.0. Den Entwurf hat der Auftraggeber am 2026-12-26 abgenommen, auch dass Pflegen und Spielen entfallen.
+
+**Ablauf:** Zu Beginn der Jahreszeit hält das Spiel an und zeigt vier Vorhaben: zwei feste und zwei der Jahreszeit. Der Spieler wählt eines, meist mit einem Drachen. Am Ende kommt ein kleiner Moment oder Brief dazu.
+
+| Zeit | Vorhaben | Wirkung |
+|---|---|---|
+| immer | Kennenlernen | deckt eine Eigenheit oder Vorliebe eines Drachen sicher auf |
+| immer | Wanderzeit | ein besonderer Tag mehr für Ausflüge |
+| Frühling | Kinderstube | die Jungen werden stärker geprägt |
+| Frühling | Frühjahrsputz | etwas Glanz für den ganzen Stall |
+| Sommer | Badetage | viel Bindung mit einem Drachen, mehr bei Vorliebe Schwimmen |
+| Sommer | Flugsommer | Training eines Drachen wirkt stärker, mehr bei Vorliebe Fliegen |
+| Herbst | Große Schau | viel Glanz und Präsentation für einen Drachen |
+| Herbst | Spurensuche | ein Drache führt zu einer noch nicht erlebten Ausflugsszene, mehr bei Vorliebe Graben; passt zur Andeutung aus G6 |
+| Winter | Geschichten am Feuer | etwas Bindung für alle |
+| Winter | Winterbesuch | Wiedersehen mit einem vermittelten Drachen bei seinem Halter, mit Andenken; erst wenn es einen gibt. Der Besuch kann in die Gestütschronik |
+
+- **Festvorbereitung** kommt mit dem eigenen Festtag dazu und ersetzt in der Jahreszeit davor ein Vorhaben.
+- **Umfang:** Einträge in einer Tabelle. Zuerst die beiden festen und je Jahreszeit das erste, die übrigen nach einer Langzeit-Probe. Kein Vorhaben darf immer das beste sein.
+- **Pflegen und Spielen entfallen** samt den fünf Plätzen, in derselben Änderung wie die Vorhaben. Ihre Wirkungen brauchen Ersatz:
+  - Glanz und Grundstimmung: Das Personal pflegt alle Drachen von selbst; ein Teil des Glanzes kommt aus „Große Schau“ und „Frühjahrsputz“.
+  - Bindung: Sie wächst durch gemeinsam Erlebtes (eigene Starts, Ausflüge, Technik, Vorhaben), je Anlass mehr als heute. Der wöchentliche Verfall (`BINDUNG.verfallJeWoche`) entfällt.
+  - Eigenheiten und Vorlieben: „Kennenlernen“ und die Beobachtungen des Personals. Die Prägung der Jungen durch Zuwendung übernimmt „Kinderstube“, mit einem Grundwert für alle.
+  - Bürste und Ball in der Box bleiben als kleine Geste ohne Wert.
+- **Prüfen:** In der Langzeit-Probe muss die Haltung „Bindung“ das Seelenband und den Weg zum Ehrengast etwa so schnell erreichen wie heute.

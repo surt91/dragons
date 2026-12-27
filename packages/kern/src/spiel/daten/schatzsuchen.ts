@@ -14,7 +14,7 @@
  * - Die Hinweise der Karte kommen aus Gegenständen (Kartenstücke, sicher, wenn sie ein Schritt bringt) und Gerüchten
  *   (Zusatz). Mit allen ist die Stelle eindeutig.
  *
- * Inhalte, Namen und Texte sind vorläufig und vom Auftraggeber abzunehmen.
+ * Inhalte, Namen und Texte hat der Auftraggeber am 2026-12-26 abgenommen.
  */
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import {
@@ -73,7 +73,7 @@ const grabung = (gefunden: string, misslungen: string): AusflugWahlDef => ({
 });
 
 /**
- * Die Schatzsuchen (vorläufig, abzunehmen): vier, je eine Stufe der Seltenheit, über die Ziele verteilt. Die Krone der
+ * Die Schatzsuchen: vier, je eine Stufe der Seltenheit, über die Ziele verteilt. Die Krone der
  * Nebelinseln führt über zwei Ziele und verlangt das Reiten.
  */
 export const SCHATZSUCHEN = {

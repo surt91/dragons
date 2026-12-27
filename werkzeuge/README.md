@@ -17,6 +17,10 @@ Regeln: [`AGENTS.md`](AGENTS.md). Jeder Unterordner hat eine eigene README mit s
 
 `werkzeuge/siegel/siegel.py` malt die Wachssiegel der Rivalen über den lokalen Bildserver; die Aufträge stehen als Tabelle im Skript. Verfahren: [`siegel/README.md`](siegel/README.md).
 
+## Sprachaufnahmen (`stimmen/`)
+
+`werkzeuge/stimmen/stimmen.sh <auftrag.json> <zielordner>` entwirft Stimmen und spricht Texte mit Qwen3-TTS auf dem Rechenserver, ohne die Bilderzeugung zu stören. Verfahren und Fallen: [`stimmen/README.md`](stimmen/README.md), Ablauf: Skill `sprachaufnahmen`.
+
 ## Leistung messen (`leistung/`)
 
 `node werkzeuge/leistung/messen.mjs` fährt feste Szenen im Browser (CPU-Profil, Spur, Grafikspeicher, Netz), das Bundle und mit `--nur kern` die langsamsten Tests und die Langzeit-Probe unter `--cpu-prof`; Kennzahlen als JSON und Tabelle in `werkzeuge/leistung/ergebnis/`. Verfahren, Vorher/Nachher und Fallen: [`leistung/README.md`](leistung/README.md).
@@ -89,4 +93,5 @@ Fallen:
 - **Nie gegen die Uhr:** Die Tests warten auf `data-…`-Haken und Zustände (`data-vorladen`, `data-raum`, `data-bereit`, `data-bild`, `data-angehalten` …); wo eine Verzögerung der App selbst zu prüfen ist (Erklärzettel), steuert der Test die Uhr der Seite (Playwright `clock`). Zeitgrenzen sind nur Notbremsen und wachsen mit Software-Rendering.
 - **Die Oberflächenprüfung ist rot**, sobald sie einen neuen Befund hat (angeschnittene Zeile, Linie durch Schrift, Kontrast unter 4,5 : 1 …). Gewollte Abweichungen stehen mit Grund und Datum in `ERWARTET` in `packages/app/pruefung/oberflaeche/fenster.ts` und zählen nicht; tritt einer nicht mehr auf, steht ein „Hinweis:“ im Bericht – dann den Eintrag löschen. Offene Befunde stehen in `design/beobachtungen/` (meist `oberflaeche-und-texte.md`).
 - **Firefox** (`--firefox`) prüft dieselben Tests; Abweichungen, die echte Unterschiede im Spiel zeigen, kommen nach `design/beobachtungen/`. WebKit wird nie eingerichtet.
-- **CI:** Der Job `browser` in `.github/workflows/ci.yml` fährt nach Pushes auf `main` nur den Rauchtest (Tests mit dem Tag `@rauch` im Durchspieltest) mit Chromium und SwiftShader. Alles Übrige prüft nur die Abschlussprüfung; was zum Rauchtest gehört, steht am Kopf von `packages/app/pruefung/durchspiel.pw.ts`.
+- **CI:** Der Job `browser` in `.github/workflows/ci.yml` fährt nach Pushes auf `develop` und `main` nur den Rauchtest (Tests mit dem Tag `@rauch` im Durchspieltest) mit Chromium und SwiftShader. Alles Übrige prüft nur die Abschlussprüfung; was zum Rauchtest gehört, steht am Kopf von `packages/app/pruefung/durchspiel.pw.ts`.
+- **Release:** `.github/workflows/release.yml` macht aus einem Merge auf `main` ein Release ([ADR 0057](../design/entscheidungen/0057-zweige-und-releases-ab-1-0.md)); Nummer und Änderungsliste kommen aus `werkzeuge/release/release.mjs` (`pruefe`, `aenderungen`).

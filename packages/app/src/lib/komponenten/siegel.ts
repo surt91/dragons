@@ -1,5 +1,6 @@
 /**
- * Wachssiegel der Briefe und Urkunden (`Siegel.svelte`): rot für Verband und Festkomitee, gold für Ehrungen und je
+ * Wachssiegel der Briefe und Urkunden (`Siegel.svelte`): rot für Verband und Festkomitee, gold für Ehrungen des
+ * Verbands, das Königshaus mit der Krone (`HOF_SIEGEL`) und je
  * Rivale mit Züchter ein eigenes, das seine Briefe siegelt (ADR 0027, Nachtrag 2026-11-17). Alle liegen als gemalte
  * Bilder in `stil/papier/siegel-*.webp` mit Herkunft daneben (Siegel der Rivalen: `werkzeuge/siegel/`).
  */
@@ -72,6 +73,12 @@ export function eigeneBaenderUrl(): string {
 export const EIGENE_BREITE = 320;
 /** Höhe der Bänder-Leinwand bei `EIGENE_BREITE` (ein Test gleicht sie mit der Herkunft der Datei ab). */
 export const EIGENE_BAENDER_HOEHE = 416;
+
+/**
+ * Siegel des Königshauses (Einladung an den Hof): Krone in blauem Wachs mit goldenem Band, gezeichnet wie die Siegel
+ * der Gestüte. Das goldene Siegel mit dem Drachenkopf gehört dem Verband.
+ */
+export const HOF_SIEGEL: Wappen = { feld: 'blau', figur: 'gold', symbol: 'krone' };
 
 /** Dateien des Siegels zu einem Wappen (für das Vorladen in Stufe 2: nur das gewählte, nicht alle). */
 export function eigenesSiegelUrls(wappen: Wappen): string[] {

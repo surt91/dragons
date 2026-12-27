@@ -80,7 +80,7 @@ function geschluepfte(stand: Spielstand, jahr: number, ort: 'hof' | 'halter'): D
 }
 
 /** Die Zahlen eines Jahres, soweit der Stand sie noch hergibt; vollständig nur, solange das Archiv noch nichts vom Jahr entfernt hat. */
-function gezaehlt(stand: Spielstand, jahr: number): Omit<ChronikEintrag, 'ruf'> {
+function gezaehlt(stand: Spielstand, jahr: number): Omit<ChronikEintrag, 'ruf' | 'gold'> {
   return {
     jahr,
     geburten: geschluepfte(stand, jahr, 'hof').length,
@@ -90,13 +90,13 @@ function gezaehlt(stand: Spielstand, jahr: number): Omit<ChronikEintrag, 'ruf'> 
 }
 
 /**
- * Wochenablauf, vor dem Archiv: In der ersten Woche eines Jahres hält der Stand die Zahlen des alten fest. Sonst
+ * Wochenablauf, nach der Abrechnung und vor dem Archiv: In der ersten Woche eines Jahres hält der Stand die Zahlen des alten fest. Sonst
  * derselbe Stand. Gekappt auf `CHRONIK.jahreMax` Jahre.
  */
 export function mitChronikEintrag(stand: Spielstand): Spielstand {
   const { jahr, wocheImJahr } = kalender(stand.woche);
   if (wocheImJahr !== 1 || jahr === 1) return stand;
-  const eintrag: ChronikEintrag = { ...gezaehlt(stand, jahr - 1), ruf: stand.gestuet.ruf };
+  const eintrag: ChronikEintrag = { ...gezaehlt(stand, jahr - 1), ruf: stand.gestuet.ruf, gold: Math.round(stand.gestuet.geld) };
   return { ...stand, chronik: [...(stand.chronik ?? []).filter((e) => e.jahr !== eintrag.jahr), eintrag].slice(-CHRONIK.jahreMax) };
 }
 

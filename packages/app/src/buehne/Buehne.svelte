@@ -8,7 +8,8 @@
   Über allem liegt, wo der Raum eine hat, seine Einlage (einlagen.ts), etwa das Ziehen im Trophäenzimmer.
 
   Treffertest über die Alphamaske der Bilder bzw. Polygone; Statuszeile und Mauszeiger folgen dem Ziel. Taste H hebt
-  alle Hotspots hervor. Für Tastatur und Bildschirmleser liegt über jedem Hotspot ein unsichtbarer Knopf (Tab, Enter),
+  alle Hotspots hervor. In Räumen mit Ausbau ist auch der Titel ein Hotspot (`szene.titelHotspot`).
+  Für Tastatur und Bildschirmleser liegt über jedem Hotspot ein unsichtbarer Knopf (Tab, Enter),
   zusammen eine Liste „Dinge im Raum“.
 -->
 <script lang="ts">
@@ -17,23 +18,26 @@
   import Requisite from './Requisite.svelte';
   import Figur from './Figur.svelte';
   import SchattenEbenen from './SchattenEbenen.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { bildSchatten, maskenEbene, objektEbene, requisitSchatten, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
   import { bildMaske } from './masken.ts';
   import { bildUrl, scharfeBildUrl } from '../raeume/bildquellen.ts';
   import {
-    type Alphamaske, type Lage, type Rechteck, beschriftungGroesse, figurRahmenGeschaetzt, objektRahmen, objektZ,
+    type Alphamaske, type Lage, type Rechteck, LESEGRENZE, figurRahmenGeschaetzt, objektRahmen, objektZ, setzeBeschriftung,
     polygonRahmen, sucheTreffer,
   } from '../raeume/geometrie.ts';
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
   import { BUEHNE } from '../raeume/typen.ts';
   import { begrenzeBlick as begrenzen, blickFuer as blickFuerSicht, blickGrenzen, randRichtung as randRichtungSicht, reserveSeiten, wandert } from '../lib/komponenten/buehnenpassung.ts';
-  import type { Aktion } from '../lib/fenster.ts';
+  import type { Aktion, RaumId } from '../lib/fenster.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
   import { EINLAGEN } from './einlagen.ts';
 
   interface Props {
     szene: Szene;
+    /** Parameter der Route (Box: der Drache). */
+    parameter?: string;
     /** CSS-Pixel je Bühnenpixel (für die Pixeldichte der Drachenbilder). */
     skala: number;
     onaktion: (a: Aktion) => void;
@@ -50,11 +54,13 @@
     tutorialZiel?: (aktion: Aktion) => boolean;
   }
 
-  let { szene, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite, ruht = false, tutorialZiel }: Props = $props();
+  let { szene, parameter, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite, ruht = false, tutorialZiel }: Props = $props();
 
   /** Seitenreserve des Raumbilds (Bühnenpixel links und rechts über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
   const reserve = $derived(szene.variante.seitenreserve ?? 0);
   const reserveLinks = $derived(reserveSeiten(reserve).links);
+  /** Kleinste Schrift der Bühne in Bühnenpixeln (im Stil: `--schrift-mindestens`). */
+  const lesegrenze = $derived(LESEGRENZE / skala);
   // Nur Panoramen (Kern breiter als 1600) wandern; die Seitenreserve ist Zierde: Räume ohne Panorama stehen mittig,
   // ohne Schiebepfeile und ohne Scrollen, und zeigen von der Reserve so viel, wie das Format hergibt.
   const kernPanorama = $derived(szene.breite > BUEHNE.breite);
@@ -62,7 +68,7 @@
   const maxBlick = (breite: number): number => blickGrenzen(breite, reserve, sicht).max;
   const minBlick = (breite: number): number => blickGrenzen(breite, reserve, sicht).min;
   const randRichtung = (x: number, breite: number): -1 | 0 | 1 => (breite > BUEHNE.breite ? randRichtungSicht(x, breite, reserve, sicht) : 0);
-  const blickFuer = (b: number, x0: number, x1: number, breite: number): number => (breite > BUEHNE.breite ? blickFuerSicht(b, x0, x1, breite, reserve, sicht) : (breite - sicht) / 2);
+  const blickFuer = (b: number, x0: number, x1: number, breite: number, rand?: number): number => (breite > BUEHNE.breite ? blickFuerSicht(b, x0, x1, breite, reserve, sicht, rand) : (breite - sicht) / 2);
   const panorama = $derived(kernPanorama && wandert(szene.breite, reserve, sicht));
 
   let buehne = $state<HTMLElement | null>(null);
@@ -70,7 +76,7 @@
   /** Gemeldete Lagen der Figuren, mit dem Raum-Schlüssel (`ort|id`), damit alte Lagen beim Raumwechsel nicht zählen. */
   let lagen = $state.raw<Record<string, Lage>>({});
   let bildMasken = $state.raw<Record<string, Alphamaske | null>>({});
-  type Aktiv = { art: 'objekt' | 'flaeche' | 'schild'; id: string; hotspot: Hotspot };
+  type Aktiv = { art: 'objekt' | 'flaeche' | 'schild' | 'titel'; id: string; hotspot: Hotspot };
   let aktiv = $state.raw<Aktiv | null>(null);
   let richtung = $state<-1 | 0 | 1>(0);
   let blende = $state(false);
@@ -82,7 +88,7 @@
   const BLENDE_FRIST_MS = 6000;
 
   const dichte = $derived(Math.min(2.5, Math.max(1, Math.round(skala * Math.max(1, globalThis.devicePixelRatio || 1) * 2) / 2)));
-  const ort = $derived(`${szene.raum}|${szene.variante.id}|${szene.titel}`);
+  const ort = $derived(`${szene.raum}|${parameter ?? ''}|${szene.variante.id}|${szene.titel}`);
   const lageSchluessel = (id: string, raumOrt = ort): string => `${raumOrt}|${id}`;
   const figurenIds = $derived(szene.objekte.filter((o) => o.art === 'drache' || o.art === 'ei').map((o) => o.id));
   const fertigeFiguren = $derived(figurenIds.filter((id) => lageSchluessel(id) in lagen).length);
@@ -90,27 +96,59 @@
   const ladeProzent = $derived(figurenIds.length > 0 ? Math.max(0, Math.min(100, Math.round((fertigeFiguren / figurenIds.length) * 100))) : 100);
 
   /**
-   * Blick beim Betreten: Räume ohne Panorama mittig; im Panorama `?blick=` (0 … 1, nur der erste Raum), sonst die
-   * Mitte laut Raumdaten (`blickStart`), sonst beim ersten Raum der linke Rand und danach die Mitte.
+   * Blick beim Betreten: Räume ohne Panorama mittig; im Panorama `?blick=` (0 … 1, nur der erste Raum), sonst der
+   * Ausschnitt, mit dem man den Raum in dieser Sitzung verlassen hat, sonst die Mitte laut Raumdaten (`blickStart`),
+   * sonst beim ersten Raum der linke Rand und danach die Mitte. Wer aus einer Box kommt, sieht dabei immer deren Tür.
    */
   function anfangsBlick(erst: boolean): number {
     if (szene.breite <= BUEHNE.breite) return (szene.breite - sicht) / 2;
     const g = blickGrenzen(szene.breite, reserve, sicht);
     if (erst && startBlick !== undefined) return g.min + startBlick * (g.max - g.min);
+    const gemerkt = verlasseneBlicke.get(szene.raum);
+    if (gemerkt !== undefined) return gemerkt;
     if (szene.variante.blickStart !== undefined) return szene.variante.blickStart - sicht / 2;
     return erst ? g.min : (szene.breite - sicht) / 2;
   }
 
+  /** Je Panorama der Blick, mit dem man es verlassen hat; nur für diese Sitzung, nicht im Spielstand. */
+  const verlasseneBlicke = new Map<RaumId, number>();
+  type Aufenthalt = { readonly raum: RaumId; readonly parameter: string | undefined; readonly breite: number };
+  let hier: Aufenthalt | null = null;
+
+  /** Blick beim Betreten von `davor` aus; kam man aus der Box eines Drachen, ist seine Tür ganz im Bild. */
+  function blickBeimBetreten(davor: Aufenthalt | null): number {
+    const start = begrenzeBlick(anfangsBlick(davor === null), szene.breite);
+    if (davor?.parameter === undefined) return start;
+    const tuer = szene.flaechen.find(({ hotspot: { aktion: a } }) => {
+      switch (a.art) {
+        case 'raum': return a.raum === davor.raum && a.parameter === davor.parameter;
+        // die leere Box eines Drachen, der unterwegs ist: Ihre Tür öffnet den Steckbrief
+        case 'fenster': return a.fenster.art === 'steckbrief' && a.fenster.drachenId === davor.parameter;
+        case 'blaettern': return false;
+        default: return a satisfies never;
+      }
+    });
+    if (!tuer) return start;
+    const r = polygonRahmen(tuer.punkte);
+    return blickFuer(start, r.x0, r.x1, szene.breite, 0);
+  }
+
   // Raumwechsel: Blick zurücksetzen, Blende halten, bis alle Figuren der Szene ihr Standbild gemeldet haben
-  let ersterRaum = true;
   let blendeLauf = 0;
   $effect(() => {
     void ort;
     untrack(() => {
-      blick = begrenzeBlick(anfangsBlick(ersterRaum), szene.breite);
+      const davor = hier;
+      if (davor && davor.breite > BUEHNE.breite) verlasseneBlicke.set(davor.raum, blick);
+      hier = { raum: szene.raum, parameter, breite: szene.breite };
+      blick = blickBeimBetreten(davor);
       aktiv = null;
       richtung = 0;
-      if (!ersterRaum) {
+      // Beim Blättern bleibt der Pfeil unter Maus und Fokus, er nennt jetzt aber den nächsten Drachen
+      const unter = buehne?.querySelector<HTMLElement>('[data-buehne-schild][data-hotspot]:is(:hover, :focus)')?.dataset['buehneSchild'];
+      const schild = schilder.find((s) => s.id === unter);
+      if (schild) schildAktiv(schild, true);
+      if (davor) {
         blendeLauf++;
         const lauf = blendeLauf;
         const reduziert = bewegungReduziert();
@@ -131,7 +169,6 @@
           }
         }
       }
-      ersterRaum = false;
     });
   });
 
@@ -182,9 +219,10 @@
 
   // Raumtitel: weicht Namensschildern, Beschriftungen und Pfeilen aus (oben Mitte, oben links, oben rechts, unten
   // links, unten rechts, unten Mitte); er liegt nie über einem anderen Bedienelement der Bühne.
+  const schilder = $derived(szene.schilder.filter((s) => !s.nurMitHotspots || oberflaeche.hotspotsZeigen));
   let titelEl = $state<HTMLElement | null>(null);
   let titelLage = $state<{ x: number; y: number } | null>(null);
-  const HINDERNISSE = '[data-buehne-schild], [data-buehne-rosetten], [data-buehne-beschriftung], [data-buehne-platzhalter]';
+  const HINDERNISSE = '[data-buehne-schild], [data-buehne-rosetten], [data-buehne-beschriftung], [data-buehne-platzhalter], [data-buehne-pfeil]:not([data-ende])';
   function titelPlatzieren(): void {
     if (!buehne || !titelEl) return;
     const b = buehne.getBoundingClientRect();
@@ -199,12 +237,6 @@
     const imBild = (r: DOMRect) => ({ x0: (r.left - b.left) / s, y0: (r.top - b.top) / s, x1: (r.right - b.left) / s, y1: (r.bottom - b.top) / s });
     const hindernisse = [...buehne.querySelectorAll<HTMLElement>(HINDERNISSE)].map((e) => imBild(e.getBoundingClientRect()))
       .filter((r) => r.x1 > 0 && r.x0 < sicht && r.x1 - r.x0 > 0);
-    // Pfeilspitzen der Panoramen (mittig am Rand)
-    for (const p of buehne.querySelectorAll<HTMLElement>('[data-buehne-pfeil]:not([data-ende])')) {
-      const r = imBild(p.getBoundingClientRect());
-      const m = (r.y0 + r.y1) / 2;
-      hindernisse.push({ ...r, y0: m - 34, y1: m + 34 });
-    }
     const rand = 12;
     const unten = BUEHNE.hoehe - rand - h;
     // Mitte oben: wo die Raumdaten sie wollen (Welt-x, `titelMitte`), sonst die Mitte des Ausschnitts
@@ -222,6 +254,7 @@
     void blick;
     void skala;
     void szene;
+    void schilder;
     let n = 0;
     // nach dem Aufbau (Schilder, Bilder mit Beschriftung) und wenn spät geladene Bilder die Lage ändern
     const lauf = () => {
@@ -319,7 +352,12 @@
       oberflaeche.status = richtung < 0 ? 'Nach links blicken' : 'Nach rechts blicken';
       return;
     }
-    if ((e.target as HTMLElement).closest?.('[data-buehne-schild][data-hotspot]')) return;
+    const ziel = e.target as HTMLElement;
+    if (ziel.closest?.('[data-buehne-schild][data-hotspot]')) return;
+    if (ziel.closest?.('[data-buehne-titel][data-hotspot]')) {
+      titelAktiv(true);
+      return;
+    }
     const t = sucheTreffer(ziele, flaechenZiele, p[0] + blick, p[1], szene.masken);
     setzeAktiv(t ? { art: t.art, id: t.ziel.id, hotspot: t.ziel.hotspot! } : null);
   }
@@ -333,6 +371,22 @@
     if (editor || !aktiv) return;
     if ((e.target as HTMLElement).closest?.('[data-buehne-schild][data-hotspot], [data-buehne-hotspots]')) return;
     onaktion(aktiv.hotspot.aktion);
+  }
+
+  /** Blick um einen festen Schritt schieben (Bühnenpixel): Pfeiltasten und Tippen auf ein Pfeilschild. */
+  function schieben(nach: -1 | 1): void {
+    blick = begrenzeBlick(blick + nach * 320, szene.breite);
+  }
+
+  /**
+   * Die Pfeilschilder am Rand sehen aus wie die Blätterpfeile der Box, also schiebt auch ein Klick. Unter der Maus
+   * gleitet der Blick schon (der Klick setzt ihn höchstens wieder in Gang), ein Finger schiebt um einen Schritt.
+   */
+  function pfeilKlicken(e: MouseEvent, nach: -1 | 1): void {
+    e.stopPropagation();
+    if (editor) return;
+    if (richtung) scrollen();
+    else schieben(nach);
   }
 
   let takt = 0;
@@ -371,7 +425,7 @@
     if ((e.target as HTMLElement).closest?.('input, textarea, select')) return;
     if (panorama && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
-      blick = begrenzeBlick(blick + (e.key === 'ArrowLeft' ? -320 : 320), szene.breite);
+      schieben(e.key === 'ArrowLeft' ? -1 : 1);
     }
   }
 
@@ -390,6 +444,19 @@
     if (!s.hotspot) return;
     setzeAktiv(an ? { art: 'schild', id: s.id, hotspot: s.hotspot } : null);
   }
+
+  const titelHotspot = $derived(editor ? undefined : szene.titelHotspot);
+
+  function titelAktiv(an: boolean): void {
+    setzeAktiv(an && titelHotspot ? { art: 'titel', id: 'titel', hotspot: titelHotspot } : null);
+  }
+
+  function titelKlicken(e: MouseEvent): void {
+    if (!titelHotspot) return;
+    e.stopPropagation();
+    const { text, aktion } = titelHotspot;
+    oberflaeche.vomSpieler(text, () => onaktion(aktion));
+  }
 </script>
 
 <svelte:window onkeydown={taste} />
@@ -403,6 +470,7 @@
   class:panorama
   class:ruht
   style:width="{sicht}px"
+  style:--schrift-mindestens="{lesegrenze}px"
   class:editor
   data-zeiger={zeiger}
   data-buehne
@@ -471,9 +539,8 @@
                 style:width="{fb}px"
                 style:height="{fh}px"
                 style:rotate="{t.drehung ?? 0}deg"
-                style:font-size="{beschriftungGroesse(t, fb, fh)}px"
               >
-                {#each t.zeilen as z, i (i)}<span class:gross={z.gross} style:font-size={z.groesse ? `${z.groesse}em` : undefined}>{z.text}</span>{/each}
+                {#each setzeBeschriftung(t, fb, fh, lesegrenze) as z, i (i)}<span class:gross={z.gross} style:font-size="{z.groesse}px">{z.text}</span>{/each}
               </div>
             {/if}
           </div>
@@ -538,18 +605,19 @@
     </svg>
 
     <div class="ebene schilder">
-      {#each szene.schilder as s (s.id)}
+      {#each schilder as s (s.id)}
         <svelte:element
           this={s.hotspot ? 'button' : 'div'}
           type={s.hotspot ? 'button' : undefined}
           class="schild {s.art ?? 'messing'}"
           class:aktiv={istAktiv('schild', s.id)}
-          data-buehne-schild
+          data-buehne-schild={s.id}
           data-hotspot={s.hotspot ? '' : undefined}
           aria-label={s.hotspot?.text}
           style:left="clamp(calc(var(--sicht-seite, 0px) + 90px), {s.x}px, calc(var(--welt-breite) - var(--sicht-seite, 0px) - 90px))"
           style:top="clamp(calc(var(--sicht-oben, 0px) + 36px), {s.y}px, calc(900px - var(--sicht-unten, 0px) - 36px))"
           role={s.hotspot ? undefined : 'presentation'}
+          aria-hidden={s.nurMitHotspots}
           onpointerenter={() => schildAktiv(s, true)}
           onpointerleave={() => schildAktiv(s, false)}
           onfocus={() => schildAktiv(s, true)}
@@ -559,7 +627,8 @@
             if (s.hotspot && !editor) onaktion(s.hotspot.aktion);
           }}
         >
-          <span class="schild-text">{s.text}</span>
+          {#if s.zeichen}<Piktogramm name={s.zeichen} />{/if}
+          {#if s.text}<span class="schild-text">{s.text}</span>{/if}
           {#if s.klein}<small>{s.klein}</small>{/if}
           {#if s.rosetten?.length}
             <span class="rosetten" data-buehne-rosetten aria-hidden="true">
@@ -627,15 +696,19 @@
   {#if panorama}
     {@const linksEnde = blick <= minBlick(szene.breite)}
     {@const rechtsEnde = blick >= maxBlick(szene.breite)}
-    <div class="buehne-pfeil links" class:aktiv={richtung < 0} class:ende={linksEnde} data-buehne-pfeil="links" data-ende={linksEnde ? '' : undefined} aria-hidden="true"></div>
-    <div class="buehne-pfeil rechts" class:aktiv={richtung > 0} class:ende={rechtsEnde} data-buehne-pfeil="rechts" data-ende={rechtsEnde ? '' : undefined} aria-hidden="true"></div>
+    <div class="buehne-pfeil links" class:aktiv={richtung < 0} class:ende={linksEnde} data-buehne-pfeil="links" data-ende={linksEnde ? '' : undefined} aria-hidden="true" onclick={(e) => pfeilKlicken(e, -1)}><Piktogramm name="pfeilLinks" /></div>
+    <div class="buehne-pfeil rechts" class:aktiv={richtung > 0} class:ende={rechtsEnde} data-buehne-pfeil="rechts" data-ende={rechtsEnde ? '' : undefined} aria-hidden="true" onclick={(e) => pfeilKlicken(e, 1)}><Piktogramm name="pfeilRechts" /></div>
   {/if}
 
-  <div
+  <svelte:element
+    this={titelHotspot ? 'button' : 'div'}
     bind:this={titelEl}
+    type={titelHotspot ? 'button' : undefined}
     class="raumtitel"
+    class:aktiv={istAktiv('titel', 'titel')}
     class:gelegt={titelLage !== null}
     data-buehne-titel
+    data-hotspot={titelHotspot ? '' : undefined}
     style:left={titelLage ? `${titelLage.x}px` : undefined}
     style:top={titelLage ? `${titelLage.y}px` : undefined}
     style:max-width={szene.variante.titelBreite ? `${szene.variante.titelBreite}px` : undefined}
@@ -643,8 +716,14 @@
     style:text-align={szene.variante.titelBreite ? 'center' : undefined}
     style:overflow-wrap={szene.variante.titelBreite ? 'anywhere' : undefined}
     style:hyphens={szene.variante.titelBreite ? 'auto' : undefined}
-    aria-hidden="true"
-  >{szene.titel}</div>
+    role={titelHotspot ? undefined : 'presentation'}
+    aria-hidden={titelHotspot ? undefined : 'true'}
+    aria-label={titelHotspot?.text}
+    inert={oberflaeche.oben !== undefined}
+    onfocus={() => titelAktiv(true)}
+    onblur={() => titelAktiv(false)}
+    onclick={titelKlicken}
+  >{szene.titel}{#if titelHotspot}<span class="raumtitel-zeichen"><Piktogramm name="hammer" /></span>{/if}</svelte:element>
   {#if szene.platzhalter}
     <div class="platzhalter-schild" data-buehne-platzhalter aria-hidden="true">Platzhalter · {szene.platzhalter}</div>
   {/if}

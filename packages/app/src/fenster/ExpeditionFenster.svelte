@@ -4,7 +4,7 @@
   Wort, Wesen, Dauer, Versuche), die feste Begleitung (ADR 0037), die Ausrüstung des Gestüts (vorhanden oder nicht, was die Werkbank
   macht), die Kosten. „Aufbrechen“ fragt einmal nach, weil der Drache dann wochenlang fort ist. Ist schon ein Drache
   unterwegs, sagt das Fenster, wohin und bis wann. Alles kommt aus dem Kern (`expeditionsPlanung`, `pruefeExpedition`,
-  `brecheAuf`, `unterwegs`). Erreichbar aus dem Abenteuerbuch (Knopf „Planen“ an der Expedition).
+  `brecheAuf`, `unterwegs`). Erreichbar aus dem Abenteuerbuch (Knopf „Planen“ an der Expedition) und von der Wandkarte (Ort mit Fähnchen).
 -->
 <script lang="ts">
   import {
@@ -123,7 +123,7 @@
     {#snippet fuss()}
       {#if frage}
         <span>{anzahl(planung.wochen, 'Woche', 'Wochen')} fort. Aufbrechen?</span>
-        <button class="knopf" type="button" data-aufbrechen-ja onclick={aufbrechen}>Ja, aufbrechen</button>
+        <button class="knopf moos" type="button" data-aufbrechen-ja onclick={aufbrechen}>Ja, aufbrechen</button>
         <button class="knopf leise" type="button" onclick={() => (frage = false)}>Nein</button>
       {:else}
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch', ziel: x.region })}><Piktogramm name="buch" /> Abenteuerbuch</button>

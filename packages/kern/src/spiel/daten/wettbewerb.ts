@@ -559,12 +559,15 @@ export const LIGEN: Readonly<Record<Liga, LigaDef>> = {
 
 /**
  * Ehrengast der Königlichen Liga (ADR 0047): Bedingungen neben dem Seelenband (verschiedene Stücke im Hort, Starts in
- * allen Disziplinen) und `ruf` für jeden Platz in der oberen Hälfte.
+ * allen Disziplinen, dazu ab `erfolgAb` so viele Siege oder eine gewonnene Meisterschaft) und `ruf` für jeden Platz in
+ * der oberen Hälfte.
  */
 export const EHRENGAST = {
   liga: 'koeniglich',
   hortstuecke: 3,
-  starts: 60,
+  starts: 50,
+  erfolgAb: 'regional',
+  siege: 3,
   ruf: 1,
   lebensbuch: 'Vom Königshaus als Ehrengast eingeladen.',
   brief: {
@@ -579,7 +582,7 @@ export const EHRENGAST = {
     ],
   },
 } as const satisfies {
-  readonly liga: Liga; readonly hortstuecke: number; readonly starts: number; readonly ruf: number; readonly lebensbuch: string;
+  readonly liga: Liga; readonly hortstuecke: number; readonly starts: number; readonly erfolgAb: Liga; readonly siege: number; readonly ruf: number; readonly lebensbuch: string;
   readonly brief: { readonly absender: string; readonly betreff: string; readonly text: string; readonly folgen: readonly string[] };
 };
 

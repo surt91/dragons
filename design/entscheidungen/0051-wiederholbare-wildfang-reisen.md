@@ -1,6 +1,6 @@
 # 0051 – Wiederholbare Wildfang-Reisen: frisches Blut suchen
 
-- Status: angenommen (Auftraggeber am 2026-12-01 und 2026-12-24, nach 1.0); Regionen, Zahlen und Texte sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-01 und 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Regionen, Zahlen und Texte sind abzunehmen
 - Datum: 2026-12-24
 - Ergänzt: [ADR 0025](0025-werkbank-und-expeditionen.md) (Expeditionen), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) (Aussicht)
 - Betrifft: [Arten und Hybride](../systeme/arten-und-hybride.md#wildfänge), [Abenteuer](../systeme/abenteuer.md)

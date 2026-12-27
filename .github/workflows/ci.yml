@@ -1,14 +1,20 @@
 name: CI
 
+# Prüft jeden Push auf develop und jede Pull-Request. Auf main ruft release.yml diese Prüfung auf (ADR 0057).
 on:
   push:
-    branches: [main]
+    branches: [develop]
   pull_request:
+  workflow_call:
+    inputs:
+      seiten:
+        description: Den Build für GitHub Pages bereitlegen
+        type: boolean
+        default: false
   # Von Hand auslösbar (auch der Rauchtest im Browser, siehe unten).
   workflow_dispatch:
 
-# Ältere Läufe derselben Pull-Request werden abgebrochen. Läufe auf main laufen zu Ende,
-# damit eine begonnene Veröffentlichung nicht mitten im Schritt abbricht.
+# Ältere Läufe derselben Pull-Request werden abgebrochen, alle anderen laufen zu Ende.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -37,6 +43,9 @@ jobs:
       - name: Typprüfung
         run: npm run typecheck
 
+      - name: Tests des Release-Werkzeugs
+        run: node --test werkzeuge/release/release.test.mjs
+
       # Zwei Tests sind rechenintensiv; auf langsamen Runnern reicht sonst die 5-Sekunden-Grenze nicht.
       - name: Tests
         run: npx vitest run --testTimeout 60000
@@ -44,18 +53,35 @@ jobs:
       - name: Build der App
         run: npm run -w packages/app build
 
-      # Nur nach einem Push auf main und nur in einem öffentlichen Repo: den Build für GitHub Pages bereitlegen.
-      # (GitHub Pages gibt es für private Repos nur in bezahlten Tarifen; solange das Repo privat ist, entfällt der Schritt.)
+      # Nur für ein Release (release.yml)
       - name: Build für GitHub Pages bereitlegen
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+        if: inputs.seiten == true
         uses: actions/upload-pages-artifact@v5
         with:
           path: packages/app/dist
 
+  # Pull-Request nach main: Ist die Nummer frei? Sonst fiele es erst nach dem Merge auf.
+  version:
+    name: Versionsnummer
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Nummer neu und höher als das letzte Release?
+        run: node werkzeuge/release/release.mjs pruefe
+
   # Rauchtest im Browser (Playwright, Chromium): die Tests mit dem Tag `@rauch` aus packages/app/pruefung/durchspiel.pw.ts
-  # (neues Spiel, Festtag mit Minispiel bis zum Ergebnis, alter Spielstand weitergespielt), je Test ein Worker. Nur nach
-  # einem Push auf main (oder von Hand). Eigener Job ohne `needs`-Verbindung zur Veröffentlichung: Er hält sie nicht
-  # auf, bis er hier einige Male stabil lief (design/beobachtungen/technik-und-pflege.md).
+  # (neues Spiel, Festtag mit Minispiel bis zum Ergebnis, alter Spielstand weitergespielt), je Test ein Worker. Nach
+  # einem Push auf develop oder main und von Hand. Ein Release wartet auf ihn (release.yml).
   # Ohne Grafikkarte zeichnet SwiftShader. Alle übrigen Browser-Tests (volles Spieljahr, Zucht, Oberflächenprüfung …)
   # laufen vor jedem Push in der Abschlussprüfung (werkzeuge/abschluss.sh) mit Grafikkarte und werden hier nicht
   # wiederholt. Installation und Build laufen hier selbst: Das Build-Artefakt von `pruefen` zu nehmen hieße, auf dessen
@@ -63,7 +89,7 @@ jobs:
   browser:
     name: Rauchtest (Playwright, Chromium)
     runs-on: ubuntu-latest
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -110,26 +136,3 @@ jobs:
           name: playwright-bericht
           path: packages/app/screenshots/playwright/
           retention-days: 14
-
-  # Veröffentlicht den geprüften Build auf GitHub Pages. Voraussetzung in den Repo-Einstellungen:
-  # Settings → Pages → Source: „GitHub Actions“.
-  veroeffentlichen:
-    name: GitHub Pages
-    needs: pruefen
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
-    # Immer nur eine Veröffentlichung zugleich.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    steps:
-      - name: Auf GitHub Pages veröffentlichen
-        id: pages
-        uses: actions/deploy-pages@v5

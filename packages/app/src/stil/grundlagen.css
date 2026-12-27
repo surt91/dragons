@@ -6,8 +6,8 @@
  * Etiketten, Stempel. Alle Text-Farbpaare sind an Bildschirmfotos gemessen (≥ 4,5 : 1 gegen die dunkelsten Stellen
  * des Papiers, siehe prototypen/stilproben/oberflaeche/README.md); die Werte stehen dahinter.
  */
-/* Fraunces und Atkinson bleiben für die Beschriftungen auf der Bühne (Maße in raeume/geometrie.ts) und die
-   Zeichnungen der Minispiele (Canvas). */
+/* Fraunces bleibt für die Beschriftungen auf der Bühne (Maße in raeume/geometrie.ts), Atkinson für kleine Angaben im
+   Bild der Minispiele (minispiele/schrift.ts). */
 @import '@fontsource-variable/fraunces/soft.css';
 @import '@fontsource-variable/fraunces/soft-italic.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
@@ -67,15 +67,14 @@
   --platz-moeglich-rand: rgb(240 200 90 / 0.75);
   --platz-vorschau: rgb(240 200 90 / 0.5);
 
-  /* ---- Karte lesen (KarteLesen.svelte): Gelände der Felder, aquarelliert; die Muster unterscheiden sie auch ohne Farbe */
-  --gelaende-wiese: #d6d79a;
-  --gelaende-wald: #93a866;
-  --gelaende-fels: #c4b8a4;
-  --gelaende-sand: #eedcab;
-  --gelaende-heide: #d3b3bd;
-  --gelaende-moos: #a6c7b4;
-  --gelaende-muster: rgb(70 50 25 / 0.26);
-  --gelaende-gestrichen: rgb(90 70 50 / 0.45);
+  /* ---- Karte lesen (KartenSpiel.svelte): Papierton der Kacheln (wie `grund` in werkzeuge/raeume/grabungskarte.py) */
+  --gelaende-wiese: #e8e5ac;
+  --gelaende-wald: #c9cd96;
+  --gelaende-fels: #ddd2bc;
+  --gelaende-sand: #f3e1ac;
+  --gelaende-heide: #e1d0c8;
+  --gelaende-moos: #c0ccac;
+  --gelaende-linie: rgb(70 50 25 / 0.3);
 
   /* ---- Minispiele (Spielbuehne.svelte): Leinwand vor dem ersten Bild, Schleier über der Pause */
   --leinwand-grund: #ecdfc4; /* Himmel bzw. Prospekt von Rennen und Zielschießen */
@@ -114,11 +113,11 @@
   --fokus: #1d4f91;
   --fokus-ring: 0 0 0 2px var(--papier-hell), 0 0 0 5px var(--fokus);
 
-  /* ---- Schriften */
+  /* ---- Schriften; Titel und Text auch im Bild der Minispiele (minispiele/schrift.ts, ein Test hält beides gleich) */
   --schrift-titel: 'Ziffern', 'IM Fell English', 'P052', 'Palatino Linotype', Georgia, serif;
   --schrift-kap: 'Ziffern', 'IM Fell English SC', 'IM Fell English', 'P052', Georgia, serif;
   --schrift-text: 'EB Garamond', 'P052', 'Palatino Linotype', Georgia, serif;
-  /* Beschriftungen auf der Bühne und Minispiele: Maße hängen an Fraunces (raeume/geometrie.ts) */
+  /* Beschriftungen auf der Bühne: Maße hängen an Fraunces (raeume/geometrie.ts) */
   --schrift-buehne: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --schrift-ziffern: tabular-nums;
 
@@ -166,6 +165,14 @@
   --etikett-hell: url('./papier/etikett.webp');
   --etikett-rot: url('./papier/etikett-rot.webp');
   --etikett-gruen: url('./papier/etikett-gruen.webp');
+  /* Papier unter dem gestreckten Etikett: Auf der skalierten Bühne bleiben zwischen seinen neun Teilen sonst feine Linien
+     offen. Zwei Streifen über Kreuz sparen die gekerbten Ecken aus */
+  --etikett-grund:
+    linear-gradient(#f5ead0, #f5ead0) center / calc(100% - 18px) calc(100% - 2px) no-repeat border-box,
+    linear-gradient(#f5ead0, #f5ead0) center / calc(100% - 2px) calc(100% - 18px) no-repeat border-box;
+  --etikett-grund-rot:
+    linear-gradient(#a23821, #a23821) center / calc(100% - 18px) calc(100% - 2px) no-repeat border-box,
+    linear-gradient(#a23821, #a23821) center / calc(100% - 2px) calc(100% - 18px) no-repeat border-box;
   --siegel-rot: url('./papier/siegel-rot.webp');
   --siegel-gold: url('./papier/siegel-gold.webp');
   /* Papierstruktur ohne Bilddatei (für kleine Flächen) */
@@ -328,7 +335,7 @@ kbd {
 :where(a[href], button, summary, select, label:has(input[type='checkbox'], input[type='radio']), input[type='checkbox'], input[type='radio'], input[type='range'], input[type='file'], [role='button'], [role='tab'], [role='link'], [role='option']) {
   cursor: var(--zeiger-benutzen);
 }
-:where(input:not([type]), input[type='text'], input[type='number'], input[type='search'], textarea, [contenteditable='true']) {
+:where(input:not([type]), input[type='text'], input[type='number'], input[type='search'], input[type='url'], textarea, [contenteditable='true']) {
   cursor: var(--zeiger-text);
 }
 :where(button, input, select, textarea, [role='button'], [role='tab']):is(:disabled, [aria-disabled='true']),

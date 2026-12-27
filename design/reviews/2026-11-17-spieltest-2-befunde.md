@@ -5,7 +5,7 @@ Befunde des Auftraggebers aus seinem zweiten Spieltest, sinngemäß, mit Nummer 
 ## Entscheidungen im Gespräch (Auftraggeber)
 
 - **Startgebäude:** Zu Spielbeginn stehen Kontor, Stall, Bruthaus und Sonnenwiese; alles andere wird erst gebaut.
-- **Angestellte** werden besser auf beiden Wegen: mit Erfahrung (langsam, bis zu einer Obergrenze je Person) und durch Fortbildung gegen Gold (fehlt einige Wochen). Bessere Leute zum Einstellen gibt es weiter.
+- **Angestellte** werden besser auf beiden Wegen: mit Erfahrung (langsam, bis zu einer Obergrenze je Person) und durch Fortbildung gegen Gold (fehlt einige Wochen). Bessere Leute zum Einstellen gibt es weiter. *Geändert 2026-12-26 (Auftraggeber): keine Obergrenze je Person mehr, jeder erreicht mit genug Zeit die Höchststufe.*
 - **Gerüchten nachgehen:** Beim Planen des Ausflugs am Drachen steht bei einem Ziel mit Gerücht ein Knopf „Gerücht nachgehen“ (bei mehreren mit Auswahl); er führt sicher zur passenden Szene. Dazu: mehr Abenteuer mit mehr als einer Szene.
 - **Pokale der Dorfmeisterschaft:** je Disziplin eigen und kleiner; größer und prächtiger erst in Regional- und Königlicher Liga.
 

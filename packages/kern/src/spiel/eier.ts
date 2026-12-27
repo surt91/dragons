@@ -7,7 +7,6 @@
  * Blutprobenkasten (Trägerstatus). Der Messstand nicht: Ein Ei hat noch keine Ausprägung.
  */
 import type { EiAussehen, Hsl } from '../aussehen.ts';
-import { ELEMENTE } from '../daten/elemente.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { ERBKRANKHEITEN, type ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import { genotyp } from '../genetik/genom.ts';
@@ -21,14 +20,13 @@ import type { ElementId } from '../genetik/typen.ts';
 import { umkehrWahrscheinlichkeit } from '../genetik/vererbung.ts';
 import { BRUT, type BrutModus } from './daten/aufzucht.ts';
 import { EI_FORM, EI_MUSTER, EI_SCHALE, EI_ZEICHNUNG } from './daten/eier.ts';
-import { IDEALSTANDARD, STANDARD_MERKMALE, type StandardMerkmal } from './daten/standard.ts';
-import { standardArtVon } from './standard.ts';
+import { type Zuchtziel, standardArtVon, zuchtzieleVon } from './standard.ts';
 import { GERAET_LOCI } from './daten/wirtschaft.ts';
 import { artBezeichnung, artMischung, freieNester, geraeteAmEi, hauptart, idNummer, kapazitaet } from './grundlagen.ts';
 import {
   type EiBesonderheit, type Ei, type GeraetId, LEISTUNGSATTRIBUTE, type Leistungsattribut, type Spielstand, Spielfehler,
 } from './typen.ts';
-import { type AuspraegungArt, auspraegungImTier } from './wissen.ts';
+import { type AuspraegungArt, auspraegungImTier, elementName } from './wissen.ts';
 import { schlupfchance } from './zucht.ts';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -171,19 +169,9 @@ export interface EiGenbefund {
   readonly geraet: GeraetId;
 }
 
-export interface EiZuchtziel {
-  readonly merkmal: StandardMerkmal;
-  readonly name: string;
-  readonly locus: LocusId;
-  readonly ideal: AllelId;
-  readonly idealName: string;
+export interface EiZuchtziel extends Zuchtziel {
   /** Kopien des Ideal-Allels im Ei (0–2) oder `null` = unbekannt. */
   readonly kopien: number | null;
-}
-
-function elementName(e: { element: ElementId | null; elemente: readonly ElementId[] }): string {
-  const name = (id: ElementId) => ELEMENTE.find((x) => x.id === id)?.name ?? id;
-  return e.element ? name(e.element) : `Doppel ${e.elemente.map(name).join('/')}`;
 }
 
 /** Was der Spieler über ein Ei weiß. */
@@ -228,14 +216,9 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
     }
   }
   const art = standardArtVon(e.artanteile);
-  const zuchtziele: EiZuchtziel[] = Object.entries(art ? IDEALSTANDARD[art].ideal : {}).map(([locus, ideal]) => {
-    const merkmal = (Object.keys(STANDARD_MERKMALE) as StandardMerkmal[]).find((m) => STANDARD_MERKMALE[m].locus === locus)!;
-    const befund = gene.find((x) => x.locus === locus);
-    const def = GEN_KATALOG.nachId[locus]!;
-    return {
-      merkmal, name: STANDARD_MERKMALE[merkmal].name, locus, ideal, idealName: def.allele.find((x) => x.id === ideal)?.name ?? ideal,
-      kopien: befund ? befund.allele.filter((x) => x === ideal).length : null,
-    };
+  const zuchtziele: EiZuchtziel[] = zuchtzieleVon(art).map((z) => {
+    const befund = gene.find((x) => x.locus === z.locus);
+    return { ...z, kopien: befund ? befund.allele.filter((x) => x === z.ideal).length : null };
   });
   return {
     id: e.id,

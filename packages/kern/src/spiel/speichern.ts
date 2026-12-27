@@ -76,7 +76,18 @@ export function migriere(
   return aktuell;
 }
 
+/** Ein gelesener Stand und die Version, in der er gespeichert war: Liegt sie unter `SPIELSTAND_VERSION`, wurde er migriert. */
+export interface GelesenerSpielstand {
+  readonly stand: Spielstand;
+  readonly vonVersion: number;
+}
+
 export function deserialisiere(text: string, migrationen: Readonly<Record<number, Migration>> = MIGRATIONEN): Spielstand {
+  return leseSpielstand(text, migrationen).stand;
+}
+
+/** Wie `deserialisiere`, dazu die gespeicherte Version (die App sichert den alten Text, bevor sie den migrierten Stand speichert). */
+export function leseSpielstand(text: string, migrationen: Readonly<Record<number, Migration>> = MIGRATIONEN): GelesenerSpielstand {
   let daten: unknown;
   try {
     daten = JSON.parse(text);
@@ -126,7 +137,7 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   for (const d of Object.values(stand.drachen ?? {})) pruefeGenomEintrag(d.id, d.genom);
   for (const e of Object.values(stand.eier ?? {})) pruefeGenomEintrag(`Ei ${e.id}`, e.genom);
   for (const a of stand.markt?.angebot ?? []) pruefeGenomEintrag(`Angebot ${a.drache.id}`, a.drache.genom);
-  return stand;
+  return { stand, vonVersion: version };
 }
 
 /**

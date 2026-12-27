@@ -12,5 +12,9 @@
     896,
     1200
   ],
-  "entscheidung": "Auftraggeber 2026-11-27 (1.0 Atelier der Malerin)"
+  "entscheidung": "Auftraggeber 2026-11-27 (1.0 Atelier der Malerin)",
+  "papierreste": {
+    "werkzeug": "werkzeuge/raeume/papierreste.py",
+    "datum": "2026-12-26"
+  }
 }

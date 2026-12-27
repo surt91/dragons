@@ -22,6 +22,9 @@
  * - `zielschiessen`: der Stand `ausgebaut` bis zum übernächsten Festtag (ADR 0018): Schießmeister Konrad ist angestellt,
  *   am nächsten Festtag schoss ein Drache selbst geführt im Dorfschießen (Pokal, Jahreswertung, Ergebnis), heute ist er
  *   wieder im Zielschießen genannt und tritt selbst an
+ * - `schiessmeisterschaft`: der Stand `zielschiessen` weiter bis zur Meisterschaft im Zielschießen (ADR 0043): Ein Drache
+ *   ist in der Dorfliga genannt und tritt selbst an (Zwischenwertungen und Scheibenduell)
+ * - `schaumeisterschaft`: ebenso der Stand `ausgebaut` weiter bis zur Schaumeisterschaft (Vorrunde und Finalring)
  * - `trainingsplatz`: der Stand `ausgebaut` mit Trainingsplatz (ADR 0022): Präsentationsring Stufe 1, Großer
  *   Flugparcours (Stufe 2), Schießstand nicht gebaut; Flugjockey Wendel hat einem Drachen eine Meistertechnik gelehrt
  *   (gelernt) und lehrt gerade einem zweiten die nächste (laufender Lehrauftrag)
@@ -87,6 +90,7 @@
  * - `kraemer`: der Stand `ausgebaut` mit gekaufter Ausrüstung und einer Portion von dem, was Krämer Kaspar sucht (ADR 0055)
  */
 import {
+  LEBEN, WOCHEN_JE_JAHR,
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, rivaleVon, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, verkaufeDrache, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
@@ -94,11 +98,11 @@ import {
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
-  absoluteWoche, meisterschaftsWoche, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis, besuchInfo, zeigeBesuch, gegenstandsAngebot, kraemerGesuch, SZENARIEN, type SzenarioId,
+  absoluteWoche, meisterschaftsWoche, naechsteMeisterschaft, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis, besuchInfo, zeigeBesuch, gegenstandsAngebot, kraemerGesuch, SZENARIEN, type SzenarioId,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
-  'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
+  'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'schiessmeisterschaft', 'schaumeisterschaft', 'trainingsplatz', 'trophaeenzimmer',
   'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchMoment', 'kraemer', 'szenario', 'szenarioGeschafft', 'szenarioVerfehlt',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
@@ -565,6 +569,23 @@ function zielschiessen(): Demo {
   return { stand: s, bericht };
 }
 
+/** Weiter bis zur nächsten Meisterschaft der Disziplin; der erste Drache, der darf, tritt selbst an. */
+function bisMeisterschaft(anfang: Demo, disziplin: Disziplin): Demo {
+  let { stand: s, bericht } = anfang;
+  const ziel = naechsteMeisterschaft(disziplin, s.woche);
+  for (let i = 0; i < 24 && s.woche < ziel; i++) {
+    const r = bisFesttag(s);
+    s = r.stand;
+    bericht = r.bericht ?? bericht;
+  }
+  for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  for (const d of stallDrachen(s)) {
+    s = selbstStart(s, d.id, disziplin);
+    if (s.wettbewerb.offeneStarts.some((x) => x.drachenId === d.id)) break;
+  }
+  return { stand: s, bericht };
+}
+
 /**
  * Nennt den Drachen am Festtag dieser Woche in der Disziplin (Dorfliga, seine Klasse), selbst geführt; mit `p` wird der
  * Start gleich ausgewertet, sonst wartet er aufs Minispiel.
@@ -652,6 +673,8 @@ function trophaeenzimmerDemo(): Demo {
   (Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]).forEach((id, i) => {
     s = nimmFundstueckAuf(s, id, i % 2 === 0 ? erster : zweiter).stand;
   });
+  // neue Stücke stellen sich von selbst in die Vitrine; hier räumt der Vorführstand sie selbst ein (weiter unten)
+  s = { ...s, trophaeenzimmer: { ...s.trophaeenzimmer, vitrine: [] } };
   // alle sechs Bannstück-Lösungen an der Werkbank sind abgeschlossen → Halle des Wächters mit 7 gelösten Stücken
   const geloestEintrag = { woche: Math.max(1, s.woche - 1), drachenId: erster };
   s = {
@@ -1239,6 +1262,7 @@ function grauschwingeDemo(): Demo {
 
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
+  schiessmeisterschaft: () => bisMeisterschaft(zielschiessen(), 'zielschiessen'), schaumeisterschaft: () => bisMeisterschaft(ausgebaut(), 'schau'),
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
   expedition: expeditionDemo, wildfang: wildfangDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
   himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo, besuch: () => besuchDemo(false), besuchMoment: besuchMomentDemo, kraemer: kraemerDemo,
@@ -1378,7 +1402,7 @@ function verschiebeWoche(stand: Spielstand, zielWoche: number): Spielstand {
 
 /**
  * Wendet die Adressschalter der Vorführstände auf einen Spielstand an (nur für Aufnahmen und Tests, App-Regel 9):
- * `?woche=<n>`, `?stufen=labor:1,stall:2`, `?gold=0`, `?ruhestand=D1`, `?geraete=keine|…`, `?trophaeen=viele`,
+ * `?woche=<n>`, `?stufen=labor:1,stall:2`, `?gold=0`, `?ruhestand=D1`, `?ruhestandsreif=D3`, `?geraete=keine|…`, `?trophaeen=viele`,
  * `?saison=ende`, `?ausflug=D1:ruinen`.
  */
 export function mitAdresse(stand0: Spielstand, params: URLSearchParams): Spielstand {
@@ -1399,6 +1423,11 @@ export function mitAdresse(stand0: Spielstand, params: URLSearchParams): Spielst
   for (const id of (params.get('ruhestand') ?? '').split(',').filter(Boolean)) {
     const d = stand.drachen[id];
     if (d) stand = { ...stand, drachen: { ...stand.drachen, [id]: { ...d, status: 'ruhestand' } } };
+  }
+  // Drachen so alt machen, dass sie in den Ruhestand dürfen, `?ruhestandsreif=D3` (Rückfrage davor)
+  for (const id of (params.get('ruhestandsreif') ?? '').split(',').filter(Boolean)) {
+    const d = stand.drachen[id];
+    if (d) stand = { ...stand, drachen: { ...stand.drachen, [id]: { ...d, geschluepft: stand.woche - LEBEN.ruhestandAbJahre * WOCHEN_JE_JAHR } } };
   }
   // Geräte setzen, `?geraete=keine` bzw. `?geraete=schierlampe,pigmentprisma` (Ei-Fenster ohne Geräte …)
   const geraete = params.get('geraete');

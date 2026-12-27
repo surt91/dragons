@@ -47,7 +47,7 @@
         <span><strong>{g.name}</strong>{#if g.besessen} <span class="abzeichen moos"><Piktogramm name="haken" /> im Besitz</span>{/if}<br /><span class="klein">{g.beschreibung}</span></span>
         <span class="preis">{#if g.preis !== null}<strong>{formatGold(g.preis)}</strong>{/if}
           {#if !g.besessen}
-            <Aktionsknopf art="klein" grund={g.grund} onclick={() => spiel.tue((st) => kaufeGegenstand(st, g.id), `${g.name} gehört jetzt dem Gestüt.`)}><Piktogramm name="waage" /> Kaufen</Aktionsknopf>
+            <Aktionsknopf art="leise klein" grund={g.grund} onclick={() => spiel.tue((st) => kaufeGegenstand(st, g.id), `${g.name} gehört jetzt dem Gestüt.`)}><Piktogramm name="waage" /> Kaufen</Aktionsknopf>
           {/if}
         </span>
       </li>

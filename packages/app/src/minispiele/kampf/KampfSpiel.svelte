@@ -2,9 +2,14 @@
   Laufender Kampf: Gang für Gang Ansage → Wahl → Ausführung → Treffer (ablauf.ts), gezeichnet auf der Spielbühne
   (zeichnen.ts, Figuren aus figur.ts). Der Spieler wählt ohne Zeitdruck eines der vier Kommandos – Tasten 1 bis 4, Pfeile
   und Eingabe, Maus oder Berührung –, mit 5 das Ruhige Auge, wenn sein Drache es kann. Die Leertaste überspringt die
-  Bewegungen, H klappt den Spickzettel unter der Bühne auf, Escape pausiert. Die Kommandos stehen senkrecht neben der
-  Bühne, je mit Info-Zeichen (was es schlägt, wovon es gekontert wird, woran man es beim Gegner erkennt); darunter, was im
-  letzten Gang geschah und warum; eine Finte wird nach dem Gang aufgedeckt. Den Stand und die Ansagen liefert der Kern, die App zeigt sie nur.
+  Bewegungen, H zeigt den Spickzettel, Escape pausiert. Die Kommandos stehen senkrecht neben der Bühne, je mit
+  Info-Zeichen (was es schlägt, wovon es gekontert wird, woran man es beim Gegner erkennt). Der Gangbericht sagt, was im
+  letzten Gang geschah und warum; eine Finte wird nach dem Gang aufgedeckt.
+
+  Im Fenster füllt die Bühne den Bildschirm (ADR 0058): Der Bericht steht im unteren Band, der Spickzettel während der
+  Ansage über dem eigenen Drachen. Ohne Fenster steht der Bericht unter den Kommandos, der Spickzettel unter der Bühne.
+
+  Den Stand und die Ansagen liefert der Kern, die App zeigt sie nur.
 
   Haken: `data-phase` (ansage, wahl, ausfuehrung, treffer, ende), `data-gang`, `data-baender-eigen`,
   `data-baender-gegner`, `data-kommando` an den Knöpfen, `data-gangbericht`, `data-finte`, `data-spickzettel`.
@@ -19,6 +24,7 @@
   import DrachenKopf from '../../lib/komponenten/DrachenKopf.svelte';
   import Info from '../../lib/komponenten/Info.svelte';
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
+  import { ausstieg } from '../ausstieg.svelte.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
@@ -30,9 +36,10 @@
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
   import {
-    KAMPFAUSGANG, type Sieger, siegerDesKampfs, ansageText, ausgangText, fallendesBand, finteText, kommandoErklaerung, haengendeBaender, lageFuer, lageText, mattText, werteText,
+    KAMPFAUSGANG, type RichterTafel, type Sieger, siegerDesKampfs, ansageText, ausgangText, endTafel, fallendesBand, gangTafel, finteText, kommandoErklaerung, haengendeBaender, lageFuer, lageText, mattText, werteText,
   } from './texte.ts';
-  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, RING_DEKO_BAENDER, RING_DEKO_KO, type RingDeko, type RichterBild, zeichneKampf } from './zeichnen.ts';
+  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, RING_DEKO_BAENDER, RING_DEKO_KO, type RingDeko, zeichneKampf } from './zeichnen.ts';
+  import { HEBEN, type RichterBild } from '../richterpult.ts';
   import type { BildId } from '../../raeume/typen.ts';
 
   interface Props {
@@ -44,15 +51,24 @@
     paar: Kampfpaar | null;
     /** Richter im Turnier/Ligakampf (`null` bei einer Abenteuer-Probe ohne Turnierrichter). */
     richter: { readonly name: string; readonly bild: RichterBild | null } | null;
-    /** Optionale gemalte 16:9-Kulisse (z. B. Steinkreis oder Gruft bei Abenteuer-Proben). */
-    kulisseBild?: BildId | null;
+    /** Gemalte 16:9-Kulisse: Kampfring der Jahreszeit bzw. Ort der Abenteuer-Probe (`null`: gezeichneter Kampfring). */
+    kulisseBild: BildId | null;
     seed: number;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { aufgabe, drache, gegner, paar, richter, kulisseBild = null, seed, testmodus, haltBei, onfertig }: Props = $props();
+  let { aufgabe, drache, gegner, paar, richter, kulisseBild, seed, testmodus, haltBei, onfertig }: Props = $props();
+
+  /**
+   * Was die Bänder der füllenden Bühne vom Bild bedecken dürfen (`Spielbuehne`): nichts. Oben reicht der Hut des Richters
+   * bis an den Rand, unten liegen die gefallenen Bänder im Sand. Auf 16:9 begrenzt ohnehin die Breite das Bild.
+   */
+  const BEDECKBAR = { oben: 0, unten: 0 } as const;
+  /** Ausstieg des Fensters; ohne Fenster (Entwicklerseite) füllt die Bühne nicht, dann bleibt die alte Aufteilung. */
+  const aus = ausstieg();
+  const voll = aus !== null;
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ab = $state.raw<Ablauf>(untrack(() => beginne(aufgabe, 0)));
@@ -76,7 +92,7 @@
   const andererName = $derived(aktiverSeite === 'gegner' ? drache : gegner.name);
   /** Lage je Kommando (Kern): wie stark beide sind – was der Ausgang mitbestimmt, ohne die Absicht. */
   const ringDeko = $derived.by((): RingDeko | null => {
-    if (kulisseBild) return null;
+    if (richter === null) return null;
     const pool = kampfart === 'ko' ? RING_DEKO_KO : RING_DEKO_BAENDER;
     return pool[Math.abs(aufgabe.seed) % pool.length]!;
   });
@@ -191,7 +207,7 @@
   /** Reicht die Kraft für keines der starken Kommandos (Vorstoß, Odem), keucht der Drache (Kern: `fehltKraft`). */
   const keucht = (k: Kampfaufgabe['eigen'], seite: Seite): boolean => kampf.fehltKraft(k, seite, 'vorstoss') && kampf.fehltKraft(k, seite, 'odem');
 
-  /** Was die Figuren gerade tun, welche Bänder hängen, ob eines fällt und wem der Richter den Punkt zeigt. */
+  /** Was die Figuren gerade tun, welche Bänder hängen, ob eines fällt und welche Tafel der Richter hebt. */
   function bildDaten(t: number) {
     const a = ab;
     const seit = t - a.seit;
@@ -201,7 +217,8 @@
     let eigen: Bewegungswunsch = { art: 'bereit' }, gegnerW: Bewegungswunsch = { art: 'bereit' };
     let tE = seit;
     let tG = seit;
-    let punkt: { fuer: KampfSeite | 'keiner'; t: number } | null = null;
+    const namen = { eigen: drache, gegner: gegner.name };
+    let tafel: { inhalt: RichterTafel; t: number; senken: number } | null = null;
     let abrissE: Abriss | null = null, abrissG: Abriss | null = null;
     let schadenE: { readonly wert: number; readonly streif: boolean; readonly t: number } | null = null;
     let schadenG: { readonly wert: number; readonly streif: boolean; readonly t: number } | null = null;
@@ -242,21 +259,22 @@
             if (g.schaden.eigen > 0) schadenE = { wert: g.schaden.eigen, streif, t: seit };
             if (g.schaden.gegner > 0) schadenG = { wert: g.schaden.gegner, streif, t: seit };
           }
-          punkt = { fuer: g.ausgang === 'gewonnen' ? 'eigen' : g.ausgang === 'verloren' ? 'gegner' : 'keiner', t: seit };
+          // unten, bevor die nächste Ansage beginnt
+          tafel = { inhalt: gangTafel(g, namen, kampfart), t: seit, senken: KAMPF_TEMPO.treffer - HEBEN };
         }
         break;
       case 'ende': {
         const sieger = siegerDesKampfs(aufgabe, a.zustand);
         eigen = ENDE[kampfart][sieger].eigen;
         gegnerW = ENDE[kampfart][sieger].gegner;
-        punkt = { fuer: sieger, t: seit };
+        tafel = { inhalt: endTafel(sieger, namen), t: seit, senken: Infinity };
         break;
       }
       default:
         a.phase satisfies never;
     }
     return {
-      ringDeko, zeit: t, bewegung: !bewegungReduziert(), richter: richter?.bild ?? null, ohneRichter: richter === null, kulisseBild, punkt,
+      ringDeko, zeit: t, bewegung: !bewegungReduziert(), richter, kulisseBild, tafel,
       abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND,
       versatz: paar?.versatz ?? 0,
       eigen: {
@@ -323,10 +341,11 @@
     },
   } as const satisfies Readonly<Record<Kampfart, Readonly<Record<Sieger, Readonly<Record<KampfSeite, Bewegungswunsch>>>>>>;
 
-  function gangAnzeige(nr: number): string {
+  /** Gangzahl in Teilen; `lang` entfällt, wo die Zeile knapp ist. */
+  function gangAnzeige(nr: number): { readonly kopf: string; readonly lang: string; readonly ende: string } {
     switch (kampfart) {
-      case 'baender': return `Gang ${nr} von höchstens ${KAMPF.gaenge}`;
-      case 'ko': return `Gang ${nr}`;
+      case 'baender': return { kopf: `Gang ${nr} von`, lang: ' höchstens', ende: ` ${KAMPF.gaenge}` };
+      case 'ko': return { kopf: `Gang ${nr}`, lang: '', ende: '' };
       default: return kampfart satisfies never;
     }
   }
@@ -346,7 +365,7 @@
   {@const anteil = Math.max(0, Math.min(1, lp / Math.max(1, max)))}
   <span class="kampf-lp" title="Lebenspunkte" role="progressbar" aria-label="{wer}: {lp} von {max} Lebenspunkten" aria-valuenow={lp} aria-valuemin={0} aria-valuemax={max}>
     <span class="kampf-lpleiste"><span class:niedrig={anteil <= 0.3} style:width="{anteil * 100}%"></span></span>
-    <span class="ziffern klein">{lp} / {max} LP</span>
+    <span class="ziffern klein kampf-lptext" style:--stellen={String(max).length}>{lp} / {max} LP</span>
   </span>
 {/snippet}
 
@@ -354,8 +373,54 @@
   <span class="kampf-kraft" title="Kraft" aria-label="{wer}: Kraft {kraftPunkte(x)} von {kraftPunkte(max)}">
     <Piktogramm name="blitz" />
     <span class="kampf-kraftleiste"><span style:width="{Math.max(0, Math.min(1, x / Math.max(1, max))) * 100}%"></span></span>
-    <span class="ziffern">{kraftPunkte(x)}</span>
+    <span class="ziffern kampf-kraftzahl">{kraftPunkte(x)}</span>
   </span>
+{/snippet}
+
+{#snippet amZug()}
+  <div class="kampf-am-zug" data-am-zug={aktiverSeite}>
+    {#if ab.phase === 'wahl'}
+      <span>Am Zug: <strong>{aktiverName}</strong> <span class="klein leise">{aktiverSeite === 'eigen' ? '(verdeckte Wahl)' : `${voll ? '' : '· '}${drache} hat gewählt`}</span></span>
+      {#if aktiverSeite === 'gegner'}
+        <button type="button" class="knopf leise klein" onclick={zurueck} disabled={!!testListe} data-zug-zurueck>{voll ? 'Wahl' : `Wahl von ${drache}`} ändern</button>
+      {/if}
+    {:else}
+      <span class="klein leise">{drache} gegen {gegner.name}</span>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet gangbericht()}
+  <div class="kampf-bericht" data-gangbericht={bericht?.nr ?? 'keiner'} aria-live="off">
+    {#if bericht && berichtVorher}
+      {@const finte = finteText(bericht, gegner.name)}
+      <div>
+        <p><strong>Gang {bericht.nr + 1}: {ausgangText(bericht, gegner.name, berichtVorher, eigenName, kampfart)}</strong></p>
+        <p class="klein">{zweispieler ? drache : 'Du'}: {KOMMANDO[bericht.kommando].name} · {gegner.name}: {KOMMANDO[bericht.gegnerKommando].name}. {bericht.satz}</p>
+      </div>
+      <div class="klein">
+        <p class="leise">{werteText(bericht, gegner.name, eigenName, kampfart)}</p>
+        {#if finte}<p class="kampf-finte" data-finte={bericht.finte ? 'finte' : 'unruhe'}>{finte}</p>{/if}
+      </div>
+    {:else if zweispieler}
+      <p class="klein leise">Zweispieler-Kampf: Zuerst wählt {drache} verdeckt, danach {gegner.name}.</p>
+    {:else}
+      <p class="klein leise">Schau, wie {gegner.name} ansetzt, und wähle dann, ohne Eile.<Info von="kampfAnsage" /></p>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet tastenhinweis()}
+  <span class="klein leise kampf-tipp"><span><kbd>Leertaste</kbd> überspringt</span>{#if !zweispieler}{#if !voll}{' · '}{/if}<span><kbd>H</kbd> Spickzettel</span>{/if}</span>
+{/snippet}
+
+<!-- Füllende Bühne: Der Spickzettel gilt der Ansage. Während die Drachen kämpfen, gibt er das Bild frei. -->
+{#snippet spickzettelBeimDeuten(ort: 'bild' | 'spalte')}
+  {#if voll && !zweispieler && spickzettel && PHASE[ab.phase].ansage && !aus?.fragt}
+    <div class="kampf-spickzettel-zettel {ort}" role="region" aria-label="Spickzettel">
+      <Spickzettel figur={paar?.gegner ?? null} knapp />
+    </div>
+  {/if}
 {/snippet}
 
 <Spielbuehne
@@ -371,7 +436,9 @@
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-pfeil)"
   format={{ breite: KAMPF_BREITE, hoehe: KAMPF_HOEHE }}
+  fuellend={BEDECKBAR}
   ontaste={taste}
+  nebenEnde={!voll && PHASE[ab.phase].aufgeloest && !PHASE[ab.phase].ansage}
   data-kampfart={kampfart}
   data-phase={ab.phase}
   data-gang={gangNummer(ab)}
@@ -382,9 +449,10 @@
 >
   {#snippet oben(pause)}
     <!-- Bänderfarben aus der Darstellung (`BAND_FARBEN`) als Stilvariablen für die Bänder-Anzeige -->
-    <div class="kampf-kopf" style:--band-eigen={BAND_FARBEN.eigen.grund} style:--band-gegner={BAND_FARBEN.gegner.grund}>
+    {@const gang = gangAnzeige(gangNummer(ab))}
+    <div class="kampf-kopf" class:eine-zeile={voll} class:mit-lp={!artRegel.mitBaendern} style:--band-eigen={BAND_FARBEN.eigen.grund} style:--band-gegner={BAND_FARBEN.gegner.grund}>
       <div class="kampf-partei" class:dran={zweispieler && ab.phase === 'wahl' && aktiverSeite === 'eigen'} data-partei="eigen">
-        <strong class="kampf-name">{drache}</strong>
+        <strong class="kampf-name" title={drache}>{drache}</strong>
         {#if artRegel.mitBaendern}
           {@render baender(seiten.eigen.baender, 'eigen')}
         {:else}
@@ -392,7 +460,7 @@
         {/if}
         {@render kraft(seiten.eigen.kraft, aufgabe.eigen.werte.kraft, drache)}
       </div>
-      <span class="abzeichen kampf-gang" data-gangzahl>{gangAnzeige(gangNummer(ab))}</span>
+      <span class="abzeichen kampf-gang" data-gangzahl>{gang.kopf}<span class="kampf-gang-lang">{gang.lang}</span>{gang.ende}</span>
       <div class="kampf-partei rechts" class:dran={zweispieler && ab.phase === 'wahl' && aktiverSeite === 'gegner'} data-partei="gegner">
         {@render kraft(seiten.gegner.kraft, aufgabe.gegner.werte.kraft, gegner.name)}
         {#if artRegel.mitBaendern}
@@ -401,7 +469,7 @@
           {@render lpLeiste(seiten.gegner.lp, aufgabe.gegner.werte.lp, gegner.name)}
         {/if}
         {#if schild}<DrachenKopf aussehen={gegner.aussehen} groesse={26} />{/if}
-        <strong class="kampf-name" title="{ARTEN[gegner.art].name} · {gegner.gestuet}">{gegner.name}</strong>
+        <strong class="kampf-name" title="{gegner.name} · {ARTEN[gegner.art].name} · {gegner.gestuet}">{gegner.name}</strong>
       </div>
       <span class="kampf-knoepfe">
         {#if !zweispieler}
@@ -410,15 +478,18 @@
           </button>
         {/if}
         {@render pause()}
-        <span class="klein leise kampf-tipp"><kbd>Leertaste</kbd> überspringt{#if !zweispieler} · <kbd>H</kbd> Spickzettel{/if}</span>
+        {#if !voll}{@render tastenhinweis()}{/if}
       </span>
     </div>
   {/snippet}
 
   {#snippet ueberlagerung()}
-    {#if gezeigt?.sicher}
-      <p class="kampf-auge-marke" data-sicher><Piktogramm name="auge" /> Ruhiges Auge: Diese Ansage ist sicher.</p>
-    {/if}
+    <div class="kampf-ecke">
+      {@render spickzettelBeimDeuten('bild')}
+      {#if gezeigt?.sicher}
+        <p class="kampf-auge-marke" data-sicher><Piktogramm name="auge" /> Ruhiges Auge: Diese Ansage ist sicher.</p>
+      {/if}
+    </div>
     {#if einstellungen.kampfZeichenAnsagen && gezeigt && (ab.phase === 'wahl' || jetzt - ab.seit >= KAMPF_TEMPO.fein)}
       <p class="kampf-ansage-text" data-ansage-text>{ansageText(gegner.name, gezeigt)}</p>
     {/if}
@@ -428,29 +499,23 @@
   {/snippet}
 
   {#snippet unten()}
-    <div class="kampf-steuerung">
-      {#if zweispieler && ab.phase !== 'ende'}
-        <div class="kampf-am-zug" data-am-zug={aktiverSeite}>
-          {#if ab.phase === 'wahl'}
-            <span>Am Zug: <strong>{aktiverName}</strong> <span class="klein leise">{aktiverSeite === 'eigen' ? '(verdeckte Wahl)' : `· ${drache} hat gewählt`}</span></span>
-            {#if aktiverSeite === 'gegner'}
-              <button type="button" class="knopf leise klein" onclick={zurueck} disabled={!!testListe} data-zug-zurueck>Wahl von {drache} ändern</button>
-            {/if}
-          {:else}
-            <span class="klein leise">{drache} gegen {gegner.name}</span>
-          {/if}
-        </div>
-      {/if}
-      {#if !zweispieler && spickzettel}
-        <div class="kampf-spickzettel-feld" role="region" aria-label="Spickzettel">
-          <Spickzettel figur={paar?.gegner ?? null} knapp />
-        </div>
-      {/if}
-    </div>
+    {#if voll}
+      {@render gangbericht()}
+    {:else}
+      <div class="kampf-steuerung">
+        {#if zweispieler && ab.phase !== 'ende'}{@render amZug()}{/if}
+        {#if !zweispieler && spickzettel}
+          <div class="kampf-spickzettel-feld" role="region" aria-label="Spickzettel">
+            <Spickzettel figur={paar?.gegner ?? null} knapp />
+          </div>
+        {/if}
+      </div>
+    {/if}
   {/snippet}
 
   {#snippet neben()}
-    <div class="kampf-seite">
+    <div class="kampf-seite" class:spalte={voll}>
+      {#if voll && zweispieler}{@render amZug()}{/if}
       <div class="kampf-kommandos" role="group" aria-label="Kommandos">
         {#each KOMMANDOS as k, i (k)}
           {@const kosten = aktiverKaempfer.kosten[k]}
@@ -467,7 +532,7 @@
                 <span class="klein kampf-lage {kLage.ueberlegen}" data-lage={kLage.ueberlegen} title="{lageText(kLage, andererName)}: {zweispieler ? aktiverName : 'Dein Drache'} {kLage.eigen}, {andererName} {kLage.gegner}">{lageText(kLage, null)}</span>
                 <span class="klein kampf-kosten" title="Kraft"><Piktogramm name="blitz" />{String(kosten).replace('.', ',')}<span class="unsichtbar"> Kraft</span></span>
               </span>
-              {#if matt}<span class="klein kampf-matt">zu wenig Kraft: {mattText()}</span>{/if}
+              {#if matt}<span class="klein kampf-matt" title="Zu wenig Kraft">{#if voll}<Piktogramm name="blitz" />{/if}<span class:unsichtbar={voll}>zu wenig Kraft: </span>{mattText()}</span>{/if}
             </button>
             <Info erklaerung={kommandoErklaerung(k)} />
           </div>
@@ -484,19 +549,12 @@
           </div>
         {/if}
       </div>
-      <div class="kampf-bericht" data-gangbericht={bericht?.nr ?? 'keiner'} aria-live="off">
-        {#if bericht && berichtVorher}
-          {@const finte = finteText(bericht, gegner.name)}
-          <p><strong>Gang {bericht.nr + 1}: {ausgangText(bericht, gegner.name, berichtVorher, eigenName, kampfart)}</strong></p>
-          <p class="klein">{zweispieler ? drache : 'Du'}: {KOMMANDO[bericht.kommando].name} · {gegner.name}: {KOMMANDO[bericht.gegnerKommando].name}. {bericht.satz}</p>
-          <p class="klein leise">{werteText(bericht, gegner.name, eigenName, kampfart)}</p>
-          {#if finte}<p class="klein kampf-finte" data-finte={bericht.finte ? 'finte' : 'unruhe'}>{finte}</p>{/if}
-        {:else if zweispieler}
-          <p class="klein leise">Zweispieler-Kampf: Zuerst wählt {drache} verdeckt, danach {gegner.name}.</p>
-        {:else}
-          <p class="klein leise">Schau, wie {gegner.name} ansetzt, und wähle dann, ohne Eile.<Info von="kampfAnsage" /></p>
-        {/if}
-      </div>
+      {#if voll}
+        {@render spickzettelBeimDeuten('spalte')}
+        {@render tastenhinweis()}
+      {:else}
+        {@render gangbericht()}
+      {/if}
     </div>
   {/snippet}
 </Spielbuehne>
@@ -697,10 +755,41 @@
   .kampf-tipp {
     margin: 0;
   }
-  .kampf-auge-marke {
+  /* Obere Ecke über dem eigenen Drachen: Spickzettel und Ruhiges Auge, weit weg von der Ansage des Gegners. Bis zum
+     Pult des Richters (`PULT_RAND` in richterpult.ts). */
+  .kampf-ecke {
     position: absolute;
     top: var(--a2);
     left: var(--a2);
+    width: calc(40% - var(--a2));
+    display: grid;
+    justify-items: start;
+    gap: var(--a2);
+  }
+  .kampf-spickzettel-zettel.bild {
+    max-width: 27rem;
+    padding: var(--a1) var(--a2);
+    line-height: 1.25;
+    border: var(--rand);
+    border-radius: var(--rund);
+    background: var(--papier-hell);
+    box-shadow: var(--schatten);
+  }
+  /* Steht die Marke „Ruhiges Auge“ darunter, bleibt jede Ansage in einer Zeile (große Schrift auf kleinem Bildschirm,
+     `cqi` misst die Breite des Bildes): Mit Umbrüchen reichte die Marke bis auf den Drachen */
+  .kampf-ecke:has(.kampf-auge-marke) .kampf-spickzettel-zettel :global(.klein) {
+    font-size: min(var(--groesse-klein), 1.58cqi);
+  }
+  .kampf-spickzettel-zettel.spalte {
+    display: none;
+  }
+  /* Schmale Fläche: Über dem kleinen Bild verdeckte er die Drachen, darum steht er unter den Kommandos */
+  @container spielbuehne (max-width: 52rem) {
+    .kampf-spickzettel-zettel.bild { display: none; }
+    .kampf-spickzettel-zettel.spalte { display: block; }
+  }
+  .kampf-auge-marke {
+    white-space: nowrap;
     margin: 0;
     padding: var(--a1) var(--a3);
     border-radius: var(--rund);
@@ -742,5 +831,130 @@
     justify-content: space-between;
     gap: var(--a2);
     margin-bottom: var(--a1);
+  }
+
+  /* Füllende Bühne, oberes Band: eine Zeile. Beide Parteien sind gleich breit, damit die Gangzahl nie rückt; ein sehr
+     langer Name wird gekürzt (ganz steht er im Titel und im Bericht). */
+  .eine-zeile {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .eine-zeile .kampf-partei {
+    flex: 1 1 0;
+  }
+  .eine-zeile .kampf-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .eine-zeile .kampf-gang {
+    flex: none;
+  }
+  .eine-zeile .kampf-lptext {
+    text-align: right;
+    min-width: calc((2 * var(--stellen) + 4.5) * 1ch);
+  }
+  .eine-zeile .kampf-kraftzahl {
+    min-width: 2ch;
+  }
+  @container (max-width: 90rem) {
+    .eine-zeile .kampf-gang-lang { display: none; }
+    .eine-zeile .kampf-lpleiste { width: 4rem; }
+    .eine-zeile .kampf-kraftleiste { width: 2.5rem; }
+    /* Lebenspunkte brauchen mehr Platz: Von der Kraft bleibt die Zahl, sonst wären schon übliche Namen gekürzt */
+    .eine-zeile.mit-lp .kampf-kraftleiste { display: none; }
+  }
+  /* Darunter reicht eine Zeile nicht mehr: Die Knöpfe rutschen in die zweite */
+  @container (max-width: 60rem) {
+    .eine-zeile { flex-wrap: wrap; justify-content: end; }
+    .eine-zeile .kampf-partei { flex-basis: 13rem; }
+  }
+
+  /* Füllende Bühne, Spalte: Kommandos in der Mitte, zweizeilig, damit die Spalte schmal und das Bild groß wird */
+  .kampf-seite.spalte {
+    grid-template: 1fr auto / minmax(0, 1fr);
+    align-content: stretch;
+  }
+  .spalte .kampf-kommandos {
+    align-content: center;
+    gap: 0.4rem;
+  }
+  /* „Am Zug“ im Zweispieler-Kampf: feste Höhe mit Platz für „Wahl … ändern“, damit die Kommandos nicht rücken */
+  .kampf-seite.spalte:has(> .kampf-am-zug) {
+    grid-template-rows: auto 1fr auto;
+  }
+  .spalte .kampf-am-zug {
+    flex-direction: column;
+    justify-content: start;
+    gap: var(--a1);
+    height: 6.2rem;
+    margin: 0;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .spalte .kampf-am-zug .leise {
+    display: block;
+  }
+  /* Die Höhe reicht für die Zeile „wirkt nur halb“, damit die Knöpfe nicht rücken, wenn sie dazukommt */
+  .spalte .kampf-kommando.knopf {
+    align-content: center;
+    min-height: 4.6rem;
+  }
+  .spalte .kampf-kommando.kampf-auge {
+    min-height: 3.6rem;
+  }
+  .spalte .kampf-kommando-kopf strong {
+    white-space: nowrap;
+  }
+  .spalte .kampf-kommando-kopf {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.1rem 0.35rem;
+  }
+  .spalte :is(.kampf-lage, .kampf-matt, .kampf-auge .kampf-kosten) {
+    grid-column: 2 / -1;
+    justify-self: start;
+    margin-left: 0;
+  }
+  .spalte .kampf-kosten {
+    grid-area: 1 / 3;
+    min-width: 0;
+  }
+  .spalte .kampf-auge .kampf-kosten {
+    grid-area: 2 / 2;
+  }
+  /* bündig mit dem Namen, hinter der Ziffer */
+  .spalte .kampf-matt {
+    margin-left: calc(1.4 * var(--groesse-klein) + 0.35rem);
+  }
+  .spalte .kampf-matt :global(svg) {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.12em;
+  }
+  .spalte .kampf-tipp {
+    display: grid;
+    justify-items: center;
+  }
+  /* unter dem Bild: zwei Kommandos nebeneinander */
+  @container (max-width: 52rem) {
+    .kampf-seite.spalte { grid-template-rows: auto; }
+    .spalte .kampf-kommandos { grid-template-columns: 1fr 1fr; gap: 0.4rem var(--a2); }
+    .spalte .kampf-am-zug { height: auto; min-height: 6.2rem; }
+  }
+
+  /* Füllende Bühne, unteres Band: der Gangbericht in zwei Spalten, links was geschah, rechts warum. Die Höhe steht fest
+     (vier Zeilen, der längste Bericht), damit das Bild nicht springt; auf 16:9 läge dort sonst nur die Füllung. */
+  :global([data-band='unten']) .kampf-bericht {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 0 var(--a4);
+    align-content: center;
+    min-height: 4.6rem;
+    line-height: 1.2;
+  }
+  :global([data-band='unten']) .kampf-bericht > div:last-child p {
+    display: inline;
   }
 </style>

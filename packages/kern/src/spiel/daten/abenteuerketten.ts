@@ -122,7 +122,7 @@ export interface AbenteuerDef {
   readonly stationen: readonly AbenteuerStation[];
 }
 
-/** Die Abenteuer (ADR 0032, vorläufig, abzunehmen); je Abenteuer eine Datei in `abenteuerketten/`. */
+/** Die Abenteuer (ADR 0032); je Abenteuer eine Datei in `abenteuerketten/`. */
 export const ABENTEUER = {
   wilddrachenhorn,
   stummeGlocke,

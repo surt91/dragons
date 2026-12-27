@@ -46,7 +46,7 @@
     </div>
     {#snippet fuss()}
       {#if z.ausgang}<button class="knopf leise" type="button" data-szenario-neu onclick={() => oberflaeche.oeffne({ art: 'gruenden', schritt: 'szenario' })}><Piktogramm name="neu" /> Szenario gründen …</button>{/if}
-      <button class="knopf" type="button" onclick={schliessen}>{z.ausgang ? 'Weiterspielen' : 'Schließen'}</button>
+      <button class="knopf leise" type="button" onclick={schliessen}>{z.ausgang ? 'Weiterspielen' : 'Schließen'}</button>
     {/snippet}
   </Fenster>
 {:else}

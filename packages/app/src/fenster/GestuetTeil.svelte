@@ -67,7 +67,7 @@
   </span>
   <span class="reihe">
     {#if !e.offen && !e.unlesbar}
-      <button class="knopf klein" type="button" disabled={beschaeftigt} onclick={() => tue(() => oeffne(e.id))} aria-label="{e.titel} öffnen" data-gestuet-oeffnen><Piktogramm name="start" /> Öffnen</button>
+      <button class="knopf leise klein" type="button" disabled={beschaeftigt} onclick={() => tue(() => oeffne(e.id))} aria-label="{e.titel} öffnen" data-gestuet-oeffnen><Piktogramm name="start" /> Öffnen</button>
     {/if}
     {#if spiel.speichert}
       <button class="knopf leise klein" type="button" disabled={beschaeftigt} onclick={() => frageNach('umbenennen')} aria-label="{e.titel} umbenennen" data-gestuet-umbenennen><Piktogramm name="stift" /> Umbenennen</button>
@@ -82,7 +82,7 @@
   <form class="reihe" onsubmit={(ev) => { ev.preventDefault(); void umbenennen(); }}>
     <label class="feld"><span>Name in der Liste</span>
       <input type="text" bind:value={neuerName} maxlength={PLATZ_NAME_HOECHSTENS} data-gestuet-name /></label>
-    <button class="knopf klein" type="submit" disabled={beschaeftigt}>Übernehmen</button>
+    <button class="knopf leise klein" type="submit" disabled={beschaeftigt}>Übernehmen</button>
     <button class="knopf leise klein" type="button" onclick={() => (frage = null)}>Abbrechen</button>
   </form>
 {:else if frage === 'loeschen'}
@@ -91,7 +91,7 @@
     <p>Atelier-Bilder und Sicherungen gehen verloren, der letzte Stand bleibt als Sicherung.</p>
     <div class="reihe">
       <button class="knopf leise" type="button" disabled={beschaeftigt} onclick={() => sichern()}><Piktogramm name="herunterladen" /> Erst sichern</button>
-      <button class="knopf" type="button" disabled={beschaeftigt} onclick={() => endgueltigLoeschen()} data-gestuet-loeschen-ja><Piktogramm name="papierkorb" /> Gestüt löschen</button>
+      <button class="knopf moos" type="button" disabled={beschaeftigt} onclick={() => endgueltigLoeschen()} data-gestuet-loeschen-ja><Piktogramm name="papierkorb" /> Gestüt löschen</button>
       <button class="knopf leise" type="button" onclick={() => (frage = null)}>Abbrechen</button>
     </div>
     {#if gesichert}<p class="klein"><Piktogramm name="haken" /> Als Datei gespeichert.</p>{/if}

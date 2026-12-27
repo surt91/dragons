@@ -16,9 +16,15 @@
  * Anschlagbrett zeigt das Panorama den ganzen Platz aus größerer Entfernung; Menschen stehen ≈ 165 px hoch.
  */
 import { gibtBild } from '../bilder.ts';
-import type { Variante } from '../typen.ts';
+import type { Jahreszeit } from '@drachen/kern';
+import type { Anker, Variante } from '../typen.ts';
 
-export const STADT: Variante = {
+/** Vier Aushänge, einer je Disziplin, zwischen den Pfosten des Bretts; `links` ist die Innenkante des linken Pfostens. */
+function plakate(links: number): Record<string, Anker> {
+  return Object.fromEntries([602, 597, 604, 599].map((y, i) => [`plakat-${i + 1}`, { x: links + 28 + i * 53, y, h: 92 }]));
+}
+
+const STADT: Variante = {
   id: 'stadt',
   hintergrund: {
     standard: 'stadt/stadt',
@@ -30,20 +36,17 @@ export const STADT: Variante = {
   licht: { art: 'tag', x: 0.05, y: 0 },
   anker: {
     haendler: { x: 760, y: 712, h: 180 },
-    'schaufenster-1': { x: 850, y: 598, h: 52 },
-    'schaufenster-2': { x: 935, y: 598, h: 52 },
-    'schaufenster-3': { x: 1010, y: 598, h: 52 },
-    'schaufenster-4': { x: 900, y: 548, h: 40 },
+    // alle vier auf dem Boden des Schaufensters (x 813–1021): Die Regalbretter dahinter sind für ein Gerät zu niedrig
+    'schaufenster-1': { x: 837, y: 598, h: 46 },
+    'schaufenster-2': { x: 889, y: 598, h: 46 },
+    'schaufenster-3': { x: 942, y: 598, h: 46 },
+    'schaufenster-4': { x: 990, y: 598, h: 46 },
     'bewerber-1': { x: 1185, y: 655, h: 166 },
     'bewerber-2': { x: 1265, y: 650, h: 165 },
     'bewerber-3': { x: 1345, y: 652, h: 165 },
     'bewerber-4': { x: 1430, y: 658, h: 167 },
     'bewerber-5': { x: 1500, y: 700, h: 175 },
-    // vier Plätze, einer je Disziplin (Kampf seit 2026-11-16): etwas kleiner, damit vier auf das Brett (x 1575–1795) passen
-    'plakat-1': { x: 1605, y: 602, h: 92 },
-    'plakat-2': { x: 1661, y: 597, h: 92 },
-    'plakat-3': { x: 1717, y: 604, h: 92 },
-    'plakat-4': { x: 1773, y: 599, h: 92 },
+    ...plakate(1575),
     kraemer: { x: 2520, y: 700, h: 176 },
   },
   masken: [],
@@ -65,3 +68,11 @@ export const STADT: Variante = {
     weg: [[600, 900], [700, 820], [2500, 820], [2600, 900]],
   },
 };
+
+/** Im Herbst- und im Winterbild steht das Anschlagbrett etwas weiter links als im Grundbild; die Aushänge rücken mit. */
+export const STADT_VARIANTEN = {
+  fruehling: STADT,
+  sommer: STADT,
+  herbst: gibtBild('stadt/stadt-herbst') ? { ...STADT, id: 'stadt-herbst', anker: { ...STADT.anker, ...plakate(1566) } } : STADT,
+  winter: gibtBild('stadt/stadt-winter') ? { ...STADT, id: 'stadt-winter', anker: { ...STADT.anker, ...plakate(1564) } } : STADT,
+} as const satisfies Readonly<Record<Jahreszeit, Variante>>;

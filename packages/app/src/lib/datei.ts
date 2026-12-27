@@ -65,8 +65,10 @@ export async function pruefeImportDatei(datei: File): Promise<{ paket: Gelesenes
 /**
  * Übernimmt ein geprüftes Paket als neuen Spielstand. Bei Vollpaketen werden lokale Atelier-Porträts und
  * Raum-Umdekorationen mit wiederhergestellt; bei älteren reinen Spielständen bleiben lokale Atelier-Bilder erhalten.
+ * Die Bilder kommen erst an die Reihe, wenn der neue Stand gespeichert ist: Sonst stünde der alte mit fremden Bildern da.
  */
-export async function uebernehmeSpielstandPaket(paket: GelesenesPaket, titel?: string): Promise<boolean> {
+export async function uebernehmeSpielstandPaket(paket: GelesenesPaket, alsDateiGesichert: boolean): Promise<boolean> {
+  if (!(await spiel.uebernehmeStand(paket.stand, alsDateiGesichert))) return false;
   let atelierHinweis = false;
   let atelierGeladen = false;
   if (paket.atelier !== null) {
@@ -75,11 +77,10 @@ export async function uebernehmeSpielstandPaket(paket: GelesenesPaket, titel?: s
     atelierGeladen = Object.keys(paket.atelier.portraets).length > 0 || paket.atelier.dekos.length > 0;
     atelierHinweis = !portraetsOk || !dekosOk;
   }
-  const name = titel ?? paket.stand.gestuet.name;
-  const meldung = atelierGeladen
+  const name = paket.stand.gestuet.name;
+  spiel.melde(atelierGeladen
     ? `Spielstand „${name}“ samt Atelier-Bildern geladen.`
-    : `Spielstand „${name}“ geladen.`;
-  spiel.uebernehmeStand(paket.stand, meldung);
+    : `Spielstand „${name}“ geladen.`, 'erfolg');
   if (atelierHinweis) {
     spiel.melde('Einige Atelier-Bilder passten nicht in den Browserspeicher; der Spielstand selbst ist vollständig geladen.', 'info');
   }

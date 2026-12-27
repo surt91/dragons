@@ -965,6 +965,8 @@ export interface ChronikEintrag {
   readonly abgegeben: number;
   /** Ruf am Jahresende. */
   readonly ruf: number;
+  /** Gold am Jahresende, nach der Abrechnung der letzten Woche samt Jahresbeitrag. */
+  readonly gold: number;
 }
 
 /** Wie ein Szenario ausging, `woche`: die Woche, an deren Ende es entschieden war; `drachenId`: der Drache, der das Ziel erfüllt hat (vielleicht nicht mehr im Stand). */

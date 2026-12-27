@@ -138,7 +138,7 @@
       {#each ehrungen as e, i (i)}<li>Jahr {e.jahr}: {e.rang === 1 ? wertungsTitel(e.liga, e.disziplin) : `Platz ${e.rang}, ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`} · {e.punkte} Punkte · {e.preisgeld} Gold · Ruf +{e.ruf}</li>{/each}
     </ul>
   {/if}
-  {#snippet fuss()}{#if chronikJahre(s).includes(wertung.jahr)}<button class="knopf leise" type="button" data-zur-chronik onclick={() => oberflaeche.ersetze({ art: 'chronik', jahr: wertung.jahr })}><Piktogramm name="buch" /> Chronik</button>{/if}<button class="knopf" type="button" onclick={schliessen}>Schließen</button>{/snippet}
+  {#snippet fuss()}{#if chronikJahre(s).includes(wertung.jahr)}<button class="knopf leise" type="button" data-zur-chronik onclick={() => oberflaeche.ersetze({ art: 'chronik', jahr: wertung.jahr })}><Piktogramm name="buch" /> Chronik</button>{/if}<button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>{/snippet}
 </Fenster>
 
 <style>

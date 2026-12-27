@@ -14,6 +14,7 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
   import { FUTTER_LISTE, LEBENSPHASEN_ALLE, anzahl, jahreszeitName, phaseName } from '../lib/texte.ts';
@@ -39,15 +40,19 @@
     <button type="button" role="tab" aria-selected={reiter === 'zuweisung'} onclick={() => (reiter = 'zuweisung')}>Zuweisung</button>
   </div>
 
-  {#if reiter === 'plaene'}
-    {#if bearbeiten}
+  {#if bearbeiten}
+    <!-- bleibt stehen, während man bei der Zuweisung nachsieht: Der Entwurf ginge sonst verloren -->
+    <div hidden={reiter !== 'plaene'}>
       <PlanEditor plan={bearbeiten === 'neu' ? null : bearbeiten} {phase} {trainiert} onfertig={() => (bearbeiten = null)} />
-    {:else}
+    </div>
+  {/if}
+  {#if reiter === 'plaene'}
+    {#if !bearbeiten}
       <div class="reihe kopfzeile">
         <label class="feld inline"><span>Versorgung für</span>
           <select bind:value={phase}>{#each LEBENSPHASEN_ALLE as p (p)}<option value={p}>{phaseName(p)}</option>{/each}</select>
         </label>
-        <button class="knopf" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
+        <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
       </div>
       <div class="plaene">
         {#each plaene as p, i (p.id)}
@@ -107,7 +112,7 @@
     </div>
   {/if}
   {#snippet fuss()}
-    <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.schliesseOberstes()}>Fertig</button>
   {/snippet}
 </Fenster>
 

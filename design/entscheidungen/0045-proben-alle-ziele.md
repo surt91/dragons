@@ -1,6 +1,6 @@
 # 0045 – Zielschieß-Proben „alle Ziele“: Mindest-Ring und begrenzte Schüsse statt Punktzahl
 
-- Status: angenommen (Entscheidung des Auftraggebers am 2026-12-07); Stellwerte vorläufig, abzunehmen
+- Status: angenommen (Entscheidung des Auftraggebers am 2026-12-07); Stellwerte am 2026-12-26 abgenommen (Abnahmeliste, Block C)
 - Datum: 2026-12-07
 - Ändert: [ADR 0024](0024-schatzsuchen-proben-abenteuerbuch.md) (Schwelle aus einem Bezugsdrachen – gilt nicht mehr für Ranken und Laternen), [ADR 0032](0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md) (Laterne mit kaltem Licht: Probe Zielschießen)
 - Betrifft: Ranken, Laternen und (Nachtrag) Firn; [Abenteuer](../systeme/abenteuer.md#proben), [Beobachtungen](../beobachtungen/wettbewerbe.md)

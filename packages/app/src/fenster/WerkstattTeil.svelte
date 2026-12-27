@@ -74,7 +74,7 @@
 </script>
 
 <div class="werkstatt" data-werkstatt={grad}>
-  <section class="werkstatt-links" aria-label="Art und Vorschau" data-schnittspalte>
+  <section class="werkstatt-links" aria-label="Art und Vorschau">
     <label class="feld">
       <span>Art</span>
       <select value={art} onchange={(e) => neueArt(e.currentTarget.value as SpielArt)} data-werkstatt-art>
@@ -116,7 +116,7 @@
     </div>
   </section>
 
-  <section class="werkstatt-rechts" data-schnittspalte aria-label="Anlagen: {geschlechtText(paar[aktiv].geschlecht)}">
+  <section class="werkstatt-rechts" aria-label="Anlagen: {geschlechtText(paar[aktiv].geschlecht)}">
     <div class="werkstatt-kopf">
       <div class="werkstatt-punkte" data-punkte-rest={rest ?? 'frei'} data-punkte-summe={stand.summe}>
         <p><strong>Gründungspunkte<Info von="gruendungspunkte" /></strong></p>
@@ -143,7 +143,7 @@
     <div class="werkstatt-wahl">
       <div class="reihe" role="group" aria-label="Gründer bearbeiten">
         {#each paar as e, i (i)}
-          <button type="button" class="knopf klein" class:leise={aktiv !== i} aria-pressed={aktiv === i} onclick={() => (aktiv = i as 0 | 1)} data-gruender-wahl={e.geschlecht}>{geschlechtText(e.geschlecht)}</button>
+          <button type="button" class="knopf umschalter klein" aria-pressed={aktiv === i} onclick={() => (aktiv = i as 0 | 1)} data-gruender-wahl={e.geschlecht}>{geschlechtText(e.geschlecht)}</button>
         {/each}
       </div>
       <span class="klein leise">ab dem Wildtyp<Info von="wildtyp" /></span>

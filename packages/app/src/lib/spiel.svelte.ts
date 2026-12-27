@@ -24,7 +24,8 @@ import { browserAblage } from './platz-ablage.ts';
 import { ERSTER_PLATZ, type PlatzId, platzSchluessel } from './platz-schluessel.ts';
 import { neuLadenImHof } from './routen.ts';
 import type { DemoName } from './demo.ts';
-import { type SicherungsAnlass, alsSicherung, sichere } from './sicherungen.ts';
+import { bitteUmDauerspeicher } from './dauerspeicher.ts';
+import { type SicherungsAnlass, alsSicherung, sichere, sichereMitFrist } from './sicherungen.ts';
 import { TAB_SCHLUESSEL, Tabwache } from './tabwache.ts';
 
 export interface Meldung {
@@ -92,6 +93,8 @@ class Spiel {
   /** Bericht über den Zeitraum bis zum letzten Halt bzw. Einzelschritt (Finanzen, Ereignisse). */
   bericht = $state.raw<Zeitraumbericht | null>(null);
   meldungen = $state<Meldung[]>([]);
+  /** Meldungen werden gerade nicht gezeigt (`haltMeldungenAn`). */
+  meldungenWarten = $state(false);
   /** Einstieg (Willkommen, Lehrgen) zeigen? */
   einstieg = $state(false);
   /** Zeitpunkt der letzten automatischen Sicherung. */
@@ -116,6 +119,8 @@ class Spiel {
   private naechsteMeldung = 1;
   private speicherTimer: ReturnType<typeof setTimeout> | null = null;
   private speicher: Speicher | null = null;
+  /** Der Browser ist auf dieser Seite schon gebeten, die Daten zu behalten (`dauerspeicher.ts`). */
+  private dauerhaftErbeten = false;
   private tabwache: Tabwache | null = null;
   /** Das Gestüt, das diese Seite offen hat (im Vorführstand ohne Bedeutung). */
   private platz: PlatzId = ERSTER_PLATZ;
@@ -144,6 +149,7 @@ class Spiel {
    */
   async vorbereiten(): Promise<void> {
     if (this.bereit) {
+      await this.sichereVorUmstellung();
       await this.findeRuhende();
       return;
     }
@@ -161,7 +167,16 @@ class Spiel {
     }
     this.ladeNormal();
     this.bereit = true;
+    await this.sichereVorUmstellung();
     await this.findeRuhende();
+  }
+
+  /** Hat das Laden den Stand migriert, liegt der alte Text in den Sicherungen, bevor der neue ihn überschreibt. */
+  private async sichereVorUmstellung(): Promise<void> {
+    const { geladen } = platzStart();
+    if (!this.speicher || geladen.art !== 'geladen' || geladen.vorUmstellung === null) return;
+    if (await sichereMitFrist(alsSicherung(geladen.stand, 'umstellung', Date.now(), this.platz, geladen.vorUmstellung))) return;
+    this.melde('Dein Spielstand ist jetzt auf dem Stand der neuen Spielversion. Der alte ließ sich nicht sichern. Speichere das Gestüt als Datei.', 'fehler');
   }
 
   /** Der Browserspeicher ist leer, aber vielleicht ruht ein Gestüt in der Ablage: dieses öffnen statt neu zu beginnen. */
@@ -286,21 +301,41 @@ class Spiel {
     return true;
   }
 
-  /** Übernimmt einen geprüften Spielstand (Import oder vorbereiteter Stand) und schließt den Erststart ab. */
-  uebernehmeStand(stand: Spielstand, meldung: string): void {
-    this.sichereAutomatisch('ersetzt');
+  /**
+   * Ersetzt den laufenden Stand durch einen geprüften (Import oder vorbereiteter Stand) und schließt den Erststart ab.
+   * Erst liegt der alte in den Sicherungen, dann der neue im Browser. Gelingt eins davon nicht, bleibt alles, wie es war,
+   * und die Meldung erscheint. Ohne Sicherung geht es nur weiter, wenn der Spieler den alten Stand als Datei hat
+   * (`alsDateiGesichert`). Liefert, ob der neue Stand gilt.
+   */
+  async uebernehmeStand(stand: Spielstand, alsDateiGesichert: boolean): Promise<boolean> {
+    if (this.wechselt) return false;
+    if (this.zuSichern) {
+      // Solange die Sicherung läuft, ändert sich der alte Stand nicht mehr
+      this.wechselt = true;
+      const gesichert = await sichereMitFrist(alsSicherung(this.stand, 'ersetzt', Date.now(), this.platz)).finally(() => (this.wechselt = false));
+      if (!gesichert && !alsDateiGesichert) {
+        this.melde('Nicht geladen: Dein laufender Stand ließ sich nicht sichern. Speichere ihn zuerst als Datei.', 'fehler');
+        return false;
+      }
+    }
+    const vorher = this.stand;
     this.stand = stand;
+    if (this.speicher && !this.speichereJetzt()) {
+      this.stand = vorher;
+      return false;
+    }
     this.bericht = null;
     this.gruendungAnbieten = false;
     this.einstiegSchliessen();
-    this.melde(meldung, 'erfolg');
+    return true;
   }
 
   /** Lädt einen Spielstand aus Dateitext (`titel`: Name eines vorbereiteten Stands); bei Fehlern bleibt alles, wie es war. */
-  ladeAusText(text: string, titel?: string): boolean {
+  async ladeAusText(text: string, titel: string, alsDateiGesichert: boolean): Promise<boolean> {
     try {
-      this.uebernehmeStand(spielstandAusDatei(text), titel ? `Spielstand „${titel}“ geladen.` : 'Spielstand geladen.');
-      return true;
+      const gelungen = await this.uebernehmeStand(spielstandAusDatei(text), alsDateiGesichert);
+      if (gelungen) this.melde(`Spielstand „${titel}“ geladen.`, 'erfolg');
+      return gelungen;
     } catch (e) {
       this.melde(`Laden fehlgeschlagen: ${fehlerText(e)}`, 'fehler');
       return false;
@@ -326,7 +361,23 @@ class Spiel {
   melde(text: string, art: Meldung['art'] = 'info'): void {
     const meldung: Meldung = { id: this.naechsteMeldung++, art, text };
     this.meldungen = [...this.meldungen.slice(-3), meldung];
-    if (art !== 'fehler') setTimeout(() => this.entferneMeldung(meldung.id), 6000);
+    if (art !== 'fehler') this.laesstAblaufen(meldung.id);
+  }
+
+  private laesstAblaufen(id: number): void {
+    setTimeout(() => { if (!this.meldungenWarten) this.entferneMeldung(id); }, 6000);
+  }
+
+  /**
+   * Meldungen warten, solange eine Spielbühne den Bildschirm füllt: Sie erscheinen erst danach und bleiben dann ihre volle
+   * Zeit stehen. Liefert, was sie wieder freigibt.
+   */
+  haltMeldungenAn(): () => void {
+    this.meldungenWarten = true;
+    return () => {
+      this.meldungenWarten = false;
+      for (const m of this.meldungen) if (m.art !== 'fehler') this.laesstAblaufen(m.id);
+    };
   }
 
   entferneMeldung(id: number): void {
@@ -335,9 +386,14 @@ class Spiel {
 
   // ---------------------------------------------------------------- Speichern
 
-  /** Automatische Sicherung des laufenden Stands (nicht im Vorführstand, nicht vor dem ersten „Weiter“ des Erststarts). */
+  /** Lohnt der laufende Stand eine Sicherung? Nicht im Vorführstand und nicht vor dem ersten „Weiter“ des Erststarts. */
+  private get zuSichern(): boolean {
+    return this.speicher !== null && !(this.gruendungAnbieten && this.stand.woche === 0);
+  }
+
+  /** Automatische Sicherung des laufenden Stands, nebenbei. */
   private sichereAutomatisch(anlass: SicherungsAnlass): void {
-    if (!this.speicher || (this.gruendungAnbieten && this.stand.woche === 0)) return;
+    if (!this.zuSichern) return;
     void sichere(alsSicherung(this.stand, anlass, Date.now(), this.platz));
   }
 
@@ -367,6 +423,11 @@ class Spiel {
       return false;
     }
     this.gesichert = jetzt;
+    // Erst wenn es etwas zu verlieren gibt: Firefox fragt den Spieler
+    if (this.stand.woche > 0 && !this.dauerhaftErbeten) {
+      this.dauerhaftErbeten = true;
+      void bitteUmDauerspeicher();
+    }
     const ohneAufschrift = vermerkeAufschrift(this.speicher, this.platz, aufschriftVon(this.stand, jetzt.getTime()));
     if (ohneAufschrift) console.warn('Gestüt gespeichert, Liste nicht erneuert:', ohneAufschrift);
     return true;

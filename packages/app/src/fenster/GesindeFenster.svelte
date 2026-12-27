@@ -34,8 +34,8 @@
         {@const infoVon = ROLLE_INFO[k.rolle]}
         {@const zeigeInfo = kandidaten.findIndex((x) => ROLLE_INFO[x.rolle] === infoVon) === i}
         <li class="zeile">
-          <span><strong>{k.name}</strong> · {rolleText(k)}{#if zeigeInfo}<Info von={infoVon} />{/if}<br /><span class="klein">{stufeText(k)}{k.maxStufe > k.stufe ? `, bis ${k.maxStufe}` : ''} · {formatGold(k.gehalt)} je Woche · Handgeld {formatGold(k.handgeld)}</span><br /><span class="klein leise">{wirkungText(k)}</span></span>
-          <Aktionsknopf art="klein" grund={s.gestuet.geld < k.handgeld ? `Es fehlen ${formatGold(k.handgeld - s.gestuet.geld)}.` : null} onclick={() => spiel.tue((st) => stellePersonalEin(st, k.id), `${k.name} ist eingestellt.`)}>Einstellen</Aktionsknopf>
+          <span><strong>{k.name}</strong> · {rolleText(k)}{#if zeigeInfo}<Info von={infoVon} />{/if}<br /><span class="klein">{stufeText(k)} · {formatGold(k.gehalt)} je Woche · Handgeld {formatGold(k.handgeld)}</span><br /><span class="klein leise">{wirkungText(k)}</span></span>
+          <Aktionsknopf art="leise klein" grund={s.gestuet.geld < k.handgeld ? `Es fehlen ${formatGold(k.handgeld - s.gestuet.geld)}.` : null} onclick={() => spiel.tue((st) => stellePersonalEin(st, k.id), `${k.name} ist eingestellt.`)}>Einstellen</Aktionsknopf>
         </li>
       {/each}
     </ul>

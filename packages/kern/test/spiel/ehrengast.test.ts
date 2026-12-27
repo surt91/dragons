@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, anschlagbrett, beendeWoche, bereiteStartVor, ehrengastWeg, festtageImJahr, LIGEN, pruefeStart,
+  type Spielstand, type StartErgebnis, anschlagbrett, beendeWoche, bereiteStartVor, ehrengastWeg, festtageImJahr, LIGEN, pruefeStart,
   veranstaltungsGrund, werteStartAus,
 } from '../../src/index.ts';
 import { EHRENGAST } from '../../src/spiel/daten/wettbewerb.ts';
@@ -14,7 +14,7 @@ const eingeladen = (seed = 5) => {
 };
 
 describe('Ehrengast der Königlichen Liga (ADR 0047)', () => {
-  it('lädt genau einmal ein, sobald alle drei Bedingungen erfüllt sind', () => {
+  it('lädt genau einmal ein, sobald alle Bedingungen erfüllt sind', () => {
     const { s, id } = kandidat();
     const eins = beendeWoche(s).stand;
     expect(briefe(eins)).toHaveLength(1);
@@ -22,11 +22,24 @@ describe('Ehrengast der Königlichen Liga (ADR 0047)', () => {
     expect(briefe(beendeWoche(eins).stand)).toHaveLength(1);
   });
 
-  it.each(['seelenband', 'hort', 'starts'] as const)('ohne „%s“ kommt keine Einladung', (mangel) => {
+  it.each(['seelenband', 'hort', 'starts', 'erfolg'] as const)('ohne „%s“ kommt keine Einladung', (mangel) => {
     const { s, id } = kandidat(mangel);
     const danach = beendeWoche(s).stand;
     expect(briefe(danach)).toHaveLength(0);
     expect(ehrengastWeg(danach, danach.drachen[id]!).schritte.filter((x) => !x.erfuellt).map((x) => x.art)).toEqual([mangel]);
+  });
+
+  it('zählt Siege erst ab der Regionalliga; dort genügt auch eine gewonnene Meisterschaft', () => {
+    const { s, id } = kandidat('erfolg');
+    const mit = (n: number, wie: Partial<StartErgebnis>) => {
+      const ergebnisse = s.wettbewerb.ergebnisse.map((e, i) => (i < n ? { ...e, platz: 1, ...wie } : e));
+      return ehrengastWeg({ ...s, wettbewerb: { ...s.wettbewerb, ergebnisse } }, s.drachen[id]!).schritte.find((x) => x.art === 'erfolg')!;
+    };
+    expect(mit(EHRENGAST.siege, { liga: 'dorf', meisterschaft: true })).toMatchObject({ ist: 0, erfuellt: false });
+    expect(mit(EHRENGAST.siege - 1, { liga: 'regional' })).toMatchObject({ ist: EHRENGAST.siege - 1, erfuellt: false });
+    expect(mit(EHRENGAST.siege, { liga: 'regional' }).erfuellt).toBe(true);
+    expect(mit(1, { liga: 'regional', meisterschaft: true }).erfuellt).toBe(true);
+    expect(mit(1, { liga: 'regional', meisterschaft: true, platz: 2 }).erfuellt).toBe(false);
   });
 
   it('öffnet nur dem Ehrengast die Königliche Liga, und nicht den Kampf', () => {

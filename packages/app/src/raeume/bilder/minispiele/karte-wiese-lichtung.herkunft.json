@@ -1,0 +1,14 @@
+{
+  "art": "edit",
+  "werkzeug": "werkzeuge/raeume/grabungskarte.py",
+  "schluessel": "minispiele/karte-wiese-lichtung",
+  "rohbild": "wiese-s3",
+  "seed": 3,
+  "breite": 256,
+  "hoehe": 256,
+  "referenzen": [
+    "kontor/karte"
+  ],
+  "prompt": "Use the attached old map only as the reference for the drawing style: the same brown ink outlines, sparse hatching and soft watercolour washes. Do not copy the map itself. Draw a new picture: a sheet with twelve separate small map symbols in three rows of four with wide empty white gaps, none touching another: small tufts of meadow grass, each only five or six bold inked fresh green blades fanning out, every second tuft with one little yellow flower, light and airy, each a little different. No ground, no shadow, nothing else. Plain pure white background. No text, no letters, no numbers, no frame, no parchment.",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

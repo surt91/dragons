@@ -1,39 +1,46 @@
 /**
  * Stall von vorn (raumansichten.md, Entscheidung 2026-11-08): Boxen aus `unterbringung(stand).boxen` nebeneinander,
  * jeder Drache schaut mit Hals und Kopf über seine Halbtür (Boxtür-Pose: wach mit Blick nach links oder rechts,
- * dösend, fressend am Trog). An der Tür hängen das gemalte Namensschild, die Rosetten der Titel und der Trog mit dem
- * Futter laut Plan; eine freie Box bleibt dunkel und leer. Notunterbringung im Gang mit Warnschild, gemalte
- * Schiefertafel mit dem Plan der Jahreszeit (Schwerpunkte, besondere Tage), Stallbursche und Coaches im Gang (Coaches
- * mit gebauter Anlage stehen auf dem Trainingsplatz).
+ * dösend, fressend am Trog). Auf dem gemalten Namensschild am Sturz steht nur der Name; ist der Drache unterwegs oder
+ * geschont oder trägt er einen Ehrentitel, hängt darunter ein Fähnchen (`faehnchen`, höchstens eines je Box). An der Tür
+ * hängen die Rosetten der Titel und der Trog mit dem Futter laut Plan; eine freie Box bleibt leer (das dunkle Innere mit
+ * Balken und Stroh gehört zum Raumbild).
+ * Notunterbringung im Gang mit Warnschild, gemalte Schiefertafel mit dem Plan der Jahreszeit (Schwerpunkte, besondere
+ * Tage), Stallbursche und Coaches im Gang (Coaches mit gebauter Anlage stehen auf dem Trainingsplatz).
  *
  * Die Drachen folgen dem zentralen Darstellungsmaßstab (drachenmassstab.ts, Raumklasse `nah`). Klick auf Drache oder
- * Tür öffnet die Boxansicht. Ein Drache auf Expedition behält seine Box: Sie steht leer, das Schild sagt „unterwegs“, und
- * ein Klick öffnet seinen Steckbrief (wohin, bis wann).
+ * Tür öffnet die Boxansicht. Ein Drache auf Expedition behält seine Box: Sie steht leer, das Fähnchen sagt „unterwegs“,
+ * und ein Klick öffnet seinen Steckbrief (wohin, bis wann).
  */
 import {
-  AUFZUCHT, type Drache, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe,
-  aussehenVon, ehrentitel, lebensphase, personalAbwesend, pokale, unterbringung, unterwegs, zuwendungsplan,
+  AUFZUCHT, type Drache, type Spielstand, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe,
+  aussehenVon, ehrentitel, lebensphase, personalAbwesend, pokale, unterbringung, unterwegs, zuwendungsplan, schonungsGrund,
 } from '@drachen/kern';
 import { tuerHoehe } from '@drachen/darstellung';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from './daten/stall.ts';
 import {
-  FIGUR_FARBEN, anker, ankerReihe, anzahl, artVon, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer,
+  FIGUR_FARBEN, anker, ankerReihe, anzahl, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer,
   requisite, schonungKurz, stimmungName, trogFutter,
 } from './hilfen.ts';
 import { stabilerWert } from './geometrie.ts';
 import { waehlePose } from './posen.ts';
 import { coachesAmPlatz } from './trainingsplatz.ts';
-import type { BoxtuerVariante, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
+import type { BoxtuerVariante, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Schreibfläche der gemalten Schiefertafel (Bildanteile u0, v0, u1, v1). */
-const SCHIEFERTAFEL_FLAECHE = [0.17, 0.4, 0.83, 0.93] as const;
+const SCHIEFERTAFEL_FLAECHE = [0.17, 0.4, 0.83, 0.89] as const;
 /** Messingplatte des Namensschilds und Holzfläche des Warnschilds (Bildanteile). */
-export const NAMENSSCHILD_FLAECHE = [0.14, 0.27, 0.86, 0.83] as const;
+export const NAMENSSCHILD_FLAECHE = [0.1, 0.25, 0.9, 0.85] as const;
 const WARNSCHILD_FLAECHE = [0.12, 0.35, 0.85, 0.84] as const;
+/** So weit (Bühnenpixel) über der Unterkante des Namensschilds setzen die Schnüre des Fähnchens an. */
+const FAEHNCHEN_ANSATZ = 3;
 /** Höchstens so viele Rosetten passen auf eine Tür (weitere nennt die Statuszeile). */
 const ROSETTEN_JE_TUER = 3;
+
+/** So weit (Bühnenpixel) über dem Fuß des Trogs endet der Kopf des fressenden Drachen: mitten hinter der Vorderwand. */
+const TROG_WAND = 14;
 
 function stallVariante(stufe: number): Variante {
   return STALL_VARIANTEN[Math.min(STALL_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
@@ -75,6 +82,17 @@ export function jungtierTuerHoehe(d: Drache, woche: number): number | undefined 
   return tuerHoehe(aussehenVon(d, woche + AUFZUCHT.reifeWochen));
 }
 
+/**
+ * Zustand auf dem Fähnchen unter dem Namensschild (Auftraggeber 2026-12-26): geschont vor Ehrentitel, sonst keines.
+ * „Unterwegs“ geht beidem vor; dann ist die Box leer, und `aufbauenStall` hängt das Fähnchen selbst auf.
+ */
+function zustandAmSchild(s: Spielstand, d: Drache): Pick<Schild, 'zeichen' | 'text'> & { readonly hinweis: string } | null {
+  const schonung = schonungsGrund(s, d.id), kurz = schonungKurz(s, d);
+  if (schonung !== null && kurz !== null) return { zeichen: 'verband', text: kurz, hinweis: schonung };
+  const titel = ehrentitel(s, d.id);
+  return titel[0] !== undefined ? { zeichen: 'pokal', text: titel[0], hinweis: `${kurzname(d)}: ${titel.join(' · ')}` } : null;
+}
+
 function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const u = unterbringung(s);
@@ -85,6 +103,24 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   const gemaltesSchild = gibtBild('stall/namensschild');
   const weg = new Map(unterwegs(s).map((x) => [x.drachenId, x]));
 
+  /** Namensschild am Sturz der Box `n`: Messing mit Gravur, ohne das gemalte Bild ein Etikett. */
+  const haengeSchild = (n: number, text: string, art: 'messing' | 'leer', hotspot: Hotspot): void => {
+    const sa = anker(v, `schild-${n}`);
+    if (gemaltesSchild) {
+      objekte.push({
+        art: 'bild', id: `schild-${n}`, anker: `schild-${n}`, bild: 'stall/namensschild', x: sa.x, y: sa.y, b: sa.b ?? STALL_MASSE.schild,
+        beschriftung: { flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur', zeilen: [{ text, gross: true, groesse: 1 }] }, hotspot,
+      });
+    } else {
+      schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text, art, hotspot });
+    }
+  };
+  /** Fähnchen mit dem Zustand des Drachen, an der Unterkante des Namensschilds. */
+  const haengeFaehnchen = (n: number, zeichen: Schild['zeichen'], text: string, hotspot: Hotspot): void => {
+    const sa = anker(v, `schild-${n}`);
+    schilder.push({ id: `faehnchen-${n}`, x: sa.x, y: sa.y - FAEHNCHEN_ANSATZ, text, art: 'faehnchen', zeichen, hotspot });
+  };
+
   u.boxen.forEach((id, i) => {
     const n = i + 1;
     const tuer = tueren[i];
@@ -94,7 +130,7 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     const tuerX: readonly [number, number] = [tuer.x - b / 2, tuer.x + b / 2];
     const tuerFlaeche = flaeche(v, `tuer-${n}`);
     if (!d) {
-      // Freie Box: Tür zu, dahinter dunkel und leer – kein Schild, kein Trog
+      // Freie Box: Tür zu, dahinter nur das leere Innere des Raumbilds – kein Schild, kein Trog
       flaechen.push({
         id: `tuer-${n}`, punkte: tuerFlaeche,
         hotspot: { text: 'Freie Box – ansehen', aktion: fenster({ art: 'freieBox' }), zeiger: 'ansehen' },
@@ -104,19 +140,11 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     const name = kurzname(d);
     const fort = weg.get(d.id);
     if (fort) {
-      // Auf Expedition: Die Box bleibt seine, die Tür zu und dahinter leer; das Schild nennt ihn und „unterwegs“
+      // Auf Expedition: Die Box bleibt seine, die Tür zu und dahinter leer; das Schild nennt ihn, das Fähnchen „unterwegs“
       const hotspot = { text: `${name} ist unterwegs: ${fort.name}. ${fort.zurueckText} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const };
       flaechen.push({ id: `tuer-${n}`, punkte: tuerFlaeche, hotspot });
-      const sa = anker(v, `schild-${n}`);
-      if (gemaltesSchild) {
-        objekte.push({
-          art: 'bild', id: `schild-${n}`, anker: `schild-${n}`, bild: 'stall/namensschild', x: sa.x, y: sa.y, b: sa.b ?? STALL_MASSE.schild,
-          beschriftung: { flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur', zeilen: [{ text: name, gross: true }, { text: 'unterwegs', groesse: 0.72 }] },
-          hotspot,
-        });
-      } else {
-        schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: name, klein: 'unterwegs', art: 'messing', hotspot });
-      }
+      haengeSchild(n, name, 'messing', hotspot);
+      haengeFaehnchen(n, 'karte', 'unterwegs', hotspot);
       return;
     }
     const futter = trogFutter(s, d);
@@ -131,29 +159,18 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       massstab: massstabFuer(v, d, tuer), spiegeln: zustand.links, schatten: false,
       boxtuer: {
         variante: zustand.variante, kante: tuer.y, tuer: tuerX, ...(jung !== undefined ? { tuerHoehe: Math.round(jung * 10) / 10 } : {}),
-        ...(zustand.variante === 'fressen' ? { schnauze: [anker(v, `fressen-${n}`).x, anker(v, `fressen-${n}`).y] as const, kopfZ: trogEbenen(anker(v, `trog-${n}`)).kopf } : {}),
+        ...(zustand.variante === 'fressen' ? { schnauze: [anker(v, `fressen-${n}`).x, anker(v, `fressen-${n}`).y] as const, kopfZ: trogEbenen(anker(v, `trog-${n}`)).kopf, sichtbarBis: anker(v, `trog-${n}`).y - TROG_WAND } : {}),
       },
       hotspot: { text: `${name}, ${stimmungName(d)} – Box betreten`, aktion: zurBox, zeiger: 'ansehen' },
     });
     flaechen.push({ id: `tuer-${n}`, punkte: tuerFlaeche, hotspot: { text: `Box von ${name} – betreten`, aktion: zurBox, zeiger: 'gehen' } });
 
-    // Namensschild am Sturz: Messing mit Gravur; ohne Namen ein Hinweis zum Benennen
-    const sa = anker(v, `schild-${n}`);
-    const schildHotspot = d.benannt
-      ? { text: `${name} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const }
-      : { text: `${name} – Namen geben`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' as const };
-    if (gemaltesSchild) {
-      objekte.push({
-        art: 'bild', id: `schild-${n}`, anker: `schild-${n}`, bild: 'stall/namensschild', x: sa.x, y: sa.y, b: sa.b ?? STALL_MASSE.schild,
-        beschriftung: {
-          flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur',
-          zeilen: d.benannt ? [{ text: name, gross: true }, { text: schonungKurz(s, d) ?? ehrentitel(s, d.id)[0] ?? artVon(d), groesse: 0.72 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.72 }],
-        },
-        hotspot: schildHotspot,
-      });
-    } else {
-      schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? (schonungKurz(s, d) ?? ehrentitel(s, d.id)[0] ?? artVon(d)) : d.kennzeichen, art: d.benannt ? 'messing' : 'leer', hotspot: schildHotspot });
-    }
+    // Namensschild am Sturz, darunter das Fähnchen mit dem Zustand; ohne Namen steht dort, was zu tun ist
+    const steckbrief = { aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const };
+    if (d.benannt) haengeSchild(n, name, 'messing', { text: `${name} – Steckbrief`, ...steckbrief });
+    else haengeSchild(n, 'Namen geben', 'leer', { text: `${name} – Namen geben`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' });
+    const amSchild = zustandAmSchild(s, d);
+    if (amSchild) haengeFaehnchen(n, amSchild.zeichen, amSchild.text, { text: `${amSchild.hinweis} – Steckbrief`, ...steckbrief });
 
     // Rosetten der Titel auf der Tür (Gold vor Silber vor Bronze)
     const titel = pokale(s, d.id).sort((a, c) => a.platz - c.platz || c.woche - a.woche);
@@ -212,12 +229,13 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   });
   if (u.notunterbringung.length) {
     const wa = anker(v, 'warnschild');
-    const text = `${anzahl(u.notunterbringung.length, 'Tier', 'Tiere')} ohne Box`;
-    const hotspot = { text: 'Zu wenig Boxen – Stall ausbauen', aktion: fenster({ art: 'ausbau', gebaeude: 'stall' }), zeiger: 'benutzen' as const };
+    const tiere = anzahl(u.notunterbringung.length, 'Tier', 'Tiere');
+    const text = `${tiere} ohne Box`;
+    const hotspot = { text: `Notunterbringung: ${text} – Stall ausbauen`, aktion: fenster({ art: 'ausbau', gebaeude: 'stall' }), zeiger: 'benutzen' as const };
     if (gibtBild('stall/warnschild')) {
       objekte.push({
         art: 'bild', id: 'warnschild', anker: 'warnschild', bild: 'stall/warnschild', x: wa.x, y: wa.y, h: wa.h ?? STALL_MASSE.warnschild,
-        beschriftung: { flaeche: WARNSCHILD_FLAECHE, schrift: 'tinte', drehung: 1, zeilen: [{ text: 'Notunterbringung', gross: true }, { text }] },
+        beschriftung: { flaeche: WARNSCHILD_FLAECHE, schrift: 'tinte', drehung: 1, zeilen: [{ text: tiere, gross: true }, { text: 'ohne Box', gross: true }] },
         hotspot,
       });
     } else {
@@ -276,6 +294,7 @@ export const STALL_RAUM: RaumDef = {
   name: 'Stall',
   zurueck: () => 'hof',
   leistenEintrag: 'stall',
+  ausbau: 'stall',
   varianten: STALL_VARIANTEN,
   variante: (k) => stallVariante(gebaeudeStufe(k.stand, 'stall')),
   aufbauen: aufbauenStall,

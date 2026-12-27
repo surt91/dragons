@@ -1,11 +1,14 @@
 <!--
   Gestüt gründen (ADR 0031): Urkunde ausfüllen (Name, Züchter, Kennzeichen, Wappen, Voreinstellung) → Startweg wählen →
-  Gründungsmarkt, Gründerwerkstatt oder Szenario (ADR 0056) → siegeln. Neben einem laufenden Gestüt legt das Siegel ein weiteres an (ADR 0050). Beim ersten Start geht es nach dem Schließen klassisch weiter (Einstieg).
+  Gründungsmarkt, Gründerwerkstatt oder Szenario (ADR 0056) → siegeln. Neben einem laufenden Gestüt legt das Siegel ein
+  weiteres an (ADR 0050). Beim ersten Start geht es nach dem Schließen klassisch weiter (Einstieg); der Knopf auf der Urkunde heißt
+  dann „Klassisch beginnen“ statt „Abbrechen“. Schließkreuz und Esc tun in jedem Schritt dasselbe wie dieser Knopf, fragen nach
+  Eingaben aber erst nach (`oberflaeche.meldeEntwurf`); ein Klick neben das Fenster schließt nicht (`WEGKLICKBAR`).
   Prüfungen kommen aus dem Kern (`pruefeUrkunde`, `pruefeNeuesSpiel`). Haken: `data-gruenden` (Schritt),
-  `data-voreinstellung`, `data-startweg`, `data-gruenden-weiter`, `data-siegeln`.
+  `data-voreinstellung`, `data-startweg`, `data-gruenden-weiter`, `data-gruenden-zurueck`, `data-siegeln`.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import {
     GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, SZENARIEN, SZENARIO_IDS, SCHWIERIGKEIT_NAME, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, START, URKUNDE,
     WAPPEN_VORGABE, gestuetKuerzel, gruenderNamenVorschlag, gruendungsmarkt, pruefeNeuesSpiel, pruefeUrkunde, wildtypEntwurf,
@@ -91,6 +94,13 @@
     gestuetName: name.trim(), kuerzel, zuechter: zuechter.trim(), wappen, schwierigkeit: gewaehlterGrad, gruender: wahl,
     ...(ohneAbschied ? { ohneAbschied: true } : {}),
   });
+  // Entwurf: Urkunde, Startweg und Gründer weichen vom Anfang ab (der Schritt zählt nicht)
+  const inhalt = $derived(JSON.stringify([name, zuechter, kuerzel, wappen, grad, weg, ohneAbschied, mitTutorial, gewaehlt, wuerfe, paar]));
+  const inhaltAnfang = untrack(() => inhalt);
+  onMount(() => oberflaeche.meldeEntwurf(
+    () => inhalt !== inhaltAnfang,
+    () => (spiel.gruendungAnbieten ? 'Deine Eingaben gehen verloren. Dein Gestüt beginnt dann klassisch.' : 'Deine Eingaben gehen verloren.'),
+  ));
   let gruendet = $state(false);
   const daneben = spiel.gruendetDaneben;
   const grund = $derived((daneben ? weiteresGestuetGrund() : null) ?? pruefeNeuesSpiel(welt, optionen));
@@ -116,7 +126,7 @@
 
   function zurueck(): void {
     switch (schritt) {
-      case 'urkunde': schliessen(); return;
+      case 'urkunde': abbrechen(); return;
       case 'start': schritt = 'urkunde'; return;
       case 'markt': case 'werkstatt': case 'szenario': schritt = 'start'; return;
       default: schritt satisfies never;
@@ -153,6 +163,15 @@
     oberflaeche.oeffne({ art: 'einstieg' });
   }
 
+  /** Der Knopf links neben „Weiter“; ohne Siegel beginnt beim ersten Start das klassische Spiel (`abbrechen`). */
+  function zurueckText(sch: GruendenSchritt): string {
+    switch (sch) {
+      case 'urkunde': return spiel.gruendungAnbieten ? 'Klassisch beginnen' : 'Abbrechen';
+      case 'start': case 'markt': case 'werkstatt': case 'szenario': return 'Zurück';
+      default: return sch satisfies never;
+    }
+  }
+
   /** Schließen ohne Siegel: Beim ersten Start geht es mit dem klassischen Spiel weiter. */
   function abbrechen(): void {
     const erster = spiel.gruendungAnbieten;
@@ -174,7 +193,7 @@
   const EMPFOHLEN = { klassisch: true, markt: false, werkstatt: false, szenario: false } as const satisfies Record<Gruendungsweg, boolean>;
 </script>
 
-<Fenster art="blatt" schnitt={importVorschau ? undefined : 'spalten'} titel={TITEL[schritt]} breite={BREITE[schritt]} untertitel={schritt === 'urkunde' ? undefined : `${name.trim() || '…'} · ${SCHWIERIGKEIT_NAME[gewaehlterGrad]}`} onschliessen={abbrechen}>
+<Fenster art="blatt" titel={TITEL[schritt]} breite={BREITE[schritt]} untertitel={schritt === 'urkunde' ? undefined : `${name.trim() || '…'} · ${SCHWIERIGKEIT_NAME[gewaehlterGrad]}`} onschliessen={abbrechen}>
   <div data-gruenden={schritt} data-voreinstellung={grad} data-startweg={weg}>
     {#if importVorschau}
       <SpielstandImportTeil
@@ -186,7 +205,7 @@
       />
     {:else if schritt === 'urkunde'}
       <div class="gruenden-urkunde">
-        <div class="gruenden-formular" data-schnittspalte>
+        <div class="gruenden-formular">
           <label class="feld"><span>Name des Gestüts<Info von="zwingername" /></span>
             <input type="text" bind:value={name} maxlength={URKUNDE.nameHoechstens} data-feld="name" /></label>
           <label class="feld"><span>Kürzel<Info von="kennzeichen" /></span>
@@ -221,7 +240,7 @@
             </label><Info von="tutorial" />
           </span>
         </div>
-        <div data-schnittspalte><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} grad={gewaehlterGrad} {weg} /></div>
+        <div><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} grad={gewaehlterGrad} {weg} /></div>
       </div>
     {:else if schritt === 'start'}
       <p>Für dein erstes Spiel genügt der klassische Start.</p>
@@ -249,7 +268,7 @@
       {#if schritt === 'urkunde'}
         <button type="button" class="knopf leise" onclick={() => dateiFeld?.click()} data-gruenden-laden><Piktogramm name="laden" /> Spielstand laden …</button>
       {/if}
-      <button type="button" class="knopf leise" onclick={zurueck}>{schritt === 'urkunde' ? 'Abbrechen' : 'Zurück'}</button>
+      <button type="button" class="knopf leise" onclick={zurueck} data-gruenden-zurueck>{zurueckText(schritt)}</button>
       {#if knopf === 'weiter'}
         <span data-gruenden-weiter><Aktionsknopf grund={weiterGrund} onclick={weiter}>Weiter</Aktionsknopf></span>
       {:else}

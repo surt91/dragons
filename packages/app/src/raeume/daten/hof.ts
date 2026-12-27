@@ -5,7 +5,7 @@
  * Anker: `<gebaeude>-<stufe>` (Fußpunkt und Breite des Gebäudes je Ausbaustufe; Bauplätze aus dem Spike, per
  * Farbsegmentierung gefunden), `wiese-i`
  * (Ruheständler), `liebling` (Drache mit Seelenband), `trainingsplatz` (ab der ersten Anlage, links vom Kontor).
- * Sonnenwiese ohne Schild und kein Briefkasten (Spieltest 2, Nr. 9).
+ * `schild-…` (Ortsschilder mit Taste H, wo kein Gebäude steht). Kein Briefkasten (Spieltest 2, Nr. 9).
  * Flächen: `tor` (Weg zur Stadt), `sonnenwiese`.
  */
 import { gibtBild } from '../bilder.ts';
@@ -29,7 +29,8 @@ export const HOF: Variante = {
   weltmassstab: 0.15,
   licht: { art: 'tag', x: 0.1, y: 0 },
   anker: {
-    // Freigestellte Gebäude je Stufe (Sommer/Neutral + `-winter` teilen denselben Bauplatz; Kontaktschatten zeichnet die Bühne).
+    // Freigestellte Gebäude je Stufe (Sommer/Neutral + `-winter` teilen denselben Bauplatz; Schatten-Ebene:
+    // werkzeuge/raeume/gebaeudeschatten.py, dort steht `b` noch einmal).
     // 2026-11-14 gegenüber dem oberen Rand und dem Raumtitel versetzt: Labor, Kontor, Stall 40 px tiefer, Bruthaus
     // 45 px tiefer und 70 px nach rechts (frei vom Raumtitel).
     'stall-1': { x: 1047, y: 622, b: 287 },
@@ -58,6 +59,9 @@ export const HOF: Variante = {
     // Abstand zu allen Gebäuden in allen Stufen und Jahreszeiten: test/hof-ueberdeckung.test.ts.
     trainingsplatz: { x: 265, y: 495, b: 166 },
     'trainingsplatz-winter': { x: 269, y: 498, b: 170 },
+    // Ortsschilder ohne Gebäude (Taste H): Sonnenwiese unter dem Raumtitel, Stadt auf dem Weg zum Tor
+    'schild-sonnenwiese': { x: 800, y: 215 },
+    'schild-tor': { x: 800, y: 835 },
     // Unterstand der Großen Sonnenwiese (Stufe 2): rechts auf der Sonnenwiese, vor dem Bruthaus.
     'sonnenwiese-unterstand': { x: 895, y: 290, b: 140 },
   },

@@ -14,6 +14,8 @@
  * - Zucht (ADR 0012) im Vorführstand `zucht`: Verbandshaus → Deckkatalog → Verpaarung mit einem Deckrüden → Vergleich
  *   der Eier (eines selbst ausbrüten, eines an einen Halter) → Paarungsbuch mit Nachwuchs-Vorschau → Schlupfbrief ins
  *   Zuchtbuch → Zuchtbuch (Verwandtschaft, Plätze) → Farbschläge → Knochenleuchte.
+ * - Steckbrief im Vorführstand `ausgebaut`: Handlungen im Fuß ohne Scrollen, „Abgeben …“ mit Rückfrage und Esc, Verkauf.
+ * - Menü in den Vorführständen `ausgebaut` und `expedition`: „Häufig“, „Drachen“ und Orte ohne Scrollen, Raumwechsel mit Fenster, Tastaturhilfe.
  * - Kinderstube im Vorführstand `erwachsen`: Jungtier im Bruthaus anklicken, vermitteln.
  * - Vorbereiteter Spielstand laden (Menü), einmal „Weiter“, archivierte Rangliste eines alten Festtags.
  * - Zielschießen (ADR 0018) im Vorführstand `zielschiessen`: drittes Plakat, Minispiel im Testmodus, Ergebnis.
@@ -28,9 +30,9 @@
  *   die Ranken allein weg, Ausklang im Burghof → Spaten beim Krämer → Grabung mit „Karte lesen“ daneben (Maus), die
  *   Szene bleibt offen → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler), am selben
  *   Tag die Schlussstation mit dem Helm →
- *   Wandkarte → der Helm aus der Truhe in die Vitrine.
+ *   Wandkarte → der Helm steht in der Vitrine.
  * - Kampf (ADR 0028, Kampfliga ADR 0033) im Vorführstand `kampf`: Plakat mit Spieltag, Ringregel und Gegner laut
- *   Spielplan, Tabelle und Spielplan der Liga → Starts austragen → der Kampf mit der Tastatur bis zum Ende (einmal mit dem
+ *   Spielplan, Tabelle und Spielplan der Liga → Antreten → der Kampf mit der Tastatur bis zum Ende (einmal mit dem
  *   Ruhigen Auge); die Ansage liest der Test aus der Ansage für Bildschirmleser und die Antwort vom Spickzettel, wie ein
  *   Spieler → Ergebnis mit Ausgang, Punkten und Tabellenplatz (die Tabelle zählt den Kampf); dann ein Übungskampf.
  * - Werkbank und Expeditionen (ADR 0025) im Vorführstand `expedition`: Granat an der Esse fassen → Abenteuerbuch
@@ -39,7 +41,7 @@
  *   fertigen → Himmelsgletscher planen und aufbrechen → Wochen weiter bis zur Rückkehr → Buch.
  * - Horn-Abenteuer (ADR 0032) im Vorführstand `horn`: Gerücht im Abenteuerbuch → Gerücht nachgehen auf den Wolkenkamm
  *   (Wolkenwand → Windscharte am selben Tag, 1. Probe allein misslingt, 2. am nächsten Tag gelingt → Kessel → Prüfung →
- *   Geschenk am dritten Tag mit geöffneten Wesenswahlen) → Beiname im Steckbrief, Fundstück in Buch und Truhe, Wandkarte.
+ *   Geschenk am dritten Tag mit geöffneten Wesenswahlen) → Beiname im Steckbrief, Fundstück in Buch und Vitrine, Wandkarte.
  *
  * Jeder Test endet ohne Fehler in der Browser-Konsole (`fixtures.ts`). Der Ablauf hängt am Seed, nicht an der Uhr:
  * Das eigene Spiel beginnt mit `?seed=<SEED>`; gewartet wird auf Zustände (`data-raum`, `data-fenster`, `data-woche`,
@@ -52,7 +54,7 @@
  * fährt alle Tests.
  */
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { RAUM_DER_ADRESSE, Spieler } from './spieler.ts';
 
@@ -101,7 +103,7 @@ class Jahr {
     pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'kein Fenster mehr offen');
   }
 
-  /** In einen Raum über die Leiste (Tasten 1–6). */
+  /** In einen Raum über die Leiste (Tasten 1–7). */
   async raum(taste: string, ziel: string): Promise<boolean> {
     const s = this.s;
     await s.taste('Escape');
@@ -111,8 +113,8 @@ class Jahr {
     return (await s.hash()).startsWith(ziel);
   }
 
-  /** In die Box des ersten Drachen im Stall und dort einen Gegenstand anklicken (Bürste, Ball, Sattel). */
-  async gegenstandInDerBox(gegenstand: string, text: string): Promise<boolean> {
+  /** In die Box des ersten Drachen im Stall und dort einen Gegenstand anklicken (Bürste, Ball, Sattel); `fenster`: Anfang des Titels, den er öffnet. */
+  async gegenstandInDerBox(gegenstand: string, text: string, fenster: string): Promise<boolean> {
     const s = this.s;
     if (!(await this.raum('2', '#/stall'))) return false;
     await s.hotspot('Box von');
@@ -121,12 +123,12 @@ class Jahr {
     const p = await s.treffer(gegenstand, text);
     if (!p) return false;
     await s.klickeBuehne(p[0], p[1]);
-    return (await s.warteAufFenster((t) => !!t?.startsWith('Zuwendung'), 3000))?.startsWith('Zuwendung') ?? false;
+    return (await s.warteAufFenster((t) => !!t?.startsWith(fenster), 3000))?.startsWith(fenster) ?? false;
   }
 
   async ausflug(): Promise<void> {
     const s = this.s;
-    if (!(await this.gegenstandInDerBox('ball', 'Ausflug'))) return pruefe(false, 'Ball öffnet die Zuwendung');
+    if (!(await this.gegenstandInDerBox('ball', 'Ausflug', 'Zuwendung'))) return pruefe(false, 'Ball öffnet die Zuwendung');
     await s.foto('34-zuwendung-box');
     pruefe(await s.klickeKnopf('Ziel wählen'), 'Ausflug: Reisekarte öffnen');
     pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Ausflug mit'), 3000))?.startsWith('Ausflug mit'), `Reisekarte: „${await s.fensterTitel()}“`);
@@ -148,9 +150,7 @@ class Jahr {
 
   async technik(): Promise<void> {
     const s = this.s;
-    if (!(await this.gegenstandInDerBox('sattel', 'Kampftechnik'))) return pruefe(false, 'Sattel öffnet die Zuwendung');
-    pruefe(await s.klickeKnopf('Techniken'), 'Technik üben öffnen');
-    pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Technik üben'), 3000))?.startsWith('Technik üben'), `Fenster „${await s.fensterTitel()}“`);
+    if (!(await this.gegenstandInDerBox('sattel', 'Kampftechnik', 'Technik üben'))) return pruefe(false, 'Sattel öffnet die Techniken');
     await s.foto('38-technik-ueben');
     pruefe(await s.klickeKnopf('Üben (1 Tag)'), 'Technik: einen Tag üben');
     pruefe(await s.warteAufText('1 von 3', 3000), 'Fortschritt 1 von 3');
@@ -202,7 +202,9 @@ class Jahr {
     pruefe((await s.fensterText()).includes('selbst geführt') && (await s.fensterText()).includes('führt'), 'ein Start selbst geführt, einer vom Personal');
     await s.foto('32-anschlagbrett-genannt');
     if (mitMinispiel) await s.setzeHash('#/stadt?test=gut');
-    pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen');
+    // Wartet ein eigener Start, beginnt „Antreten“ den Festtag; sonst trägt das Personal alle aus
+    const los = (await s.fensterText()).includes('Starts austragen') ? 'Starts austragen' : 'Antreten';
+    pruefe(await s.klickeKnopf(los), los);
     // Das Minispiel läuft in Echtzeit (Spielzeit aus der Uhr); die Zeitgrenze ist nur eine Notbremse
     let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), mitMinispiel ? 180000 : 12000);
     if (mitMinispiel) this.z.minispiel++;
@@ -322,7 +324,7 @@ class Jahr {
     const s = this.s;
     await s.schliesseAlles();
     const vorher = (await s.zustand()).woche;
-    pruefe(await s.klickeSelektor(einzel ? '[data-weiter="eine-woche"]' : '[data-weiter="bis-halt"]'), einzel ? '„+1“ (nur eine Woche)' : '„Weiter“');
+    pruefe(await s.klickeSelektor(einzel ? '[data-weiter="eine-woche"]' : '[data-weiter="bis-halt"]'), einzel ? '„1 Woche“ (nur eine Woche)' : '„Weiter“');
     // entweder die Rückfrage oder die Woche läuft (Sanduhr) und danach steht das Halt-Fenster
     const gelaufen = `(() => { const s = document.querySelector('[data-raum]')?.dataset ?? {}; return s.beschaeftigt === 'nein' && (s.fenster === 'weiterFragen' || Number(s.woche) !== ${vorher}); })()`;
     await s.warteAuf(gelaufen, 10000);
@@ -415,6 +417,245 @@ test('Einstieg: Info-Zeichen und Handbuch', async ({ page }) => {
     await s.taste('Escape');
     pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 3000))?.startsWith('Willkommen'), 'Esc schließt das Handbuch, der Einstieg bleibt');
   });
+});
+
+/** Alle Wege, ein Fenster zu schließen; sie tun dasselbe (`oberflaeche.schliesseOberstes`). */
+const SCHLIESSWEGE: readonly { name: string; schliesse: (s: Spieler) => Promise<void> }[] = [
+  { name: 'Schließkreuz', schliesse: (s) => s.klickeKreuz() },
+  { name: 'Esc', schliesse: (s) => s.taste('Escape') },
+  { name: 'Klick daneben', schliesse: (s) => s.klickeDaneben() },
+  { name: 'Zurück im Browser', schliesse: async (s) => { await s.page.goBack(); await s.ruhe(); } },
+];
+
+for (const { name: weg, schliesse } of SCHLIESSWEGE) {
+  test(`Erster Start: Gründung und Einstieg schließen mit „${weg}“`, async ({ page }) => {
+    const s = await neuerSpieler(page);
+    // ohne `?seed=`: Das Spiel bietet die Gründung an
+    await s.gehe('/#/hof');
+    pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 5000)) === 'Gestüt gründen', 'Gründung erscheint beim ersten Start');
+    pruefe((await page.locator('[data-gruenden-zurueck]').textContent()) === 'Klassisch beginnen', 'der Knopf sagt, was geschieht');
+    await page.locator('[data-feld="name"]').fill('Nebelhof');
+    // im Eingabefeld gehört Esc dem Feld; aus einem mittleren Schritt schließt es wie das Kreuz
+    await page.locator('[data-gruenden-weiter] button').click();
+    pruefe(await s.warteAuf(`document.querySelector('[data-gruenden]')?.dataset.gruenden === 'start'`, 3000), 'Schritt Startweg');
+
+    await s.klickeDaneben();
+    pruefe((await s.auswerten(`document.querySelector('[data-gruenden]')?.dataset.gruenden`)) === 'start', 'ein Klick daneben schließt die Gründung nicht');
+    if (weg === 'Klick daneben') {
+      await page.locator('[data-gruenden-zurueck]').click();
+      pruefe((await page.locator('[data-feld="name"]').inputValue()) === 'Nebelhof', 'der Name steht noch da');
+      await page.locator('[data-gruenden-zurueck]').click();
+    } else {
+      await schliesse(s);
+      pruefe((await s.fensterText()).includes('Dein Gestüt beginnt dann klassisch.'), 'die Rückfrage nennt die Folge');
+      await s.taste('Escape');
+      pruefe((await s.zaehle('[data-entwurf-frage]')) === 0 && (await s.zaehle('[data-gruenden]')) === 1, 'Esc in der Rückfrage: weiter bearbeiten');
+      await schliesse(s);
+      await page.getByRole('button', { name: 'Verwerfen' }).click();
+    }
+    pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 3000))?.startsWith('Willkommen'), 'danach die Begrüßung');
+
+    await schliesse(s);
+    pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'danach der Plan der Jahreszeit');
+    await schliesse(s);
+    pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'kein Fenster mehr offen');
+
+    // Neben einem vorhandenen Gestüt bricht die Gründung nur ab
+    await s.taste('m');
+    await page.getByRole('tab', { name: 'Spielstand' }).click();
+    await page.locator('[data-neues-spiel] button').click();
+    pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 3000)) === 'Gestüt gründen', 'Gründung aus dem Menü');
+    pruefe((await page.locator('[data-gruenden-zurueck]').textContent()) === 'Abbrechen', 'dort heißt der Knopf „Abbrechen“');
+    await page.locator('[data-gruenden-zurueck]').click();
+    pruefe((await s.warteAufFenster((t) => t === 'Menü', 3000)) === 'Menü', 'zurück im Menü, ohne Begrüßung');
+
+    await page.reload();
+    await s.raumBereit();
+    pruefe((await s.fensterTitel()) === null, 'die Begrüßung gilt als gesehen');
+  });
+}
+
+test('Erster Start: Raumwechsel und Fenstertasten überspringen Gründung und Begrüßung nicht', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/#/hof');
+  pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 5000)) === 'Gestüt gründen', 'Gründung erscheint beim ersten Start');
+  const stall = page.getByRole('navigation', { name: 'Schnellnavigation' }).getByRole('button', { name: /Taste 2$/ });
+
+  await s.taste('2');
+  pruefe((await s.zustand()).fenster === 'gruenden' && (await s.hash()) === '#/hof', 'Taste 2 lässt die Gründung stehen');
+  pruefe((await s.status()) === '„Stall“ geht gerade nicht: Gründung noch offen.', `die Statuszeile sagt warum („${await s.status()}“)`);
+  await s.taste('p');
+  pruefe((await s.zustand()).fenster === 'gruenden' && (await s.status()).startsWith('„Post“'), 'Taste P öffnet nichts darüber');
+  await expect(stall).toHaveAttribute('aria-disabled', 'true');
+
+  await page.locator('[data-feld="name"]').fill('Nebelhof');
+  await page.locator('[data-gruenden-weiter] button').click();
+  await page.locator('[data-gruenden="start"]').waitFor();
+  await s.taste('b');
+  pruefe((await s.warteAufFenster((t) => t === 'Handbuch', 3000)) === 'Handbuch', 'Nachschlagen geht über der Gründung');
+  await s.taste('Escape');
+  await page.locator('[data-gruenden="start"]').waitFor();
+  await page.locator('[data-gruenden-zurueck]').click();
+  await expect(page.locator('[data-feld="name"]')).toHaveValue('Nebelhof');
+  await page.locator('[data-gruenden-zurueck]').click();
+
+  pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 3000))?.startsWith('Willkommen'), 'danach die Begrüßung');
+  // gesperrte Knöpfe bleiben klickbar und nennen den Grund; Playwright hielte `aria-disabled` für nicht bedienbar
+  await stall.click({ force: true });
+  pruefe((await s.zustand()).fenster === 'einstieg' && (await s.status()).includes('Begrüßung noch offen.'), 'die Leiste überspringt die Begrüßung nicht');
+  await s.taste('Escape');
+  pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'der Plan der Jahreszeit folgt');
+  await stall.click();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+});
+
+test('Futterplan: ein Entwurf geht nicht stillschweigend verloren', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=erwachsen&fenster=plaene#/stall');
+  pruefe((await s.warteAufFenster((t) => t === 'Futterpläne', 5000)) === 'Futterpläne', 'Futterpläne offen');
+  const neuerPlan = page.getByRole('button', { name: 'Neuer Plan' });
+  const name = page.getByLabel('Name', { exact: true });
+  const frage = page.getByRole('alertdialog', { name: 'Entwurf verwerfen?' });
+
+  await neuerPlan.click();
+  await s.klickeDaneben();
+  pruefe((await s.fensterTitel()) === null, 'ein unberührter Plan schließt ohne Frage');
+
+  await page.reload();
+  await neuerPlan.click();
+  await name.fill('Winterkost');
+  await s.klickeDaneben();
+  await expect(name).toHaveValue('Winterkost');
+  await expect(frage).toHaveCount(0);
+
+  await s.klickeKreuz();
+  await expect(frage.getByRole('button', { name: 'Weiter bearbeiten' })).toBeFocused();
+  await s.taste('Escape');
+  await expect(frage).toHaveCount(0);
+  await expect(name).toHaveValue('Winterkost');
+
+  // Taste und Zuweisung lassen den Entwurf stehen (der Fokus liegt auf dem Schließkreuz, nicht im Feld)
+  await s.taste('1');
+  pruefe((await s.status()) === '„Übersicht“ geht gerade nicht: Entwurf noch offen.', `die Statuszeile sagt warum („${await s.status()}“)`);
+  await page.getByRole('tab', { name: 'Zuweisung' }).click();
+  await page.getByRole('tab', { name: 'Pläne', exact: true }).click();
+  await expect(name).toHaveValue('Winterkost');
+
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await frage.getByRole('button', { name: 'Verwerfen' }).click();
+  pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'verworfen: Fenster zu');
+});
+
+test('Zurück im Browser schließt zuerst das oberste Fenster', { tag: '@rauch' }, async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=erwachsen#/hof');
+  await s.taste('2');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+
+  // Zwei Fenster: erst das obere, dann das untere, dann der Raum
+  await s.taste('z');
+  await s.taste('b');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: 'handbuch' });
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: 'zuchtbuch' });
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+
+  // Mit × geschlossen: kein toter Eintrag, ein Zurück wechselt den Raum; Vor öffnet nichts wieder
+  await s.taste('z');
+  await s.klickeKreuz();
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'hof', fenster: '' });
+  await page.goForward();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+
+  // Neuladen mit offenem Fenster
+  await s.taste('z');
+  await expect.poll(() => s.zustand()).toMatchObject({ fenster: 'zuchtbuch' });
+  await page.reload();
+  await s.raumBereit();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'hof', fenster: '' });
+  pruefe((await s.hash()) === '#/hof', 'die Adresse zeigt nur den Raum');
+});
+
+test('Zurück im Browser fragt bei einem Entwurf nach', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=erwachsen&fenster=plaene#/stall');
+  await page.getByRole('button', { name: 'Neuer Plan' }).click();
+  const name = page.getByLabel('Name', { exact: true });
+  const frage = page.getByRole('alertdialog', { name: 'Entwurf verwerfen?' });
+  await name.fill('Winterkost');
+  await page.goBack();
+  await expect(frage).toBeVisible();
+  await page.goBack();
+  await expect(frage).toHaveCount(0);
+  await expect(name).toHaveValue('Winterkost');
+  await page.goBack();
+  await frage.getByRole('button', { name: 'Verwerfen' }).click();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+});
+
+test('Kleine Wege: Codex im Regal, „Noch nicht“, übbare Techniken vorn, leere Kinderstube, ein Knopf je Start', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const knopf = (name: string) => page.locator('[data-fensterschicht]').getByRole('button', { name, exact: true });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const stufe of [1, 2, 3]) {
+    await s.gehe(`/?demo=ausgebaut&stufen=labor:${stufe}#/labor?blick=1`);
+    await s.raumBereit();
+    // mit der Maus auf das gemalte Regal, nicht über den Knopf für die Tastatur; das Panorama gleitet erst an seinen Platz
+    await expect.poll(async () => {
+      const regal = (await page.getByRole('button', { name: /– Codex$/ }).boundingBox())!;
+      await s.maus(regal.x + regal.width / 2, regal.y + regal.height / 3);
+      return s.status();
+    }).toContain('Codex');
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect.poll(() => s.zustand()).toMatchObject({ raum: 'labor', fenster: 'codex' });
+  }
+  await s.gehe('/?demo=start#/hof?fenster=weiterFragen');
+  const { woche } = await s.zustand();
+  await knopf('Noch nicht').click();
+  await expect.poll(() => s.zustand()).toMatchObject({ fenster: '', woche });
+  await s.gehe('/?demo=ausgebaut#/box/D3?fenster=technik:D3');
+  await expect(page.getByRole('button', { name: 'Üben (1 Tag)' }).first()).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-technik]').first()).toHaveAttribute('data-lernart', 'uebung');
+  await s.gehe('/?demo=start#/bruthaus?fenster=kinderstube');
+  await knopf('Paarungsbuch').click();
+  await expect.poll(() => s.zustand()).toMatchObject({ fenster: 'paarung' });
+  // Mit offenem eigenen Start nur „Antreten“; übernimmt ihn das Personal, kommt „Starts austragen“
+  await s.gehe('/?demo=ausgebaut#/stadt?fenster=anschlagbrett');
+  await expect(knopf('Antreten')).toHaveCount(1);
+  await expect(knopf('Starts austragen')).toHaveCount(0);
+  await knopf('Personal führt').click();
+  await expect(knopf('Antreten')).toHaveCount(0);
+  await expect(knopf('Starts austragen')).toBeVisible();
+});
+
+test('Zurück im Browser: Das laufende Minispiel bleibt unberührt', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=zielschiessen&fenster=anschlagbrett#/stadt');
+  await page.getByRole('button', { name: 'Antreten' }).click();
+  await page.getByRole('button', { name: 'Schießen beginnen' }).click();
+  const spiel = page.locator('[data-minispiel="zielschiessen"]');
+  await expect(spiel).toBeVisible();
+  const eintraege = await s.auswerten<number>('history.length');
+  /** Zurück ist abgeschlossen, wenn die Historie wieder auf dem Eintrag des Fensters steht. */
+  const vorn = await s.auswerten<number>('history.state.platz');
+  for (let i = 0; i < 2; i++) {
+    await page.goBack();
+    await expect.poll(() => s.auswerten('history.state.platz')).toBe(vorn);
+  }
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stadt', fenster: 'minispiel' });
+  // Der Lauf geht weiter; ist er angehalten, bleibt er es (der Knopf sagt es)
+  await spiel.getByRole('button', { name: 'Pause' }).click();
+  const angehalten = spiel.getByRole('button', { name: 'Weiter', pressed: true });
+  await expect(angehalten).toBeVisible();
+  await page.goBack();
+  await expect.poll(() => s.auswerten('history.state.platz')).toBe(vorn);
+  await expect(angehalten).toBeVisible();
+  pruefe((await s.auswerten<number>('history.length')) === eintraege, 'die Historie ist nicht gewachsen');
 });
 
 /**
@@ -610,7 +851,7 @@ test('Erstes Spieljahr', async ({ page }, info) => {
       await j.weiter(einzel);
       if (einzel) {
         einzelGetestet = true;
-        pruefe((await s.datum()) !== vorher, `„+1“: eine Woche weiter (${await s.datum()})`);
+        pruefe((await s.datum()) !== vorher, `„1 Woche“: eine Woche weiter (${await s.datum()})`);
       }
       nr++;
       await j.behandleHalt(nr);
@@ -766,6 +1007,311 @@ test('Zucht: Deckrüde, Eier, Paarungsbuch, Schlupfbrief, Zuchtbuch', async ({ p
   });
 });
 
+/** Handlungen im Fuß des Steckbriefs: ohne Scrollen sichtbar, „Abgeben …“ fragt an Ort und Stelle, Esc geht je einen Schritt zurück. */
+test('Steckbrief: Handlungen im Fuß, Abgeben mit Rückfrage', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await s.gehe('/?demo=ausgebaut#/box/D3?fenster=steckbrief:D3');
+  await s.warteAufFenster((t) => t !== null, 5000);
+  const fenster = page.locator('[data-fensterschicht]');
+  const zuwendung = fenster.getByRole('button', { name: 'Zuwendung' });
+  const abgeben = fenster.getByRole('button', { name: 'Abgeben …' });
+  for (const gross of [false, true]) {
+    await page.evaluate((g) => (document.documentElement.dataset['schrift'] = g ? 'gross' : 'normal'), gross);
+    await s.ruhe();
+    for (const knopf of [zuwendung, abgeben]) await expect(knopf).toBeInViewport({ ratio: 1 });
+  }
+  await fenster.getByRole('tab', { name: 'Gene' }).click();
+  await expect(zuwendung).toBeInViewport({ ratio: 1 });
+
+  await abgeben.click();
+  const zurueck = fenster.getByRole('button', { name: 'Zurück' });
+  await expect(zurueck).toBeFocused();
+  await expect(fenster.locator('[data-abgabe]')).toHaveCount(3);
+  await fenster.locator('[data-abgabe="verkaufen"] button').click();
+  const frage = fenster.getByRole('alertdialog', { name: /verkaufen\?$/ });
+  await expect(frage.getByRole('button', { name: 'Nein' })).toBeFocused();
+  await s.taste('Escape');
+  await expect(frage).toHaveCount(0);
+  await expect(fenster.locator('[data-abgabe="verkaufen"] button')).toBeFocused();
+  await s.taste('Escape');
+  await expect(abgeben).toBeFocused();
+
+  await abgeben.click();
+  await fenster.locator('[data-abgabe="verkaufen"] button').click();
+  await frage.getByRole('button', { name: 'Ja, verkaufen' }).click();
+  pruefe((await s.warteAufMeldung('verkauft für', 5000)).includes('verkauft für'), `verkauft: ${await s.meldungsText()}`);
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+});
+
+test('Von einem Drachen zum nächsten: Pfeile in Steckbrief und Box, Browser-Zurück, gemerkter Ausschnitt des Stalls', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const fenster = page.locator('[data-fensterschicht]');
+  const adresse = (): Promise<string> => s.hash();
+
+  // Reihenfolge des Menüs
+  await s.gehe('/?demo=ausgebaut#/hof?fenster=menue');
+  await expect(fenster.locator('[data-menue-drache]').first()).toBeVisible();
+  const reihe = await fenster.locator('[data-menue-drache]').evaluateAll((l) => l.map((e) => ({ id: (e as HTMLElement).dataset['menueDrache']!, name: e.textContent!.trim() })));
+  pruefe(reihe.length >= 3, `mehrere Drachen im Gestüt (${reihe.length})`);
+  const erster = reihe[0]!, zweiter = reihe[1]!, letzter = reihe.at(-1)!;
+
+  // Stall → Box des ersten → Steckbrief
+  await s.taste('Escape');
+  await s.taste('2');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+  await s.raumBereit();
+  const blick = (): Promise<number> => page.locator('[data-buehne-welt]').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
+  const tuer = page.getByRole('button', { name: `Box von ${erster.name} – betreten` });
+  await tuer.focus();
+  const verlassen = await blick();
+  await tuer.press('Enter');
+  await expect.poll(adresse).toBe(`#/box/${erster.id}`);
+  await page.getByRole('button', { name: `Steckbrief von ${erster.name}`, exact: true }).press('Enter');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'box', fenster: 'steckbrief' });
+
+  // Vor: Reiter und Fokus bleiben, die Rückfrage ist zu, die Box dahinter geht mit
+  const vor = fenster.locator('[data-blaettern="naechster"]');
+  const reiter = fenster.getByRole('tab', { name: 'Gene' });
+  await reiter.click();
+  await fenster.getByRole('button', { name: 'Abgeben …' }).click();
+  await expect(vor).toHaveAccessibleName(`Nächster Drache: ${zweiter.name}`);
+  await vor.click();
+  await expect.poll(adresse).toBe(`#/box/${zweiter.id}`);
+  await expect(reiter).toHaveAttribute('aria-selected', 'true');
+  await expect(fenster.locator('[data-steckbrief-fuss]')).toHaveAttribute('data-steckbrief-fuss', 'zu');
+  await expect(vor).toBeFocused();
+  // Zurück mit der Taste, über den Anfang hinaus zum letzten und wieder herum
+  await s.taste('ArrowLeft');
+  await expect.poll(adresse).toBe(`#/box/${erster.id}`);
+  await expect(vor).toBeFocused();
+  await s.taste('ArrowLeft');
+  await expect.poll(adresse).toBe(`#/box/${letzter.id}`);
+  await expect(vor).toHaveAccessibleName(`Nächster Drache: ${erster.name}`);
+  await s.taste('ArrowRight');
+  await s.taste('ArrowRight');
+  await expect.poll(adresse).toBe(`#/box/${zweiter.id}`);
+
+  // Browser-Zurück: erst das Fenster, dann gleich der Stall, mit demselben Ausschnitt
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'box', fenster: '' });
+  await expect.poll(adresse).toBe(`#/box/${zweiter.id}`);
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+
+  // Box: Pfeile am Namensschild; Fokus und Statuszeile nennen danach das nächste Ziel
+  await s.setzeHash(`#/box/${erster.id}`);
+  const schild = page.locator('[data-buehne-schild="blaettern-naechster"]');
+  await expect(schild).toHaveAccessibleName(`Nächster Drache: ${zweiter.name}`);
+  await schild.click();
+  await expect.poll(adresse).toBe(`#/box/${zweiter.id}`);
+  await expect(schild).toBeFocused();
+  await expect(page.locator('[data-statuszeile]')).toHaveText(`Nächster Drache: ${reihe[2]!.name}`);
+  await s.taste('ArrowLeft');
+  await s.taste('ArrowLeft');
+  await expect.poll(adresse).toBe(`#/box/${letzter.id}`);
+  await s.taste('ArrowRight');
+  await expect.poll(adresse).toBe(`#/box/${erster.id}`);
+  await s.taste('Escape');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+  expect(await blick()).toBeCloseTo(verlassen, 0);
+
+  // Der gemerkte Ausschnitt: am rechten Rand verlassen, über die Übersicht zurück; aus der ersten Box ist deren Tür im Bild
+  for (let i = 0; i < 8; i++) await s.taste('ArrowRight');
+  const rechts = await blick();
+  pruefe(rechts < verlassen, `der Stall ist ein Panorama (${verlassen} → ${rechts})`);
+  await s.taste('1');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'hof' });
+  await s.taste('2');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall' });
+  expect(await blick()).toBeCloseTo(rechts, 0);
+  await s.setzeHash(`#/box/${erster.id}`);
+  await s.taste('Escape');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall' });
+  await expect(tuer).toBeInViewport({ ratio: 1 });
+
+  // Die Pfeilschilder am Rand schieben auch auf Klick (Finger: ohne Zeigerbewegung davor)
+  const pfeil = page.locator('[data-buehne-pfeil="rechts"]');
+  const vorKlick = await blick();
+  await expect(pfeil).not.toHaveAttribute('data-ende');
+  await pfeil.dispatchEvent('click');
+  await expect.poll(blick).toBeLessThan(vorKlick);
+
+  // Über einem anderen Raum bleibt der Raum stehen
+  await s.gehe(`/?demo=ausgebaut&fenster=steckbrief:${erster.id}#/kontor`);
+  await vor.click();
+  await expect(vor).toHaveAccessibleName(`Nächster Drache: ${reihe[2]!.name}`);
+  await s.klickeKreuz();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'kontor', fenster: '' });
+});
+
+/** Rückfrage vor dem Ruhestand mit ihrem „Nein“, das den Fokus bekommt. */
+function ruhestandsfrage(page: Page): { frage: Locator; nein: Locator } {
+  const frage = page.locator('[data-fensterschicht]').getByRole('alertdialog', { name: /in den Ruhestand schicken\?$/ });
+  return { frage, nein: frage.getByRole('button', { name: 'Nein' }) };
+}
+
+test('Sonnenwiese: Ruhestand mit Rückfrage', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const { frage, nein } = ruhestandsfrage(page);
+  await s.gehe('/?demo=ausgebaut&ruhestandsreif=D3#/hof?fenster=sonnenwiese');
+  const zeile = page.locator('[data-fensterschicht] [data-ruhestand="D3"]');
+  await zeile.getByRole('button').click();
+  await expect(nein).toBeFocused();
+  await s.taste('Escape');
+  await expect(frage).toHaveCount(0);
+  await expect(zeile.getByRole('button')).toBeFocused();
+  await zeile.getByRole('button').click();
+  await frage.getByRole('button', { name: 'Ja, in den Ruhestand' }).click();
+  await expect(zeile).toHaveCount(0);
+  pruefe((await s.warteAufMeldung('zieht auf die Sonnenwiese', 5000)).includes('zieht auf die Sonnenwiese'), 'in den Ruhestand');
+});
+
+test('Steckbrief: Ruhestand mit Rückfrage', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const { frage, nein } = ruhestandsfrage(page);
+  await s.gehe('/?demo=ausgebaut&ruhestandsreif=D3#/box/D3?fenster=steckbrief:D3');
+  const fenster = page.locator('[data-fensterschicht]');
+  const ruhestand = fenster.locator('[data-abgabe="ruhestand"] button');
+  await fenster.getByRole('button', { name: 'Abgeben …' }).click();
+  await ruhestand.click();
+  await expect(nein).toBeFocused();
+  await nein.click();
+  await expect(ruhestand).toBeFocused();
+  await ruhestand.click();
+  await s.foto('ruhestand-rueckfrage');
+  await frage.getByRole('button', { name: 'Ja, in den Ruhestand' }).click();
+  await expect(fenster.locator('[data-steckbrief-fuss]')).toHaveAttribute('data-steckbrief-fuss', 'zu');
+  pruefe((await s.warteAufMeldung('zieht auf die Sonnenwiese', 5000)).includes('zieht auf die Sonnenwiese'), 'in den Ruhestand');
+});
+
+test('Menü: Häufig und Drachen ohne Scrollen, Einträge wechseln Raum und Fenster, Tastaturhilfe', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const fenster = page.locator('[data-fensterschicht]');
+  const menue = async (stand: string): Promise<void> => {
+    await s.gehe(`/?demo=${stand}#/hof?fenster=menue`);
+    await s.warteAufFenster((t) => t === 'Menü', 5000);
+  };
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await menue('ausgebaut&stufen=schiessstand:1');
+  for (const teil of ['[data-menue-haeufig]', '[data-menue-drachen]']) await expect(fenster.locator(teil)).toBeInViewport({ ratio: 1 });
+  await expect(fenster.locator('[data-menue-ort="kontor"]').getByRole('button', { name: 'Expedition' })).toBeDisabled();
+  await fenster.getByRole('tab', { name: 'Tastatur' }).click();
+  await expect(fenster.locator('[data-raumtasten] dt')).toHaveText(['1', '2', '3', '4', '5', '6', '7']);
+  await expect(fenster.locator('[data-raumtasten] dd').last()).toHaveText('Trainingsplatz');
+  await fenster.getByRole('tab', { name: 'Alle Funktionen' }).click();
+  await fenster.locator('[data-menue-drache="D3"]').press('Enter');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'box', fenster: 'steckbrief' });
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await menue('expedition');
+  for (const ort of await fenster.locator('[data-menue-ort]').all()) await expect(ort).toBeInViewport({ ratio: 1 });
+  await expect(fenster.locator('[data-menue-drachen] li').filter({ hasText: 'unterwegs' })).toHaveCount(1);
+  await fenster.locator('[data-menue-ort="labor"]').getByRole('button', { name: 'Werkbank' }).click();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'labor', fenster: 'werkbank' });
+});
+
+test('Ausflug und Technik: kurze Wege aus Plan und Box, zurück dorthin, gesperrter Knopf mit Grund', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const fenster = page.locator('[data-fensterschicht]');
+  const zeile = (id: string) => fenster.locator(`[data-plan-drache="${id}"]`);
+  const erwarte = (raum: string, art: string): Promise<void> => expect.poll(() => s.zustand()).toMatchObject({ raum, fenster: art });
+
+  await test.step('Plan: „Ausflug …“ und „Technik …“ öffnen gleich die Wahl, Esc und Zurück führen in den Plan', async () => {
+    await s.gehe('/?demo=ausgebaut#/stall');
+    await s.raumBereit();
+    await s.taste('j');
+    await erwarte('stall', 'jahreszeit');
+    await zeile('D3').getByRole('button', { name: 'Technik …' }).click();
+    await erwarte('stall', 'technik');
+    await s.taste('Escape');
+    await erwarte('stall', 'jahreszeit');
+    await zeile('D3').getByRole('button', { name: 'Ausflug …' }).click();
+    await erwarte('stall', 'ausflug');
+    await page.goBack();
+    await erwarte('stall', 'jahreszeit');
+  });
+
+  await test.step('Zwei Klicks bis zum Aufbruch; der begonnene Ausflug wird im Plan fortgesetzt', async () => {
+    await zeile('D3').getByRole('button', { name: 'Ausflug …' }).click();
+    await fenster.getByRole('button', { name: 'Aufbrechen' }).first().click();
+    await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
+    await s.taste('Escape');
+    await erwarte('stall', 'jahreszeit');
+    await expect(zeile('D1').getByRole('button', { name: 'Ausflug …' })).toHaveAccessibleDescription(/Erst den Ausflug beenden/);
+    await zeile('D3').getByRole('button', { name: 'Fortsetzen' }).click();
+    await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
+  });
+
+  await test.step('Box: der Sattel öffnet die Techniken und nennt den Grund, wenn Üben nicht geht', async () => {
+    await s.schliesseAlles();
+    await s.setzeHash('#/box/D3');
+    await s.raumBereit();
+    const sattel = await s.treffer('sattel', 'Erst den Ausflug beenden.');
+    pruefe(sattel, 'die Statuszeile nennt am Sattel den Grund');
+    if (sattel) await s.klickeBuehne(sattel[0], sattel[1]);
+    await erwarte('box', 'technik');
+    await expect(fenster.locator('[data-technik-grund]')).toContainText('Erst den Ausflug beenden.');
+    await s.taste('Escape');
+    await erwarte('box', '');
+  });
+
+  await test.step('Plan: ein Schlüpfling kann noch nichts davon, die gesperrten Knöpfe nennen den Grund', async () => {
+    await s.gehe('/?demo=schlupf#/stall?fenster=jahreszeit');
+    const ausflug = zeile('D3').getByRole('button', { name: 'Ausflug …' });
+    const technik = zeile('D3').getByRole('button', { name: 'Technik …' });
+    await expect(ausflug).toBeDisabled();
+    await expect(ausflug).toHaveAccessibleDescription(/noch zu klein für einen Ausflug/);
+    await expect(technik).toBeDisabled();
+    await expect(technik).toHaveAccessibleDescription(/noch zu jung für Techniken/);
+    // der Zettel erscheint, sobald man über den gesperrten Knopf fährt
+    await technik.scrollIntoViewIfNeeded();
+    const k = (await technik.boundingBox())!;
+    await page.mouse.move(k.x + k.width / 2, k.y + k.height / 2);
+    await expect(fenster.getByText(/noch zu jung für Techniken/)).toBeVisible();
+    await s.foto('plan-gesperrter-knopf');
+  });
+});
+
+test('Erster Ausflug von der Wandkarte und vom leeren Abenteuerbuch aus', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const fenster = page.locator('[data-fensterschicht]');
+  const planen = fenster.locator('[data-ausflug-planen]').getByRole('button', { name: 'Ausflug planen' });
+  const erwarte = (raum: string, art: string): Promise<void> => expect.poll(() => s.zustand()).toMatchObject({ raum, fenster: art });
+
+  await test.step('Wandkarte: sechs Ziele, noch nicht besucht; „Ausflug planen“ führt in den Plan', async () => {
+    await s.gehe('/?demo=start#/kontor?fenster=karte');
+    await expect(fenster.locator('[data-karte-ziel][data-ansicht="unbesucht"]')).toHaveCount(6);
+    await fenster.getByRole('button', { name: 'Wald: noch nicht besucht' }).click();
+    await planen.click();
+    await erwarte('stall', 'jahreszeit');
+  });
+
+  await test.step('Leeres Abenteuerbuch: „Ausflug planen“, dann bis zur Szene', async () => {
+    await s.taste('Escape');
+    await s.taste('e');
+    await expect(fenster.locator('[data-abenteuerbuch-leer]')).toBeVisible();
+    await planen.click();
+    await erwarte('stall', 'jahreszeit');
+    await fenster.getByRole('button', { name: 'Ausflug …' }).and(page.locator(':enabled')).first().click();
+    await fenster.getByRole('button', { name: 'Aufbrechen' }).first().click();
+    await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
+  });
+
+  await test.step('Mit offener Szene führt „Ausflug planen“ zu ihr', async () => {
+    await s.schliesseAlles();
+    await s.setzeHash('#/kontor');
+    pruefe(await s.raumBereit(), 'Kontor bereit');
+    pruefe(await s.hotspot('Wandkarte'), 'Wandkarte anklicken');
+    await fenster.locator('[data-karte-ziel="ruinen"]').click();
+    await planen.click();
+    await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
+  });
+});
+
 test('Kinderstube: Jungtier vermitteln', async ({ page }) => {
   const s = await neuerSpieler(page);
   // die Kinderstube liegt rechts im Panorama des Bruthauses
@@ -779,7 +1325,7 @@ test('Kinderstube: Jungtier vermitteln', async ({ page }) => {
   pruefe((await s.fensterText()).includes('Standardtreue') && (await s.fensterText()).includes('Drei Wege'), 'Entscheidung mit Standardvergleich und drei Wegen');
   pruefe(await s.klickeKnopf('Vermitteln'), 'Kinderstube: vermitteln');
   pruefe((await s.warteAufMeldung('lebt jetzt bei', 5000)).includes('lebt jetzt bei'), `vermittelt: ${await s.meldungsText()}`);
-  pruefe(await s.warteAufText('leer', 3000), 'die Kinderstube ist danach leer');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-kinderstube-leer]')`, 3000), 'die Kinderstube ist danach leer');
   await s.schliesseAlles();
 });
 
@@ -855,7 +1401,7 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   pruefe(JSON.stringify(reiter) === JSON.stringify(['schau', 'rennen', 'zielschiessen', 'kampf']), `vier Disziplin-Reiter je Liga (C11): ${reiter.join(', ')}`);
   await s.foto('34-anschlagbrett-zielschiessen');
   await s.setzeHash('#/stadt?test=gut');
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Zielschießen selbst geführt)');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten (Zielschießen selbst geführt)');
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="zielschiessen"]') !== null`, 30000), 'Minispiel Zielschießen läuft');
   // Das Minispiel läuft in Echtzeit; die Zeitgrenze ist nur eine Notbremse
   let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
@@ -928,7 +1474,7 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan: die Kampfmeisterschaft als Kampfturnier');
   const kaempfeVorher = Number(await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-ligazeile="eigen"] td:nth-of-type(2)').textContent`));
   await s.foto('95-kampf-anschlagbrett');
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampf selbst geführt)');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten (Kampf selbst geführt)');
   pruefe(await s.warteAuf(`!!document.querySelector('[data-lagetafel]')`, 30000), 'die Einführung zeigt die Lage je Kommando');
   pruefe(await s.klickeKnopf('Kampf beginnen', 'button', 30000), 'Einführung: Kampf beginnen');
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]') !== null`, 10000), 'der Kampf läuft');
@@ -974,7 +1520,7 @@ test('Kampfturnier: Anschlagbrett zur Kampfmeisterschaft, K.-o.-Baum über die R
   pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan hebt den Turniertag hervor');
   await s.foto('97-turnier-anschlagbrett');
 
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampfturnier)');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten (Kampfturnier)');
   pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-turnier-ansicht="viertelfinale"]')`, 10000), 'vor dem Kampf erscheint der K.-o.-Baum für das Viertelfinale');
   pruefe((await s.zaehle('[data-fensterschicht] [data-turnierbaum] [data-turnier-runde]')) === 3, 'der Baum zeigt alle drei Runden (VF, HF, Finale)');
   await s.foto('97-turnier-baum');
@@ -1072,7 +1618,7 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Dossier, B
     const brief = [...document.querySelectorAll('[data-fensterschicht] [data-briefsiegel]')][0];
     const bild = brief?.querySelector('img');
     const rivale = document.querySelector('[data-fensterschicht] [data-aushaengeschild]')?.getAttribute('data-aushaengeschild');
-    return !!bild && bild.complete && bild.naturalWidth > 0 && brief.getAttribute('data-briefsiegel') === rivale
+    return !!bild && bild.complete && bild.naturalWidth > 0 && brief.getAttribute('data-briefsiegel') === 'siegel-' + rivale
       && brief.querySelector('[data-siegel]')?.getAttribute('data-siegel') === 'siegel-' + rivale;
   })()`, 5000), 'Brief eines Rivalen mit dem Siegel seines Absenders');
   pruefe(await s.klickeKnopf('Dossier'), 'Brief → Dossier');
@@ -1082,7 +1628,7 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Dossier, B
   await s.gehe('/?demo=rivalen&teil=festtag#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'zurück am Anschlagbrett');
   await s.setzeHash('#/stadt?test=gut');
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten');
   let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
   if (moment(titel)) {
     await new Jahr(s).bindungsmoment();
@@ -1175,7 +1721,7 @@ test('Himmelsdrache: kaufen, anmelden, ein Flugrennen fliegen', async ({ page })
   await s.foto('h2-himmelsdrache-anschlagbrett');
   // Austragen: Die Stute fliegt selbst geführt (Testmodus), der zweite läuft mit dem Personal
   await s.setzeHash('#/stadt?test=gut');
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten');
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="rennen"]') !== null`, 30000), 'Minispiel Rennen läuft');
   let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
   if (moment(titel)) {
@@ -1186,6 +1732,45 @@ test('Himmelsdrache: kaufen, anmelden, ein Flugrennen fliegen', async ({ page })
   await s.foto('h3-himmelsdrache-ergebnis');
   await s.setzeHash('#/stadt');
   await s.schliesseAlles();
+});
+
+test('Titelschild: öffnet per Klick und Tastatur den Ausbau des Raums; ohne Ausbau bloßes Schild', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const schild = page.locator('[data-buehne-titel]');
+  const titel = page.locator('[data-fensterschicht] [data-fenstertitel]');
+  await s.gehe('/?demo=ausgebaut#/stall');
+  pruefe(await s.raumBereit(), 'Stall betreten');
+  const knopf = page.getByRole('button', { name: /stall – Ausbau ansehen$/ });
+  await knopf.hover();
+  await expect(page.locator('[data-statuszeile]')).toHaveText(/stall – Ausbau ansehen$/);
+  // Das Schild fängt den Klick: genau ein Fenster, nichts von dahinter
+  await knopf.click();
+  await expect(titel).toHaveText('Bauplan: Stall');
+  await s.taste('Escape');
+  await expect(titel).toHaveCount(0);
+  await expect(schild).toBeFocused();
+
+  for (const [raum, name] of [['bruthaus', 'Bruthaus'], ['labor', 'Labor'], ['kontor', 'Kontor']] as const) {
+    await s.setzeHash(`#/${raum}`);
+    pruefe(await s.raumBereit(), `${name} betreten`);
+    // mit Tab vom letzten Ding im Raum auf das Schild
+    await page.locator('[data-buehne-hotspots] button').last().focus();
+    await s.taste('Tab');
+    await expect(schild).toBeFocused();
+    await expect(page.locator('[data-statuszeile]')).toHaveText(/ – Ausbau ansehen$/);
+    await s.taste('Enter');
+    await expect(titel).toHaveText(`Bauplan: ${name}`);
+    await s.taste('Escape');
+    await expect(titel).toHaveCount(0);
+    await expect(schild).toBeFocused();
+  }
+
+  for (const raum of ['hof', 'stadt', 'box/D3', 'trophaeenzimmer']) {
+    await s.setzeHash(`#/${raum}`);
+    pruefe(await s.raumBereit(), `${raum} betreten`);
+    await expect(schild).toBeVisible();
+    pruefe((await s.zaehle('button[data-buehne-titel]')) === 0, `${raum}: Das Schild ist kein Knopf`);
+  }
 });
 
 test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page }) => {
@@ -1496,7 +2081,9 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe(gelungen === 1, 'die Probe gelingt allein (Einschätzung leicht)');
     pruefe(await s.warteAufText('Plan der Burg'), 'Plan der Burg gefunden');
     // Ausklang am selben Tag (K9): Text des Gelingens, danach endet der Tag
-    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Ausklang');
+    // Esc tut im Tagesbericht dasselbe wie „Weiter“: Die Folgeszene geht nicht verloren
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-folgeszene]')`, 5000), 'der Tag geht weiter');
+    await s.taste('Escape');
     pruefe(await s.warteAufText('Im Burghof'), 'Ausklang „Im Burghof“');
     pruefe(await s.warteAufText('kleines Kreuz'), 'Ausklang nach gelungener Probe');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Heimkehren")'), 'Heimkehren');
@@ -1531,7 +2118,9 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe((await s.zaehle('[data-fensterschicht] [data-nochmal]')) === 1, 'der Bericht sagt, dass es wieder geht');
     await s.foto('a4-karte-lesen-daneben');
     // Auch nach der misslungenen Grabung klingt der Tag aus; erst danach ist ein neuer Ausflug möglich
-    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Ausklang');
+    // Auch ein Klick neben den Tagesbericht führt weiter
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-folgeszene]')`, 5000), 'der Tag geht weiter');
+    await s.klickeDaneben();
     pruefe(await s.warteAufText('Am Rand des Grabens'), 'Ausklang „Am Rand des Grabens“');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Den Heimweg antreten")'), 'Den Heimweg antreten');
     await s.schliesseAlles();
@@ -1589,15 +2178,11 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     await s.schliesseAlles();
   });
 
-  await test.step('Der Schatz liegt in der Truhe und kommt in die Vitrine', async () => {
+  await test.step('Der Schatz steht von selbst in der Vitrine', async () => {
     await s.setzeHash('#/trophaeenzimmer');
     pruefe(await s.raumBereit(), 'Trophäenzimmer bereit');
     pruefe(await perTastatur(s, /^Vitrine/), 'Vitrine über die Tastatur öffnen');
     const helm = (ort: string) => `[data-fensterschicht] [data-stueck="fundstueck:reiterhelm"][data-ort="${ort}"]`;
-    pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(helm('lager'))})`, 5000), 'Helm in der Truhe');
-    await page.focus(helm('lager'));
-    await s.taste('Enter');
-    await s.taste('Enter');
     pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(helm('raster'))})`, 4000), 'Helm in der Vitrine');
     await s.foto('a7-vitrine-helm');
     await s.schliesseAlles();
@@ -1614,11 +2199,11 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
   await s.gehe('/?demo=expedition#/labor');
   pruefe(await s.raumBereit(), 'Labor bereit');
 
-  /** „+1“: eine Woche weiter; fragt das Spiel nach (Festtag, Plan), geht es trotzdem weiter. */
+  /** „1 Woche“: eine Woche weiter; fragt das Spiel nach (Festtag, Plan), geht es trotzdem weiter. */
   const einWoche = async (): Promise<void> => {
     await s.schliesseAlles();
     const vorher = (await s.zustand()).woche;
-    pruefe(await s.klickeSelektor('[data-weiter="eine-woche"]'), '„+1“');
+    pruefe(await s.klickeSelektor('[data-weiter="eine-woche"]'), '„1 Woche“');
     await s.warteAuf(`(() => { const z = document.querySelector('[data-raum]')?.dataset ?? {}; return z.beschaeftigt === 'nein' && (z.fenster === 'weiterFragen' || Number(z.woche) !== ${vorher}); })()`, 10000);
     if ((await s.zustand()).fenster === 'weiterFragen' && !(await s.klickeKnopf('Bestätigen, weiter'))) await s.klickeKnopf('Trotzdem weiter');
     await s.warteAuf(`(() => { const z = document.querySelector('[data-raum]')?.dataset ?? {}; return z.beschaeftigt === 'nein' && Number(z.woche) !== ${vorher}; })()`, 10000);
@@ -1716,8 +2301,14 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
     await werkbank();
     await fertigen('fernrohr');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rezept-gefertigt="fernrohr"]')`, 4000), 'Fernrohr direkt gefertigt');
-    await buchseite('wolkenkamm');
-    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-expedition-planen="himmelsgletscher"]'), 'Planen');
+    // diesmal von der Wandkarte aus: Der Ort mit dem Fähnchen bietet die Expedition an
+    await s.schliesseAlles();
+    await s.setzeHash('#/kontor');
+    pruefe(await s.raumBereit(), 'Kontor bereit für die Wandkarte');
+    pruefe(await s.hotspot('Wandkarte'), 'Wandkarte anklicken');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-karte-expedition="himmelsgletscher"]')`, 4000), 'Fähnchen am Wolkenkamm');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-karte-ziel="wolkenkamm"]'), 'Wolkenkamm anklicken');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-karte-expedition-planen="himmelsgletscher"]'), 'Expedition planen');
     pruefe((await s.warteAufFenster((t) => t === 'Expedition', 4000)) === 'Expedition', 'Planungsfenster');
     await s.foto('w9-planung');
     const wer = await s.auswerten<string | null>(`document.querySelector('[data-fensterschicht] [data-kandidat] input:checked')?.closest('[data-kandidat]')?.dataset.kandidat ?? null`);
@@ -1749,7 +2340,7 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
 /**
  * Horn-Abenteuer (ADR 0032) im Vorführstand `horn`: mit Funkel (D3) vom Gerücht auf dem Wolkenkamm über die
  * Windscharten-Probe (erster Versuch allein misslingt, zweiter gelingt; je ein Ausklang am selben Tag, K9) und die geöffneten Wesenswahlen im Kessel
- * und bei der Prüfung bis zum Wilddrachenhorn in Buch, Steckbrief, Wandkarte und Truhe.
+ * und bei der Prüfung bis zum Wilddrachenhorn in Buch, Steckbrief, Wandkarte und Vitrine.
  */
 test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Beiname, Fundstück', async ({ page }, info) => {
   test.setTimeout(info.timeout * 3);
@@ -1835,7 +2426,7 @@ test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Bei
     await s.schliesseAlles();
   });
 
-  await test.step('Abenteuerbuch, Steckbrief, Wandkarte und Truhe zeigen den Abschluss', async () => {
+  await test.step('Abenteuerbuch, Steckbrief, Wandkarte und Vitrine zeigen den Abschluss', async () => {
     const buchText = await buchseite('wolkenkamm');
     pruefe(buchText.includes('abgeschlossen'), 'Abenteuerbuch zeigt Abschluss');
     pruefe((await s.zaehle('[data-fensterschicht] [data-eintrag="abenteuer:wilddrachenhorn"][data-zustand="abgeschlossen"]')) === 1, 'Abenteuer als abgeschlossen markiert');
@@ -1859,7 +2450,7 @@ test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Bei
     await s.setzeHash('#/trophaeenzimmer');
     pruefe(await s.raumBereit(), 'Trophäenzimmer bereit');
     pruefe(await perTastatur(s, /^Vitrine/), 'Vitrine über die Tastatur öffnen');
-    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-stueck="fundstueck:wilddrachenhorn"][data-ort="lager"]')`, 5000), 'Wilddrachenhorn liegt in der Truhe');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-stueck="fundstueck:wilddrachenhorn"][data-ort="raster"]')`, 5000), 'Wilddrachenhorn steht in der Vitrine');
     await s.schliesseAlles();
   });
 });

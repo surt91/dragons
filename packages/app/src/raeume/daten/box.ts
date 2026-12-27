@@ -94,7 +94,7 @@ const GEGENSTAENDE_WIESE = {
   portraet: { x: 520, y: 450, h: 116 },
   pergament: { x: 1062, y: 492, b: 52, h: 95 },
   sattel: { x: 1322, y: 662, b: 116, h: 119 },
-  buerste: { x: 290, y: 377, b: 76, h: 50 },
+  buerste: { x: 284, y: 382, b: 76, h: 50 },
   ball: { x: 470, y: 872, b: 82, h: 79 },
   lebensbuch: { x: 1330, y: 862, b: 64, h: 53 },
   // Hort in der hinteren linken Ecke des Unterstands (in situ, insitu.py `box-wiese-hort-1..3`, D2)

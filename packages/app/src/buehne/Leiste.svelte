@@ -1,18 +1,23 @@
 <!--
-  Leiste unter der Bühne: Zurück, Schnellnavigation zu den Gebäuden (Tasten 1–6), Statuszeile, Halt-Hinweis (offene
+  Leiste unter der Bühne: Zurück, Schnellnavigation zu den Orten (Tasten 1–7; immer mit Namen: je nach Breite neben oder
+  unter dem Symbol, stil/spiel.css), Statuszeile, Halt-Hinweis (offene
   Entscheidungen des letzten Halts), Gold, Datum und Jahreszeit, besondere Tage der Jahreszeit (Plan der Jahreszeit),
   Post mit Zahl der ungelesenen Briefe, „Weiter“ (bis zum nächsten Halt) und „Nur eine Woche“, Hotspots zeigen (H), Menü.
+  Hält ein offenes Fenster auf (Gründung, Begrüßung, ungespeicherter Entwurf …; `oberflaeche.vomSpieler`), sind die Knöpfe zu
+  Räumen, Fenstern und „Weiter“ gesperrt; ein Klick nennt den Grund in der Statuszeile.
   Geht „Weiter“ gerade nicht, sagt die Statuszeile warum; ein Klick führt dann zum Grund (dem laufenden Ausflug).
   Die Statuszeile zeigt nur, was gerade etwas sagt (Überfahrenes, Sperrgrund, Meldung des Raums); sonst die offenen
   Entscheidungen (in Worten; das Fähnchen daneben bleibt als kurzer Knopf mit Zahl und Taste A) oder den nächsten Anlass
   aus dem Kern („Erntefest in 2 Wochen“). Ein Klick führt dorthin.
+  Sie fasst zwei Zeilen. Was nur beim Überfahren dasteht, wächst bei Bedarf nach oben über die Bühne (dort käme man an
+  einen Hinweistext nicht heran); was stehen bleibt, endet mit „…“ und hat den vollen Text als Hinweistext.
 -->
 <script lang="ts">
   import { besondereTage, kalender } from '@drachen/kern';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { RAEUME, sichtbareNavigation } from '../raeume/index.ts';
   import type { Szene } from '../raeume/typen.ts';
-  import type { RaumId } from '../lib/fenster.ts';
+  import type { FensterAuftrag, RaumId } from '../lib/fenster.ts';
   import { leistenAnlass, offenText, offeneHalte } from '../lib/halte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -32,7 +37,14 @@
   const offen = $derived(offeneHalte(s));
   const ungelesen = $derived(oberflaeche.ungelesen);
   const weiterGrund = $derived(oberflaeche.weiterGrund);
-  const status = $derived(oberflaeche.status ?? (weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : szene?.meldung ?? null));
+  /** Ein offenes Fenster hält auf: Räume, Fenster und „Weiter“ sind gesperrt. */
+  const sperre = $derived(oberflaeche.sperre);
+  /** Text eines Knopfs, den `sperre` sperren kann. */
+  const oderSperre = (name: string, text: string): string => (sperre ? `„${name}“ geht gerade nicht: ${sperre}` : text);
+  const weiterSperre = $derived(sperre ?? weiterGrund);
+  /** Steht nur kurz da (Überfahrenes, Abweisung). */
+  const kurzStatus = $derived(oberflaeche.abweisung ?? oberflaeche.status);
+  const status = $derived(kurzStatus ?? (weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : szene?.meldung ?? null));
   const anlass = $derived(status === null ? leistenAnlass(s) : null);
   const SYMBOL = { fruehling: '❀', sommer: '☀', herbst: '❦', winter: '❄' } as const;
   const gold = (n: number) => Math.round(n).toLocaleString('de-DE');
@@ -42,126 +54,138 @@
   const hervorgehoben = $derived(szene ? RAEUME[szene.raum].leistenEintrag : null);
   const zeige = (text: string) => () => (oberflaeche.status = text);
   const verstecke = () => (oberflaeche.status = null);
+  const geheZu = (raum: RaumId, name: string): void => oberflaeche.vomSpieler(name, () => oberflaeche.betrete(raum));
+  const oeffne = (name: string, f: FensterAuftrag): void => oberflaeche.vomSpieler(name, () => oberflaeche.oeffne(f));
 </script>
 
-<footer class="spielleiste" aria-label="Leiste" data-leiste>
-  <div class="leiste-gruppe">
-    <button
-      type="button"
-      class="leistenknopf leise"
-      disabled={zurueck === null}
-      title={zurueck ? `Zurück: ${RAEUME[zurueck].name} (Esc)` : 'Du bist auf der Übersicht'}
-      onclick={() => zurueck && oberflaeche.betrete(zurueck)}
-    >
-      <span aria-hidden="true">◄</span><span class="nav-text">{zurueck ? RAEUME[zurueck].name : 'Zurück'}</span>
-      <span class="unsichtbar">Zurück</span>
-    </button>
-  </div>
-
-  <nav class="leiste-gruppe" aria-label="Schnellnavigation">
-    {#each sichtbareNavigation(s) as n (n.raum)}
+<!-- Unter einer Spielbühne, die den Bildschirm füllt, behält die Leiste ihren Platz: So springt der Raum dahinter nicht -->
+<footer class="spielleiste" style:visibility={oberflaeche.buehneFuellt ? 'hidden' : undefined} aria-label="Leiste" data-leiste>
+  <div class="leisten-reihe">
+    <div class="leiste-gruppe">
       <button
         type="button"
-        class="leistenknopf"
-        aria-current={hervorgehoben === n.raum ? 'page' : undefined}
-        title="{RAEUME[n.raum].name} (Taste {n.taste})"
-        onclick={() => oberflaeche.betrete(n.raum)}
+        class="leistenknopf leise namensknopf"
+        disabled={zurueck === null}
+        aria-disabled={sperre !== null}
+        title={zurueck ? oderSperre('Zurück', `Zurück: ${RAEUME[zurueck].name} (Esc)`) : 'Du bist auf der Übersicht'}
+        onclick={() => zurueck && geheZu(zurueck, 'Zurück')}
       >
-        <Piktogramm name={n.symbol} /><span class="nav-text">{RAEUME[n.raum].name}</span><span class="unsichtbar">, Taste {n.taste}</span>
+        <Piktogramm name="pfeilLinks" /><span class="leisten-name">Zurück</span>
       </button>
-    {/each}
-  </nav>
+    </div>
 
-  {#if anlass}
-    <button type="button" class="statuszeile anlass-knopf" class:offen={offen.length > 0} data-statuszeile data-statuszeile-anlass title="{anlass.text} – {anlass.ziel.knopf}" onclick={() => oberflaeche.gehe(anlass.ziel)}>
-      <span>{anlass.text}</span>
-    </button>
-  {:else}
-    <div class="statuszeile" data-statuszeile aria-hidden="true"><span>{status ?? ''}</span></div>
-  {/if}
+    <nav class="leiste-gruppe" aria-label="Schnellnavigation">
+      {#each sichtbareNavigation(s) as n (n.raum)}
+        <button
+          type="button"
+          class="leistenknopf namensknopf"
+          aria-current={hervorgehoben === n.raum ? 'page' : undefined}
+          aria-disabled={sperre !== null}
+          title={oderSperre(RAEUME[n.raum].name, `${RAEUME[n.raum].name} (Taste ${n.taste})`)}
+          onclick={() => geheZu(n.raum, RAEUME[n.raum].name)}
+        >
+          <Piktogramm name={n.symbol} /><span class="leisten-name" data-ortsname>{RAEUME[n.raum].name}</span><span class="unsichtbar">, Taste {n.taste}</span>
+        </button>
+      {/each}
+    </nav>
 
-  <div class="leiste-gruppe">
-    {#if offen.length > 0}
-      <button
-        type="button"
-        class="leistenknopf halt-hinweis"
-        data-halt-hinweis
-        title="{haltText} – Taste A"
-        onmouseenter={zeige(haltText)}
-        onmouseleave={verstecke}
-        onfocus={zeige(haltText)}
-        onblur={verstecke}
-        onclick={() => oberflaeche.oeffne({ art: 'halt' })}
-      >
-        <span aria-hidden="true">⚑</span>
-        <span class="unsichtbar">{haltText}</span>
-        {#if offen.length > 1}<span class="zahl" aria-hidden="true">{offen.length}</span>{/if}
-      </button>
-    {/if}
-    <span class="leiste-feld" title="Gold in der Truhe"><span class="muenze" aria-hidden="true"></span><span class="unsichtbar">Gold:</span> {gold(s.gestuet.geld)}</span>
-    <span class="leiste-feld zweizeilig" title="Datum und Jahreszeit" data-datum="{datum.jahr}:{datum.wocheImJahr}">
-      <span><span aria-hidden="true">{SYMBOL[datum.jahreszeit]}</span> {jahreszeitName(datum.jahreszeit)}</span>
-      <small>Woche {datum.wocheImJahr} · Jahr {datum.jahr}</small>
-    </span>
-    <button
-      type="button"
-      class="leiste-feld tage-knopf"
-      data-tage-uebrig={tage.uebrig}
-      aria-label="{tageText}. Plan der Jahreszeit"
-      title="{tageText} – Plan der Jahreszeit (Taste J)"
-      onmouseenter={zeige(`${tageText} – Plan öffnen`)}
-      onmouseleave={verstecke}
-      onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}
-    >
-      <span class="tage" aria-hidden="true">
-        {#each rauten as i (i)}<i class:genutzt={i >= tage.uebrig}></i>{/each}
+    <div class="statusplatz">
+      {#if anlass}
+        <button type="button" class="statuszeile anlass-knopf" class:offen={offen.length > 0} data-statuszeile data-statuszeile-anlass aria-disabled={sperre !== null} title={oderSperre(anlass.ziel.knopf, `${anlass.text} – ${anlass.ziel.knopf}`)} onclick={() => oberflaeche.vomSpieler(anlass.ziel.knopf, () => oberflaeche.gehe(anlass.ziel))}>
+          <span>{anlass.text}</span>
+        </button>
+      {:else}
+        <div class="statuszeile" class:ganz={kurzStatus !== null} data-statuszeile aria-hidden="true" title={status ?? undefined}><span>{status ?? ''}</span></div>
+      {/if}
+    </div>
+
+    <span class="unsichtbar" role="status">{oberflaeche.abweisung ?? ''}</span>
+
+    <div class="leiste-gruppe">
+      {#if offen.length > 0}
+        <button
+          type="button"
+          class="leistenknopf halt-hinweis"
+          data-halt-hinweis
+          aria-disabled={sperre !== null}
+          title={oderSperre('Halt', `${haltText} – Taste A`)}
+          onmouseenter={zeige(haltText)}
+          onmouseleave={verstecke}
+          onfocus={zeige(haltText)}
+          onblur={verstecke}
+          onclick={() => oeffne('Halt', { art: 'halt' })}
+        >
+          <span aria-hidden="true">⚑</span>
+          <span class="unsichtbar">{haltText}</span>
+          {#if offen.length > 1}<span class="zahl" aria-hidden="true">{offen.length}</span>{/if}
+        </button>
+      {/if}
+      <span class="leiste-feld" title="Gold in der Truhe"><span class="muenze" aria-hidden="true"></span><span class="unsichtbar">Gold:</span> {gold(s.gestuet.geld)}</span>
+      <span class="leiste-feld zweizeilig" title="Datum und Jahreszeit" data-datum="{datum.jahr}:{datum.wocheImJahr}">
+        <span><span aria-hidden="true">{SYMBOL[datum.jahreszeit]}</span> {jahreszeitName(datum.jahreszeit)}</span>
+        <small>Woche {datum.wocheImJahr} · Jahr {datum.jahr}</small>
       </span>
-      <span class="tage-zahl" aria-hidden="true">{tage.uebrig}</span>
-    </button>
-    <button type="button" class="leistenknopf" title="Post (Taste P)" onclick={() => oberflaeche.oeffne({ art: 'post' })}>
-      <span aria-hidden="true">✉</span><span class="unsichtbar">Post, {ungelesen} ungelesen</span>
-      {#if ungelesen > 0}<span class="zahl" aria-hidden="true">{ungelesen}</span>{/if}
-    </button>
-    <button
-      type="button"
-      class="leistenknopf woche"
-      data-weiter="bis-halt"
-      disabled={oberflaeche.beschaeftigt}
-      aria-disabled={weiterGrund !== null}
-      aria-describedby={weiterGrund ? 'weiter-grund' : undefined}
-      title={weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : 'Weiter bis zum nächsten Halt (Taste W)'}
-      onmouseenter={zeige(weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : 'Weiter bis zum nächsten Halt')}
-      onmouseleave={verstecke}
-      onclick={() => oberflaeche.weiter()}
-    >
-      <Piktogramm name="pfeilRechts" /> Weiter
-    </button>
-    <button
-      type="button"
-      class="leistenknopf woche einzel"
-      data-weiter="eine-woche"
-      disabled={oberflaeche.beschaeftigt}
-      aria-disabled={weiterGrund !== null}
-      title={weiterGrund ? `Geht gerade nicht: ${weiterGrund}` : 'Nur eine Woche weiter (Umschalt + W)'}
-      onmouseenter={zeige(weiterGrund ? `„Nur eine Woche“ geht gerade nicht: ${weiterGrund}` : 'Nur eine Woche weiter')}
-      onmouseleave={verstecke}
-      onclick={() => oberflaeche.weiter(true)}
-    >
-      <span aria-hidden="true">+1</span><span class="unsichtbar">Nur eine Woche weiter</span>
-    </button>
-    {#if weiterGrund}<span id="weiter-grund" class="unsichtbar">Geht gerade nicht: {weiterGrund}</span>{/if}
-    <button
-      type="button"
-      class="leistenknopf leise"
-      aria-pressed={oberflaeche.hotspotsZeigen}
-      title="Alle Hotspots zeigen (Taste H)"
-      onclick={() => (oberflaeche.hotspotsZeigen = !oberflaeche.hotspotsZeigen)}
-    >
-      <Piktogramm name="auge" /><span class="unsichtbar">Hotspots zeigen</span>
-    </button>
-    <button type="button" class="leistenknopf leise" title="Menü und Einstellungen (Taste M)" onclick={() => oberflaeche.oeffne({ art: 'menue' })}>
-      <Piktogramm name="regler" /><span class="unsichtbar">Menü</span>
-    </button>
+      <button
+        type="button"
+        class="leiste-feld tage-knopf"
+        data-tage-uebrig={tage.uebrig}
+        aria-label="{tageText}. Plan der Jahreszeit"
+        aria-disabled={sperre !== null}
+        title={oderSperre('Plan der Jahreszeit', `${tageText} – Plan der Jahreszeit (Taste J)`)}
+        onmouseenter={zeige(`${tageText} – Plan öffnen`)}
+        onmouseleave={verstecke}
+        onclick={() => oeffne('Plan der Jahreszeit', { art: 'jahreszeit' })}
+      >
+        <span class="tage" aria-hidden="true">
+          {#each rauten as i (i)}<i class:genutzt={i >= tage.uebrig}></i>{/each}
+        </span>
+        <span class="tage-zahl" aria-hidden="true">{tage.uebrig}</span>
+      </button>
+      <button type="button" class="leistenknopf" aria-disabled={sperre !== null} title={oderSperre('Post', 'Post (Taste P)')} onclick={() => oeffne('Post', { art: 'post' })}>
+        <Piktogramm name="brief" /><span class="unsichtbar">Post, {ungelesen} ungelesen</span>
+        {#if ungelesen > 0}<span class="zahl" aria-hidden="true">{ungelesen}</span>{/if}
+      </button>
+      <button
+        type="button"
+        class="leistenknopf woche"
+        data-weiter="bis-halt"
+        disabled={oberflaeche.beschaeftigt}
+        aria-disabled={weiterSperre !== null}
+        aria-describedby={weiterSperre ? 'weiter-grund' : undefined}
+        title={weiterSperre ? `„Weiter“ geht gerade nicht: ${weiterSperre}` : 'Weiter bis zum nächsten Halt (Taste W)'}
+        onmouseenter={zeige(weiterSperre ? `„Weiter“ geht gerade nicht: ${weiterSperre}` : 'Weiter bis zum nächsten Halt')}
+        onmouseleave={verstecke}
+        onclick={() => oberflaeche.vomSpieler('Weiter', () => oberflaeche.weiter())}
+      >
+        <Piktogramm name="pfeilRechts" /> Weiter
+      </button>
+      <button
+        type="button"
+        class="leistenknopf namensknopf"
+        data-weiter="eine-woche"
+        disabled={oberflaeche.beschaeftigt}
+        aria-disabled={weiterSperre !== null}
+        title={weiterSperre ? `Geht gerade nicht: ${weiterSperre}` : 'Nur eine Woche weiter (Umschalt + W)'}
+        onmouseenter={zeige(weiterSperre ? `„Nur eine Woche“ geht gerade nicht: ${weiterSperre}` : 'Nur eine Woche weiter')}
+        onmouseleave={verstecke}
+        onclick={() => oberflaeche.vomSpieler('Nur eine Woche', () => oberflaeche.weiter(true))}
+      >
+        <span class="leisten-zeichen">1</span> <span class="leisten-name">Woche</span><span class="unsichtbar"> weiter</span>
+      </button>
+      {#if weiterSperre}<span id="weiter-grund" class="unsichtbar">Geht gerade nicht: {weiterSperre}</span>{/if}
+      <button
+        type="button"
+        class="leistenknopf leise"
+        aria-pressed={oberflaeche.hotspotsZeigen}
+        title="Alle Hotspots zeigen (Taste H)"
+        onclick={() => (oberflaeche.hotspotsZeigen = !oberflaeche.hotspotsZeigen)}
+      >
+        <Piktogramm name="auge" /><span class="unsichtbar">Hotspots zeigen</span>
+      </button>
+      <button type="button" class="leistenknopf leise" aria-disabled={sperre !== null} title={oderSperre('Menü', 'Menü und Einstellungen (Taste M)')} onclick={() => oeffne('Menü', { art: 'menue' })}>
+        <Piktogramm name="regler" /><span class="unsichtbar">Menü</span>
+      </button>
+    </div>
   </div>
 </footer>
 
@@ -190,10 +214,6 @@
   .tage-zahl {
     font-weight: 700;
     min-width: 0.7rem;
-  }
-  .einzel {
-    min-width: 2.4rem;
-    padding: 0 0.3rem;
   }
   /* Offene Entscheidungen bzw. nächster Anlass in der Statuszeile: anklickbar wie ein Leistenknopf */
   .anlass-knopf {

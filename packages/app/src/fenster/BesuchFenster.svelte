@@ -74,7 +74,7 @@
     </div>
     {#snippet fuss()}
       {#if b.status === 'offen'}<button class="knopf leise" type="button" data-besuch-absagen onclick={absagen}>Absagen</button>{/if}
-      <button class="knopf" type="button" onclick={schliessen}>{b.status === 'offen' ? 'Später' : 'Schließen'}</button>
+      <button class="knopf leise" type="button" onclick={schliessen}>{b.status === 'offen' ? 'Später' : 'Schließen'}</button>
     {/snippet}
   </Fenster>
 {:else}

@@ -14,7 +14,7 @@
   <div class="grafikhinweis" role="status" data-grafikhinweis>
     <Piktogramm name="warnung" />
     <p>Die Drachenbilder lassen sich gerade nicht <span class="zusammen">malen<Info von="drachenbilder" />.</span></p>
-    <button type="button" class="knopf" onclick={grafikErneutVersuchen}>Erneut versuchen</button>
+    <button type="button" class="knopf leise" onclick={grafikErneutVersuchen}>Erneut versuchen</button>
   </div>
 {/if}
 

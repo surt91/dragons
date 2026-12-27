@@ -1,0 +1,27 @@
+{
+  "art": "einzelbild",
+  "schluessel": "minispiele/laterne-brennend",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/einzelbilder.py",
+  "seed": 4,
+  "vorlage": "laterne-kalt s13",
+  "stilbild": null,
+  "umriss_von": "laterne-kalt",
+  "ton": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "beschreibung": "Laterne der Laternen-Probe, brennend",
+  "prompt": "This is an RGBA format image with transparency. Light the candle in this lantern. Keep the lantern itself exactly as it is, at exactly the same position and size, with the same ring, roof, posts, base plate, candle and ink lines. Changes: a tall bright flame with a white-yellow core and an orange tip burns on the wick; the whole glass pane is lit from inside in bright warm golden yellow, brightest around the flame and amber towards its edges, still transparent watercolour with a few fine pen strokes; all ice flowers and all rime have melted and are gone; the brass is a warmer, lighter golden brown. No glow, no rays and no light outside of the lantern. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything. The image has an alpha channel and a transparent background.",
+  "datum": "2026-12-26",
+  "groesse": [
+    240,
+    512
+  ],
+  "zuschnitt_roh": [
+    481,
+    1027
+  ]
+}

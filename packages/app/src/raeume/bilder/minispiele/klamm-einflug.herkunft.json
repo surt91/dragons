@@ -9,11 +9,22 @@
     371
   ],
   "verfahren": "t2i -> Grün-Key -> Freistellen -> beschnitten",
+  "nacharbeit": {
+    "werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
+    "seeds": [
+      3,
+      1
+    ],
+    "prompts": [
+      "Remove all clouds, mist and smoke from this picture. Where they were, the steep right flank of the dark blue-grey slate rock is now fully visible, falling from the peak down to the small pine trees at the lower right in one craggy, irregular outline, drawn with the same ink contour lines, cracks and delicate hatching as the rest of the rock. Everything that is not cloud stays exactly unchanged: the peak, the left flank, the moss, all pine trees, position, size and colours. The background is one completely flat, uniform pure green (#00FF00) right up to the crisp outline of the rock and between the pine branches. No shadow, no glow, no haze, no white.",
+      "Add soft white clouds to this picture, like in the second picture: a loose bank of cloud drifts in front of the right flank of the rock, from below the peak down to the pine trees, in three billowing swells painted in soft white and pale blue-grey watercolour. Towards the right the cloud dissolves completely into thin, airy, translucent wisps and feathery veils with no outline at all, so that the flat green background shines through more and more until nothing is left. The pine trees stand clearly in front of the cloud. Everything else stays exactly unchanged: the rock with its peak, its left flank, cracks and moss, all pine trees, position and size, and the completely flat, uniform pure green (#00FF00) background. No hard edge on the cloud, no ink outline around the cloud, no white border."
+    ]
+  },
   "beschreibung": "Der Wolkenkamm am Eingang der Klamm: Felsgrat mit überquellenden Wolken (Startstück, freigestellt)",
   "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool overcast mountain palette of blue-grey slate, cold granite grey, misty white and muted dark moss green, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. A single tall jagged mountain ridge crest of dark blue-grey slate rock seen exactly from the side, rising from the bottom edge almost to the top edge, its steep right flank forming the mouth of a narrow gorge, with a thick bank of soft white clouds pouring over its crest and spilling down its right flank in wind-blown wisps, small tufts of dark moss and a few tiny wind-bent dark pines on the ledges, ink pen contour lines and delicate hatching, the whole ridge fully visible and centred, on a completely plain flat pure white empty background. No sky colour, no other mountains, no animals, no birds, no people, no text.",
-  "datum": "2026-12-08",
+  "datum": "2026-12-27",
   "groesse": [
     720,
-    1201
+    1166
   ]
 }

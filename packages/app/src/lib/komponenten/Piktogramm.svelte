@@ -15,6 +15,9 @@
       '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 13v3.5M8.5 20h7M10 16.5h4l.5 3.5h-5l.5-3.5Z"/>',
     waage:
       '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.6 2.6 0 0 0 5 0L19 7Z"/><circle cx="12" cy="4" r="1"/>',
+    // Stadttor: zwei Türme mit spitzem Dach, dazwischen Mauer und Torbogen (Ort Stadt; die Waage steht für Handel und Vergleich)
+    stadttor:
+      '<path d="M3 20V9.5L5.5 4 8 9.5V20M16 20V9.5L18.5 4 21 9.5V20"/><path d="M3 9.5h5M16 9.5h5M8 11.5h8"/><path d="M9.7 20v-3.2a2.3 2.3 0 0 1 4.6 0V20"/><path d="M2 20h7.7M14.3 20H22"/>',
     kolben:
       '<path d="M9.5 3h5M10.5 3v6L5.2 18.2A1.9 1.9 0 0 0 6.9 21h10.2a1.9 1.9 0 0 0 1.7-2.8L13.5 9V3"/><path d="M7.4 15h9.2"/><circle cx="11" cy="17.6" r=".7" fill="currentColor"/><circle cx="14" cy="18.4" r=".5" fill="currentColor"/>',
     regler:
@@ -33,6 +36,8 @@
     herunterladen: '<path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M4 14.5v6h16v-6"/>',
     warnung: '<path d="M12 3.5 2.5 20h19Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".9" fill="currentColor"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    // Bauen und Ausbauen: Hammer mit gefülltem Kopf (sonst liest er sich klein wie eine Lupe)
+    hammer: '<rect x="2" y="5.3" width="13" height="6" rx="1.2" transform="rotate(-45 8.5 8.3)" fill="currentColor"/><path d="m10.8 10.6 9.4 9.4" stroke-width="2.6"/>',
     stift: '<path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5Z"/><path d="M14.5 6l3 3"/>',
     papierkorb: '<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".9" fill="currentColor"/>',
@@ -53,6 +58,8 @@
     pause: '<path d="M9 5v14M15 5v14"/>',
     start: '<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',
     neu: '<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>',
+    brief: '<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.6 6.6 8.4 7 8.4-7"/>',
+    pfeilLinks: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
     pfeilRechts: '<path d="M4 12h15M13 6l6 6-6 6"/>',
     pfeilHoch: '<path d="M12 20V5M6 11l6-6 6 6"/>',
     pfeilRunter: '<path d="M12 4v15M6 13l6 6 6-6"/>',

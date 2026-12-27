@@ -73,7 +73,7 @@
     </div>
     {#snippet fuss()}
       <Aktionsknopf art="leise" grund={pruefeAbnehmen(s, platz)} onclick={abnehmen}>Abnehmen</Aktionsknopf>
-      <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+      <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>
 {:else}

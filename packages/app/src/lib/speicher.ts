@@ -2,7 +2,7 @@
  * Speichern und Laden im Browser – reine Hilfen ohne Svelte, damit sie testbar sind.
  * Das Format selbst (Version, Migrationen, Prüfung) liefert der Kern: `serialisiere`/`deserialisiere`.
  */
-import { type Spielstand, Spielfehler, deserialisiere, kalender, serialisiere } from '@drachen/kern';
+import { SPIELSTAND_VERSION, type Spielstand, Spielfehler, kalender, leseSpielstand, serialisiere } from '@drachen/kern';
 import { schreibeGeprueft } from './plaetze.ts';
 import { ERSTER_PLATZ, type PlatzId, platzSchluessel } from './platz-schluessel.ts';
 import { leseSpielstandPaket } from './spielstand-paket.ts';
@@ -76,11 +76,12 @@ export function speicherAuslastung(storage?: Speicher | null, grenze = SPEICHER_
 
 export type Ladeergebnis =
   | { art: 'leer' }
-  | { art: 'geladen'; stand: Spielstand }
+  /** `vorUmstellung`: der gespeicherte Text, wenn eine Migration den Stand auf die heutige Version gebracht hat, sonst `null`. */
+  | { art: 'geladen'; stand: Spielstand; vorUmstellung: string | null }
   | { art: 'fehler'; fehler: string; roh: string };
 
 /** Lädt den automatisch gespeicherten Spielstand eines Gestüts. Beschädigte Stände werden gemeldet, nicht gelöscht. */
-export function ladeSpielstand(speicher: Speicher, platz: PlatzId): Ladeergebnis {
+export function ladeSpielstand(speicher: Speicher, platz: PlatzId, lies: typeof leseSpielstand = leseSpielstand): Ladeergebnis {
   let roh: string | null;
   try {
     roh = speicher.getItem(platzSchluessel('spielstand', platz));
@@ -89,7 +90,8 @@ export function ladeSpielstand(speicher: Speicher, platz: PlatzId): Ladeergebnis
   }
   if (!roh) return { art: 'leer' };
   try {
-    return { art: 'geladen', stand: deserialisiere(roh) };
+    const { stand, vonVersion } = lies(roh);
+    return { art: 'geladen', stand, vorUmstellung: vonVersion < SPIELSTAND_VERSION ? roh : null };
   } catch (e) {
     return { art: 'fehler', fehler: fehlerText(e), roh };
   }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ALLTAGSSZENEN, AUSFLUGSZIELE, AUSFLUG_SZENEN, BINDUNGSMOMENTE, type Ausflugsstand, type Drache, ausflugsziele, beendeWoche, beginneAusflug, bindungsmomentInfo,
   hofbegleiter, laufenderAusflug, naechsteWoche, pruefeAusflug, pruefeAusflugswahl, pruefeWeiter, reitGrund, setzeZuwendung,
-  sichtbareInfo, waehleImAusflug,
+  sichtbareInfo, szenenText, waehleImAusflug,
 } from '../../src/index.ts';
 import { szeneMoeglich, vermerkeSzene, voraussetzungErfuellt, waehleSzene } from '../../src/spiel/ausflug.ts';
 import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
@@ -60,7 +60,7 @@ describe('Ausflug in zwei Schritten', () => {
     expect(pruefeWeiter(b.stand)).toMatch(/Ausflug/);
     expect(() => naechsteWoche(b.stand)).toThrow(/Ausflug/);
     expect(() => beendeWoche(b.stand)).toThrow(/Ausflug/);
-    expect(pruefeAusflug(b.stand, a, 'wald')).toMatch(/Ausflug zu Ende/);
+    expect(pruefeAusflug(b.stand, a, 'wald')).toMatch(/Ausflug beenden/);
     expect(pruefeAusflugswahl(b.stand, 2)).toMatch(/eine der Möglichkeiten/);
     expect(pruefeAusflugswahl(s, 0)).toMatch(/kein Ausflug/);
 
@@ -170,6 +170,15 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
   function probe(id: string, aenderung: Partial<AusflugSzeneDef> = {}): AusflugSzeneDef {
     return { ...AUSFLUG_SZENEN[0]!, id, ...aenderung };
   }
+
+  it('was Sonne und Regen beschreibt, hat im Winter einen eigenen Text', () => {
+    const lage = (w: number) => ({ woche: w, bannstueckeGeloest: 0 });
+    for (const id of ['bergsee-bad', 'ruinen-gewitter', 'ruinen-warme-steine']) {
+      const sz = AUSFLUG_SZENEN.find((x) => x.id === id)!;
+      expect(szenenText(sz, LEER, lage(19)), id).toMatch(/Schnee|verschneit|Winter/);
+      expect(szenenText(sz, LEER, lage(1)), id).toBe(sz.text);
+    }
+  });
 
   it('die alltäglichen Szenen haben keine Voraussetzungen und schließen nichts ab; jedes Ziel hat immer eine Szene', () => {
     for (const sz of ALLTAGSSZENEN) {

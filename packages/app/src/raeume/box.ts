@@ -1,10 +1,11 @@
 /**
  * Boxansicht eines eigenen Drachen: der Drache groß (Pose nach Zustand, Raumklasse `box` in drachenmassstab.ts), Porträt im Rahmen, Namensschild mit
- * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste, Ball und Sattel für die Zuwendung (Schwerpunkte der Jahreszeit
- * und besondere Tage: Bürste – Pflegen, Ball – Spielen und Ausflug, Sattel – Training und Technik),
- * Trog mit dem Futterplan. Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
+ * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste und Ball für die Zuwendung (Schwerpunkte der Jahreszeit
+ * und besondere Tage: Bürste – Pflegen, Ball – Spielen und Ausflug), Sattel für die Techniken,
+ * Trog mit dem Futterplan. Pfeile am Namensschild führen zum vorigen und nächsten Drachen (lib/blaettern.ts). Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
-import { type Drache, ehrentitel, lebensphase, pokale, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
+import { type Drache, type SchwerpunktArt, ehrentitel, lebensphase, pokale, pruefeTechnikUeben, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
+import { blaetterziele } from '../lib/blaettern.ts';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
@@ -17,6 +18,19 @@ import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } f
 
 /** Breite des gemalten Namensschilds über der Box (Bühnenpixel). */
 const BOX_SCHILD_BREITE = 250;
+
+/** Von der Mitte des Namensschilds bis zur Mitte der Pfeile links und rechts davon (Bühnenpixel). */
+const PFEIL_ABSTAND = 175;
+
+/** Pfeile zum vorigen und nächsten Drachen beiderseits des Namensschilds, auch an der leeren Box eines Drachen unterwegs. */
+function blaetterschilder(k: RaumKontext, v: Variante, drachenId: string): Schild[] {
+  const sa = anker(v, 'schild');
+  const LAGE = { voriger: { x: sa.x - PFEIL_ABSTAND, zeichen: 'pfeilLinks' }, naechster: { x: sa.x + PFEIL_ABSTAND, zeichen: 'pfeilRechts' } } as const;
+  return blaetterziele(k.stand, drachenId).map((z): Schild => ({
+    id: `blaettern-${z.richtung}`, ...LAGE[z.richtung], y: sa.y, text: '', art: 'pfeil',
+    hotspot: { text: z.text, aktion: { art: 'blaettern', drachenId: z.drachenId }, zeiger: 'gehen' },
+  }));
+}
 
 /** Wo der Drache wohnt → Variante und Raum hinter der Tür. */
 function ortVon(k: RaumKontext): { variante: Variante; zurueck: RaumId } {
@@ -50,6 +64,7 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     return { ...grundSzene('box', v, s, 'Boxansicht'), meldung: 'Dieser Drache lebt nicht mehr hier.', objekte, flaechen, schilder };
   }
   const name = kurzname(d);
+  schilder.push(...blaetterschilder(k, v, d.id));
   const fort = unterwegs(s).find((x) => x.drachenId === d.id);
   if (fort) {
     // Auf Expedition: Die Box steht leer, bis er zurück ist
@@ -75,11 +90,10 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     hotspot: { text: `${name}, ${stimmungName(d)} – Zuwendung`, aktion: fenster({ art: 'zuwendung', zielId: d.id }), zeiger: 'benutzen' },
   });
 
-  // Porträt im Rahmen
-  // Porträt im Rahmen, in dessen lichter Weite (Spieltest 10, Nr. 3)
+  // Porträt im Rahmen, bis an dessen Holzleisten: Der abgeschnittene Hals endet am Rahmen, nicht auf der Leinwand
   const pa = anker(v, 'portraet');
   const rahmen = bilderrahmen(pa.x, pa.y, pa.h ?? 270);
-  const { innen } = rahmen;
+  const innen = rahmen.holzkante;
   objekte.push(requisite({ id: 'rahmen', anker: 'portraet', x: pa.x, y: pa.y, z: 5, schatten: false }, { typ: 'rahmen' }, rahmen.b, rahmen.h, 'requisiten/bilderrahmen'));
   objekte.push({
     art: 'drache', id: 'portraet', anker: 'portraet', drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose: 'stehend',
@@ -88,7 +102,7 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   });
 
   const info = sichtbareInfo(s, d.id);
-  const zuwendung = (taetigkeit: 'pflegen' | 'spielen' | 'technik', text: string) => ({
+  const zuwendung = (taetigkeit: SchwerpunktArt, text: string) => ({
     text,
     aktion: fenster({ art: 'zuwendung', zielId: d.id, taetigkeit }), zeiger: 'benutzen' as const,
   });
@@ -104,7 +118,9 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   if (eigen) {
     gegenstand('buerste', zuwendung('pflegen', 'Bürste: Pflegen'));
     gegenstand('ball', zuwendung('spielen', 'Ball: Spielen, Ausflug'));
-    gegenstand('sattel', zuwendung('technik', 'Sattel: Kampftechnik üben'));
+    // Der Sattel führt immer zu den Techniken; geht Üben gerade nicht, sagt er schon hier, warum
+    const grund = pruefeTechnikUeben(s, d.id);
+    gegenstand('sattel', { text: `Sattel: Kampftechnik üben${grund ? ` – ${grund}` : ''}`, aktion: fenster({ art: 'technik', drachenId: d.id }), zeiger: 'benutzen' });
   }
 
   // Hort: sichtbare Andenken in drei Größen in der hinteren linken Ecke (in situ, D2; ohne Regeln)
@@ -150,13 +166,13 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
       art: 'bild', id: 'namensschild', anker: 'schild', bild: 'stall/namensschild', x: sa.x, y: sa.y + (b * e.hoehe) / e.breite / 2, z: 4, b,
       beschriftung: {
         flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur',
-        zeilen: d.benannt ? [{ text: name, gross: true }, { text: `${info.art} · ${info.bindung.name}`, groesse: 0.7 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.7 }],
+        zeilen: d.benannt ? [{ text: name, gross: true }, { text: info.bindung.name, groesse: 0.7 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.7 }],
       },
       hotspot: schildHotspot,
     });
   } else {
     schilder.push({
-      id: 'namensschild', x: sa.x, y: sa.y, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? `${info.art} · ${info.bindung.name}` : d.kennzeichen,
+      id: 'namensschild', x: sa.x, y: sa.y, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? info.bindung.name : d.kennzeichen,
       art: d.benannt ? 'messing' : 'leer', ...(rosetten.length ? { rosetten } : {}), hotspot: schildHotspot,
     });
   }
@@ -179,6 +195,8 @@ export const BOX_RAUM: RaumDef = {
   // zurück in den Raum, in dem der Drache wohnt
   zurueck: (k) => ortVon(k).zurueck,
   leistenEintrag: null,
+  // die Ansicht einer Box; der Stall hat sein eigenes Schild
+  ausbau: null,
   varianten: BOX_VARIANTEN,
   variante: (k) => ortVon(k).variante,
   aufbauen: aufbauenBox,

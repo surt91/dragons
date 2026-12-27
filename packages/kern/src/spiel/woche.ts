@@ -11,6 +11,7 @@
  */
 import { BINDUNG, COACH_TRAINING_JE_SKILL, LEBEN, STIMMUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { KOSTEN, WISSENSCHAFTLER_BONUS } from './daten/wirtschaft.ts';
+import { pruefeKeinAusflugOffen } from './besondere-tage.ts';
 import { anlagenGrund, entwickleDrache, trainingsDisziplin } from './aufzucht.ts';
 import {
   bindungsZuwachs, deckeAuf, deckeZufaelligAuf, hatEigenheit, istGepraegt, mitBindung, mitLebensbuch, praegeLieblingsfutter,
@@ -205,7 +206,8 @@ export function summeFinanzen(a: Finanzen | null, b: Finanzen): Finanzen {
 
 /** Rechnet eine Woche durch. Wirft `ausflugLaeuft`, solange ein begonnener Ausflug auf die Wahl wartet. */
 export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wochenbericht } {
-  if (stand.zuwendung.ausflug) throw new Spielfehler('ausflugLaeuft', 'Erst den begonnenen Ausflug zu Ende bringen.');
+  const ausflug = pruefeKeinAusflugOffen(stand);
+  if (ausflug !== null) throw new Spielfehler('ausflugLaeuft', ausflug);
   const ereignisse: Ereignis[] = [];
   const datum = kalender(stand.woche);
   let s = stand;

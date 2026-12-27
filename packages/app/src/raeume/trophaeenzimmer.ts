@@ -26,7 +26,7 @@ import type { Anker, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Szene, Vari
 
 /** Plakette eines Stapels (Einzelbild, werkzeuge/raeume/schaustuecke.py) und ihre Höhe (Bühnenpixel). */
 const PLAKETTE = 'trophaeenzimmer/plakette';
-const PLAKETTE_HOEHE = 27;
+const PLAKETTE_HOEHE = 40;
 
 /** Kontor-Stufe, nach der sich das Zimmer richtet (1 … Zahl der Stufen). */
 function zimmerStufe(stand: Spielstand): number {
@@ -289,6 +289,8 @@ export const TROPHAEENZIMMER_RAUM: RaumDef = {
   name: 'Trophäenzimmer',
   zurueck: () => 'kontor',
   leistenEintrag: 'kontor',
+  // wächst mit dem Kontor nebenan; dessen Schild führt zum Ausbau
+  ausbau: null,
   varianten: TROPHAEENZIMMER_VARIANTEN,
   variante: (k) => trophaeenzimmerVariante(k.stand),
   aufbauen: aufbauenTrophaeenzimmer,

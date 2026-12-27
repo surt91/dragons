@@ -1,6 +1,6 @@
 # 0047 – Ehrengast: der Weg zur Königlichen Liga über Bindung
 
-- Status: angenommen (Auftraggeber am 2026-12-24: „Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn“, vor 1.0); Schwellen, Name und Brieftext sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24: „Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn“, vor 1.0); Name und Brieftext am 2026-12-26 abgenommen, die Zahl der Starts hat er der Entwicklung überlassen (50 statt 60); dazu auf seinen Vorschlag drei Siege oder eine Meisterschaft ab der Regionalliga
 - Datum: 2026-12-24
 - Ergänzt: [ADR 0011](0011-zucht-mit-ertrag.md) (Ligen als Leiter)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#ligen-als-leiter), [Drachenleben](../systeme/drachenleben.md#bindung)
@@ -11,7 +11,7 @@ Wer seine Drachen lange behält und liebt, statt durchzuzüchten, blieb beim Ruf
 
 ## Entscheidung
 
-1. **Ein Drache kann Ehrengast werden.** Er braucht das Seelenband, einige Stücke im Hort und eine lange Laufbahn (Schwellen: `EHRENGAST` in `daten/wettbewerb.ts`). Die Hortstücke stehen für bestandene Abenteuer: Sie sind schon sichtbar und brauchen keinen eigenen Zähler.
+1. **Ein Drache kann Ehrengast werden.** Er braucht das Seelenband, einige Stücke im Hort eine lange Laufbahn und ab der Regionalliga drei Siege oder eine gewonnene Meisterschaft (Auftraggeber 2026-12-26; Schwellen: `EHRENGAST` in `daten/wettbewerb.ts`). Die Hortstücke stehen für bestandene Abenteuer: Sie sind schon sichtbar und brauchen keinen eigenen Zähler.
 2. **Die Einladung kommt als amtlicher Brief** des Hofmarschallamts und gilt für sein ganzes Leben. Der Steckbrief zeigt vorher unter „Laufbahn“, was noch fehlt.
 3. **Er darf in der Königlichen Liga starten, auch wenn dem Gestüt der Ruf fehlt:** Schau, Rennen und Zielschießen. Der Kampf bleibt ausgenommen; dort gehört ein fester Spielplan zur Liga.
 4. **Jeder Platz in der oberen Hälfte bringt Ruf**, nicht nur die üblichen Plätze. Der Zugang allein hätte wenig geändert, denn ein geliebter, aber nicht durchgezüchteter Drache gewinnt dort selten.
@@ -26,6 +26,31 @@ Wer seine Drachen lange behält und liebt, statt durchzuzüchten, blieb beim Ruf
 | Ruf in Jahr 20 | 60 / 60 / 60 | 66 / 69 / 98 |
 
 Züchtende Spieler erfüllen die Bedingungen fast nie; ihre Werte bleiben gleich. Den Zeitpunkt bestimmt die Zahl der Starts: Bei 20 Starts kam die Einladung schon um Jahr 4, noch vor der Regionalliga. Mehr verlangte Hortstücke verschieben sie kaum, sperren aber einen Teil der Läufe aus.
+
+### Nachmessung 2026-12-26 (bindungsorientiert, 20 Jahre, 8 Seeds)
+
+Mittleres Spieljahr, p = 0,3 / 0,55:
+
+| nötige Starts | erster königlicher Start | erstes königliches Podest | Ruf 60 |
+|---|---|---|---|
+| 40 | 6,5 / 6,5 | 8,7 / 6,7 | 9,1 / 9,9 |
+| 50 | 7,7 / 7,7 | 9,2 / 8,4 | 10,4 / 9,6 |
+| 60 | 9,1 / 9,0 | 10,2 / 9,5 | 10,5 / 9,5 |
+| 80 | 11,5 / 11,0 | 12,7 / 11,7 | 10,9 / 9,5 |
+
+Bei 60 kam die Einladung kaum vor dem Ruf 60, der die Liga ohnehin öffnet; bei 40 lag das erste Podest vor dem Zielbereich (Jahr 8 bis 12). Darum 50.
+
+Zusätzlicher Erfolg des Drachen in der Regionalliga oder höher (Vorschlag des Auftraggebers, bei 50 Starts): Läufe mit Einladung und mittleres Jahr der Einladung, p = 0,3 / 0,55 / 0,85.
+
+| Bedingung | Läufe von 8 | Jahr |
+|---|---|---|
+| keine | 8 / 8 / 7 | 7,6 / 7,5 / 7,3 |
+| ein Sieg | 4 / 7 / 7 | 10,8 / 7,6 / 7,5 |
+| Meisterschaft oder Platz 1 am Jahresende | 4 / 7 / 7 | 8,5 / 10,0 / 8,0 |
+| **drei Siege oder eine Meisterschaft** (gewählt) | 4 / 6 / 6 | 10,8 / 7,6 / 7,6 |
+| nur Meisterschaft | 2 / 5 / 5 | 10,7 / 12,2 / 10,6 |
+
+Die Jahre sind der Median der Läufe mit Einladung. Schwache Spieler scheitern am ersten Sieg, nicht am dritten. Die Ehrung am Jahresende zählt nicht mit: Sie gehört dem Gestüt, nicht einem Drachen. Ebenso wenig zählen einzelne Ligakämpfe; das Kampfturnier zählt als Meisterschaft.
 
 ## Verworfen
 

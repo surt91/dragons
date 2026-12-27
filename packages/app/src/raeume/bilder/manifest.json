@@ -6,8 +6,22 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/bergsee-bad-winter": {
+    "datei": "ausfluege/bergsee-bad-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/bergsee-einsiedelei": {
     "datei": "ausfluege/bergsee-einsiedelei.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/bergsee-einsiedelei-winter": {
+    "datei": "ausfluege/bergsee-einsiedelei-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -22,6 +36,13 @@
   },
   "ausfluege/bergsee-spiegel": {
     "datei": "ausfluege/bergsee-spiegel.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/bergsee-spiegel-winter": {
+    "datei": "ausfluege/bergsee-spiegel-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -574,8 +595,22 @@
     "quelle": "image-generator (Nano Banana): nebelinseln-heide",
     "vorladen": "bedarf"
   },
+  "ausfluege/nebelinseln-heide-winter": {
+    "datei": "ausfluege/nebelinseln-heide-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/nebelinseln-landung": {
     "datei": "ausfluege/nebelinseln-landung.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/nebelinseln-landung-winter": {
+    "datei": "ausfluege/nebelinseln-landung-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -675,6 +710,13 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/post-forsthaus-winter": {
+    "datei": "ausfluege/post-forsthaus-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/post-hafen": {
     "datei": "ausfluege/post-hafen.webp",
     "art": "hintergrund",
@@ -689,6 +731,13 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/post-hohlweg-winter": {
+    "datei": "ausfluege/post-hohlweg-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/post-poststube": {
     "datei": "ausfluege/post-poststube.webp",
     "art": "hintergrund",
@@ -698,6 +747,13 @@
   },
   "ausfluege/post-sennhuette": {
     "datei": "ausfluege/post-sennhuette.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/post-sennhuette-winter": {
+    "datei": "ausfluege/post-sennhuette-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -738,8 +794,22 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/ruinen-dohlen-winter": {
+    "datei": "ausfluege/ruinen-dohlen-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/ruinen-gewitter": {
     "datei": "ausfluege/ruinen-gewitter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-gewitter-winter": {
+    "datei": "ausfluege/ruinen-gewitter-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -782,6 +852,13 @@
   },
   "ausfluege/ruinen-warme-steine": {
     "datei": "ausfluege/ruinen-warme-steine.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-warme-steine-winter": {
+    "datei": "ausfluege/ruinen-warme-steine-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -932,6 +1009,13 @@
   },
   "ausfluege/wald-pilze": {
     "datei": "ausfluege/wald-pilze.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wald-pilze-winter": {
+    "datei": "ausfluege/wald-pilze-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -1766,21 +1850,21 @@
       0.8648
     ],
     "schwerpunkt": [
-      0.5566,
-      0.4673
+      0.5567,
+      0.4672
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/flugjockey-wendel objekt-s3",
     "schatten": "figuren/flugjockey-wendel-schatten",
     "schattenVersatz": [
-      -7,
-      -5
+      -10,
+      -7
     ]
   },
   "figuren/flugjockey-wendel-schatten": {
     "datei": "figuren/flugjockey-wendel-schatten.webp",
     "art": "schatten",
-    "breite": 300,
-    "hoehe": 720
+    "breite": 308,
+    "hoehe": 730
   },
   "figuren/haendlerin": {
     "datei": "figuren/haendlerin.webp",
@@ -2086,18 +2170,29 @@
     "breite": 380,
     "hoehe": 452,
     "fuss": [
-      0.3845,
+      0.3816,
       0.9978
     ],
     "stand": [
-      0.1895,
-      0.8
+      0.1158,
+      0.8947
     ],
     "schwerpunkt": [
       0.4912,
-      0.5962
+      0.5967
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-1.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-1.png",
+    "schatten": "hof/bruthaus-1-schatten",
+    "schattenVersatz": [
+      10,
+      267
+    ]
+  },
+  "hof/bruthaus-1-schatten": {
+    "datei": "hof/bruthaus-1-schatten.webp",
+    "art": "schatten",
+    "breite": 445,
+    "hoehe": 211
   },
   "hof/bruthaus-1-winter": {
     "datei": "hof/bruthaus-1-winter.webp",
@@ -2105,18 +2200,29 @@
     "breite": 380,
     "hoehe": 443,
     "fuss": [
-      0.4796,
+      0.4793,
       0.9977
     ],
     "stand": [
-      0.1658,
-      0.7974
+      0.0974,
+      0.8974
     ],
     "schwerpunkt": [
-      0.4933,
-      0.6016
+      0.4935,
+      0.6019
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-1-winter.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-1-winter.png",
+    "schatten": "hof/bruthaus-1-winter-schatten",
+    "schattenVersatz": [
+      12,
+      279
+    ]
+  },
+  "hof/bruthaus-1-winter-schatten": {
+    "datei": "hof/bruthaus-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 440,
+    "hoehe": 190
   },
   "hof/bruthaus-2": {
     "datei": "hof/bruthaus-2.webp",
@@ -2124,18 +2230,29 @@
     "breite": 450,
     "hoehe": 637,
     "fuss": [
-      0.5645,
-      0.9984
+      0.5667,
+      0.9969
     ],
     "stand": [
-      0.2733,
-      0.7133
+      0.1622,
+      0.8378
     ],
     "schwerpunkt": [
-      0.4935,
-      0.5647
+      0.4937,
+      0.5652
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-2.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-2.png",
+    "schatten": "hof/bruthaus-2-schatten",
+    "schattenVersatz": [
+      -13,
+      246
+    ]
+  },
+  "hof/bruthaus-2-schatten": {
+    "datei": "hof/bruthaus-2-schatten.webp",
+    "art": "schatten",
+    "breite": 578,
+    "hoehe": 417
   },
   "hof/bruthaus-2-winter": {
     "datei": "hof/bruthaus-2-winter.webp",
@@ -2143,18 +2260,29 @@
     "breite": 450,
     "hoehe": 621,
     "fuss": [
-      0.5714,
-      0.9984
+      0.5733,
+      0.9968
     ],
     "stand": [
-      0.28,
-      0.72
+      0.1778,
+      0.8689
     ],
     "schwerpunkt": [
-      0.4944,
-      0.5627
+      0.4945,
+      0.563
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-2-winter.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-2-winter.png",
+    "schatten": "hof/bruthaus-2-winter-schatten",
+    "schattenVersatz": [
+      -11,
+      272
+    ]
+  },
+  "hof/bruthaus-2-winter-schatten": {
+    "datei": "hof/bruthaus-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 570,
+    "hoehe": 372
   },
   "hof/bruthaus-3": {
     "datei": "hof/bruthaus-3.webp",
@@ -2162,18 +2290,29 @@
     "breite": 550,
     "hoehe": 659,
     "fuss": [
-      0.544,
-      0.9985
+      0.5491,
+      0.997
     ],
     "stand": [
-      0.2473,
-      0.7727
+      0.1382,
+      0.9255
     ],
     "schwerpunkt": [
-      0.4864,
-      0.5851
+      0.4865,
+      0.5854
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-3.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-3.png",
+    "schatten": "hof/bruthaus-3-schatten",
+    "schattenVersatz": [
+      -19,
+      193
+    ]
+  },
+  "hof/bruthaus-3-schatten": {
+    "datei": "hof/bruthaus-3-schatten.webp",
+    "art": "schatten",
+    "breite": 707,
+    "hoehe": 494
   },
   "hof/bruthaus-3-winter": {
     "datei": "hof/bruthaus-3-winter.webp",
@@ -2181,18 +2320,29 @@
     "breite": 550,
     "hoehe": 648,
     "fuss": [
-      0.5356,
-      0.9985
+      0.5391,
+      0.9969
     ],
     "stand": [
-      0.2418,
-      0.7691
+      0.1618,
+      0.9164
     ],
     "schwerpunkt": [
-      0.4851,
-      0.5792
+      0.4852,
+      0.5795
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-3-winter.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-3-winter.png",
+    "schatten": "hof/bruthaus-3-winter-schatten",
+    "schattenVersatz": [
+      -12,
+      326
+    ]
+  },
+  "hof/bruthaus-3-winter-schatten": {
+    "datei": "hof/bruthaus-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 696,
+    "hoehe": 349
   },
   "hof/hof-fruehling": {
     "datei": "hof/hof-fruehling.webp",
@@ -2232,18 +2382,29 @@
     "breite": 450,
     "hoehe": 594,
     "fuss": [
-      0.6249,
-      0.9983
+      0.6233,
+      0.9966
     ],
     "stand": [
-      0.2356,
-      0.7044
+      0.1422,
+      0.7889
     ],
     "schwerpunkt": [
-      0.4866,
-      0.5468
+      0.4864,
+      0.5472
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-1.png"
+    "quelle": "nano-banana-3: input/hof-kontor-1.png",
+    "schatten": "hof/kontor-1-schatten",
+    "schattenVersatz": [
+      -4,
+      283
+    ]
+  },
+  "hof/kontor-1-schatten": {
+    "datei": "hof/kontor-1-schatten.webp",
+    "art": "schatten",
+    "breite": 547,
+    "hoehe": 334
   },
   "hof/kontor-1-winter": {
     "datei": "hof/kontor-1-winter.webp",
@@ -2251,18 +2412,29 @@
     "breite": 450,
     "hoehe": 581,
     "fuss": [
-      0.6263,
-      0.9983
+      0.6256,
+      0.9966
     ],
     "stand": [
-      0.2889,
-      0.7178
+      0.1578,
+      0.8111
     ],
     "schwerpunkt": [
-      0.4904,
-      0.5427
+      0.4901,
+      0.5431
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-1-winter.png"
+    "quelle": "nano-banana-3: input/hof-kontor-1-winter.png",
+    "schatten": "hof/kontor-1-winter-schatten",
+    "schattenVersatz": [
+      -7,
+      254
+    ]
+  },
+  "hof/kontor-1-winter-schatten": {
+    "datei": "hof/kontor-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 548,
+    "hoehe": 350
   },
   "hof/kontor-2": {
     "datei": "hof/kontor-2.webp",
@@ -2270,18 +2442,29 @@
     "breite": 500,
     "hoehe": 522,
     "fuss": [
-      0.6715,
+      0.671,
       0.9981
     ],
     "stand": [
-      0.32,
-      0.756
+      0.258,
+      0.836
     ],
     "schwerpunkt": [
       0.5289,
-      0.5581
+      0.5585
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-2.png"
+    "quelle": "nano-banana-3: input/hof-kontor-2.png",
+    "schatten": "hof/kontor-2-schatten",
+    "schattenVersatz": [
+      116,
+      321
+    ]
+  },
+  "hof/kontor-2-schatten": {
+    "datei": "hof/kontor-2-schatten.webp",
+    "art": "schatten",
+    "breite": 496,
+    "hoehe": 226
   },
   "hof/kontor-2-winter": {
     "datei": "hof/kontor-2-winter.webp",
@@ -2289,18 +2472,29 @@
     "breite": 500,
     "hoehe": 516,
     "fuss": [
-      0.6772,
-      0.9981
+      0.678,
+      0.9961
     ],
     "stand": [
-      0.364,
-      0.744
+      0.274,
+      0.836
     ],
     "schwerpunkt": [
-      0.5319,
-      0.553
+      0.5318,
+      0.5534
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-2-winter.png"
+    "quelle": "nano-banana-3: input/hof-kontor-2-winter.png",
+    "schatten": "hof/kontor-2-winter-schatten",
+    "schattenVersatz": [
+      0,
+      236
+    ]
+  },
+  "hof/kontor-2-winter-schatten": {
+    "datei": "hof/kontor-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 609,
+    "hoehe": 305
   },
   "hof/kontor-3": {
     "datei": "hof/kontor-3.webp",
@@ -2308,18 +2502,29 @@
     "breite": 570,
     "hoehe": 593,
     "fuss": [
-      0.6701,
+      0.6702,
       0.9966
     ],
     "stand": [
-      0.3193,
-      0.7544
+      0.2737,
+      0.8404
     ],
     "schwerpunkt": [
-      0.5117,
-      0.5533
+      0.5118,
+      0.5538
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-3.png"
+    "quelle": "nano-banana-3: input/hof-kontor-3.png",
+    "schatten": "hof/kontor-3-schatten",
+    "schattenVersatz": [
+      2,
+      261
+    ]
+  },
+  "hof/kontor-3-schatten": {
+    "datei": "hof/kontor-3-schatten.webp",
+    "art": "schatten",
+    "breite": 694,
+    "hoehe": 360
   },
   "hof/kontor-3-winter": {
     "datei": "hof/kontor-3-winter.webp",
@@ -2327,18 +2532,29 @@
     "breite": 570,
     "hoehe": 610,
     "fuss": [
-      0.6627,
-      0.9984
+      0.6623,
+      0.9967
     ],
     "stand": [
-      0.3404,
-      0.7439
+      0.2667,
+      0.8333
     ],
     "schwerpunkt": [
-      0.4993,
-      0.5506
+      0.4992,
+      0.551
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-3-winter.png"
+    "quelle": "nano-banana-3: input/hof-kontor-3-winter.png",
+    "schatten": "hof/kontor-3-winter-schatten",
+    "schattenVersatz": [
+      -8,
+      312
+    ]
+  },
+  "hof/kontor-3-winter-schatten": {
+    "datei": "hof/kontor-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 701,
+    "hoehe": 325
   },
   "hof/labor-1": {
     "datei": "hof/labor-1.webp",
@@ -2346,18 +2562,29 @@
     "breite": 430,
     "hoehe": 592,
     "fuss": [
-      0.5815,
+      0.5814,
       0.9983
     ],
     "stand": [
-      0.2326,
-      0.6721
+      0.0907,
+      0.7814
     ],
     "schwerpunkt": [
-      0.5049,
-      0.5785
+      0.5056,
+      0.5804
     ],
-    "quelle": "nano-banana-3: input/hof-labor-1.png"
+    "quelle": "nano-banana-3: input/hof-labor-1.png",
+    "schatten": "hof/labor-1-schatten",
+    "schattenVersatz": [
+      13,
+      288
+    ]
+  },
+  "hof/labor-1-schatten": {
+    "datei": "hof/labor-1-schatten.webp",
+    "art": "schatten",
+    "breite": 511,
+    "hoehe": 327
   },
   "hof/labor-1-winter": {
     "datei": "hof/labor-1-winter.webp",
@@ -2365,18 +2592,29 @@
     "breite": 430,
     "hoehe": 577,
     "fuss": [
-      0.5811,
-      0.9983
+      0.5826,
+      0.9965
     ],
     "stand": [
-      0.4907,
-      0.6767
+      0.1512,
+      0.7837
     ],
     "schwerpunkt": [
-      0.5098,
-      0.5632
+      0.5104,
+      0.5647
     ],
-    "quelle": "nano-banana-3: input/hof-labor-1-winter.png"
+    "quelle": "nano-banana-3: input/hof-labor-1-winter.png",
+    "schatten": "hof/labor-1-winter-schatten",
+    "schattenVersatz": [
+      17,
+      273
+    ]
+  },
+  "hof/labor-1-winter-schatten": {
+    "datei": "hof/labor-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 504,
+    "hoehe": 326
   },
   "hof/labor-2": {
     "datei": "hof/labor-2.webp",
@@ -2384,18 +2622,29 @@
     "breite": 530,
     "hoehe": 694,
     "fuss": [
-      0.5959,
+      0.5962,
       0.9986
     ],
     "stand": [
-      0.4849,
-      0.6868
+      0.2019,
+      0.7906
     ],
     "schwerpunkt": [
-      0.4827,
-      0.5073
+      0.4828,
+      0.5079
     ],
-    "quelle": "nano-banana-3: input/hof-labor-2.png"
+    "quelle": "nano-banana-3: input/hof-labor-2.png",
+    "schatten": "hof/labor-2-schatten",
+    "schattenVersatz": [
+      -5,
+      334
+    ]
+  },
+  "hof/labor-2-schatten": {
+    "datei": "hof/labor-2-schatten.webp",
+    "art": "schatten",
+    "breite": 646,
+    "hoehe": 387
   },
   "hof/labor-2-winter": {
     "datei": "hof/labor-2-winter.webp",
@@ -2403,18 +2652,29 @@
     "breite": 530,
     "hoehe": 697,
     "fuss": [
-      0.5994,
-      0.9986
+      0.5991,
+      0.9971
     ],
     "stand": [
-      0.2415,
-      0.6906
+      0.1623,
+      0.7962
     ],
     "schwerpunkt": [
-      0.4814,
-      0.5115
+      0.4816,
+      0.5124
     ],
-    "quelle": "nano-banana-3: input/hof-labor-2-winter.png"
+    "quelle": "nano-banana-3: input/hof-labor-2-winter.png",
+    "schatten": "hof/labor-2-winter-schatten",
+    "schattenVersatz": [
+      1,
+      312
+    ]
+  },
+  "hof/labor-2-winter-schatten": {
+    "datei": "hof/labor-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 641,
+    "hoehe": 411
   },
   "hof/labor-3": {
     "datei": "hof/labor-3.webp",
@@ -2422,18 +2682,29 @@
     "breite": 600,
     "hoehe": 669,
     "fuss": [
-      0.5864,
+      0.5858,
       0.997
     ],
     "stand": [
-      0.3983,
-      0.6667
+      0.29,
+      0.8433
     ],
     "schwerpunkt": [
-      0.499,
-      0.5207
+      0.4991,
+      0.5215
     ],
-    "quelle": "nano-banana-3: input/hof-labor-3.png"
+    "quelle": "nano-banana-3: input/hof-labor-3.png",
+    "schatten": "hof/labor-3-schatten",
+    "schattenVersatz": [
+      -15,
+      281
+    ]
+  },
+  "hof/labor-3-schatten": {
+    "datei": "hof/labor-3-schatten.webp",
+    "art": "schatten",
+    "breite": 750,
+    "hoehe": 417
   },
   "hof/labor-3-winter": {
     "datei": "hof/labor-3-winter.webp",
@@ -2441,18 +2712,29 @@
     "breite": 600,
     "hoehe": 663,
     "fuss": [
-      0.5803,
+      0.5792,
       0.997
     ],
     "stand": [
-      0.39,
-      0.655
+      0.29,
+      0.84
     ],
     "schwerpunkt": [
-      0.4954,
-      0.5186
+      0.4955,
+      0.5194
     ],
-    "quelle": "nano-banana-3: input/hof-labor-3-winter.png"
+    "quelle": "nano-banana-3: input/hof-labor-3-winter.png",
+    "schatten": "hof/labor-3-winter-schatten",
+    "schattenVersatz": [
+      -14,
+      279
+    ]
+  },
+  "hof/labor-3-winter-schatten": {
+    "datei": "hof/labor-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 750,
+    "hoehe": 412
   },
   "hof/sonnenwiese-unterstand": {
     "datei": "hof/sonnenwiese-unterstand.webp",
@@ -2470,7 +2752,19 @@
     "schwerpunkt": [
       0.5296,
       0.5274
+    ],
+    "quelle": "",
+    "schatten": "hof/sonnenwiese-unterstand-schatten",
+    "schattenVersatz": [
+      -6,
+      136
     ]
+  },
+  "hof/sonnenwiese-unterstand-schatten": {
+    "datei": "hof/sonnenwiese-unterstand-schatten.webp",
+    "art": "schatten",
+    "breite": 453,
+    "hoehe": 211
   },
   "hof/sonnenwiese-unterstand-winter": {
     "datei": "hof/sonnenwiese-unterstand-winter.webp",
@@ -2488,7 +2782,19 @@
     "schwerpunkt": [
       0.5296,
       0.5274
+    ],
+    "quelle": "",
+    "schatten": "hof/sonnenwiese-unterstand-winter-schatten",
+    "schattenVersatz": [
+      -4,
+      138
     ]
+  },
+  "hof/sonnenwiese-unterstand-winter-schatten": {
+    "datei": "hof/sonnenwiese-unterstand-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 450,
+    "hoehe": 207
   },
   "hof/stall-1": {
     "datei": "hof/stall-1.webp",
@@ -2496,18 +2802,29 @@
     "breite": 574,
     "hoehe": 499,
     "fuss": [
-      0.5389,
-      0.998
+      0.5375,
+      0.996
     ],
     "stand": [
-      0.4582,
-      0.6638
+      0.2753,
+      0.7334
     ],
     "schwerpunkt": [
-      0.521,
-      0.5331
+      0.5212,
+      0.533
     ],
-    "quelle": "nano-banana-3: input/hof-stall-1.png"
+    "quelle": "nano-banana-3: input/hof-stall-1.png",
+    "schatten": "hof/stall-1-schatten",
+    "schattenVersatz": [
+      9,
+      224
+    ]
+  },
+  "hof/stall-1-schatten": {
+    "datei": "hof/stall-1-schatten.webp",
+    "art": "schatten",
+    "breite": 696,
+    "hoehe": 303
   },
   "hof/stall-1-winter": {
     "datei": "hof/stall-1-winter.webp",
@@ -2515,18 +2832,29 @@
     "breite": 574,
     "hoehe": 495,
     "fuss": [
-      0.5398,
-      0.998
+      0.5375,
+      0.996
     ],
     "stand": [
-      0.4652,
-      0.669
+      0.0836,
+      0.7352
     ],
     "schwerpunkt": [
-      0.5204,
-      0.5271
+      0.5205,
+      0.527
     ],
-    "quelle": "nano-banana-3: input/hof-stall-1-winter.png"
+    "quelle": "nano-banana-3: input/hof-stall-1-winter.png",
+    "schatten": "hof/stall-1-winter-schatten",
+    "schattenVersatz": [
+      11,
+      214
+    ]
+  },
+  "hof/stall-1-winter-schatten": {
+    "datei": "hof/stall-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 695,
+    "hoehe": 308
   },
   "hof/stall-2": {
     "datei": "hof/stall-2.webp",
@@ -2534,18 +2862,29 @@
     "breite": 614,
     "hoehe": 553,
     "fuss": [
-      0.6046,
-      0.9982
+      0.5945,
+      0.9964
     ],
     "stand": [
-      0.4332,
-      0.6889
+      0.2671,
+      0.7541
     ],
     "schwerpunkt": [
-      0.5265,
-      0.5402
+      0.5266,
+      0.5403
     ],
-    "quelle": "nano-banana-3: input/hof-stall-2.png"
+    "quelle": "nano-banana-3: input/hof-stall-2.png",
+    "schatten": "hof/stall-2-schatten",
+    "schattenVersatz": [
+      3,
+      248
+    ]
+  },
+  "hof/stall-2-schatten": {
+    "datei": "hof/stall-2-schatten.webp",
+    "art": "schatten",
+    "breite": 746,
+    "hoehe": 335
   },
   "hof/stall-2-winter": {
     "datei": "hof/stall-2-winter.webp",
@@ -2553,18 +2892,29 @@
     "breite": 614,
     "hoehe": 530,
     "fuss": [
-      0.6228,
-      0.9981
+      0.623,
+      0.9962
     ],
     "stand": [
-      0.456,
-      0.6971
+      0.3078,
+      0.759
     ],
     "schwerpunkt": [
-      0.5318,
+      0.5317,
       0.5318
     ],
-    "quelle": "nano-banana-3: input/hof-stall-2-winter.png"
+    "quelle": "nano-banana-3: input/hof-stall-2-winter.png",
+    "schatten": "hof/stall-2-winter-schatten",
+    "schattenVersatz": [
+      8,
+      232
+    ]
+  },
+  "hof/stall-2-winter-schatten": {
+    "datei": "hof/stall-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 742,
+    "hoehe": 327
   },
   "hof/stall-3": {
     "datei": "hof/stall-3.webp",
@@ -2572,18 +2922,29 @@
     "breite": 626,
     "hoehe": 625,
     "fuss": [
-      0.4683,
+      0.4673,
       0.9968
     ],
     "stand": [
-      0.4569,
-      0.5144
+      0.3403,
+      0.6773
     ],
     "schwerpunkt": [
-      0.5141,
-      0.5492
+      0.5142,
+      0.5496
     ],
-    "quelle": "nano-banana-3: input/hof-stall-3.png"
+    "quelle": "nano-banana-3: input/hof-stall-3.png",
+    "schatten": "hof/stall-3-schatten",
+    "schattenVersatz": [
+      275,
+      363
+    ]
+  },
+  "hof/stall-3-schatten": {
+    "datei": "hof/stall-3-schatten.webp",
+    "art": "schatten",
+    "breite": 503,
+    "hoehe": 292
   },
   "hof/stall-3-winter": {
     "datei": "hof/stall-3-winter.webp",
@@ -2591,18 +2952,29 @@
     "breite": 626,
     "hoehe": 633,
     "fuss": [
-      0.4676,
+      0.4681,
       0.9968
     ],
     "stand": [
-      0.4601,
-      0.5144
+      0.3626,
+      0.6709
     ],
     "schwerpunkt": [
       0.5134,
-      0.5474
+      0.5478
     ],
-    "quelle": "nano-banana-3: input/hof-stall-3-winter.png"
+    "quelle": "nano-banana-3: input/hof-stall-3-winter.png",
+    "schatten": "hof/stall-3-winter-schatten",
+    "schattenVersatz": [
+      278,
+      372
+    ]
+  },
+  "hof/stall-3-winter-schatten": {
+    "datei": "hof/stall-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 500,
+    "hoehe": 291
   },
   "hof/trainingsplatz": {
     "datei": "hof/trainingsplatz.webp",
@@ -3494,32 +3866,32 @@
   "labor/abakus": {
     "datei": "labor/abakus.webp",
     "art": "sprite",
-    "breite": 223,
-    "hoehe": 219,
+    "breite": 450,
+    "hoehe": 440,
     "fuss": [
       0.4963,
-      0.9954
+      0.9977
     ],
     "stand": [
-      0.0045,
-      0.9955
+      0.0067,
+      0.9978
     ],
     "schwerpunkt": [
-      0.4988,
-      0.49
+      0.4985,
+      0.4952
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-abakus s4",
+    "quelle": "Nano Banana 3: labor/abakus, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/abakus-schatten",
     "schattenVersatz": [
-      -5,
-      -5
+      -10,
+      -9
     ]
   },
   "labor/abakus-schatten": {
     "datei": "labor/abakus-schatten.webp",
     "art": "schatten",
-    "breite": 240,
-    "hoehe": 239
+    "breite": 484,
+    "hoehe": 479
   },
   "labor/anatomin": {
     "datei": "labor/anatomin.webp",
@@ -3986,32 +4358,32 @@
   "labor/blutprobenkasten": {
     "datei": "labor/blutprobenkasten.webp",
     "art": "sprite",
-    "breite": 166,
-    "hoehe": 142,
+    "breite": 376,
+    "hoehe": 320,
     "fuss": [
       0.5361,
-      1.0
+      0.9969
     ],
     "stand": [
-      0.0482,
-      0.988
+      0.0479,
+      0.992
     ],
     "schwerpunkt": [
-      0.4724,
+      0.4736,
       0.5042
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-blutprobenkasten s4",
+    "quelle": "Nano Banana 3: labor/blutprobenkasten, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/blutprobenkasten-schatten",
     "schattenVersatz": [
-      -7,
-      -5
+      -16,
+      -12
     ]
   },
   "labor/blutprobenkasten-schatten": {
     "datei": "labor/blutprobenkasten-schatten.webp",
     "art": "schatten",
-    "breite": 185,
-    "hoehe": 162
+    "breite": 421,
+    "hoehe": 366
   },
   "labor/elementarResonator": {
     "datei": "labor/elementarResonator.webp",
@@ -4106,32 +4478,32 @@
   "labor/knochenleuchte": {
     "datei": "labor/knochenleuchte.webp",
     "art": "sprite",
-    "breite": 97,
-    "hoehe": 150,
+    "breite": 260,
+    "hoehe": 400,
     "fuss": [
       0.4691,
-      1.0
+      0.9975
     ],
     "stand": [
-      0.0619,
-      0.9691
+      0.0654,
+      0.9615
     ],
     "schwerpunkt": [
-      0.4839,
+      0.4878,
       0.5396
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-knochenleuchte s5",
+    "quelle": "Nano Banana 3: labor/knochenleuchte, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/knochenleuchte-schatten",
     "schattenVersatz": [
-      -6,
-      -5
+      -15,
+      -14
     ]
   },
   "labor/knochenleuchte-schatten": {
     "datei": "labor/knochenleuchte-schatten.webp",
     "art": "schatten",
-    "breite": 115,
-    "hoehe": 170
+    "breite": 306,
+    "hoehe": 453
   },
   "labor/labor-1": {
     "datei": "labor/labor-1.webp",
@@ -4160,152 +4532,152 @@
   "labor/messstand": {
     "datei": "labor/messstand.webp",
     "art": "sprite",
-    "breite": 241,
-    "hoehe": 395,
+    "breite": 430,
+    "hoehe": 700,
     "fuss": [
       0.7739,
-      0.9975
+      1.0
     ],
     "stand": [
-      0.0041,
-      0.9917
+      0.0,
+      0.9953
     ],
     "schwerpunkt": [
-      0.5024,
-      0.5395
+      0.5039,
+      0.5447
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-messstand s4",
+    "quelle": "Nano Banana 3: labor/messstand, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/messstand-schatten",
     "schattenVersatz": [
-      -5,
+      -9,
       -3
     ]
   },
   "labor/messstand-schatten": {
     "datei": "labor/messstand-schatten.webp",
     "art": "schatten",
-    "breite": 255,
-    "hoehe": 412
+    "breite": 455,
+    "hoehe": 729
   },
   "labor/musterlinse": {
     "datei": "labor/musterlinse.webp",
     "art": "sprite",
-    "breite": 186,
-    "hoehe": 218,
+    "breite": 374,
+    "hoehe": 440,
     "fuss": [
       0.5914,
       1.0
     ],
     "stand": [
-      0.2204,
-      0.9892
+      0.2273,
+      0.9947
     ],
     "schwerpunkt": [
-      0.4814,
-      0.5014
+      0.4793,
+      0.506
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-musterlinse s5",
+    "quelle": "Nano Banana 3: labor/musterlinse, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/musterlinse-schatten",
     "schattenVersatz": [
-      -8,
-      -5
+      -14,
+      -6
     ]
   },
   "labor/musterlinse-schatten": {
     "datei": "labor/musterlinse-schatten.webp",
     "art": "schatten",
-    "breite": 206,
-    "hoehe": 239
+    "breite": 413,
+    "hoehe": 477
   },
   "labor/pigmentprisma": {
     "datei": "labor/pigmentprisma.webp",
     "art": "sprite",
-    "breite": 128,
-    "hoehe": 236,
+    "breite": 240,
+    "hoehe": 440,
     "fuss": [
       0.4805,
-      1.0
+      0.9977
     ],
     "stand": [
-      0.1406,
-      0.8359
+      0.1458,
+      0.8333
     ],
     "schwerpunkt": [
-      0.5079,
-      0.5201
+      0.508,
+      0.5093
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-pigmentprisma s4",
+    "quelle": "Nano Banana 3: labor/pigmentprisma, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/pigmentprisma-schatten",
     "schattenVersatz": [
-      -7,
-      -4
+      -10,
+      -8
     ]
   },
   "labor/pigmentprisma-schatten": {
     "datei": "labor/pigmentprisma-schatten.webp",
     "art": "schatten",
-    "breite": 148,
-    "hoehe": 255
+    "breite": 272,
+    "hoehe": 476
   },
   "labor/schierlampe": {
     "datei": "labor/schierlampe.webp",
     "art": "sprite",
-    "breite": 100,
-    "hoehe": 228,
+    "breite": 187,
+    "hoehe": 440,
     "fuss": [
       0.48,
-      1.0
+      0.9977
     ],
     "stand": [
-      0.05,
-      0.93
+      0.0588,
+      0.9198
     ],
     "schwerpunkt": [
-      0.4888,
-      0.4641
+      0.4951,
+      0.4594
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-schierlampe s4",
+    "quelle": "Nano Banana 3: labor/schierlampe, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/schierlampe-schatten",
     "schattenVersatz": [
-      -7,
-      -6
+      -11,
+      -10
     ]
   },
   "labor/schierlampe-schatten": {
     "datei": "labor/schierlampe-schatten.webp",
     "art": "schatten",
-    "breite": 119,
-    "hoehe": 250
+    "breite": 221,
+    "hoehe": 477
   },
   "labor/skelettspiegel": {
     "datei": "labor/skelettspiegel.webp",
     "art": "sprite",
-    "breite": 345,
-    "hoehe": 241,
+    "breite": 633,
+    "hoehe": 420,
     "fuss": [
       0.6914,
-      0.9959
+      0.9976
     ],
     "stand": [
-      0.3362,
-      0.8029
+      0.2654,
+      0.8167
     ],
     "schwerpunkt": [
-      0.423,
-      0.5846
+      0.4223,
+      0.5861
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-skelettspiegel s4",
+    "quelle": "Nano Banana 3: labor/skelettspiegel, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/skelettspiegel-schatten",
     "schattenVersatz": [
-      -6,
-      -3
+      -11,
+      -7
     ]
   },
   "labor/skelettspiegel-schatten": {
     "datei": "labor/skelettspiegel-schatten.webp",
     "art": "schatten",
-    "breite": 361,
-    "hoehe": 258
+    "breite": 660,
+    "hoehe": 452
   },
   "labor/talentspaeher": {
     "datei": "labor/talentspaeher.webp",
@@ -4500,6 +4872,26 @@
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-brocken-1 s11"
   },
+  "minispiele/boden-brocken-1-winter": {
+    "datei": "minispiele/boden-brocken-1-winter.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 183,
+    "fuss": [
+      0.3812,
+      1.0
+    ],
+    "stand": [
+      0.1208,
+      0.7
+    ],
+    "schwerpunkt": [
+      0.499,
+      0.5179
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-brocken-1 s86",
+    "vorladen": "bedarf"
+  },
   "minispiele/boden-brocken-2": {
     "datei": "minispiele/boden-brocken-2.webp",
     "art": "sprite",
@@ -4518,6 +4910,26 @@
       0.5475
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-brocken-2 s12"
+  },
+  "minispiele/boden-brocken-2-winter": {
+    "datei": "minispiele/boden-brocken-2-winter.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 157,
+    "fuss": [
+      0.4,
+      1.0
+    ],
+    "stand": [
+      0.0708,
+      0.8917
+    ],
+    "schwerpunkt": [
+      0.5216,
+      0.5475
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-brocken-2 s76",
+    "vorladen": "bedarf"
   },
   "minispiele/boden-felsplatte": {
     "datei": "minispiele/boden-felsplatte.webp",
@@ -4538,6 +4950,26 @@
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-felsplatte s13"
   },
+  "minispiele/boden-felsplatte-winter": {
+    "datei": "minispiele/boden-felsplatte-winter.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 139,
+    "fuss": [
+      0.2917,
+      1.0
+    ],
+    "stand": [
+      0.1861,
+      0.5056
+    ],
+    "schwerpunkt": [
+      0.4914,
+      0.4527
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-felsplatte s78",
+    "vorladen": "bedarf"
+  },
   "minispiele/boden-geroell": {
     "datei": "minispiele/boden-geroell.webp",
     "art": "sprite",
@@ -4556,6 +4988,26 @@
       0.5279
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-geroell s11"
+  },
+  "minispiele/boden-geroell-winter": {
+    "datei": "minispiele/boden-geroell-winter.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 149,
+    "fuss": [
+      0.478,
+      1.0
+    ],
+    "stand": [
+      0.1694,
+      0.8361
+    ],
+    "schwerpunkt": [
+      0.5074,
+      0.5279
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-geroell s77",
+    "vorladen": "bedarf"
   },
   "minispiele/boden-grate-fern": {
     "datei": "minispiele/boden-grate-fern.webp",
@@ -4577,6 +5029,26 @@
     "quelle": "werkzeuge/raeume/boden_parallax.py: boden-grate-fern s42/s52 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/boden-grate-fern-winter": {
+    "datei": "minispiele/boden-grate-fern-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 260,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4894,
+      0.6013
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-grate-fern s90",
+    "vorladen": "bedarf"
+  },
   "minispiele/boden-hang": {
     "datei": "minispiele/boden-hang.webp",
     "art": "sprite",
@@ -4595,6 +5067,26 @@
       0.5302
     ],
     "quelle": "werkzeuge/raeume/boden_parallax.py: boden-hang s43/s53 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/boden-hang-winter": {
+    "datei": "minispiele/boden-hang-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 640,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4955,
+      0.5302
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-hang s73",
     "vorladen": "bedarf"
   },
   "minispiele/boden-himmel": {
@@ -4623,6 +5115,26 @@
       0.6465
     ],
     "quelle": "werkzeuge/raeume/boden_parallax.py: boden-rand-nah s44/s54 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/boden-rand-nah-winter": {
+    "datei": "minispiele/boden-rand-nah-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 140,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4992,
+      0.6465
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-rand-nah s74",
     "vorladen": "bedarf"
   },
   "minispiele/boden-sonnenstein": {
@@ -4880,6 +5392,26 @@
     "quelle": "werkzeuge/comfyui/qwen.py: flug-huegel-mittel s23/s33 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/flug-huegel-mittel-winter": {
+    "datei": "minispiele/flug-huegel-mittel-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 260,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4969,
+      0.609
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: flug-huegel-mittel s71",
+    "vorladen": "bedarf"
+  },
   "minispiele/flug-tor-durch": {
     "datei": "minispiele/flug-tor-durch.webp",
     "art": "sprite",
@@ -4957,6 +5489,26 @@
     "quelle": "werkzeuge/comfyui/qwen.py: flug-wiese-nah s24/s34 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/flug-wiese-nah-winter": {
+    "datei": "minispiele/flug-wiese-nah-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 160,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4935,
+      0.6576
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: flug-wiese-nah s72",
+    "vorladen": "bedarf"
+  },
   "minispiele/hafen-himmel": {
     "datei": "minispiele/hafen-himmel.webp",
     "art": "hintergrund",
@@ -5025,365 +5577,397 @@
     "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-stadt-fern s1522/s1532 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels": {
-    "datei": "minispiele/karte-fels.webp",
+  "minispiele/karte-fels-1": {
+    "datei": "minispiele/karte-fels-1.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-brunnen": {
-    "datei": "minispiele/karte-fels-brunnen.webp",
+  "minispiele/karte-fels-2": {
+    "datei": "minispiele/karte-fels-2.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-eiche": {
-    "datei": "minispiele/karte-fels-eiche.webp",
+  "minispiele/karte-fels-3": {
+    "datei": "minispiele/karte-fels-3.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-felsnadel": {
-    "datei": "minispiele/karte-fels-felsnadel.webp",
+  "minispiele/karte-fels-lichtung": {
+    "datei": "minispiele/karte-fels-lichtung.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-kiefer": {
-    "datei": "minispiele/karte-fels-kiefer.webp",
+  "minispiele/karte-heide-1": {
+    "datei": "minispiele/karte-heide-1.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-menhir": {
-    "datei": "minispiele/karte-fels-menhir.webp",
+  "minispiele/karte-heide-2": {
+    "datei": "minispiele/karte-heide-2.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-pfahl": {
-    "datei": "minispiele/karte-fels-pfahl.webp",
+  "minispiele/karte-heide-3": {
+    "datei": "minispiele/karte-heide-3.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-quelle": {
-    "datei": "minispiele/karte-fels-quelle.webp",
+  "minispiele/karte-heide-lichtung": {
+    "datei": "minispiele/karte-heide-lichtung.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-tor": {
-    "datei": "minispiele/karte-fels-tor.webp",
+  "minispiele/karte-landmarke-brunnen": {
+    "datei": "minispiele/karte-landmarke-brunnen.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.5566,
+      0.9844
+    ],
+    "stand": [
+      0.0781,
+      0.9219
+    ],
+    "schwerpunkt": [
+      0.4976,
+      0.5461
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-eiche": {
+    "datei": "minispiele/karte-landmarke-eiche.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.5023,
+      0.9883
+    ],
+    "stand": [
+      0.2344,
+      0.7695
+    ],
+    "schwerpunkt": [
+      0.4952,
+      0.5598
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-felsnadel": {
+    "datei": "minispiele/karte-landmarke-felsnadel.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.5124,
+      0.9883
+    ],
+    "stand": [
+      0.1328,
+      0.875
+    ],
+    "schwerpunkt": [
+      0.4939,
+      0.6191
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-huette": {
+    "datei": "minispiele/karte-landmarke-huette.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.5195,
+      0.9883
+    ],
+    "stand": [
+      0.0977,
+      0.9023
+    ],
+    "schwerpunkt": [
+      0.4955,
+      0.6157
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-kiefer": {
+    "datei": "minispiele/karte-landmarke-kiefer.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.5195,
+      0.9883
+    ],
+    "stand": [
+      0.3672,
+      0.6797
+    ],
+    "schwerpunkt": [
+      0.5066,
+      0.3567
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-meiler": {
+    "datei": "minispiele/karte-landmarke-meiler.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.5347,
+      0.9844
+    ],
+    "stand": [
+      0.0586,
+      0.9492
+    ],
+    "schwerpunkt": [
+      0.5188,
+      0.6577
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-menhir": {
+    "datei": "minispiele/karte-landmarke-menhir.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.5078,
+      0.9844
+    ],
+    "stand": [
+      0.2422,
+      0.7656
+    ],
+    "schwerpunkt": [
+      0.4864,
+      0.5467
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-pfahl": {
+    "datei": "minispiele/karte-landmarke-pfahl.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.4912,
+      0.9844
+    ],
+    "stand": [
+      0.1992,
+      0.8008
+    ],
+    "schwerpunkt": [
+      0.4956,
+      0.5444
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-quelle": {
+    "datei": "minispiele/karte-landmarke-quelle.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.8359,
+      0.9727
+    ],
+    "stand": [
+      0.2227,
+      0.9609
+    ],
+    "schwerpunkt": [
+      0.519,
+      0.6179
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-tor": {
+    "datei": "minispiele/karte-landmarke-tor.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.4875,
+      0.9883
+    ],
+    "stand": [
+      0.0156,
+      0.9844
+    ],
+    "schwerpunkt": [
+      0.4973,
+      0.4858
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-turm": {
+    "datei": "minispiele/karte-landmarke-turm.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.5333,
+      0.9844
+    ],
+    "stand": [
+      0.0352,
+      0.9648
+    ],
+    "schwerpunkt": [
+      0.4857,
+      0.5411
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-landmarke-wrack": {
+    "datei": "minispiele/karte-landmarke-wrack.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 256,
+    "fuss": [
+      0.382,
+      0.9844
+    ],
+    "stand": [
+      0.0352,
+      0.9609
+    ],
+    "schwerpunkt": [
+      0.4781,
+      0.7566
+    ],
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-1": {
+    "datei": "minispiele/karte-moos-1.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-turm": {
-    "datei": "minispiele/karte-fels-turm.webp",
+  "minispiele/karte-moos-2": {
+    "datei": "minispiele/karte-moos-2.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-fels-wrack": {
-    "datei": "minispiele/karte-fels-wrack.webp",
+  "minispiele/karte-moos-3": {
+    "datei": "minispiele/karte-moos-3.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-heide": {
-    "datei": "minispiele/karte-heide.webp",
+  "minispiele/karte-moos-lichtung": {
+    "datei": "minispiele/karte-moos-lichtung.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-heide-brunnen": {
-    "datei": "minispiele/karte-heide-brunnen.webp",
+  "minispiele/karte-sand-1": {
+    "datei": "minispiele/karte-sand-1.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-heide-eiche": {
-    "datei": "minispiele/karte-heide-eiche.webp",
+  "minispiele/karte-sand-2": {
+    "datei": "minispiele/karte-sand-2.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-heide-felsnadel": {
-    "datei": "minispiele/karte-heide-felsnadel.webp",
+  "minispiele/karte-sand-3": {
+    "datei": "minispiele/karte-sand-3.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-heide-kiefer": {
-    "datei": "minispiele/karte-heide-kiefer.webp",
+  "minispiele/karte-sand-lichtung": {
+    "datei": "minispiele/karte-sand-lichtung.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-heide-menhir": {
-    "datei": "minispiele/karte-heide-menhir.webp",
+  "minispiele/karte-wald-1": {
+    "datei": "minispiele/karte-wald-1.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-heide-quelle": {
-    "datei": "minispiele/karte-heide-quelle.webp",
+  "minispiele/karte-wald-2": {
+    "datei": "minispiele/karte-wald-2.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-heide-tor": {
-    "datei": "minispiele/karte-heide-tor.webp",
+  "minispiele/karte-wald-3": {
+    "datei": "minispiele/karte-wald-3.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-heide-turm": {
-    "datei": "minispiele/karte-heide-turm.webp",
+  "minispiele/karte-wald-lichtung": {
+    "datei": "minispiele/karte-wald-lichtung.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-moos": {
-    "datei": "minispiele/karte-moos.webp",
+  "minispiele/karte-wiese-1": {
+    "datei": "minispiele/karte-wiese-1.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-moos-brunnen": {
-    "datei": "minispiele/karte-moos-brunnen.webp",
+  "minispiele/karte-wiese-2": {
+    "datei": "minispiele/karte-wiese-2.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-moos-eiche": {
-    "datei": "minispiele/karte-moos-eiche.webp",
+  "minispiele/karte-wiese-3": {
+    "datei": "minispiele/karte-wiese-3.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
     "vorladen": "bedarf"
   },
-  "minispiele/karte-moos-felsnadel": {
-    "datei": "minispiele/karte-moos-felsnadel.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-moos-huette": {
-    "datei": "minispiele/karte-moos-huette.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-moos-kiefer": {
-    "datei": "minispiele/karte-moos-kiefer.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-moos-meiler": {
-    "datei": "minispiele/karte-moos-meiler.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-moos-menhir": {
-    "datei": "minispiele/karte-moos-menhir.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-moos-quelle": {
-    "datei": "minispiele/karte-moos-quelle.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-moos-tor": {
-    "datei": "minispiele/karte-moos-tor.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-moos-turm": {
-    "datei": "minispiele/karte-moos-turm.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-sand": {
-    "datei": "minispiele/karte-sand.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-sand-felsnadel": {
-    "datei": "minispiele/karte-sand-felsnadel.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-sand-kiefer": {
-    "datei": "minispiele/karte-sand-kiefer.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-sand-menhir": {
-    "datei": "minispiele/karte-sand-menhir.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-sand-pfahl": {
-    "datei": "minispiele/karte-sand-pfahl.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-sand-quelle": {
-    "datei": "minispiele/karte-sand-quelle.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-sand-wrack": {
-    "datei": "minispiele/karte-sand-wrack.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wald": {
-    "datei": "minispiele/karte-wald.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wald-eiche": {
-    "datei": "minispiele/karte-wald-eiche.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wald-huette": {
-    "datei": "minispiele/karte-wald-huette.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wald-meiler": {
-    "datei": "minispiele/karte-wald-meiler.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wald-quelle": {
-    "datei": "minispiele/karte-wald-quelle.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wiese": {
-    "datei": "minispiele/karte-wiese.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wiese-eiche": {
-    "datei": "minispiele/karte-wiese-eiche.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wiese-felsnadel": {
-    "datei": "minispiele/karte-wiese-felsnadel.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wiese-huette": {
-    "datei": "minispiele/karte-wiese-huette.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wiese-kiefer": {
-    "datei": "minispiele/karte-wiese-kiefer.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wiese-meiler": {
-    "datei": "minispiele/karte-wiese-meiler.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wiese-pfahl": {
-    "datei": "minispiele/karte-wiese-pfahl.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wiese-quelle": {
-    "datei": "minispiele/karte-wiese-quelle.webp",
-    "art": "hintergrund",
-    "breite": 256,
-    "hoehe": 256,
-    "vorladen": "bedarf"
-  },
-  "minispiele/karte-wiese-wrack": {
-    "datei": "minispiele/karte-wiese-wrack.webp",
+  "minispiele/karte-wiese-lichtung": {
+    "datei": "minispiele/karte-wiese-lichtung.webp",
     "art": "hintergrund",
     "breite": 256,
     "hoehe": 256,
@@ -5413,7 +5997,7 @@
     "datei": "minispiele/klamm-einflug.webp",
     "art": "sprite",
     "breite": 720,
-    "hoehe": 1201,
+    "hoehe": 1166,
     "fuss": [
       0.5,
       1.0
@@ -5506,6 +6090,24 @@
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-kampf@2x.webp"
   },
+  "minispiele/kulisse-kampf-herbst": {
+    "datei": "minispiele/kulisse-kampf-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-kampf-herbst@2x.webp"
+  },
+  "minispiele/kulisse-kampf-winter": {
+    "datei": "minispiele/kulisse-kampf-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-kampf-winter@2x.webp"
+  },
   "minispiele/kulisse-probe-eiche": {
     "datei": "minispiele/kulisse-probe-eiche.webp",
     "art": "hintergrund",
@@ -5569,6 +6171,33 @@
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-schau@2x.webp"
   },
+  "minispiele/kulisse-schau-herbst": {
+    "datei": "minispiele/kulisse-schau-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-schau-herbst@2x.webp"
+  },
+  "minispiele/kulisse-schau-sommer": {
+    "datei": "minispiele/kulisse-schau-sommer.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-schau-sommer@2x.webp"
+  },
+  "minispiele/kulisse-schau-winter": {
+    "datei": "minispiele/kulisse-schau-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-schau-winter@2x.webp"
+  },
   "minispiele/kulisse-zielschiessen-kruege": {
     "datei": "minispiele/kulisse-zielschiessen-kruege.webp",
     "art": "hintergrund",
@@ -5577,6 +6206,24 @@
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-zielschiessen-kruege@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-kruege-herbst": {
+    "datei": "minispiele/kulisse-zielschiessen-kruege-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-kruege-herbst@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-kruege-winter": {
+    "datei": "minispiele/kulisse-zielschiessen-kruege-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-kruege-winter@2x.webp"
   },
   "minispiele/kulisse-zielschiessen-scheiben": {
     "datei": "minispiele/kulisse-zielschiessen-scheiben.webp",
@@ -5587,6 +6234,24 @@
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-zielschiessen-scheiben@2x.webp"
   },
+  "minispiele/kulisse-zielschiessen-scheiben-herbst": {
+    "datei": "minispiele/kulisse-zielschiessen-scheiben-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-scheiben-herbst@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-scheiben-winter": {
+    "datei": "minispiele/kulisse-zielschiessen-scheiben-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-scheiben-winter@2x.webp"
+  },
   "minispiele/kulisse-zielschiessen-weite": {
     "datei": "minispiele/kulisse-zielschiessen-weite.webp",
     "art": "hintergrund",
@@ -5595,6 +6260,64 @@
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-zielschiessen-weite@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-weite-herbst": {
+    "datei": "minispiele/kulisse-zielschiessen-weite-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-weite-herbst@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-weite-winter": {
+    "datei": "minispiele/kulisse-zielschiessen-weite-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-weite-winter@2x.webp"
+  },
+  "minispiele/laterne-brennend": {
+    "datei": "minispiele/laterne-brennend.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 512,
+    "fuss": [
+      0.4979,
+      0.998
+    ],
+    "stand": [
+      0.0042,
+      0.9958
+    ],
+    "schwerpunkt": [
+      0.4991,
+      0.6181
+    ],
+    "quelle": "werkzeuge/raeume/einzelbilder.py: laterne-brennend s4",
+    "vorladen": "bedarf"
+  },
+  "minispiele/laterne-kalt": {
+    "datei": "minispiele/laterne-kalt.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 512,
+    "fuss": [
+      0.4979,
+      0.998
+    ],
+    "stand": [
+      0.0042,
+      0.9958
+    ],
+    "schwerpunkt": [
+      0.4991,
+      0.6181
+    ],
+    "quelle": "werkzeuge/raeume/einzelbilder.py: laterne-kalt s13",
+    "vorladen": "bedarf"
   },
   "minispiele/nebel-ausgang": {
     "datei": "minispiele/nebel-ausgang.webp",
@@ -5820,6 +6543,26 @@
     "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-waende-fern s401/s411 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/richterpult": {
+    "datei": "minispiele/richterpult.webp",
+    "art": "sprite",
+    "breite": 520,
+    "hoehe": 176,
+    "fuss": [
+      0.5,
+      0.9943
+    ],
+    "stand": [
+      0.0231,
+      0.9769
+    ],
+    "schwerpunkt": [
+      0.4991,
+      0.494
+    ],
+    "quelle": "werkzeuge/raeume/einzelbilder.py: richterpult s14",
+    "vorladen": "bedarf"
+  },
   "minispiele/scharte-flanken": {
     "datei": "minispiele/scharte-flanken.webp",
     "art": "sprite",
@@ -5906,6 +6649,26 @@
       0.6
     ],
     "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-zacken-nah s234/s244 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/schiessstand": {
+    "datei": "minispiele/schiessstand.webp",
+    "art": "sprite",
+    "breite": 1000,
+    "hoehe": 222,
+    "fuss": [
+      0.621,
+      0.9955
+    ],
+    "stand": [
+      0.01,
+      0.99
+    ],
+    "schwerpunkt": [
+      0.5122,
+      0.5646
+    ],
+    "quelle": "werkzeuge/raeume/einzelbilder.py: schiessstand s14",
     "vorladen": "bedarf"
   },
   "minispiele/spalte-absatz": {
@@ -7016,7 +7779,7 @@
     "art": "hintergrund",
     "breite": 1598,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-1 dunkel-s13",
+    "quelle": "werkzeuge/raeume/boxinneres.py: stall/stall-1 s3",
     "zweiX": "stall/stall-1@2x.webp"
   },
   "stall/stall-2": {
@@ -7024,7 +7787,7 @@
     "art": "hintergrund",
     "breite": 2498,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-2 dunkel-s14",
+    "quelle": "werkzeuge/raeume/boxinneres.py: stall/stall-2 s3",
     "zweiX": "stall/stall-2@2x.webp"
   },
   "stall/stall-3": {
@@ -7032,7 +7795,7 @@
     "art": "hintergrund",
     "breite": 3802,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-3 dunkel-s9",
+    "quelle": "werkzeuge/raeume/boxinneres.py: stall/stall-3 s3",
     "zweiX": "stall/stall-3@2x.webp"
   },
   "stall/trog-beeren": {
@@ -8474,15 +9237,15 @@
     "quelle": "image-generator (Nano Banana): ehrenrosette-dorf",
     "schatten": "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten",
     "schattenVersatz": [
-      43,
-      578
+      -13,
+      -9
     ]
   },
   "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten.webp",
     "art": "schatten",
-    "breite": 408,
-    "hoehe": 134
+    "breite": 373,
+    "hoehe": 639
   },
   "trophaeenzimmer/trophaee-ehrenrosette-koeniglich": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich.webp",
@@ -8504,15 +9267,15 @@
     "quelle": "image-generator (Nano Banana): ehrenrosette-koeniglich",
     "schatten": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten",
     "schattenVersatz": [
-      -9,
-      576
+      -12,
+      -4
     ]
   },
   "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten.webp",
     "art": "schatten",
-    "breite": 376,
-    "hoehe": 136
+    "breite": 305,
+    "hoehe": 634
   },
   "trophaeenzimmer/trophaee-ehrenrosette-regional": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-regional.webp",
@@ -8534,15 +9297,15 @@
     "quelle": "image-generator (Nano Banana): ehrenrosette-regional",
     "schatten": "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten",
     "schattenVersatz": [
-      20,
-      572
+      -7,
+      -9
     ]
   },
   "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten.webp",
     "art": "schatten",
-    "breite": 450,
-    "hoehe": 141
+    "breite": 420,
+    "hoehe": 639
   },
   "trophaeenzimmer/trophaee-ehrenteller": {
     "datei": "trophaeenzimmer/trophaee-ehrenteller.webp",
@@ -9002,15 +9765,15 @@
     "quelle": "image-generator (Nano Banana): schuetzenpokal-dorf",
     "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten",
     "schattenVersatz": [
-      92,
-      575
+      -13,
+      -9
     ]
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten.webp",
     "art": "schatten",
-    "breite": 538,
-    "hoehe": 138
+    "breite": 543,
+    "hoehe": 639
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich.webp",
@@ -9032,15 +9795,15 @@
     "quelle": "image-generator (Nano Banana): schuetzenpokal-koeniglich",
     "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten",
     "schattenVersatz": [
-      82,
-      578
+      -12,
+      -6
     ]
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten.webp",
     "art": "schatten",
-    "breite": 458,
-    "hoehe": 134
+    "breite": 457,
+    "hoehe": 636
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-regional": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-regional.webp",
@@ -9062,15 +9825,15 @@
     "quelle": "image-generator (Nano Banana): schuetzenpokal-regional",
     "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten",
     "schattenVersatz": [
-      94,
-      580
+      -9,
+      -3
     ]
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten.webp",
     "art": "schatten",
-    "breite": 458,
-    "hoehe": 131
+    "breite": 460,
+    "hoehe": 633
   },
   "trophaeenzimmer/trophaee-turnierpokal-dorf": {
     "datei": "trophaeenzimmer/trophaee-turnierpokal-dorf.webp",

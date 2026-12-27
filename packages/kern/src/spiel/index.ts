@@ -5,7 +5,7 @@ export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, BRUT_
 export {
   START, KOSTEN, RUF, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, MUSTER_LOCI, SKELETT_LOCI, ELEMENT_LOCI, WESEN_LOCI, GERAET_LOCI,
   FACHGEBIETE, WISSENSCHAFTLER_BONUS, SPANNE_JE_STUFE, STALLBURSCHE, KUNDSCHAFTERIN_ID,
-  PERSONAL_KANDIDATEN, PERSONAL_ENTWICKLUNG, FORTBILDUNG, COACH, MARKT, TRAININGSANLAGE, ANLAGE_DER_DISZIPLIN, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
+  PERSONAL_KANDIDATEN, PERSONAL_HOECHSTSTUFE, PERSONAL_ENTWICKLUNG, FORTBILDUNG, COACH, MARKT, TRAININGSANLAGE, ANLAGE_DER_DISZIPLIN, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
@@ -97,7 +97,7 @@ export {
   type WerkbankInfo, type RezeptInfo, type RezeptZustand, type ZutatInfo, type EsseDrache,
 } from './werkbank.ts';
 export {
-  expeditionen, expeditionsPlanung, pruefeExpedition, brecheAuf,
+  expeditionen, expeditionsPlanung, pruefeExpedition, pruefeExpeditionsplanung, brecheAuf,
   type EinflussPosten, type ExpeditionInfo, type ExpeditionZustand, type ExpeditionsPlanung, type ExpeditionsKandidat, type AusruestungsZeile,
 } from './expedition.ts';
 export {
@@ -140,7 +140,7 @@ export {
   alterInJahren, altAbWochen, lebensendeAlter, altersfaktor, auspraegung, aussehenVon, artBezeichnung, artMischung, hybridVon, hauptart,
   istEigen, stallDrachen, ruhestaendler, eigeneDrachen, planVon, phaenotypVon, symmetrieAuspraegung, glanzAuspraegung,
   zufallsstrom, gebaeudeStufe, anlagenStufe, anlagenTrainingsFaktor, kapazitaet, boxDrachen, belegteBoxen, freieBoxen, schluepflinge, belegteNester,
-  freieNester, freieWiesenplaetze, unterbringung, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
+  freieNester, freieWiesenplaetze, unterbringung, drachenNachWohnort, nachbardrachen, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
   geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, darfInRennklasse, pruefeRufname, type Kalenderdatum, type Unterbringung, type NestBelegung,
 } from './grundlagen.ts';
 export { neuesSpiel, pruefeNeuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen, type Gruenderwahl } from './neues-spiel.ts';
@@ -167,8 +167,8 @@ export {
 } from './zuwendung.ts';
 export {
   besondereTage, pruefeBesondererTag,
-  pruefeTechnik, uebeTechnik, technikInfo, pruefeVergessen, vergesseTechnik, gelernteTechniken, technikWirkung,
-  technikWirkt, technikMentor, technikTage, lehrauftragFuer, belegteTechnikPlaetze,
+  pruefeTechnik, pruefeTechnikUeben, uebeTechnik, technikInfo, gelernteTechniken, technikWirkung,
+  technikWirkt, technikMentor, technikTage, lehrauftragFuer,
   type BesondereTage, type TagErgebnis, type TechnikInfo, type TechnikLernart,
 } from './besondere-tage.ts';
 export {
@@ -260,7 +260,7 @@ export {
   type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
-  rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon,
+  rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon, type Zuchtziel,
   ERBGANG_NAMEN, type Rassestandard,
   type StandardEintrag, type Standardvergleich, type MerkmalVergleich, type Erbgang,
 } from './standard.ts';
@@ -305,7 +305,7 @@ export {
   championtitel, trophaeenGroesse, trophaeenHerkunft, trophaeenAnlass, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
-  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, ahnentafel, meisterurkundeVon, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
+  trophaeenzimmer, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, ahnentafel, meisterurkundeVon, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
   grauschwingeZurRuhe,
   waechterhalleOffen,
   stueckSchluessel, erinnerungsSchluessel,
@@ -316,7 +316,7 @@ export {
   type Ausstellplatz, type RasterMoebel, type ErinnerungInfo, type SchleifenAnlass, type WandstueckInfo, type MeisterurkundeInfo,
 } from './trophaeenzimmer.ts';
 export {
-  besitztFundstueck, nimmFundstueckAuf, aufbewahrteBriefe, LEERES_TROPHAEENZIMMER, geloesteBannstuecke,
+  besitztFundstueck, nimmFundstueckAuf, zimmerMasse, aufbewahrteBriefe, LEERES_TROPHAEENZIMMER, geloesteBannstuecke,
 } from './fundstuecke.ts';
 export { pruefeLage, freieLagen, gueltigeBelegung, type Belegung, type RasterGrund } from './raster.ts';
 export {
@@ -369,12 +369,13 @@ export {
 } from './daten/eigenes-fest.ts';
 export {
   PINNWAND, PINNWAND_ART, PINNWAND_ARTEN, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_BRIEF, ZETTELFORMEN, AUSSCHNITT_ANLAESSE, AUSSCHNITT_TEXTE,
-  PINNWAND_TEXTE, type PinnwandArt, type PinnwandGruppe, type Zettelform, type AusschnittAnlass,
+  PINNWAND_TEXTE, ZIEL_AB, ZIEL_ARTEN, type ZielArt, type PinnwandArt, type PinnwandGruppe, type Zettelform, type AusschnittAnlass,
 } from './daten/pinnwand.ts';
 export {
   pinnwand, sehePinnwandAn, zeitungsausschnitte, type Pinnwand, type PinnwandEintrag, type PinnwandGruppeInfo, type PinnwandZiel,
   type Zeitungsausschnitt,
 } from './pinnwand.ts';
+export { naechstesZiel, type NaechstesZiel } from './naechstes-ziel.ts';
 export {
   jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, ehrenSiege, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';
@@ -384,7 +385,7 @@ export {
 } from './markt.ts';
 export {
   baueAus, ausbauPreis, pruefeAusbau, gebaeudeInfo, kaufeGeraet, pruefeGeraetekauf, laborSperre, belegteStellplaetze, geraetPreis,
-  stellePersonalEin, pruefeEntlassen, entlassePersonal, personalKandidaten, personalMaxStufe, personalErfahrungSchwelle, personalAbwesend,
+  stellePersonalEin, pruefeEntlassen, entlassePersonal, personalKandidaten, personalAusgelernt, personalErfahrungSchwelle, personalAbwesend,
   personalStatus, fortbildungPreis, pruefeFortbildung, schickeAufFortbildung, setzeAssistenzmodus, setzeOhneAbschied,
   wappenAendernPreis, pruefeWappenAenderung, aendereWappen,
   DEKO_RAUM_GEBAEUDE, dekoRaumStufe, istUmdekorierenKostenlosNachAusbau, umdekorierPreis, pruefeUmdekorieren,
@@ -400,6 +401,7 @@ export {
   sichtbareInfo, artmass, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, PROGNOSE_LOCI, hatGeraet,
   wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm, auspraegungImTier, type AuspraegungArt,
   type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose,
+  type ElternAnlagen, type KopienAnteile, type ZuchtzielAussicht, type ZuchtzielPrognose,
   type Verweis, type BindungsAnzeige, type EigenheitAnzeige,
 } from './wissen.ts';
 export {
@@ -408,6 +410,6 @@ export {
   type CodexZaehler, type CodexInfo,
 } from './codex.ts';
 export {
-  serialisiere, deserialisiere, migriere, MIGRATIONEN, AELTESTE_LADBARE_VERSION, type Migration,
+  serialisiere, deserialisiere, leseSpielstand, migriere, MIGRATIONEN, AELTESTE_LADBARE_VERSION, type GelesenerSpielstand, type Migration,
 } from './speichern.ts';
 export { genschema, kompaktesGenom, leseKompaktesGenom, type Genschema } from './speicherform.ts';

@@ -9,8 +9,68 @@
     354
   ],
   "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "nacharbeit": {
+    "werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
+    "papier": {
+      "fest": 25,
+      "anteil": 0.4,
+      "heller_fels": [
+        [
+          275,
+          150,
+          440,
+          256
+        ],
+        [
+          485,
+          145,
+          730,
+          256
+        ],
+        [
+          1330,
+          190,
+          1497,
+          256
+        ],
+        [
+          1490,
+          208,
+          1522,
+          256
+        ],
+        [
+          1690,
+          212,
+          1800,
+          226
+        ]
+      ],
+      "zart": [
+        [
+          730,
+          150,
+          810,
+          222
+        ],
+        [
+          1497,
+          150,
+          1700,
+          211
+        ],
+        [
+          1800,
+          150,
+          1900,
+          220
+        ]
+      ]
+    }
+  },
   "beschreibung": "Naher Felsgrund der Klamm am Wolkenkamm (unten, transparent, nahtlos kachelbar)",
-  "datum": "2026-12-07",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool overcast mountain palette of blue-grey slate, cold granite grey, misty white and muted dark moss green, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. Wide horizontal foreground border strip along the bottom edge showing low dark slate rock ledges, rounded wet grey boulders, dark moss and small tufts of wind-bent cold green grass, stretching cleanly from left edge to right edge, against a completely plain flat pure white empty upper background. Keep the rocks low and hugging the bottom half so the upper half stays completely empty white. No animals, no trees, no text.",
+  "datum": "2026-12-27",
   "groesse": [
     1920,
     127

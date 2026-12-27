@@ -16,7 +16,7 @@ import { ERWARTET, FENSTER, type Erwartet, type Optionen } from './oberflaeche/f
 import { KONTRAST_GRENZE, type Kontrastzeile, type Textzeile, kontrastInDerSeite } from './oberflaeche/kontrast.ts';
 import { MIT_TEXT, OHNE_TEXT, PRUEFEN } from './oberflaeche/messen.ts';
 import { Spieler, abfragen } from './spieler.ts';
-import { ERGEBNIS } from './umgebung.ts';
+import { BASIS, ERGEBNIS } from './umgebung.ts';
 
 const ZIEL = join(ERGEBNIS, 'fenster');
 
@@ -32,7 +32,8 @@ const ARTEN = {
   pfeilFehler: 'Pfeile ohne Panorama',
   einzug: 'Einzug',
   angeschnitten: 'angeschnittene Zeilen',
-  halbleer: 'halb leere Sicht',
+  halbleer: 'Leere über der Unterkante',
+  mehrfachRot: 'mehr als ein roter Knopf',
 } as const;
 type Art = keyof typeof ARTEN;
 type Befund = { el?: string; textPfad?: string; [schluessel: string]: unknown };
@@ -80,7 +81,7 @@ async function bereitFuerFoto(s: Spieler, ms = 20000): Promise<string | null> {
   return ok ? null : fehlt;
 }
 
-/** Bildlauf eines scrollenden Bereichs steht (Einrasten nach dem Mausrad, schnittkante.ts): zwei gleiche Lagen nacheinander. */
+/** Bildlauf eines scrollenden Bereichs steht (weiches Scrollen nach dem Mausrad): zwei gleiche Lagen nacheinander. */
 async function bildlaufSteht(s: Spieler, selektor: string): Promise<boolean> {
   let vorher = -1;
   return abfragen(async () => {
@@ -131,8 +132,8 @@ async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Op
     }
   }
   if (optionen.zeige) {
-    // eine Stelle weiter unten im Fenster in den Blick rollen – mit dem Mausrad wie ein Spieler, damit der Bildlauf
-    // einrastet wie im Spiel (schnittkante.ts); dann warten, bis er steht
+    // eine Stelle weiter unten im Fenster in den Blick rollen – mit dem Mausrad wie ein Spieler; dann warten, bis der
+    // Bildlauf steht
     const weg = await page.evaluate((sel) => {
       const e = document.querySelector(sel);
       const k = e?.closest('[data-schnitt]');
@@ -163,6 +164,11 @@ for (const [name, adresse, groesse, optionen = {}] of FENSTER) {
   const [breite, hoehe]: [number, number] = groesse ?? [1600, 900];
   test(name, async ({ page }) => {
     const s = new Spieler(page);
+    // Kein Fenster holt beim Ansehen etwas von einem anderen Server (Atelier: Bildserver)
+    const fremd = new Set<string>();
+    page.on('request', (r) => {
+      if (/^(https?|wss?):/.test(r.url()) && new URL(r.url()).origin !== BASIS) fremd.add(new URL(r.url()).origin);
+    });
     await page.setViewportSize({ width: breite, height: hoehe });
     const [suche, hash] = adresse.split('#');
     await s.gehe(`/${suche}#${hash}`);
@@ -218,7 +224,7 @@ for (const [name, adresse, groesse, optionen = {}] of FENSTER) {
         eintrag[gross ? 'gross' : 'normal'] = {
           titel: p.titel, adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger,
           verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, pfeilFehler: p.pfeilFehler,
-          einzug: p.einzug, angeschnitten: p.angeschnitten, halbleer: p.halbleer, fenster: p.fenster,
+          einzug: p.einzug, angeschnitten: p.angeschnitten, halbleer: p.halbleer, mehrfachRot: p.mehrfachRot, fenster: p.fenster,
           kontrastMin: Number.isFinite(kontrastMin) ? kontrastMin : null, kontrast,
         };
       });
@@ -230,6 +236,7 @@ for (const [name, adresse, groesse, optionen = {}] of FENSTER) {
     for (const e of ERWARTET.filter((e) => aufnahmen.includes(e.aufnahme) && !getroffen.has(e))) {
       test.info().annotations.push({ type: 'Hinweis', description: `erwarteter Befund tritt nicht mehr auf: ${e.aufnahme} (${ARTEN[e.art as Art] ?? e.art}, ${e.datum}) – Eintrag in ERWARTET löschen` });
     }
+    expect.soft([...fremd], 'keine Verbindung zu einem anderen Server').toEqual([]);
     for (const b of befunde) expect.soft(false, b).toBe(true);
   });
 }

@@ -1,6 +1,6 @@
 # 0032 – Abenteuer für 1.0: Horn, Bannstücke, Szenenbilder
 
-- Status: angenommen (Namen und Aufbau vom Auftraggeber am 2026-12-07 abgenommen; die Texte warten auf seine Durchsicht. Vorher: die Richtung hat der Auftraggeber am 2026-11-17 entschieden, siehe unten; Namen, Texte, Stationen, Zahlen und Bauabschnitte sind ein Vorschlag und warten auf seine Abnahme)
+- Status: angenommen (Namen und Aufbau vom Auftraggeber am 2026-12-07 abgenommen; Texte, Beinamen und Finale am 2026-12-26 (Abnahmeliste, Block B); was unten noch „abzunehmen“ heißt, ist damit angenommen. Vorher: die Richtung hat der Auftraggeber am 2026-11-17 entschieden, siehe unten; Namen, Texte, Stationen, Zahlen und Bauabschnitte sind ein Vorschlag und warten auf seine Abnahme)
 - Datum: 2026-11-17
 - Geändert durch: [ADR 0045](0045-proben-alle-ziele.md) (Laternen-Probe: alle Ziele statt Punktzahl)
 - Ergänzt: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Ausflüge an besonderen Tagen), [ADR 0024](0024-schatzsuchen-proben-abenteuerbuch.md) (Ketten aus Daten, Proben, Abenteuerbuch), [ADR 0025](0025-werkbank-und-expeditionen.md) (Werkbank, Expeditionen), [ADR 0026](0026-trophaeenzimmer-abschnitte-ehrenplaetze.md) (Abschnitte des Trophäenzimmers), [ADR 0028](0028-kampf-baenderkampf.md) (Kampf als Minispiel)

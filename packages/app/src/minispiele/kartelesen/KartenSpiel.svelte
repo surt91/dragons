@@ -17,14 +17,13 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
-  import { GELAENDE, LANDMARKEN, type GelaendeId, type LandmarkeId, kartelesen } from '@drachen/kern';
+  import { GELAENDE, LANDMARKEN, kartelesen } from '@drachen/kern';
   import Aktionsknopf from '../../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../../lib/komponenten/Info.svelte';
-  import { gibtBild } from '../../raeume/bilder.ts';
   import { bildUrl } from '../../raeume/bildquellen.ts';
   import type { Grabungsstelle, MinispielErgebnis } from '../typen.ts';
-  import { GELAENDE_ANSICHT, feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from './ansicht.ts';
-  import { LANDMARKEN_ZEICHEN } from './zeichen.ts';
+  import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from './ansicht.ts';
+  import { GELAENDE_BILDER, LANDMARKEN_BILDER, kachelFuer } from './kacheln.ts';
 
   interface Props {
     aufgabe: kartelesen.KartenAufgabe;
@@ -46,16 +45,6 @@
   const grund = $derived(kartelesen.pruefeGrabung(aufgabe, g, g.zeiger));
   const id = `karte-${Math.random().toString(36).slice(2, 9)}`;
 
-  /** Generierte Kartenkachel (D6): Kombi-Kachel (Gelände + Landmarke) oder reine Geländekachel. */
-  function kachelFuer(gelaende: GelaendeId, landmarke: LandmarkeId | null): { url: string; integriert: boolean } | null {
-    if (landmarke) {
-      const kombi = `minispiele/karte-${gelaende}-${landmarke}`;
-      if (gibtBild(kombi)) return { url: bildUrl(kombi), integriert: true };
-    }
-    const rein = `minispiele/karte-${gelaende}`;
-    return gibtBild(rein) ? { url: bildUrl(rein), integriert: false } : null;
-  }
-
   $effect(() => {
     raster?.focus({ preventScroll: true });
   });
@@ -63,7 +52,7 @@
   /** Ausstieg des Fensters („Zurück zur Wahl“): steht hier, solange das Spiel läuft; das Fenster lässt dann seinen Fuß weg. */
   const aus = ausstieg();
   onMount(() => {
-    aus?.beginnt();
+    aus?.beginnt(false);
     return () => {
       aus?.endet();
     };
@@ -131,7 +120,6 @@
         <div class="karte-zeile" role="row">
           <span class="karte-kopf" role="rowheader">{z + 1}</span>
           {#each zeile as f (f.name)}
-            {@const kachel = kachelFuer(f.gelaende, f.landmarke)}
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <div
               class="karte-feld"
@@ -142,9 +130,7 @@
               aria-label={feldBeschreibung(f)}
               data-feld={f.name}
               data-gelaende={f.gelaende}
-              style:--feld-grund={GELAENDE_ANSICHT[f.gelaende].farbe}
-              style:--feld-muster={GELAENDE_ANSICHT[f.gelaende].muster}
-              style:--feld-mustergroesse={GELAENDE_ANSICHT[f.gelaende].groesse}
+              style:--feld-grund={GELAENDE_BILDER[f.gelaende].farbe}
               data-landmarke={f.landmarke ?? undefined}
               data-zeiger={f.zeiger ? '' : undefined}
               data-notiert={f.notiert ? '' : undefined}
@@ -156,21 +142,12 @@
                 notiere(f.lage);
               }}
             >
-              {#if kachel}
-                <img class="karte-kachel" src={kachel.url} alt="" draggable="false" />
-              {/if}
+              <img class="karte-kachel" src={bildUrl(kachelFuer(f))} alt="" draggable="false" />
               {#if f.landmarke}
-                {#if !kachel?.integriert}
-                  {@const z = LANDMARKEN_ZEICHEN[f.landmarke]}
-                  <svg class="karte-zeichen" viewBox="0 0 24 24" aria-hidden="true">
-                    {#if z.fuellung}<path class="fuellung" d={z.fuellung} />{/if}
-                    <path d={z.striche} />
-                    {#if z.fuellung}<path d={z.fuellung} />{/if}
-                  </svg>
-                {/if}
-                <span class="karte-name" aria-hidden="true">{LANDMARKEN[f.landmarke].name}</span>
+                <img class="karte-landmarke" src={bildUrl(LANDMARKEN_BILDER[f.landmarke])} alt="" draggable="false" />
+                <span class="karte-schild karte-name" aria-hidden="true">{LANDMARKEN[f.landmarke].name}</span>
               {/if}
-              {#if f.ausgeschlossen}<span class="karte-spur" aria-hidden="true">nichts</span>{/if}
+              {#if f.ausgeschlossen}<span class="karte-spur" aria-hidden="true"><span class="karte-schild">nichts</span></span>{/if}
               {#if f.notiert}<svg class="karte-strich" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1L9 9M9 1L1 9" /></svg>{/if}
               {#if f.gegraben}<span class="karte-loch" aria-hidden="true"></span>{/if}
             </div>
@@ -202,14 +179,12 @@
     </div>
     <ul class="karte-legende liste-schlicht" aria-label="Gelände">
       {#each gelaendeDerKarte(aufgabe) as l (l)}
-        {@const probeKachel = kachelFuer(l, null)}
         <li>
           <span
             class="karte-probe"
             data-gelaende={l}
-            style:--feld-grund={GELAENDE_ANSICHT[l].farbe}
-            style:--feld-muster={probeKachel ? `url("${probeKachel.url}")` : GELAENDE_ANSICHT[l].muster}
-            style:--feld-mustergroesse={probeKachel ? 'cover' : GELAENDE_ANSICHT[l].groesse}
+            style:--feld-grund={GELAENDE_BILDER[l].farbe}
+            style:background-image={`url("${bildUrl(GELAENDE_BILDER[l].varianten[0])}")`}
             aria-hidden="true"
           ></span>{GELAENDE[l].name}
         </li>
@@ -276,24 +251,25 @@
     display: grid;
     place-items: center;
     align-content: center;
-    border: 1px solid var(--feld-linie);
-    outline: 1px solid var(--gelaende-muster);
-    outline-offset: -1px;
     cursor: var(--zeiger-benutzen);
     overflow: hidden;
   }
-  /* Gelände: Farbe und Muster je Art aus GELAENDE_ANSICHT (ansicht.ts) */
   .karte-feld,
   .karte-probe {
     background-color: var(--feld-grund);
-    background-image: var(--feld-muster);
-    background-size: var(--feld-mustergroesse);
   }
-  .karte-feld[data-zeiger] {
+  /* Feldlinie und Zeiger liegen über den Bildern; darunter schließen die Kacheln ohne Fuge aneinander */
+  .karte-feld::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--gelaende-linie);
+  }
+  .karte-feld[data-zeiger]::after {
     box-shadow: inset 0 0 0 3px var(--glut-tief), inset 0 0 0 5px var(--papier-hell);
-    z-index: 1;
   }
-  .karte-raster:focus-visible .karte-feld[data-zeiger] {
+  .karte-raster:focus-visible .karte-feld[data-zeiger]::after {
     box-shadow: inset 0 0 0 4px var(--fokus), inset 0 0 0 6px var(--papier-hell);
   }
   .karte-kachel {
@@ -305,46 +281,38 @@
     pointer-events: none;
     user-select: none;
   }
-  .karte-zeichen {
-    position: relative;
-    z-index: 1;
-    width: 72%;
-    height: 72%;
-    margin-bottom: 0.7rem;
-    fill: none;
-    stroke: var(--tinte);
-    stroke-width: 1.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .karte-zeichen .fuellung {
-    fill: var(--papier-hell);
-    stroke: none;
-  }
-  .karte-name {
+  .karte-landmarke {
     position: absolute;
-    z-index: 1;
-    bottom: 3px;
+    top: 5%;
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+  }
+  .karte-schild {
     font: italic 600 0.68rem/1.15 var(--schrift-titel);
     color: var(--tinte);
     background: var(--papier-hell);
     padding: 0.1rem 0.32rem;
     border-radius: 2px;
   }
+  .karte-name {
+    position: absolute;
+    z-index: 1;
+    bottom: 5px;
+  }
   /* Die Spürnase hat hier nichts gewittert: Feld ausgewaschen und gestrichelt umrandet */
-  .karte-feld[data-ausgeschlossen] {
-    background-blend-mode: luminosity;
+  .karte-feld[data-ausgeschlossen] .karte-kachel {
     filter: saturate(0.25) brightness(1.06);
   }
   .karte-spur {
     position: absolute;
-    inset: 4px;
+    inset: 6px;
     display: grid;
-    place-items: end center;
-    border: 2px dashed var(--gelaende-gestrichen);
+    place-items: center;
+    border: 2px dashed var(--tinte-leise);
     border-radius: 3px;
-    font: italic 0.7rem var(--schrift-titel);
-    color: var(--tinte);
   }
   .karte-strich {
     position: absolute;
@@ -353,12 +321,11 @@
     height: 76%;
     fill: none;
     stroke: var(--rote-tinte);
-    stroke-width: 1.1;
     stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
   }
   .karte-strich path {
-    stroke-width: 3px;
+    stroke-width: 4px;
+    vector-effect: non-scaling-stroke;
   }
   .karte-loch {
     position: absolute;
@@ -378,9 +345,10 @@
     align-items: center;
   }
   .karte-probe {
-    width: 1.2rem;
-    height: 1.2rem;
-    border: 1px solid var(--gelaende-muster);
+    width: 2.6rem;
+    height: 1.7rem;
+    background-size: 5rem;
+    border: 1px solid var(--gelaende-linie);
     border-radius: 2px;
   }
   .karte-seite {

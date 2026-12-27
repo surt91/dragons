@@ -1,103 +1,18 @@
 {
-  "art": "insitu",
-  "auftrag": "labor-schierlampe",
-  "seed": 4,
-  "prompt": "Image 1 shows a bright laboratory room with plastered walls, two arched windows, long plain wooden work tables along the back wall and a wooden plank floor with a red rectangular frame drawn on it. Draw an egg candling lamp exactly inside the red frame, filling it: a small brass oil lamp with a tall cylindrical shade of dark tin that has a round opening at the top where an egg is held for candling, standing on the back part of the table top. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "referenzen": [
-    "app:labor/labor-1 (Ausschnitt ab 285,196, 2-fach, roter Zielrahmen (650, 360, 720, 482))"
-  ],
-  "hintergrund": "labor/labor-1",
-  "hintergrund_blob": "1328792330e1cbcc62138879ad1d7a3c1cf143e6",
-  "rahmen": [
-    650,
-    360,
-    720,
-    482
-  ],
-  "fenster": [
-    285,
-    196,
-    2.0
-  ],
+  "art": "objekt",
+  "schluessel": "labor/schierlampe",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 16.2,
-  "freistellen": {
-    "prompt": "Keep the candling lamp exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "ausschnitt": [
-      431,
-      243,
-      1169,
-      657
-    ]
-  },
-  "registrierung": {
-    "massstab": 1.0,
-    "dx": 0,
-    "dy": 0,
-    "korrelation": 0.9147
-  },
-  "urteil": "ok",
-  "bbox_buehne": [
-    658.5,
-    363.5,
-    708.5,
-    477.5
+  "modell": "Nano Banana 3 (Antigravity image-generator, RGBA)",
+  "datum": "2026-12-26",
+  "prompt": "Redraw the object from the first attached image as a clean, high-resolution game asset: an egg-candling lamp: a tall cylindrical dark metal shade, open at the top with a small round light opening, on a turned polished brass lamp base. Keep the same object, the same design, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and white fringes. The second attached image shows only the required finish and line quality, do not draw that object. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white or cream halo around it. Centered composition with clear margins so nothing is cropped. No table, no floor, no cast shadow, no letters, no numbers, no text.",
+  "groesse": [
+    187,
+    440
   ],
-  "zoom": 2.0,
-  "guete": 7.9,
-  "stem": "labor-schierlampe:s4",
-  "messung": {
-    "rechteck": [
-      637,
-      235,
-      1022,
-      672
-    ],
-    "drift_ring": 7.78,
-    "drift_global": 15.65,
-    "registrierung": {
-      "massstab": 1.0,
-      "dx": 0,
-      "dy": 0,
-      "korrelation": 0.9117
-    },
-    "flaeche_geraet": 21502,
-    "soll_flaeche": 18788,
-    "flaeche_objekt": 19671,
-    "flaeche_umfeld": 23802,
-    "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.001,
-    "unten": 562,
-    "oben": 336,
-    "mitte_x": 796,
-    "hoehe": 232,
-    "breite": 142,
-    "fuss_abstand": -7,
-    "mitte_abstand": -4,
-    "ok": true,
-    "schatten_bbox": [
-      733,
-      324,
-      903,
-      587
-    ],
-    "glanz_bbox": [
-      732,
-      324,
-      892,
-      575
-    ],
-    "freistellen": {
-      "iou_differenzmaske": 0.812,
-      "versatz": [
-        2,
-        -6
-      ]
-    },
-    "massstab_ist": 0.97
-  },
-  "geliefert": "2026-11-13 22:47"
+  "roh": "laborgeraete-2026-12-26/schierlampe.png",
+  "roh_groesse": [
+    832,
+    1248
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
 }

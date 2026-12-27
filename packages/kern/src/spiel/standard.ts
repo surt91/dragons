@@ -16,9 +16,9 @@ import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { erbweise } from '../genetik/erbgang.ts';
 import { setzeGenotyp } from '../genetik/genom.ts';
 import { artFrequenzen, erzeugeReferenztier } from '../genetik/gruender.ts';
-import { GEN_KATALOG } from '../genetik/katalog.ts';
+import { GEN_KATALOG, allelDef } from '../genetik/katalog.ts';
 import { type Phaenotyp, ausdruecken } from '../genetik/phaenotyp.ts';
-import type { AllelDef, LocusDef } from '../genetik/typen.ts';
+import type { AllelDef, AllelId, LocusDef, LocusId } from '../genetik/typen.ts';
 import { REFERENZ_AUSSEHEN } from '../daten/referenz-aussehen.ts';
 import { SPIEL_ARTEN, type SpielArt, istSpielArt } from './daten/arten.ts';
 import {
@@ -37,6 +37,25 @@ export function idealstandardVon(art: ArtId): IdealstandardDef | null {
 export function standardArtVon(anteile: Parameters<typeof hauptart>[0]): SpielArt | null {
   const art = hauptart(anteile);
   return istSpielArt(art) ? art : null;
+}
+
+/** Ein Zuchtziel des Standards: das Gen und das Allel, das der Idealdrache dort reinerbig trägt. */
+export interface Zuchtziel {
+  readonly merkmal: StandardMerkmal;
+  /** Anzeigename des Merkmals, z. B. „Grundton“. */
+  readonly name: string;
+  readonly locus: LocusId;
+  readonly ideal: AllelId;
+  /** Name des Ideal-Allels, z. B. „Bernstein“. */
+  readonly idealName: string;
+}
+
+/** Zuchtziele des Standards einer Art; leer ohne Standard (`standardArtVon` liefert `null`, z. B. bei Mischlingen). */
+export function zuchtzieleVon(art: SpielArt | null): Zuchtziel[] {
+  return Object.entries(art ? IDEALSTANDARD[art].ideal : {}).map(([locus, ideal]) => {
+    const merkmal = (Object.keys(STANDARD_MERKMALE) as StandardMerkmal[]).find((m) => STANDARD_MERKMALE[m].locus === locus)!;
+    return { merkmal, name: STANDARD_MERKMALE[merkmal].name, locus, ideal, idealName: allelDef(locus, ideal).name };
+  });
 }
 
 /** Sättigung, unter der ein Drache als farblos gilt (Albino): Er trifft keinen Grundton des Standards. */

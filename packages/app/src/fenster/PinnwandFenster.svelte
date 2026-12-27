@@ -1,7 +1,7 @@
 <!--
   Pinnwand im Kontor (ADR 0030): die Übersicht über alles, was gerade läuft, in Gruppen (Aufträge, Hinweise, Unterwegs,
-  Nächster Festtag, Laufendes, Aus der Zeitung). Jede Zeile ist ein Knopf zur Quelle (Abenteuerbuch, Steckbrief,
-  Anschlagbrett, Lehrauftrag, Ei, Brief, Besuch, Dossier); das neue Fenster legt sich darüber, Schließen führt hierher zurück.
+  Nächster Festtag, Laufendes, Nächstes Ziel, Aus der Zeitung). Jede Zeile ist ein Knopf zur Quelle (Abenteuerbuch, Steckbrief,
+  Anschlagbrett, Lehrauftrag, Ei, Brief, Besuch, Dossier, Farbschläge); das neue Fenster legt sich darüber, Schließen führt hierher zurück.
   Gruppen ohne Einträge erscheinen nicht. Alles kommt aus `pinnwand` im Kern.
 
   Gesehen: Beim Öffnen merkt der Kern die Einträge (`sehePinnwandAn`); was dabei neu war, bleibt im Fenster markiert.
@@ -56,7 +56,7 @@
   </div>
   {#snippet fuss()}
     {#if trainingsplatz(spiel.stand).sichtbar}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Training</button>{/if}
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 
@@ -66,6 +66,10 @@
     grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
     gap: 0.6rem 1.2rem;
     align-items: start;
+  }
+  /* „neu“ bündig mit den Zeilen darunter; der Abstand zum Titel steht hier, weil das Leerzeichen vor `{/if}` wegfällt */
+  .pinnwand-titel > .abzeichen {
+    margin-inline: 0 0.45em;
   }
   .pinnwand-gruppe h3 {
     display: flex;

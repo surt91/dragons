@@ -106,7 +106,7 @@
                   {#if e.woche !== null}<br /><span class="klein leise">{datumText(e.woche)}</span>{/if}
                 </span>
                 <span class="schrank-knoepfe">
-                  <Aktionsknopf art="klein" grund={pruefeAufhaengen(vorAufhaengen(s), e.erinnerung, rahmen)} onclick={() => aufhaengen(e)}>In Rahmen {rahmen + 1}</Aktionsknopf>
+                  <Aktionsknopf art="leise klein" grund={pruefeAufhaengen(vorAufhaengen(s), e.erinnerung, rahmen)} onclick={() => aufhaengen(e)}>In Rahmen {rahmen + 1}</Aktionsknopf>
                   {#if brief && briefe.has(brief)}
                     <Aktionsknopf art="leise klein" grund={pruefeBriefFreigabe(s, brief)} onclick={() => spiel.tue((st) => gibBriefFrei(st, brief))}>Freigeben</Aktionsknopf>
                     <Info von="aufbewahrterBrief" />
@@ -134,7 +134,7 @@
     {/if}
   </div>
   {#snippet fuss()}
-    <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 

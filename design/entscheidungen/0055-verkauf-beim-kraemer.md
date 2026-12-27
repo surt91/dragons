@@ -1,6 +1,6 @@
 # 0055 – Verkauf beim Krämer: Kaspar sucht einfache Funde der Jahreszeit
 
-- Status: angenommen (Auftraggeber am 2026-12-24, nach 1.0); die Einzelheiten sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); die Einzelheiten sind abzunehmen
 - Datum: 2026-12-25
 - Betrifft: [Abenteuer](../systeme/abenteuer.md), [Wirtschaft](../systeme/wirtschaft-und-progression.md); ergänzt 0024 (Ausrüstung beim Krämer), setzt 0049 und 0051 (Geldsenken) voraus
 

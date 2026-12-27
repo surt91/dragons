@@ -15,6 +15,7 @@
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import Rueckfrage from '../lib/komponenten/Rueckfrage.svelte';
   import StueckBild from '../lib/komponenten/StueckBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -101,12 +102,11 @@
     </ul>
     {#if tausch && tausch.ort === ort}
       {@const alt = plaetzeFuer(ort)[tausch.platz]}
-      <div class="truhe-rueckfrage" role="alertdialog" aria-label="Tauschen?" data-tausch>
-        <p class="klein">{alt?.name} kommt dafür in die Truhe.</p>
-        <div class="reihe">
-          <button class="knopf klein" type="button" onclick={() => tausch && aufFestenPlatz(tausch.stueck, tausch.ort, tausch.platz)}>Tauschen</button>
+      <div data-tausch>
+        <Rueckfrage frage="Tauschen?" text="{alt?.name} kommt dafür in die Truhe.">
+          <button class="knopf moos klein" type="button" onclick={() => tausch && aufFestenPlatz(tausch.stueck, tausch.ort, tausch.platz)}>Tauschen</button>
           <button class="knopf leise klein" type="button" onclick={() => (tausch = null)}>Abbrechen</button>
-        </div>
+        </Rueckfrage>
       </div>
     {/if}
   </section>
@@ -169,7 +169,7 @@
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einraeumen', moebel: 'pokalschrank' })}>Pokalschrank</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einraeumen', moebel: 'vitrine' })}>Vitrine</button>
-    <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 
@@ -208,11 +208,5 @@
   }
   .truhe-plaetze {
     margin: var(--a1) 0 var(--a2);
-  }
-  .truhe-rueckfrage {
-    margin-top: var(--a2);
-    padding: var(--a2) var(--a3);
-    border: var(--rand);
-    background: var(--papier-hell);
   }
 </style>

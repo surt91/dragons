@@ -9,10 +9,12 @@
   import { onMount, untrack } from 'svelte';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
-  import { stufe } from '../../lib/format.ts';
+  import { formatSekunden, stufe } from '../../lib/format.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
+  import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import { Taktgeber } from '../ton.ts';
+  import type { BildId } from '../../raeume/typen.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import {
     MERKMAL_INFO,
@@ -35,7 +37,8 @@
   } from './logik.ts';
   import { type SchauTeil, SCHAUFORMAT, ergebnisText } from '@drachen/kern';
   import Tafel from '../Tafel.svelte';
-  import { BREITE, ERSCHEINUNG_TEIL, HOEHE, type RichterBild, type Sprite, punkteText, richterSatz, zeichneSchau } from './zeichnen.ts';
+  import { BREITE, ERSCHEINUNG_TEIL, HOEHE, type Sprite, punkteText, richterSatz, zeichneSchau } from './zeichnen.ts';
+  import type { RichterBild } from '../richterpult.ts';
 
   export interface SchauSpielGegner {
     readonly name: string;
@@ -47,6 +50,8 @@
 
   interface Props {
     programm: Programm;
+    /** Gemalte 16:9-Kulisse: der Schauring der Jahreszeit. */
+    kulisseBild: BildId;
     sprite: Sprite | null;
     /** Gemalte Figur des Richters; `null`, solange sie lädt (dann steht nur das Pult da). */
     richterBild: RichterBild | null;
@@ -67,8 +72,11 @@
   }
 
   let {
-    programm, sprite, richterBild, richterBilder, schauGegner = [], dracheName = 'Dein Drache', seed, punkteBei, erscheinungTeile = [], testmodus, haltBei, onfertig,
+    programm, kulisseBild, sprite, richterBild, richterBilder, schauGegner = [], dracheName = 'Dein Drache', seed, punkteBei, erscheinungTeile = [], testmodus, haltBei, onfertig,
   }: Props = $props();
+
+  /** Himmel über Zylinder und Schildern des Richters, Sand unter der Taktleiste (zeichnen.ts). */
+  const BEDECKBAR = { oben: 20, unten: 12 };
 
   let canvas = $state<HTMLCanvasElement | null>(null);
 
@@ -142,6 +150,7 @@
   const sim = untrack(() => (testmodus ? simuliereEingaben(programm, testmodus, seed) : null));
   let simDruck = 0;
 
+  const aus = ausstieg();
   const schleife = new Spielschleife(bild, { haltBei: untrack(() => haltBei) });
   let taktgeber: Taktgeber;
 
@@ -194,6 +203,19 @@
     ansage = `${MERKMAL_INFO[merkmal].name} gezeigt. ${wer}: ${richterSatz(qualitaet)}`;
   }
 
+  /** Nach der Zwischenwertung: in den Finalring oder, ausgeschieden, zum Ergebnis. */
+  function nachCut(): void {
+    if (qualifiziert) inFinalring();
+    else vorrundeBeenden();
+  }
+  // „Weiter“ im Band und Esc lösen die Pause: Dann geht es auch hinter der Zwischenwertung weiter
+  $effect(() => {
+    if (cutOffen && !schleife.pausiert) untrack(nachCut);
+  });
+  // Die Zwischenwertung kommt mitten im Lauf: Ihr Knopf bekommt den Fokus, damit Eingabe und Leertaste ihn auslösen
+  let cutKnopf = $state<HTMLButtonElement | null>(null);
+  $effect(() => cutKnopf?.focus({ preventScroll: true }));
+
   /** Nach der Vorrunde in den gemeinsamen Finalring der Top 3 wechseln (C10, ADR 0043). */
   function inFinalring(): void {
     cutOffen = false;
@@ -227,6 +249,8 @@
   }
 
   function tasten(e: KeyboardEvent, gedrueckt: boolean): void {
+    // In der Pause gehören Eingabe und Leertaste den Knöpfen; nur eine noch gehaltene Taste löst dort nichts aus
+    if (schleife.pausiert && gedrueckt && e.repeat && (e.key === ' ' || e.key === 'Enter')) e.preventDefault();
     if (!gedrueckt || e.repeat || schleife.pausiert) return;
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'j' || e.key === 'f') {
       e.preventDefault();
@@ -317,6 +341,7 @@
         zeichneSchau(ctx, canvasAnpassen(canvas, BREITE), {
           zeit: t,
           programm,
+          kulisseBild,
           sprite,
           treffer,
           rueckmeldung,
@@ -367,11 +392,9 @@
       ansage = qualifiziert
         ? `Vorrunde beendet: Platz ${platz}! Du ziehst in den Finalring der besten ${finalistenZahl} ein.`
         : `Vorrunde beendet: Platz ${platz}. Leider nicht unter den besten ${finalistenZahl}.`;
-      if (testmodus && (haltBei === undefined || haltBei > cutZeit)) {
+      if (testmodus && (haltBei === undefined || haltBei > cutZeit + 2)) {
         setTimeout(() => {
-          if (!cutOffen) return;
-          if (qualifiziert) inFinalring();
-          else vorrundeBeenden();
+          if (cutOffen) nachCut();
         }, 60);
       }
       return;
@@ -417,6 +440,7 @@
   format={{ breite: BREITE, hoehe: HOEHE }}
   grund="var(--leinwand-ring)"
   abstand="var(--a3)"
+  fuellend={BEDECKBAR}
   zeiger={{
     onpointerdown: (e) => {
       e.preventDefault();
@@ -482,7 +506,7 @@
         <Tafel titel={stande.length === 0 ? 'Erscheinung' : 'Gesamt'} wert={ergebnisText('schau', gesamt)} haken="gesamt" />
       {/if}
     </div>
-    {#if cutOffen}
+    {#if cutOffen && !aus?.fragt}
       <div class="schau-cut-schicht" data-schau-cut={qualifiziert ? 'weiter' : 'ausgeschieden'}>
         <div class="schau-cut-karte">
           <h3>Vorrunde beendet · Cut der besten {finalistenZahl}</h3>
@@ -497,10 +521,10 @@
           </ol>
           {#if qualifiziert}
             <p>Du stehst im <strong>Finalring</strong> gegen {finalGegnerListe.map((g) => g.name).join(' und ')}!</p>
-            <button type="button" class="knopf haupt" data-finalring-start onclick={inFinalring}>In den Finalring</button>
+            <button type="button" class="knopf haupt" data-finalring-start bind:this={cutKnopf} onclick={inFinalring}>In den Finalring</button>
           {:else}
             <p>Die besten {finalistenZahl} ziehen in den Finalring ein – deine Vorführung endet nach der Vorrunde.</p>
-            <button type="button" class="knopf haupt" data-schau-beenden onclick={vorrundeBeenden}>Wertung abschließen</button>
+            <button type="button" class="knopf haupt" data-schau-beenden bind:this={cutKnopf} onclick={vorrundeBeenden}>Wertung abschließen</button>
           {/if}
         </div>
       </div>
@@ -512,9 +536,11 @@
       {#if aktuellerMoment && (wahlOffen || wahlen[momentIndex])}
         <div class="praesentation" role="group" aria-labelledby="praes-titel">
           <div id="praes-titel" class="frage">
-            <strong>Was zeigst du?</strong>
-            <span>{programm.richter.name} achtet auf <strong>{MERKMAL_INFO[aktuellerMoment.blick].name}</strong>.</span>
-            {#if wahlOffen}<span class="abzeichen ziffern"><Piktogramm name="uhr" /> {restzeit.toFixed(1)} s</span>{/if}
+            <span class="frage-text">
+              <strong>Was zeigst du?</strong>
+              <span>Achtet auf: <strong>{MERKMAL_INFO[aktuellerMoment.blick].name}</strong></span>
+            </span>
+            <span class="abzeichen ziffern" class:abgelaufen={!wahlOffen}><Piktogramm name="uhr" /> {formatSekunden(restzeit)}</span>
           </div>
           <div class="optionen">
             {#each aktuellerMoment.optionen as option, i (option)}
@@ -529,17 +555,17 @@
                 onclick={(e) => waehlen(option, e.timeStamp)}
               >
                 <kbd>{i + 1}</kbd>
-                <Piktogramm name={info.symbol} groesse="1.8rem" />
+                <Piktogramm name={info.symbol} groesse="1.5rem" />
                 <span class="option-text">
                   <strong>{info.name}</strong>
-                  <span class="klein leise">{info.geste}</span>
-                  <span class="klein">
-                    <span aria-hidden="true" class="sterne">{sterne(programm.staerken[option])}</span>
-                    <span class="unsichtbar">Stärke:</span>
-                    {stufe(programm.staerken[option] * 100).name}
-                  </span>
+                  {#if gewaehlt}
+                    <span class="klein gezeigt"><Piktogramm name="haken" /> gezeigt</span>
+                  {:else}
+                    <span class="klein leise">{info.geste}</span>
+                  {/if}
                 </span>
-                {#if gewaehlt}<span class="abzeichen moos"><Piktogramm name="haken" /> gezeigt</span>{/if}
+                <span class="klein sterne" aria-hidden="true">{sterne(programm.staerken[option])}</span>
+                <span class="unsichtbar">Stärke: {stufe(programm.staerken[option] * 100).name}</span>
               </button>
             {/each}
           </div>
@@ -552,8 +578,9 @@
       {:else}
         <button
           type="button"
-          class="knopf gross takt"
+          class="knopf takt"
           tabindex="-1"
+          disabled={schleife.pausiert}
           onpointerdown={(e) => {
             e.preventDefault();
             takt(e.timeStamp);
@@ -576,8 +603,10 @@
     justify-content: space-between;
   }
   .richter {
-    display: grid;
-    gap: 0.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--a3);
   }
   .vorlieben {
     display: flex;
@@ -596,7 +625,7 @@
   /* Der Richter hält seine Tafel über den Ring (oben rechts in der Bühne) */
   .richtertafeln {
     position: absolute;
-    top: var(--a2);
+    top: calc(var(--a2) + var(--spielbuehne-bedeckt-oben, 0%));
     right: var(--a2);
     display: flex;
     gap: var(--a2);
@@ -609,21 +638,21 @@
     gap: var(--a3);
     align-items: center;
     justify-content: center;
-    min-height: 4rem;
     font-size: var(--groesse-gross);
   }
   .schau-pause strong {
     font-family: var(--schrift-titel);
     font-size: 1.6rem;
   }
+  /* Takt, Präsentation und Wertungspause wechseln sich ab und sind alle eine Zeile hoch, damit das Bild nicht springt */
   .steuerung {
-    min-height: 7.5rem;
+    min-height: var(--spielbuehne-zeile);
     display: grid;
     align-items: center;
   }
   .takt {
-    width: 100%;
-    min-height: 4rem;
+    justify-self: center;
+    height: var(--spielbuehne-zeile);
     touch-action: manipulation;
   }
   .takt kbd {
@@ -631,33 +660,40 @@
   }
   .praesentation {
     display: grid;
-    gap: var(--a2);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--a2) var(--a3);
+    align-items: center;
   }
   .frage {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--a3);
     align-items: center;
-    margin: 0;
-    max-width: none;
+    gap: var(--a3);
+  }
+  .frage-text {
+    display: grid;
+    line-height: 1.15;
+  }
+  /* Nach der Wahl verschwindet die Uhr; ihr Platz bleibt, damit die Knöpfe nicht wandern */
+  .abgelaufen {
+    visibility: hidden;
   }
   .optionen {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--a3);
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--a2);
   }
   .option {
     display: flex;
     align-items: center;
-    gap: var(--a3);
-    padding: var(--a3);
+    gap: var(--a2);
+    padding: 0 var(--a2);
     text-align: left;
     border-radius: var(--rund);
     border: var(--rand-kraeftig);
     background: var(--papier-hell);
     box-shadow: inset 0 -3px 0 rgb(90 62 30 / 0.25);
     cursor: var(--zeiger-benutzen);
-    min-height: 4.2rem;
+    min-height: var(--spielbuehne-zeile);
   }
   .option:hover:not(:disabled) {
     background: #fff;
@@ -674,12 +710,37 @@
   .option.gewaehlt {
     opacity: 1;
     border-color: var(--moos);
-    border-width: 3px;
+    box-shadow: inset 0 0 0 2px var(--moos);
     background: var(--moos-hauch);
   }
   .option-text {
-    display: grid;
+    display: flex;
     flex: 1;
+    align-items: baseline;
+    gap: 0 var(--a2);
+    line-height: 1.2;
+  }
+  .gezeigt {
+    color: var(--moos);
+  }
+  /* Schmalere Fläche oder große Schrift: die Geste unter dem Namen, in derselben Höhe */
+  @container (max-width: 78rem) {
+    .option-text {
+      flex-direction: column;
+    }
+  }
+  /* Noch schmaler: die Frage in einer Zeile über den Wahlen */
+  @container (max-width: 62rem) {
+    .steuerung {
+      min-height: calc(var(--spielbuehne-zeile) + 2.2rem);
+    }
+    .praesentation {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .frage-text {
+      display: flex;
+      gap: var(--a3);
+    }
   }
   .sterne {
     color: var(--gold-tief);
@@ -693,7 +754,7 @@
   }
   .finalring-stand {
     position: absolute;
-    top: var(--a2);
+    top: calc(var(--a2) + var(--spielbuehne-bedeckt-oben, 0%));
     left: var(--a2);
     background: rgb(251 246 234 / 0.92);
     border: var(--rand-kraeftig);
@@ -703,7 +764,9 @@
     pointer-events: none;
     display: grid;
     gap: 0.25rem;
-    min-width: 12rem;
+    /* Links neben dem Schild des ersten Richters im Gremium (`GREMIUM_X`); lange Namen schieben die Punkte in eine zweite Zeile */
+    min-width: 10rem;
+    max-width: max(10rem, 20%);
   }
   .finalring-stand ol {
     list-style: none;
@@ -714,8 +777,12 @@
   }
   .finalring-stand li {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--a3);
+    gap: 0 var(--a3);
+  }
+  .finalring-stand li > :last-child {
+    margin-left: auto;
   }
   .finalring-stand li.eigen {
     font-weight: 700;

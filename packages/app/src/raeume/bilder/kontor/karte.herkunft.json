@@ -20,5 +20,101 @@
     }
   ],
   "skalierung": 1.0,
-  "flicken": []
+  "flicken": [],
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "23527f27",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "karte",
+        "seed": 4,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Repair one part of this old hand-drawn parchment map: the green mountain valley around the lake. On its far left side and on its far right side the watercolour of the hills stops abruptly in a straight vertical edge, as if it had been cut out and glued on. Let the hills run out naturally into the bare parchment on both sides instead: the washes dissolve in soft, uneven, irregular brush edges that end at clearly different distances, some tongues of pale green and ochre reaching further out, others stopping earlier, fading lighter towards the outside; the ink contour lines of the slopes continue a little way beyond the colour, get thinner and end in a few short loose hatching strokes; one or two tiny fir trees and grass tufts stand loosely at the outermost slopes. No straight edge, no vertical edge, no frame. Keep everything else exactly unchanged: the lake, the mountains, the existing fir trees, the parchment with its stains and folds, the dotted path, the forest, the clouds, the tower. No text, no letters.",
+        "ausschnitt": [
+          280,
+          0,
+          904,
+          400
+        ],
+        "dauer": 14.2,
+        "umriss": [
+          [
+            [
+              326,
+              20
+            ],
+            [
+              450,
+              20
+            ],
+            [
+              420,
+              120
+            ],
+            [
+              376,
+              175
+            ],
+            [
+              376,
+              236
+            ],
+            [
+              352,
+              220
+            ],
+            [
+              326,
+              160
+            ]
+          ],
+          [
+            [
+              770,
+              20
+            ],
+            [
+              868,
+              20
+            ],
+            [
+              868,
+              262
+            ],
+            [
+              800,
+              262
+            ],
+            [
+              790,
+              180
+            ],
+            [
+              740,
+              90
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 0.993,
+          "massstab_y": 1.0008,
+          "matrix": [
+            [
+              0.99297,
+              -0.00031,
+              3.24171
+            ],
+            [
+              5e-05,
+              1.00082,
+              0.5773
+            ]
+          ]
+        },
+        "saum": 6.3
+      }
+    ]
+  },
+  "nachbearbeitet": "Aus der 2x-Fassung neu verkleinert, weil neben dem Bergsee helle Flicken standen (Durchsicht der Abnahmebilder 2026-12-27)."
 }

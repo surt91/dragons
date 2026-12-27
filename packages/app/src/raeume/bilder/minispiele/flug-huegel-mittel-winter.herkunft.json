@@ -1,0 +1,22 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/flug-huegel-mittel-winter",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/rennen_winter.py",
+  "seed": 71,
+  "verfahren": "Bearbeitung des Grundbilds (Qwen-Edit) -> ausgerichtet -> Kachelrand überblendet -> Ton -> Alphakanal des Grundbilds",
+  "ton": [
+    0.81,
+    0.83,
+    0.84
+  ],
+  "beschreibung": "Verschneite Hügel und Baumgruppen für das Flugrennen im Winter",
+  "grundbild": "minispiele/flug-huegel-mittel",
+  "prompt": "Repaint this very same picture in deep winter. Overlay-exact edit: every contour, tree, stone and ink line stays at exactly the same position, size and shape; the outline against the plain pale blue background does not change and the background stays plain and empty. The rolling hills are completely covered with snow. The leafy trees and bushes keep their round silhouettes but are leafless and thickly frosted, in grey-brown and blue-grey with snow on top; the firs are dark blue-green with snow on their branches. The snow is not paper white: it is a soft pale blue-grey watercolour wash with calm blue-grey shadows and fine ink hatching, only the crests are lighter. No green and no yellow anywhere. Same hand-coloured pen drawing technique: warm brown ink outlines, fine hatching, transparent watercolour. No new objects, no animals, no people, no text.",
+  "datum": "2026-12-26",
+  "groesse": [
+    1920,
+    260
+  ]
+}

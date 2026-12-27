@@ -1,17 +1,20 @@
 <!--
   Plan der Jahreszeit (Wandkalender, Schiefertafel, Leiste, Taste J; öffnet sich beim Halt zu Beginn jeder Jahreszeit):
   die fünf Schwerpunkte der Zuwendung – je Drache und Tätigkeit (Pflegen, Spielen; ADR 0037) mit + und − verteilt –,
-  Hinweise auf frei gewordene Schwerpunkte, die besonderen Tage der Jahreszeit und die Bestätigung. Die Schwerpunkte
-  wirken jede Woche, bis man sie umstellt. Futterpläne und Training (ADR 0039) haben eigene Fenster.
+  Hinweise auf frei gewordene Schwerpunkte, die besonderen Tage der Jahreszeit und die Bestätigung. „Ausflug …“ und
+  „Technik …“ führen je Drache gleich zur Wahl; ein begonnener Ausflug wird hier fortgesetzt. Die Schwerpunkte wirken jede
+  Woche, bis man sie umstellt. Futterpläne und Training (ADR 0039) haben eigene Fenster.
 -->
 <script lang="ts">
   import {
-    type MoeglicherSchwerpunkt, type Schwerpunkt, type SchwerpunktArt, bestaetigeZuwendung, bindungsstufeDef, eigeneDrachen, kalender, lebensphase,
-    moeglicheZuwendung, schwerpunktText, setzeSchwerpunkt, zuwendungsplan,
+    type BesondererTagArt, type MoeglicherSchwerpunkt, type Schwerpunkt, type SchwerpunktArt, bestaetigeZuwendung, bindungsstufeDef, eigeneDrachen,
+    kalender, laufenderAusflug, lebensphase, moeglicheZuwendung, schwerpunktText, setzeSchwerpunkt, zuwendungsplan,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import type { FensterAuftrag } from '../lib/fenster.ts';
   import type { InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -23,16 +26,24 @@
   const plan = $derived(zuwendungsplan(s));
   const datum = $derived(kalender(s.woche));
   const tage = $derived(plan.besondereTage);
-  const drachen = $derived(eigeneDrachen(s).map((d) => ({ d, moeglich: moeglicheZuwendung(s, d.id).schwerpunkte })));
+  const drachen = $derived(eigeneDrachen(s).map((d) => ({ d, ...moeglicheZuwendung(s, d.id) })));
+  /** Drache, dessen begonnener Ausflug noch auf eine Wahl wartet. */
+  const unterwegs = $derived(laufenderAusflug(s)?.drachenId);
   const eierImNest = $derived(Object.values(s.eier).filter((e) => e.zustand === 'nest'));
   const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
   const restWochen = $derived(tage.letzteWoche - s.woche + 1);
   /** Erklärung je Tätigkeit (Pflegen, Spielen). */
   const TAETIGKEIT_INFO: Readonly<Record<SchwerpunktArt, InfoSchluessel>> = { pflegen: 'pflegen', spielen: 'spielen' };
   /** Spalten in der Reihenfolge des Kerns (`moeglicheZuwendung`: Pflegen, Spielen). */
-  const SPALTEN = $derived((drachen[0]?.moeglich ?? []).map((m): { name: string; info: InfoSchluessel } => ({
+  const SPALTEN = $derived((drachen[0]?.schwerpunkte ?? []).map((m): { name: string; info: InfoSchluessel } => ({
     name: m.name, info: TAETIGKEIT_INFO[m.schwerpunkt.taetigkeit],
   })));
+
+  /** Knopf je Art des besonderen Tags; `fortsetzen` heißt er, solange dieser Drache damit unterwegs ist. */
+  const TAG_KNOPF = {
+    ausflug: { text: 'Ausflug …', fortsetzen: 'Fortsetzen', zeichen: 'fluegel', fenster: (drachenId) => ({ art: 'ausflug', drachenId }) },
+    technik: { text: 'Technik …', fortsetzen: null, zeichen: 'blitz', fenster: (drachenId) => ({ art: 'technik', drachenId }) },
+  } as const satisfies Readonly<Record<BesondererTagArt, { text: string; fortsetzen: string | null; zeichen: string; fenster: (drachenId: string) => FensterAuftrag }>>;
 
   const gleich = (a: Schwerpunkt, b: Schwerpunkt) => a.ziel === b.ziel && a.taetigkeit === b.taetigkeit;
 
@@ -83,16 +94,16 @@
 
   <table class="tabelle verteilung">
     <thead>
-      <tr><th scope="col">Drache</th>{#each SPALTEN as sp (sp.name)}<th scope="col">{sp.name}{#if sp.info}<Info von={sp.info} />{/if}</th>{/each}<th scope="col"><span class="unsichtbar">Besondere Tage</span></th></tr>
+      <tr><th scope="col">Drache</th>{#each SPALTEN as sp (sp.name)}<th scope="col">{sp.name}{#if sp.info}<Info von={sp.info} />{/if}</th>{/each}<th scope="col">Besondere Tage</th></tr>
     </thead>
     <tbody>
-      {#each drachen as { d, moeglich } (d.id)}
+      {#each drachen as { d, schwerpunkte, besondereTage } (d.id)}
         <tr data-plan-drache={d.id}>
           <th scope="row">
             {kurzname(d)}
             <span class="klein leise meta">{d.status === 'ruhestand' ? 'Ruhestand' : phaseName(lebensphase(d, s.woche))}{d.kinderstube ? ' · Kinderstube' : ''} · {bindungsstufeDef(d.bindung).name}</span>
           </th>
-          {#each moeglich as m (m.name)}
+          {#each schwerpunkte as m (m.name)}
             <td>
               {#if m.grund && m.imPlan === 0}
                 <span class="leise" title={m.grund}>–<span class="unsichtbar">{m.name} für {kurzname(d)} geht nicht: {m.grund}</span></span>
@@ -114,9 +125,15 @@
             </td>
           {/each}
           <td>
-            <button class="knopf leise klein" type="button" title="Besondere Tage und Zuwendung für {kurzname(d)}" onclick={() => oberflaeche.oeffne({ art: 'zuwendung', zielId: d.id })}>
-              <Piktogramm name="stern" /> Tage
-            </button>
+            <span class="tagesknoepfe">
+              {#each besondereTage as t (t.art)}
+                {@const knopf = TAG_KNOPF[t.art]}
+                {@const fortsetzen = unterwegs === d.id ? knopf.fortsetzen : null}
+                <Aktionsknopf art="leise klein" grund={fortsetzen ? null : t.grund} onclick={() => oberflaeche.oeffne(knopf.fenster(d.id))}>
+                  <Piktogramm name={knopf.zeichen} /> {fortsetzen ?? knopf.text}
+                </Aktionsknopf>
+              {/each}
+            </span>
           </td>
         </tr>
       {/each}
@@ -142,9 +159,9 @@
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}><Piktogramm name="futter" /> Futterpläne</button>
     {#if plan.bestaetigt}
-      <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+      <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
     {:else}
-      <button class="knopf moos" type="button" onclick={bestaetigen}><Piktogramm name="haken" /> Plan bestätigen</button>
+      <button class="knopf" type="button" onclick={bestaetigen}><Piktogramm name="haken" /> Plan bestätigen</button>
     {/if}
   {/snippet}
 </Fenster>
@@ -231,6 +248,10 @@
   .zaehler strong {
     min-width: 1ch;
     text-align: center;
+  }
+  .tagesknoepfe {
+    display: inline-flex;
+    gap: 0.45rem;
   }
   .rund {
     min-width: 2rem;

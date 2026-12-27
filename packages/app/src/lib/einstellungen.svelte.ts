@@ -14,7 +14,7 @@ export interface Einstellungen {
   wenigBewegung: boolean;
   /** Kampf: die Ansage des Gegners auch als Text zeigen (die Beobachtung, nicht die Deutung). */
   kampfZeichenAnsagen: boolean;
-  /** Kampf: Spickzettel unter der Bühne aufgeklappt (zu Beginn zu: Die Zeichen stehen hinter den Info-Zeichen der Kommandos; Taste H). */
+  /** Kampf: Spickzettel aufgeklappt (zu Beginn zu: Die Zeichen stehen hinter den Info-Zeichen der Kommandos; Taste H). */
   kampfSpickzettel: boolean;
 }
 

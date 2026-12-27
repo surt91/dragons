@@ -6,8 +6,8 @@
  * Brief von unterwegs. Der Drache ist so lange weg. Scheitern ist möglich, aber nie endgültig.
  *
  * Eine Expedition ist ein Eintrag in `EXPEDITIONEN`. Wann sie gelingt, rechnet `expedition.ts` aus den Werten in
- * `EXPEDITION` und dem Eintrag (`probe`). Inhalte, Namen, Texte, Kosten und Schwellen sind vorläufig und vom
- * Auftraggeber abzunehmen.
+ * `EXPEDITION` und dem Eintrag (`probe`). Inhalte, Namen, Texte, Kosten und Schwellen hat der
+ * Auftraggeber am 2026-12-26 abgenommen.
  */
 import type { HortstueckId } from './hortstuecke.ts';
 import type { ExpeditionsGuete, Lebensphase, Leistungsattribut } from '../typen.ts';
@@ -118,7 +118,7 @@ export const EXPEDITION = {
   gruss: 'Herzlich, von unterwegs',
 } as const;
 
-/** Die Expeditionen (vorläufig, abzunehmen). */
+/** Die Expeditionen. */
 export const EXPEDITIONEN = {
   nordklippen: {
     name: 'Die Nordklippen', region: 'kueste',
@@ -271,6 +271,8 @@ export const WILDFANGREISE = {
 export const EXPEDITION_TEXTE = {
   unbekannt: 'Diese Expedition kennt ihr noch nicht.',
   gelungen: 'Diese Expedition ist schon gelungen.',
+  keineBekannt: 'Ihr kennt noch keine Expedition.',
+  alleGelungen: 'Alle bekannten Expeditionen sind gelungen.',
   schonUnterwegs: 'Dorthin ist schon jemand unterwegs.',
   falscheDauer: 'Diese Dauer passt nicht zur Expedition.',
   nichtEigen: 'Der Drache gehört nicht zum Gestüt.',

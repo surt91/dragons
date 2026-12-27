@@ -20,6 +20,8 @@ export function pinnwandFenster(z: PinnwandZiel): FensterAuftrag {
     case 'szenario': return { art: 'szenario' };
     case 'dossier': return { art: 'rivale', rivaleId: z.rivale };
     case 'chronik': return { art: 'chronik', jahr: z.jahr };
+    case 'farbschlag': return { art: 'farbschlag', artId: z.artId };
+    case 'ehrengast': return { art: 'steckbrief', drachenId: z.drachenId, reiter: 'laufbahn' };
     default: return z satisfies never;
   }
 }
@@ -28,15 +30,15 @@ export function pinnwandFenster(z: PinnwandZiel): FensterAuftrag {
 export const ZIEL_HANDLUNG = {
   abenteuerbuch: 'im Abenteuerbuch', steckbrief: 'Steckbrief', anschlagbrett: 'zum Anschlagbrett', lehrauftrag: 'Lehrauftrag',
   person: 'Gespräch', ei: 'Ei ansehen', brief: 'Brief lesen', dossier: 'Dossier', besuch: 'Besuch empfangen',
-  chronik: 'Seite aufschlagen', szenario: 'Szenario ansehen',
+  chronik: 'Seite aufschlagen', szenario: 'Szenario ansehen', farbschlag: 'Farbschläge', ehrengast: 'Laufbahn',
 } as const satisfies Readonly<Record<PinnwandZiel['art'], string>>;
 
 /** Piktogramm je Gruppe der Übersicht. */
 export const GRUPPE_ZEICHEN = {
-  auftraege: 'notizbuch', hinweise: 'karte', unterwegs: 'wind', festtag: 'kalender', laufendes: 'uhr', zeitung: 'buch',
+  auftraege: 'notizbuch', hinweise: 'karte', unterwegs: 'wind', festtag: 'kalender', laufendes: 'uhr', ziel: 'stern', zeitung: 'buch',
 } as const satisfies Readonly<Record<PinnwandGruppe, string>>;
 
 /** Erklärung hinter der Überschrift einer Gruppe (zusätzlich zur Pinnwand selbst an der ersten Gruppe), sonst `null`. */
 export const GRUPPE_INFO = {
-  auftraege: null, hinweise: null, unterwegs: null, festtag: null, laufendes: null, zeitung: 'dossier',
+  auftraege: null, hinweise: null, unterwegs: null, festtag: null, laufendes: null, ziel: null, zeitung: 'dossier',
 } as const satisfies Readonly<Record<PinnwandGruppe, InfoSchluessel | null>>;

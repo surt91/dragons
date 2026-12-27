@@ -192,10 +192,10 @@
             <p class="klein"><Piktogramm name="buch" /> <strong>Im Zuchtbuch eingetragen</strong>{#if reiter !== 'eingetragen'}<Info von="zuchtbuch" />{/if}</p>
             {#if sel.rueckdecker}<p class="klein">Rückdecker<Info von="rueckdeckung" />: noch {rueckdeckungenUebrig(s)} von {RUECKDECKUNG.jeJahr} in diesem Jahr.</p>{/if}
             <div class="reihe">
-              {#if sel.rueckdecker}<button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', vater: sel.id })}><Piktogramm name="herz" /> Rückdeckung planen</button>{/if}
+              {#if sel.rueckdecker}<button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', vater: sel.id })}><Piktogramm name="herz" /> Rückdeckung planen</button>{/if}
               {#if austragenFragen}
                 <span class="klein">Austragen ohne Erstattung der Gebühr?</span>
-                <button class="knopf klein" type="button" onclick={austragen}>Ja, austragen</button>
+                <button class="knopf moos klein" type="button" onclick={austragen}>Ja, austragen</button>
                 <button class="knopf leise klein" type="button" onclick={() => (austragenFragen = false)}>Nein</button>
               {:else}
                 <Aktionsknopf art="leise klein" grund={pruefeAustragung(s, sel.id)} onclick={() => (austragenFragen = true)}>Austragen</Aktionsknopf>
@@ -299,7 +299,7 @@
       {/if}
     </section>
   </div>
-  {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Zuklappen</button>{/snippet}
+  {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Zuklappen</button>{/snippet}
 </Fenster>
 
 <style>

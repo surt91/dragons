@@ -1,0 +1,27 @@
+{
+  "art": "einzelbild",
+  "schluessel": "minispiele/laterne-kalt",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/einzelbilder.py",
+  "seed": 13,
+  "vorlage": null,
+  "stilbild": "trophaeenzimmer/bannstueck-laterne-geloest",
+  "umriss_von": null,
+  "ton": [
+    0.62,
+    0.69,
+    0.78
+  ],
+  "beschreibung": "Laterne der Laternen-Probe, erloschen und bereift",
+  "prompt": "This is an RGBA format image with transparency. Draw a new, different lantern in exactly the same drawing technique as the attached picture: lively dark brown ink outlines of varying width, clearly visible cross-hatching and parallel pen strokes in all shadows, thin transparent watercolour washes, bare paper for the lights, no smooth metallic gradients. The new lantern hangs and is seen exactly from the front at eye level, flat, symmetrical and upright: at the top one upright round ring, below it a low pointed brass roof with a small overhang, then a rectangular housing a little taller than wide, with one brass corner post on the left and one on the right and one large glass pane between them, and a flat base plate. No side face is visible. Inside, exactly in the middle, a thick white candle reaches up to half the height of the pane, with a short black wick and no flame. The lantern is cold and dark: the pane is pale grey-blue frosted glass with white ice flowers in its corners, the brass is dull dark brown with a little rime on the roof. The object is centred and completely visible with clear margins on all sides. Nothing else in the picture: no ground, no cast shadow, no scenery, no person, no animal, no lettering, no numbers. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything. The image has an alpha channel and a transparent background.",
+  "datum": "2026-12-26",
+  "groesse": [
+    240,
+    512
+  ],
+  "zuschnitt_roh": [
+    481,
+    1027
+  ]
+}

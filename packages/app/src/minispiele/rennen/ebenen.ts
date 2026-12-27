@@ -1,11 +1,12 @@
 /**
  * Gemalte, nahtlos kachelbare Parallax-Ebenen der Rennen als Daten (P8): ein Ebenen-Satz je Strecke. Die Festtagsrennen
- * haben je Rennklasse einen Satz (`FESTTAG_EBENEN`), die Renn-Proben wählen ihren Satz je Ort (`PROBEN_STRECKE` in
- * `../proben.ts`). Bilder entstehen in `werkzeuge/raeume/boden_parallax.py` und werden nach Bedarf geladen.
+ * haben je Rennklasse und Jahreszeit einen Satz (`FESTTAG_EBENEN`), die Renn-Proben wählen ihren Satz je Ort (`PROBEN_STRECKE` in
+ * `../proben.ts`). Bilder entstehen in `werkzeuge/raeume/boden_parallax.py`, die Winterbilder daraus in
+ * `rennen_winter.py`; geladen wird nur der gebrauchte Satz (`ladeSatz` in `zeichnen.ts`).
  * Rein, ohne DOM: Gezeichnet wird in `zeichnen.ts` (Flug) und `felspfad.ts` (Boden) mit `kachelEbenen` und
  * `zeichneStreckenStuecke`.
  */
-import type { Rennklasse } from '@drachen/kern';
+import type { Jahreszeit, Rennklasse } from '@drachen/kern';
 import type { BildId } from '../../raeume/typen.ts';
 
 /** Eine Ebene: Bild, Parallax-Faktor zur Kamera, Lage und Größe im Spielfeld (960 × 540), Eigenbewegung in px/s. */
@@ -17,7 +18,7 @@ export interface ParallaxEbene {
   readonly h: number;
   /** Eigenbewegung unabhängig von der Kamera (ziehende Wolken), px je Sekunde. */
   readonly drift?: number;
-  /** Vor Start- und Zielstück (und im Flugrennen vor den Thermiksäulen) gezeichnet: der nahe Boden. */
+  /** Vor Start- und Zielstück (und im Flugrennen vor der Thermik) gezeichnet: der nahe Boden. */
   readonly vorne?: boolean;
   /**
    * Einmaliges Anfangsstück vor der gekachelten Ebene (Q9): beginnt bei `ab` (Ebenen-Weltkoordinaten) und endet bei
@@ -61,7 +62,14 @@ export interface GelaendeSprites {
   readonly sonnenstein: BildId;
 }
 
+/**
+ * Strich von Windschatten und Sprint vor diesem Hintergrund: weiße Luftlinien, auf Schnee Tusche, weil Weiß dort
+ * verschwindet.
+ */
+export type Luftstrich = 'weiss' | 'tusche';
+
 interface SatzGrund {
+  readonly luftstrich: Luftstrich;
   /** Von hinten nach vorn. */
   readonly ebenen: readonly ParallaxEbene[];
   /** Wovon man startet: ein Stück oder die Teile eines zerschnittenen (hinten/vorne), alle an der Startlinie. */
@@ -89,38 +97,95 @@ export interface SatzJeKlasse {
 
 export type EbenenSatz = SatzJeKlasse[Rennklasse];
 
-/** Gelände des Festtags-Geröllhangs: warmes Licht auf gelbgrüner Bergwiese, dazu die Sonnensteine. */
+/** Sonnenstein des Festtags: liegt warm und schneefrei da, in jeder Jahreszeit derselbe. */
+const SONNENSTEIN: BildId = 'minispiele/boden-sonnenstein';
+
+/** Gelände des Festtags-Geröllhangs: warmes Licht auf gelbgrüner Bergwiese. */
 const FESTTAG_GELAENDE: GelaendeSprites = {
   brocken: ['minispiele/boden-brocken-1', 'minispiele/boden-brocken-2'],
   geroell: 'minispiele/boden-geroell',
   platte: 'minispiele/boden-felsplatte',
-  sonnenstein: 'minispiele/boden-sonnenstein',
+  sonnenstein: SONNENSTEIN,
 };
 
-/** Festtags-Flugrennen: Himmel, ferne Berge, Hügel, Wiese (Qwen-Image 2.1). */
-const FESTTAG_FLUG: FlugSatz = {
+/** Dasselbe Gelände im Winter: Schneehauben auf den Brocken, freigewehte Platte (gleiche Umrisse). */
+const FESTTAG_GELAENDE_WINTER: GelaendeSprites = {
+  brocken: ['minispiele/boden-brocken-1-winter', 'minispiele/boden-brocken-2-winter'],
+  geroell: 'minispiele/boden-geroell-winter',
+  platte: 'minispiele/boden-felsplatte-winter',
+  sonnenstein: SONNENSTEIN,
+};
+
+/** Was sich am Festtags-Flugrennen mit der Jahreszeit ändert; Himmel und ferne Schneeberge bleiben. */
+interface FlugJahreszeit {
+  readonly luftstrich: Luftstrich;
+  readonly huegel: BildId;
+  readonly wiese: BildId;
+}
+
+/** Was sich am Festtags-Bodenrennen mit der Jahreszeit ändert; der Himmel bleibt. */
+interface BodenJahreszeit {
+  readonly luftstrich: Luftstrich;
+  readonly gelaende: GelaendeSprites;
+  readonly grate: BildId;
+  readonly hang: BildId;
+  readonly rand: BildId;
+}
+
+/** Festtags-Flugrennen: Himmel, ferne Berge, Hügel, Wiese (Qwen-Image 2.1). Alle Jahreszeiten sind deckungsgleich. */
+const festtagFlug = (j: FlugJahreszeit): FlugSatz => ({
   klasse: 'flug',
+  luftstrich: j.luftstrich,
   ebenen: [
     { bild: 'minispiele/flug-himmel', faktor: 0.05, y: 0, b: 960, h: 540, drift: 4 },
     { bild: 'minispiele/flug-berge-fern', faktor: 0.16, y: 270, b: 1280, h: 220 },
-    { bild: 'minispiele/flug-huegel-mittel', faktor: 0.4, y: 345, b: 1280, h: 175 },
-    { bild: 'minispiele/flug-wiese-nah', faktor: 0.85, y: 435, b: 1280, h: 105, vorne: true },
+    { bild: j.huegel, faktor: 0.4, y: 345, b: 1280, h: 175 },
+    { bild: j.wiese, faktor: 0.85, y: 435, b: 1280, h: 105, vorne: true },
   ],
-};
+});
 
-/** Festtags-Bodenrennen: Himmel, ferne Grate, Hang, naher Rand (`boden_parallax.py`). */
-const FESTTAG_BODEN: BodenSatz = {
+/** Festtags-Bodenrennen: Himmel, ferne Grate, Hang, naher Rand. Alle Jahreszeiten sind deckungsgleich. */
+const festtagBoden = (j: BodenJahreszeit): BodenSatz => ({
   klasse: 'boden',
-  gelaende: FESTTAG_GELAENDE,
+  luftstrich: j.luftstrich,
+  gelaende: j.gelaende,
   ebenen: [
     { bild: 'minispiele/boden-himmel', faktor: 0.03, y: 0, b: 960, h: 540 },
-    { bild: 'minispiele/boden-grate-fern', faktor: 0.15, y: -20, b: 1280, h: 173 },
-    { bild: 'minispiele/boden-hang', faktor: 1, y: 30, b: 1500, h: 500 },
-    { bild: 'minispiele/boden-rand-nah', faktor: 1.15, y: 478, b: 1100, h: 80, vorne: true },
+    { bild: j.grate, faktor: 0.15, y: -20, b: 1280, h: 173 },
+    { bild: j.hang, faktor: 1, y: 30, b: 1500, h: 500 },
+    { bild: j.rand, faktor: 1.15, y: 478, b: 1100, h: 80, vorne: true },
   ],
-};
+});
 
-export const FESTTAG_EBENEN = { flug: FESTTAG_FLUG, boden: FESTTAG_BODEN } as const satisfies SatzJeKlasse;
+const FLUG_GRUEN = festtagFlug({ luftstrich: 'weiss', huegel: 'minispiele/flug-huegel-mittel', wiese: 'minispiele/flug-wiese-nah' });
+const BODEN_GRUEN = festtagBoden({
+  luftstrich: 'weiss', gelaende: FESTTAG_GELAENDE,
+  grate: 'minispiele/boden-grate-fern', hang: 'minispiele/boden-hang', rand: 'minispiele/boden-rand-nah',
+});
+
+/**
+ * Festtags-Satz je Rennklasse und Jahreszeit. Eigene Bilder hat nur der Winter; Frühling, Sommer und Herbst teilen sich
+ * ausdrücklich die grünen (Auftraggeber 2026-12-26).
+ */
+export const FESTTAG_EBENEN = {
+  flug: {
+    fruehling: FLUG_GRUEN,
+    sommer: FLUG_GRUEN,
+    herbst: FLUG_GRUEN,
+    winter: festtagFlug({
+      luftstrich: 'tusche', huegel: 'minispiele/flug-huegel-mittel-winter', wiese: 'minispiele/flug-wiese-nah-winter',
+    }),
+  },
+  boden: {
+    fruehling: BODEN_GRUEN,
+    sommer: BODEN_GRUEN,
+    herbst: BODEN_GRUEN,
+    winter: festtagBoden({
+      luftstrich: 'tusche', gelaende: FESTTAG_GELAENDE_WINTER,
+      grate: 'minispiele/boden-grate-fern-winter', hang: 'minispiele/boden-hang-winter', rand: 'minispiele/boden-rand-nah-winter',
+    }),
+  },
+} as const satisfies { readonly [K in Rennklasse]: Readonly<Record<Jahreszeit, SatzJeKlasse[K]>> };
 
 /**
  * Kristallspalte (P8a): Tiefe mit hellem Lichtband, ferne Eisrippen, Felsdecke mit Zapfen, naher Eisgrund. Am Ziel der
@@ -128,6 +193,7 @@ export const FESTTAG_EBENEN = { flug: FESTTAG_FLUG, boden: FESTTAG_BODEN } as co
  */
 export const KRISTALLSPALTE: FlugSatz = {
   klasse: 'flug',
+  luftstrich: 'weiss',
   ebenen: [
     { bild: 'minispiele/spalte-tiefe', faktor: 0.05, y: 0, b: 960, h: 540 },
     { bild: 'minispiele/spalte-rippen-fern', faktor: 0.2, y: 300, b: 1280, h: 251 },
@@ -144,6 +210,7 @@ export const KRISTALLSPALTE: FlugSatz = {
  */
 export const WINDSCHARTE: FlugSatz = {
   klasse: 'flug',
+  luftstrich: 'weiss',
   ebenen: [
     { bild: 'minispiele/scharte-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 14 },
     { bild: 'minispiele/scharte-gipfel-fern', faktor: 0.12, y: 358, b: 1280, h: 182 },
@@ -159,13 +226,14 @@ export const WINDSCHARTE: FlugSatz = {
  */
 export const KLAMM: FlugSatz = {
   klasse: 'flug',
+  luftstrich: 'weiss',
   ebenen: [
     { bild: 'minispiele/klamm-tiefe', faktor: 0.05, y: 0, b: 960, h: 540 },
     { bild: 'minispiele/klamm-pfeiler-fern', faktor: 0.2, y: 355, b: 1280, h: 185 },
     { bild: 'minispiele/klamm-decke', faktor: 0.45, y: 0, b: 1100, h: 210 },
     { bild: 'minispiele/klamm-grund-nah', faktor: 0.85, y: 455, b: 1280, h: 85, vorne: true },
   ],
-  start: [{ bild: 'minispiele/klamm-einflug', faktor: 0.45, versatz: -40, y: -20, b: 360, h: 600 }],
+  start: [{ bild: 'minispiele/klamm-einflug', faktor: 0.45, versatz: -40, y: -20, b: 360, h: 583 }],
   ziel: [{ bild: 'minispiele/klamm-horst', faktor: 1, versatz: 100, y: 220, b: 188, h: 340 }],
 };
 
@@ -176,13 +244,14 @@ export const KLAMM: FlugSatz = {
  */
 export const NEBELSCHLUCHT: BodenSatz = {
   klasse: 'boden',
+  luftstrich: 'weiss',
   // Bereifter Sandstein in kühlem Nebellicht (Q3). Sonnensteine hat die Probe nicht (Q2, `hilfen: 'ohne'` im Kern);
   // der Eintrag ist der des Festtags, damit der Satz vollständig bleibt.
   gelaende: {
     brocken: ['minispiele/nebel-brocken-1', 'minispiele/nebel-brocken-2'],
     geroell: 'minispiele/nebel-geroell',
     platte: 'minispiele/nebel-felsplatte',
-    sonnenstein: FESTTAG_GELAENDE.sonnenstein,
+    sonnenstein: SONNENSTEIN,
   },
   ebenen: [
     { bild: 'minispiele/nebel-tiefe', faktor: 0.03, y: 0, b: 960, h: 540, drift: 5 },
@@ -207,6 +276,7 @@ export const NEBELSCHLUCHT: BodenSatz = {
  */
 export const BRANDUNG: FlugSatz = {
   klasse: 'flug',
+  luftstrich: 'weiss',
   ebenen: [
     { bild: 'minispiele/brandung-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 4 },
     { bild: 'minispiele/brandung-klippen-fern', faktor: 0.12, y: 188, b: 1280, h: 115 },
@@ -236,6 +306,7 @@ export const BRANDUNG: FlugSatz = {
  */
 export const HAFENAUSFAHRT: FlugSatz = {
   klasse: 'flug',
+  luftstrich: 'weiss',
   ebenen: [
     { bild: 'minispiele/hafen-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 3 },
     { bild: 'minispiele/hafen-mole-nah', faktor: 0.85, y: 444, b: 1280, h: 96, vorne: true },
@@ -272,6 +343,15 @@ function zeichneStueck(
   if (bild) ctx.drawImage(bild, x, st.y, st.b, st.h);
 }
 
+/** Alle Bilder eines Satzes: Ebenen, Start- und Zielstücke, am Boden das Gelände. */
+export function satzBilder(satz: EbenenSatz): readonly BildId[] {
+  return [
+    ...satz.ebenen.flatMap((e) => (e.anfang ? [e.bild, e.anfang.bild] : [e.bild])),
+    ...[...(satz.start ?? []), ...(satz.ziel ?? [])].map((st) => st.bild),
+    ...(satz.klasse === 'boden' ? Object.values(satz.gelaende).flat() : []),
+  ];
+}
+
 /** Geladene Bilder einer Ebene: die Kachel und optional ihr einmaliges Anfangsstück. */
 export interface EbenenBild {
   readonly bild: HTMLImageElement;
@@ -295,11 +375,20 @@ export function ebenenBilder(satz: EbenenSatz, laden: (id: BildId) => HTMLImageE
   return ergebnis;
 }
 
-/** Kachelt die Ebenen eines Satzes (`auswahl` filtert, etwa nur die vorderen) über die Breite. */
+/**
+ * Kachelt die Ebenen eines Satzes (`auswahl` filtert, etwa nur die vorderen) über die Breite. Jede Kachel beginnt und
+ * endet auf einem ganzen Bildpunkt der Leinwand: Sonst wären beide Kanten an der Naht halb durchsichtig, und der
+ * Hintergrund schiene als feine senkrechte Linie durch.
+ */
 export function kachelEbenen(
   ctx: CanvasRenderingContext2D, satz: EbenenSatz, bilder: readonly EbenenBild[], kameraX: number, zeit: number,
   breite: number, auswahl: (e: ParallaxEbene) => boolean = () => true,
 ): void {
+  const massstab = ctx.getTransform().a;
+  const ganz = (x: number): number => Math.round(x * massstab) / massstab;
+  const kachel = (bild: HTMLImageElement, x: number, b: number, y: number, h: number): void => {
+    ctx.drawImage(bild, ganz(x), y, ganz(x + b) - ganz(x), h);
+  };
   satz.ebenen.forEach((e, i) => {
     if (!auswahl(e)) return;
     const eintrag = bilder[i]!;
@@ -307,12 +396,12 @@ export function kachelEbenen(
     if (e.anfang && eintrag.anfang) {
       const anfangX = e.anfang.ab - versatz;
       const endeX = anfangX + e.anfang.b;
-      if (endeX > 0 && anfangX < breite) ctx.drawImage(eintrag.anfang, anfangX, e.y, e.anfang.b, e.h);
+      if (endeX > 0 && anfangX < breite) kachel(eintrag.anfang, anfangX, e.anfang.b, e.y, e.h);
       const startKachel = endeX < 0 ? endeX + Math.floor(-endeX / e.b) * e.b : endeX;
-      for (let x = startKachel; x < breite; x += e.b) ctx.drawImage(eintrag.bild, x, e.y, e.b, e.h);
+      for (let x = startKachel; x < breite; x += e.b) kachel(eintrag.bild, x, e.b, e.y, e.h);
       return;
     }
     const x0 = -(((versatz % e.b) + e.b) % e.b);
-    for (let x = x0; x < breite; x += e.b) ctx.drawImage(eintrag.bild, x, e.y, e.b, e.h);
+    for (let x = x0; x < breite; x += e.b) kachel(eintrag.bild, x, e.b, e.y, e.h);
   });
 }

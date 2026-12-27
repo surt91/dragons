@@ -62,7 +62,7 @@ export const GEGENSTAENDE = {
     name: 'Sternkarte', beschreibung: 'Eine Tafel aus Bernstein mit eingeritzten Sternen, aus dem Horst hinter der Klamm.',
     herkunft: { art: 'fund' },
   },
-  // Teil 3 (vorläufig, abzunehmen): Funde der Expeditionen und der eisernen Truhe, und was die Werkbank daraus macht.
+  // Teil 3: Funde der Expeditionen und der eisernen Truhe, und was die Werkbank daraus macht.
   bruchschluessel: {
     name: 'Zerbrochener Schlüssel', beschreibung: 'Ein schwerer Eisenschlüssel aus einem Nest an den Nordklippen, der Bart ist abgebrochen.',
     herkunft: { art: 'fund' },
@@ -244,7 +244,7 @@ export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];
  */
 export type BeinameDef = Readonly<Record<Geschlecht, string>>;
 
-/** Die Beinamen aus Abenteuern (ADR 0032, vorläufig, abzunehmen). */
+/** Die Beinamen aus Abenteuern (ADR 0032). */
 export const BEINAMEN = {
   sturmgaenger: { maennlich: 'Sturmgänger', weiblich: 'Sturmgängerin' },
   unbeirrt: { maennlich: 'der Unbeirrte', weiblich: 'die Unbeirrte' },

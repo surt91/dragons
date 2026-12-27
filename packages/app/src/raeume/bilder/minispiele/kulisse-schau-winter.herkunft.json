@@ -1,0 +1,21 @@
+{
+  "art": "minispiel-kulisse",
+  "schluessel": "minispiele/kulisse-schau-winter",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (gemini-4-neon-medium über agy)",
+  "werkzeug": "werkzeuge/nano_banana.py",
+  "verfahren": "Bearbeitung des Grundbilds, deckungsgleich; @2x mit werkzeuge/raeume/upscale_2x.py, 1× daraus verkleinert",
+  "beschreibung": "Schauring im Winter",
+  "grundbild": "minispiele/kulisse-schau",
+  "datum": "2026-12-26",
+  "groesse": [
+    1920,
+    1080
+  ],
+  "roh": "input/kulissen-jahreszeit-2026-12-26/kulisse-schau-winter.jpg",
+  "roh_groesse": [
+    1344,
+    756
+  ],
+  "prompt": "Edit the attached picture: repaint the very same scene in winter. This is an overlay-exact edit: keep the camera, framing, crop, horizon line and EVERY built object exactly as it is, at exactly the same position, size, shape and perspective, line for line: the oval sand ring with its curved plough lines, the white wooden fence with every single post, its gate and the pennant garlands hanging on it, the two wooden grandstands with their spectators, the small wooden judges' pavilion with its shingled roof between them, all flags. Tree trunks, the outlines of the hills and the edges of the ground stay in the same places too. Change ONLY season, foliage, ground cover, light and sky: Deep winter. The leafy trees are bare with snow on their branches, some shrubs and trees are snow-covered firs, there are no blossoms and no green leaves anywhere. Snow lies on the hills, the grass, the roof of the pavilion, the grandstand edges and as a thin cap on the fence rails and posts. The sand ring has been cleared and trodden firm: a calm, pale beige-grey sand surface with a little snow swept to its outer edge. Cool, bright winter daylight, pale blue sky with light clouds and a low, soft white sun. The sand ring is where the game is played: keep it calm, even and uncluttered, without strong patterns or high contrast. Same hand-coloured pen drawing technique as the attached picture: warm brown ink outlines, fine hatching, transparent watercolour on cream paper, soft light. No new objects, no additional people, no animals, no dragons, no lettering, no frame."
+}

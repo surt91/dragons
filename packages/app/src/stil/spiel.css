@@ -192,15 +192,16 @@ body.spiel-aktiv {
   text-align: center;
   line-height: 1.05;
   overflow: hidden;
-  hyphens: auto;
-  overflow-wrap: break-word;
   pointer-events: none;
 }
+/* Umbruch, Kürzung und Größe rechnet setzeBeschriftung (geometrie.ts); „…“ hier nur, falls ein Name breiter läuft als geschätzt */
 .raumbuehne .objekt > .beschriftung span {
   max-width: 100%;
-}
-.raumbuehne .objekt > .beschriftung .gross {
-  font-size: 1.35em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-block: 0.15em;
+  margin-block: -0.15em;
 }
 .raumbuehne .objekt > .beschriftung.kreide {
   font-family: var(--schrift-buehne);
@@ -232,9 +233,6 @@ body.spiel-aktiv {
   font-style: italic;
   letter-spacing: 0;
 }
-.raumbuehne .objekt > .beschriftung.druck .gross {
-  font-size: 1.12em;
-}
 
 /* Gravur im Messingschild: dunkel eingeschnitten mit hellem Grat */
 .raumbuehne .objekt > .beschriftung.gravur {
@@ -249,9 +247,6 @@ body.spiel-aktiv {
 .raumbuehne .objekt > .beschriftung.gravur span:not(.gross) {
   font-weight: 600;
   font-style: italic;
-}
-.raumbuehne .objekt > .beschriftung.gravur .gross {
-  font-size: 1.25em;
 }
 
 .raumbuehne.winter .objekt.winterfilter img.bild {
@@ -372,10 +367,34 @@ body.spiel-aktiv {
   white-space: nowrap;
   border: 14px solid transparent;
   border-image: var(--etikett-hell) 62 fill / 14px stretch;
+  background: var(--etikett-grund);
   font: 400 26px/1.1 var(--schrift-titel);
   letter-spacing: 0.03em;
   color: var(--tinte);
   filter: var(--schatten-etikett);
+}
+/* führt zum Ausbau (Räume mit `ausbau`): ein Knopf mit kleinem Hammer */
+.raumbuehne > button.raumtitel {
+  background: none;
+  pointer-events: auto;
+  cursor: var(--zeiger-ansehen);
+}
+.raumbuehne > .raumtitel > .raumtitel-zeichen {
+  margin-left: 0.4em;
+  font-size: 0.85em;
+  color: var(--tinte-leise);
+}
+.raumbuehne.alle-zeigen > button.raumtitel {
+  outline: 3px dashed var(--fokus);
+  outline-offset: 3px;
+}
+.raumbuehne > button.raumtitel:is(.aktiv, :focus-visible) {
+  outline: 3px solid var(--fokus);
+  outline-offset: 3px;
+  filter: var(--schatten-etikett-hoch) brightness(1.05);
+}
+.raumbuehne > button.raumtitel:is(.aktiv, :focus-visible) > .raumtitel-zeichen {
+  color: inherit;
 }
 /* vom Ausweichen gesetzt (Buehne.svelte): linke obere Ecke in Bühnenpixeln */
 .raumbuehne > .raumtitel.gelegt {
@@ -395,50 +414,6 @@ body.spiel-aktiv {
   background: rgb(255 249 226 / 0.9);
   border-left: 3px double var(--rand-rot);
   box-shadow: 0 1px 3px rgb(40 25 10 / 0.4);
-}
-
-/* Pfeile am Rand von Panoramen: Federpfeil auf hellem Papiersaum */
-.raumbuehne > .buehne-pfeil {
-  position: absolute;
-  top: var(--sicht-oben, 0px);
-  bottom: var(--sicht-unten, 0px);
-  width: 70px;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0.6;
-  transition: opacity 0.2s;
-}
-.raumbuehne > .buehne-pfeil::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 40px;
-  height: 52px;
-  margin-top: -26px;
-  background: var(--tinte);
-  filter: drop-shadow(0 0 1.5px #fff6dc) drop-shadow(0 0 3px #fff6dc);
-}
-.raumbuehne > .buehne-pfeil.links {
-  left: var(--sicht-seite, 0px);
-  background: linear-gradient(to right, rgb(30 20 10 / 0.28), transparent);
-}
-.raumbuehne > .buehne-pfeil.links::after {
-  left: 8px;
-  clip-path: polygon(100% 0, 0 50%, 100% 100%, 72% 50%);
-}
-.raumbuehne > .buehne-pfeil.rechts {
-  right: var(--sicht-seite, 0px);
-  background: linear-gradient(to left, rgb(30 20 10 / 0.28), transparent);
-}
-.raumbuehne > .buehne-pfeil.rechts::after {
-  right: 8px;
-  clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
-}
-.raumbuehne > .buehne-pfeil.aktiv {
-  opacity: 1;
-}
-.raumbuehne > .buehne-pfeil.ende {
-  opacity: 0;
 }
 
 .raumbuehne > .blende {
@@ -518,7 +493,8 @@ body.spiel-aktiv {
 
 /* ------------------------------------------------------------------ Namensschilder (Etiketten auf der Bühne) */
 
-.raumbuehne .ebene.schilder > .schild {
+.raumbuehne .ebene.schilder > .schild,
+.raumbuehne > .buehne-pfeil {
   position: absolute;
   transform: translate(-50%, -50%);
   min-width: 150px;
@@ -527,8 +503,9 @@ body.spiel-aktiv {
   white-space: nowrap;
   border: 12px solid transparent;
   border-image: var(--etikett-hell) 62 fill / 12px stretch;
-  background: none;
-  font: 400 21px/1.15 var(--schrift-titel);
+  background: var(--etikett-grund);
+  /* nie unter der Lesegrenze (Buehne.svelte setzt --schrift-mindestens) */
+  font: 400 max(21px, var(--schrift-mindestens, 0px))/1.15 var(--schrift-titel);
   letter-spacing: 0.02em;
   color: var(--tinte);
   filter: var(--schatten-etikett);
@@ -540,7 +517,7 @@ body.spiel-aktiv {
 }
 .raumbuehne .ebene.schilder > .schild small {
   display: block;
-  font: italic 500 15px/1.2 var(--schrift-text);
+  font: italic 500 max(15px, var(--schrift-mindestens, 0px))/1.2 var(--schrift-text);
   color: var(--tinte-leise);
 }
 .raumbuehne .ebene.schilder > .schild.leer {
@@ -553,10 +530,78 @@ body.spiel-aktiv {
 }
 .raumbuehne .ebene.schilder > .schild.warnung {
   border-image-source: var(--etikett-rot);
+  background: var(--etikett-grund-rot);
   color: var(--hell);
 }
 .raumbuehne .ebene.schilder > .schild.warnung small {
   color: var(--hell);
+}
+/* Fähnchen unter dem Namensschild: Leinen mit Schwalbenschwanz an zwei Schnüren, Oberkante auf dem Anker */
+.raumbuehne .ebene.schilder > .schild.faehnchen {
+  --schnur: 13px;
+  --zipfel: 9px;
+  transform: translate(-50%, 0);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 0;
+  max-width: 236px;
+  padding: calc(var(--schnur) + 5px) 14px calc(var(--zipfel) + 4px);
+  border: 0;
+  background: none;
+  white-space: normal;
+  text-wrap: balance;
+  font: 600 max(17px, var(--schrift-mindestens, 0px))/1.15 var(--schrift-text);
+  letter-spacing: 0;
+}
+.raumbuehne .ebene.schilder > .schild.faehnchen::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--schnur) 0 0;
+  background:
+    linear-gradient(var(--rote-tinte), var(--rote-tinte)) 0 0 / 100% 3px no-repeat,
+    linear-gradient(var(--papier-hell), var(--pergament));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--zipfel)), 0 100%);
+}
+.raumbuehne .ebene.schilder > .schild.faehnchen::after {
+  content: '';
+  position: absolute;
+  inset: 0 18% auto;
+  height: var(--schnur);
+  border: solid var(--tinte-leise);
+  border-width: 0 2px;
+}
+/* Pfeile: zum vorigen bzw. nächsten Drachen neben dem Namensschild der Box und am Rand von Panoramen */
+.raumbuehne .ebene.schilder > .schild.pfeil,
+.raumbuehne > .buehne-pfeil {
+  min-width: 0;
+  padding: 2px 8px;
+  font-size: max(26px, var(--schrift-mindestens, 0px));
+}
+/* Rand von Panoramen: leise, bis der Zeiger den Rand erreicht; am Ende des Raums weg. Ganz unten am Boden, unterhalb
+   aller Drachenköpfe und Schilder (am tiefsten hängen die der Anlagen auf dem Trainingsplatz), und unter der Einlage
+   (ihre Leiste deckt sie zu) */
+.raumbuehne > .buehne-pfeil {
+  bottom: calc(10px + var(--sicht-unten, 0px));
+  z-index: 4;
+  transform: none;
+  pointer-events: auto;
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+.raumbuehne > .buehne-pfeil.links {
+  left: calc(4px + var(--sicht-seite, 0px));
+}
+.raumbuehne > .buehne-pfeil.rechts {
+  right: calc(4px + var(--sicht-seite, 0px));
+}
+.raumbuehne > .buehne-pfeil.aktiv {
+  opacity: 1;
+  filter: var(--schatten-etikett-hoch) brightness(1.05);
+}
+.raumbuehne > .buehne-pfeil.ende {
+  pointer-events: none;
+  opacity: 0;
 }
 .raumbuehne .ebene.schilder > .schild.aktiv,
 .raumbuehne .ebene.schilder > .schild:focus-visible {
@@ -582,7 +627,7 @@ body.spiel-aktiv {
 .raumbuehne .schild .rosette.gold { background: radial-gradient(circle at 35% 30%, #fff1b0, #e2b23c 55%, #8a5c10); box-shadow: 0 0 0 3px #2c6a3a, 0 2px 3px rgb(0 0 0 / 0.5); }
 .raumbuehne .schild .rosette.silber { background: radial-gradient(circle at 35% 30%, #fff, #c4ccd4 55%, #6a737c); }
 .raumbuehne .schild .rosette.bronze { background: radial-gradient(circle at 35% 30%, #ffd9b0, #c07a3c 55%, #6a3a14); box-shadow: 0 0 0 3px #8a2c2c, 0 2px 3px rgb(0 0 0 / 0.5); }
-.raumbuehne .schild .rosetten .mehr { font: 700 15px var(--schrift-text); color: #fff6dc; text-shadow: 0 1px 2px #000; }
+.raumbuehne .schild .rosetten .mehr { font: 700 max(15px, var(--schrift-mindestens, 0px)) var(--schrift-text); color: #fff6dc; text-shadow: 0 1px 2px #000; }
 
 /* ------------------------------------------------------------------ Hotspot-Liste (Tastatur, Bildschirmleser) */
 
@@ -612,13 +657,12 @@ body.spiel-aktiv {
 /* ------------------------------------------------------------------ Leiste: Marmorpapier mit Etiketten */
 
 .spielleiste {
+  /* Höhe der Etiketten; das zweizeilige Datum ist mit Rand etwas höher und bestimmt die Höhe der Leiste */
+  --leisten-etikett: 3.1rem;
   position: relative;
   z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 4rem;
-  padding: 0.35rem 0.8rem;
+  /* Stufen der Leiste (unten) rechnen in rem: So zählen Schriftfaktor und große Bildschirme von selbst mit */
+  container: leiste / inline-size;
   color: var(--tinte);
   background: #6b5a44 var(--papier-marmor) 0 0 / 320px;
   border-top: 6px solid transparent;
@@ -626,6 +670,15 @@ body.spiel-aktiv {
   box-shadow: 0 -3px 7px rgb(30 18 6 / 0.55), inset 0 1px 0 rgb(214 178 96 / 0.9);
   font-family: var(--schrift-text);
   font-size: 1rem;
+}
+:where(.spielleiste) .leisten-reihe {
+  display: flex;
+  /* Reicht der Platz trotz der Stufen unten nicht (sehr viel Gold), bricht sie um, statt Knöpfe abzuschneiden */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.55rem;
+  min-height: 4rem;
+  padding: 0.35rem 0.8rem;
 }
 :where(.spielleiste) .leiste-gruppe {
   display: flex;
@@ -640,8 +693,10 @@ body.spiel-aktiv {
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  min-height: 2.65rem;
-  border: 11px solid transparent;
+  min-height: var(--leisten-etikett);
+  /* Seitlich reicht der Inhalt etwas in die gemalte Kante (11px): Das spart den Platz für die Ortsnamen */
+  border: solid transparent;
+  border-width: 11px 8px;
   border-image: var(--etikett-hell) 62 fill / 11px stretch;
   background: none;
   color: var(--tinte);
@@ -653,19 +708,41 @@ body.spiel-aktiv {
   font-weight: 700;
   font-variant-numeric: tabular-nums lining-nums;
 }
-:where(.spielleiste) .statuszeile {
+/* Platz der Statuszeile: Sie gibt ab, was die Ortsnamen brauchen */
+:where(.spielleiste) .statusplatz {
+  position: relative;
   flex: 1;
-  min-width: 8rem;
+  min-width: 7rem;
+  height: var(--leisten-etikett);
+}
+:where(.spielleiste) .statuszeile {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  min-height: 100%;
   justify-content: flex-start;
-  padding: 0 0.4rem;
-  overflow: hidden;
+  /* zwei Zeilen: Die Schrift reicht näher an den Rand als die gemalte Kante breit ist */
+  border-width: 7px 10px;
+  padding: 0 0.2rem;
   font-style: italic;
-  font-size: 1.04rem;
+  font-size: 1rem;
+  line-height: 1.1;
+  text-align: left;
 }
 :where(.spielleiste) .statuszeile span {
+  display: -webkit-box;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* Überfahrenes steht ganz da und wächst nach oben; der Zeiger geht hindurch, sonst flackerte es am unteren Bühnenrand */
+:where(.spielleiste) .statuszeile.ganz {
+  pointer-events: none;
+}
+:where(.spielleiste) .statuszeile.ganz span {
+  display: block;
 }
 :where(.spielleiste) .leistenknopf {
   min-width: 2.65rem;
@@ -698,13 +775,20 @@ body.spiel-aktiv {
   filter: var(--schatten-etikett-flach) brightness(0.93);
 }
 :where(.spielleiste) .leistenknopf:disabled,
-:where(.spielleiste) .leistenknopf[aria-disabled='true'] {
+:where(.spielleiste) :is(.leistenknopf, .tage-knopf)[aria-disabled='true'] {
   color: var(--tinte-leise);
   filter: grayscale(0.6) opacity(0.72);
   cursor: var(--zeiger-gesperrt);
 }
 :where(.spielleiste) .leistenknopf.leise {
   color: var(--tinte);
+}
+/* Symbol mit Namen (Zurück, Orte, „1 Woche“): nebeneinander, bei weniger Platz untereinander (unten) */
+:where(.spielleiste) .leistenknopf.namensknopf {
+  gap: 0.25rem;
+  border-image-width: 8px;
+  padding: 0 0.1rem;
+  font-size: 0.95rem;
 }
 :where(.spielleiste) .leistenknopf.woche {
   border-image-source: var(--etikett-rot);
@@ -767,40 +851,42 @@ body.spiel-aktiv {
   font-weight: 500;
   color: var(--tinte-leise);
 }
-/* Was weicht, wenn die Leiste zu voll wird (EB Garamond und IM Fell English sind breiter als die alte Schrift):
-   1. Ortsnamen der Schnellnavigation, 2. die zweite Zeile des Datums; zuletzt bricht die Leiste um, die Statuszeile
-   steht dann oben. Mit großer Schrift greift jede Stufe früher. */
-@media (max-width: 1950px) {
-  .spielleiste .nav-text { display: none; }
-}
-@media (max-width: 1180px) {
-  .spielleiste .leiste-feld.zweizeilig small { display: none; }
-}
-@media (max-width: 2300px) {
-  :root[data-schrift='gross'] .spielleiste .nav-text { display: none; }
-}
-@media (max-width: 1400px) {
-  :root:not([data-schrift='gross']) .spielleiste .statuszeile {
-    font-size: 0.92rem;
+/* Was weicht, wenn die Leiste zu voll wird: 1. die Zahl neben den Rauten der besonderen Tage, 2. rücken die Namen unter
+   die Symbole (weg fallen sie nie), 3. entfällt die zweite Zeile des Datums; zuletzt bekommt die
+   Statuszeile eine eigene Zeile oben. Ohne große Schrift sind 100rem = 1600 px. */
+@container leiste (width < 112rem) {
+  .spielleiste .tage-zahl {
+    display: none;
   }
-  :root[data-schrift='gross'] .spielleiste .leiste-feld.zweizeilig small { display: none; }
 }
-@media (max-width: 1100px) {
-  .spielleiste {
-    flex-wrap: wrap;
+@container leiste (width < 100rem) {
+  .spielleiste .namensknopf {
+    flex-direction: column;
+    gap: 0.05rem;
+    border-width: 5px 8px 7px;
+    padding: 0;
   }
-  .spielleiste .statuszeile {
+  .spielleiste .leisten-name {
+    font: 600 0.78rem/1 var(--schrift-text);
+  }
+  .spielleiste .leisten-zeichen {
+    height: 1.2rem;
+    line-height: 1.2rem;
+  }
+}
+@container leiste (width < 78rem) {
+  .spielleiste .leiste-feld.zweizeilig small {
+    display: none;
+  }
+}
+@container leiste (width < 75rem) {
+  .spielleiste .leisten-reihe {
+    --leisten-etikett: 2.9rem;
+  }
+  .spielleiste .statusplatz {
     order: -1;
     flex-basis: 100%;
-  }
-}
-@media (max-width: 1300px) {
-  :root[data-schrift='gross'] .spielleiste {
-    flex-wrap: wrap;
-  }
-  :root[data-schrift='gross'] .spielleiste .statuszeile {
-    order: -1;
-    flex-basis: 100%;
+    height: 2.4rem;
   }
 }
 
@@ -819,9 +905,51 @@ body.spiel-aktiv {
   cursor: var(--zeiger-pfeil);
   font-size: clamp(1.03rem, 0.7rem + 0.42vw, 1.2rem);
 }
+.fensterschicht[hidden] {
+  display: none;
+}
+/* Eine Spielbühne füllt den Bildschirm (`oberflaeche.buehneFuellt`, ADR 0058): Die Schicht liegt auch über der Leiste, vom
+   Fenster bleibt nur das Schließkreuz, das im oberen Band der Bühne sitzt (Spielbuehne.svelte) */
+.fensterschicht.fuellend {
+  position: fixed;
+  z-index: 30;
+  padding: 0;
+  background: var(--buehnenfuellung);
+}
+.fensterschicht.fuellend > .fenster {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+.fensterschicht.fuellend > .fenster::before {
+  display: none;
+}
+.fensterschicht.fuellend .fenster-kopf {
+  position: absolute;
+  inset: 0 0 auto auto;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+}
+.fensterschicht.fuellend .schliessen {
+  right: var(--a3);
+  top: 0.4rem;
+}
+.fensterschicht.fuellend .fenster-koerper {
+  margin: 0;
+  padding: 0;
+}
 
 .fenster {
   --fenster-breite: 46rem;
+  --kreuz-groesse: 2.2rem;
+  /* Papier des Fensters als Hintergrund, für alles, was Inhalt zudeckt; jede Fensterart setzt ihres */
+  --fenstergrund: var(--papier);
+  /* Verlauf an der Unterkante scrollender Bereiche: nur die unterste Zeile wird blass */
+  --verlaufshoehe: 1.2lh;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -877,6 +1005,11 @@ body.spiel-aktiv {
   font-size: 0.94em;
   color: var(--tinte-leise);
 }
+/* Knöpfe neben dem Titel (Steckbrief: voriger und nächster Drache) */
+.fenster-kopf > .titelknoepfe {
+  display: flex;
+  gap: var(--a2);
+}
 /* Schließen: Tintenkreis auf Papier, über der Ecke des Fensters */
 .fenster .schliessen {
   position: absolute;
@@ -885,8 +1018,8 @@ body.spiel-aktiv {
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: var(--kreuz-groesse);
+  height: var(--kreuz-groesse);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -895,6 +1028,10 @@ body.spiel-aktiv {
   color: var(--tinte);
   font: 400 1.5rem/1 var(--schrift-titel);
   cursor: var(--zeiger-benutzen);
+}
+.fenster .schliessen > span {
+  /* Das Malzeichen steht in der Schrift über der Mitte seiner Zeile */
+  translate: 0 0.1em;
 }
 .fenster .schliessen:hover {
   background: #fffaf0;
@@ -921,11 +1058,37 @@ body.spiel-aktiv {
   scrollbar-width: thin;
   scrollbar-color: rgb(110 76 40 / 0.65) rgb(110 76 40 / 0.08);
 }
-/* Scrollt der Inhalt, wird die Bildlaufleiste kräftiger; der Körper endet über einer ganzen Zeile, darunter steht
-   „weiter unten ▾“ (Fenster.svelte, schnittkante.ts) */
+/* Was angesprungen wird (Tastatur), bleibt nicht unter dem Verlauf an der Unterkante liegen */
+.fenster-koerper,
+.buchseite-fluss {
+  scroll-padding-bottom: var(--verlaufshoehe);
+}
+/* Scrollt der Inhalt, wird die Bildlaufleiste kräftiger und darunter steht „weiter unten ▾“ (Schnittrand.svelte) */
 .fenster-koerper.mehr-unten,
 .fenster-koerper.mehr-oben {
   scrollbar-color: rgb(110 76 40 / 0.9) rgb(110 76 40 / 0.14);
+}
+/* Unteres Ende, solange Inhalt folgt (Schnittrand.svelte): Verlauf ins Papier über die ganze Breite. Steht hinter dem
+   Scrollbereich und ragt ohne eigenen Platz über dessen Unterkante hinauf, links bis über seinen Innenabstand, rechts bis
+   an die Bildlaufleiste; über den Bildern im Inhalt (Drachenbilder bis z-index 2), im Buch unter dem Falz (::after,
+   gleiche Ebene, später im Baum). Fängt keine Zeiger ab: Klick und Mausrad gehen an den Inhalt. */
+.schnitt-verlauf {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  height: var(--verlaufshoehe);
+  margin: calc(-1 * var(--verlaufshoehe)) 0 0 -0.65rem;
+  background: var(--fenstergrund);
+  mask-image: linear-gradient(transparent, #000 90%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.schnitt-verlauf.sichtbar {
+  opacity: 1;
+}
+.buchseite > .schnitt-verlauf {
+  margin-inline: -0.35rem 0.35rem;
 }
 .mehr-hinweis {
   flex: none;
@@ -944,6 +1107,10 @@ body.spiel-aktiv {
 }
 .fenster.voll .fenster-koerper {
   flex: 1 1 auto;
+}
+/* Unter der Frage „Entwurf verwerfen?“ ruht das Fenster */
+.fenster-koerper[inert] {
+  opacity: 0.5;
 }
 .fenster-koerper.mit-portraet {
   display: grid;
@@ -1009,6 +1176,7 @@ body.spiel-aktiv {
 
 /* ---- Pergament: Urkunden und Briefe, keine Lineatur, ruhiger Satz */
 .fenster.pergament {
+  --fenstergrund: var(--pergament);
   border: 34px solid transparent;
   border-image: var(--papier-pergament) 80 fill / 34px stretch;
   padding: 0.1rem 1rem 0;
@@ -1028,12 +1196,13 @@ body.spiel-aktiv {
    teilen sich dieselbe Seitenfläche; der Inhalt läuft in zwei Spalten mit Bundsteg um den Falz (--steg je Seite).
    Geprüft in der Oberflächenprüfung (pruefung/oberflaeche/messen.ts): Kein Inhaltskasten schneidet die Mittellinie. */
 .fenster.buch {
+  --fenstergrund: var(--papier-hell) var(--koernung);
   --steg: 1.7rem;
   --rand-aussen: 1.5rem;
   --register: 0rem;
   border: 14px solid transparent;
   border-image: var(--papier-leinen) 60 / 14px round;
-  background: var(--papier-hell) var(--koernung);
+  background: var(--fenstergrund);
   background-clip: padding-box;
   padding: 0.55rem var(--register) 0.2rem var(--rand-aussen);
   box-shadow: inset 0 0 0 1px rgb(60 40 20 / 0.5), inset 0 0 26px rgb(150 110 50 / 0.22);
@@ -1085,9 +1254,21 @@ body.spiel-aktiv {
 }
 .fenster.buch .fenster-kopf > h2 {
   grid-column: 1;
+  /* auch mit Fokus: Runde Ecken bögen die Enden der Doppellinie nach oben */
+  border-radius: 0;
 }
 .fenster.buch .fenster-kopf > .untertitel {
   grid-column: 2;
+}
+/* am Ende der linken Seite, über deren Doppellinie; der Titel bricht davor um */
+.fenster.buch .fenster-kopf > .titelknoepfe {
+  grid-area: 1 / 1;
+  justify-self: end;
+  padding-bottom: 0.55rem;
+}
+.fenster.buch .fenster-kopf:has(> .titelknoepfe > button) > h2 {
+  grid-row: 1;
+  padding-right: 5.4rem;
 }
 .fenster.buch .fenster-kopf:not(:has(.untertitel))::after {
   content: '';
@@ -1100,26 +1281,6 @@ body.spiel-aktiv {
   margin-inline: -0.65rem;
   padding: 0.7rem 0.65rem 0.6rem;
   scrollbar-gutter: stable both-edges;
-}
-/* Abdeckung je Seite bzw. Spalte (schnittkante.ts, Lage und Höhe aus Fenster.svelte): Papier über dem Rest unter der
-   Schnittkante der Spalte, unten an der Sicht angeheftet und über den Bildern im Inhalt (Drachenbilder bis z-index 2);
-   fängt auch die Zeiger ab, damit nichts Verdecktes angeklickt wird. Im Buch liegt der Falz (::after, gleiche Ebene,
-   später im Baum) darüber. Steht unter dem Fensterkörper beider Arten (Innenabstand unten 0.6rem, seitlich 0.65rem). */
-.schnitt-abdeckung {
-  position: sticky;
-  z-index: 4;
-  bottom: -0.6rem;
-  height: 0;
-  margin-inline: -0.65rem;
-}
-.schnitt-abdeckung > span {
-  position: absolute;
-  bottom: 0;
-  background: var(--papier-hell) var(--koernung);
-}
-/* Blatt: Grundton des Geschäftspapiers ohne Körnung (das Blatt selbst ist glatt) */
-.fenster.blatt .schnitt-abdeckung > span {
-  background: var(--papier);
 }
 /* Inhalt in zwei Spalten, jede auf ihrer Seite */
 .fenster.buch .fenster-inhalt {
@@ -1155,6 +1316,26 @@ body.spiel-aktiv {
 .fenster.buch .fenster-fuss {
   padding-left: calc(50% + var(--steg));
   border-top: 0;
+}
+/* Fuß über beide Seiten: je Seite eine Gruppe von Knöpfen, die rechte am Außenrand (SteckbriefFuss.svelte) */
+.fenster.buch .fenster-fuss:has(> .fussseiten) {
+  padding-left: 0;
+}
+.fussseiten {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(2 * var(--steg));
+  align-items: end;
+}
+.fussseiten > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--a2);
+  align-items: center;
+}
+.fussseiten > div:last-child {
+  justify-content: flex-end;
 }
 
 /* Minispiel im Fenster (MinispielFenster.svelte): Der Inhalt ist mindestens so hoch wie der Körper, damit das laufende
@@ -1210,8 +1391,9 @@ body.spiel-aktiv {
    Seitenrand (Auftraggeber: „kürzer machen und ein Symbol statt Text“). In der Mulde liegt das Papier der Seiten
    darunter frei (dunkler, mit Schatten an der Schnittkante), darauf das Symbol des Abschnitts. Die Mulden sind
    gestaffelt, spätere greifen tiefer in den Block. Der gewählte Abschnitt liegt aufgeschlagen obenauf: unversehrter
-   Rand, das Symbol in roter Tinte. Der Name steht als aria-label, als Zettel beim Zeigen oder Fokussieren und in der
-   Statuszeile (Register.svelte); sichtbar als Überschrift im Kopf des Fensters. */
+   Rand, Symbol und Name in roter Tinte, der Name hochkant wie auf einem Buchrücken, damit das Register schmal bleibt.
+   Die übrigen Namen stehen als aria-label, als Zettel beim Zeigen oder Fokussieren und in der Statuszeile
+   (Register.svelte). */
 .fenster.buch .daumenregister {
   position: absolute;
   right: 0;
@@ -1220,7 +1402,7 @@ body.spiel-aktiv {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.5rem;
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
   border: 0;
@@ -1269,13 +1451,27 @@ body.spiel-aktiv {
   background: none;
   box-shadow: none;
   color: var(--rote-tinte);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--a1);
+  height: auto;
+  padding: 0.35rem 0;
+}
+.fenster.buch .daumenregister button[aria-selected='true'] .register-name {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  writing-mode: vertical-rl;
+  font: 400 var(--groesse-klein) / 1.2 var(--schrift-text);
 }
 .fenster.buch .daumenregister button:focus-visible {
   outline: 3px solid var(--fokus);
   outline-offset: -3px;
 }
-/* Zettel mit dem Namen beim Zeigen und Fokussieren, links neben der Mulde */
-.fenster.buch .daumenregister button::after {
+/* Zettel mit dem Namen beim Zeigen und Fokussieren, links neben der Mulde; der gewählte Name steht schon da */
+.fenster.buch .daumenregister button:not([aria-selected='true'])::after {
   content: attr(data-name);
   position: absolute;
   right: calc(100% + 0.35rem);
@@ -1442,6 +1638,7 @@ table.tabelle tr.eigen {
 }
 /* amtlich: glattes, helles Briefpapier mit gedrucktem Kopf (Siegel, Absender, Doppellinie), ruhiger Satz */
 .fenster.pergament.amtlich {
+  --fenstergrund: var(--papier);
   border-width: 22px;
   border-image: var(--papier-blatt) 44 fill / 22px stretch;
   padding: 0.5rem 1.6rem 0.1rem;
@@ -1485,23 +1682,9 @@ table.tabelle tr.eigen {
 .fenster.amtlich .fenster-fuss {
   border-top: 1px solid var(--rand-rot);
 }
-/* Alltagspost: schlichtes Pergament ohne Kopf, verschlossen mit Wachssiegel am Fuß */
-.fenster.alltag .fenster-fuss {
+/* Alltagspost: schlichtes Pergament ohne Kopf; gesiegelte Briefe (Festkomitee, Rivalen) halten links im Fuß Platz fürs Wachs */
+.fenster.alltag.gesiegelt .fenster-fuss {
   position: relative;
   min-height: 4rem;
   padding-left: 4.4rem;
-}
-.fenster.alltag .fenster-fuss::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -0.5rem;
-  width: 3.6rem;
-  height: 5rem;
-  background: var(--siegel-rot) center top / contain no-repeat;
-  pointer-events: none;
-}
-/* Brief mit eigenem Siegel (Rivalen): BriefFenster setzt es selbst an dieselbe Stelle */
-.fenster.alltag.eigenes-siegel .fenster-fuss::before {
-  content: none;
 }

@@ -47,7 +47,7 @@ export type RezeptDef = RezeptBasis & (
   | { readonly esse: true; readonly ergebnis: { readonly art: 'bannstueck'; readonly fundstueck: FundstueckId } }
 );
 
-/** Die Rezepte (vorläufig, abzunehmen). */
+/** Die Rezepte. */
 export const REZEPTE = {
   schluessel: {
     name: 'Den Schlüssel schmieden',

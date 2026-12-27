@@ -34,6 +34,8 @@
   const art = $derived(artWahl && arten.includes(artWahl) ? artWahl : arten[0]);
   const hier = $derived(fortschritt.filter((f) => f.art === art));
   const inReichweite = $derived(hier.filter((f) => !f.anerkannt && (f.tiere.length > 0 || f.traeger > 0 || f.inzuchtZuHoch.length > 0)));
+  /** Nur eine einzelne mögliche Anmeldung ist die Haupthandlung. */
+  const eineBereit = $derived(inReichweite.filter((f) => f.bereit).length === 1);
   const weitere = $derived(hier.filter((f) => !f.anerkannt && !inReichweite.includes(f)));
   const anerkannt = $derived(alleAnerkannt.filter((f) => f.art === art));
   let namen = $state<Record<string, string>>({});
@@ -82,7 +84,7 @@
         {/each}
       </ul>
       {#each anerkannt.filter((f) => f.id === urkunde) as f (f.id)}
-        <Urkunde aussteller="Züchterverband · {datumText(f.woche)}">
+        <Urkunde aussteller="Verband der Drachenzüchter · {datumText(f.woche)}">
           <p>Der Verband erkennt an den Farbschlag</p>
           <p class="gross">„{f.name}“</p>
           <p>des {genitiv(f.art)} – {f.auspraegung} –,<br />gezüchtet vom Gestüt {s.gestuet.name}.</p>
@@ -114,7 +116,7 @@
               <input type="text" minlength={FARBSCHLAG.nameMin} maxlength={FARBSCHLAG.nameMax} value={namen[schluessel(f)] ?? ''} oninput={(e) => (namen[schluessel(f)] = e.currentTarget.value)} placeholder="Aschenhorster Mondweiß" />
             </label>
             <span class="anmelden">
-              <Aktionsknopf grund={pruefeFarbschlag(s, { art: f.art, locus: f.locus, allel: f.allel, name: name(f) })} onclick={() => anmelden(f)}>Beim Verband anmelden</Aktionsknopf>
+              <Aktionsknopf art={eineBereit ? '' : 'leise'} grund={pruefeFarbschlag(s, { art: f.art, locus: f.locus, allel: f.allel, name: name(f) })} onclick={() => anmelden(f)}>Beim Verband anmelden</Aktionsknopf>
               <span class="klein leise">Prüfgebühr {formatGold(FARBSCHLAG.gebuehr)}</span>
             </span>
           {/if}
@@ -128,7 +130,7 @@
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch' })}><Piktogramm name="buch" /> Zuchtbuch</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'standardtafel', ...(art ? { artId: art } : {}) })}>Standardtafel</button>
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

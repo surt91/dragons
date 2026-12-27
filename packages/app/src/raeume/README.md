@@ -73,14 +73,17 @@ Namensschild. Jeder Drache schaut mit Hals und Kopf über seine Tür (`DrachenOb
   Prioritätsmasken und kein Ausschnitt der Bühne.
 - **Darstellung:** `drachenbilder.ts` holt das Bild aus der Papierfigur (`figurBoxtuerSchritte(figur, { variante,
   massstab, kauStufe, tuerHoehe })` → `BoxtuerBild` mit `tuerkante`, `halsBreite` und beim Fressen `schnauze`).
-- **An der Tür** (alles gemalt): Namensschild `stall/namensschild` mit Gravur (Name, Art; ohne Namen Kennzeichen und
-  „Namen geben“), bis zu drei Rosetten der Titel (`requisiten/rosette-<gold|silber|bronze>`, ohne Bodenschatten),
-  Trog außen an der Halbtür mit dem Futter laut Plan (`stall/tuertrog-<futter>`). Eine **freie Box** bleibt dunkel und
-  leer – kein Schild, kein Trog; die Tür nennt „Freie Box“.
+- **An der Tür** (alles gemalt): Namensschild `stall/namensschild` mit Gravur (nur der Name; ohne Namen „Namen
+  geben“), darunter höchstens ein **Fähnchen** (`Schild` mit `art: 'faehnchen'`, Stoff im Stil) mit Piktogramm und Text:
+  unterwegs vor geschont vor Ehrentitel, sonst keines (Auftraggeber 2026-12-26); bis zu drei Rosetten der Titel (`requisiten/rosette-<gold|silber|bronze>`, ohne Bodenschatten),
+  Trog außen an der Halbtür mit dem Futter laut Plan (`stall/tuertrog-<futter>`). Eine **freie Box** ist leer –
+  kein Schild, kein Trog; die Tür nennt „Freie Box“.
+- **Inneres der Boxen:** dunkle Bretterwand mit Balken und Stroh, je Stallstufe eines für alle Boxen, fest im Raumbild
+  (`werkzeuge/raeume/boxinneres.py`); so malt es der Raumumbau der Künstlerin mit.
 - **Notunterbringung:** Strohlager und Drache im Gang, gemaltes Warnschild `stall/warnschild` an der linken Stirnwand
-  (Tinte: „Notunterbringung“, „n Tiere ohne Box“), die Zahl steht auch im Raumtitel.
+  (Tinte: „n Tiere ohne Box“; „Notunterbringung“ nennt der Hinweistext), die Zahl steht auch im Raumtitel.
 - **Klick:** Drache oder Tür → Boxansicht; Schild → Steckbrief bzw. Namen geben; Rosette → Steckbrief; Trog →
-  Futterplan; Schiefertafel → Plan der Jahreszeit; Warnschild → Ausbau.
+  Futterplan; Schiefertafel → Plan der Jahreszeit; Warnschild → Ausbau. Der Raumtitel öffnet in Stall, Bruthaus, Labor und Kontor den Ausbau des Gebäudes (`RaumDef.ausbau`).
 
 ### Orte der neuen Fenster (Langzeit-Slice, ohne neue Bilder)
 
@@ -88,8 +91,9 @@ Bis neue Raumbilder entstehen, sitzen die neuen Fenster an vorhandenen gemalten 
 
 | Fenster | Ort |
 |---|---|
-| Plan der Jahreszeit | Schiefertafel im Stall (Kreide: Jahreszeit, vergebene Schwerpunkte, übrige besondere Tage), Wandkalender im Kontor, Leiste (Rauten der besonderen Tage), Boxansicht |
-| Zuwendung, besondere Tage | Boxansicht: Bürste (Pflegen), Ball (Spielen, Ausflug), Sattel (Training, Technik üben) |
+| Plan der Jahreszeit | Schiefertafel im Stall (Kreide: Jahreszeit, vergebene Schwerpunkte, übrige besondere Tage), Wandkalender im Kontor, Leiste (Rauten der besonderen Tage) |
+| Zuwendung | Boxansicht: Drache, Bürste (Pflegen), Ball (Spielen, Ausflug) |
+| Ausflug, Technik üben | Plan der Jahreszeit („Ausflug …“, „Technik …“ je Drache); Boxansicht: Ball (Ausflug, über die Zuwendung), Sattel (Technik üben) |
 | Anschlagbrett, Startaussicht, Ergebnisse | Anschlagbrett in der Stadt (Aushänge: nächster und übernächster Festtag) |
 | Standardtafel | grüne Tafel im Kontor (Fläche `standardtafel`), Verbandshaus in der Stadt (Gespräch, siehe unten) |
 | Verbandshaus | Fläche `verbandshaus` in der Stadt → Gespräch mit der Schreiberin (gemaltes Porträt `portraets/verband`): Deckkatalog, Farbschläge, Standardtafel, Register des Zuchtbuchs |
@@ -98,11 +102,12 @@ Bis neue Raumbilder entstehen, sitzen die neuen Fenster an vorhandenen gemalten 
 | Zuchtbuch | Buch auf dem Schreibtisch im Kontor (Anker `zuchtbuch`, gemaltes Buch `requisiten/lebensbuch`, bis ein eigenes Bild kommt), Archivregal im Labor (ersetzt das Stammbaum-Fenster), Taste Z, Schlupfbrief, Steckbrief |
 | Ei-Fenster (Vergleich des Geleges) | Eier in Nest und Eierkiste; nach einer Verpaarung öffnet es sich von selbst |
 | Kinderstube | Schild an der rechten Wand des Bruthauses (Anker `kinderstube`) und die Jungtiere selbst rechts zwischen Thermometer, Nestern und Pult (Anker `kinderstube-1` an der Rückwand, im Brutgewölbe `kinderstube-2` davor; mit Tiefe, Raumklasse `brut`; das Pult ist Prioritätsmaske); Klick → Entscheidung. Vorführstand mit zwei Jungtieren: `?demo=jungtiere` |
+| Codex | rechtes Bücherregal im Labor (Fläche `codex`; in Stufe 1 das obere Wandbord, das untere mit den Gerätebüchern öffnet die Labortafel), Knopf an der Labortafel, Menü |
 | Knochenleuchte, Musterlinse, Skelettspiegel | Labor, gezeichnete Platzhalter auf den Tischen (Anker `knochenleuchte`, `musterlinse`, `skelettspiegel`; je Stufe geprüft: frei von Anatomietafel, Fenstern und den übrigen Geräten, siehe `test/raeume.test.ts`), bis `labor/<gerät>` im Manifest liegt |
 | Halt, Jahreswertung, Bindungsmoment | nur als Fenster (Leiste, Menü, Tasten A und J) |
 | Handbuch (ADR 0016) | oberes Drittel der Fläche `regal` im Kontor (`regalTeilen` in `kontor.ts`; darunter Zuchtnotizbuch und Ahnengalerie), Menü, Taste B |
 | Abenteuerbuch (ADR 0024) | über die Wandkarte im Kontor (gemeinsamer Zugang mit Neu-Hinweis), Menü, Taste E |
-| Wandkarte groß (ADR 0024) | Fläche `wandkarte` im Kontor (früher direkt in die Stadt; die Stadt ist jetzt auf der Karte), Menü; Kartenbild `kontor/karte` gemalt ohne Schrift (die App beschriftet die bekannten Ziele) |
+| Wandkarte groß (ADR 0024) | Fläche `wandkarte` im Kontor (früher direkt in die Stadt; die Stadt ist jetzt auf der Karte), Menü; Kartenbild `kontor/karte` gemalt ohne Schrift (die App beschriftet die Ausflugsziele, auch noch nicht besuchte) |
 | Probe im Ausflug (ADR 0024) | aus der Szene des Ausflugs („Selbst spielen“ bzw. „Selbst lesen“); `?ausflug=<Drache>:<Ziel>` beginnt für Aufnahmen einen Ausflug beim Laden |
 | Pinnwand, Aktenschrank, Dossier (ADR 0030) | Arbeitswand im Kontor an der Stelle des früheren Schranks (Flächen `pinnwand`, `aktenschrank`; gemalte Zettel `kontor/zettel-<form>` an den Ankern `zettel-1…7`, rote Nadel `kontor/nadel-neu`), Menü; das Dossier auch aus Rangliste, Anschlagbrett, Brief und Jahreswertung; Vorführstand `?demo=kontor` |
 
@@ -153,7 +158,7 @@ Schlüssel = Pfad ohne Endung relativ zu `bilder/` (z. B. `stall/stall-1`). Feld
 | Requisite | Bilder | Dynamik (Felder von `BildObjekt`) |
 |---|---|---|
 | Schiefertafel im Stall (Plan der Jahreszeit) | `stall/schiefertafel` | `beschriftung` in Kreide (`schrift: 'kreide'`) auf der leeren Tafel |
-| Namensschild an der Box (Stall, Boxansicht) | `stall/namensschild` | `beschriftung` in Gravur (`'gravur'`): Name und Art auf der leeren Messingplatte |
+| Namensschild an der Box (Stall, Boxansicht) | `stall/namensschild` | `beschriftung` in Gravur (`'gravur'`) auf der leeren Messingplatte: im Stall nur der Name, in der Box Name und Bindung |
 | Warnschild der Notunterbringung | `stall/warnschild` | `beschriftung` in Tinte; nur bei Tieren ohne Box |
 | Trog an der Boxtür | `stall/tuertrog-<leer\|hammel\|fisch\|kohle\|erz\|beeren>` | Variante nach dem Futter laut Plan |
 | Aushänge am Anschlagbrett | `stadt/aushang-schau`, `stadt/aushang-rennen` | `beschriftung` im Holzschnitt-Druck (`'druck'`), leicht gedreht; das Brett ist im Hintergrund leer gemalt |
@@ -162,7 +167,7 @@ Schlüssel = Pfad ohne Endung relativ zu `bilder/` (z. B. `stall/stall-1`). Feld
 | Feuer im Bruthaus | `bruthaus/flammen-<schwach\|mittel\|stark>` (+ `-2`, `-3`) | Stärke nach dem Temperaturdrittel; `flackern`: weitere Einzelbilder blenden weich darüber (bei „wenig Bewegung“ ruhig) |
 | Thermometer | `bruthaus/thermometer-leer` + `-voll` (deckungsgleich) | `fuellung`: die gemalte Säule ist bis zur Temperatur sichtbar |
 
-`Beschriftung`: Fläche in Bildanteilen (`flaeche: [u0, v0, u1, v1]`), Zeilen (`gross`, `groesse`), Schrift (`kreide`, `tinte`, `druck`, `gravur` – alle aus Fraunces) und Drehung. Die Schriftgröße folgt der Fläche und der längsten Zeile (`beschriftungGroesse`), lange Namen brechen nicht um. Bild-Objekte mit `schattenEbene: false` zeichnen die Schatten-Ebene ihres Ebenenpaars nicht (Rosetten an der Tür).
+`Beschriftung`: Fläche in Bildanteilen (`flaeche: [u0, v0, u1, v1]`), Zeilen (`gross`, `groesse`), Schrift (`kreide`, `tinte`, `druck`, `gravur` – alle aus Fraunces) und Drehung. Die Schriftgröße folgt der Fläche und der längsten Zeile, unterschreitet aber nie die **Lesegrenze** von 12 CSS-Pixeln (`LESEGRENZE`, `setzeBeschriftung` in `geometrie.ts`): Reicht der Platz nicht, wird umbrochen, gekürzt („…“) oder die letzte Zeile entfällt; der Hinweistext nennt alles. HTML-Schilder halten dieselbe Grenze über `--schrift-mindestens` (`spiel.css`). Ausnahme nur mit `zierschrift: true` (Aushänge der Stadt, zu klein für lesbare Schrift). Bild-Objekte mit `schattenEbene: false` zeichnen die Schatten-Ebene ihres Ebenenpaars nicht (Rosetten an der Tür).
 
 ## Raumbeschreibung: `Variante`
 
@@ -211,11 +216,11 @@ export const LABOR_2: Variante = {
 
 ## Szene und Bühne (für Entwickler)
 
-- **Ein neuer Raum:** Id in `RAUM_IDS` (`lib/fenster.ts`); dann verlangt der Compiler eine `RaumDef` in `RAEUME` (index.ts). Die Definition (`<raum>.ts`, Daten in `daten/<raum>.ts`) trägt alles, was nur diesen Raum betrifft: Varianten, `aufbauen` (samt Titel), Kurzname der Leiste, `zurueck` (ein Raum hinter einer Tür nennt den Raum davor) und `leistenEintrag`. Erreichbar wird er über einen Hotspot (`zumRaum`) in einem anderen Raum; in die Schnellnavigation (`NAVIGATION`) kommt er nur, wenn er eine eigene Taste bekommt.
-- **Ein neues Fenster:** Auftrag in `FensterAuftrag` (`lib/fenster.ts`); dann verlangt der Compiler den Kurztext (`KURZTEXT`, dort auch Kurzformen wie `minispiel:erster`, die der Spielstand auflöst), ob es sich wegklicken lässt (`WEGKLICKBAR`; nicht wegklickbar sind Fenster mit laufendem Minispiel mit Folgen) und die Komponente in `FENSTER` (`fenster/fensterarten.ts`).
+- **Ein neuer Raum:** Id in `RAUM_IDS` (`lib/fenster.ts`); dann verlangt der Compiler eine `RaumDef` in `RAEUME` (index.ts). Die Definition (`<raum>.ts`, Daten in `daten/<raum>.ts`) trägt alles, was nur diesen Raum betrifft: Varianten, `aufbauen` (samt Titel), Kurzname der Leiste, `zurueck` (ein Raum hinter einer Tür nennt den Raum davor), `leistenEintrag` und `ausbau` (das Gebäude, dessen Ausbau das Titelschild öffnet, sonst `null`). Erreichbar wird er über einen Hotspot (`zumRaum`) in einem anderen Raum; in die Schnellnavigation (`NAVIGATION`) kommt er nur, wenn er eine eigene Taste bekommt.
+- **Ein neues Fenster:** Auftrag in `FensterAuftrag` (`lib/fenster.ts`); dann verlangt der Compiler den Kurztext (`KURZTEXT`, dort auch Kurzformen wie `minispiel:erster`, die der Spielstand auflöst), ob es sich wegklicken lässt (`WEGKLICKBAR`; nicht wegklickbar sind Fenster mit laufendem Minispiel mit Folgen, mit `nurEsc` schließt nur der Klick daneben nicht) und die Komponente in `FENSTER` (`fenster/fensterarten.ts`). Die Komponente steckt in `Fenster.svelte`; was beim Schließen geschieht, steht in `onschliessen` und gilt damit für Schließkreuz, Esc und Klick daneben. Eigene Knöpfe zum Weglegen rufen dieselbe Funktion.
 - **Ein neues Minispiel** (neue Disziplin): Im Kern verlangen `Disziplin` und `Minispielaufgabe` ihre Zweige, darunter `uebungsziele` (Trainingsplatz). In der App: Komponente `minispiele/<Spiel>.svelte` (Eigenschaften `MinispielProps` plus eigene, Rahmen `Minispielrahmen` und `Spielbuehne`), dann verlangt der Compiler ihren Eintrag in `Spiele` und `MINISPIELE` (`minispiele/laden.ts`, nachgeladen) und den `Einsatz` (mit `onergebnis`) aus der jeweiligen Aufgabe in `einsatz` von `fenster/MinispielFenster.svelte` (Start), `fenster/UebungslaufFenster.svelte` (Übungslauf) und `seiten/Minispiele.svelte` (Entwicklerseite, dazu `SpielartZusatz`/`SPIELE`), außerdem die Namen in `lib/trainingsplatz.ts`. Eingebettet wird immer über `minispiele/Minispiel.svelte`. Braucht es ein eigenes Fenster, siehe „Ein neues Fenster“. Ein Spiel ohne Echtzeit, das auf Entscheidungen wartet (der Kampf), läuft trotzdem auf der Spielbühne: Die Spielschleife treibt die Bewegungen zwischen den Entscheidungen, ein reiner Ablauf (`minispiele/kampf/ablauf.ts`) sagt, wann was zu sehen ist, und Tasten, die das Spiel behandelt, ruft es mit `preventDefault` ab (sonst wechseln Ziffern im Übungslauf den Raum). Die Bewegungen der Figur fordert es über eine schmale eigene Schicht an (`minispiele/kampf/figur.ts`), die allein die Darstellung kennt.
 - **Ein Spiel der Abenteuer** (keine Disziplin, wie „Karte lesen“): Name in `AbenteuerSpiel` (`minispiele/laden.ts`), dann verlangt der Compiler Komponente und Ladefunktion dort und den Zweig auf der Entwicklerseite; der `Minispielrahmen` bekommt `disziplin={null}` und einen eigenen `abschluss`. Gespielt wird es aus dem Probe-Fenster (`fenster/ProbeFenster.svelte`, Zweig in `einsatz` je Art der Probe aus dem Kern).
-- `szeneFuer(raum, stand, parameter?, variante?)` (index.ts) → `Szene` mit `objekte` (`bild`, `drache`, `ei`, `requisit`), `flaechen`, `schilder` (HTML-Namensschilder mit Rosetten), `masken`, `licht`, `platzhalter`. Jeder Hotspot hat `text` (Statuszeile), `aktion` (Raum betreten oder Fenster öffnen, `lib/fenster.ts`) und `zeiger` (`benutzen`, `ansehen`, `gehen`, `sprechen`).
+- `szeneFuer(raum, stand, parameter?, variante?)` (index.ts) → `Szene` mit `objekte` (`bild`, `drache`, `ei`, `requisit`), `flaechen`, `schilder` (HTML-Namensschilder mit Rosetten; `nurMitHotspots`: Ortsschilder der Übersicht, nur mit Taste H), `masken`, `licht`, `platzhalter`. Jeder Hotspot hat `text` (Statuszeile), `aktion` (Raum betreten oder Fenster öffnen, `lib/fenster.ts`) und `zeiger` (`benutzen`, `ansehen`, `gehen`, `sprechen`).
 - Posen (`posen.ts`): erschöpft → schläft, missmutig → liegt, alt → liegt meist, Schlüpfling → schläft oft, sonst steht er; gelegentlich frisst er am Trog – deterministisch je Drache und Woche. Im Stall wird daraus die Boxtür-Variante (`boxtuerZustand`, siehe oben).
 - Die Bühne (`src/buehne/`) zeichnet die Ebenen, macht den Treffertest (Alphamaske bzw. Polygon), setzt Statuszeile und Mauszeiger, legt für Tastatur und Bildschirmleser eine Liste unsichtbarer Knöpfe über die Hotspots und scrollt Panoramen (Rand, Pfeiltasten, Mausrad).
 - **Einlage** (`buehne/einlagen.ts`, je Raum eingetragen, `null` = keine): eine Svelte-Komponente über Szene und Licht für das, was Hotspots nicht können – im Trophäenzimmer freie Plätze, die erst beim Zeigen erscheinen, Ziehen und Ablegen mit Zeigerereignissen (`lib/ziehen.ts`) und die Leisten von Truhe und Schubladenschrank (ADR 0026). Sie bekommt Szene, Blick, Sicht und den Hotspot unter dem Zeiger; Regeln fragt sie beim Kern, Aktionen gehen über den Store. Ein Element mit `data-kein-rand` hält den Blick an (kein Rand-Scrollen, das Mausrad rollt das Element).
@@ -234,7 +239,7 @@ Stand 2026-11-07. Format jeweils wie oben; Anker nach der Platzhalter-Skizze bzw
 | `kontor/ausblick-fruehling/sommer/herbst/winter` | Ausschnitt ≈ 236 × 306 | Fensterausblick je Jahreszeit (oder als Jahreszeit-Varianten des Kontors) |
 | `stadt/stadt` Markt | Panorama 2607 × 900, 0,33 | `haendler`, `schaufenster-1…4`, `bewerber-1…5`, `plakat-1…4` (gemalte Aushänge auf dem leeren Brett, einer je Disziplin), `kraemer`; Flächen `drachenhaendler`, `gehege` (→ Händlerhof), `feinmechaniker`, `gesindeboerse`, `anschlagbrett`, `verbandshaus`, `kraemer`, `weg` |
 | `box/box-stall`, `box/box-nest`, `box/box-wiese` Boxansicht (Box, Nest, Sonnenwiese) | 1600 × 900, 1,3 | `drache`, `schild`, `trog` (Stall), `nest` (Nest), `portraet`, `pergament`, `lebensbuch`, `buerste`, `ball`, `sattel`; Fläche `ausgang`. Heute vergrößerte Ausschnitte; ein geliefertes Bild wird automatisch verwendet |
-| `labor/labor-3` Turmlabor | 1600 × 900, 0,78 | wie `labor-2`: `tafel`, `messstand`, `pigmentprisma`, `blutprobenkasten`, `erbfolgeAbakus`, `tieraerztin`, `talentspaeher`; Fläche `regal`, `ausgang`; wird automatisch verwendet, Anker im Editor prüfen |
+| `labor/labor-3` Turmlabor | 1600 × 900, 0,78 | wie `labor-2`: `tafel`, `messstand`, `pigmentprisma`, `blutprobenkasten`, `erbfolgeAbakus`, `tieraerztin`, `talentspaeher`; Flächen `regal`, `codex`, `geraete`, `ausgang`; wird automatisch verwendet, Anker im Editor prüfen |
 | `hof/hof-fruehling` Übersicht in Blüte | 1600 × 900, 0,15 | deckungsgleich mit `hof-sommer`; wird automatisch verwendet |
 | `hof/labor-3`, `hof/bruthaus-2`, `hof/bruthaus-3`, `hof/kontor-2`, `hof/kontor-3` (+ `-winter`) | Sprites wie Stufe 1 | Anker `<gebaeude>-<stufe>` in `daten/hof.ts` (Breite je Stufe) |
 | `labor/blutprobenkasten` | Sprite, Höhe ≈ 120 px | Anker `blutprobenkasten` (Tisch) |
@@ -254,7 +259,7 @@ Alle Requisiten und Figuren bitte als **Ebenenpaar** (Objekt + `-schatten`, sieh
 (Holzstall 2933 px, Fachwerkstall 4516 px, Steinstall 6888 px aus zweimal derselben Hälfte mit vier offenen Bögen),
 Händlerhof (`haendlerhof/haendlerhof`, 2483 px) als Nahraum der Drachenhändlerin – auf der Stadt bleibt das Gehege leer,
 Gehege, Scheune und Händlerin führen dorthin; Stadt mit leer geflicktem Anschlagbrett; gemalte Wert-Requisiten (Tabelle
-oben); die Labortafel ist entfernt (Belegung im Raumtitel, Geräteübersicht über die Fläche `geraete`: Wandbord bzw.
+oben); die gezeichnete Labortafel im Raum ist entfernt (Belegung und Geräteübersicht im Fenster über die Fläche `geraete`: unteres Wandbord bzw.
 Anatomietafel).
 
 **Geliefert (2026-11-07, Pipeline [`werkzeuge/raeume/`](../../../../werkzeuge/raeume/README.md), `app_liefern.py`):**

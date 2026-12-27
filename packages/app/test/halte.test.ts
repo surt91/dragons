@@ -4,7 +4,7 @@ import {
   nennungen, pruefeStart, weiter, werteStartAus,
 } from '@drachen/kern';
 import { haltKurz, haltZiel, istOffen, leistenAnlass, offeneHalte, rueckfragen } from '../src/lib/halte.ts';
-import { RAUM_IDS, fensterAusText, wegklickbar } from '../src/lib/fenster.ts';
+import { RAUM_IDS, danebenSchliesst, fensterAusText, wegklickbar } from '../src/lib/fenster.ts';
 import { DEMOS } from '../src/lib/demo.ts';
 
 /** Am Festtag: alle möglichen Nennungen, den ersten selbst führen, alle austragen (wie die App). */
@@ -116,6 +116,13 @@ describe('Halte in der Oberfläche', () => {
     expect(wegklickbar({ art: 'uebungslauf', drachenId: 'D1', ziel: { disziplin: 'schau' } })).toBe(true);
     expect(wegklickbar({ art: 'post' })).toBe(true);
     expect(wegklickbar({ art: 'rivalenVorstellung', rivaleId: 'ammerland' })).toBe(true);
+  });
+
+  it('die Gründung schließt mit Esc, aber nicht durch einen Klick daneben', () => {
+    expect(wegklickbar({ art: 'gruenden' })).toBe(true);
+    expect(danebenSchliesst({ art: 'gruenden' })).toBe(false);
+    expect(danebenSchliesst({ art: 'einstieg' })).toBe(true);
+    expect(danebenSchliesst({ art: 'minispiel', startId: 'S1' })).toBe(false);
   });
 
   it('Rivalen-Begegnung als Halt führt zur Vorstellungs-Szene und Kurztext nennt das Gestüt', () => {

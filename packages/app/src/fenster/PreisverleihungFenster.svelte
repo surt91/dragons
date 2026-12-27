@@ -95,8 +95,8 @@
     {/each}
   </div>
   {#snippet fuss()}
-    <button class="knopf leise" type="button" onclick={zumZimmer}>Zum Trophäenzimmer</button>
-    <button class="knopf" type="button" onclick={schliessen}>Weiter</button>
+    {#if !oberflaeche.festtagWartet}<button class="knopf leise" type="button" onclick={zumZimmer}>Zum Trophäenzimmer</button>{/if}
+    <button class="knopf leise" type="button" onclick={schliessen}>Weiter</button>
   {/snippet}
 </Fenster>
 

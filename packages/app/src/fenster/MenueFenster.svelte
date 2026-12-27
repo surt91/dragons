@@ -1,10 +1,13 @@
 <!--
-  Menü (Zahnrad in der Leiste, Taste M): alle Funktionen mit ihrem Ort, Einstellungen (Assistenzmodus, Ton, große
+  Menü (Zahnrad in der Leiste, Taste M): „Häufig“, die eigenen Drachen und alle Funktionen mit ihrem Ort (Einträge in
+  lib/menue.ts; jeder wechselt den Raum und öffnet dort sein Fenster), Einstellungen (Assistenzmodus, Ton, große
   Schrift, Bewegung reduzieren), Spielstand speichern, laden, exportieren, vorbereitete Spielstände für den Spieltest,
-  eigene Gestüte, Tastaturhilfe.
+  eigene Gestüte, Tastaturhilfe; unten die Version des Spiels (ADR 0057).
 -->
 <script lang="ts">
-  import { SCHWIERIGKEIT_NAME, setzeAssistenzmodus, setzeOhneAbschied, urkundeVon } from '@drachen/kern';
+  import {
+    SCHWIERIGKEIT_NAME, abwesenheitsGrund, drachenNachWohnort, setzeAssistenzmodus, setzeOhneAbschied, urkundeVon,
+  } from '@drachen/kern';
   import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import { weiteresGestuetGrund } from '../lib/gestuete.ts';
@@ -19,13 +22,17 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { tutorial } from '../lib/tutorial.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import type { FensterAuftrag, RaumId } from '../lib/fenster.ts';
+  import type { RaumId } from '../lib/fenster.ts';
+  import { HAEUFIGE_EINTRAEGE, MENUE_ORTE, type MenueEintrag, drachenZiel, menueZiel } from '../lib/menue.ts';
   import { anzahl, datumText } from '../lib/texte.ts';
-  import { raumSichtbar } from '../raeume/index.ts';
+  import { ortText } from '../lib/zucht.ts';
+  import { kurzname } from '../raeume/hilfen.ts';
+  import { RAEUME, raumSichtbar, sichtbareNavigation } from '../raeume/index.ts';
   import { pruefeImportDatei, speichereAlsDatei } from '../lib/datei.ts';
   import type { GelesenesPaket } from '../lib/spielstand-paket.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
+  const version: string = import.meta.env.VITE_SPIELVERSION;
   const s = $derived(spiel.stand);
   let reiter = $state<'funktionen' | 'einstellungen' | 'spielstand' | 'tastatur'>('funktionen');
   const urkunde = $derived(urkundeVon(s));
@@ -36,71 +43,11 @@
   const atelierPortraets = $derived(reiter === 'spielstand' ? Object.keys(ladePortraets()).length : 0);
   const atelierDekos = $derived(Object.keys(atelierDeko.datensaetze).length);
 
-  const FUNKTIONEN: { raum: RaumId; ort: string; eintraege: { name: string; fenster: FensterAuftrag }[] }[] = [
-    { raum: 'hof', ort: 'Übersicht', eintraege: [
-      { name: 'Sonnenwiese', fenster: { art: 'sonnenwiese' } },
-      { name: 'Was ansteht', fenster: { art: 'halt' } },
-      ...(spiel.stand.szenario ? [{ name: 'Szenario', fenster: { art: 'szenario' } } as const] : []),
-      { name: 'Atelier der Malerin', fenster: { art: 'atelier' } },
-    ] },
-    { raum: 'stall', ort: 'Stall', eintraege: [
-      { name: 'Plan der Jahreszeit', fenster: { art: 'jahreszeit' } },
-      { name: 'Futterpläne', fenster: { art: 'plaene' } },
-    ] },
-    { raum: 'bruthaus', ort: 'Bruthaus', eintraege: [
-      { name: 'Paarungsbuch', fenster: { art: 'paarung' } },
-      { name: 'Eierkiste', fenster: { art: 'eierkiste' } },
-      { name: 'Kinderstube', fenster: { art: 'kinderstube' } },
-      { name: 'Bruttemperatur', fenster: { art: 'temperatur' } },
-    ] },
-    { raum: 'labor', ort: 'Labor', eintraege: [
-      { name: 'Labortafel', fenster: { art: 'geraete' } },
-      { name: 'Codex', fenster: { art: 'codex' } },
-    ] },
-    { raum: 'kontor', ort: 'Kontor', eintraege: [
-      { name: 'Post', fenster: { art: 'post' } },
-      { name: 'Zuchtbuch', fenster: { art: 'zuchtbuch' } },
-      { name: 'Abenteuerbuch', fenster: { art: 'abenteuerbuch' } },
-      { name: 'Wandkarte', fenster: { art: 'karte' } },
-      { name: 'Wandkalender', fenster: { art: 'kalender' } },
-      { name: 'Standardtafel', fenster: { art: 'standardtafel' } },
-      { name: 'Baupläne', fenster: { art: 'bauplaene' } },
-      { name: 'Jahreswertung', fenster: { art: 'jahreswertung' } },
-      { name: 'Gestütschronik', fenster: { art: 'chronik' } },
-      { name: 'Truhe', fenster: { art: 'finanzen' } },
-      { name: 'Zuchtnotizbuch', fenster: { art: 'notizbuch' } },
-      { name: 'Eigene Zuchtziele', fenster: { art: 'notizbuch', reiter: 'ziele' } },
-      { name: 'Ahnengalerie', fenster: { art: 'notizbuch', reiter: 'ahnen' } },
-      { name: 'Aktenschrank', fenster: { art: 'aktenschrank' } },
-      { name: 'Pinnwand', fenster: { art: 'pinnwand' } },
-      { name: 'Handbuch', fenster: { art: 'handbuch' } },
-    ] },
-    // erst mit der ersten Anlage (der Trainingsplatz erscheint mit ihr, ADR 0039)
-    { raum: 'trainingsplatz', ort: 'Trainingsplatz', eintraege: [
-      { name: 'Training', fenster: { art: 'training' } },
-    ] },
-    { raum: 'trophaeenzimmer', ort: 'Trophäenzimmer', eintraege: [
-      { name: 'Pokalschrank', fenster: { art: 'einraeumen', moebel: 'pokalschrank' } },
-      { name: 'Vitrine', fenster: { art: 'einraeumen', moebel: 'vitrine' } },
-      { name: 'Truhe', fenster: { art: 'truhe' } },
-      { name: 'Schubladenschrank', fenster: { art: 'schubladenschrank' } },
-    ] },
-    { raum: 'stadt', ort: 'Stadt', eintraege: [
-      { name: 'Drachenhändlerin', fenster: { art: 'haendler' } },
-      { name: 'Feinmechaniker', fenster: { art: 'geraetehaendler' } },
-      { name: 'Krämer', fenster: { art: 'kraemer' } },
-      { name: 'Gesindebörse', fenster: { art: 'gesinde' } },
-      { name: 'Anschlagbrett', fenster: { art: 'anschlagbrett' } },
-      { name: 'Verbandshaus', fenster: { art: 'verbandshaus' } },
-      { name: 'Deckkatalog', fenster: { art: 'deckkatalog' } },
-      { name: 'Farbschläge', fenster: { art: 'farbschlag' } },
-    ] },
-  ];
-
-  function oeffne(raum: RaumId, f: FensterAuftrag): void {
-    oberflaeche.betrete(raum);
-    oberflaeche.oeffne(f);
-  }
+  /** Alle eigenen Drachen nach Wohnort, in der Reihenfolge, in der auch Box und Steckbrief blättern. */
+  const wohnorte = $derived(reiter !== 'funktionen' ? [] : drachenNachWohnort(s).map(({ ort, drachen }) => ({
+    ort, name: ortText({ ort, halter: null }).kurz,
+    drachen: drachen.map((d) => ({ id: d.id, name: kurzname(d), fort: abwesenheitsGrund(s, d.id) })),
+  })));
 
   async function exportieren(): Promise<void> {
     exportiert = true;
@@ -119,7 +66,13 @@
   }
 </script>
 
-<Fenster breite="breit" titel="Menü" untertitel="Gestüt {s.gestuet.name} · {datumText(s.woche)} · {SCHWIERIGKEIT_NAME[urkunde.grad]}" onschliessen={schliessen}>
+{#snippet funktion(raum: RaumId, e: MenueEintrag)}
+  {@const ziel = menueZiel(raum, e, s)}
+  {#if 'grund' in ziel}<Aktionsknopf art="leise klein" grund={ziel.grund} onclick={() => {}}>{e.name}</Aktionsknopf>
+  {:else}<button class="eintrag" type="button" onclick={() => oberflaeche.gehe(ziel)}>{e.name}</button>{/if}
+{/snippet}
+
+<Fenster breite="voll" titel="Menü" untertitel="Gestüt {s.gestuet.name} · {datumText(s.woche)} · {SCHWIERIGKEIT_NAME[urkunde.grad]}" onschliessen={schliessen}>
   <div class="reiter" role="tablist" aria-label="Menü">
     <button type="button" role="tab" aria-selected={reiter === 'funktionen'} onclick={() => (reiter = 'funktionen')}>Alle Funktionen</button>
     <button type="button" role="tab" aria-selected={reiter === 'einstellungen'} onclick={() => (reiter = 'einstellungen')}>Einstellungen</button>
@@ -128,11 +81,34 @@
   </div>
 
   {#if reiter === 'funktionen'}
-    <div class="funktionen">
-      {#each FUNKTIONEN.filter((g) => raumSichtbar(s, g.raum)) as g (g.raum)}
-        <section>
-          <h3><button class="ort" type="button" onclick={() => oberflaeche.betrete(g.raum)}>{g.ort}</button></h3>
-          <ul class="liste-schlicht">{#each g.eintraege as e (e.name)}<li><button class="eintrag" type="button" onclick={() => oeffne(g.raum, e.fenster)}>{e.name}</button></li>{/each}</ul>
+    <section data-menue-haeufig>
+      <h3>Häufig</h3>
+      <ul class="menueliste reihum">
+        {#each HAEUFIGE_EINTRAEGE as { raum, eintrag } (eintrag.name)}<li>{@render funktion(raum, eintrag)}</li>{/each}
+      </ul>
+    </section>
+    <section data-menue-drachen>
+      <h3>Drachen</h3>
+      <dl class="wohnorte">
+        {#each wohnorte as w (w.ort)}
+          <div class="wohnort">
+            <dt>{w.name}</dt>
+            <dd>
+              <ul class="menueliste reihum">
+                {#each w.drachen as d (d.id)}
+                  <li><button class="eintrag" type="button" title={d.fort} data-menue-drache={d.id} onclick={() => oberflaeche.gehe(drachenZiel(d.id))}>{d.name}</button>{#if d.fort}{' '}<span class="klein leise">unterwegs</span>{/if}</li>
+                {/each}
+              </ul>
+            </dd>
+          </div>
+        {/each}
+      </dl>
+    </section>
+    <div class="orte">
+      {#each MENUE_ORTE.filter((o) => raumSichtbar(s, o.raum)) as o (o.raum)}
+        <section data-menue-ort={o.raum}>
+          <h3><button class="ort" type="button" onclick={() => oberflaeche.betrete(o.raum)}>{RAEUME[o.raum].name}</button></h3>
+          <ul class="menueliste">{#each o.eintraege as e (e.name)}<li>{@render funktion(o.raum, e)}</li>{/each}</ul>
         </section>
       {/each}
     </div>
@@ -187,7 +163,7 @@
     {:else}<p>Automatisch gespeichert{spiel.gesichert ? ` um ${zeit.format(spiel.gesichert)} Uhr` : ''}.</p>{/if}
     <h3>Deine Gestüte<Info von="mehrereGestuete" /></h3>
     <div class="reihe">
-      <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'gestuete' })} data-gestuete-oeffnen><Piktogramm name="gestuet" /> Gestüte …</button>
+      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'gestuete' })} data-gestuete-oeffnen><Piktogramm name="gestuet" /> Gestüte …</button>
       <span data-neues-spiel><Aktionsknopf grund={spiel.speichert ? weiteresGestuetGrund() : null} art="leise" onclick={() => oberflaeche.oeffne({ art: 'gruenden' })}><Piktogramm name="neu" /> Neues Spiel …</Aktionsknopf></span>
     </div>
     <h3>Sicherung als Datei<Info von="spielstandSicherung" /></h3>
@@ -195,7 +171,7 @@
       <p class="klein leise">Im Paket enthalten: Spielstand, Wappen{#if atelierPortraets > 0}, {anzahl(atelierPortraets, 'Atelier-Porträt', 'Atelier-Porträts')}{/if}{#if atelierDekos > 0}, {anzahl(atelierDekos, 'umdekorierter Raum', 'umdekorierte Räume')}{/if}.</p>
     {/if}
     <div class="reihe">
-      <button class="knopf" type="button" disabled={exportiert} onclick={exportieren} data-export-datei><Piktogramm name="herunterladen" /> {exportiert ? 'Wird gesichert …' : 'Als Datei speichern'}</button>
+      <button class="knopf leise" type="button" disabled={exportiert} onclick={exportieren} data-export-datei><Piktogramm name="herunterladen" /> {exportiert ? 'Wird gesichert …' : 'Als Datei speichern'}</button>
       <button class="knopf leise" type="button" onclick={() => dateiFeld?.click()} data-import-datei><Piktogramm name="laden" /> Aus Datei laden …</button>
       <input bind:this={dateiFeld} class="unsichtbar" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" onchange={importieren} />
     </div>
@@ -217,37 +193,79 @@
       <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einstieg' })}><Piktogramm name="buch" /> Einstieg zeigen</button>
     </div>
   {:else}
-    <dl class="steckbrief">
-      <dt><kbd>1</kbd> … <kbd>6</kbd></dt><dd>Übersicht, Stall, Bruthaus, Labor, Kontor, Stadt</dd>
-      <dt><kbd>Tab</kbd> / <kbd>Enter</kbd></dt><dd>Dinge im Raum anwählen und benutzen</dd>
-      <dt><kbd>H</kbd></dt><dd>alle Hotspots hervorheben</dd>
-      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>in breiten Räumen zur Seite blicken</dd>
-      <dt><kbd>Esc</kbd></dt><dd>Fenster schließen bzw. zurück</dd>
-      <dt><kbd>W</kbd></dt><dd>„Weiter“: die Zeit läuft bis zum nächsten Halt</dd>
-      <dt><kbd>Umschalt</kbd> + <kbd>W</kbd></dt><dd>nur eine Woche weiter</dd>
-      <dt><kbd>A</kbd></dt><dd>was gerade ansteht</dd>
-      <dt><kbd>J</kbd></dt><dd>Plan der Jahreszeit</dd>
-      <dt><kbd>Z</kbd></dt><dd>Zuchtbuch</dd>
-      <dt><kbd>B</kbd></dt><dd>Handbuch</dd>
-      <dt><kbd>E</kbd></dt><dd>Abenteuerbuch</dd>
-      <dt><kbd>M</kbd> / <kbd>P</kbd></dt><dd>Menü / Post</dd>
-    </dl>
+    <div class="zwei-spalten">
+      <dl class="steckbrief" data-raumtasten>
+        {#each sichtbareNavigation(s) as n (n.raum)}<dt><kbd>{n.taste}</kbd></dt><dd>{RAEUME[n.raum].name}</dd>{/each}
+      </dl>
+      <dl class="steckbrief">
+        <dt><kbd>Tab</kbd> / <kbd>Enter</kbd></dt><dd>Dinge im Raum anwählen und benutzen</dd>
+        <dt><kbd>H</kbd></dt><dd>alle Hotspots hervorheben, auf der Übersicht mit Namen</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>in breiten Räumen zur Seite blicken</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>in Box und Steckbrief: voriger bzw. nächster Drache</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Fenster schließen bzw. zurück</dd>
+        <dt><kbd>W</kbd></dt><dd>„Weiter“: die Zeit läuft bis zum nächsten Halt</dd>
+        <dt><kbd>Umschalt</kbd> + <kbd>W</kbd></dt><dd>nur eine Woche weiter</dd>
+        <dt><kbd>A</kbd></dt><dd>was gerade ansteht</dd>
+        <dt><kbd>J</kbd></dt><dd>Plan der Jahreszeit</dd>
+        <dt><kbd>Z</kbd></dt><dd>Zuchtbuch</dd>
+        <dt><kbd>B</kbd></dt><dd>Handbuch</dd>
+        <dt><kbd>E</kbd></dt><dd>Abenteuerbuch</dd>
+        <dt><kbd>M</kbd> / <kbd>P</kbd></dt><dd>Menü / Post</dd>
+      </dl>
+    </div>
     {#if import.meta.env.DEV}<p class="klein leise">Entwicklung: <a href="#/minispiele">Minispiele ausprobieren</a> · Editor der Bühne mit <code>?editor</code> hinter der Raumadresse.</p>{/if}
   {/if}
-  {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Weiterspielen</button>{/snippet}
+  {#snippet fuss()}<span class="klein leise" data-version={version}>Version {version}</span><button class="knopf leise" type="button" onclick={schliessen}>Weiterspielen</button>{/snippet}
 </Fenster>
 
 <style>
-  .funktionen {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: 0.6rem 1.4rem;
+  .menueliste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .reihum {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+  .wohnorte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2.4rem;
+    margin: 0;
+  }
+  .wohnort {
+    display: flex;
+    gap: 0 0.8rem;
+  }
+  .wohnort dt {
+    flex: none;
+    padding: 0.05rem 0;
+    color: var(--tinte-leise);
+  }
+  .wohnort dd {
+    margin: 0;
+  }
+  .orte {
+    columns: 14rem;
+    column-gap: 1.4rem;
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--linie);
+  }
+  .orte > section {
+    break-inside: avoid;
+    padding-bottom: 0.9rem;
+  }
+  .orte h3 {
+    margin: 0;
   }
   .ort,
   .eintrag {
     border: 0;
     background: none;
-    padding: 0.15rem 0;
+    padding: 0.05rem 0;
     font: inherit;
     color: var(--glut-tief);
     text-align: left;

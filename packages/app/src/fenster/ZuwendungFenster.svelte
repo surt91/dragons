@@ -1,12 +1,12 @@
 <!--
-  Zuwendung für einen Drachen (Boxansicht: Drache, Bürste, Ball, Sattel; Kinderstube; Plan der Jahreszeit): seine
+  Zuwendung für einen Drachen (Boxansicht: Drache, Bürste, Ball; Kinderstube; Steckbrief): seine
   Schwerpunkte der Jahreszeit (einplanen, herausnehmen) und die besonderen Tage – Ausflug (Reisekarte) und Technik
   üben – mit Hinderungsgrund. Der Gegenstand, über den man kam, hebt seine Tätigkeiten hervor (Bürste: Pflegen,
-  Ball: Spielen und Ausflug, Sattel: Training und Technik).
+  Ball: Spielen und Ausflug). Der Sattel führt gleich zu den Techniken (`TechnikFenster`).
 -->
 <script lang="ts">
   import {
-    type BesondererTagArt, type MoeglicherSchwerpunkt, type Taetigkeit, besondereTage, kalender,
+    type BesondererTagArt, type MoeglicherSchwerpunkt, type SchwerpunktArt, type Taetigkeit, besondereTage, kalender,
     laufenderAusflug, moeglicheZuwendung, setzeSchwerpunkt, zuwendungsplan,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -20,7 +20,7 @@
 
   interface Props {
     zielId: string;
-    taetigkeit?: Taetigkeit;
+    taetigkeit?: SchwerpunktArt;
     schliessen: () => void;
   }
 
@@ -34,11 +34,8 @@
   /** Ein begonnener Ausflug (etwa nach dem Neuladen mitten darin) lässt sich hier fortsetzen, auch der eines anderen Drachen. */
   const unterwegs = $derived(laufenderAusflug(s));
   const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
-  const GRUPPE: Partial<Record<Taetigkeit, readonly Taetigkeit[]>> = {
-    pflegen: ['pflegen'], spielen: ['spielen', 'ausflug'],
-    ausflug: ['ausflug'], technik: ['technik'],
-  };
-  const hervor = (t: Taetigkeit): boolean => !!taetigkeit && (GRUPPE[taetigkeit] ?? [taetigkeit]).includes(t);
+  const GRUPPE: Readonly<Record<SchwerpunktArt, readonly Taetigkeit[]>> = { pflegen: ['pflegen'], spielen: ['spielen', 'ausflug'] };
+  const hervor = (t: Taetigkeit): boolean => !!taetigkeit && GRUPPE[taetigkeit].includes(t);
   const SYMBOL: Readonly<Record<Taetigkeit, string>> = {
     pflegen: 'stern', spielen: 'herz', technik: 'blitz', ausflug: 'fluegel',
   };
@@ -100,7 +97,7 @@
           </span>
           <span class="reihe knoepfe">
             {#if m.imPlan > 0}<button class="knopf leise klein" type="button" onclick={() => minus(m)}>Herausnehmen</button>{/if}
-            <button class="knopf klein" type="button" disabled={plusGrund(m) !== null} title={plusGrund(m) ?? undefined} aria-describedby={m.grund ? `sp-grund-${i}` : undefined} onclick={() => plus(m)}>Einplanen</button>
+            <button class="knopf leise klein" type="button" disabled={plusGrund(m) !== null} title={plusGrund(m) ?? undefined} aria-describedby={m.grund ? `sp-grund-${i}` : undefined} onclick={() => plus(m)}>Einplanen</button>
           </span>
         </li>
       {/each}
@@ -116,13 +113,13 @@
           <strong>{t.name}</strong><Info von={TAG_INFO[t.art]} />
           {#if t.grund}<br /><span class="klein grund" id="tag-grund-{t.art}">⚠ {t.grund}</span>{/if}
         </span>
-        <button class="knopf klein" type="button" disabled={t.grund !== null && !fortsetzbar(t.art)} aria-describedby={t.grund ? `tag-grund-${t.art}` : undefined} data-ausflug-fortsetzen={fortsetzbar(t.art) || undefined} onclick={() => tag(t.art)}>{fortsetzbar(t.art) ? 'Ausflug fortsetzen' : tagKnopf[t.art]}</button>
+        <button class="knopf leise klein" type="button" disabled={t.grund !== null && !fortsetzbar(t.art)} aria-describedby={t.grund ? `tag-grund-${t.art}` : undefined} data-ausflug-fortsetzen={fortsetzbar(t.art) || undefined} onclick={() => tag(t.art)}>{fortsetzbar(t.art) ? 'Ausflug fortsetzen' : tagKnopf[t.art]}</button>
       </li>
     {/each}
   </ul>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
-    <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 

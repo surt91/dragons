@@ -317,14 +317,14 @@
     {#if moebel === 'pokalschrank'}
       {#if rueckfrage}
         <span class="klein" data-rueckfrage>Deine Anordnung geht verloren.</span>
-        <button class="knopf" type="button" onclick={vonSelbst}>Von selbst einräumen</button>
+        <button class="knopf moos" type="button" onclick={vonSelbst}>Von selbst einräumen</button>
         <button class="knopf leise" type="button" onclick={() => (rueckfrage = false)}>Abbrechen</button>
       {:else}
         <button class="knopf leise" type="button" disabled={zimmer.pokalschrank.automatisch} onclick={() => (rueckfrage = true)} data-von-selbst>Von selbst einräumen</button>
       {/if}
     {/if}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'truhe' })}>Truhe</button>
-    <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 

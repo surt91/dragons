@@ -10,7 +10,7 @@
  * Verhältnis übertragen.
  * `<name>-insitu`: Lage eines in situ gemalten Ausschnitts (Verfahren A, werkzeuge/raeume/insitu.py) – Bild
  * `labor/insitu/<variante>-<name>` als Ebenenpaar; ohne Ausschnitt gilt das Sprite am normalen Anker.
- * Flächen: `regal` (Archiv mit Stammbäumen), `geraete` (Wandbord bzw. Anatomietafel: Geräteübersicht), `ausgang`.
+ * Flächen: `regal` (Archiv mit Stammbäumen), `geraete` (unteres Wandbord bzw. Anatomietafel: Geräteübersicht), `codex` (oberes Wandbord bzw. Bücherregal rechts), `ausgang`.
  *
  * Größen nach der gemalten Tischkante (0,9 m): Menschen ≈ 1,7 m stehen vorn 380–400 px hoch (die Spike-Werte von
  * 515 px machten sie im Verhältnis zum Tisch über 2 m groß). Werte aus werkzeuge/raeume/raeume.py.
@@ -77,10 +77,10 @@ const LABOR_1: Variante = {
     pigmentprisma: { x: 606, y: 474, h: 118 },
     erbfolgeAbakus: { x: 1354, y: 472, h: 110 },
     musterlinse: { x: 448, y: 510, h: 109 },
-    knochenleuchte: { x: 996, y: 477, h: 75 },
+    knochenleuchte: { x: 1014, y: 477, h: 75 },
     skelettspiegel: { x: 1230, y: 514, h: 120 },
-    elementarResonator: { x: 735, y: 478, b: 96, h: 92 },
-    gemuetspendel: { x: 865, y: 512, b: 96, h: 92 },
+    elementarResonator: { x: 706, y: 482, b: 96, h: 92 },
+    gemuetspendel: { x: 916, y: 502, b: 96, h: 92 },
     messstand: { x: 260, y: 783, h: 282 },
     tieraerztin: { x: 801, y: 842, h: 468 },
     talentspaeher: { x: 1432, y: 852, h: 486 },
@@ -91,7 +91,8 @@ const LABOR_1: Variante = {
   belegt: {},
   flaechen: {
     regal: [[125, 120], [330, 120], [330, 320], [125, 320]],
-    geraete: [[1270, 170], [1470, 170], [1470, 320], [1270, 320]],
+    codex: [[1274, 120], [1468, 120], [1468, 212], [1274, 212]],
+    geraete: [[1270, 214], [1458, 214], [1458, 322], [1270, 322]],
     ...AUSGANG,
   },
 };
@@ -123,6 +124,7 @@ const LABOR_2: Variante = {
   belegt: {},
   flaechen: {
     regal: [[110, 95], [330, 95], [330, 470], [110, 470]],
+    codex: [[1254, 88], [1486, 88], [1470, 466], [1260, 466]],
     geraete: [[612, 152], [980, 152], [980, 420], [612, 420]],
     ...AUSGANG,
   },
@@ -144,13 +146,13 @@ const LABOR_3: Variante = gibtBild('labor/labor-3')
     licht: { art: 'warm', x: 0.5, y: 0.1 },
     anker: {
       blutprobenkasten: { x: 300, y: 634, h: 49 },
-      pigmentprisma: { x: 616, y: 634, h: 81 },
+      pigmentprisma: { x: 600, y: 634, h: 81 },
       erbfolgeAbakus: { x: 1323, y: 630, h: 74 },
       musterlinse: { x: 457, y: 654, h: 77 },
-      knochenleuchte: { x: 1019, y: 628, h: 54 },
+      knochenleuchte: { x: 1036, y: 628, h: 54 },
       skelettspiegel: { x: 1200, y: 656, h: 86 },
-      elementarResonator: { x: 750, y: 656, b: 84, h: 72 },
-      gemuetspendel: { x: 885, y: 656, b: 84, h: 72 },
+      elementarResonator: { x: 696, y: 653, b: 84, h: 72 },
+      gemuetspendel: { x: 938, y: 653, b: 84, h: 72 },
       messstand: { x: 285, y: 845, h: 186 },
       tieraerztin: { x: 800, y: 870, h: 400 },
       talentspaeher: { x: 1450, y: 878, h: 412 },
@@ -161,6 +163,7 @@ const LABOR_3: Variante = gibtBild('labor/labor-3')
     belegt: {},
     flaechen: {
       regal: [[235, 330], [385, 330], [385, 600], [235, 600]],
+      codex: [[1246, 330], [1420, 330], [1414, 606], [1250, 606]],
       geraete: [[650, 352], [960, 352], [960, 568], [650, 568]],
       ...AUSGANG,
     },

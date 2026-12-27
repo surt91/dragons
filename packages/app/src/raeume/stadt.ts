@@ -7,8 +7,8 @@
 import { DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, personalKandidaten, veranstaltungsGrund } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
-import { STADT } from './daten/stadt.ts';
-import { FIGUR_FARBEN, anker, ankerReihe, anzahl, flaeche, grundSzene, personalFigur, requisite } from './hilfen.ts';
+import { STADT_VARIANTEN } from './daten/stadt.ts';
+import { FIGUR_FARBEN, anker, ankerReihe, anzahl, flaeche, grundSzene, jahreszeitVon, personalFigur, requisite } from './hilfen.ts';
 import { LABOR_GERAETE } from './labor.ts';
 import type { Beschriftung, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
@@ -42,7 +42,7 @@ const DREHUNG = [-2.5, 1.8, -1.2, 2.6] as const;
 /** Holzschnitt-Druck auf dem Aushang: Disziplin groß, Liga, Termin. */
 function aushangText(t: Veranstaltung, wann: string, flaeche: Beschriftung['flaeche'], drehung: number): Beschriftung {
   return {
-    flaeche, schrift: 'druck', drehung,
+    flaeche, schrift: 'druck', drehung, zierschrift: true,
     zeilen: [{ text: DISZIPLIN_NAMEN[t.disziplin], gross: true }, { text: `${LIGEN[t.liga].name}-Liga` }, { text: wann }],
   };
 }
@@ -147,7 +147,8 @@ export const STADT_RAUM: RaumDef = {
   name: 'Stadt',
   zurueck: () => 'hof',
   leistenEintrag: 'stadt',
-  varianten: [STADT],
-  variante: () => STADT,
+  ausbau: null,
+  varianten: [...new Set(Object.values(STADT_VARIANTEN))],
+  variante: (k) => STADT_VARIANTEN[jahreszeitVon(k.stand)],
   aufbauen: aufbauenStadt,
 };

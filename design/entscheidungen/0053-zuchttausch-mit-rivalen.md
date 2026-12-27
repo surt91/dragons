@@ -1,6 +1,6 @@
 # 0053 – Zuchttausch mit Rivalen: ein Ei gegen ein Ei
 
-- Status: angenommen (Auftraggeber am 2026-12-24, nach 1.0); die Einzelheiten sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); die Einzelheiten sind abzunehmen
 - Datum: 2026-12-24
 - Betrifft: [Aufzucht](../systeme/aufzucht.md), [Wirtschaft](../systeme/wirtschaft-und-progression.md); ergänzt 0027 (Rivalen mit Gesichtern) und baut auf 0049 (Verhältnis) auf
 

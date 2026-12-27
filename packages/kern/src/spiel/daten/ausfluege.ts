@@ -96,8 +96,8 @@ export interface AusflugErgebnisDef {
   /** Andenken für den Hort des Drachen (`HORTSTUECKE`, Lebensbuch). */
   readonly fundstueck?: HortstueckId;
   /**
-   * Besonderes Fundstück für die Vitrine (`BESONDERE_FUNDSTUECKE`): Es gehört dem Gestüt, nicht dem Drachen, und liegt danach
-   * in der Truhe des Trophäenzimmers. Jedes gibt es nur einmal. Die Schatzsuchen vergeben es mit ihrer Grabung.
+   * Besonderes Fundstück für die Vitrine (`BESONDERE_FUNDSTUECKE`): Es gehört dem Gestüt, nicht dem Drachen, und kommt
+   * ins Trophäenzimmer (`nimmFundstueckAuf`). Jedes gibt es nur einmal. Die Schatzsuchen vergeben es mit ihrer Grabung.
    */
   readonly besonderesFundstueck?: FundstueckId;
   /** Das Gestüt hört ein Gerücht (`GERUECHTE`); schon bekannte bleiben, wie sie sind. */
@@ -570,6 +570,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'bergsee-bad', ziel: 'bergsee', titel: 'Ein Bad im kalten Wasser',
     text: 'Das Wasser ist eiskalt und klar bis auf den Grund. {name} hält eine Kralle hinein und zieht sie schnell wieder zurück.',
+    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Der See ist eiskalt und klar bis auf den Grund. Am Ufer liegt Schnee. {name} hält eine Kralle hinein und zieht sie schnell wieder zurück.' }],
     passtZu: { beschaeftigung: ['schwimmen', 'sonnenbaden'], eigenheiten: ['sonnenanbeter', 'schnarcher'] },
     wahl: [
       {
@@ -577,9 +578,9 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
         ergebnis: { text: 'Ihr schwimmt bis zur kleinen Insel und zurück. Danach zittert ihr beide, aber {name} weicht dir nicht von der Seite.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, erschoepfung: 0.03 },
       },
       {
-        text: 'Auf den warmen Felsen liegen',
+        text: 'Sich auf den Felsen sonnen',
         ergebnis: {
-          text: 'Ihr legt euch auf die sonnenwarmen Felsen. {name} döst, und ein Holzsammler erzählt dir von der Köhlerin und ihrem Meiler.',
+          text: 'Ihr macht es euch auf den Felsen in der Sonne bequem. {name} döst, und ein Holzsammler erzählt dir von der Köhlerin und ihrem Meiler.',
           stimmung: 1, bindung: 1, aufdecken: 0.4, geruecht: 'meilerquelle',
         },
       },
@@ -655,6 +656,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'ruinen-gewitter', ziel: 'ruinen', titel: 'Gewitter über den Ruinen',
     text: 'Plötzlich zieht ein Gewitter auf. Der erste Donner rollt über die Mauern, und {name} drückt sich eng an dich.',
+    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Plötzlich zieht ein Wintergewitter auf. Der erste Donner rollt über die verschneiten Mauern, und {name} drückt sich eng an dich.' }],
     passtZu: { wesen: ['vorsichtig'], eigenheiten: ['lampenfieber', 'anhaenglich'] },
     wahl: [
       {
@@ -663,13 +665,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Schnell nach Hause laufen',
-        ergebnis: { text: 'Ihr rennt durch den Regen und kommt lachend und klatschnass im Stall an.', stimmung: 1, bindung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, erschoepfung: 0.03 },
+        ergebnis: { text: 'Ihr rennt durch Wind und Wetter und kommt lachend und klatschnass im Stall an.', stimmung: 1, bindung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, erschoepfung: 0.03 },
       },
     ],
   }),
   S({
     id: 'ruinen-warme-steine', ziel: 'ruinen', titel: 'Warme Steine',
     text: 'Die Mauern der Ruine haben die Mittagssonne gespeichert. {name} legt sich bäuchlings auf die warmen Steine und seufzt.',
+    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Ringsum liegt Schnee, doch vor der Südmauer hat ihn die Sonne weggetaut. {name} legt sich bäuchlings auf die warmen Steine und seufzt.' }],
     passtZu: { arten: ['glutdrache'], beschaeftigung: ['sonnenbaden'], eigenheiten: ['sonnenanbeter', 'faulpelz'] },
     wahl: [
       {
@@ -956,6 +959,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'bruch-geruecht', ziel: 'wald', titel: 'Die Pilzsammlerin am Bruch',
     text: 'Am Rand des nebligen Erlenbruchs füllt eine ältere Frau ihren Weidenkorb mit Pfifferlingen. Weiter hinein ins Moor setzt sie keinen Fuß.',
+    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Am Rand des verschneiten Erlenbruchs sammelt eine ältere Frau Winterpilze in ihren Weidenkorb. Weiter hinein ins Moor setzt sie keinen Fuß.' }],
     passtZu: { wesen: ['vorsichtig', 'gelassen'] },
     wahl: [
       {

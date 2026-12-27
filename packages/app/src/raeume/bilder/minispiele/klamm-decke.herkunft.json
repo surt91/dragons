@@ -9,8 +9,31 @@
     353
   ],
   "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "nacharbeit": {
+    "werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
+    "papier": {
+      "fest": 40,
+      "anteil": 0.4,
+      "heller_fels": [
+        [
+          0,
+          0,
+          100,
+          384
+        ],
+        [
+          890,
+          0,
+          1920,
+          384
+        ]
+      ],
+      "zart": []
+    }
+  },
   "beschreibung": "Überhängende Felskante der Klamm mit Moos und Wurzeln (oben, transparent, nahtlos kachelbar)",
-  "datum": "2026-12-07",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool overcast mountain palette of blue-grey slate, cold granite grey, misty white and muted dark moss green, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. Wide horizontal side-view strip of an overhanging dark blue-grey slate rock ledge hanging down from the top edge, stretching all the way from the left edge to the right edge, with dark moss, small ferns and thin dangling roots hanging down from its uneven lower rim, delicate ink hatching, the rock attached solidly along the top edge, against a completely plain flat pure white empty background below. No sky colour, no ground, no animals, no birds, no text.",
+  "datum": "2026-12-27",
   "groesse": [
     1920,
     366

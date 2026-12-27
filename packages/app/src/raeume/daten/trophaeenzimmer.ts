@@ -53,10 +53,11 @@ export const WANDPLATZ = { breite: 150, hoehe: 140 } as const;
  * Rahmen der Erinnerungswand (gemalter Bilderrahmen `requisiten/bilderrahmen`, eine eigene Ebene): Größe, lichte Weite
  * (`innen`, Anteile des Rahmenbilds u0, v0, u1, v1: die Leinwand, wie sie `schaustuecke.py` beim Liefern misst
  * (`lieferung.innen` in der Herkunft), je Seite etwa 1 % nach innen), Abstand der Rahmen und der Reihen. Das Bild im
- * Rahmen bleibt in der lichten Weite (Tests).
+ * Rahmen bleibt in der lichten Weite (Tests). `holzkante`: wo die Leisten wirklich beginnen; bis dorthin reicht ein
+ * Drachenporträt, dessen Hals am Bildrand abgeschnitten ist, sonst stünde der Schnitt frei auf der Leinwand.
  */
 export const RAHMEN = {
-  b: 120, h: 148, innen: [0.165, 0.123, 0.86, 0.883], abstandX: 140, reiheH: 175,
+  b: 120, h: 148, innen: [0.165, 0.123, 0.86, 0.883], holzkante: [0.137, 0.105, 0.866, 0.9], abstandX: 140, reiheH: 175,
 } as const;
 
 /**
@@ -256,8 +257,8 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
     moebel: [
       { art: 'tuer', rechteck: [60, 230, 240, 800] },
       { art: 'pokalschrank', mitte: 620, unten: 740, boden: 800, lichteJeStufe: [null, null, [385, 116, 857, 735]] },
-      // Gründungsurkunde (ADR 0031): zwischen Tür und Pokalschrank
-      { art: 'wandstueck', id: 'gruendungsurkunde', x: 330, y: 420, h: 140 },
+      // Gründungsurkunde (ADR 0031): zwischen Tür und Pokalschrank, schmal genug für den breiten Schrank der Stufe 3
+      { art: 'wandstueck', id: 'gruendungsurkunde', x: 320, y: 412, h: 120 },
       // Schild und Schwert: über der Tür, unter der Deckenleiste
       { art: 'wandstueck', id: 'schildUndSchwert', x: 150, y: 165, h: 105 },
     ],
@@ -277,7 +278,8 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
   {
     id: 'vitrine', breite: 800, bild: 'trophaeenzimmer/vitrine', bedingung: { art: 'immer' },
     moebel: [
-      { art: 'vitrine', mitte: 400, unten: 700, boden: 800 },
+      // Stufe 3 füllt das gemalte Tuch: Das Raster bleibt darauf, sonst ragen Stücke am Rand über die Kante
+      { art: 'vitrine', mitte: 400, unten: 700, boden: 800, lichteJeStufe: [null, null, [174, 368, 626, 688]] },
       { art: 'wandplatz', platz: 0, abStufe: 1, x: 190, y: 300 },
       { art: 'wandplatz', platz: 1, abStufe: 1, x: 610, y: 300 },
     ],

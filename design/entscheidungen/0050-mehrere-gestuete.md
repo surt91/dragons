@@ -1,6 +1,6 @@
 # 0050 – Mehrere Gestüte nebeneinander: benannte Plätze für Spielstände
 
-- Status: angenommen (Feature vom Auftraggeber am 2026-12-24 festgelegt, nach 1.0); die Einzelheiten sind abzunehmen
+- Status: angenommen (Feature vom Auftraggeber am 2026-12-24 festgelegt, ursprünglich nach 1.0; am 2026-12-26 vorgezogen: „Ja, vor 1.0“); Einzelheiten am 2026-12-26 abgenommen
 - Datum: 2026-12-24
 - Betrifft: Speichern in der App (`packages/app/src/lib/plaetze.ts`), [ADR 0031](0031-spielstart-gruendung-werkstatt-markt.md), [ADR 0010](0010-kuenstler-bilder-zur-laufzeit.md)
 
@@ -38,7 +38,7 @@ Es gab genau einen laufenden Stand im Browserspeicher (`localStorage`). Ein neue
 
 Die Tabwache bleibt gemeinsam: Es schreibt immer nur ein Tab, auch wenn zwei Tabs verschiedene Gestüte zeigen. „Hier weiterspielen“ öffnet das zuletzt gewählte.
 
-### Abzunehmen
+### Einzelheiten (abgenommen 2026-12-26)
 
 - Höchstens acht Gestüte (`PLAETZE_HOECHSTENS`).
 - Der Platz heißt wie das Gestüt; ein eigener Name (bis 40 Zeichen) ändert nur die Liste, nicht das Gestüt.

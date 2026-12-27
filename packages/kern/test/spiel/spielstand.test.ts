@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AELTESTE_LADBARE_VERSION, MIGRATIONEN, SPIELSTAND_VERSION, Spielfehler, beendeWoche, belegteBoxen, bereiteStartVor,
+  AELTESTE_LADBARE_VERSION, MIGRATIONEN, leseSpielstand, SPIELSTAND_VERSION, Spielfehler, beendeWoche, belegteBoxen, bereiteStartVor,
   bruthausInfo, deserialisiere, genotyp, gestuetKuerzel, hauptart, istZuchtreif, kapazitaet, kaufeDrache, lebensphase,
   deckkatalog, gibEiAb, migriere, neuesSpiel, phaenotypVon, setzeSchwerpunkt, serialisiere, stallDrachen, unterbringung, veranstaltungenInWoche,
   verpaareDrachen, zufallsstrom,
@@ -155,6 +155,7 @@ describe('Speichern und Laden', () => {
     expect(() => deserialisiere(JSON.stringify({ format: 'anderes', stand: s }))).toThrow(/kein Spielstand/);
     expect(() => deserialisiere(serialisiere({ ...s, version: 99 }))).toThrow(/neuer/);
     expect(MIGRATIONEN).toEqual({});
+    expect(leseSpielstand(serialisiere(s))).toEqual({ stand: s, vonVersion: SPIELSTAND_VERSION });
     const huelle = JSON.parse(serialisiere(s));
     delete huelle.genschema;
     expect(() => deserialisiere(JSON.stringify(huelle))).toThrow(/Genschema/);

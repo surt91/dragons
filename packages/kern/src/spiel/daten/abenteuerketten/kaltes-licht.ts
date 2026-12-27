@@ -1,6 +1,6 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
 
-// L4 Abenteuer B (ADR 0032, vorläufig, abzunehmen): Bannstück 2 im vereisten Leuchtturm.
+// L4 Abenteuer B (ADR 0032): Bannstück 2 im vereisten Leuchtturm.
 export const kaltesLicht = {
   name: 'Das kalte Licht',
   ziel: 'kueste',

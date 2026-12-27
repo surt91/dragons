@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, NPC_ARTWERTE, SPIEL_ARTEN, gebaeudeStufe, kampfVerlauf, probeKampfaufgabe,
-  FEINE_ZEICHEN, ZEICHEN, schonungsGrund, standardArtVon, startvorbereitung, veranstaltung,
+  FEINE_ZEICHEN, ZEICHEN, ehrentitel, schonungsGrund, standardArtVon, startvorbereitung, veranstaltung,
 } from '@drachen/kern';
 import {
   KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, sichtbareAnsage, sichtbareSeiten, schaue, testZuege, ueberspringe, waehle, weiter, zurueckZumErsten,
@@ -11,7 +11,7 @@ import { BAND_ORTE, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_ZEICHEN } from '
 import { DEMOS } from '../src/lib/demo.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 import type { Objekt } from '../src/raeume/typen.ts';
-import { BAND_REIHENFOLGE, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, siegerDesKampfs, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
+import { BAND_REIHENFOLGE, ansageText, ausgangText, endTafel, fallendesBand, finteText, gangTafel, haengendeBaender, siegerDesKampfs, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
 import { uebungszielAusText, uebungszielName, uebungszielText } from '../src/lib/trainingsplatz.ts';
 
 function aufgabe(seed: number, auge = false, finte?: number): Kampfaufgabe {
@@ -207,7 +207,7 @@ describe('Vorführstand kampf', () => {
     expect(Object.values(s.drachen).some((d) => schonungsGrund(s, d.id) !== null)).toBe(true);
   });
 
-  it('ein geschonter Drache trägt keinen Verband mehr (Spieltest 10, Nr. 8): „geschont“ steht am Namensschild und in der Statuszeile der Box', { timeout: 60_000 }, () => {
+  it('ein geschonter Drache trägt keinen Verband mehr (Spieltest 10, Nr. 8): „geschont“ steht auf dem Fähnchen unter dem Namensschild und in der Statuszeile der Box', { timeout: 60_000 }, () => {
     const s = DEMOS.kampf().stand;
     const geschont = Object.values(s.drachen).find((d) => schonungsGrund(s, d.id) !== null)!;
     const verbaende = (o: readonly Objekt[]) => o.filter((x) => x.id.startsWith('verband') || (x.art === 'bild' && x.bild === 'stall/verband'));
@@ -215,11 +215,15 @@ describe('Vorführstand kampf', () => {
     expect(verbaende(stall.objekte)).toHaveLength(0);
     const box = szeneFuer('box', s, geschont.id);
     expect(verbaende(box.objekte)).toHaveLength(0);
-    const schildTexte = [
-      ...stall.objekte.flatMap((o) => (o.art === 'bild' ? (o.beschriftung?.zeilen ?? []).map((z) => z.text) : [])),
-      ...stall.schilder.map((x) => x.klein ?? ''),
-    ];
-    expect(schildTexte.some((t) => t.startsWith('geschont'))).toBe(true);
+    // Rangfolge (Auftraggeber 2026-12-26): Rauchfang trägt auch einen Ehrentitel, „geschont“ geht vor
+    const faehnchen = stall.schilder.filter((x) => x.art === 'faehnchen' && x.hotspot?.text.startsWith(geschont.rufname));
+    expect(faehnchen).toHaveLength(1);
+    expect(faehnchen[0]).toMatchObject({ zeichen: 'verband', text: expect.stringMatching(/^geschont/) });
+    expect(faehnchen[0]!.hotspot!.text).toContain(schonungsGrund(s, geschont.id)!);
+    const { blessur: _blessur, ...gesund } = geschont;
+    const mitTitel = { ...s, drachen: { ...s.drachen, [geschont.id]: gesund } };
+    const schild = szeneFuer('stall', mitTitel).schilder.find((x) => x.hotspot?.text.startsWith(geschont.rufname));
+    expect(schild?.zeichen).toBe(ehrentitel(mitTitel, geschont.id).length ? 'pokal' : undefined);
     expect(box.meldung).toBe(schonungsGrund(s, geschont.id));
   });
 });
@@ -231,5 +235,29 @@ describe('Kennungen von Kern und Darstellung', () => {
     expect(sortiert(KAMPF_FEINE_ZEICHEN)).toEqual(sortiert(Object.keys(FEINE_ZEICHEN)));
     expect(sortiert(KAMPF_KOMMANDOS)).toEqual(sortiert(KOMMANDOS));
     expect(sortiert(BAND_ORTE)).toEqual(sortiert(BAND_REIHENFOLGE));
+  });
+});
+
+describe('Tafel des Richters', () => {
+  const namen = { eigen: 'Aschklaue', gegner: 'Sturmschweif' };
+  const ohne = { eigen: 0, gegner: 0 };
+
+  it('nennt nach jedem Gang den Drachen, der den Punkt bekommt, bei Namen (auch im Zweispieler-Kampf nie „dich“)', () => {
+    expect(gangTafel({ ausgang: 'gewonnen', schaden: ohne }, namen, 'baender')).toEqual({ fuer: 'eigen', titel: 'Punkt für', wert: 'Aschklaue' });
+    expect(gangTafel({ ausgang: 'verloren', schaden: ohne }, namen, 'baender')).toEqual({ fuer: 'gegner', titel: 'Punkt für', wert: 'Sturmschweif' });
+    expect(gangTafel({ ausgang: 'verloren', schaden: { eigen: 40, gegner: 0 } }, namen, 'ko')).toEqual({ fuer: 'gegner', titel: 'Treffer für', wert: 'Sturmschweif' });
+  });
+
+  it('sagt ohne Punkt, was geschah; gab es Streifschaden, heißt es nicht „Kein Treffer“', () => {
+    expect(gangTafel({ ausgang: 'standgehalten', schaden: ohne }, namen, 'baender')).toEqual({ fuer: 'keiner', titel: 'Kein Punkt', wert: 'Beide halten stand' });
+    expect(gangTafel({ ausgang: 'standgehalten', schaden: { eigen: 5, gegner: 7 } }, namen, 'ko')).toEqual({ fuer: 'keiner', titel: 'Schlagabtausch', wert: 'Beide halten stand' });
+    expect(gangTafel({ ausgang: 'standgehalten', schaden: { eigen: 0, gegner: 7 } }, namen, 'ko').titel).toBe('Streiftreffer');
+    expect(gangTafel({ ausgang: 'abgewartet', schaden: ohne }, namen, 'ko')).toEqual({ fuer: 'keiner', titel: 'Kein Treffer', wert: 'Beide warten ab' });
+  });
+
+  it('nennt am Ende den Sieger oder das Unentschieden', () => {
+    expect(endTafel('eigen', namen)).toEqual({ fuer: 'eigen', titel: 'Sieg für', wert: 'Aschklaue' });
+    expect(endTafel('gegner', namen).wert).toBe('Sturmschweif');
+    expect(endTafel('keiner', namen)).toEqual({ fuer: 'keiner', titel: 'Kampf zu Ende', wert: 'Unentschieden' });
   });
 });

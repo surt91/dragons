@@ -40,6 +40,14 @@
 
 /* ------------------------------------------------------------------ Knöpfe: Etiketten */
 
+/*
+ * Eine Regel für die Farbe (Auftraggeber 2026-12-27):
+ * - Rot (`knopf`): nur die Haupthandlung eines Fensters, höchstens einmal je Fenster. Ohne Haupthandlung kein Rot.
+ * - Grün (`knopf moos`): nur das Bestätigen in einer Rückfrage („Ja, verkaufen“).
+ * - Schlicht (`knopf leise`): alles andere, auch „Schließen“, „Fertig“ und der Knopf, der erst zur Rückfrage führt.
+ * - Umschalter (`knopf umschalter` mit `aria-pressed`): eine Wahl, keine Handlung; gewählt ist er unterstrichen.
+ */
+
 .knopf {
   display: inline-flex;
   align-items: center;
@@ -74,11 +82,13 @@
   outline-offset: 3px;
 }
 .knopf.leise,
+.knopf.umschalter,
 .knopf.see {
   border-image-source: var(--etikett-hell);
   color: var(--tinte);
 }
 .knopf.leise:hover:not(:disabled),
+.knopf.umschalter:hover:not(:disabled),
 .knopf.see:hover:not(:disabled) {
   color: var(--tinte);
 }
@@ -88,6 +98,20 @@
 .knopf.moos {
   border-image-source: var(--etikett-gruen);
   color: var(--hell);
+}
+/* Gewählt: rote Tinte und ein Strich darunter (die Form trägt die Aussage, nicht nur die Farbe) */
+.knopf.umschalter[aria-pressed='true']:not(:disabled) {
+  color: var(--rote-tinte);
+}
+:where(.knopf.umschalter) {
+  position: relative;
+}
+.knopf.umschalter[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.1rem -2px;
+  height: 3px;
+  background: currentcolor;
 }
 /* Gesperrt: bleibt ein Etikett, liegt aber flach und blass auf dem Papier */
 .knopf:disabled,
@@ -122,13 +146,16 @@
 .abzeichen {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.3em;
-  padding: 0 0.45em;
+  /* Die Titelschrift sitzt hoch in ihrer Zeile: oben Luft, dafür eine kürzere Zeile. Die Höhe bleibt 1,4em */
+  --abzeichen-senkung: 0.1em;
+  padding: calc(2 * var(--abzeichen-senkung)) 0.45em 0;
   border: 2.5px double rgb(42 31 22 / 0.75);
   border-radius: 3px;
   background: none;
   color: var(--tinte);
-  font: 400 0.94em/1.4 var(--schrift-titel);
+  font: 400 0.94em/1.2 var(--schrift-titel);
   letter-spacing: 0.04em;
   white-space: nowrap;
   margin-inline: 0.2em;
@@ -148,6 +175,11 @@
 .abzeichen :where(svg) {
   width: 1em;
   height: 1em;
+}
+/* Zeichen und Info-Zeichen bleiben in der Mitte des Kastens */
+.abzeichen > :is(svg, .info) {
+  position: relative;
+  top: calc(-1 * var(--abzeichen-senkung));
 }
 /* großer Stempel (Zustände wie „Zuchtreif“) */
 .stempel {
@@ -219,6 +251,7 @@ legend {
 select,
 input[type='number'],
 input[type='text'],
+input[type='url'],
 input:not([type]) {
   max-width: 100%;
   min-height: 2.5rem;
@@ -240,7 +273,7 @@ select {
     linear-gradient(-45deg, transparent 50%, var(--tinte) 50%) calc(100% - 7px) 55% / 6px 6px no-repeat,
     rgb(255 252 240 / 0.85);
 }
-:is(select, input[type='number'], input[type='text'], input:not([type])):hover {
+:is(select, input[type='number'], input[type='text'], input[type='url'], input:not([type])):hover {
   background-color: #fffdf5;
 }
 select:focus-visible,

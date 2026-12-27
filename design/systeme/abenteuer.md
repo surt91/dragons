@@ -63,10 +63,12 @@ Eine Werkbank mit Esse im Labor, mit eigenem Bild (entschieden 2026-11-15). Reic
 
 ## Karte im Kontor
 
-**Die Karte an der Wand** (Idee des Auftraggebers; Ort entschieden 2026-11-15): Sie hängt im **Kontor**, an der Stelle des vorhandenen Kartenbildes, und ist von Spielbeginn an da. Im Trophäenzimmer hängt keine zweite. Eine gemalte Landkarte der Gegend, die sich mit dem Fortschritt füllt. Am Anfang zeigt sie das Gestüt, die Stadt und Umrisse; jedes Ausflugsziel wird ausgemalt, wenn man dort war, und bekommt Einzelheiten, wenn dort ein Abenteuer oder eine Schatzsuche abgeschlossen ist (die Ruine mit Fahne, die Insel mit dem Kreuz des gehobenen Schatzes). Weiße Flecken sind auf alten Karten selbstverständlich; verborgene Orte erscheinen erst, wenn man sie kennt, die Karte verrät also nicht mehr als das Abenteuerbuch.
+**Die Karte an der Wand** (Idee des Auftraggebers; Ort entschieden 2026-11-15): Sie hängt im **Kontor**, an der Stelle des vorhandenen Kartenbildes, und ist von Spielbeginn an da. Im Trophäenzimmer hängt keine zweite. Eine gemalte Landkarte der Gegend, die sich mit dem Fortschritt füllt. Am Anfang zeigt sie das Gestüt, die Stadt und Umrisse; jedes Ausflugsziel wird ausgemalt, wenn man dort war, und bekommt Einzelheiten, wenn dort ein Abenteuer oder eine Schatzsuche abgeschlossen ist (die Ruine mit Fahne, die Insel mit dem Kreuz des gehobenen Schatzes). Weiße Flecken sind auf alten Karten selbstverständlich; verborgene Orte erscheinen erst, wenn man sie kennt, die Karte verrät also nicht mehr als das Abenteuerbuch. Die Ausflugsziele selbst sind keine verborgenen Orte: Sie stehen von Anfang an mit Namen auf der Karte (siehe unten).
 
 - Technisch eine Grundkarte mit einer festen Zahl gemalter Schichten je Ziel und Zustand (unbekannt, besucht, abgeschlossen), abgeleitet aus `stand.ausfluege.erlebt`. Kein eigener Speicherstand.
 - Ein Klick öffnet die Karte groß; von einem Ziel aus führt sie auf dessen Seite im Abenteuerbuch. Die Karte ist das Bild, das Buch der Text zur selben Sache.
+- **Ausflugsziele vor dem ersten Besuch** (2026-12-27, UI/UX-Review U5): Was das Ausflugsfenster anbietet, steht auch auf der Karte, blass und mit Kreis; „noch nicht besucht“ steht nur in der Legende, damit die Etiketten die Karte nicht verdecken (Auftraggeber 2026-12-27); der Kern nennt beiden dieselben Ziele. Das gilt auch für Ziele, die nur im Flug erreichbar sind: Das Ausflugsfenster nennt sie ebenfalls gesperrt mit Namen und Grund. Was dort wartet, verrät die Karte nicht. Ein Klick bietet den Ausflug an, „Ausflug planen“ führt zum Plan der Jahreszeit, ebenso aus dem leeren Abenteuerbuch. Vorher waren in einem neuen Spiel nur Gestüt und Stadt zu sehen, und Karte und Buch verwiesen nur aufeinander.
+- Ein Fähnchen an einem Ort heißt: Hier lässt sich eine Expedition unternehmen. Ist sie gelungen oder gerade unterwegs, trägt der Ort kein Zeichen, auch keinen Haken, damit spätere weitere oder wiederholbare Expeditionen nicht verwirren (Auftraggeber, 2026-12-26). Ein Klick auf den Ort bietet neben den Ausflügen auch „Expedition planen“ an (Rückmeldung des Auftraggebers, 2026-12-26); vorher ging das nur aus dem Abenteuerbuch.
 - Sie kann dieselbe Karte sein, auf der man im Minispiel „Karte lesen“ gräbt.
 
 ## Vertrautheit je Ziel (Idee, offen)
@@ -83,7 +85,7 @@ Regeln und Daten stehen im Kern ([ADR 0024](../entscheidungen/0024-schatzsuchen-
 - **Gegenstände** (`GEGENSTAENDE`): Händlerware mit Preis (Laterne, Seil, Spaten, Proviantbeutel) oder nur zu finden (die Kartenstücke). Sie sind Schlüssel, nie Leistungsbonus, gehören dem Gestüt und werden nicht verbraucht.
 - **Gerüchte** (`GERUECHTE`) gehören je zu einer Schatzsuche: als Ankündigung oder als zusätzlicher Hinweis für die Karte. Heute kommen sie aus Ausflugsszenen.
 - **Abenteuerbuch als Abfrage:** Seiten je Ziel, sobald man dort war oder von dort gehört hat; Einträge in den drei Zuständen *als Gerücht bekannt*, *erlebt*, *abgeschlossen*; das erste Mal mit Woche und Drache; bei Schatzsuchen die bekannten Gerüchte, die erlebten Schritte, die gefundenen Kartenstücke, der nächste Schritt mit Ziel und fehlenden Gegenständen und am Ende der Schatz mit Finder. Unbekanntes bleibt unsichtbar; „Hier gibt es noch mehr zu entdecken“ steht, solange am Ziel etwas offen ist. Ein Eintrag ist neu, bis der Spieler seine Seite liest (gemerkt in `stand.ausfluege.gelesen`).
-- **Karte im Kontor** aus demselben Stand wie das Buch: je Ziel unbekannt, besucht oder abgeschlossen (ein Schatz gehoben), dazu die gehobenen Schatzsuchen (für die gemalten Einzelheiten) und ob eine bekannte noch offen ist.
+- **Karte im Kontor** aus demselben Stand wie das Buch: je Ziel unbekannt, besucht oder abgeschlossen (ein Schatz gehoben), dazu ob die Reisekarte es anbietet, die gehobenen Schatzsuchen (für die gemalten Einzelheiten) und ob eine bekannte noch offen ist.
 - **Kein Versionssprung:** Gerüchte und Gegenstände sind neue Aufzählungswerte, `ausfluege.gelesen` ist optional (fehlt = nichts gelesen).
 
 ### Proben
@@ -98,7 +100,7 @@ Eine Wahl kann eine Probe verlangen: eine kurze Fassung eines vorhandenen Minisp
 - **Renn-Proben ohne Tore ([ADR 0045](../entscheidungen/0045-proben-alle-ziele.md), Nachtrag P1):** Es zählt nur, ob der Drache in der Zeit durchkommt. Die Aufgabe nennt die Rennklasse: nach dem Drachen (Flieger fliegen, die anderen laufen) oder fest – „Durch die Nebelschlucht“ (Glocke) ist ein Bodenrennen auf der Langstrecke für jeden Drachen, ohne Sonnensteine (`hilfen: 'ohne'`, Nachtrag Q2).
 - **Kurze Fassungen (vorläufig):** „Durch die Schlucht“ (Rennen auf den ersten 14 Sekunden einer Bergpass-Strecke) und „Ranken wegbrennen“ (Zielschießen auf drei Weitziele; auf Scheiben träfe fast jeder Drache gleich gut, bei Weitzielen zählt die Reichweite). Seit K3 (2026-12-07) hängen drei große Ranken auf verschiedenen Höhen im Torbogen des Burgkellers (`STEHENDE_ZIELE`), windstill; der Spieler wählt frei, welche er wegbrennt (gewertet wird die getroffene, so viele Schüsse wie Ranken), und die Zeit läuft für die ganze Probe. Seit L1 (2026-12-07) hängen die Ranken wie ein Vorhang vom Gewölbe bis fast auf den Boden und versperren den Bogen; Ziel ist je Ranke eine rote Dornenknospe auf anderer Höhe, ein Treffer setzt die ganze Ranke in Brand. Die Ranken-Probe ist schwerer als die Laternen: ein Ring mehr (`ringZuschlag` in `PROBEN_KULISSEN`); halbwüchsige Drachen schaffen sie allein nach einigen Versuchen. Seit ADR 0045 zählen nicht mehr Punkte, sondern dass alle Ranken verbrennen (siehe oben).
 
-### „Karte lesen“ (vorläufig, abzunehmen)
+### „Karte lesen“
 
 Spielidee für die App, Logik im Kern (`kartelesen` im Index):
 
@@ -109,7 +111,7 @@ Spielidee für die App, Logik im Kern (`kartelesen` im Index):
 - **Ausgang:** Trifft die Grabung, ist der Schatz gehoben. Sonst ist der Versuch gescheitert; beim nächsten Ausflug dorthin kommt dieselbe Karte mit einer falschen Stelle weniger. Die Karte ist fest je Spiel und Schatzsuche.
 - **Abgewählt** gräbt der Drache an einer der Stellen, die zu allen bekannten Hinweisen passen und nicht gestrichen sind – im Mittel so gut wie ein Spieler, der richtig liest und dann rät.
 
-### Inhalte (vorläufig, vom Auftraggeber abzunehmen)
+### Inhalte (abgenommen, Auftraggeber 2026-12-26)
 
 Namen, Texte und Preise sind Vorschläge; der Entwurf nannte nur die Mechanik.
 
@@ -126,20 +128,20 @@ Nicht gebaut: das lange Abenteuer mit drei bis fünf Entscheidungen, Beinamen, v
 
 ## In der App gebaut
 
-Die App zeigt, was der Kern liefert, und rechnet nichts nach (Abnahme offen; einzeln in [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
+Die App zeigt, was der Kern liefert, und rechnet nichts nach (abgenommen, Auftraggeber 2026-12-26; offene Punkte in [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
 
 - **Abenteuerbuch** (Fenster `abenteuerbuch`): ein Buch wie Zuchtbuch und Paarungsbuch mit zwei Seiten. Links die Ziele, die das Gestüt kennt (ein „nur gehört“ für Ziele, an denen man noch nicht war), mit „neu“, darunter die Ausrüstung samt gefundenen Kartenstücken; rechts die Seite des Ziels. Wer eine Seite aufschlägt, liest sie (`liesAbenteuerbuchSeite`); die Marke bleibt auf der offenen Seite stehen, bis man umblättert. Es liegt links auf dem Schreibtisch im Kontor, unter der Wandkarte (gemalt), steht im Menü, Taste E.
-- **Wandkarte:** Der Klick auf die gemalte Karte im Kontor öffnet sie groß (Fenster `karte`, gemalte alte Landkarte ohne Schrift; unbekannte Ziele bleiben unbeschriftet). Bekannte Ziele stehen darauf, ein gehobener Schatz als Kreuz, eine offene Schatzsuche mit Fragezeichen, ein Ziel, von dem man nur gehört hat, gestrichelt; ein Klick schlägt seine Seite auf. Der Weg in die Stadt, den die Wandkarte bisher öffnete, bleibt über die Stadt auf der Karte und einen Knopf. Die gemalte Karte im Raum selbst ändert sich noch nicht.
+- **Wandkarte:** Der Klick auf die gemalte Karte im Kontor öffnet sie groß (Fenster `karte`, gemalte alte Landkarte ohne Schrift). Alle Ausflugsziele stehen darauf, noch nicht besuchte blass und mit Kreis, ein gehobener Schatz als Kreuz, eine offene Schatzsuche mit Fragezeichen, ein Ziel, von dem man nur gehört hat, gestrichelt; ein Klick zeigt, was man dort vorhaben kann, und führt zu seiner Seite. Der Weg in die Stadt, den die Wandkarte bisher öffnete, bleibt über die Stadt auf der Karte und einen Knopf. Die gemalte Karte im Raum selbst ändert sich noch nicht.
 - **Ausflug:** Eine gesperrte Wahl nennt den Grund des Kerns („Dafür fehlt euch: …“). Eine Wahl mit Probe nennt Name und Art der Probe, bei Proben in einer Disziplin auch „allein leicht, machbar oder schwer“, und bietet zwei Wege: „Selbst spielen“ (bzw. „Selbst lesen“) öffnet das Probe-Fenster, „Allein versuchen“ wählt ohne Minispiel. Der Bericht des Tags zeigt den Ausgang mit Ergebnis und Schwelle, bei „alle Ziele“ wie viele stehen geblieben sind („Eine Ranke steht noch“), bzw. die Grabungsstelle und sagt bei Misserfolg, dass es beim nächsten Ausflug wieder geht.
 - **Kurze Proben** (Fenster `probe`): die vorhandenen Spiele Rennen und Zielschießen mit der Aufgabe des Kerns, ohne Gegnerfeld, mit „Zu schlagen“ statt Bestmarke; bei „alle Ziele“ steht der Auftrag da („Brenn alle drei Ranken weg. Jeder Treffer ab Ring 6 setzt eine Ranke in Brand. Du hast 4 Schüsse.“), oben wie viele Ziele noch stehen, und das Schussbrett zeigt die übrigen Schüsse wie im Zielschießen. Die Meldung am Ende folgt dem Ausgang. Die eigenen Kulissen Schlucht und Ranken fehlen noch; die Spiele zeigen vorläufig ihre Kulisse mit Vermerk.
-- **„Karte lesen“** als Raster aus Feldern statt auf der Leinwand: Jedes Feld ist ein bedienbares Element mit Namen (A1 bis F5), Gelände als Farbe und Muster, Landmarken als Tintenzeichen; rechts die Hinweise mit Quelle. Maus: anklicken wählt, Rechtsklick streicht durch, „Hier graben“; Tastatur: Pfeile, Leertaste, Eingabe; der Bildschirmleser sagt Feld, Gelände, Landmarke und Zustand an. Kein Zeitdruck, keine Pause nötig. Von der Spürnase gestrichene Felder sind ausgewaschen und gestrichelt umrandet („nichts“).
+- **„Karte lesen“** als Raster aus Feldern statt auf der Leinwand: Jedes Feld ist ein bedienbares Element mit Namen (A1 bis F5), Gelände und Landmarken gemalt wie auf der Wandkarte im Kontor (Auftraggeber 2026-12-26): je Gelände nahtlose Kacheln in drei Varianten mit eigenen Zeichen, erkennbar auch ohne Farbe, darüber die freigestellte Landmarke mit Namensschild (`minispiele/kartelesen/kacheln.ts`); rechts die Hinweise mit Quelle. Maus: anklicken wählt, Rechtsklick streicht durch, „Hier graben“; Tastatur: Pfeile, Leertaste, Eingabe; der Bildschirmleser sagt Feld, Gelände, Landmarke und Zustand an. Kein Zeitdruck, keine Pause nötig. Von der Spürnase gestrichene Felder sind ausgewaschen und gestrichelt umrandet („nichts“).
 - **Ausrüstung** kauft man bei Krämer Kaspar in der Stadt (entschieden 2026-11-25); Besitz steht dort und im Abenteuerbuch.
 - **Ankauf beim Krämer** ([ADR 0055](../entscheidungen/0055-verkauf-beim-kraemer.md), Einzelheiten abzunehmen): In jeder Jahreszeit sucht Kaspar eine einfache Ware an einem Nahziel. Ausflüge dorthin bringen sie nebenbei mit; die Wahl des Ausflugsziels zeigt, wo er sucht. Gegenstände, Fundstücke, Andenken und Glücksbringer sind einmalig und unverkäuflich.
 - **Schätze** kommen in die Truhe des Trophäenzimmers und von dort in die Vitrine. Alle vier passen erst ab Kontor-Stufe 2 zugleich hinein.
 
 ## Gebaut in Teil 3: Werkbank und Expeditionen
 
-Kern und App ([ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md); Funktionen in der [README des Kerns](../../packages/kern/src/spiel/README.md#werkbank-und-expeditionen-adr-0025); Vorführstand `?demo=expedition`). Alles mit „vorläufig“ wartet auf die Abnahme (einzeln in den [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
+Kern und App ([ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md); Funktionen in der [README des Kerns](../../packages/kern/src/spiel/README.md#werkbank-und-expeditionen-adr-0025); Vorführstand `?demo=expedition`). Abgenommen (Auftraggeber 2026-12-26; offene Punkte in den [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
 
 - **Werkbank mit Esse:** ein Gebäude im Labor, baubar ab der Werkstatt (vorläufig 400 Gold). Das Labor ist dafür ein Panorama geworden: Rechts schließt die Werkecke an, in der die Werkbank als eigenes Bild steht (beides Platzhalter). Ein Klick öffnet das Fenster „Werkbank“.
 - **Rezepte** (`REZEPTE`) sind Einzelstücke: Ein Rezept erscheint, sobald sein Ausgangsgegenstand da ist, und bleibt danach als „gefertigt“ stehen. Es braucht bestimmte Gegenstände (sie werden umgearbeitet), manchmal Gold für Zugekauftes, manchmal einen Drachen mit Odem an der Esse; gefertigt wird sofort ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)). Ergebnis ist ein Werkzeug des Gestüts, ein Stück für die Vitrine (Granatring) oder ein gelöstes Bannstück. Fertigen fragt einmal nach.
@@ -151,7 +153,7 @@ Kern und App ([ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md); F
 - **Kundschafterin:** Merle begleitet jeden Drachen fest; ihr Honorar steckt in den Kosten der Expedition. Sie ist kein angestelltes Personal und hat keine Stufe ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 - **Wildfang (Muster):** „Die wilden Weiden“ auf den Nebelinseln bringen einmalig einen jungen, scheuen Wyvern mit; Aufbruch nur mit freier Box.
 
-### Inhalte (vorläufig, vom Auftraggeber abzunehmen)
+### Inhalte (abgenommen, Auftraggeber 2026-12-26)
 
 Der Entwurf nannte nur die Mechanik und als Beispiele den zerbrochenen Schlüssel, der die Truhe in den Ruinen öffnet, und den Ring aus einem Edelstein. Namen, Texte, Kosten und Schwellen sind Vorschläge.
 
@@ -222,7 +224,7 @@ Konzept in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke
 - **Anatomie & Lebensphasen:** Reine Flug-Wahlen an Fuß-Zielen stehen flugunfähigen Drachen nicht offen, Flügel-Formulierungen passen auch zu Lindwurm und Himmelsdrache, und körperlich schwere Abenteuer/Stationen verlangen mindestens `halbstarker` bzw. `adult`.
 - **Beinamen, Abenteuerbriefe & Einzelabenteuer:** Drachen merken sich alle verdienten Beinamen (der erste wird gesetzt, im Steckbrief ist unter den verdienten frei wählbar); persönliche Briefe aus Abenteuern sind im Trophäenzimmer aufbewahr- und rahmbar; in `geroellEi` wird das verwaiste zweite Ei in jedem Ende gerettet; `mitAusklang` greift auch bei Öffner-Wahlen ohne Probe.
 
-## Weitere Abenteuer mit mehreren Szenen (Katalog, abzunehmen)
+## Weitere Abenteuer mit mehreren Szenen (Katalog; Texte abgenommen, Auftraggeber 2026-12-26)
 
 Nach [Spieltest 2](../reviews/2026-11-17-spieltest-2-befunde.md) wünschte sich der Auftraggeber mehr Abenteuer mit mehr als einer Szene. Der [Abenteuer-Katalog](abenteuer-katalog.md) schlägt neun vor, die neben dem Horn-Abenteuer und den Abenteuern A–D stehen: sechs mittellange und drei kurze Ketten, über alle Ziele und Jahreszeiten, je mit Stationen, Wahlen, Belohnungen, Bildmotiven und Beispieltexten. Dort steht auch, welche als reine Daten in die vorhandene Mechanik passen, welche eine kleine Erweiterung bräuchten und was der Auftraggeber noch entscheiden muss. Nichts davon ist gebaut.
 

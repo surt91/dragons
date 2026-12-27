@@ -1,6 +1,6 @@
 # 0052 – Gestütschronik: je Jahr eine Doppelseite
 
-- Status: angenommen (Auftraggeber am 2026-12-24: Feature und Doppelseite, nach 1.0); Auswahl der Momente, Ort und Texte sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24: Feature und Doppelseite, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Auswahl der Momente, Ort und Texte sind abzunehmen
 - Datum: 2026-12-24
 - Betrifft: [Drachenleben](../systeme/drachenleben.md), [Wettbewerbe](../systeme/wettbewerbe.md)
 
@@ -18,12 +18,12 @@ Die Frage dahinter: Was weiß der Spielstand nach vielen Jahren noch?
 | Seelenband und Verbunden | ja: am Drachen, den der Brief im Stand hält |
 | Einträge `sieg` und `nachkommen` im Lebensbuch | **nein**: werden gekappt (`LEBENSBUCH_ARCHIV`) |
 | Geburten und Abgaben | **nein**: Verkaufte Tiere und bei Haltern verstorbene Tiere verlassen nach einer Schonfrist den Stand (`archiviereDrachen`) |
-| Ruf am Jahresende | **nein**: Es gibt nur den heutigen |
+| Ruf und Gold am Jahresende | **nein**: Es gibt nur die heutigen |
 
 ## Entscheidung
 
 1. **Die Seite ist eine reine Abfrage** (`chronik(stand, jahr)`) und wird jedes Mal neu berechnet. Erste Plätze zählt sie aus den Ergebnissen, nie aus den Lebensbüchern.
-2. **Festgehalten werden je Jahr nur Zahlen** (`Spielstand.chronik`): Geburten am Hof, Geburten bei Haltern, abgegebene Drachen, Ruf. Der Wochenlauf schreibt sie beim Jahreswechsel **vor** dem Archivieren. Da die Schonfrist ein Jahr dauert, ist dann noch jedes Tier des Jahres da; ein Test hält das fest.
+2. **Festgehalten werden je Jahr nur Zahlen** (`Spielstand.chronik`): Geburten am Hof, Geburten bei Haltern, abgegebene Drachen, Ruf und Gold (Gold ergänzt 2026-12-26). Der Wochenlauf schreibt sie beim Jahreswechsel **vor** dem Archivieren. Da die Schonfrist ein Jahr dauert, ist dann noch jedes Tier des Jahres da; ein Test hält das fest.
 3. **Kappen:** Es bleiben die jüngsten `CHRONIK.jahreMax` Einträge.
 4. **Alte Stände:** Fehlt der Eintrag eines Jahres, zeigt die Seite, was noch bekannt ist, und sagt, dass Zahlen fehlen können.
 5. **Momente** kommen nur aus dem, was dauerhaft im Stand bleibt; so ändert sich eine alte Seite nicht. Jede Art hat ein Gewicht (`CHRONIK_MOMENT`). Gezeigt werden höchstens `CHRONIK.momente`, zuerst je Art einer. Dazu kommt das **Bild des Jahres**: ein erstes Mal auf einem Ausflug mit seinem Szenenbild, bevorzugt ein Abschluss.

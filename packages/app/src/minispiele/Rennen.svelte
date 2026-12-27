@@ -22,7 +22,7 @@
   import { PROBEN_ANSICHT, rennHintergrund } from './proben.ts';
   import { attributName } from '../lib/texte.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
-  import { DRACHE_ANZEIGE, type Sprite } from './rennen/zeichnen.ts';
+  import { DRACHE_ANZEIGE, type Sprite, ladeRennbilder } from './rennen/zeichnen.ts';
   import { RENN_KULISSE, type RennHindernis } from './rennen/kulisse.ts';
   import type { InfoSchluessel } from '../lib/katalog.ts';
 
@@ -41,12 +41,13 @@
   }
 
   let {
-    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse,
+    aussehen, werte, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse,
     strecke, fahrwerte, gegnerFeld = [], feld = [], drache, gestuet, probe,
   }: Props = $props();
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
-  const hintergrund = $derived(rennHintergrund(probe?.kulisse ?? null, rennklasse));
+  const hintergrund = $derived(rennHintergrund(probe?.kulisse ?? null, rennklasse, jahreszeit));
+  $effect(() => { if (!assistenz) ladeRennbilder(hintergrund.ebenen); });
 
   const hindernisHinweis = $derived(hindernisAnleitung(kulisse.hindernis));
 

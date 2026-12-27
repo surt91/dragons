@@ -13,5 +13,9 @@
     2016
   ],
   "rohbild": "werkzeuge/raeume/roh/papier/kraemer-figur.jpg",
-  "entscheidung": "Auftraggeber 2026-11-25 (eigener Krämer Kaspar in der Stadt)"
+  "entscheidung": "Auftraggeber 2026-11-25 (eigener Krämer Kaspar in der Stadt)",
+  "papierreste": {
+    "werkzeug": "werkzeuge/raeume/papierreste.py",
+    "datum": "2026-12-26"
+  }
 }

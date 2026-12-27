@@ -4,6 +4,7 @@ Fertige Raumbilder ohne neue Bilderzeugung nachbessern: Farbbrüche ausgleichen,
 
     python3 werkzeuge/raeume/nachbessern.py [--nur hof-sommer,…] [--aus <Ordner>]   # Vorschau
     python3 werkzeuge/raeume/nachbessern.py --liefern [--nur …]                     # überschreibt die Bilder
+    python3 werkzeuge/raeume/nachbessern.py --ausblick herbst                       # Fensterausblicke aus der gelieferten Übersicht
 
 Was wo gemacht wird, steht in `AUFTRAEGE` (Koordinaten in 1x-Pixeln, gelten für `<bild>.webp` und `<bild>@2x.webp`).
 Jeder Auftrag geht vom Stand der Dateien in Git-Revision `VORHER` (bzw. `NEU_GEMALT`) aus, ein zweiter Lauf bessert also nicht doppelt nach.
@@ -106,29 +107,56 @@ def farbe_angleichen(quelle: tuple[int, int, int, int], fenster: Callable[[np.nd
     return tu
 
 
-def fichten_gruen(ausser: list[tuple[int, int, int, int]], ganz: list[list[Punkt]]) -> Callable[[np.ndarray, int], np.ndarray]:
-    """Färbt rote und orange Nadelbäume dunkelgrün; gelbe bleiben als Lärchen, Laubgehölz (`ausser`, Rechtecke) auch.
+def tonleiter(a: np.ndarray, rechtecke: list[tuple[int, int, int, int]], s: int) -> np.ndarray:
+    """Farben der Bäume in `rechtecke`, nach Helligkeit sortiert: 256 Stufen vom dunkelsten zum hellsten Hundertstel (nur grüne und dunkle Pixel)."""
+    p = np.concatenate([a[y0 * s:y1 * s, x0 * s:x1 * s].reshape(-1, 3) for x0, y0, x1, y1 in rechtecke])
+    p = p[(p[:, 1] >= p[:, 0] - 4) & (p @ HELL < 190)]
+    p = p[np.argsort(p @ HELL)]
+    stufen = np.array([teil.mean(0) for teil in np.array_split(p, 256)])
+    return gaussian_filter(stufen, (4, 0), mode='nearest')
 
-    `ganz`: Umrisse zweifarbiger Bäume, die samt ihrer gelben Teile grün werden."""
+
+def nadelbaeume_gruen(laub: list[list[Punkt]], einfarbig: list[list[Punkt]], wald: list[Punkt], dunkel: list[tuple[int, int, int, int]],
+                      hell: list[tuple[int, int, int, int]]) -> Callable[[np.ndarray, int], np.ndarray]:
+    """Färbt alle gelben, orangen und roten Nadelbäume grün (Auftraggeber 2026-12-27); Laubgehölz (`laub`, Umrisse) bleibt bunt.
+
+    Farbe und Kontrast kommen von echten Fichten desselben Bilds: Jede Helligkeit eines bunten Baums wird auf dieselbe Stufe der
+    Vorbilder gesetzt (`dunkel` für rote, `hell` für gelbe Bäume, dazwischen gemischt). So bleiben Strich und Licht stehen.
+    `einfarbig`: Bäume mit gelber Spitze und rotem Fuß bekommen einen gemeinsamen Ton. `wald`: hier gibt es keine blassgelbe Wiese."""
     def tu(a: np.ndarray, s: int) -> np.ndarray:
         g, k = a.max(-1), a.min(-1)
         spanne = np.maximum(g - k, 1)
-        # Farbton im Bereich Rot bis Gelb: 0 = Rot, 60 = Gelb
-        ton = np.where((a[..., 0] >= a[..., 1]) & (a[..., 1] >= a[..., 2]), 60 * (a[..., 1] - a[..., 2]) / spanne, 90)
-        ton = gaussian_filter(ton, 1.2 * s)
-        satt = glatt(spanne / np.maximum(g, 1), 0.22, 0.4)
-        rot = (1 - glatt(ton, 27, 36)) * satt
-        # Zwischen roten Pixeln zählen auch die gelberen Spitzen und Säume desselben Baums
-        nahe = glatt(gaussian_filter(rot, 5 * s), 0.12, 0.45)
-        w = np.maximum(rot, (1 - glatt(ton, 37, 43)) * glatt(spanne / np.maximum(g, 1), 0.12, 0.25) * nahe)
-        for umriss in ganz:
-            w = np.maximum(w, maske(a.shape[:2], umriss, s, 4) * (1 - glatt(ton, 60, 75)) * satt)
-        for x0, y0, x1, y1 in ausser:
-            w[y0 * s:y1 * s, x0 * s:x1 * s] = 0
-        w = gaussian_filter(w, 0.7 * s)[..., None]
-        l = (a @ HELL)[..., None]
-        gruen = l * 0.86 + np.array([-14, 6, -10]) * (0.45 + l / 170)
-        return a * (1 - w) + gruen * w
+        satt, l = spanne / np.maximum(g, 1), a @ HELL
+        warm = (a[..., 0] >= a[..., 1] - 6) & (a[..., 1] >= a[..., 2] - 4)
+        ton = np.where(warm, 60 * (a[..., 1] - a[..., 2]).clip(0) / spanne, 90)
+        # Kräftige Farbe ist sicher Baum; blasse und dunkle (Schattenseite, Säume) nur in dessen Nähe, helles Blassgelb ist Wiese
+        kern = warm * glatt(satt, 0.5, 0.62)
+        nahe = glatt(gaussian_filter(kern, 7 * s), 0.02, 0.09)
+        wiese = glatt(l, 150, 190) * (1 - glatt(satt, 0.42, 0.56)) * glatt(ton, 36, 44) * (1 - maske(l.shape, wald, s, 4) * glatt(satt, 0.28, 0.36))
+        w = np.maximum(kern, warm * glatt(satt, 0.06, 0.18) * nahe * (1 - wiese))
+        frei = np.ones(l.shape)
+        for umriss in laub:
+            frei *= 1 - maske(l.shape, umriss, s, 0.6)
+        w = gaussian_filter(w, 0.4 * s) * frei
+        gewicht = gaussian_filter(kern, 5 * s) + 1e-3
+        gelb = glatt(gaussian_filter(kern * ton, 5 * s) / gewicht, 24, 46)
+        for umriss in einfarbig:
+            m = maske(l.shape, umriss, s, 3)
+            gelb = gelb * (1 - m) + 0.5 * m
+        # Rang der Helligkeit unter den Bäumen gleicher Farbe (Rot ist im Ganzen dunkler als Gelb)
+        fest = (w > 0.6)
+        rang = np.zeros(l.shape)
+        summe = np.zeros(l.shape)
+        for mitte in (0, 0.5, 1):
+            anteil = np.clip(1 - np.abs(gelb - mitte) / 0.5, 0, 1)
+            probe = np.sort(l[fest & (anteil > 0.5)][::7])
+            rang += anteil * np.searchsorted(probe, l) / len(probe)
+            summe += anteil
+        stufe = (rang / summe).clip(0, 1) * 245      # die hellsten Lichter der Vorbilder bleiben Ausnahme
+        def farbe(leiter: np.ndarray) -> np.ndarray:
+            return np.stack([np.interp(stufe, np.arange(256), leiter[:, c]) for c in range(3)], -1)
+        gruen = farbe(tonleiter(a, dunkel, s)) * (1 - gelb[..., None]) + farbe(tonleiter(a, hell, s)) * gelb[..., None]
+        return a * (1 - w[..., None]) + gruen * w[..., None]
     return tu
 
 
@@ -289,6 +317,20 @@ def scheiben(a: np.ndarray, rechteck: tuple[int, int, int, int], s: int, hell_ab
     return gaussian_filter(np.maximum(m, gaussian_filter(m, 0.8 * s) > 0.35), 0.5 * s)
 
 
+#: Ausschnitt der Übersicht hinter dem Kontorfenster (wie `AUSBLICK_AUSSCHNITT` in umzeichnen.py, dazu die Seitenreserve von 344 px)
+KONTOR_AUSBLICK = (1544, 0, 1709, 300)
+
+
+def kontor_ausblick(jahreszeit: str) -> None:
+    """Schneidet den Ausblick des Kontors neu aus der gelieferten Übersicht (nach einer Änderung an `hof/hof-<jahreszeit>`)."""
+    pfad = WURZEL / BILDER / f'kontor/ausblick-{jahreszeit}.webp'
+    hof = Image.open(WURZEL / BILDER / f'hof/hof-{jahreszeit}@2x.webp').convert('RGB')
+    groesse = Image.open(pfad).size
+    hof.crop(tuple(2 * v for v in KONTOR_AUSBLICK)).resize(groesse, Image.Resampling.LANCZOS).save(pfad, format='WEBP', quality=88, method=6)
+    herkunft = {'art': 'abgeleitet', 'aus': f'hof/hof-{jahreszeit}', 'ausschnitt': list(KONTOR_AUSBLICK), 'werkzeug': 'werkzeuge/raeume/nachbessern.py --ausblick'}
+    pfad.with_suffix('.herkunft.json').write_text(json.dumps(herkunft, ensure_ascii=False, indent=2) + '\n')
+
+
 def ausblick(jahreszeit: str, breite: int, hoehe: int) -> np.ndarray:
     """Der Ausblick des Kontors, auf die Fensteröffnung zugeschnitten und wie durch Glas leicht aufgehellt."""
     bild = Image.open(WURZEL / BILDER / f'kontor/ausblick-{jahreszeit}.webp').convert('RGB')
@@ -320,12 +362,12 @@ FENSTER = {
 JAHRESZEITEN = ('fruehling', 'sommer', 'herbst', 'winter')
 
 
-def fenster_ausgeben(ziel: Path, nur: set[str] | None) -> None:
+def fenster_ausgeben(ziel: Path, nur: set[str] | None, jahreszeiten: tuple[str, ...] = JAHRESZEITEN) -> None:
     for name, (raum, rechteck) in FENSTER.items():
         if nur and name.split('/')[1] not in nur:
             continue
         w = scheiben(lade(BILDER / f'{raum}@2x.webp'), rechteck, 2)
-        for j in JAHRESZEITEN:
+        for j in jahreszeiten:
             rgba = np.dstack([ausblick(j, w.shape[1], w.shape[0]), w * 255]).clip(0, 255).round().astype('uint8')
             pfad = ziel / f'{name}-{j}.webp'
             pfad.parent.mkdir(parents=True, exist_ok=True)
@@ -364,6 +406,24 @@ TROPHAEEN = {
     'waechtertuer-3': [kristall_neutral([(380, 0, 625, 300)])],
 }
 
+#: Laubbäume und Büsche der Übersicht im Herbst (stehen auch in den anderen Jahreszeiten als Laubgehölz da)
+LAUB_HERBST: list[list[Punkt]] = [
+    [(766, 205), (766, 145), (786, 122), (786, 96), (838, 88), (838, 50), (940, 50), (940, 205)],                      # die beiden am Hügel links
+    [(595, 255), (650, 255), (650, 300), (595, 300)], [(500, 372), (560, 372), (560, 428), (500, 428)],
+    [(590, 522), (685, 522), (685, 605), (590, 605)], [(148, 680), (238, 680), (238, 765), (148, 765)],
+    [(352, 705), (372, 690), (376, 664), (425, 664), (440, 690), (442, 720), (434, 745), (436, 785), (380, 785), (352, 745)],
+    [(537, 750), (545, 712), (560, 690), (580, 664), (640, 664), (672, 700), (672, 830), (580, 830)],
+    [(738, 640), (875, 640), (875, 785), (738, 785)], [(630, 805), (715, 805), (715, 900), (630, 900)],
+    [(1238, 38), (1302, 38), (1302, 82), (1238, 82)], [(1365, 127), (1436, 130), (1436, 160), (1365, 160)], [(1495, 175), (1562, 175), (1562, 222), (1495, 222)],
+    [(1610, 198), (1632, 196), (1640, 206), (1640, 226), (1610, 226)],
+    [(1648, 275), (1742, 275), (1742, 388), (1648, 388)], [(1340, 700), (1428, 700), (1428, 765), (1340, 765)],
+    [(1864, 352), (1872, 330), (1896, 306), (1902, 282), (1918, 268), (1938, 262), (1952, 272), (1962, 300), (1969, 330), (1968, 372), (1956, 388),
+     (1925, 392), (1920, 402), (1890, 402), (1886, 372), (1864, 364)],   # vor den Fichten rechts
+]
+WALD_LINKS: list[Punkt] = [(-20, 130), (130, 70), (330, 20), (600, 10), (605, 150), (490, 310), (480, 400), (520, 640), (240, 690), (-20, 720)]
+#: Nadelbäume mit gelber Spitze und rotem Fuß
+HALB_HERBST: list[list[Punkt]] = [[(484, 560), (545, 800), (430, 800)], [(2250, 265), (2300, 480), (2205, 490), (2200, 420)], [(490, 200), (530, 310), (455, 310)]]
+
 AUFTRAEGE: dict[str, list[Callable[[np.ndarray, int], np.ndarray]]] = {
     # B1: Brücke ohne Weg und Bach ohne Lauf weg, braune Ränder im Sommer an den grünen Wald angleichen
     'hof/hof-sommer': [
@@ -372,9 +432,9 @@ AUFTRAEGE: dict[str, list[Callable[[np.ndarray, int], np.ndarray]]] = {
         *OHNE_BRUECKE,
     ],
     'hof/hof-fruehling': [*OHNE_BRUECKE],
-    # B11: Nadelbäume werden im Herbst nicht rot; der rote Laubbaum und der Busch unten bleiben
-    'hof/hof-herbst': [*OHNE_BRUECKE, fichten_gruen([(835, 50, 940, 150), (625, 800, 725, 900)],
-                                                    [[(484, 560), (545, 800), (430, 800)], [(2250, 265), (2300, 480), (2205, 490), (2200, 420)]])],
+    # Nadelbäume bleiben im Herbst grün, nur Laubbäume und Büsche werden bunt
+    'hof/hof-herbst': [*OHNE_BRUECKE, nadelbaeume_gruen(LAUB_HERBST, HALB_HERBST, WALD_LINKS, dunkel=[(430, 250, 485, 385), (1700, 100, 1740, 215), (1870, 420, 1900, 560)],
+                                                        hell=[(2110, 240, 2145, 370), (180, 320, 220, 430)])],
     'hof/hof-winter': [*OHNE_BRUECKE],
     # B7: Boxöffnungen ohne harte Kanten und Farbstiche
     'stall/stall-1': [boxen_dunkel()],
@@ -420,23 +480,46 @@ def lade(pfad: Path) -> np.ndarray:
     return np.asarray(Image.open(BytesIO(roh)).convert('RGB'), dtype=float)
 
 
-def bearbeite(name: str, liefern: bool, aus: Path | None) -> str:
+#: Bilder, deren 1×-Fassung die geänderten Stellen aus der 2×-Fassung bekommt: feine Wipfel verschmelzen in 1× mit dem Hintergrund
+AUS_DOPPELT = {'hof/hof-herbst'}
+
+
+def aus_doppelt(name: str, pfad: Path) -> np.ndarray:
+    einfach, doppelt = lade(pfad), lade(BILDER / f'{name}@2x.webp')
+    fertig = doppelt
+    for schritt in AUFTRAEGE[name]:
+        fertig = schritt(fertig, 2)
+    anders = gaussian_filter((np.abs(fertig - doppelt).max(-1) > 3).astype(float), 1.5)
+    h, b = einfach.shape[:2]
+    klein = np.asarray(Image.fromarray(fertig.clip(0, 255).round().astype('uint8')).resize((b, h), Image.Resampling.LANCZOS), dtype=float)
+    w = glatt(np.asarray(Image.fromarray(anders.astype(np.float32)).resize((b, h), Image.Resampling.BOX), dtype=float), 0.05, 0.4)[..., None]
+    return einfach * (1 - w) + klein * w
+
+
+def bearbeite(name: str, liefern: bool, aus: Path | None, neu: bool = False) -> str:
+    herkunft = WURZEL / BILDER / f'{name}.herkunft.json'
+    if liefern and not neu and herkunft.exists() and 'ausgebessert' in json.loads(herkunft.read_text()):
+        raise SystemExit(f'{name}: später ausgebessert (ausbessern.py), ein Lauf setzt das zurück. Gewollt: --ausgebesserte-neu, danach '
+                         'committen, die Revision in ausbessern.py (`NEU_GEMALT`) eintragen und dort neu liefern.')
     for s in (1, 2) if liefern else (1,):
         pfad = BILDER / f'{name}{"@2x" if s == 2 else ""}.webp'
         if not (WURZEL / pfad).exists():
             continue
-        bild = lade(pfad)
-        for schritt in AUFTRAEGE[name]:
-            bild = schritt(bild, s)
+        if s == 1 and name in AUS_DOPPELT:
+            bild = aus_doppelt(name, pfad)
+        else:
+            bild = lade(pfad)
+            for schritt in AUFTRAEGE[name]:
+                bild = schritt(bild, s)
         fertig = Image.fromarray(bild.clip(0, 255).round().astype('uint8'))
         if liefern:
             fertig.save(WURZEL / pfad, format='WEBP', quality=85 if s == 1 else 80, method=6)
         elif aus:
             aus.mkdir(parents=True, exist_ok=True)
             fertig.save(aus / f'{pfad.stem}.png')
-    herkunft = WURZEL / BILDER / f'{name}.herkunft.json'
     if liefern and herkunft.exists():
         alt = json.loads(herkunft.read_text())
+        alt.pop('ausgebessert', None)
         herkunft.write_text(json.dumps({**alt, 'nachgebessert': 'werkzeuge/raeume/nachbessern.py'}, ensure_ascii=False, indent=2) + '\n')
     return name
 
@@ -446,13 +529,19 @@ def main() -> None:
     p.add_argument('--nur')
     p.add_argument('--aus', type=Path)
     p.add_argument('--liefern', action='store_true')
+    p.add_argument('--ausgebesserte-neu', action='store_true', help='auch Bilder neu liefern, die ausbessern.py seither geändert hat')
+    p.add_argument('--ausblick', choices=JAHRESZEITEN, help='nur die Fensterausblicke dieser Jahreszeit neu aus der Übersicht schneiden')
     a = p.parse_args()
+    if a.ausblick:
+        kontor_ausblick(a.ausblick)
+        fenster_ausgeben(WURZEL / BILDER, None, (a.ausblick,))
+        return
     if a.liefern or a.aus:
         fenster_ausgeben(WURZEL / BILDER if a.liefern else a.aus, set(a.nur.split(',')) if a.nur else None)
     nur = set(a.nur.split(',')) if a.nur else None
     namen = [n for n in AUFTRAEGE if nur is None or n.split('/')[1] in nur]
     with ProcessPoolExecutor(4) as becken:
-        for name in becken.map(bearbeite, namen, [a.liefern] * len(namen), [a.aus] * len(namen)):
+        for name in becken.map(bearbeite, namen, [a.liefern] * len(namen), [a.aus] * len(namen), [a.ausgebesserte_neu] * len(namen)):
             print(name, flush=True)
 
 

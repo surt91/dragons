@@ -8,7 +8,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ATTRIBUTE, type AttributId, type Uebungslauf, type Uebungsziel, aussehenVon, ergebnisText, ordnung, pruefeUebungslauf, uebungsErgebnis, uebungslauf,
+    ATTRIBUTE, type AttributId, type Uebungslauf, type Uebungsziel, aussehenVon, ergebnisText, kalender, ordnung, pruefeUebungslauf, uebungsErgebnis, uebungslauf,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -88,12 +88,13 @@
 
 {#snippet fuss()}
   {#if ergebnisse.length > 1}<span class="klein" data-laeufe>Deine Läufe: {ergebnisse.map((x) => ergebnisText(ziel.disziplin, x)).join(' · ')}</span>{/if}
-  {#if fertig}<button class="knopf" type="button" onclick={nochEinmal} data-noch-einmal>Noch einmal</button>{/if}
   <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
+  {#if fertig}<button class="knopf" type="button" onclick={nochEinmal} data-noch-einmal>Noch einmal</button>{/if}
+  {@render aus.start?.()}
 {/snippet}
 
 {#if lauf && drache && aussehen}
-  <Fenster breite="voll" klasse="mit-minispiel" {titel}
+  <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} {titel}
     untertitel="{kurzname(drache)}{bestes !== null ? ` · bester Lauf ${ergebnisText(ziel.disziplin, bestes)}` : ''}"
     fuss={aus.laeuft ? undefined : fuss} onschliessen={schliessen}>
     <div class="uebungslauf" data-uebungslauf={nr}>
@@ -108,7 +109,7 @@
       {#key nr}
         {@const e = einsatz(lauf, nr + 1)}
         {#if e}
-          <Minispiel einsatz={e} {aussehen} werte={werte(lauf)} drache={kurzname(drache)} {testmodus} {haltBei} />
+          <Minispiel einsatz={e} jahreszeit={kalender(spiel.stand.woche).jahreszeit} {aussehen} werte={werte(lauf)} drache={kurzname(drache)} {testmodus} {haltBei} />
         {:else}
           <p>Dieser Übungslauf geht nicht.</p>
         {/if}

@@ -1,7 +1,7 @@
 /** Gestüt-Verwaltung: Gebäude mit Ausbaustufen, Geräte, Personal (inkl. Entwicklung & Fortbildung) und Einstellungen. */
 import { WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruendung.ts';
 import {
-  FORTBILDUNG, GEBAEUDE, GERAETE, KOSTEN, PERSONAL_ENTWICKLUNG, PERSONAL_KANDIDATEN, STALLBURSCHE, type PersonalKandidat,
+  FORTBILDUNG, GEBAEUDE, GERAETE, KOSTEN, PERSONAL_ENTWICKLUNG, PERSONAL_HOECHSTSTUFE, PERSONAL_KANDIDATEN, STALLBURSCHE, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 import {
   belegteBoxen, belegteNester, gebaeudeStufe, kapazitaet, ruhestaendler,
@@ -184,10 +184,9 @@ export function entlassePersonal(stand: Spielstand, personalId: string): Spielst
 
 // ---------------------------------------------------------------- Personal-Entwicklung und Fortbildung (Spieltest 2, Nr. 32)
 
-/** Obergrenze des Könnens bzw. der Stufe einer angestellten Person (aus den Stammdaten, Rückfall: heutige Stufe). */
-export function personalMaxStufe(p: Pick<Personal, 'id' | 'stufe'>): number {
-  if (p.id === STALLBURSCHE.id) return STALLBURSCHE.maxStufe;
-  return PERSONAL_KANDIDATEN.find((k) => k.id === p.id)?.maxStufe ?? p.stufe;
+/** Hat diese Person die höchste Stufe ihrer Rolle erreicht? */
+export function personalAusgelernt(p: Pick<Personal, 'rolle' | 'stufe'>): boolean {
+  return p.stufe >= PERSONAL_HOECHSTSTUFE[p.rolle];
 }
 
 /** Erfahrungspunkte für den nächsten Stufenaufstieg je Rolle. */
@@ -207,7 +206,7 @@ export function personalAbwesend(stand: Pick<Spielstand, 'woche'>, p: Pick<Perso
 /** Preis einer Fortbildung nach dem Schwierigkeitsgrad (`stellwerte`), oder `null`, wenn nicht anwendbar. */
 export function fortbildungPreis(stand: Spielstand, personalId: string): number | null {
   const p = stand.personal.find((x) => x.id === personalId);
-  if (!p || p.id === STALLBURSCHE.id || p.stufe >= personalMaxStufe(p)) return null;
+  if (!p || p.id === STALLBURSCHE.id || personalAusgelernt(p)) return null;
   const f = FORTBILDUNG[p.rolle];
   return preisNachGrad(stellwerte(stand), f.preisBasis + p.stufe * f.preisJeStufe);
 }
@@ -219,7 +218,7 @@ export function pruefeFortbildung(stand: Spielstand, personalId: string): string
   if (p.id === STALLBURSCHE.id) return 'Der Stallbursche ist im Stall unentbehrlich.';
   if (personalAbwesend(stand, p)) return `${p.name} ist schon auf Fortbildung.`;
   if (p.lehrauftrag) return `${p.name} hat gerade einen Lehrauftrag.`;
-  if (p.stufe >= personalMaxStufe(p)) return `${p.name} hat das höchste Können schon erreicht.`;
+  if (personalAusgelernt(p)) return `${p.name} hat das höchste Können schon erreicht.`;
   const preis = fortbildungPreis(stand, personalId)!;
   if (stand.gestuet.geld < preis) return `Dir fehlen ${Math.ceil(preis - stand.gestuet.geld)} Gold.`;
   return null;
@@ -242,7 +241,8 @@ export function schickeAufFortbildung(stand: Spielstand, personalId: string): Sp
 /** Alles über Entwicklung und Fortbildung einer angestellten Person – für Personalfenster und Gesindebörse. */
 export interface PersonalEntwicklungInfo {
   readonly stufe: number;
-  readonly maxStufe: number;
+  /** Höchste Stufe der Rolle erreicht: keine Erfahrung und keine Fortbildung mehr. */
+  readonly ausgelernt: boolean;
   readonly erfahrung: number;
   readonly erfahrungBisStufe: number;
   readonly fortbildung: { readonly seit: number; readonly bisWoche: number; readonly restWochen: number; readonly gesamtWochen: number } | null;
@@ -254,7 +254,7 @@ export interface PersonalEntwicklungInfo {
 export function personalStatus(stand: Spielstand, personalId: string): PersonalEntwicklungInfo | null {
   const p = stand.personal.find((x) => x.id === personalId);
   if (!p) return null;
-  const maxStufe = personalMaxStufe(p);
+  const ausgelernt = personalAusgelernt(p);
   const erfahrungBisStufe = personalErfahrungSchwelle(p.rolle);
   const fb = p.fortbildung && stand.woche < p.fortbildung.bisWoche
     ? {
@@ -266,8 +266,8 @@ export function personalStatus(stand: Spielstand, personalId: string): PersonalE
     : null;
   return {
     stufe: p.stufe,
-    maxStufe,
-    erfahrung: p.stufe < maxStufe ? (p.erfahrung ?? 0) : 0,
+    ausgelernt,
+    erfahrung: ausgelernt ? 0 : (p.erfahrung ?? 0),
     erfahrungBisStufe,
     fortbildung: fb,
     fortbildungPreis: fortbildungPreis(stand, personalId),
@@ -293,13 +293,13 @@ function aufstiegsText(p: Pick<Personal, 'name' | 'rolle'>, neuStufe: number, qu
 
 /**
  * Schreibt einer anwesenden angestellten Person Erfahrung gut; erreicht sie die Schwelle, steigt ihre Stufe um 1
- * (höchstens bis `personalMaxStufe`). Gibt bei Stufenaufstieg das Ereignis für den Wochenbericht zurück.
+ * (höchstens bis `PERSONAL_HOECHSTSTUFE`). Gibt bei Stufenaufstieg das Ereignis für den Wochenbericht zurück.
  */
 export function mitPersonalErfahrung(stand: Spielstand, personalId: string, punkte: number): { stand: Spielstand; ereignis: Ereignis | null } {
   if (punkte <= 0) return { stand, ereignis: null };
   const p = stand.personal.find((x) => x.id === personalId);
   if (!p || personalAbwesend(stand, p)) return { stand, ereignis: null };
-  const maxStufe = personalMaxStufe(p);
+  const maxStufe = PERSONAL_HOECHSTSTUFE[p.rolle];
   if (p.stufe >= maxStufe) return { stand, ereignis: null };
   const schwelle = personalErfahrungSchwelle(p.rolle);
   let stufe = p.stufe;
@@ -321,7 +321,7 @@ export function mitPersonalErfahrung(stand: Spielstand, personalId: string, punk
 
 /**
  * Wochenlauf (nach dem Wechsel in die neue Woche): Abgelaufene Fortbildungen enden mit Stufenaufstieg; anwesende
- * Wissenschaftler sammeln langsam wöchentliche Berufserfahrung bis zu ihrer Obergrenze.
+ * Wissenschaftler sammeln langsam wöchentliche Berufserfahrung bis zur Höchststufe.
  */
 const sammeltWochenerfahrung = (rolle: Personal['rolle']): boolean => {
   switch (rolle) {
@@ -336,7 +336,7 @@ export function personalImWochenwechsel(stand: Spielstand): { stand: Spielstand;
   const ereignisse: Ereignis[] = [];
   for (const p of stand.personal) {
     if (p.fortbildung && s.woche >= p.fortbildung.bisWoche) {
-      const maxStufe = personalMaxStufe(p);
+      const maxStufe = PERSONAL_HOECHSTSTUFE[p.rolle];
       const neuStufe = Math.min(maxStufe, p.stufe + 1);
       const { fortbildung: _, ...ohneFb } = p;
       const aktualisiert: Personal = neuStufe >= maxStufe
@@ -346,7 +346,7 @@ export function personalImWochenwechsel(stand: Spielstand): { stand: Spielstand;
       ereignisse.push({ art: 'personal', text: aufstiegsText(p, neuStufe, 'fortbildung') });
       continue;
     }
-    if (sammeltWochenerfahrung(p.rolle) && !personalAbwesend(s, p) && p.stufe < personalMaxStufe(p)) {
+    if (sammeltWochenerfahrung(p.rolle) && !personalAbwesend(s, p) && !personalAusgelernt(p)) {
       const r = mitPersonalErfahrung(s, p.id, PERSONAL_ENTWICKLUNG.jeWoche);
       s = r.stand;
       if (r.ereignis) ereignisse.push(r.ereignis);

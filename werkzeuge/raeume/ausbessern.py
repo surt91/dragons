@@ -1,0 +1,689 @@
+"""Ausbessern: einzelne Schadstellen gelieferter Raumbilder neu malen, alles andere bleibt Pixel für Pixel stehen.
+
+Je Stelle (`STELLEN`) geht ein Ausschnitt der 2×-Fassung mit einem Auftrag an Qwen-Image (Turbo). Das Ergebnis wird auf
+den Ausschnitt gerichtet (`richten.py`), im Ton an den unveränderten Rand gebunden und nur innerhalb von `umriss`
+(weich auslaufend) eingesetzt. Die 1×-Fassung bekommt innen die verkleinerte 2×-Fassung.
+
+Ausgang ist immer die Git-Revision `VORHER` (bzw. `NEU_GEMALT`); ein zweiter Lauf bessert deshalb nicht doppelt aus. Alle Stellen eines Bilds
+werden zusammen geliefert, in der Reihenfolge der Tabelle. Stellen ohne `prompt` werden nur gerechnet (`vorarbeit` holt
+unbeschädigte Stücke desselben Raums), `erzeugen` braucht dafür keinen Bildserver. Koordinaten: Pixel der 1×-Fassung (Bild-x, also mit
+Seitenreserve).
+
+    python3 -I werkzeuge/raeume/ausbessern.py erzeugen <stelle|muster> … [--seeds=1,2,3,4]
+    python3 -I werkzeuge/raeume/ausbessern.py bogen <stelle|muster> …      # probebilder/ausbessern-<stelle>.jpg
+    python3 -I werkzeuge/raeume/ausbessern.py liefern <schlüssel|muster> …  # nur Stellen mit gewähltem `seed`
+
+Rohbilder: roh/papier/ausbessern/<stelle>/ (nicht versioniert).
+"""
+
+from __future__ import annotations
+
+import fnmatch
+import json
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, replace
+from io import BytesIO
+from pathlib import Path
+from typing import Callable
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage
+
+HIER = Path(__file__).resolve().parent
+sys.path.insert(0, str(HIER))
+sys.path.insert(0, str(HIER.parent / "comfyui"))
+from bausteine import PAPIER, PROBEBILDER, WURZEL, herkunft_schreiben  # noqa: E402
+import richten  # noqa: E402
+
+ORDNER = PAPIER / "ausbessern"
+BILDER = Path("packages/app/src/raeume/bilder")
+WERKZEUG = "werkzeuge/raeume/ausbessern.py"
+VORHER = "23527f27"
+#: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht
+NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175"}
+GUETE = {1: 85, 2: 80}      # wie nachbessern.py
+
+Punkt = tuple[float, float]
+Kasten = tuple[int, int, int, int]
+
+
+@dataclass(frozen=True)
+class Stelle:
+    schluessel: str
+    ausschnitt: Kasten                  # 1×-Pixel, Seiten Vielfache von 8
+    umriss: tuple[tuple[Punkt, ...], ...]   # Vielecke in 1×-Pixeln: nur hier wird eingesetzt
+    prompt: str | None             # None: `vorarbeit` ist schon das Ergebnis, kein Modell
+    seed: int | None = None             # gewählter Lauf; ohne ihn wird nicht geliefert
+    weich: float = 6                    # Auslauf des Rands in 1×-Pixeln
+    # grobe Vorarbeit am 2×-Ausschnitt, bevor ihn das Modell bekommt (zeigt ihm, was gemeint ist)
+    vorarbeit: Callable[[Image.Image], Image.Image] | None = None
+    mal: int = 1                        # das Modell malt um diesen Faktor größer (kleine Ausschnitte)
+    aussparung: tuple[tuple[Punkt, ...], ...] = ()   # Vielecke, in denen trotz `umriss` alles stehen bleibt
+
+    ton_ohne: tuple[Kasten, ...] = ()   # 1×-Pixel: zählt nicht beim Tonausgleich (rote Scheunenwand färbte den Schnee daneben rosa)
+    nach: tuple[str, ...] = ()          # Stellen, deren Ergebnis das Modell schon sehen soll (stehen in der Tabelle davor)
+
+
+STIL = "Same hand as the rest of the picture: warm brown ink linework, fine hatching, transparent watercolour on cream paper."
+
+
+# Trophäenzimmer: Um die Wächtertür (Bild-x 250–750) lag statt der Wandvorlage eine verschmierte Täfelung, und die Leuchter
+# waren je Abschnitt verschieden. Vorarbeit an der Tür: echte Wandvorlage, darauf Tür und der Leuchter der Erinnerungswand;
+# das Modell zieht nur Übergänge und Feinheiten in 2× nach. Am Eingang genügt die Wand der Nachbarabschnitte, ohne Modell.
+
+#: Umriss der Tür je Stufe in 2×-Pixeln des Abschnitts (Säulen, Kämpfer, Bogen, Zier)
+def _bogen(mx: float, rx: float, fuss: float, ry: float, von: float, bis: float) -> list[Punkt]:
+    return [(mx - rx * float(np.cos(t)), fuss - ry * float(np.sin(t))) for t in np.radians(np.linspace(von, bis, 40))]
+
+
+TUER: dict[int, list[Punkt]] = {
+    1: [(583, 1602), (583, 1506), (598, 1484), (598, 922), (581, 898), (581, 891), (604, 891), *_bogen(1026, 424, 893, 398, 2, 79),
+        (942, 488), (1020, 482), (1104, 488), *_bogen(1026, 424, 893, 398, 101, 178), (1450, 891), (1472, 891), (1472, 898),
+        (1452, 922), (1452, 1484), (1468, 1506), (1468, 1602)],
+    2: [(630, 1590), (630, 1500), (642, 1484), (642, 824), (622, 806), (622, 799), *_bogen(1009, 386, 799, 308, 2, 67),
+        (864, 490), (920, 490), (966, 496), (974, 462), (1006, 444), (1040, 460), (1052, 496), (1100, 490), (1154, 487),
+        *_bogen(1009, 386, 799, 308, 113, 178), (1394, 799), (1394, 806), (1372, 824), (1372, 1484), (1382, 1500), (1382, 1590)],
+    3: [(554, 1612), (554, 1534), (571, 1522), (571, 976), (540, 938), (540, 922), *_bogen(1014, 466, 922, 388, 2, 80),
+        (952, 520), (980, 522), (1004, 506), (1030, 520), (1074, 520), (1078, 537),
+        *_bogen(1014, 466, 922, 388, 100, 178), (1490, 922), (1490, 938), (1458, 976), (1458, 1522), (1474, 1534), (1474, 1612)],
+}
+LEUCHTER_ROH = ORDNER / "leuchter"
+LEUCHTER_KASTEN: Kasten = (1244, 0, 1924, 660)      # Leuchter der Erinnerungswand (Bild 2×), Mitte bei x 340 des Kastens
+LEUCHTER_SEED = {1: 2, 2: 2, 3: 1}
+LEUCHTER_PROMPT = (
+    "Replace the whole background of this picture - ceiling, cornice, gold mouldings, wallpaper and wall - by one completely "
+    "flat, uniform pure green (#00FF00), also in every small gap between the arms, candles, chains and pendants. Keep only the "
+    "hanging chandelier with its chain, exactly unchanged: same position, size, shape, lines, colours, candles and light. No "
+    "shadow, no glow on the green, no gradient, nothing else.")
+
+
+def leuchter(stufe: int) -> Image.Image:
+    """Der Leuchter der Erinnerungswand, vor Grün gemalt und freigestellt (2×, RGBA)."""
+    ref, key = LEUCHTER_ROH / f"{stufe}-ref.png", LEUCHTER_ROH / f"{stufe}-s{LEUCHTER_SEED[stufe]}.png"
+    if not key.exists():
+        import qwen  # noqa: PLC0415
+        LEUCHTER_ROH.mkdir(parents=True, exist_ok=True)
+        vorlage(f"trophaeenzimmer/erinnerungen-{stufe}", 2).crop(LEUCHTER_KASTEN).save(ref)
+        qwen.erzeugen(LEUCHTER_PROMPT, key, breite=1360, hoehe=1328, seed=LEUCHTER_SEED[stufe], referenzen=[ref])
+    k = np.asarray(Image.open(key).convert("RGB"), np.float32)
+    r, g, b = k[..., 0], k[..., 1], k[..., 2]
+    gruen = g - np.maximum(r, b)
+    a = 1 - np.clip((gruen - 12) / 110, 0, 1)
+    g = np.minimum(g, (r + b) / 2 + np.clip((r - b) * 0.32, 0, 60))      # grüner Schein weg, Messing bleibt gelb
+    rgba = np.dstack([r, g, b, a * 255]).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(rgba).resize((LEUCHTER_KASTEN[2] - LEUCHTER_KASTEN[0], LEUCHTER_KASTEN[3]), Image.LANCZOS)
+
+
+def _tuerwand(stufe: int, ausschnitt: Kasten, mitte: int | None, hoch: int) -> Callable[[Image.Image], Image.Image]:
+    """Vorarbeit für die Wächtertür: Wandvorlage, Tür, Leuchter bei Bild-x `mitte` (um `hoch` 1×-Pixel höher gehängt)."""
+    def tu(ref: Image.Image) -> Image.Image:
+        import abschnitte  # noqa: PLC0415
+        x0, breite = abschnitte.RAEUME["trophaeenzimmer"].lage["waechtertuer"]
+        wand = Image.fromarray(abschnitte.wand_an(abschnitte.wand_kachel("trophaeenzimmer", stufe), x0, breite).clip(0, 255)
+                               .astype(np.uint8)).resize((2 * breite, 1800), Image.LANCZOS)
+        alt = vorlage(f"trophaeenzimmer/waechtertuer-{stufe}", 2)
+        # Die ganze Wand aus der Vorlage (auch wo nichts eingesetzt wird): sonst stößt für das Modell scharf an weich
+        bleibt = Image.new("L", wand.size, 0)
+        ImageDraw.Draw(bleibt).polygon(TUER[stufe], fill=255)
+        wand.paste(alt, (0, 0), bleibt.filter(ImageFilter.GaussianBlur(1)))
+        if mitte is not None:
+            l = leuchter(stufe)
+            l = l.crop((0, 2 * hoch, *l.size))
+            wand.paste(l, (2 * mitte - 340, 0), l)
+        return wand.crop(_mal(ausschnitt, 2))
+    return tu
+
+
+#: Möbel, die im Ausschnitt eines neuen Leuchters stehen (2×-Pixel des Abschnitts)
+MOEBEL: dict[str, tuple[tuple[Punkt, ...], ...]] = {
+    "eingang-1": (((76, 1000), (76, 428), (66, 416), (66, 400), (130, 398), (262, 352), (304, 340), (346, 354), (474, 398),
+                   (536, 398), (536, 416), (524, 428), (524, 1000)),
+                  ((768, 596), (1200, 596), (1200, 1000), (794, 1000), (794, 680), (782, 640), (768, 612))),
+    "eingang-2": (((76, 1000), (76, 480), (64, 432), (64, 420), (276, 354), (284, 332), (300, 326), (318, 334), (324, 352),
+                   (540, 424), (540, 440), (528, 480), (528, 1000)),
+                  ((788, 338), (1200, 338), (1200, 1000), (808, 1000), (808, 420), (800, 390), (788, 352))),
+}
+
+_TUER_PROMPT = (
+    "Upscale and refine this hand-coloured pen drawing of the wall of a festive trophy hall to crisp high resolution. Keep every "
+    "object, line, moulding, panel, wallpaper leaf, wood grain, proportion, colour and tone 100% identical in the exact same "
+    "position. Only sharpen the warm brown ink lines and the fine hatching. The big door frame stands cleanly in front of the wall: a "
+    "crisp ink outline all around it, with the straight wall panelling, gold rail and skirting board running right up to the frame and "
+    "disappearing behind it. Mouldings, "
+    "wainscoting panels, the skirting board and the floorboards run perfectly straight and level. Add nothing "
+    "new, no text, no letters.")
+
+
+#: Dieselbe Wandstelle, unverdeckt in den Nachbarabschnitten (Periode 1600): ab 2×-x des Eingangs, Abschnitt, Versatz dorthin
+_NACHBARN = ((0, "erinnerungen", 800), (616, "ehrenhalle", 1200))
+
+
+def _nachbarwand(s: Stelle, stufe: int, mitte: int) -> Callable[[Image.Image], Image.Image]:
+    """Der alte Leuchter des Eingangs verschwindet hinter der echten Wand der Nachbarabschnitte, davor hängt der neue."""
+    def tu(ref: Image.Image) -> Image.Image:
+        wand = vorlage(f"trophaeenzimmer/eingang-{stufe}", 2)
+        for ab, abschnitt, versatz in _NACHBARN:
+            vor = 12 if ab + versatz >= 12 and ab else 0      # Überblendung, wo der Nachbar noch Wand davor hat
+            stueck = vorlage(f"trophaeenzimmer/{abschnitt}-{stufe}", 2).crop((ab - vor + versatz, 0, 1000 + versatz, 660))
+            rampe = np.clip(np.arange(stueck.width) / (2 * vor), 0, 1) if vor else np.ones(stueck.width)
+            wand.paste(stueck, (ab - vor, 0), Image.fromarray(np.tile(rampe * 255, (stueck.height, 1)).astype(np.uint8)))
+        alt, neu = (np.asarray(x, np.float32) for x in (ref, wand.crop(_mal(s.ausschnitt, 2))))
+        # Gemessen wird nur an der Wand, nicht an den Möbeln (die Nachbarn haben dort keine) und nicht am alten Leuchter
+        aussen = (maske(replace(s, aussparung=())) == 0).astype(np.float32) * (maske(replace(s, umriss=s.aussparung, aussparung=(), weich=0.5)) == 0)
+        aussen[656:] = 0
+        aussen[:, 800:] = 0       # hier endet die Ehrenhalle
+        neu = feinrichten(alt, neu, aussen)
+        ergebnis = Image.fromarray((neu + tonfeld(alt - neu, aussen)).clip(0, 255).astype(np.uint8))
+        l = leuchter(stufe)
+        ergebnis.paste(l, (2 * (mitte - s.ausschnitt[0]) - 340, 0), l)
+        return ergebnis
+    return tu
+
+
+def _eingang(stufe: int) -> Stelle:
+    s = Stelle(f"trophaeenzimmer/eingang-{stufe}", (0, 0, 640, 480), (((214, 0), (400, 0), (400, 236), (214, 236)),), None, seed=0,
+               weich=5, aussparung=tuple(tuple((x / 2, y / 2) for x, y in v) for v in MOEBEL[f"eingang-{stufe}"]))
+    return replace(s, vorarbeit=_nachbarwand(s, stufe, 314))
+
+
+def _tuer(stufe: int, mitte: int | None, seed: int, hoch: int = 0) -> Stelle:
+    kasten = (200, 0 if mitte else 216, 800, 856)
+    innen = np.array(TUER[stufe]) / 2
+    m = innen.mean(0)
+    # innerer Teil der Tür bleibt, wie er ist: Umriss um 14 px geschrumpft (unten offen bis zum Boden)
+    schwund = [(x + 14 * float(np.sign(m[0] - x)), y + (14 if y < 700 else 0 if y < 790 else 0)) for x, y in innen]
+    return Stelle(f"trophaeenzimmer/waechtertuer-{stufe}", kasten, (((240, kasten[1]), (760, kasten[1]), (760, 812), (240, 812)),),
+                  _TUER_PROMPT, vorarbeit=_tuerwand(stufe, kasten, mitte, hoch),
+                  aussparung=(tuple(schwund),), weich=8, seed=seed)
+
+
+_BODEN_KASTEN: Kasten = (1496, 580, 2224, 900)
+_BODEN_UMRISS = ((1586, 900), (1586, 739), (1894, 739), (1894, 685), (1963, 685), (1963, 745), (2060, 746), (2060, 900))
+#: Fugen links und rechts der Naht (2×-Bild-y); links und rechts liegen sie bis zu 14 px auseinander
+_FUGEN: dict[int, tuple[tuple[int, int], ...]] = {
+    1: ((1505, 1495), (1571, 1561), (1645, 1631), (1718, 1708)),
+    2: ((1495, 1495), (1562, 1562), (1632, 1632), (1710, 1710)),
+    3: ((1505, 1494), (1572, 1561), (1645, 1631), (1719, 1708)),
+}
+
+
+def _boden(stufe: int) -> Callable[[Image.Image], Image.Image]:
+    """Der Kontorboden, gerechnet: Die linken Dielen neigen sich sacht, bis ihre Fugen die rechten treffen; die verwischte Naht
+    bekommt die sauberen Dielen von weiter rechts, und der Tonunterschied läuft über die linke Hälfte aus."""
+    def tu(ref: Image.Image) -> Image.Image:
+        a = np.asarray(ref, np.float32)
+        x0, y0 = 2 * _BODEN_KASTEN[0], 2 * _BODEN_KASTEN[1]
+        links, naht, rechts, blende = 3180 - x0, 3850 - x0, 4056 - x0, 140
+        ys, xs = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+        t = np.clip((xs - links) / (naht - blende - links), 0, 1)
+        stuetz = [0, 1478 - y0, *(r - y0 for _, r in _FUGEN[stufe]), a.shape[0]]
+        weg = [0, 0, *(l - r for l, r in _FUGEN[stufe]), _FUGEN[stufe][-1][0] - _FUGEN[stufe][-1][1]]
+        versatz = np.interp(ys, stuetz, weg) * t
+        b = np.stack([ndimage.map_coordinates(a[..., k], (ys + versatz, xs), order=3, mode="mirror") for k in range(3)], -1)
+        # Von rechts nur unterhalb des Tischschattens; darüber gilt hinter der Naht das Bild selbst
+        unten = np.clip((ys - (1502 - y0)) / 10, 0, 1)[..., None]
+        von_rechts = np.roll(a, naht - blende - rechts, axis=1) * unten + a * (1 - unten)
+        ein = np.clip((xs - (naht - blende)) / blende, 0, 1)
+        ein = np.where(unten[..., 0] > 0, ein, np.clip((xs - naht + 24) / 24, 0, 1))
+        # Ton je Zeilenhöhe an der Naht gemessen
+        ton = von_rechts[:, naht - blende:naht + 60].mean(1) - b[:, naht - 2 * blende:naht - 70].mean(1)
+        ton = ndimage.gaussian_filter1d(ton[1512 - y0:], 30, axis=0, mode="nearest")
+        ton = np.concatenate([np.repeat(ton[:1], 1512 - y0, 0), ton])[:, None] * np.clip((ys - (1440 - y0)) / 70, 0, 1)[..., None]
+        b = b + ton * (t ** 1.5)[..., None]
+        b = b * (1 - ein[..., None]) + von_rechts * ein[..., None]
+        # auch am Ende der übernommenen Dielen darf der Ton nicht springen
+        ende = a[1512 - y0:, rechts:rechts + 40].mean((0, 1)) - b[1512 - y0:, rechts:rechts + 40].mean((0, 1))
+        b = b + ende * np.clip((xs - naht) / (rechts - naht), 0, 1)[..., None] * unten
+        zurueck = np.clip((xs - rechts) / 40, 0, 1)[..., None]
+        return Image.fromarray((b * (1 - zurueck) + a * zurueck).clip(0, 255).astype(np.uint8))
+    return tu
+
+
+_SCHRANK = (
+    "In this hand-coloured pen drawing of a study, the filing cabinet in the middle still looks like a flat, smooth digital mock-up. "
+    "Redraw the filing cabinet as a real old oak cabinet, made by the same carpenter and drawn by the same hand as the oak desk "
+    "at the left: lively warm brown ink outlines of varying strength, strong visible oak grain with long dark pen strokes and a few "
+    "knots on every drawer front and on the side posts, dense parallel hatching in the shadow under the top board, below every "
+    "drawer edge, inside the drawer gaps and along the right side, transparent watercolour washes that vary between honey and "
+    "chestnut brown. Every drawer front has a narrow bevelled frame line running around it like the drawers of the desk. The cabinet "
+    "keeps exactly its position, size, outline and construction: top board, four drawers of the same height, two short feet, and on "
+    "each drawer the same brass label holder with a pull in exactly the same place; the label holders stay empty. Keep the desk, the "
+    "wall, the floor and everything else exactly unchanged. No text, no letters.")
+
+
+_LABOR_KASTEN: Kasten = (208, 0, 608, 640)
+
+
+def _labor(ref: Image.Image) -> Image.Image:
+    """Gerechnet: Pfosten entlang seiner Kanten geradegezogen, die Wand rechts daneben nachgezogen, das Bild entzerrt aufgehängt."""
+    a = np.asarray(ref, np.float32)
+    v = 440 - 2 * _LABOR_KASTEN[0]                  # gemessen in einem Ausschnitt ab Bild-x 440 (2×)
+    ys, xs = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+    xs -= v
+    oben, unten = 126, 1214                         # Halsband und Fuß des Pfostens
+    links = np.interp(ys, (oben, 900, unten), (328, 386, 409))
+    rechts = np.interp(ys, (oben, 370, 640, 940, unten), (465, 480, 497, 519, 538))
+    l0, r0 = 328.0, 465.0
+    grenze = np.interp(ys, (0, 400, 560, 650, 800, a.shape[0]), (500, 500, 526, 526, 700, 700))      # so weit reicht freie Wand rechts
+    quelle = xs.copy()
+    im = (xs >= l0) & (xs <= r0)
+    quelle = np.where(im, links + (xs - l0) / (r0 - l0) * (rechts - links), quelle)
+    r = (xs > r0) & (xs < grenze)
+    quelle = np.where(r, rechts + (xs - r0) / (grenze - r0) * (grenze - rechts), quelle)
+    l = (xs > 200) & (xs < l0)
+    # links verschiebt sich die Wand am Pfosten mit, zum Bild hin läuft das aus; neben dem Glas nur der schmale Streifen
+    glas = np.clip((ys - 740) / 80, 0, 1)
+    quelle = np.where(l, xs + (links - l0) * (np.clip((xs - 200) / 90, 0, 1) * (1 - glas) + np.clip((xs - 312) / 8, 0, 1) * glas), quelle)
+    quelle = np.where((ys < oben) | (ys > unten), xs, quelle)
+    b = np.stack([ndimage.map_coordinates(a[..., k], (ys, quelle + v), order=3, mode="nearest") for k in range(3)], -1)
+    # Dicht über dem Tisch griffe die Verzerrung in die Platte: dort gelten Pfosten und Wand von 130 px weiter oben
+    t = np.clip((np.arange(870, 1020) - 870) / 16, 0, 1)[:, None, None]
+    b[870:1020, 322 + v:640] = b[870:1020, 322 + v:640] * (1 - t) + b[740:890, 322 + v:640].copy() * t
+    # Wand hinter dem alten Bild: dieselbe Wand 316 px höher (dort schon mit gerader Pfostenkante)
+    y0, y1, x0, x1 = 438, 752, 70 + v, 327 + v
+    stueck = b[y0 - 316:y1 - 316, x0:x1].copy()
+    h, w = stueck.shape[:2]
+    weich = np.minimum.reduce([np.clip(np.arange(h) / 14, 0, 1)[:, None] * np.ones(w), np.clip(np.arange(h)[::-1] / 14, 0, 1)[:, None] * np.ones(w),
+                               np.clip(np.arange(w) / 14, 0, 1)[None] * np.ones((h, 1))])[..., None]
+    b[y0:y1, x0:x1] = b[y0:y1, x0:x1] * (1 - weich) + stueck * weich
+    bild = Image.fromarray(b.clip(0, 255).astype(np.uint8))
+    vorne = Image.new("L", bild.size, 0)            # Schrank, Glas und Tisch stehen davor und bleiben, wie sie sind
+    for vieleck in (((0, 911), (436, 911), (436, 950), (426, 1000), (426, 1280), (0, 1280)), ((424, 1013), (636, 881), (800, 881), (800, 1280), (424, 1280)),
+                    ((250, 822), (312, 822), (312, 845), (345, 868), (345, 925), (330, 948), (235, 948), (225, 905), (228, 865), (250, 848))):
+        ImageDraw.Draw(vorne).polygon(vieleck, fill=255)
+    bild.paste(ref, (0, 0), vorne)
+    # Das gerahmte Bild: Viereck → Rechteck
+    ecken = [(102 + v, 444), (324 + v, 442), (348 + v, 735), (128 + v, 738)]
+    zb, zh = 222, 292
+    A, B = [], []
+    for (x, y), (u, w_) in zip([(0, 0), (zb, 0), (zb, zh), (0, zh)], ecken):
+        A += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -w_ * x, -w_ * y]]
+        B += [u, w_]
+    gerade = ref.transform((zb, zh), Image.PERSPECTIVE, np.linalg.solve(np.array(A, float), np.array(B, float)), Image.BICUBIC)
+    zx, zy = 84 + v, 444
+    schatten = Image.new("L", bild.size, 0)
+    ImageDraw.Draw(schatten).rectangle((zx + 4, zy + 6, zx + zb + 5, zy + zh + 6), fill=90)
+    bild.paste((120, 95, 65), (0, 0), schatten.filter(ImageFilter.GaussianBlur(4)))
+    bild.paste(gerade, (zx, zy))
+    return bild
+
+
+_KARTE = (
+    "Repair one part of this old hand-drawn parchment map: the green mountain valley around the lake. On its far left side and on its "
+    "far right side the watercolour of the hills stops abruptly in a straight vertical edge, as if it had been cut out and glued on. "
+    "Let the hills run out naturally into the bare parchment on both sides instead: the washes dissolve in soft, uneven, irregular "
+    "brush edges that end at clearly different distances, some tongues of pale green and ochre reaching further out, others stopping "
+    "earlier, fading lighter towards the outside; the ink contour lines of the slopes continue a little way beyond the colour, get "
+    "thinner and end in a few short loose hatching strokes; one or two tiny fir trees and grass tufts stand loosely at the "
+    "outermost slopes. No straight edge, no vertical edge, no frame. Keep everything else exactly unchanged: the lake, the mountains, "
+    "the existing fir trees, the parchment with its stains and folds, the dotted path, the forest, the clouds, the tower. "
+    "No text, no letters.")
+
+
+def _wandkarte(stufe: int, x0: int, links: int, rechts: int, seed: int) -> Stelle:
+    """Dieselben Talränder auf der Wandkarte im Kontor (`wandkarte_kontor.py`); links/rechts: Bild-x der alten Kanten."""
+    return Stelle(f"kontor/kontor-{stufe}", (x0, 104, x0 + 264, 272), (
+        ((links - 15, 115), (links + 22, 115), (links + 16, 135), (links + 8, 150), (links + 8, 176), (links - 6, 168), (links - 15, 150)),
+        ((rechts - 22, 115), (rechts + 17, 115), (rechts + 17, 176), (rechts - 3, 176), (rechts - 6, 150), (rechts - 16, 135))),
+        _KARTE, weich=3, mal=2, seed=seed)
+
+
+def _dunkler(ref: Image.Image) -> Image.Image:
+    """Der flache Schrank war heller als der Schreibtisch: vorab auf dessen Holzton abgedunkelt."""
+    a = np.asarray(ref, np.float32)
+    feld = Image.new("L", ref.size, 0)
+    zeichnung = ImageDraw.Draw(feld)
+    zeichnung.polygon(((568, 66), (956, 66), (984, 92), (984, 111), (540, 111), (540, 92)), fill=255)   # Deckplatte
+    zeichnung.rectangle((552, 111, 971, 634), fill=255)
+    w = np.asarray(feld, np.float32)[..., None] / 255
+    return Image.fromarray((a * (1 - w * (0.1, 0.14, 0.18))).clip(0, 255).astype(np.uint8))
+
+
+# Winterbilder, in denen Laubbäume noch volle, nur weiß gefärbte Kronen trugen (Auftraggeber 2026-12-27: kahl).
+_KAHL = (
+    "Repaint the trees and bushes of this winter picture so that they are completely bare. {was} "
+    "Remove every leaf, every leaf outline and every cloud-like or scalloped crown contour. In their place each trunk divides into a "
+    "natural open crown of bare branches that fork again and again into many fine thin twigs, with the pale sky and the snowy hills clearly "
+    "visible between the twigs; only thin lines of snow lie on the upper side of the thicker branches. The trees keep their position, "
+    "height, width and their trunks. {rest} No leaves, no foliage, no round white crowns, no evergreen trees, no new objects, no text. ")
+_KAHL_HOF = _KAHL.format(
+    was="The large old trees and the small trees and hedges in the distance are still drawn with full white leafy crowns: that is wrong, it is deep winter.",
+    rest="Distant trees and hedges are bare too, drawn paler and finer in soft blue-grey. Keep everything else exactly unchanged: the barn, "
+         "the houses, the fence and its posts, the snow, the hills, the pale cream sky.") + (
+    "Same hand as the rest of the picture: delicate brown-grey pen and pencil linework, light blue-grey hatching, transparent watercolour on cream paper.")
+_BUESCHE = (
+    "Deep winter: the low bushes beside and in front of the two small houses still carry dense leaves. Repaint only these bushes as completely "
+    "bare shrubs: loose open tangles of thin brown-grey twigs rising from the snow, a little snow between them, house walls and snow visible "
+    "through the twigs. No leaves, no dense dark foliage, no round leafy shapes. Keep the houses with every window, door, beam and roof, the bare "
+    "trees, the hills, the snow and the fence posts exactly unchanged. No new objects, no text. "
+    "Same hand as the rest of the picture: delicate brown-grey pen and pencil linework, light blue-grey hatching, transparent watercolour on cream paper.")
+_TUSCHE = "Same hand as the rest of the picture: confident dark brown ink outlines of varying width, sparse hatching, transparent blue-grey watercolour on cream paper."
+_KAHL_KRUEGE = _KAHL.format(
+    was="The trees in the field, the hedges and the bushes behind the dry-stone walls are still drawn with leaves and leafy outlines: that is wrong, it is deep winter.",
+    rest="The bushes behind the walls become open tangles of bare upright and arching twigs with a little snow; distant hedges become low rows of "
+         "fine bare twigs. Keep everything else exactly unchanged: the dry-stone walls, every wooden post and beam, the snowy field, the grass, "
+         "the hills, the clouds.") + (
+    _TUSCHE)
+_BUESCHEL = ("In the middle of this winter picture, on the snow between the two wooden posts, stands a low leafy plant drawn with rounded leaf outlines. "
+             "Remove this plant completely with all its leaves and replace it with smooth snow and three or four thin dry blades of grass. "
+             "Keep the posts, the stones of the wall and the other grass exactly unchanged. No leaves, no new objects, no text. ") + _TUSCHE
+
+
+#: Linker Wegrand (2×-Bildpunkte, wo Sand die Hälfte erreicht), in allen drei Jahreszeiten gleich: Zeile unten → Rand oben, Rand unten.
+#: Die Ausbuchtung 430 px weiter oben hat dieselbe Form wie die verwischte Stelle.
+_WEG_KASTEN: Kasten = (860, 500, 1420, 900)
+_WEG_HUB = 430
+_WEG_RAND = ((1520, 2232, 2186), (1540, 2218, 2167), (1560, 2208, 2146), (1590, 2190, 2125), (1620, 2176, 2112), (1650, 2169, 2107),
+             (1680, 2178, 2111), (1710, 2190, 2119), (1740, 2210, 2129), (1760, 2224, 2140))
+
+
+def _stufe(x: np.ndarray, von: float, bis: float) -> np.ndarray:
+    t = np.clip((x - von) / (bis - von), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def _wegrand(ref: Image.Image) -> Image.Image:
+    """Verwischte Stelle am Wegrand: erst Sand von weiter unten darüber, dann den echten Rand von weiter oben, Zeile für Zeile auf den Verlauf geschoben."""
+    a = np.asarray(ref.convert("RGB"), np.float32)
+    x0, y0 = 2 * _WEG_KASTEN[0], 2 * _WEG_KASTEN[1]
+    y, x = np.mgrid[y0:y0 + a.shape[0], x0:x0 + a.shape[1]].astype(np.float32)
+    zeilen, oben, unten = (np.array(s, np.float32) for s in zip(*_WEG_RAND))
+    rand_oben, rand = (ndimage.gaussian_filter1d(np.interp(y[:, 0], zeilen, r), 8)[:, None] for r in (oben, unten))
+
+    def holen(qy: np.ndarray, qx: np.ndarray) -> np.ndarray:
+        return np.stack([ndimage.map_coordinates(a[..., k], [qy - y0, qx - x0], order=3, mode="nearest") for k in range(3)], -1)
+
+    def ton(bild: np.ndarray, feld: np.ndarray) -> np.ndarray:
+        return np.median(bild[feld], 0)
+
+    sand = holen(y + 68, x + 4)
+    w = _stufe(y, 1546, 1560) * (1 - _stufe(y, 1622, 1640)) * _stufe(x, 2085, 2100) * (1 - _stufe(x, 2186, 2206))
+    frei = (np.abs(y - 1665) < 25) & (x > 2125) & (x < 2180)
+    sand += ton(a, frei) - ton(sand, (np.abs(y - 1597) < 25) & (x > 2125) & (x < 2180))
+    b = a * (1 - w[..., None]) + sand * w[..., None]
+
+    d = x - rand
+    stueck = holen(y - _WEG_HUB, x - rand + rand_oben)
+    mitte = (y > 1560) & (y < 1710)
+    wiese, weg = mitte & (d > -90) & (d < -50), mitte & (d > 25) & (d < 45)
+    anteil = _stufe(d, -25, 5)[..., None]
+    stueck += (1 - anteil) * (ton(b, wiese) - ton(stueck, wiese)) + anteil * (ton(b, weg) - ton(stueck, weg))
+    w = _stufe(y, 1532, 1556) * (1 - _stufe(y, 1706, 1734)) * _stufe(d, -62, -38) * (1 - _stufe(d, 24, 44))
+    return Image.fromarray((b * (1 - w[..., None]) + stueck * w[..., None]).round().clip(0, 255).astype(np.uint8))
+
+
+STELLEN: dict[str, Stelle] = {
+    **{f"weg-{j}": Stelle(f"hof/hof-{j}", _WEG_KASTEN, (((1005, 758), (1112, 758), (1112, 875), (1005, 875)),), None, seed=0, weich=4, vorarbeit=_wegrand) for j in ("fruehling", "sommer", "herbst")},
+    "tuer-1": _tuer(1, None, 2), "tuer-2": _tuer(2, 502, 2), "tuer-3": _tuer(3, 502, 3, hoch=40),
+    "eingang-1": _eingang(1), "eingang-2": _eingang(2),
+    **{f"boden-{j}": Stelle(f"kontor/kontor-{j}", _BODEN_KASTEN, (_BODEN_UMRISS,), None, seed=0, weich=5, vorarbeit=_boden(j)) for j in (1, 2, 3)},
+    # Umriss: Wand mit Bild, Pfosten, Wandstreifen rechts davon; Halsband, Wandbord, Schrank, Glas und Tisch bleiben
+    "labor-pfosten": Stelle("labor/labor-1", _LABOR_KASTEN, (((256, 208), (362, 208), (362, 64), (466, 64), (469, 180), (482, 200), (482, 306),
+                                                              (522, 330), (530, 446), (420, 510), (425, 456), (369, 456), (369, 400), (256, 400)),),
+                            None, seed=0, weich=4, vorarbeit=_labor,
+                            aussparung=(((333, 411), (364, 411), (364, 422), (381, 433), (381, 463), (373, 475), (333, 475)),   # Glas
+                                        ((474, 180), (680, 180), (680, 205), (520, 330), (494, 330), (482, 276), (472, 200)),
+                                        ((421, 507), (526, 441), (700, 441), (700, 640), (420, 640)))),
+    "karte": Stelle("kontor/karte", (280, 0, 904, 400), (((326, 20), (450, 20), (420, 120), (376, 175), (376, 236), (352, 220), (326, 160)),
+                                                         ((770, 20), (868, 20), (868, 262), (800, 262), (790, 180), (740, 90))), _KARTE, weich=6, seed=4),
+    "wandkarte-1": _wandkarte(1, 600, 672, 775, 5),
+    "wandkarte-2": _wandkarte(2, 616, 686, 784, 1),
+    "wandkarte-3": _wandkarte(3, 592, 666, 776, 5),
+    "schrank-1": Stelle("kontor/kontor-1", (1400, 400, 1960, 760), (((1660, 424), (1900, 424), (1900, 742), (1660, 742)),), _SCHRANK,
+                        weich=3, vorarbeit=_dunkler, seed=1),
+    "kahl-hof-links": Stelle("haendlerhof/haendlerhof-winter", (0, 88, 400, 520),
+                             (((0, 100), (190, 100), (190, 161), (160, 172), (120, 185), (66, 212), (50, 211), (50, 228), (74, 234), (74, 246), (108, 252), (112, 262), (112, 468), (0, 468)),),
+                             _KAHL_HOF, seed=5, weich=3, ton_ohne=((50, 100, 400, 520),)),
+    "kahl-hof-mitte": Stelle("haendlerhof/haendlerhof-winter", (960, 88, 1640, 480),
+                             (((1040, 100), (1632, 100), (1632, 368), (1616, 384), (1629, 392), (1629, 432), (1590, 445), (981, 445), (981, 256),
+                               (1018, 250), (1040, 232)),), _KAHL_HOF, seed=2, weich=4, ton_ohne=((960, 88, 1036, 480),)),
+    "kahl-hof-rechts": Stelle("haendlerhof/haendlerhof-winter", (1567, 88, 2607, 488), (((1640, 100), (2607, 100), (2607, 449), (1640, 449)),),
+                              _KAHL_HOF, seed=2, weich=4, aussparung=(
+                                  ((1640, 378), (1690, 326), (1750, 378), (1744, 386), (1742, 449), (1640, 449)),        # Rundhaus
+                                  ((1844, 344), (1888, 394), (1880, 402), (1880, 449), (1764, 449), (1764, 404), (1768, 394), (1794, 360)),
+                                  ((2276, 440), (2312, 440), (2312, 460), (2276, 460)))),                                # Torpfosten
+    "kahl-hof-buesche": Stelle("haendlerhof/haendlerhof-winter", (1592, 336, 2072, 480),
+                               (((1597, 384), (1631, 384), (1637, 434), (1597, 434)), ((1711, 416), (1758, 408), (1792, 408), (1808, 420), (1808, 453), (1711, 445)),
+                                ((1854, 420), (1888, 404), (1960, 404), (2008, 420), (2008, 452), (1854, 460))),
+                               _BUESCHE, seed=2, weich=3, mal=2, nach=("kahl-hof-mitte", "kahl-hof-rechts")),
+    "kahl-kruege-links": Stelle("minispiele/kulisse-zielschiessen-kruege-winter", (0, 96, 880, 560),
+                                (((0, 110), (250, 110), (250, 235), (874, 235), (874, 435), (640, 430), (530, 428), (530, 446), (520, 462), (496, 473), (480, 474), (450, 477), (400, 477),
+                                  (340, 479), (278, 483), (246, 487), (235, 492), (60, 495), (30, 494), (0, 488)),), _KAHL_KRUEGE, seed=3, weich=4,
+                                aussparung=(((251, 442), (271, 442), (271, 500), (251, 500)), ((460, 442), (472, 442), (472, 500), (460, 500)))),
+    "kahl-kruege-rechts": Stelle("minispiele/kulisse-zielschiessen-kruege-winter", (864, 96, 1920, 696),
+                                 (((868, 235), (1490, 235), (1490, 105), (1920, 105), (1920, 500), (1840, 500), (1800, 508), (1784, 516), (1760, 546), (1738, 550),
+                                   (1726, 560), (1722, 585), (1726, 605), (1690, 612), (1680, 602), (1674, 548), (1667, 522), (1647, 500), (1630, 486),
+                                   (1612, 480), (1530, 480), (1514, 484), (1498, 465), (1492, 428), (1100, 425),
+                                   (868, 434)),), _KAHL_KRUEGE, seed=3, weich=4,
+                                 aussparung=(((1618, 445), (1635, 445), (1630, 612), (1612, 612)),
+                                             ((1753, 465), (1779, 465), (1775, 560), (1760, 680), (1737, 680)))),
+    "kahl-kruege-bueschel": Stelle("minispiele/kulisse-zielschiessen-kruege-winter", (1560, 560, 1800, 720),
+                                   (((1644, 612), (1690, 606), (1722, 610), (1733, 616), (1722, 646), (1704, 664), (1644, 664)),), _BUESCHEL, seed=3, weich=4, mal=2),
+}
+
+
+# ---------------------------------------------------------------- Bausteine
+
+def vorlage(schluessel: str, faktor: int) -> Image.Image:
+    pfad = BILDER / f"{schluessel}{'@2x' if faktor == 2 else ''}.webp"
+    roh = subprocess.run(["git", "show", f"{NEU_GEMALT.get(schluessel, VORHER)}:{pfad}"], cwd=WURZEL, capture_output=True, check=True).stdout
+    return Image.open(BytesIO(roh)).convert("RGB")
+
+
+def _mal(k: Kasten, faktor: int) -> Kasten:
+    return tuple(v * faktor for v in k)  # type: ignore[return-value]
+
+
+def maske(s: Stelle) -> np.ndarray:
+    """Deckung im 2×-Ausschnitt: innen 1, zum Umriss hin auslaufend, außerhalb exakt 0; am Bildrand ohne Auslauf."""
+    x0, y0, x1, y1 = _mal(s.ausschnitt, 2)
+    rand = 80
+    m = Image.new("L", (x1 - x0 + 2 * rand, y1 - y0 + 2 * rand), 0)
+    for vieleck in s.umriss:
+        ImageDraw.Draw(m).polygon([(2 * x - x0 + rand, 2 * y - y0 + rand) for x, y in vieleck], fill=255)
+    for vieleck in s.aussparung:
+        ImageDraw.Draw(m).polygon([(2 * x - x0 + rand, 2 * y - y0 + rand) for x, y in vieleck], fill=0)
+    a = (np.asarray(m) > 0)[rand:-rand, rand:-rand]
+    # Nur am echten Bildrand geht es ohne Auslauf hinaus; liegt der Ausschnittsrand mitten im Bild, läuft die Maske dort aus.
+    breite, hoehe = vorlage(s.schluessel, 2).size
+    am_rand = ((y0 <= 0, y1 >= hoehe), (x0 <= 0, x1 >= breite))
+    a = np.pad(a, rand)
+    for achse, (anfang, ende) in enumerate(am_rand):
+        kante = np.moveaxis(a, achse, 0)
+        if anfang:
+            kante[:rand] = kante[rand]
+        if ende:
+            kante[-rand:] = kante[-rand - 1]
+    innen = ndimage.distance_transform_edt(a)[rand:-rand, rand:-rand]
+    t = np.clip(innen / (2 * s.weich), 0, 1)
+    return (t * t * (3 - 2 * t)).astype(np.float32)
+
+
+def tonfeld(unterschied: np.ndarray, aussen: np.ndarray) -> np.ndarray:
+    """Tonunterschied, außen gemessen und nach innen fortgesetzt: grob, wo der Rand weit weg ist, sonst örtlich."""
+    klein = tuple(slice(None, None, 4) for _ in range(2))
+    gewicht = ndimage.uniform_filter(aussen, 4)[klein]
+    werte = np.stack([ndimage.uniform_filter(unterschied[..., k] * aussen, 4)[klein] for k in range(3)], -1)
+    feld = werte.sum((0, 1)) / max(float(gewicht.sum()), 1e-3) * np.ones_like(werte)
+    for sigma in (80, 40, 20, 10):
+        g = ndimage.gaussian_filter(gewicht, sigma)
+        oertlich = ndimage.gaussian_filter(werte, (sigma, sigma, 0)) / (g[..., None] + 1e-4)
+        anteil = np.clip(g / 0.15, 0, 1)[..., None]
+        feld = feld * (1 - anteil) + oertlich * anteil
+    h, b = aussen.shape
+    return np.stack([np.asarray(Image.fromarray(feld[..., k].astype(np.float32)).resize((b, h), Image.BICUBIC)) for k in range(3)], -1)
+
+
+def feinrichten(alt: np.ndarray, neu: np.ndarray, aussen: np.ndarray, sigma: float = 14) -> np.ndarray:
+    """`neu` örtlich auf `alt` ziehen (Lucas-Kanade): gemessen wird nur, wo außen beide dasselbe zeigen; nach innen läuft der
+    Versatz aus. Ohne diesen Schritt springen durchlaufende Leisten am Maskenrand um 1 bis 2 Pixel."""
+    h, b = aussen.shape
+    ys, xs = np.mgrid[0:h, 0:b].astype(np.float32)
+    vy, vx = np.zeros((h, b), np.float32), np.zeros((h, b), np.float32)
+    ziel, quelle = alt.mean(-1), neu.mean(-1)
+    glatt = lambda a, w: ndimage.gaussian_filter(a, w, truncate=3)  # noqa: E731
+    for vor in (3, 3, 2, 2, 1.2, 1.2, 1.2):
+        z = glatt(ziel, vor)
+        q = glatt(ndimage.map_coordinates(quelle, (ys + vy, xs + vx), order=1, mode="nearest"), vor)
+        iy, ix = np.gradient(q)
+        z = z - glatt(z, 20) + glatt(q, 20)       # Tonunterschied zählt nicht als Versatz
+        d = z - q
+        w = aussen * (np.abs(d) < 45)
+        ayy, axx, axy = (glatt(w * p, sigma) for p in (iy * iy, ix * ix, ix * iy))
+        by, bx = glatt(w * iy * d, sigma), glatt(w * ix * d, sigma)
+        ayy, axx = ayy + 4, axx + 4
+        det = ayy * axx - axy * axy
+        vy = np.clip(vy + np.clip((axx * by - axy * bx) / det, -1.5, 1.5), -6, 6)
+        vx = np.clip(vx + np.clip((ayy * bx - axy * by) / det, -1.5, 1.5), -6, 6)
+    return np.stack([ndimage.map_coordinates(neu[..., k], (ys + vy, xs + vx), order=3, mode="nearest") for k in range(3)], -1)
+
+
+def einsetzen(s: Stelle, bild2: Image.Image, gemalt: Image.Image, soll: Image.Image | None = None) -> tuple[Image.Image, dict]:
+    """Gemalten Ausschnitt richten (auf `soll`, die Leinwand des Modells), im Ton an den unveränderten Rand binden und innerhalb der Maske einsetzen."""
+    kasten = _mal(s.ausschnitt, 2)
+    alt_bild = bild2.crop(kasten)
+    gemalt = gemalt.convert("RGB").resize(alt_bild.size, Image.LANCZOS)
+    if soll:
+        soll = soll.resize(alt_bild.size, Image.LANCZOS)
+    if s.prompt is None:       # gerechnet, nicht gemalt: liegt schon richtig
+        w = maske(s)
+        alt, neu = np.asarray(alt_bild, np.float32), np.asarray(gemalt, np.float32)
+        ergebnis = bild2.copy()
+        ergebnis.paste(Image.fromarray((alt * (1 - w[..., None]) + neu * w[..., None]).round().astype(np.uint8)), kasten[:2])
+        saum = (w > 0) & (w < 1)
+        return ergebnis, {"saum": round(float(np.abs(alt - neu).mean(-1)[saum].mean()), 1)}
+    try:
+        gerichtet, masse = richten.richten(soll or alt_bild, gemalt)
+        gerichtet = gerichtet.convert("RGB")
+        ausgleich = masse.get("ausgleich")
+    except Exception as fehler:  # noqa: BLE001
+        gerichtet, ausgleich = gemalt, f"nicht gerichtet: {fehler}"
+    alt, neu = np.asarray(alt_bild, np.float32), np.asarray(gerichtet, np.float32)
+    w = maske(s)
+    aussen = (w == 0).astype(np.float32)
+    neu = feinrichten(alt, neu, aussen)
+    # Tonunterschied nur außen gemessen und glatt nach innen fortgesetzt
+    mess = aussen.copy()
+    for a0, b0, a1, b1 in s.ton_ohne:
+        mess[max(0, 2 * b0 - kasten[1]):max(0, 2 * b1 - kasten[1]), max(0, 2 * a0 - kasten[0]):max(0, 2 * a1 - kasten[0])] = 0
+    neu = np.clip(neu + tonfeld(alt - neu, mess), 0, 255)
+    ergebnis = bild2.copy()
+    ergebnis.paste(Image.fromarray((alt * (1 - w[..., None]) + neu * w[..., None]).round().astype(np.uint8)), kasten[:2])
+    saum = (w > 0) & (w < 1)
+    return ergebnis, {"ausgleich": ausgleich, "saum": round(float(np.abs(alt - neu).mean(-1)[saum].mean()), 1)}
+
+
+def auswahl(muster: list[str], namen: list[str]) -> list[str]:
+    treffer = [n for n in namen if any(fnmatch.fnmatch(n, m) for m in muster)]
+    if not treffer:
+        raise SystemExit(f"nichts passt auf {muster}; bekannt: {', '.join(namen)}")
+    return treffer
+
+
+def grundlage(s: Stelle) -> Image.Image:
+    """2×-Bild, auf dem die Stelle aufsetzt: die Vorlage, dazu die Stellen aus `nach` mit ihrem gewählten Lauf."""
+    bild2 = vorlage(s.schluessel, 2)
+    for name in s.nach:
+        v = STELLEN[name]
+        bild2, _ = einsetzen(v, bild2, Image.open(ORDNER / name / f"s{v.seed}.png"), Image.open(ORDNER / name / "ref.png"))
+    return bild2
+
+
+# ---------------------------------------------------------------- Befehle
+
+def erzeugen(name: str, seeds: list[int]) -> None:
+    import qwen  # noqa: PLC0415
+    s = STELLEN[name]
+    o = ORDNER / name
+    o.mkdir(parents=True, exist_ok=True)
+    ref = grundlage(s).crop(_mal(s.ausschnitt, 2))
+    if s.vorarbeit:
+        ref = s.vorarbeit(ref)
+    ref.save(o / "ref.png")
+    if s.prompt is None:
+        ref.save(o / "s0.png")
+        (o / "s0.json").write_text(json.dumps(
+            {"stelle": name, "seed": None, "modell": None, "verfahren": (s.vorarbeit.__qualname__.split(".")[0].strip("_")),
+             "ausschnitt": list(s.ausschnitt)}, ensure_ascii=False, indent=2) + "\n")
+        return
+    b, h = ref.width * s.mal, ref.height * s.mal
+    if s.mal > 1:
+        ref = ref.resize((b, h), Image.LANCZOS)
+        ref.save(o / "ref.png")
+    for seed in seeds:
+        dauer = qwen.erzeugen(s.prompt, o / f"s{seed}.png", breite=(b + 15) // 16 * 16, hoehe=(h + 15) // 16 * 16,
+                              seed=seed, referenzen=[o / "ref.png"])
+        (o / f"s{seed}.json").write_text(json.dumps(
+            {"stelle": name, "seed": seed, "modell": qwen.MODELL_TURBO, "prompt": s.prompt, "ausschnitt": list(s.ausschnitt),
+             "dauer": round(dauer, 1)}, ensure_ascii=False, indent=2) + "\n")
+        print(f"{name} s{seed}: {dauer:.0f} s", flush=True)
+
+
+def bogen(name: str) -> None:
+    s = STELLEN[name]
+    bild2 = grundlage(s)
+    kasten = _mal(s.ausschnitt, 2)
+    teile = [("vorher", bild2.crop(kasten))]
+    for p in sorted((ORDNER / name).glob("s0.png" if s.prompt is None else "s[1-9]*.png"), key=lambda p: int(p.stem[1:])):
+        fertig, masse = einsetzen(s, bild2, Image.open(p), Image.open(ORDNER / name / "ref.png"))
+        teile.append((f"{p.stem}  Saum {masse['saum']}", fertig.crop(kasten)))
+    b, h = teile[0][1].size
+    spalten = 2 if b > h else 3
+    blatt = Image.new("RGB", (spalten * (b + 8), -(-len(teile) // spalten) * (h + 30)), "white")
+    for i, (text, t) in enumerate(teile):
+        x, y = i % spalten * (b + 8), i // spalten * (h + 30)
+        blatt.paste(t, (x, y + 26))
+        ImageDraw.Draw(blatt).text((x + 4, y + 2), text, fill="black", font=richten.schrift(20))
+    PROBEBILDER.mkdir(parents=True, exist_ok=True)
+    ziel = PROBEBILDER / f"ausbessern-{name}.jpg"
+    blatt.save(ziel, quality=90)
+    print(ziel, blatt.size)
+
+
+def liefern(schluessel: str) -> None:
+    alle = {n: s for n, s in STELLEN.items() if s.schluessel == schluessel and s.seed is not None}
+    vor1, bild2 = vorlage(schluessel, 1), vorlage(schluessel, 2)
+    gesamt = np.zeros((bild2.height, bild2.width), np.float32)
+    laeufe = []
+    for name, s in alle.items():
+        o = ORDNER / name
+        bild2, masse = einsetzen(s, bild2, Image.open(o / f"s{s.seed}.png"), Image.open(o / "ref.png"))
+        x0, y0, x1, y1 = _mal(s.ausschnitt, 2)
+        gesamt[y0:y1, x0:x1] = np.maximum(gesamt[y0:y1, x0:x1], maske(s) > 0)
+        laeufe.append({**json.loads((o / f"s{s.seed}.json").read_text()), "umriss": s.umriss, **masse})
+    m1 = Image.fromarray((gesamt * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).resize(vor1.size, Image.BOX)
+    bild1 = vor1.copy()
+    bild1.paste(bild2.resize(vor1.size, Image.LANCZOS), (0, 0), m1)
+    ziel = WURZEL / BILDER / f"{schluessel}.webp"
+    bild1.save(ziel, quality=GUETE[1], method=6)
+    bild2.save(ziel.with_name(f"{ziel.stem}@2x.webp"), quality=GUETE[2], method=6)
+    herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
+    herkunft_schreiben(ziel, {**herkunft, "ausgebessert": {"werkzeug": WERKZEUG, "vorlage_revision": NEU_GEMALT.get(schluessel, VORHER),
+                                                          "geliefert": time.strftime("%Y-%m-%d"), "stellen": laeufe}})
+    print(f"{schluessel}: {', '.join(alle)}")
+
+
+def main() -> None:
+    befehl, *rest = [a for a in sys.argv[1:] if not a.startswith("--")] or [""]
+    seeds = [int(x) for x in next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--seeds=")), "1,2,3,4").split(",")]
+    if befehl == "erzeugen":
+        for n in auswahl(rest, list(STELLEN)):
+            erzeugen(n, seeds)
+            bogen(n)
+    elif befehl == "bogen":
+        for n in auswahl(rest, list(STELLEN)):
+            bogen(n)
+    elif befehl == "liefern":
+        gewaehlt = list(dict.fromkeys(s.schluessel for s in STELLEN.values() if s.seed is not None))
+        for k in auswahl(rest, gewaehlt):
+            liefern(k)
+        subprocess.run([sys.executable, "-I", str(WURZEL / "packages/app/werkzeuge/raumbilder.py")], check=True)
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

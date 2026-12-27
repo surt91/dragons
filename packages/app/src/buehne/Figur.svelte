@@ -216,6 +216,12 @@
   /** Ebene des Kopfes (Boxtür beim Fressen): nur mit Standlinie aus dem Raum und Umriss aus dem Bild. */
   const kopfEbene = $derived(o.art === 'drache' && o.boxtuer?.kopfZ !== undefined && bitmap?.kopf ? { z: o.boxtuer.kopfZ, maske: bitmap.kopf } : null);
 
+  /** Beschnitt nach unten (`BoxtuerAngabe.sichtbarBis`); zu den anderen Seiten bleibt Luft für den größeren Zeichenbereich der Bewegung. */
+  const beschnitt = $derived.by((): string | undefined => {
+    const bis = o.art === 'drache' ? o.boxtuer?.sichtbarBis : undefined;
+    return bis === undefined || !rahmen || rahmen.y1 <= bis ? undefined : `inset(-100px -100px ${rahmen.y1 - bis}px -100px)`;
+  });
+
   $effect(() => {
     onlage(o.id, rahmen ? { rahmen, maske: bitmap?.maske ?? null, gespiegelt: bitmap ? spiegeln : false, umfang: umfangMitSchatten(rahmen, schatten) } : null);
   });
@@ -234,6 +240,7 @@
     style:top="{rahmen.y0}px"
     style:width="{bitmap.breite}px"
     style:height="{bitmap.hoehe}px"
+    style:clip-path={beschnitt}
     style:z-index={objektEbene(objektZ(o))}
     data-figur-bewegung={bewegung ? (ruht ? 'ruht' : 'laeuft') : undefined}
   >
@@ -271,6 +278,7 @@
       style:top="{rahmen.y0}px"
       style:width="{bitmap.breite}px"
       style:height="{bitmap.hoehe}px"
+      style:clip-path={beschnitt}
       style:z-index={objektEbene(kopfEbene.z)}
     >
       <div class="spiegel kopfmaske" class:gespiegelt={spiegeln} style:--kopf-maske="url({kopfEbene.maske})">

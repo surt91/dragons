@@ -96,7 +96,7 @@
   </div>
   {#snippet fuss()}
     {#if !oberflaeche.festtagWartet}<button class="knopf leise" type="button" onclick={zumZimmer}>Zum Trophäenzimmer</button>{/if}
-    <button class="knopf" type="button" onclick={schliessen}>Weiter</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Weiter</button>
   {/snippet}
 </Fenster>
 

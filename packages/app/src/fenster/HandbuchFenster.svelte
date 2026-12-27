@@ -69,7 +69,7 @@
       </dl>
     </section>
   </div>
-  {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Zuklappen</button>{/snippet}
+  {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Zuklappen</button>{/snippet}
 </Fenster>
 
 <style>

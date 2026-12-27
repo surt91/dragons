@@ -50,7 +50,7 @@
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
     <button class="knopf leise" type="button" disabled={oberflaeche.beschaeftigt} onclick={() => oberflaeche.weiter(true)}>Nur eine Woche</button>
-    <button class="knopf moos" type="button" disabled={oberflaeche.beschaeftigt} onclick={() => oberflaeche.weiter()}><Piktogramm name="pfeilRechts" /> Weiter</button>
+    <button class="knopf" type="button" disabled={oberflaeche.beschaeftigt} onclick={() => oberflaeche.weiter()}><Piktogramm name="pfeilRechts" /> Weiter</button>
   {/snippet}
 </Fenster>
 

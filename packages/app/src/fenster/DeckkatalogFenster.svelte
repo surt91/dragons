@@ -109,7 +109,7 @@
           <p class="klein leise">Wähle rechts einen Rüden.</p>
         {/if}
         <div class="reihe">
-          <Aktionsknopf art="gross" {grund} onclick={verpaaren}><Piktogramm name="herz" /> Verpaaren</Aktionsknopf>
+          <Aktionsknopf art="leise gross" {grund} onclick={verpaaren}><Piktogramm name="herz" /> Verpaaren</Aktionsknopf>
           {#if mutterId && ruede}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', mutter: mutterId, vater: ruede })}><Piktogramm name="kolben" /> Nachwuchs ansehen</button>{/if}
         </div>
       </div>
@@ -151,7 +151,7 @@
               </ul>
               <span class="gebuehr"><Piktogramm name="muenze" /> Deckgebühr{#if i === 0}<Info von="deckgebuehr" />{/if} <strong>{freieDeckrechte > 0 ? '0 Gold (Deckrecht)' : formatGold(d.gebuehr)}</strong></span>
               {#if d.genutzt}<span class="abzeichen">hat schon gedeckt</span>{/if}
-              <button type="button" class="knopf klein" class:leise={ruede !== d.id} aria-pressed={ruede === d.id} disabled={d.genutzt} onclick={() => (ruede = ruede === d.id ? undefined : d.id)}>
+              <button type="button" class="knopf umschalter klein" aria-pressed={ruede === d.id} disabled={d.genutzt} onclick={() => (ruede = ruede === d.id ? undefined : d.id)}>
                 {ruede === d.id ? '✓ gewählt' : 'Wählen'}
               </button>
             </div>

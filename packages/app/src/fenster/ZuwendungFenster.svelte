@@ -97,7 +97,7 @@
           </span>
           <span class="reihe knoepfe">
             {#if m.imPlan > 0}<button class="knopf leise klein" type="button" onclick={() => minus(m)}>Herausnehmen</button>{/if}
-            <button class="knopf klein" type="button" disabled={plusGrund(m) !== null} title={plusGrund(m) ?? undefined} aria-describedby={m.grund ? `sp-grund-${i}` : undefined} onclick={() => plus(m)}>Einplanen</button>
+            <button class="knopf leise klein" type="button" disabled={plusGrund(m) !== null} title={plusGrund(m) ?? undefined} aria-describedby={m.grund ? `sp-grund-${i}` : undefined} onclick={() => plus(m)}>Einplanen</button>
           </span>
         </li>
       {/each}
@@ -113,13 +113,13 @@
           <strong>{t.name}</strong><Info von={TAG_INFO[t.art]} />
           {#if t.grund}<br /><span class="klein grund" id="tag-grund-{t.art}">⚠ {t.grund}</span>{/if}
         </span>
-        <button class="knopf klein" type="button" disabled={t.grund !== null && !fortsetzbar(t.art)} aria-describedby={t.grund ? `tag-grund-${t.art}` : undefined} data-ausflug-fortsetzen={fortsetzbar(t.art) || undefined} onclick={() => tag(t.art)}>{fortsetzbar(t.art) ? 'Ausflug fortsetzen' : tagKnopf[t.art]}</button>
+        <button class="knopf leise klein" type="button" disabled={t.grund !== null && !fortsetzbar(t.art)} aria-describedby={t.grund ? `tag-grund-${t.art}` : undefined} data-ausflug-fortsetzen={fortsetzbar(t.art) || undefined} onclick={() => tag(t.art)}>{fortsetzbar(t.art) ? 'Ausflug fortsetzen' : tagKnopf[t.art]}</button>
       </li>
     {/each}
   </ul>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
-    <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 

@@ -34,7 +34,7 @@
       <p class="tutorial-aufgabe">{schritt.aufgabe}</p>
       <div class="tutorial-aktionen">
         {#if schritt.sprung}
-          <button type="button" class="knopf klein" aria-disabled={oberflaeche.sperre !== null} title={oberflaeche.sperre} onclick={dorthin} data-tutorial-dorthin>Dorthin</button>
+          <button type="button" class="knopf leise klein" aria-disabled={oberflaeche.sperre !== null} title={oberflaeche.sperre} onclick={dorthin} data-tutorial-dorthin>Dorthin</button>
         {/if}
         <button type="button" class="knopf leise klein" onclick={() => tutorial.ueberspringe()} data-tutorial-weiter>Überspringen</button>
         <button type="button" class="knopf leise klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Beenden</button>
@@ -45,7 +45,7 @@
         <strong>Dein Gestüt läuft.</strong>
       </div>
       <div class="tutorial-aktionen">
-        <button type="button" class="knopf klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Schließen</button>
+        <button type="button" class="knopf leise klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Schließen</button>
       </div>
     {/if}
   </aside>

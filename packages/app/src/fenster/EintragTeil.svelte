@@ -43,7 +43,7 @@
     </label>
   {/if}
   <span class="knopfzeile">
-    <Aktionsknopf art={klein ? 'klein' : ''} grund={pruefeEintragung(s, drachenId, ersetzt)} onclick={eintragen}>
+    <Aktionsknopf art={klein ? 'leise klein' : 'leise'} grund={pruefeEintragung(s, drachenId, ersetzt)} onclick={eintragen}>
       <Piktogramm name="buch" /> Ins Zuchtbuch
     </Aktionsknopf>
     <span class="klein leise">{ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr<Info von="jahresbeitrag" /></span>

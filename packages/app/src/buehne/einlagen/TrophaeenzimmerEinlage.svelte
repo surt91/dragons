@@ -392,7 +392,7 @@
     {/each}
   </div>
 
-  <button type="button" class="knopf klein tz-schalter" aria-pressed={bearbeiten} data-tz-bearbeiten data-kein-rand onclick={schalteBearbeiten}>Umräumen</button>
+  <button type="button" class="knopf umschalter klein tz-schalter" aria-pressed={bearbeiten} data-tz-bearbeiten data-kein-rand onclick={schalteBearbeiten}>Umräumen</button>
 
   {#if bearbeiten && leiste}
     {@const art = leiste}
@@ -403,7 +403,7 @@
         <button type="button" class="knopf leise klein" aria-label="Leiste schließen" onclick={() => { leiste = null; ziel = null; gewaehlt = null; }}>×</button>
       </header>
       {#if gewaehlt && pruefeAblage(s, gewaehlt, { art }) === null}
-        <button type="button" class="knopf klein tz-zuruecklegen" onclick={() => gewaehlt && lege(gewaehlt, { art })}>
+        <button type="button" class="knopf leise klein tz-zuruecklegen" onclick={() => gewaehlt && lege(gewaehlt, { art })}>
           {LEISTE_ZURUECK[art]}
         </button>
       {/if}

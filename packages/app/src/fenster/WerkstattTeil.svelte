@@ -143,7 +143,7 @@
     <div class="werkstatt-wahl">
       <div class="reihe" role="group" aria-label="Gründer bearbeiten">
         {#each paar as e, i (i)}
-          <button type="button" class="knopf klein" class:leise={aktiv !== i} aria-pressed={aktiv === i} onclick={() => (aktiv = i as 0 | 1)} data-gruender-wahl={e.geschlecht}>{geschlechtText(e.geschlecht)}</button>
+          <button type="button" class="knopf umschalter klein" aria-pressed={aktiv === i} onclick={() => (aktiv = i as 0 | 1)} data-gruender-wahl={e.geschlecht}>{geschlechtText(e.geschlecht)}</button>
         {/each}
       </div>
       <span class="klein leise">ab dem Wildtyp<Info von="wildtyp" /></span>

@@ -210,8 +210,7 @@
               {@const gesperrt = id === 'potenzial' && !info.potenzial}
               <button
                 type="button"
-                class="knopf klein"
-                class:leise={sicht !== id}
+                class="knopf umschalter klein"
                 aria-pressed={sicht === id}
                 disabled={gesperrt}
                 title={gesperrt ? 'Erst mit der Knochenleuchte' : undefined}

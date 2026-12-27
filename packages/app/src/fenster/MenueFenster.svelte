@@ -163,7 +163,7 @@
     {:else}<p>Automatisch gespeichert{spiel.gesichert ? ` um ${zeit.format(spiel.gesichert)} Uhr` : ''}.</p>{/if}
     <h3>Deine Gestüte<Info von="mehrereGestuete" /></h3>
     <div class="reihe">
-      <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'gestuete' })} data-gestuete-oeffnen><Piktogramm name="gestuet" /> Gestüte …</button>
+      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'gestuete' })} data-gestuete-oeffnen><Piktogramm name="gestuet" /> Gestüte …</button>
       <span data-neues-spiel><Aktionsknopf grund={spiel.speichert ? weiteresGestuetGrund() : null} art="leise" onclick={() => oberflaeche.oeffne({ art: 'gruenden' })}><Piktogramm name="neu" /> Neues Spiel …</Aktionsknopf></span>
     </div>
     <h3>Sicherung als Datei<Info von="spielstandSicherung" /></h3>
@@ -171,7 +171,7 @@
       <p class="klein leise">Im Paket enthalten: Spielstand, Wappen{#if atelierPortraets > 0}, {anzahl(atelierPortraets, 'Atelier-Porträt', 'Atelier-Porträts')}{/if}{#if atelierDekos > 0}, {anzahl(atelierDekos, 'umdekorierter Raum', 'umdekorierte Räume')}{/if}.</p>
     {/if}
     <div class="reihe">
-      <button class="knopf" type="button" disabled={exportiert} onclick={exportieren} data-export-datei><Piktogramm name="herunterladen" /> {exportiert ? 'Wird gesichert …' : 'Als Datei speichern'}</button>
+      <button class="knopf leise" type="button" disabled={exportiert} onclick={exportieren} data-export-datei><Piktogramm name="herunterladen" /> {exportiert ? 'Wird gesichert …' : 'Als Datei speichern'}</button>
       <button class="knopf leise" type="button" onclick={() => dateiFeld?.click()} data-import-datei><Piktogramm name="laden" /> Aus Datei laden …</button>
       <input bind:this={dateiFeld} class="unsichtbar" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" onchange={importieren} />
     </div>
@@ -215,7 +215,7 @@
     </div>
     {#if import.meta.env.DEV}<p class="klein leise">Entwicklung: <a href="#/minispiele">Minispiele ausprobieren</a> · Editor der Bühne mit <code>?editor</code> hinter der Raumadresse.</p>{/if}
   {/if}
-  {#snippet fuss()}<span class="klein leise" data-version={version}>Version {version}</span><button class="knopf" type="button" onclick={schliessen}>Weiterspielen</button>{/snippet}
+  {#snippet fuss()}<span class="klein leise" data-version={version}>Version {version}</span><button class="knopf leise" type="button" onclick={schliessen}>Weiterspielen</button>{/snippet}
 </Fenster>
 
 <style>

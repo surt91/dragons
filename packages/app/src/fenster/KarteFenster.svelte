@@ -151,7 +151,7 @@
         {#if x.unterwegs}
           <span class="klein leise" data-karte-unterwegs={x.id}>Expedition {x.name}: unterwegs</span>
         {:else if x.offen}
-          <button class="knopf klein" type="button" data-karte-expedition-planen={x.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: x.id })}>
+          <button class="knopf leise klein" type="button" data-karte-expedition-planen={x.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: x.id })}>
             <span class="fahne" aria-hidden="true">⚑</span> Expedition planen: {x.name}
           </button>
         {/if}
@@ -173,7 +173,7 @@
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch{#if buchNeu > 0} <span class="abzeichen glut" data-neu>{buchNeu} neu</span>{/if}</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="stadttor" /> In die Stadt</button>
-    <button class="knopf" class:leise={vorhaben !== null} type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

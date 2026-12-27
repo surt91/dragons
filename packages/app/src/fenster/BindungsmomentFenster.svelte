@@ -56,7 +56,7 @@
     </p>
     {#snippet fuss()}
       {#if lebt && !oberflaeche.festtagWartet}<button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('box', info.drachenId)}>Zu {info.name}</button>{/if}
-      <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+      <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>
 {:else}

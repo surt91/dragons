@@ -33,6 +33,7 @@ const ARTEN = {
   einzug: 'Einzug',
   angeschnitten: 'angeschnittene Zeilen',
   halbleer: 'halb leere Sicht',
+  mehrfachRot: 'mehr als ein roter Knopf',
 } as const;
 type Art = keyof typeof ARTEN;
 type Befund = { el?: string; textPfad?: string; [schluessel: string]: unknown };
@@ -218,7 +219,7 @@ for (const [name, adresse, groesse, optionen = {}] of FENSTER) {
         eintrag[gross ? 'gross' : 'normal'] = {
           titel: p.titel, adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger,
           verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, pfeilFehler: p.pfeilFehler,
-          einzug: p.einzug, angeschnitten: p.angeschnitten, halbleer: p.halbleer, fenster: p.fenster,
+          einzug: p.einzug, angeschnitten: p.angeschnitten, halbleer: p.halbleer, mehrfachRot: p.mehrfachRot, fenster: p.fenster,
           kontrastMin: Number.isFinite(kontrastMin) ? kontrastMin : null, kontrast,
         };
       });

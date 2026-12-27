@@ -172,12 +172,12 @@
                       {' · '}<span data-bannstuecke={bannGeloest}>{bannGeloest}/6 Bannstücke gelöst</span>{/if}
                   </p>
                   <div class="reihe">
-                    <Aktionsknopf {grund} onclick={() => spielen(w.index)}>{PROBEN_ART[w.probe.art].selbst}</Aktionsknopf>
+                    <Aktionsknopf art="leise" {grund} onclick={() => spielen(w.index)}>{PROBEN_ART[w.probe.art].selbst}</Aktionsknopf>
                     {#if !grund}<button class="knopf leise" type="button" onclick={() => waehle(w.index, 'allein')} data-allein>Allein versuchen</button>{/if}
                   </div>
                 </div>
               {:else}
-                <Aktionsknopf grund={pruefeAusflugswahl(s, w.index)} onclick={() => waehle(w.index)}>
+                <Aktionsknopf art="leise" grund={pruefeAusflugswahl(s, w.index)} onclick={() => waehle(w.index)}>
                   <span class="wahl-text"><strong>{buchstabe(stelle)}</strong> {w.text}{#if w.geoeffnet}<span class="klein wahl-vermerk" data-geoeffnet> · {w.geoeffnet}</span>{/if}</span>
                 </Aktionsknopf>
               {/if}
@@ -195,7 +195,7 @@
                   <strong>{z.name}</strong>{#if z.reiten} <span class="abzeichen see"><Piktogramm name="fluegel" /> im Flug</span>{/if}<br />
                   <span class="klein">{z.beschreibung}</span>
                 </span>
-                <Aktionsknopf art="klein" grund={z.grund} onclick={() => los(z.id)}>Aufbrechen</Aktionsknopf>
+                <Aktionsknopf art="leise klein" grund={z.grund} onclick={() => los(z.id)}>Aufbrechen</Aktionsknopf>
                 {#if spur.gewaehlt}
                   {@const g = spur.gewaehlt.geruecht}
                   <div class="ziel-geruecht" data-geruecht-spur={z.id}>
@@ -209,7 +209,7 @@
                       <span class="klein">Gerücht<Info von="geruecht" />: {spur.gewaehlt.name}</span>
                     {/if}
                     <span class="klein ziel-geruecht-text">„{spur.gewaehlt.text}“</span>
-                    <Aktionsknopf art="klein" grund={spur.gewaehlt.grund} onclick={() => nachgehen(g, z.id)}>Gerücht nachgehen</Aktionsknopf>
+                    <Aktionsknopf art="leise klein" grund={spur.gewaehlt.grund} onclick={() => nachgehen(g, z.id)}>Gerücht nachgehen</Aktionsknopf>
                   </div>
                 {/if}
               </li>

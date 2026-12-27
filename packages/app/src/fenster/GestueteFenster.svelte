@@ -52,7 +52,7 @@
   {#snippet fuss()}
     <Info von="mehrereGestuete" />
     <span data-gestuet-neu><Aktionsknopf grund={neuGrund} art="leise" onclick={() => oberflaeche.oeffne({ art: 'gruenden' })}><Piktogramm name="neu" /> Neues Gestüt …</Aktionsknopf></span>
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

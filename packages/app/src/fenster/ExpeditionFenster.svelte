@@ -119,7 +119,7 @@
     {#snippet fuss()}
       {#if frage}
         <span>{anzahl(planung.wochen, 'Woche', 'Wochen')} fort. Aufbrechen?</span>
-        <button class="knopf" type="button" data-aufbrechen-ja onclick={aufbrechen}>Ja, aufbrechen</button>
+        <button class="knopf moos" type="button" data-aufbrechen-ja onclick={aufbrechen}>Ja, aufbrechen</button>
         <button class="knopf leise" type="button" onclick={() => (frage = false)}>Nein</button>
       {:else}
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch', ziel: x.region })}><Piktogramm name="buch" /> Abenteuerbuch</button>

@@ -107,8 +107,8 @@
   {#if frage !== null}
     <div data-entwurf-frage>
       <Rueckfrage frage="Entwurf verwerfen?" text={frage}>
-        <button class="knopf leise" type="button" onclick={() => oberflaeche.verwerfeEntwurf()}>Verwerfen</button>
-        <button class="knopf" type="button" bind:this={sicherer} onclick={() => oberflaeche.behalteEntwurf()}>Weiter bearbeiten</button>
+        <button class="knopf moos" type="button" onclick={() => oberflaeche.verwerfeEntwurf()}>Verwerfen</button>
+        <button class="knopf leise" type="button" bind:this={sicherer} onclick={() => oberflaeche.behalteEntwurf()}>Weiter bearbeiten</button>
       </Rueckfrage>
     </div>
   {:else if fuss}<footer class="fenster-fuss">{@render fuss()}</footer>{/if}

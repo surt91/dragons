@@ -28,7 +28,7 @@
         {#if da}
           <span class="abzeichen moos"><Piktogramm name="haken" /> vorhanden</span>
         {:else}
-          <Aktionsknopf art="klein" grund={pruefeGeraetekauf(s, g.id)} onclick={() => spiel.tue((st) => kaufeGeraet(st, g.id), `${g.name} ist geliefert und aufgestellt.`)}>Kaufen · {formatGold(geraetPreis(s, g.id))}</Aktionsknopf>
+          <Aktionsknopf art="leise klein" grund={pruefeGeraetekauf(s, g.id)} onclick={() => spiel.tue((st) => kaufeGeraet(st, g.id), `${g.name} ist geliefert und aufgestellt.`)}>Kaufen · {formatGold(geraetPreis(s, g.id))}</Aktionsknopf>
         {/if}
       </li>
     {/each}

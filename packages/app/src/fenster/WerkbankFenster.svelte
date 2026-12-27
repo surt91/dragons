@@ -67,10 +67,10 @@
         <div class="handlung">
           {#if frage === r.id}
             <span>Die Zutaten werden umgearbeitet. Fertigen?</span>
-            <button class="knopf" type="button" data-fertigen-ja onclick={() => fertigen(r)}>Ja, fertigen</button>
+            <button class="knopf moos" type="button" data-fertigen-ja onclick={() => fertigen(r)}>Ja, fertigen</button>
             <button class="knopf leise" type="button" onclick={() => (frage = null)}>Nein</button>
           {:else}
-            <Aktionsknopf {grund} onclick={() => (frage = r.id)}><Piktogramm name="stern" /> Fertigen …</Aktionsknopf>
+            <Aktionsknopf art="leise" {grund} onclick={() => (frage = r.id)}><Piktogramm name="stern" /> Fertigen …</Aktionsknopf>
           {/if}
         </div>
       </section>
@@ -92,7 +92,7 @@
       <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'ausbau', gebaeude: 'werkbank' })}>Werkbank bauen</button>
     {/if}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch</button>
-    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

@@ -5,7 +5,7 @@ description: Sprachaufnahmen für das Spiel machen – neue Stimme für eine Fig
 
 # Sprachaufnahmen
 
-Entschieden ist: Qwen3-TTS in der Standardeinstellung, eine Stimme je Figur ([ADR 0059](../../../design/entscheidungen/0059-sprachausgabe-stimmen.md)). Texte, Aufnahmekennungen und Sprechfassungen: [Spielregeln, Abschnitt Sprachausgabe](../../../packages/kern/src/spiel/README.md). Offener Schritt über den Server: [Konzept](../../../design/vorschlaege/sprachausgabe.md). Befehle, Auftragsformat und technische Fallen: [`werkzeuge/stimmen/README.md`](../../../werkzeuge/stimmen/README.md). Gerechnet wird auf dem Rechenserver, vorher den Skill `rechenserver` lesen; ist er aus, den Auftraggeber bitten, ihn einzuschalten.
+Entschieden ist: Qwen3-TTS in der Standardeinstellung, eine Stimme je Figur ([ADR 0059](../../../design/entscheidungen/0059-sprachausgabe-stimmen.md)). Texte, Aufnahmekennungen und Sprechfassungen: [Spielregeln, Abschnitt Sprachausgabe](../../../packages/kern/src/spiel/README.md). Belege der Modellwahl und die zurückgestellte Idee, Namen über den Server zu sprechen: [Konzept](../../../design/vorschlaege/sprachausgabe.md). Befehle, Auftragsformat und technische Fallen: [`werkzeuge/stimmen/README.md`](../../../werkzeuge/stimmen/README.md). Gerechnet wird auf dem Rechenserver, vorher den Skill `rechenserver` lesen; ist er aus, den Auftraggeber bitten, ihn einzuschalten.
 
 Der Klang ist Sache des Auftraggebers. Ein Agent kann Aufnahmen nicht hören, nur messen: Verständlichkeit, Tempo, Tonhöhe. Nie behaupten, eine Aufnahme klinge gut.
 

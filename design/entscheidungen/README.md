@@ -62,7 +62,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0056](0056-szenario-modus.md) | Szenario-Modus: vorgegebenes Gestüt mit Ziel und Frist als vierter Startweg, sechs Szenarien, Lösbarkeit gemessen (ergänzt 0031, baut auf 0050 auf) | angenommen; Auswahl, Fristen und Texte abzunehmen | 2026-12-25 |
 | [0057](0057-zweige-und-releases-ab-1-0.md) | Zweige und Releases ab 1.0: Alltag auf `develop`, jeder Merge auf `main` ist ein Release | angenommen (gilt ab 1.0) | 2026-12-26 |
 | [0058](0058-spielbuehne-fuellt-den-bildschirm.md) | Die Spielbühne füllt im Lauf den Bildschirm: Anzeigen und Steuerung als Bänder, Titel und Leiste ruhen | angenommen (Ringvorführung abgenommen mit Änderungen: kein Rahmen, flacheres unteres Band; Rennen, Zielschießen und Kampf gebaut) | 2026-12-27 |
-| [0059](0059-sprachausgabe-stimmen.md) | Sprachausgabe: feste Aufnahmen mit Qwen3-TTS, eine Stimme je Figur, wörtliche Rede wie im Hörspiel, Vorlesen von selbst mit dauerhafter Stummschaltung | angenommen; Namen über den Server offen |
+| [0059](0059-sprachausgabe-stimmen.md) | Sprachausgabe: feste Aufnahmen mit Qwen3-TTS, eine Stimme je Figur, wörtliche Rede wie im Hörspiel, Vorlesen von selbst mit dauerhafter Stummschaltung | angenommen |
 | [0060](0060-techniken-ohne-grenze.md) | Beliebig viele Techniken je Drache, kein Vergessen (ändert 0013 und 0022) | angenommen | 2026-12-27 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.

@@ -120,3 +120,7 @@ Aus dem Gespräch mit dem Auftraggeber zu G7 im [Game-Design-Review](reviews/202
   - Eigenheiten und Vorlieben: „Kennenlernen“ und die Beobachtungen des Personals. Die Prägung der Jungen durch Zuwendung übernimmt „Kinderstube“, mit einem Grundwert für alle.
   - Bürste und Ball in der Box bleiben als kleine Geste ohne Wert.
 - **Prüfen:** In der Langzeit-Probe muss die Haltung „Bindung“ das Seelenband und den Weg zum Ehrengast etwa so schnell erreichen wie heute.
+
+## Vom Auftraggeber (2026-12-27)
+
+- **Echte Drachennamen in der Sprachausgabe:** Der eigene ComfyUI-Server spricht Briefe und Abenteuer zur Laufzeit mit dem Namen des Drachen, statt „dein Drache“ aus der Aufnahme. Bewusst zurückgestellt, es bleibt vorerst bei den Aufnahmen ([ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md)). Konzept, Messwerte und offene Fragen: [Sprachausgabe](vorschlaege/sprachausgabe.md#idee-texte-mit-namen-über-den-server)

@@ -1,13 +1,13 @@
 # Sprachausgabe: Figuren sprechen, Briefe werden vorgelesen
 
-Status: Aufnahmen und Vorlesen sind eingebaut ([ADR 0059](../entscheidungen/0059-sprachausgabe-stimmen.md)). Offen ist der Weg über den Server für Texte mit Namen; dazu steht hier das Konzept, dazu die Belege der Modellwahl. Wie die Aufnahmen den Texten zugeordnet sind: [Spielregeln, Abschnitt Sprachausgabe](../../packages/kern/src/spiel/README.md#sprachausgabe-adr-0059-sprechents-sprechtextets).
+Status: Aufnahmen und Vorlesen sind eingebaut ([ADR 0059](../entscheidungen/0059-sprachausgabe-stimmen.md)). Texte mit Namen über den Server zu sprechen ist zurückgestellt (Auftraggeber 2026-12-27, [Ideen-Pool](../ideen-pool.md#vom-auftraggeber-2026-12-27)); hier stehen das Konzept dafür und die Belege der Modellwahl. Wie die Aufnahmen den Texten zugeordnet sind: [Spielregeln, Abschnitt Sprachausgabe](../../packages/kern/src/spiel/README.md#sprachausgabe-adr-0059-sprechents-sprechtextets).
 
 ## Konzept
 
 Für jeden Text gilt diese Reihenfolge:
 
 1. **Text ohne Namen:** immer die mitgelieferte Aufnahme. *Eingebaut.*
-2. **Text mit Namen, Server bereit:** Der eigene ComfyUI-Server spricht den gezeigten Text wörtlich, mit derselben Stimme. *Offen.*
+2. **Text mit Namen, Server bereit:** Der eigene ComfyUI-Server spricht den gezeigten Text wörtlich, mit derselben Stimme. *Zurückgestellt.*
 3. **Text mit Namen, kein Server (oder noch nicht fertig):** die mitgelieferte Aufnahme der Sprechfassung mit „dein Drache“. *Eingebaut.*
 4. **Weder Aufnahme noch Server** (Brief über den Zeitraum): Es bleibt still, der Knopf fehlt. *Eingebaut.*
 
@@ -45,13 +45,15 @@ Ausgeschieden ohne Hörprobe: [Reverb-TTS](https://huggingface.co/software-mansi
 
 Aufnahmen und Hörseiten der fünf Runden liegen lokal unter `input/stimmen-2026-12-27/`.
 
-## Offener Schritt: Texte mit Namen über den Server
+## Idee: Texte mit Namen über den Server
 
 - **Anbindung:** dieselbe Einstellung wie bei der Malerin ([ADR 0010](../entscheidungen/0010-kuenstler-bilder-zur-laufzeit.md)), eigene Prüfung der Fähigkeit. `fuehreComfyWorkflowAus` holt bisher nur Bilder ab und muss Ton lernen. Erzeugtes liegt in IndexedDB, nicht im Spielstand; der Vorleser fragt zuerst dort.
 - **Vorlagen:** Die Referenzclips (`werkzeuge/stimmen/vorlagen/`) müssen auf den Server oder mit dem Auftrag hochgeladen werden.
 - **Später denkbar:** ZONOS3-Mini läuft laut Modellkarte auch ganz im Browser (WebGPU). Der Ordner dafür ist 5,7 GB groß, für ein Webspiel heute zu viel.
 
-## Offen
+## Offene Fragen
+
+Bis auf die letzte betreffen sie nur den zurückgestellten Server-Weg.
 
 - **Vorlesedienst auf der Grafikkarte:** Platz ist da (gemessen am 2026-12-27 mit Qwen3-TTS 1.7B in bfloat16, Bilder 1920 × 576). Qwen belegt rund 5 GB und braucht 1,2 bis 1,3 s je Sekunde Ton, ein Brief von 16 s also etwa 21 s; rechnen gleichzeitig Bilder, 1,9 s (einmal gemessen; vermutlich lief dabei auch eine Abschlussprüfung auf der Karte, also eher ein schlechter Fall). Ein Bild dauert neben dem ruhenden Qwen 3,9 statt 3,7 s, neben dem rechnenden rund 5 s.
   - **Die Reihenfolge zählt:** Ist das Bildmodell schon geladen, bleiben nur 3 bis 4 GB, und Qwen scheitert beim Laden. ComfyUI macht nicht von selbst Platz. Erst `POST /free` mit `{"unload_models": true, "free_memory": true}`, dann Qwen laden; das Bildmodell lädt beim nächsten Auftrag in rund 5 s nach und kommt mit dem Rest aus. Der Auftraggeber hat das Entladen freigegeben (2026-12-27).

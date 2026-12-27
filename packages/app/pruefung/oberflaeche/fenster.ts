@@ -32,6 +32,7 @@ export const FENSTER: Eintrag[] = [
   ['08-futterplan', '?demo=ausgebaut#/stall?fenster=futterplan:D3'],
   ['09-futterplaene', '?demo=ausgebaut#/stall?fenster=plaene'],
   ['10-plan-der-jahreszeit', '?demo=start#/hof?fenster=jahreszeit'],
+  ['10b-plan-der-jahreszeit-1280', '?demo=ausgebaut#/stall?fenster=jahreszeit', [1280, 720]],
   ['11-halt', '?demo=schlupf#/bruthaus?fenster=halt'],
   ['12-rueckfrage-weiter', '?demo=start#/hof?fenster=weiterFragen'],
   ['13-ausflug', '?demo=ausgebaut#/box/D3?fenster=ausflug:D3'],

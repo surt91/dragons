@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DISZIPLINEN, GEBAEUDE, type GebaeudeId, type GeraetId, PERSONAL_KANDIDATEN, type Spielstand, baueAus, beendeWoche, gebaeudeInfo, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
-  stellePersonalEin, PINNWAND, pinnwand, sehePinnwandAn, ungelesenePost,
+  stellePersonalEin, PINNWAND, pinnwand, pruefeTechnikUeben, sehePinnwandAn, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, istPlatzhalter, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
 import { NAVIGATION, RAEUME, raumSichtbar, sichtbareNavigation, szeneFuer, zurueckAus } from '../src/raeume/index.ts';
@@ -706,6 +706,16 @@ describe('Szenen aus dem Spielstand', () => {
     expect(objekteArt(sz, 'drache').map((o) => o.id)).toEqual([`drache-${d.id}`, 'portraet']);
     for (const g of ['pergament', 'buerste', 'ball', 'sattel', 'lebensbuch', 'trog']) expect(ids(sz)).toContain(g);
     expect(objekteArt(szeneFuer('box', start, 'D999'), 'drache')).toHaveLength(0);
+  });
+
+  it('Box: der Sattel öffnet immer die Techniken und nennt den Grund, wenn Üben gerade nicht geht', () => {
+    const d = stallDrachen(start)[0]!;
+    const sattel = (s: Spielstand) => szeneFuer('box', s, d.id).objekte.find((o) => o.id === 'sattel')?.hotspot;
+    const technik = { art: 'fenster', fenster: { art: 'technik', drachenId: d.id } };
+    expect(sattel(start)).toMatchObject({ text: 'Sattel: Kampftechnik üben', aktion: technik });
+    const ruhe: Spielstand = { ...start, drachen: { ...start.drachen, [d.id]: { ...d, status: 'ruhestand' } } };
+    expect(pruefeTechnikUeben(ruhe, d.id)).not.toBeNull();
+    expect(sattel(ruhe)).toMatchObject({ text: `Sattel: Kampftechnik üben – ${pruefeTechnikUeben(ruhe, d.id)}`, aktion: technik });
   });
 
   it('Box: das Porträt bleibt in allen drei Varianten in der lichten Weite des Rahmens', () => {

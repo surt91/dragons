@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BESONDERE_TAGE, KAMPF_TECHNIK, TECHNIK, TECHNIKEN, besondereTage, festtageImJahr, pruefeBesondererTag,
-  pruefeTechnik, pruefeVergessen, sichtbareInfo, technikInfo, technikWirkung, uebeTechnik, vergesseTechnik,
+  pruefeTechnik, pruefeTechnikUeben, pruefeVergessen, sichtbareInfo, technikInfo, technikWirkung, uebeTechnik, vergesseTechnik,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
 
@@ -71,5 +71,14 @@ describe('Techniken', () => {
     expect(besondereTage(weniger).uebrig).toBe(3);
     const jung = fuegeTierHinzu(s, { geschlecht: 'maennlich', alter: 3 });
     expect(pruefeTechnik(jung.stand, jung.id, 'rammstoss')).toMatch(/zu jung/);
+  });
+
+  it('Technik üben überhaupt: geht, solange eine geht; der Grund gilt der ersten noch nicht gelernten', () => {
+    const { s, a } = gestuet(6);
+    expect(pruefeTechnikUeben(s, a)).toBeNull();
+    expect(pruefeTechnikUeben(aendereDrache(s, a, { techniken: { rammstoss: 3 } }), a)).toBeNull();
+    const mitVier = aendereDrache(s, a, { techniken: { rammstoss: 3, kurzerAtem: 3, grosserAuftritt: 3, ruhigesAuge: 3 } });
+    expect(pruefeTechnikUeben(mitVier, a)).toMatch(/schon 4 Techniken/);
+    expect(pruefeTechnikUeben(aendereDrache(s, a, { techniken: { rammstoss: 3, kurzerAtem: 3, schweiffinte: 3 } }), a)).toMatch(/schon alle Kampftechniken/);
   });
 });

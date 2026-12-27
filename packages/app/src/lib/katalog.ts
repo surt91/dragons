@@ -51,7 +51,7 @@ export const KATALOG = {
   zuwendung: e('zeit', 'Zuwendung', 'Was du selbst mit einem Drachen tust. Sie stärkt die Bindung und hebt die Stimmung.', ['schwerpunkt', 'besondererTag', 'bindung']),
   pflegen: e('zeit', 'Pflegen', 'Schuppen polieren und Krallen pflegen. Das bringt Glanz, gute Stimmung und Bindung.'),
   spielen: e('zeit', 'Spielen', 'Gemeinsame Zeit mit deinem Drachen. Das bringt viel Bindung und oft eine neue Entdeckung.'),
-  besondererTag: e('zeit', 'Besonderer Tag', 'Ein einzelner Tag für einen Ausflug oder eine Kampftechnik. Du setzt ihn in der Box eines Drachen ein. Du hast drei je Jahreszeit; ungenutzte verfallen.', ['ausflug', 'technikUeben']),
+  besondererTag: e('zeit', 'Besonderer Tag', 'Ein einzelner Tag für einen Ausflug oder eine Kampftechnik. Du setzt ihn im Plan der Jahreszeit oder in der Box eines Drachen ein. Du hast drei je Jahreszeit; ungenutzte verfallen.', ['ausflug', 'technikUeben']),
   ausflug: e('zeit', 'Ausflug', 'Ein Tag unterwegs mit einem Drachen. Unterwegs triffst du eine Wahl, und am Ende gibt es Bindung und manchmal eine Entdeckung.'),
   technikUeben: e('zeit', 'Technik üben', 'Ein Tag Üben bringt ein Drittel einer Kampftechnik. Nach drei Tagen beherrscht dein Drache sie dauerhaft.', ['technik', 'mentor']),
   personal: e('zeit', 'Personal', 'Dein Personal füttert und trainiert deine Drachen und führt Starts, die du nicht selbst führst. Mehr Personal findest du in der Gesindebörse.'),

@@ -1,10 +1,10 @@
 /**
  * Boxansicht eines eigenen Drachen: der Drache groß (Pose nach Zustand, Raumklasse `box` in drachenmassstab.ts), Porträt im Rahmen, Namensschild mit
- * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste, Ball und Sattel für die Zuwendung (Schwerpunkte der Jahreszeit
- * und besondere Tage: Bürste – Pflegen, Ball – Spielen und Ausflug, Sattel – Training und Technik),
+ * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste und Ball für die Zuwendung (Schwerpunkte der Jahreszeit
+ * und besondere Tage: Bürste – Pflegen, Ball – Spielen und Ausflug), Sattel für die Techniken,
  * Trog mit dem Futterplan. Pfeile am Namensschild führen zum vorigen und nächsten Drachen (lib/blaettern.ts). Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
-import { type Drache, ehrentitel, lebensphase, pokale, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
+import { type Drache, type SchwerpunktArt, ehrentitel, lebensphase, pokale, pruefeTechnikUeben, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
 import { blaetterziele } from '../lib/blaettern.ts';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
@@ -103,7 +103,7 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   });
 
   const info = sichtbareInfo(s, d.id);
-  const zuwendung = (taetigkeit: 'pflegen' | 'spielen' | 'technik', text: string) => ({
+  const zuwendung = (taetigkeit: SchwerpunktArt, text: string) => ({
     text,
     aktion: fenster({ art: 'zuwendung', zielId: d.id, taetigkeit }), zeiger: 'benutzen' as const,
   });
@@ -119,7 +119,9 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   if (eigen) {
     gegenstand('buerste', zuwendung('pflegen', 'Bürste: Pflegen'));
     gegenstand('ball', zuwendung('spielen', 'Ball: Spielen, Ausflug'));
-    gegenstand('sattel', zuwendung('technik', 'Sattel: Kampftechnik üben'));
+    // Der Sattel führt immer zu den Techniken; geht Üben gerade nicht, sagt er schon hier, warum
+    const grund = pruefeTechnikUeben(s, d.id);
+    gegenstand('sattel', { text: `Sattel: Kampftechnik üben${grund ? ` – ${grund}` : ''}`, aktion: fenster({ art: 'technik', drachenId: d.id }), zeiger: 'benutzen' });
   }
 
   // Hort: sichtbare Andenken in drei Größen in der hinteren linken Ecke (in situ, D2; ohne Regeln)

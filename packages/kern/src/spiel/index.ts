@@ -164,7 +164,7 @@ export {
 } from './zuwendung.ts';
 export {
   besondereTage, pruefeBesondererTag,
-  pruefeTechnik, uebeTechnik, technikInfo, pruefeVergessen, vergesseTechnik, gelernteTechniken, technikWirkung,
+  pruefeTechnik, pruefeTechnikUeben, uebeTechnik, technikInfo, pruefeVergessen, vergesseTechnik, gelernteTechniken, technikWirkung,
   technikWirkt, technikMentor, technikTage, lehrauftragFuer, belegteTechnikPlaetze,
   type BesondereTage, type TagErgebnis, type TechnikInfo, type TechnikLernart,
 } from './besondere-tage.ts';

@@ -1,8 +1,8 @@
 <!--
-  Ausflug (besonderer Tag, aus der Boxansicht): erst die Reisekarte mit den Zielen (Wald, Küste, Bergsee, Ruinen; im
-  Flug ab „Verbunden“ weitere), dann die Szene mit zwei bis vier Wahlmöglichkeiten (A–D). Die Wahl führt zum Ergebnis (Text und
-  Wirkungen). Solange sie aussteht, gehen „Weiter“ und weitere besondere Tage nicht – die Szene bleibt auch nach dem
-  Schließen bzw. Laden erhalten.
+  Ausflug (besonderer Tag; Plan der Jahreszeit, Zuwendung): erst die Reisekarte mit den Zielen (Wald, Küste, Bergsee,
+  Ruinen; im Flug ab „Verbunden“ weitere), dann die Szene mit zwei bis vier Wahlmöglichkeiten (A–D). Die Wahl führt zum
+  Ergebnis (Text und Wirkungen). Solange sie aussteht, gehen „Weiter“ und weitere besondere Tage nicht – die Szene bleibt
+  auch nach dem Schließen bzw. Laden erhalten.
 
   Eine Wahl, die nur manche Drachen haben (ADR 0032), steht nur da, wenn sie offen ist, mit dem Vermerk des Kerns
   („Weil Funkel mutig ist.“). Eine gesperrte Wahl nennt, was fehlt (Grund des Kerns). Eine Wahl mit Probe (ADR 0024) nennt Name und Art der Probe

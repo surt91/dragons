@@ -14,6 +14,11 @@ Leib und Beine sind keine starren Teile, sondern eine verformte Haut (`figur/hau
 Punkt 7): einmal in Ruhelage gezeichnet, in Scheiben ausgegeben, die den gemischten Lagen benachbarter Glieder folgen.
 Starr bleiben Kopf, Füße, Flügel und die Knochen der Skelett-Drachen.
 
+## Fotomodus
+
+`figur/fotopose.ts` (ADR 0063): `FOTO_AUSGAENGE` ordnet jeder Pose des Kerns den Augenblick einer Bewegung zu, `fotoStellung` legt die
+Regler darauf und hält an, bevor etwas in den Boden sinkt oder ein Flügel das Gesicht verdeckt. `fotoGriffe` nennt die Punkte zum Ziehen.
+
 ## Bänderkampf
 
 `figur/kampf.ts` (ADR 0028). Die Kennungen sind die des Kerns:

@@ -1,6 +1,7 @@
 /**
  * Labor: genau die gekauften Geräte an ihren Stellplätzen, freie Plätze mit Staubumriss, angestellte Wissenschaftler
- * an ihren Arbeitsplätzen, Archivregal mit den Stammbäumen (öffnet das Zuchtbuch). Die Belegung der Stellplätze steht im Raumtitel; die
+ * an ihren Arbeitsplätzen, Archivregal links mit den Stammbäumen (öffnet das Zuchtbuch), Bücherregal
+ * rechts mit dem Codex. Die Belegung der Stellplätze steht im Raumtitel; die
  * Geräteübersicht öffnet ein gemalter Gegenstand an der Wand (Fläche `geraete`).
  *
  * Geräte-Bilder sind austauschbar: `LABOR_GERAETE[g].bild` nennt den Manifest-Schlüssel (fehlt er, zeichnet die Bühne
@@ -49,9 +50,16 @@ export const WISSENSCHAFTLER_BILD: Readonly<Record<WissenschaftlerFach, { readon
 
 /** Gemalter Gegenstand, der die Geräteübersicht öffnet (Fläche `geraete` je Variante). */
 const GERAETE_ORT: Readonly<Record<string, string>> = {
-  'labor-1': 'Wandbord mit den Gerätebüchern',
+  'labor-1': 'Unteres Wandbord mit den Gerätebüchern',
   'labor-2': 'Anatomietafel',
   'labor-3': 'Anatomietafel',
+};
+
+/** Gemaltes Regal rechts, das den Codex öffnet (Fläche `codex`): In Stufe 1 liegen die Gerätebücher auf dem Bord darunter. */
+const CODEX_ORT: Readonly<Record<string, string>> = {
+  'labor-1': 'Oberes Wandbord',
+  'labor-2': 'Bücherregal',
+  'labor-3': 'Bücherregal',
 };
 
 /** Schlagschatten je Geräte-Standort (Tischgeräte flacher als Bodengeräte). */
@@ -81,6 +89,9 @@ function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
 
   const stufe = LABOR_VARIANTEN.indexOf(v) + 1;
   for (const seite of ['links', 'rechts']) objekte.push(...fensterAusblick(v, s, `ausblick-${seite}`, `labor/ausblick-${stufe}-${seite}`));
+
+  // Zuerst: Die Stellplätze auf dem Tisch davor liegen über dem Regal.
+  flaechen.push({ id: 'codex', punkte: flaeche(v, 'codex'), hotspot: { text: `${CODEX_ORT[v.id] ?? 'Bücherregal'} – Codex`, aktion: fenster({ art: 'codex' }), zeiger: 'benutzen' } });
 
   for (const [g, def] of Object.entries(LABOR_GERAETE) as [LaborGeraet, (typeof LABOR_GERAETE)[LaborGeraet]][]) {
     const a = anker(v, g);

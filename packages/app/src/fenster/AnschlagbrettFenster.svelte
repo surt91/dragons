@@ -3,8 +3,7 @@
   Reiterleiste wechselbar (oben Ligen, darunter Disziplinen mit Meisterschafts-Stern). Das Einzelplakat bietet Platz für
   Aussicht, Einflüsse und Gegner ohne Aufklappen; Kampfliga-Tabelle und Spielplan stehen im Kampf-Reiter.
   Meisterschaften (ADR 0041) heben sich mit Banner und warmem Papierton ab; Feldrennen (ADR 0042) und Kampfturnier
-  (ADR 0034) erklären ihr Format kurz. Rechts dauerhaft sichtbar: Anmeldungen mit „Starts austragen“, Jahreswertung
-  kompakt für die gewählte Liga und die nächsten Festtage samt Vorankündigung der kommenden Meisterschaft.
+  (ADR 0034) erklären ihr Format kurz. Rechts dauerhaft sichtbar: Anmeldungen, Jahreswertung kompakt für die gewählte Liga und die nächsten Festtage samt Vorankündigung der kommenden Meisterschaft.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -46,16 +45,18 @@
   const selbstOffen = $derived(offeneSelbstStarts(s, f.id));
   /**
    * Die eine Haupthandlung (roter Knopf): erst der nächste eigene Start, dann das Austragen, sonst das Anmelden. Die
-   * übrigen Knöpfe bleiben schlicht.
+   * übrigen Knöpfe bleiben schlicht. „Starts austragen“ steht nur da, wenn kein eigener Start wartet: Nach dem
+   * „Antreten“ trägt das Spiel die übrigen Starts von selbst aus (`oberflaeche.trageAus`).
    */
   const haupthandlung = $derived(selbstOffen.length > 0 ? 'antreten' : brett.heute && offen.length > 0 ? 'austragen' : 'anmelden');
   const belegt = $derived(n.starts.filter((x) => belegtNennung(x.modus)).length);
   const kampfModus = $derived(brett.eintraege.find((e) => e.kampf)?.kampf?.modus ?? null);
 
-  function kampfZusatz(m: typeof kampfModus): { readonly text: string; readonly info: 'kampfliga' | 'kampfturnier' } | null {
+  /** Was am Festtag neben den drei Starts dazukommt. Kampfliga und Kampfturnier erklärt der Kampf-Reiter (KampfligaTeil). */
+  function kampfZusatz(m: typeof kampfModus): string | null {
     switch (m) {
-      case 'liga': return { text: 'der Ligakampf', info: 'kampfliga' };
-      case 'turnier': return { text: 'das Kampfturnier', info: 'kampfturnier' };
+      case 'liga': return 'der Ligakampf';
+      case 'turnier': return 'das Kampfturnier';
       case null: return null;
       default: return m satisfies never;
     }
@@ -136,12 +137,6 @@
     });
   }
 
-  function austragen(): void {
-    const erster = selbstOffen[0];
-    if (erster) oberflaeche.oeffne({ art: 'minispiel', startId: erster });
-    else oberflaeche.trageAus(f.id);
-  }
-
   const EINSCHAETZUNG_ART = { favorit: 'moos', podium: 'see', aussenseiter: 'glut', chancenlos: '' } as const;
   const EINSCHAETZUNG_SYMBOL = { favorit: 'pokal', podium: 'stern', aussenseiter: 'wind', chancenlos: 'kreuz' } as const;
 
@@ -184,7 +179,7 @@
       <div class="regel">
         {#if meister}<span class="abzeichen glut meister" data-meisterschaft={f.meisterschaft}><span aria-hidden="true">★</span> {meister}<Info von="meisterschaft" /></span>{/if}
         {#if brett.heute}
-          <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />, einen davon selbst geführt<Info von="selbstFuehren" />{#if zusatz}; dazu {zusatz.text}<Info von={zusatz.info} />{/if}.</span>
+          <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />, einen davon selbst geführt<Info von="selbstFuehren" />{#if zusatz}; dazu {zusatz}{/if}.</span>
         {:else}
           <span>Anmelden kannst du ab Woche {f.wocheImJahr}<Info von="festtag" />.</span>
         {/if}
@@ -246,7 +241,6 @@
               <span aria-hidden="true">★</span>
               <strong>{DISZIPLIN[p.disziplin].meisterschaft}</strong>
               <span class="klein">höheres Preisgeld · Meistertitel für ein Jahr</span>
-              <Info von="meisterschaft" />
             </div>
           {/if}
 
@@ -258,7 +252,7 @@
             {#if p.eintraege[0]!.kampf}
               {@const k = p.eintraege[0]!.kampf}
               {#if k.modus === 'liga'}
-                <p class="klein leise" data-siegpraemie>Spieltag {k.spieltag + 1} von {k.spieltage} · Siegprämie {formatGold(k.siegpraemie)}<Info von="kampfliga" /></p>
+                <p class="klein leise" data-siegpraemie>Spieltag {k.spieltag + 1} von {k.spieltage} · Siegprämie {formatGold(k.siegpraemie)}</p>
                 {#if k.gegner}
                   <p class="klein am-start" data-ligagegner>
                     <span>Gegner laut Spielplan<Info von="spielplan" />:</span>
@@ -268,7 +262,7 @@
                   </p>
                 {/if}
               {:else if k.modus === 'turnier'}
-                <p class="klein leise" data-turnierpraemie>K.-o.-Turnier · Preisgeld {k.preisgeld.join(' / ')} Gold<Info von="kampfturnier" /></p>
+                <p class="klein leise" data-turnierpraemie>K.-o.-Turnier · Preisgeld {k.preisgeld.join(' / ')} Gold</p>
                 <p class="klein format-erklaerung" data-kampfart="ko"><strong>{KAMPFART_REGEL.ko.name}</strong>: {KAMPFART_REGEL.ko.kurz}</p>
                 <p class="klein am-start" data-turniergegner>
                   <span data-setzplatz={k.setzplatz}>Setzplatz {k.setzplatz} · Viertelfinale gegen</span>
@@ -345,7 +339,7 @@
                 {/if}
                 {#if v && dId}
                   <div class="anmelden" data-anmelden>
-                    <span class="klein">Anmelden<Info von="anmelden" />:</span>
+                    <span class="klein">Anmelden:</span>
                     <div class="anmelde-knoepfe">
                       {#if a?.selbstMoeglich}
                         <Aktionsknopf art={haupthandlung === 'anmelden' ? 'klein' : 'leise klein'} {grund} onclick={() => anmelden(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> {p.eintraege[0]!.kampf ? 'Selbst kämpfen' : 'Selbst führen'}</Aktionsknopf>
@@ -385,7 +379,7 @@
     <aside class="seite">
       {#if brett.heute}
         <section class="nennungen" aria-label="Deine Anmeldungen" data-nennungen>
-          <h3>Deine Anmeldungen <span class="klein leise">({belegt} von {NENNUNGSLIMIT}{n.starts.length > belegt && zusatz ? `, dazu ${zusatz.text}` : ''})</span></h3>
+          <h3>Deine Anmeldungen <span class="klein leise">({belegt} von {NENNUNGSLIMIT}{n.starts.length > belegt && zusatz ? `, dazu ${zusatz}` : ''})</span></h3>
           {#if n.starts.length === 0}<p class="leise klein">Noch niemand angemeldet.</p>{/if}
           <ul class="liste-schlicht">
             {#each n.starts as x (x.startId)}
@@ -415,12 +409,12 @@
               </li>
             {/each}
           </ul>
-          {#if offen.length > 0}
+          {#if haupthandlung === 'austragen'}
             <p class="austragen">
-              <button class="knopf" class:leise={haupthandlung !== 'austragen'} type="button" onclick={austragen}><Piktogramm name="start" /> Starts austragen</button>
-              <span class="klein">{selbstOffen.length > 1 ? 'Zuerst spielst du deine beiden Starts.' : selbstOffen.length > 0 ? 'Zuerst spielst du deinen Start.' : 'Das Personal führt alle Starts.'}</span>
+              <button class="knopf" type="button" onclick={() => oberflaeche.trageAus(f.id)}><Piktogramm name="start" /> Starts austragen</button>
+              <span class="klein">Das Personal führt alle Starts.</span>
             </p>
-          {:else if n.starts.length > 0}
+          {:else if offen.length === 0 && n.starts.length > 0}
             <p><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'ergebnis', festtagId: f.id })}><Piktogramm name="pokal" /> Ergebnisse</button></p>
           {/if}
         </section>

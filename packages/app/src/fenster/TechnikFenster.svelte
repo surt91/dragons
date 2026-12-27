@@ -4,7 +4,7 @@
   Anwendungsfall, Üben und Vergessen (höchstens vier begonnene oder gelernte Techniken je Drache, ein laufender
   Lehrauftrag belegt einen Platz; Vergessen kostet keinen Tag). Meistertechniken (ADR 0022) übt man nicht: Sie zeigen ihre
   Wirkung im Minispiel und führen zum Trainingsplatz, wo ein Coach sie lehrt; läuft ein Lehrauftrag, steht sein
-  Fortschritt hier. Kann der Drache gerade gar nicht üben, steht der Grund oben; das Fenster bleibt trotzdem nutzbar.
+  Fortschritt hier. Was man üben kann, steht zuerst. Kann der Drache gerade gar nicht üben, steht der Grund oben; das Fenster bleibt trotzdem nutzbar.
 -->
 <script lang="ts">
   import {
@@ -36,17 +36,18 @@
   const aktiv = $derived(d ? belegteTechnikPlaetze(s, d) : 0);
   const grund = $derived(pruefeTechnikUeben(s, drachenId));
   const auftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId));
-  /** Abzeichen je Lernart (Kampftechniken aus besonderen Tagen tragen keins) und Reihenfolge: Meistertechniken oben in ihrer Gruppe. */
+  /** Abzeichen je Lernart (Kampftechniken aus besonderen Tagen tragen keins) und Reihenfolge: Übbare Techniken stehen vor den Meistertechniken. */
   const LERNART = {
-    uebung: { abzeichen: null, rang: 1 },
-    lehrauftrag: { abzeichen: { text: 'Meistertechnik', info: 'meistertechnik' }, rang: 0 },
+    uebung: { abzeichen: null, rang: 0 },
+    lehrauftrag: { abzeichen: { text: 'Meistertechnik', info: 'meistertechnik' }, rang: 1 },
   } as const satisfies Readonly<Record<TechnikLernart, { abzeichen: { text: string; info: InfoSchluessel } | null; rang: number }>>;
   const unbekannt = (art: never): string => `Unbekannte Lernart ${String(art)}`;
   /**
    * Gruppen: je Rennklasse die Renntechniken (Flug, Boden), dann je Disziplin die übrigen (Schau, Zielschießen;
-   * Renntechniken ohne Rennklasse unter dem Rennen), damit keine verloren geht. Gesperrte zeigen den Grund des Kerns (`pruefeTechnik`).
+   * Renntechniken ohne Rennklasse unter dem Rennen), damit keine verloren geht. Gruppen mit übbaren Techniken stehen vorn. Gesperrte zeigen den Grund des Kerns (`pruefeTechnik`).
    */
   const nachLernart = (a: TechnikInfo, b: TechnikInfo): number => LERNART[a.lernart].rang - LERNART[b.lernart].rang;
+  const gruppenRang = (g: { readonly techniken: readonly TechnikInfo[] }): number => Math.min(...g.techniken.map((t) => LERNART[t.lernart].rang));
   const gruppen = $derived.by(() => {
     const jeKlasse = RENNKLASSE_REIHENFOLGE.map((k) => ({
       schluessel: k as string, titel: RENNKLASSEN[k].name, zeichen: DISZIPLIN_ANZEIGE.rennen.piktogramm, info: RENN_KULISSE[k].technikInfo,
@@ -56,7 +57,7 @@
       schluessel: dz as string, titel: DISZIPLIN_NAMEN[dz], zeichen: DISZIPLIN_ANZEIGE[dz].piktogramm, info: DISZIPLIN_ANZEIGE[dz].technikInfo,
       techniken: liste.filter((t) => t.disziplin === dz && t.rennklasse === null).sort(nachLernart),
     }));
-    return [...jeKlasse, ...jeDisziplin].filter((g) => g.techniken.length > 0);
+    return [...jeKlasse, ...jeDisziplin].filter((g) => g.techniken.length > 0).sort((a, b) => gruppenRang(a) - gruppenRang(b));
   });
   /** Das Info-Zeichen der Meistertechnik steht nur beim ersten Vorkommen im Fenster. */
   const ersteMeister = $derived(gruppen.flatMap((g) => g.techniken).find((t) => LERNART[t.lernart].abzeichen !== null)?.id);

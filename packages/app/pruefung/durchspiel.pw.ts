@@ -32,7 +32,7 @@
  *   Tag die Schlussstation mit dem Helm →
  *   Wandkarte → der Helm steht in der Vitrine.
  * - Kampf (ADR 0028, Kampfliga ADR 0033) im Vorführstand `kampf`: Plakat mit Spieltag, Ringregel und Gegner laut
- *   Spielplan, Tabelle und Spielplan der Liga → Starts austragen → der Kampf mit der Tastatur bis zum Ende (einmal mit dem
+ *   Spielplan, Tabelle und Spielplan der Liga → Antreten → der Kampf mit der Tastatur bis zum Ende (einmal mit dem
  *   Ruhigen Auge); die Ansage liest der Test aus der Ansage für Bildschirmleser und die Antwort vom Spickzettel, wie ein
  *   Spieler → Ergebnis mit Ausgang, Punkten und Tabellenplatz (die Tabelle zählt den Kampf); dann ein Übungskampf.
  * - Werkbank und Expeditionen (ADR 0025) im Vorführstand `expedition`: Granat an der Esse fassen → Abenteuerbuch
@@ -202,7 +202,9 @@ class Jahr {
     pruefe((await s.fensterText()).includes('selbst geführt') && (await s.fensterText()).includes('führt'), 'ein Start selbst geführt, einer vom Personal');
     await s.foto('32-anschlagbrett-genannt');
     if (mitMinispiel) await s.setzeHash('#/stadt?test=gut');
-    pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen');
+    // Wartet ein eigener Start, beginnt „Antreten“ den Festtag; sonst trägt das Personal alle aus
+    const los = (await s.fensterText()).includes('Starts austragen') ? 'Starts austragen' : 'Antreten';
+    pruefe(await s.klickeKnopf(los), los);
     // Das Minispiel läuft in Echtzeit (Spielzeit aus der Uhr); die Zeitgrenze ist nur eine Notbremse
     let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), mitMinispiel ? 180000 : 12000);
     if (mitMinispiel) this.z.minispiel++;
@@ -595,10 +597,46 @@ test('Zurück im Browser fragt bei einem Entwurf nach', async ({ page }) => {
   await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
 });
 
+test('Kleine Wege: Codex im Regal, „Noch nicht“, übbare Techniken vorn, leere Kinderstube, ein Knopf je Start', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const knopf = (name: string) => page.locator('[data-fensterschicht]').getByRole('button', { name, exact: true });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const stufe of [1, 2, 3]) {
+    await s.gehe(`/?demo=ausgebaut&stufen=labor:${stufe}#/labor?blick=1`);
+    await s.raumBereit();
+    // mit der Maus auf das gemalte Regal, nicht über den Knopf für die Tastatur; das Panorama gleitet erst an seinen Platz
+    await expect.poll(async () => {
+      const regal = (await page.getByRole('button', { name: /– Codex$/ }).boundingBox())!;
+      await s.maus(regal.x + regal.width / 2, regal.y + regal.height / 3);
+      return s.status();
+    }).toContain('Codex');
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect.poll(() => s.zustand()).toMatchObject({ raum: 'labor', fenster: 'codex' });
+  }
+  await s.gehe('/?demo=start#/hof?fenster=weiterFragen');
+  const { woche } = await s.zustand();
+  await knopf('Noch nicht').click();
+  await expect.poll(() => s.zustand()).toMatchObject({ fenster: '', woche });
+  await s.gehe('/?demo=ausgebaut#/box/D3?fenster=technik:D3');
+  await expect(page.getByRole('button', { name: 'Üben (1 Tag)' }).first()).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-technik]').first()).toHaveAttribute('data-lernart', 'uebung');
+  await s.gehe('/?demo=start#/bruthaus?fenster=kinderstube');
+  await knopf('Paarungsbuch').click();
+  await expect.poll(() => s.zustand()).toMatchObject({ fenster: 'paarung' });
+  // Mit offenem eigenen Start nur „Antreten“; übernimmt ihn das Personal, kommt „Starts austragen“
+  await s.gehe('/?demo=ausgebaut#/stadt?fenster=anschlagbrett');
+  await expect(knopf('Antreten')).toHaveCount(1);
+  await expect(knopf('Starts austragen')).toHaveCount(0);
+  await knopf('Personal führt').click();
+  await expect(knopf('Antreten')).toHaveCount(0);
+  await expect(knopf('Starts austragen')).toBeVisible();
+});
+
 test('Zurück im Browser: Das laufende Minispiel bleibt unberührt', async ({ page }) => {
   const s = await neuerSpieler(page);
   await s.gehe('/?demo=zielschiessen&fenster=anschlagbrett#/stadt');
-  await page.getByRole('button', { name: 'Starts austragen' }).click();
+  await page.getByRole('button', { name: 'Antreten' }).click();
   await page.getByRole('button', { name: 'Schießen beginnen' }).click();
   const spiel = page.locator('[data-minispiel="zielschiessen"]');
   await expect(spiel).toBeVisible();
@@ -1280,7 +1318,7 @@ test('Kinderstube: Jungtier vermitteln', async ({ page }) => {
   pruefe((await s.fensterText()).includes('Standardtreue') && (await s.fensterText()).includes('Drei Wege'), 'Entscheidung mit Standardvergleich und drei Wegen');
   pruefe(await s.klickeKnopf('Vermitteln'), 'Kinderstube: vermitteln');
   pruefe((await s.warteAufMeldung('lebt jetzt bei', 5000)).includes('lebt jetzt bei'), `vermittelt: ${await s.meldungsText()}`);
-  pruefe(await s.warteAufText('leer', 3000), 'die Kinderstube ist danach leer');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-kinderstube-leer]')`, 3000), 'die Kinderstube ist danach leer');
   await s.schliesseAlles();
 });
 
@@ -1356,7 +1394,7 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   pruefe(JSON.stringify(reiter) === JSON.stringify(['schau', 'rennen', 'zielschiessen', 'kampf']), `vier Disziplin-Reiter je Liga (C11): ${reiter.join(', ')}`);
   await s.foto('34-anschlagbrett-zielschiessen');
   await s.setzeHash('#/stadt?test=gut');
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Zielschießen selbst geführt)');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten (Zielschießen selbst geführt)');
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="zielschiessen"]') !== null`, 30000), 'Minispiel Zielschießen läuft');
   // Das Minispiel läuft in Echtzeit; die Zeitgrenze ist nur eine Notbremse
   let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
@@ -1429,7 +1467,7 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan: die Kampfmeisterschaft als Kampfturnier');
   const kaempfeVorher = Number(await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-ligazeile="eigen"] td:nth-of-type(2)').textContent`));
   await s.foto('95-kampf-anschlagbrett');
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampf selbst geführt)');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten (Kampf selbst geführt)');
   pruefe(await s.warteAuf(`!!document.querySelector('[data-lagetafel]')`, 30000), 'die Einführung zeigt die Lage je Kommando');
   pruefe(await s.klickeKnopf('Kampf beginnen', 'button', 30000), 'Einführung: Kampf beginnen');
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]') !== null`, 10000), 'der Kampf läuft');
@@ -1475,7 +1513,7 @@ test('Kampfturnier: Anschlagbrett zur Kampfmeisterschaft, K.-o.-Baum über die R
   pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan hebt den Turniertag hervor');
   await s.foto('97-turnier-anschlagbrett');
 
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampfturnier)');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten (Kampfturnier)');
   pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-turnier-ansicht="viertelfinale"]')`, 10000), 'vor dem Kampf erscheint der K.-o.-Baum für das Viertelfinale');
   pruefe((await s.zaehle('[data-fensterschicht] [data-turnierbaum] [data-turnier-runde]')) === 3, 'der Baum zeigt alle drei Runden (VF, HF, Finale)');
   await s.foto('97-turnier-baum');
@@ -1583,7 +1621,7 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Dossier, B
   await s.gehe('/?demo=rivalen&teil=festtag#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'zurück am Anschlagbrett');
   await s.setzeHash('#/stadt?test=gut');
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten');
   let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
   if (moment(titel)) {
     await new Jahr(s).bindungsmoment();
@@ -1676,7 +1714,7 @@ test('Himmelsdrache: kaufen, anmelden, ein Flugrennen fliegen', async ({ page })
   await s.foto('h2-himmelsdrache-anschlagbrett');
   // Austragen: Die Stute fliegt selbst geführt (Testmodus), der zweite läuft mit dem Personal
   await s.setzeHash('#/stadt?test=gut');
-  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen');
+  pruefe(await s.klickeKnopf('Antreten'), 'Antreten');
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="rennen"]') !== null`, 30000), 'Minispiel Rennen läuft');
   let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
   if (moment(titel)) {

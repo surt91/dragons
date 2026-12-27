@@ -102,6 +102,7 @@ Bis neue Raumbilder entstehen, sitzen die neuen Fenster an vorhandenen gemalten 
 | Zuchtbuch | Buch auf dem Schreibtisch im Kontor (Anker `zuchtbuch`, gemaltes Buch `requisiten/lebensbuch`, bis ein eigenes Bild kommt), Archivregal im Labor (ersetzt das Stammbaum-Fenster), Taste Z, Schlupfbrief, Steckbrief |
 | Ei-Fenster (Vergleich des Geleges) | Eier in Nest und Eierkiste; nach einer Verpaarung öffnet es sich von selbst |
 | Kinderstube | Schild an der rechten Wand des Bruthauses (Anker `kinderstube`) und die Jungtiere selbst rechts zwischen Thermometer, Nestern und Pult (Anker `kinderstube-1` an der Rückwand, im Brutgewölbe `kinderstube-2` davor; mit Tiefe, Raumklasse `brut`; das Pult ist Prioritätsmaske); Klick → Entscheidung. Vorführstand mit zwei Jungtieren: `?demo=jungtiere` |
+| Codex | rechtes Bücherregal im Labor (Fläche `codex`; in Stufe 1 das obere Wandbord, das untere mit den Gerätebüchern öffnet die Labortafel), Knopf an der Labortafel, Menü |
 | Knochenleuchte, Musterlinse, Skelettspiegel | Labor, gezeichnete Platzhalter auf den Tischen (Anker `knochenleuchte`, `musterlinse`, `skelettspiegel`; je Stufe geprüft: frei von Anatomietafel, Fenstern und den übrigen Geräten, siehe `test/raeume.test.ts`), bis `labor/<gerät>` im Manifest liegt |
 | Halt, Jahreswertung, Bindungsmoment | nur als Fenster (Leiste, Menü, Tasten A und J) |
 | Handbuch (ADR 0016) | oberes Drittel der Fläche `regal` im Kontor (`regalTeilen` in `kontor.ts`; darunter Zuchtnotizbuch und Ahnengalerie), Menü, Taste B |
@@ -238,7 +239,7 @@ Stand 2026-11-07. Format jeweils wie oben; Anker nach der Platzhalter-Skizze bzw
 | `kontor/ausblick-fruehling/sommer/herbst/winter` | Ausschnitt ≈ 236 × 306 | Fensterausblick je Jahreszeit (oder als Jahreszeit-Varianten des Kontors) |
 | `stadt/stadt` Markt | Panorama 2607 × 900, 0,33 | `haendler`, `schaufenster-1…4`, `bewerber-1…5`, `plakat-1…4` (gemalte Aushänge auf dem leeren Brett, einer je Disziplin), `kraemer`; Flächen `drachenhaendler`, `gehege` (→ Händlerhof), `feinmechaniker`, `gesindeboerse`, `anschlagbrett`, `verbandshaus`, `kraemer`, `weg` |
 | `box/box-stall`, `box/box-nest`, `box/box-wiese` Boxansicht (Box, Nest, Sonnenwiese) | 1600 × 900, 1,3 | `drache`, `schild`, `trog` (Stall), `nest` (Nest), `portraet`, `pergament`, `lebensbuch`, `buerste`, `ball`, `sattel`; Fläche `ausgang`. Heute vergrößerte Ausschnitte; ein geliefertes Bild wird automatisch verwendet |
-| `labor/labor-3` Turmlabor | 1600 × 900, 0,78 | wie `labor-2`: `tafel`, `messstand`, `pigmentprisma`, `blutprobenkasten`, `erbfolgeAbakus`, `tieraerztin`, `talentspaeher`; Fläche `regal`, `ausgang`; wird automatisch verwendet, Anker im Editor prüfen |
+| `labor/labor-3` Turmlabor | 1600 × 900, 0,78 | wie `labor-2`: `tafel`, `messstand`, `pigmentprisma`, `blutprobenkasten`, `erbfolgeAbakus`, `tieraerztin`, `talentspaeher`; Flächen `regal`, `codex`, `geraete`, `ausgang`; wird automatisch verwendet, Anker im Editor prüfen |
 | `hof/hof-fruehling` Übersicht in Blüte | 1600 × 900, 0,15 | deckungsgleich mit `hof-sommer`; wird automatisch verwendet |
 | `hof/labor-3`, `hof/bruthaus-2`, `hof/bruthaus-3`, `hof/kontor-2`, `hof/kontor-3` (+ `-winter`) | Sprites wie Stufe 1 | Anker `<gebaeude>-<stufe>` in `daten/hof.ts` (Breite je Stufe) |
 | `labor/blutprobenkasten` | Sprite, Höhe ≈ 120 px | Anker `blutprobenkasten` (Tisch) |
@@ -258,7 +259,7 @@ Alle Requisiten und Figuren bitte als **Ebenenpaar** (Objekt + `-schatten`, sieh
 (Holzstall 2933 px, Fachwerkstall 4516 px, Steinstall 6888 px aus zweimal derselben Hälfte mit vier offenen Bögen),
 Händlerhof (`haendlerhof/haendlerhof`, 2483 px) als Nahraum der Drachenhändlerin – auf der Stadt bleibt das Gehege leer,
 Gehege, Scheune und Händlerin führen dorthin; Stadt mit leer geflicktem Anschlagbrett; gemalte Wert-Requisiten (Tabelle
-oben); die Labortafel ist entfernt (Belegung im Raumtitel, Geräteübersicht über die Fläche `geraete`: Wandbord bzw.
+oben); die Labortafel ist entfernt (Belegung im Raumtitel, Geräteübersicht über die Fläche `geraete`: unteres Wandbord bzw.
 Anatomietafel).
 
 **Geliefert (2026-11-07, Pipeline [`werkzeuge/raeume/`](../../../../werkzeuge/raeume/README.md), `app_liefern.py`):**

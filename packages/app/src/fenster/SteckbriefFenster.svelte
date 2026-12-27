@@ -33,7 +33,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { SteckbriefReiter } from '../lib/fenster.ts';
-  import { genZusatz } from '../lib/katalog.ts';
+  import { type InfoSchluessel, genZusatz } from '../lib/katalog.ts';
   import {
     alterText, attributName, bestleistungOrt, bestleistungText, datumText, formatAnteil, formatEins, formatGold, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
     locusName, phaseName, quelleText, traegerText, zertifikatText,
@@ -90,6 +90,15 @@
   /** Nach einer Blessur geschont (der Kern sperrt Start, Training und Expedition). */
   const schonung = $derived(schonungsGrund(s, drachenId));
   const genotypen = $derived(info ? (Object.entries(info.genotyp) as [LocusId, (typeof info.genotyp)[string]][]) : []);
+  /** Je Erklärung das erste Gen in der Tabelle: Nur dort steht das Info-Zeichen. */
+  const ersterZusatz = $derived.by(() => {
+    const erste = new Map<InfoSchluessel, LocusId>();
+    for (const [locus, g] of genotypen) {
+      const i = genZusatz(locus, g)?.info;
+      if (i && !erste.has(i)) erste.set(i, locus);
+    }
+    return erste;
+  });
   /** Wie weit „Abgeben …“ im Fuß ist; Esc, × und Klick daneben gehen erst dort einen Schritt zurück. */
   let abgabe = $state<Abgabeschritt>('zu');
   function einenSchrittZurueck(): void {
@@ -191,7 +200,7 @@
               {#if info.eigenheiten.unbekannt > 0}<li class="leise">{info.eigenheiten.unbekannt} noch unbekannt</li>{/if}
             </ul>
           {/if}
-          <h3>Vorlieben<Info von="vorlieben" /></h3>
+          <h3>Vorlieben</h3>
           <p class="klein">Lieblingsfutter: <strong>{futter(info.vorlieben.lieblingsfutter)}</strong> · Abneigung: <strong>{futter(info.vorlieben.abneigung)}</strong> · Lieblingsbeschäftigung: <strong>{beschaeftigung(info.vorlieben.beschaeftigung)}</strong></p>
           {#if info.zustand.erschoepft || info.zustand.uebergewicht || info.zustand.endgroesseGemindert || info.erkrankungen.length}
             <h3>Zustand</h3>
@@ -199,7 +208,7 @@
               {#if info.zustand.erschoepft}<li><Piktogramm name="warnung" /> {info.zustand.erschoepfungStufe === 'erschoepft' ? 'erschöpft' : 'etwas müde'}<Info von="erschoepfung" /></li>{/if}
               {#if info.zustand.uebergewicht}<li><Piktogramm name="warnung" /> übergewichtig<Info von="uebergewicht" /></li>{/if}
               {#if info.zustand.endgroesseGemindert}<li><Piktogramm name="warnung" /> Endgröße durch Mangel gemindert<Info von="versorgung" /></li>{/if}
-              {#each info.erkrankungen as k (k)}<li><Piktogramm name="warnung" /> erkrankt: {krankheitName(k)}<Info von="erbkrankheit" /></li>{/each}
+              {#each info.erkrankungen as k, i (k)}<li><Piktogramm name="warnung" /> erkrankt: {krankheitName(k)}{#if i === 0}<Info von="erbkrankheit" />{/if}</li>{/each}
             </ul>
           {/if}
         </section>
@@ -228,7 +237,7 @@
             {#each WESEN as w (w)}<WertZeile name={attributName(w)} wert={info.wesen[w]} />{/each}
             {#each ZUCHT as z (z)}<WertZeile name={attributName(z)} wert={info.zucht[z]} />{/each}
           </div>
-          {#if info.zuchtreif}<p class="klein">Zuchtreif<Info von="zuchtreif" />{#if info.legepauseBis !== null}, Legepause<Info von="legepause" /> bis {datumText(info.legepauseBis)}{/if}</p>{/if}
+          {#if info.zuchtreif}<p class="klein">Zuchtreif{#if info.legepauseBis !== null}, Legepause<Info von="legepause" /> bis {datumText(info.legepauseBis)}{/if}</p>{/if}
         </section>
       </div>
       {#if info.ort === 'halter'}
@@ -356,7 +365,7 @@
               <tbody>
                 {#each genotypen as [locus, g] (locus)}
                   {@const zusatz = genZusatz(locus, g)}
-                  <tr><th scope="row">{#if g.sicherheit >= 1 && info.ort !== null}<button type="button" class="sb-spur" title="Spur im Stammbaum" data-merkmalsspur={locus} onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId, merkmal: locus })}>{locusName(locus)}</button>{:else}{locusName(locus)}{/if}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
+                  <tr><th scope="row">{#if g.sicherheit >= 1 && info.ort !== null}<button type="button" class="sb-spur" title="Spur im Stammbaum" data-merkmalsspur={locus} onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId, merkmal: locus })}>{locusName(locus)}</button>{:else}{locusName(locus)}{/if}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info && ersterZusatz.get(zusatz.info) === locus}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
                 {/each}
               </tbody>
             </table>

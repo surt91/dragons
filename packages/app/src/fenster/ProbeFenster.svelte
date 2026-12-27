@@ -74,9 +74,9 @@
     if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, ausflug: r.ergebnis });
   }
 
-  /** Ergebnis eines Wettbewerbsspiels: Rennzeit, Punkte, gefallene Ziele oder Kampf-Züge; ohne Spiel (Assistenzmodus) versucht es der Drache allein. */
+  /** Ergebnis eines Wettbewerbsspiels: Rennzeit, Punkte, gefallene Ziele oder Kampfeingaben; ohne Spiel (Assistenzmodus) versucht es der Drache allein. Bänderkämpfe gibt es im Abenteuer nicht. */
   function alsProbe(a: Ausfuehrung): ProbenAusfuehrung {
-    return typeof a === 'object' ? a : 'allein';
+    return typeof a === 'object' && !('zuege' in a) ? a : 'allein';
   }
 
   /** Gegner-Darstellung für die Kampfprobe am Steinkreis (ADR 0032). */

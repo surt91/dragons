@@ -540,7 +540,7 @@ export type TurnierTeilnehmer = GestuetVerweis & {
 
 /**
  * Ein K.-o.-Kampf im Turnierbaum (Viertelfinale, Halbfinale oder Finale); Indexe verweisen auf `teilnehmer`. Sieger,
- * Lebenspunkte und Gänge fehlen, solange der Kampf noch nicht ausgetragen ist.
+ * Lebenspunkte fehlen, solange der Kampf noch nicht ausgetragen ist.
  */
 export interface TurnierMatch {
   readonly runde: Turnierrunde;
@@ -551,8 +551,8 @@ export interface TurnierMatch {
   readonly lp?: readonly [number, number];
   /** Maximale Lebenspunkte beider Seiten (ADR 0036). */
   readonly lpMax?: readonly [number, number];
-  /** Anzahl der Gänge (ADR 0036). */
-  readonly gaenge?: number;
+  /** Dauer des Kampfs in Sekunden (ADR 0061); fehlt bei Kämpfen, die noch rundenweise ausgetragen wurden. */
+  readonly dauer?: number;
 }
 
 /** Ein ausgetragener Kampf im Turnierbaum. */
@@ -560,7 +560,6 @@ export interface GespieltesTurnierMatch extends TurnierMatch {
   readonly sieger: 0 | 1;
   readonly lp: readonly [number, number];
   readonly lpMax: readonly [number, number];
-  readonly gaenge: number;
 }
 
 /** Eine bereits ausgetragene eigene Runde im laufenden Turnier (Zwischenstand in `Start.turnier`). */
@@ -568,8 +567,6 @@ export interface TurnierVerlaufEintrag {
   readonly runde: Turnierrunde;
   /** Index des Gegners in `TurnierStand.teilnehmer`. */
   readonly gegner: number;
-  readonly eigenBaender: number;
-  readonly gegnerBaender: number;
   /** Lebenspunkte am Ende (ADR 0036). */
   readonly lp: {
     readonly eigen: number;
@@ -577,7 +574,8 @@ export interface TurnierVerlaufEintrag {
     readonly eigenMax: number;
     readonly gegnerMax: number;
   };
-  readonly gaenge: number;
+  /** Dauer des Kampfs in Sekunden (ADR 0061); fehlt bei rundenweise ausgetragenen Runden. */
+  readonly dauer?: number;
   readonly p: number;
   readonly wertung: number;
   readonly gegnerWertung: number;

@@ -200,7 +200,7 @@ export function gangNummer(ab: Ablauf): number {
 }
 
 /** Führungsgüte des simulierten Spielers im Testmodus. */
-const TEST_P = { gut: 1, mittel: P_SAUBER, schwach: 0.25 } as const satisfies Readonly<Record<Spielstaerke, number>>;
+export const TEST_P = { gut: 1, mittel: P_SAUBER, schwach: 0.25 } as const satisfies Readonly<Record<Spielstaerke, number>>;
 
 /**
  * Testmodus: Die Züge eines simulierten Spielers (Pilot des Kerns, `kampf.erzeugePilot`), mit dem Ruhigen Auge dort, wo

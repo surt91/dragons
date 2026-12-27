@@ -34,7 +34,7 @@ Bis 1.0 geht alles direkt auf `main`. Sobald Spieler das Spiel über GitHub Page
 - [ ] Entscheiden, ob das Repo öffentlich wird: Dann sind Historie, Entwürfe und die E-Mail-Adresse der Commits sichtbar. Privat braucht Pages einen bezahlten Tarif, und die Bedingung `!github.event.repository.private` in `release.yml` muss weg
 - [ ] Settings → Pages → Source: „GitHub Actions“
 - [ ] Wurzel-`AGENTS.md`, Skill `abschnitt-abschliessen` und Paket-`AGENTS.md`: `main` als Arbeitszweig durch `develop` ersetzen
-- [ ] Release 1.0.0 nach der Anleitung oben; danach die übrigen Zweige `post-1.0/…` (Echtzeit-Kampf, Fotomodus) nach `develop`
+- [ ] Release 1.0.0 nach der Anleitung oben; danach den Zweig `post-1.0/fotomodus` nach `develop`
 
 ## Verworfen
 

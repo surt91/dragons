@@ -1495,6 +1495,30 @@ async function kaempfe(s: Spieler, auge: boolean): Promise<number> {
   return gaenge;
 }
 
+/**
+ * Spielt einen Kampf bis zum K. o. in Echtzeit mit der Tastatur: kontert, was der Gegner ansagt, und greift sonst an.
+ * Liefert die Zahl der gedrückten Kommandos.
+ */
+async function kaempfeEchtzeit(s: Spieler, page: Page): Promise<number> {
+  const buehne = '[data-minispiel="kampf"]';
+  let gedrueckt = 0;
+  // Höchstdauer eines Kampfs (Kern) plus Vorlauf und Endtafel
+  const ende = Date.now() + 140_000;
+  while (Date.now() < ende) {
+    const lage = await s.auswerten<{ phase: string; angriff: string | null; haltung: string } | null>(`(() => {
+      const d = document.querySelector('${buehne}')?.dataset;
+      return d ? { phase: d.phase, angriff: d.angriffGegner ?? null, haltung: d.haltungEigen } : null;
+    })()`);
+    if (lage === null) break;
+    if (lage.phase === 'kampf' && lage.haltung === 'frei') {
+      await page.keyboard.press(lage.angriff === 'vorstoss' ? 'ArrowLeft' : lage.angriff === 'odem' ? 'ArrowDown' : 'ArrowRight');
+      gedrueckt++;
+    }
+    await page.waitForTimeout(60);
+  }
+  return gedrueckt;
+}
+
 test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übungskampf', async ({ page }) => {
   const s = await neuerSpieler(page);
   await s.gehe('/?demo=kampf#/stadt?fenster=anschlagbrett');
@@ -1545,6 +1569,8 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
 });
 
 test('Kampfturnier: Anschlagbrett zur Kampfmeisterschaft, K.-o.-Baum über die Runden, Ergebnis und Spielplan', async ({ page }) => {
+  // Kämpfe in Echtzeit dauern so lange, wie sie dauern
+  test.slow();
   const s = await neuerSpieler(page);
   await s.gehe('/?demo=turnier#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „turnier“');
@@ -1573,10 +1599,10 @@ test('Kampfturnier: Anschlagbrett zur Kampfmeisterschaft, K.-o.-Baum über die R
       `Runde ${runden}: K.-o.-Kampf zeigt LP-Leisten`,
     );
     if (runden === 1) {
-      await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]')?.dataset.phase === 'wahl'`, 15000);
+      await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]')?.dataset.phase === 'kampf'`, 15000);
       await s.foto('97-turnier-kampf');
     }
-    await kaempfe(s, true);
+    pruefe((await kaempfeEchtzeit(s, page)) >= 2, `Runde ${runden}: in Echtzeit gekämpft`);
     await s.warteAuf(
       `!!document.querySelector('[data-fensterschicht] [data-turnier-ansicht]')`
       + ` || !!document.querySelector('[data-fensterschicht] [data-startergebnis]')`
@@ -1605,23 +1631,23 @@ test('Kampfturnier: Anschlagbrett zur Kampfmeisterschaft, K.-o.-Baum über die R
 });
 
 test('Grauschwinge (K.-o.-Abenteuerprobe): Skelettdrache, LP-Leiste ohne Bänder und ohne Ringregel', async ({ page }) => {
+  // Kämpfe in Echtzeit dauern so lange, wie sie dauern
+  test.slow();
   const s = await neuerSpieler(page);
   await s.gehe('/?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=ausflug:D1');
   pruefe(await s.klickeKnopf('Selbst kämpfen', 'button', 10000), 'Begegnung mit Grauschwinge: Selbst kämpfen');
   pruefe(await s.warteAuf(`!!document.querySelector('[data-lagetafel]')`, 30000), 'Vorstellung der K.-o.-Kampfprobe gegen Grauschwinge');
   pruefe((await s.zaehle('[data-fensterschicht] [data-ringregel]')) === 0, 'Abenteuer-Kampfprobe zeigt keine Turnier-Ringregel');
   pruefe(await s.klickeKnopf('Kampf beginnen', 'button', 30000), 'Kampf gegen Grauschwinge beginnen');
-  pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]')?.dataset.phase === 'wahl'`, 20000), 'K.-o.-Kampf gegen Grauschwinge wartet auf Kommando');
+  pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]')?.dataset.phase === 'kampf'`, 20000), 'der Kampf gegen Grauschwinge beginnt nach dem Vorlauf');
   pruefe(
     await s.auswerten<boolean>(`(() => { const el = document.querySelector('[data-minispiel="kampf"]'); return el?.dataset.kampfart === 'ko' && Number(el?.dataset.lpEigen) > 0 && Number(el?.dataset.lpGegner) > 0; })()`),
     'Grauschwinge-Kampf nutzt K.-o.-Modus mit LP-Leisten',
   );
-  // Einen Gang ausführen und während der Trefferphase ein Bild aufnehmen (schwebender Schaden)
-  await s.taste('1');
-  await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]')?.dataset.phase === 'treffer'`, 10000);
-  await s.foto('98-grauschwinge-treffer');
-  await s.taste(' ');
-  await kaempfe(s, false);
+  await page.keyboard.press('ArrowRight');
+  await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]')?.dataset.haltungEigen === 'anlauf'`, 5000);
+  await s.foto('98-grauschwinge-kampf');
+  await kaempfeEchtzeit(s, page);
   await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-ausflug-ergebnis]') || !!document.querySelector('[data-fensterschicht] button')`, 30000);
   await s.foto('98-grauschwinge-nachher');
   await s.schliesseAlles();

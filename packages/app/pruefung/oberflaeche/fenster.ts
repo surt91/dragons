@@ -213,8 +213,8 @@ export const FENSTER: Eintrag[] = [
   ['59n3b-probe-glocke-11s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
   ['59n3c-probe-glocke-15s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=15', [1600, 900], { gross: false, minispiel: true }],
   // Kampf gegen Grauschwinge in der dämmrigen, frostigen Gruft (P4): heller Skelettdrache, eigener Drache und Kampfzeichen
-  ['59n8-probe-gruft-wahl', '?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=1.7', [1600, 900], { gross: false, minispiel: true }],
-  ['59n8b-probe-gruft-treffer', '?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=5', [1600, 900], { gross: false, minispiel: true }],
+  ['59n8-probe-gruft-3s', '?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=3.3', [1600, 900], { gross: false, minispiel: true }],
+  ['59n8b-probe-gruft-7s', '?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=7', [1600, 900], { gross: false, minispiel: true }],
   ['59o-karte-lesen-einfuehrung', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`59p-karte-lesen-${b}x${h}`, '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut', [b, h], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }]),
   ['59q-karte-lesen-spuernase', '?demo=abenteuer#/minispiele?spiel=karte-wrack&hinweise=sicher&spuernase=2&test=gut', [1600, 900], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }],
@@ -345,6 +345,9 @@ export const FENSTER: Eintrag[] = [
   // Erklärzettel am Kommando und aufgeklappter Spickzettel unter der Bühne (K4)
   ['68b-kampf-info-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7', [1280, 720], { minispiel: true, klick: '[data-info="kommando-ausweichen"]' }],
   ['68b-kampf-spickzettel-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7', [1280, 720], { minispiel: true, klick: '[data-spickzettel-knopf]' }],
+  // Kampf bis zum K. o. in Echtzeit (ADR 0061): Einführung, laufender Kampf, zu zweit
+  ['68r-echtzeit-einfuehrung', '?demo=start#/minispiele?spiel=kampf-ko&drache=ref:glutdrache&gegner=wyvern&seed=2&auge=1', [1600, 900]],
+  ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`68s-echtzeit-${b}x${h}`, '?demo=start#/minispiele?spiel=kampf-ko&drache=ref:glutdrache&gegner=wyvern&seed=2&auge=1&test=mittel&halt=6', [b, h], { minispiel: true }]),
   ['68c-kampf-finte', '?demo=start#/minispiele?spiel=kampf&drache=ref:glutdrache&gegner=wyvern&seed=2&finte=0.45&test=mittel&halt=3.6', [1600, 900], { minispiel: true }],
   ['68d-kampf-ergebnis', '?demo=kampf#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details' }],
   ['68e-kampf-stall-schonung', '?demo=kampf#/stall'],

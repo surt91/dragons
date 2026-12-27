@@ -3,6 +3,8 @@
  * Der spielrelevante Assistenzmodus liegt im Spielstand (`setzeAssistenzmodus`).
  */
 
+import { type Kampftempo, istKampftempo } from './kampftempo.ts';
+
 export interface Einstellungen {
   /** Klänge, Klickgeräusche und Taktgeräusche in Minispielen. */
   ton: boolean;
@@ -18,6 +20,8 @@ export interface Einstellungen {
   kampfZeichenAnsagen: boolean;
   /** Kampf: Spickzettel aufgeklappt (zu Beginn zu: Die Zeichen stehen hinter den Info-Zeichen der Kommandos; Taste H). */
   kampfSpickzettel: boolean;
+  /** K.-o.-Kampf: wie schnell die Uhr läuft. */
+  kampftempo: Kampftempo;
 }
 
 const SCHLUESSEL = 'drachengestuet.einstellungen.v1';
@@ -30,6 +34,7 @@ const STANDARD: Einstellungen = {
   wenigBewegung: false,
   kampfZeichenAnsagen: false,
   kampfSpickzettel: false,
+  kampftempo: 'normal',
 };
 
 function laden(): Einstellungen {
@@ -45,6 +50,7 @@ function laden(): Einstellungen {
       wenigBewegung: gelesen.wenigBewegung === true,
       kampfZeichenAnsagen: gelesen.kampfZeichenAnsagen === true,
       kampfSpickzettel: gelesen.kampfSpickzettel === true,
+      kampftempo: istKampftempo(gelesen.kampftempo) ? gelesen.kampftempo : STANDARD.kampftempo,
     };
   } catch {
     return { ...STANDARD };

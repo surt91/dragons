@@ -74,6 +74,12 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | Halter-Erfolge im Zuchtbuch ziehen ihre Disziplin aus allen vier; ein Halter-Tier kann jetzt auch „Platz 2 im Dorfkampf“ holen (nur der Text ändert sich) | Kampf im Kern 2026-11-17 | beobachten | – |
 | Der Erfahrungsaufschlag des Händlers zählt die drei erfahrensten Disziplinen (`MARKT.erfahrungsDisziplinen`), damit ein Drache ohne Kampferfahrung nicht billiger wird | Kampf im Kern 2026-11-17 | beobachten | – |
 
+### Echtzeit-Kampf (ADR 0061)
+
+- **Neue Stärken von Grauschwinge und Wyvern am Steinkreis** *(2026-12-27, abzunehmen)*: nach Proberechnung mit geführten Drachen gesetzt. Mit allen Bannstücken gewinnt gute Führung meist, mit einem weniger selten, ohne praktisch nie. Beim Probespiel beobachten, ob sich das von Hand genauso anfühlt.
+- **Reihenfolge der Arten** ist gewollt *(Auftraggeber 2026-12-27)* und kein offener Punkt.
+- **Kampftempo „ruhig“** macht den Kampf leichter und zählt trotzdem voll. Beobachten, ob das im Turnier stört.
+
 ### Kampfliga (ADR 0033)
 
 | Punkt | Quelle | Status | Idee |

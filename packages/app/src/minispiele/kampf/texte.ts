@@ -4,8 +4,8 @@
  * aus `ZEICHEN` und `FEINE_ZEICHEN`; hier steht nur, wie sie zu Sätzen werden.
  */
 import {
-  AUFLOESUNG, type Ansage, KAMPF_STUFEN, type KampfLage, type Kampfart, type Kampfaufgabe, type Kampfergebnis, type Kampfzustand, type Ligaausgang,
-  kampfartVon, ligaausgangAus, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
+  AUFLOESUNG, type Ansage, KAMPF_STUFEN, type KampfLage, type Kampfart, type Kampfergebnis, type Kampfzustand, type Ligaausgang,
+  ligaausgangAus, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
 } from '@drachen/kern';
 import type { Erklaerung } from '../../lib/katalog.ts';
 
@@ -54,34 +54,14 @@ export function ansageText(name: string, a: Ansage): string {
   return `${name} ${ZEICHEN[a.grob].name}.${fein}`;
 }
 
-/** Ausgang eines Gangs als Überschrift (im Bänderkampf welches Band fällt; im K.-o.-Kampf LP-Schaden / Streifschaden). */
-export function ausgangText(
-  g: Gang, gegner: string, vorher: { eigen: number; gegner: number }, eigenName?: string, art: Kampfart = 'baender',
-): string {
-  switch (art) {
-    case 'baender':
-      switch (g.ausgang) {
-        case 'gewonnen': return `Punkt für ${eigenName ?? 'dich'}: ${gegner} verliert das ${BAND_NAME[fallendesBand(vorher.gegner)]}.`;
-        case 'verloren': return `Punkt für ${gegner}: ${eigenName ?? 'Dein Drache'} verliert das ${BAND_NAME[fallendesBand(vorher.eigen)]}.`;
-        case 'standgehalten': return 'Kein Punkt: Beide halten stand.';
-        case 'abgewartet': return 'Kein Punkt: Beide warten ab.';
-        default: return g.ausgang satisfies never;
-      }
-    case 'ko':
-      switch (g.ausgang) {
-        case 'gewonnen': return `Treffer für ${eigenName ?? 'dich'}: ${gegner} verliert ${g.schaden.gegner} LP.`;
-        case 'verloren': return `Treffer für ${gegner}: ${eigenName ?? 'Dein Drache'} verliert ${g.schaden.eigen} LP.`;
-        case 'standgehalten':
-          if (g.schaden.eigen > 0 && g.schaden.gegner > 0) {
-            return `Schlagabtausch: ${eigenName ?? 'Dein Drache'} −${g.schaden.eigen} LP, ${gegner} −${g.schaden.gegner} LP.`;
-          }
-          if (g.schaden.gegner > 0) return `Streiftreffer: ${gegner} verliert ${g.schaden.gegner} LP.`;
-          if (g.schaden.eigen > 0) return `Streiftreffer: ${eigenName ?? 'Dein Drache'} verliert ${g.schaden.eigen} LP.`;
-          return 'Beide halten stand.';
-        case 'abgewartet': return 'Kein Treffer: Beide warten ab.';
-        default: return g.ausgang satisfies never;
-      }
-    default: return art satisfies never;
+/** Ausgang eines Gangs als Überschrift (welches Band fällt). */
+export function ausgangText(g: Gang, gegner: string, vorher: { eigen: number; gegner: number }, eigenName?: string): string {
+  switch (g.ausgang) {
+    case 'gewonnen': return `Punkt für ${eigenName ?? 'dich'}: ${gegner} verliert das ${BAND_NAME[fallendesBand(vorher.gegner)]}.`;
+    case 'verloren': return `Punkt für ${gegner}: ${eigenName ?? 'Dein Drache'} verliert das ${BAND_NAME[fallendesBand(vorher.eigen)]}.`;
+    case 'standgehalten': return 'Kein Punkt: Beide halten stand.';
+    case 'abgewartet': return 'Kein Punkt: Beide warten ab.';
+    default: return g.ausgang satisfies never;
   }
 }
 
@@ -95,23 +75,13 @@ export interface RichterTafel {
 /** Die Namen beider Drachen, wie sie auf der Tafel stehen. */
 type Kaempfernamen = Readonly<Record<'eigen' | 'gegner', string>>;
 
-const TAFEL_TITEL = {
-  baender: { fuer: 'Punkt für', keiner: 'Kein Punkt' },
-  ko: { fuer: 'Treffer für', keiner: 'Kein Treffer' },
-} as const satisfies Readonly<Record<Kampfart, Readonly<Record<'fuer' | 'keiner', string>>>>;
-
 /** Tafel nach einem Gang, kurz, was der Gangbericht ausführlich sagt (`ausgangText`). */
-export function gangTafel(g: Pick<Gang, 'ausgang' | 'schaden'>, namen: Kaempfernamen, art: Kampfart): RichterTafel {
-  const titel = TAFEL_TITEL[art];
+export function gangTafel(g: Pick<Gang, 'ausgang'>, namen: Kaempfernamen): RichterTafel {
   switch (g.ausgang) {
-    case 'gewonnen': return { fuer: 'eigen', titel: titel.fuer, wert: namen.eigen };
-    case 'verloren': return { fuer: 'gegner', titel: titel.fuer, wert: namen.gegner };
-    case 'standgehalten': {
-      // Im K.-o.-Kampf kostet es dabei meist Lebenspunkte: „Kein Treffer“ stimmte dann nicht
-      const getroffen = [g.schaden.eigen, g.schaden.gegner].filter((x) => x > 0).length;
-      return { fuer: 'keiner', titel: getroffen === 2 ? 'Schlagabtausch' : getroffen === 1 ? 'Streiftreffer' : titel.keiner, wert: 'Beide halten stand' };
-    }
-    case 'abgewartet': return { fuer: 'keiner', titel: titel.keiner, wert: 'Beide warten ab' };
+    case 'gewonnen': return { fuer: 'eigen', titel: 'Punkt für', wert: namen.eigen };
+    case 'verloren': return { fuer: 'gegner', titel: 'Punkt für', wert: namen.gegner };
+    case 'standgehalten': return { fuer: 'keiner', titel: 'Kein Punkt', wert: 'Beide halten stand' };
+    case 'abgewartet': return { fuer: 'keiner', titel: 'Kein Punkt', wert: 'Beide warten ab' };
     default: return g.ausgang satisfies never;
   }
 }
@@ -122,17 +92,13 @@ export function endTafel(sieger: Sieger, namen: Kaempfernamen): RichterTafel {
 }
 
 const DEUTLICH = ['', 'knapp', 'klar', 'überlegen'] as const;
-const KNAPP_TEXT = {
-  baender: 'zu knapp für einen Punkt',
-  ko: 'auf Augenhöhe',
-} as const satisfies Readonly<Record<Kampfart, string>>;
 const zahl = (x: number): string => String(Math.round(x));
 
 /**
  * Die Werte hinter dem Gang, verständlich: wer im Vorteil war, wessen Wert größer war, ob Kraft fehlte.
  * „Du warst im Vorteil. Wert 64 gegen 52: klar gewonnen.“
  */
-export function werteText(g: Gang, gegner: string, eigenName?: string, art: Kampfart = 'baender'): string {
+export function werteText(g: Gang, gegner: string, eigenName?: string): string {
   const teile: string[] = [];
   switch (g.vorteil) {
     case 'ich': teile.push(eigenName ? `${eigenName} war im Vorteil.` : 'Du warst im Vorteil.'); break;
@@ -144,7 +110,7 @@ export function werteText(g: Gang, gegner: string, eigenName?: string, art: Kamp
   if (g.matt.eigen) teile.push(eigenName ? `${eigenName} fehlte die Kraft.` : 'Deinem Drachen fehlte die Kraft.');
   if (g.matt.gegner) teile.push(`${gegner} fehlte die Kraft.`);
   if (g.ausgang !== 'abgewartet') {
-    const wie = g.deutlichkeit === 0 ? KNAPP_TEXT[art] : `${DEUTLICH[g.deutlichkeit]} ${g.ausgang === 'gewonnen' ? 'gewonnen' : 'verloren'}`;
+    const wie = g.deutlichkeit === 0 ? 'zu knapp für einen Punkt' : `${DEUTLICH[g.deutlichkeit]} ${g.ausgang === 'gewonnen' ? 'gewonnen' : 'verloren'}`;
     teile.push(`Wert ${zahl(g.wert.eigen)} gegen ${zahl(g.wert.gegner)}: ${wie}.`);
   }
   return teile.join(' ');
@@ -233,8 +199,8 @@ export const KAMPFAUSGANG = {
   },
   ko: {
     eigen: { ende: 'K.-o.-Sieg! Der Gegner sinkt erschöpft zu Boden.' },
-    gegner: { ende: 'Besiegt – dein Drache sinkt erschöpft zu Boden.' },
-    keiner: { ende: 'Unentschieden nach hartem Kampf.' },
+    gegner: { ende: 'Besiegt: Dein Drache sinkt erschöpft zu Boden.' },
+    keiner: { ende: 'Keiner hat gewonnen.' },
   },
 } as const satisfies Readonly<Record<Kampfart, Readonly<Record<Sieger, { readonly ende: string }>>>>;
 
@@ -245,16 +211,6 @@ const SIEGER = { sieg: 'eigen', unentschieden: 'keiner', niederlage: 'gegner' } 
  * Wer gewonnen hat, nach den Bändern am Ende (Kampfliga, ADR 0033: gleich viele sind ein Unentschieden). Die feine
  * Wertung des Kerns entscheidet hier nicht; sie misst nur die Führung.
  */
-function siegerNachBaendern(z: Pick<Kampfzustand, 'eigen' | 'gegner'>): Sieger {
+export function siegerNachBaendern(z: Pick<Kampfzustand, 'eigen' | 'gegner'>): Sieger {
   return SIEGER[ligaausgangAus({ eigen: z.eigen.baender, gegner: z.gegner.baender })];
-}
-
-/** Sieger je Kampfart: im Bänderkampf nach Bändern, im K.-o.-Kampf aus dem Kernergebnis (`ergebnis.sieger`). */
-export function siegerDesKampfs(a: Pick<Kampfaufgabe, 'art'>, z: Pick<Kampfzustand, 'eigen' | 'gegner' | 'ergebnis'>): Sieger {
-  const art = kampfartVon(a);
-  switch (art) {
-    case 'baender': return siegerNachBaendern(z);
-    case 'ko': return z.ergebnis?.sieger ?? 'keiner';
-    default: return art satisfies never;
-  }
 }

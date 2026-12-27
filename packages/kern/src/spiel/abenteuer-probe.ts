@@ -29,8 +29,8 @@ import {
 } from './daten/minispiele.ts';
 import type { GrauschwingeStaerke } from './daten/grauschwinge.ts';
 import { grauschwingeStaerke } from './grauschwinge.ts';
-import { type Kampfaufgabe, type KampfZug, erzeugePilot, kampfVerlauf, spieleKampf } from './minispiele/kampf.ts';
-import { kaempfer, kampfattributeVon, kampfwerte } from './wettbewerb-kampf.ts';
+import { type Echtzeitaufgabe, type Echtzeitzug, type Echtzeitzustand, echtzeitBeiP, echtzeitWertung, spieleNach } from './minispiele/echtzeitkampf.ts';
+import { OHNE_TECHNIK, eigenerEchtzeitkampf, kampfattributeVon, kampfreflexe, kampfwerte } from './wettbewerb-kampf.ts';
 import {
   AUSFLUG_SZENEN, type HinweisQuelle, SCHATZSUCHEN, SCHATZSUCHE_DER_SZENE, type SchatzsucheDef, type SchatzsucheId, quelleAlsVoraussetzung,
 } from './daten/schatzsuchen.ts';
@@ -54,14 +54,14 @@ import { type Drache, type Rennklasse, type Spielstand, Spielfehler } from './ty
 
 // ---------------------------------------------------------------- Typen
 
-/** Wie eine Probe ausgeführt wurde: gespielt (Rennzeit, Punkte, Kampf-Züge, Grabungsstelle), abgewählt oder begonnen und aufgegeben. */
+/** Wie eine Probe ausgeführt wurde: gespielt (Rennzeit, Punkte, Kampfeingaben, Grabungsstelle), abgewählt oder begonnen und aufgegeben. */
 export type ProbenAusfuehrung =
   | 'allein'
   | 'aufgegeben'
   | { readonly zeit: number }
   | { readonly punkte: number }
   | { readonly gefallen: number }
-  | { readonly zuege: readonly KampfZug[] }
+  | { readonly eingaben: readonly Echtzeitzug[] }
   | { readonly grabung: Lage };
 
 /** Wie es allein aussieht: leicht (mit Abstand), machbar (knapp), schwer (allein misslingt sie). */
@@ -86,7 +86,7 @@ export type DisziplinProbe = ProbeBasis & { readonly art: 'disziplin'; readonly 
       readonly mass: ProbenMass;
     }
     | {
-      readonly disziplin: 'kampf'; readonly aufgabe: Kampfaufgabe;
+      readonly disziplin: 'kampf'; readonly aufgabe: Echtzeitaufgabe;
       readonly seed: number;
     }
   )
@@ -352,32 +352,22 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
     }
     case 'kampf': {
       const kampfSeed = aufgabenSeed(stand.zufall.seed, `${kennung}-kampf`);
-      const eigen = kaempfer(kampfwerte(kampfattributeVon(d, stand.woche)), basis.handhabung);
-      const gegnerAttr = {
+      const eigeneAttribute = kampfattributeVon(d, stand.woche);
+      const gegnerAttribute = {
         staerke: schwierigkeit, masse: schwierigkeit, panzerung: schwierigkeit, wendigkeit: schwierigkeit,
         geschwindigkeit: schwierigkeit, odemKraft: schwierigkeit, odemReichweite: schwierigkeit,
         ausdauer: schwierigkeit, konstitution: schwierigkeit, mut: schwierigkeit, aggression: 55,
       };
-      const gegnerBasis = kaempfer(kampfwerte(gegnerAttr), { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 0 });
-      const aufgabe: Kampfaufgabe = {
-        art: def.art,
-        seed: kampfSeed,
-        eigen,
-        gegner: {
-          ...gegnerBasis,
-          neigung: kulisse === 'gruft'
-            ? { gewichte: { vorstoss: 1.1, abwehr: 1.3, ausweichen: 0.8, odem: 1.2 }, finte: 0.28, verrat: 0.30 }
-            : { gewichte: { vorstoss: 1.2, abwehr: 0.9, ausweichen: 1.3, odem: 0.8 }, finte: 0.22, verrat: 0.35 },
-          fuehrung: gegner.fuehrung,
-        },
-      };
+      const aufgabe = eigenerEchtzeitkampf(kampfSeed, {
+        werte: kampfwerte(eigeneAttribute), handhabung: basis.handhabung,
+        reflexe: kampfreflexe({ wendigkeit: eigeneAttribute.wendigkeit, gelassenheit: phaenotypVon(d).potenzial.gelassenheit }),
+      }, {
+        werte: kampfwerte(gegnerAttribute), handhabung: OHNE_TECHNIK, neigung: { finte: def.finte }, fuehrung: gegner.fuehrung,
+        reflexe: kampfreflexe({ wendigkeit: schwierigkeit, gelassenheit: schwierigkeit }),
+      });
       const schwelle = KAMPF_PUNKTE.sieg;
-      const alleinVerlauf = spieleKampf(aufgabe, erzeugePilot(ASSISTENZ_P, kampfSeed ^ 0x51));
-      const allein = alleinVerlauf.ergebnis?.wertung.eigen ?? 0;
-      return {
-        ...gemeinsam, disziplin: 'kampf', aufgabe, seed: kampfSeed, schwelle,
-        einschaetzung: einschaetzung('kampf', allein, schwelle),
-      };
+      const allein = echtzeitWertung(aufgabe, kampfAllein({ aufgabe, seed: kampfSeed })).eigen;
+      return { ...gemeinsam, disziplin: 'kampf', aufgabe, seed: kampfSeed, schwelle, einschaetzung: einschaetzung('kampf', allein, schwelle) };
     }
     default: return def satisfies never;
   }
@@ -386,13 +376,13 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
 type KampfProbe = Extract<DisziplinProbe, { disziplin: 'kampf' }>;
 
 /** Der Drache kämpft allein (abgewählt oder nach dem Aufgeben). */
-function kampfAllein(p: KampfProbe): ReturnType<typeof spieleKampf> {
-  return spieleKampf(p.aufgabe, erzeugePilot(ASSISTENZ_P, p.seed ^ 0x51));
+function kampfAllein(p: Pick<KampfProbe, 'aufgabe' | 'seed'>): Echtzeitzustand {
+  return echtzeitBeiP(p.aufgabe, ASSISTENZ_P, p.seed ^ 0x51);
 }
 
-/** Eigene Lebenspunkte am Ende eines K.-o.-Kampfs (für die Blessur, ADR 0037), sonst `undefined`. */
-function restLp(p: KampfProbe, ende: ReturnType<typeof spieleKampf>): { readonly eigen: number; readonly max: number } | undefined {
-  return p.aufgabe.art === 'ko' ? { eigen: ende.eigen.lp, max: p.aufgabe.eigen.werte.lp } : undefined;
+/** Eigene Lebenspunkte am Ende (für die Blessur, ADR 0037). */
+function restLp(p: KampfProbe, ende: Echtzeitzustand): { readonly eigen: number; readonly max: number } {
+  return { eigen: ende.eigen.lp, max: p.aufgabe.eigen.werte.lp };
 }
 
 function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: BeendeteProbe): ProbenErgebnis {
@@ -413,15 +403,10 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: BeendeteProbe): Probe
       break;
     case 'kampf': {
       mass = 'ergebnis';
-      let zustand;
-      if (allein) {
-        zustand = kampfAllein(p);
-      } else if (typeof ausfuehrung === 'object' && 'zuege' in ausfuehrung) {
-        zustand = kampfVerlauf(p.aufgabe, ausfuehrung.zuege);
-      } else {
-        throw new Spielfehler('falscheProbe', 'Für die Kampfprobe fehlen die Züge.');
-      }
-      ergebnis = zustand.ergebnis?.wertung.eigen ?? 0;
+      const eingaben = typeof ausfuehrung === 'object' && 'eingaben' in ausfuehrung ? ausfuehrung.eingaben : null;
+      if (!allein && !eingaben) throw new Spielfehler('falscheProbe', 'Für die Kampfprobe fehlen die Kommandos.');
+      const zustand = eingaben ? spieleNach(p.aufgabe, eingaben) : kampfAllein(p);
+      ergebnis = echtzeitWertung(p.aufgabe, zustand).eigen;
       eigenLp = restLp(p, zustand);
       break;
     }

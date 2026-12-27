@@ -78,7 +78,7 @@ describe('Mauszeiger im Stil (Abnahmekriterium „Oberfläche“ 6)', () => {
     }
   });
 
-  it('Schilder und Fähnchen (HTML) der Bühne bleiben über der Lesegrenze (--schrift-mindestens, Buehne.svelte)', () => {
+  it('Schilder und Hängeschilder (HTML) der Bühne bleiben über der Lesegrenze (--schrift-mindestens, Buehne.svelte)', () => {
     const schriften = [...stil('spiel.css').matchAll(/^\.raumbuehne (?:\.ebene\.schilder > )?\.schild[^{]*\{([^}]*)\}/gm)].flatMap((m) => [...m[1]!.matchAll(/font: ([^;]+);/g)].map((f) => f[1]!));
     expect(schriften.length).toBeGreaterThanOrEqual(4);
     for (const f of schriften) expect(f).toContain('var(--schrift-mindestens');
@@ -92,14 +92,14 @@ describe('Mauszeiger im Stil (Abnahmekriterium „Oberfläche“ 6)', () => {
 });
 
 describe('Texturen und Schriften', () => {
-  it('jede generierte Textur hat ihre Herkunft (Prompt, Seed) als JSON daneben', () => {
+  it('jede generierte Textur hat ihre Herkunft (Prompt, Seed; Nano Banana kennt keinen Seed) als JSON daneben', () => {
     expect(PAPIER.length).toBeGreaterThanOrEqual(10);
     for (const [bild] of PAPIER) {
       const json = PAPIER_HERKUNFT.find(([p]) => p === bild.replace(/\.webp$/, '.json'));
       expect(json, bild).toBeDefined();
-      const h = JSON.parse(json![1]) as { prompt?: string; seed?: number };
+      const h = JSON.parse(json![1]) as { prompt?: string; seed?: number; modell?: string };
       expect(h.prompt, bild).toBeTruthy();
-      expect(typeof h.seed, bild).toBe('number');
+      if (!h.modell?.startsWith('Nano Banana')) expect(typeof h.seed, bild).toBe('number');
     }
   });
 

@@ -391,18 +391,18 @@ export interface Flaeche {
   readonly hotspot: Hotspot;
 }
 
-/** Namensschild, Fähnchen bzw. Beschriftung (HTML, gut lesbar). */
+/** Namensschild, Hängeschild bzw. Beschriftung (HTML, gut lesbar). */
 export interface Schild {
   readonly id: string;
-  /** Mitte des Schilds; beim Fähnchen die Aufhängung (Mitte der Oberkante). */
+  /** Mitte des Schilds; beim Hängeschild die Aufhängung (Mitte der Oberkante). */
   readonly x: number;
   readonly y: number;
   /** Leer beim `pfeil`: Dort nennt der Hotspot das Ziel. */
   readonly text: string;
   readonly klein?: string;
-  /** `faehnchen`: Stoffanhänger unter einem Namensschild mit dem Zustand des Drachen (Stall). */
+  /** `haengeschild`: Holzbrett an zwei Ketten unter einem Namensschild mit dem Zustand des Drachen (Stall). */
   /** `pfeil`: kleines Etikett mit einem Zeichen statt Text (Box: zum vorigen und nächsten Drachen). */
-  readonly art?: 'messing' | 'holz' | 'leer' | 'warnung' | 'faehnchen' | 'pfeil';
+  readonly art?: 'messing' | 'holz' | 'leer' | 'warnung' | 'haengeschild' | 'pfeil';
   /** Piktogramm vor dem Text. */
   readonly zeichen?: 'karte' | 'verband' | 'pokal' | 'pfeilLinks' | 'pfeilRechts';
   readonly rosetten?: readonly ('gold' | 'silber' | 'bronze')[];

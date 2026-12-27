@@ -2,6 +2,7 @@
  * Spielstand und Spielobjekte (zweiter Vertical Slice, ADR 0007). Alles ist reine, JSON-serialisierbare
  * Datenstruktur; Aktionen liefern immer einen neuen Spielstand und verändern den alten nicht.
  */
+import type { FotoAugen, FotoFormat, FotoOrtId, FotoPose, FotoRegler } from './daten/foto.ts';
 import type { VorhabenId } from './daten/vorhaben.ts';
 import type { HornTyp, RueckenTyp, SchwanzSpitze } from '../aussehen.ts';
 import type { Stammbaum } from '../abstammung.ts';
@@ -1104,6 +1105,8 @@ export interface Spielstand {
   readonly gruendung: { readonly weg: Gruendungsweg };
   /** Szenario dieses Gestüts (ADR 0056); fehlt = gewöhnliches Spiel ohne Ziel und Frist. */
   readonly szenario?: SzenarioStand;
+  /** Fotoalbum (ADR 0063), ältestes zuerst, höchstens `ALBUM.plaetze`; fehlt = noch kein Foto. */
+  readonly fotos?: readonly Foto[];
   /** Laufende Nummer für IDs. */
   readonly naechsteNummer: number;
 }
@@ -1449,6 +1452,29 @@ export interface Wochenbericht {
   readonly jahreszeit: Jahreszeit;
   readonly ereignisse: readonly Ereignis[];
   readonly finanzen: Finanzen;
+}
+
+/** Einstellung eines Fotos: Pose des Drachen, sein Platz im Bild und der Ausschnitt. */
+export interface FotoEinstellung {
+  readonly pose: FotoPose;
+  /** Augenblick in der Bewegung der Pose (Sekunden). */
+  readonly t: number;
+  readonly regler: Readonly<Partial<Record<FotoRegler, number>>>;
+  readonly augen: FotoAugen;
+  readonly format: FotoFormat;
+  /** Lage (Anteil der Breite), Höhe über dem Boden (Anteil der Höhe), Größe und Blickrichtung. */
+  readonly platz: { readonly x: number; readonly hoehe: number; readonly groesse: number; readonly gespiegelt: boolean };
+  /** Ausschnitt: `zoom` 1 = ganzes Bild; Mitte in Anteilen des Bilds. */
+  readonly kamera: { readonly zoom: number; readonly x: number; readonly y: number };
+}
+
+/** Ein Foto im Album (ADR 0063): ein Rezept, kein Bild. */
+export interface Foto {
+  readonly id: string;
+  readonly woche: number;
+  readonly drachenId: string;
+  readonly ort: FotoOrtId;
+  readonly einstellung: FotoEinstellung;
 }
 
 /** Fehler bei unzulässigen Aktionen; `code` für die App, `message` lesbar auf Deutsch. */

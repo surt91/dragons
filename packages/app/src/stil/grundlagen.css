@@ -165,6 +165,14 @@
   --etikett-hell: url('./papier/etikett.webp');
   --etikett-rot: url('./papier/etikett-rot.webp');
   --etikett-gruen: url('./papier/etikett-gruen.webp');
+  /* Papier unter dem gestreckten Etikett: Auf der skalierten Bühne bleiben zwischen seinen neun Teilen sonst feine Linien
+     offen. Zwei Streifen über Kreuz sparen die gekerbten Ecken aus */
+  --etikett-grund:
+    linear-gradient(#f5ead0, #f5ead0) center / calc(100% - 18px) calc(100% - 2px) no-repeat border-box,
+    linear-gradient(#f5ead0, #f5ead0) center / calc(100% - 2px) calc(100% - 18px) no-repeat border-box;
+  --etikett-grund-rot:
+    linear-gradient(#a23821, #a23821) center / calc(100% - 18px) calc(100% - 2px) no-repeat border-box,
+    linear-gradient(#a23821, #a23821) center / calc(100% - 2px) calc(100% - 18px) no-repeat border-box;
   --siegel-rot: url('./papier/siegel-rot.webp');
   --siegel-gold: url('./papier/siegel-gold.webp');
   /* Papierstruktur ohne Bilddatei (für kleine Flächen) */

@@ -367,6 +367,7 @@ body.spiel-aktiv {
   white-space: nowrap;
   border: 14px solid transparent;
   border-image: var(--etikett-hell) 62 fill / 14px stretch;
+  background: var(--etikett-grund);
   font: 400 26px/1.1 var(--schrift-titel);
   letter-spacing: 0.03em;
   color: var(--tinte);
@@ -502,7 +503,7 @@ body.spiel-aktiv {
   white-space: nowrap;
   border: 12px solid transparent;
   border-image: var(--etikett-hell) 62 fill / 12px stretch;
-  background: none;
+  background: var(--etikett-grund);
   /* nie unter der Lesegrenze (Buehne.svelte setzt --schrift-mindestens) */
   font: 400 max(21px, var(--schrift-mindestens, 0px))/1.15 var(--schrift-titel);
   letter-spacing: 0.02em;
@@ -529,6 +530,7 @@ body.spiel-aktiv {
 }
 .raumbuehne .ebene.schilder > .schild.warnung {
   border-image-source: var(--etikett-rot);
+  background: var(--etikett-grund-rot);
   color: var(--hell);
 }
 .raumbuehne .ebene.schilder > .schild.warnung small {
@@ -545,6 +547,7 @@ body.spiel-aktiv {
   max-width: 236px;
   padding: calc(var(--schnur) + 5px) 14px calc(var(--zipfel) + 4px);
   border: 0;
+  background: none;
   white-space: normal;
   text-wrap: balance;
   font: 600 max(17px, var(--schrift-mindestens, 0px))/1.15 var(--schrift-text);

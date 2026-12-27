@@ -104,8 +104,9 @@ describe('Atelier: ComfyUI-Workflow, Prüfung & Umdekorieren (ADR 0010)', () => 
   it('prüft Server-Fähigkeit und wiederholt verworfene Entwürfe bis zur Zielanzahl', async () => {
     const konfig = { adresse: 'http://bildserver.local:8188' };
     let promptZaehler = 0;
+    let groesse: unknown = null;
 
-    const mockFetch: typeof fetch = async (input) => {
+    const mockFetch: typeof fetch = async (input, init) => {
       const url = String(input);
       if (url.includes('/object_info/TextEncodeQwenImage21')) {
         return new Response(JSON.stringify({ TextEncodeQwenImage21: {} }), { status: 200 });
@@ -114,6 +115,7 @@ describe('Atelier: ComfyUI-Workflow, Prüfung & Umdekorieren (ADR 0010)', () => 
         return new Response(JSON.stringify({ name: 'hochgeladen.webp' }), { status: 200 });
       }
       if (url.endsWith('/prompt')) {
+        groesse = (JSON.parse(String(init?.body)) as { prompt: { latent: { inputs: unknown } } }).prompt.latent.inputs;
         promptZaehler++;
         return new Response(JSON.stringify({ prompt_id: `p-${promptZaehler}` }), { status: 200 });
       }
@@ -132,6 +134,7 @@ describe('Atelier: ComfyUI-Workflow, Prüfung & Umdekorieren (ADR 0010)', () => 
     let pruefLauf = 0;
     const ergebnis = await erzeugeDekoEntwuerfe(konfig, ziel, 'Kupfer und buntes Glas', {
       anzahl: 2,
+      packeFn: async (b) => b,
       basisSeed: 100,
       fetchFn: mockFetch,
       // 1. Lauf = Niete, 2. und 3. Lauf = gültig
@@ -144,5 +147,7 @@ describe('Atelier: ComfyUI-Workflow, Prüfung & Umdekorieren (ADR 0010)', () => 
     expect(ergebnis.entwuerfe).toHaveLength(2);
     expect(ergebnis.verworfen).toBe(1);
     expect(promptZaehler).toBe(3);
+    // Gemalt wird in der vollen Größe des Raumbilds (2844 × 900), auf Vielfache von 16 gerundet
+    expect(groesse).toMatchObject({ width: 2848, height: 896 });
   });
 });

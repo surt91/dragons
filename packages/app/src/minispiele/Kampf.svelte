@@ -192,12 +192,12 @@
     {#if aufgabe.art === 'baender'}
       <ul class="klein">
         {#if zweispieler}
-          <li>Zweispieler-Übungskampf: Erst wählt <strong>{drache}</strong> verdeckt, danach <strong>{gegner.name}</strong> (mit <kbd>1</kbd>–<kbd>4</kbd>, Pfeilen + Eingabe oder Klick).</li>
+          <li>Zweispieler-Übungskampf: Erst wählt <strong>{drache}</strong> verdeckt, danach <strong>{gegner.name}</strong> <span class="nur-tasten">(mit <kbd>1</kbd>–<kbd>4</kbd>, Pfeilen + Eingabe oder Klick)</span>.</li>
         {:else}
-          <li>Schau, wie {gegner.name} ansetzt, dann wähle mit <kbd>1</kbd>–<kbd>4</kbd> oder per Klick, ohne Zeitdruck.</li>
+          <li>Schau, wie {gegner.name} ansetzt, dann wähle <span class="nur-tasten">mit <kbd>1</kbd>–<kbd>4</kbd> oder per Klick</span><span class="nur-finger">dein Kommando</span>, ohne Zeitdruck.</li>
         {/if}
-        <li>Auch <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd> wählen; <kbd>Leertaste</kbd> überspringt die Bewegungen.</li>
-        {#if !zweispieler && aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
+        <li><span class="nur-tasten">Auch <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd> wählen; <kbd>Leertaste</kbd></span><span class="nur-finger">Tippen ins Bild</span> überspringt die Bewegungen.</li>
+        {#if !zweispieler && aufgabe.eigen.auge > 0}<li><span class="nur-tasten"><kbd>5</kbd>: </span>Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
         <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{probe ? '' : ` · Richter: ${richter.name}`}</li>
       </ul>
       {#if !zweispieler}
@@ -209,17 +209,18 @@
     {:else}
       <ul class="klein" data-echtzeit-einfuehrung>
         {#if zweispieler}
-          <li><strong>{drache}</strong>: <kbd>D</kbd> Vorstoß, <kbd>W</kbd> Odem, <kbd>A</kbd> Ausweichen, <kbd>S</kbd> Abwehr.</li>
-          <li><strong>{gegner.name}</strong>: <kbd>←</kbd> Vorstoß, <kbd>↑</kbd> Odem, <kbd>→</kbd> Ausweichen, <kbd>↓</kbd> Abwehr.</li>
+          <li class="nur-tasten"><strong>{drache}</strong>: <kbd>D</kbd> Vorstoß, <kbd>W</kbd> Odem, <kbd>A</kbd> Ausweichen, <kbd>S</kbd> Abwehr.</li>
+          <li class="nur-finger">Jede Seite hat ihr eigenes Knopfkreuz: links {drache}, rechts {gegner.name}.</li>
+          <li class="nur-tasten"><strong>{gegner.name}</strong>: <kbd>←</kbd> Vorstoß, <kbd>↑</kbd> Odem, <kbd>→</kbd> Ausweichen, <kbd>↓</kbd> Abwehr.</li>
           <li>Gegen einen Vorstoß hilft Ausweichen, gegen Odem Abwehr.</li>
         {:else}
-          <li><strong>Er duckt sich</strong> zum Vorstoß: Weich aus mit <kbd>←</kbd> oder <kbd>A</kbd>.</li>
-          <li><strong>Er holt Luft</strong> für Odem: Wehr ab mit <kbd>↓</kbd> oder <kbd>S</kbd>.</li>
-          <li><strong>Greif an</strong> mit <kbd>→</kbd> oder <kbd>D</kbd> (Vorstoß), <kbd>↑</kbd> oder <kbd>W</kbd> (Odem).</li>
+          <li><strong>Er duckt sich</strong> zum Vorstoß: Weich aus<span class="nur-tasten"> mit <kbd>←</kbd> oder <kbd>A</kbd></span>.</li>
+          <li><strong>Er holt Luft</strong> für Odem: Wehr ab<span class="nur-tasten"> mit <kbd>↓</kbd> oder <kbd>S</kbd></span>.</li>
+          <li><strong>Greif an</strong> mit <span class="nur-tasten"><kbd>→</kbd> oder <kbd>D</kbd> (Vorstoß), <kbd>↑</kbd> oder <kbd>W</kbd> (Odem)</span><span class="nur-finger">Vorstoß oder Odem</span>.</li>
         {/if}
         <li>Nach einem Konter ist der Angreifer kurz offen.</li>
-        <li><strong>Finte</strong><Info von="kampfTaeuschung" />: Drück früh im eigenen Angriff eine Abwehrtaste.</li>
-        {#if !zweispieler && aufgabe.eigen.auge > 0}<li><kbd>Leertaste</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
+        <li><strong>Finte</strong><Info von="kampfTaeuschung" />: Drück früh im eigenen Angriff <span class="nur-tasten">eine Abwehrtaste</span><span class="nur-finger">Abwehr oder Ausweichen</span>.</li>
+        {#if !zweispieler && aufgabe.eigen.auge > 0}<li><span class="nur-tasten"><kbd>Leertaste</kbd>: </span>Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
         <li>{drache}: {aufgabe.eigen.werte.lp} LP · {gegner.name}: {aufgabe.gegner.werte.lp} LP{probe ? '' : ` · Richter: ${richter.name}`}</li>
       </ul>
       <Kampftempowahl />

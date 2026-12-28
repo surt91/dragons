@@ -394,7 +394,7 @@
         <Piktogramm name="blitz" /> {k.sprint} halten
       </button>
       <p class="klein leise tipp">
-        <kbd>↑</kbd> <kbd>↓</kbd> steuern · <kbd>Leertaste</kbd> {k.sprint} · oder im Bild ziehen
+        <span class="nur-tasten"><kbd>↑</kbd> <kbd>↓</kbd> steuern · <kbd>Leertaste</kbd> {k.sprint} · oder im Bild ziehen</span><span class="nur-finger">oder im Bild ziehen</span>
       </p>
     </div>
   {/snippet}

@@ -274,6 +274,10 @@
     einstellungen.kampfSpickzettel = !einstellungen.kampfSpickzettel;
   }
 
+  function ueberspringeBewegung(): void {
+    if (!schleife.pausiert) setze(ueberspringe(ab, schleife.spielzeit()));
+  }
+
   function taste(e: KeyboardEvent, gedrueckt: boolean): void {
     if (!gedrueckt) return;
     // Eingabe und Leertaste auf einem Knopf gehören dem Knopf
@@ -287,7 +291,7 @@
     else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') markiert = (markiert + 1) % KOMMANDOS.length;
     else if (e.key === 'Enter') befehl(KOMMANDOS[markiert]!);
     else if (e.key === ' ') {
-      if (!schleife.pausiert) setze(ueberspringe(ab, schleife.spielzeit()));
+      ueberspringeBewegung();
     } else if (e.key === 'h' || e.key === 'H') spickzettelUmschalten();
     else return;
     e.preventDefault();
@@ -353,7 +357,8 @@
 {/snippet}
 
 {#snippet tastenhinweis()}
-  <span class="klein leise kampf-tipp"><span><kbd>Leertaste</kbd> überspringt</span>{#if !zweispieler}{#if !voll}{' · '}{/if}<span><kbd>H</kbd> Spickzettel</span>{/if}</span>
+  <span class="klein leise kampf-tipp nur-tasten"><span><kbd>Leertaste</kbd> überspringt</span>{#if !zweispieler}{#if !voll}{' · '}{/if}<span><kbd>H</kbd> Spickzettel</span>{/if}</span>
+  <span class="klein leise nur-finger">Tippen ins Bild überspringt</span>
 {/snippet}
 
 <!-- Füllende Bühne: Der Spickzettel gilt der Ansage. Während die Drachen kämpfen, gibt er das Bild frei. -->
@@ -377,6 +382,7 @@
   {ansage}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-pfeil)"
+  zeiger={{ onpointerdown: (e) => { if (e.pointerType !== 'mouse') ueberspringeBewegung(); } }}
   format={{ breite: KAMPF_BREITE, hoehe: KAMPF_HOEHE }}
   fuellend={BEDECKBAR}
   ontaste={taste}
@@ -425,7 +431,7 @@
       <p class="kampf-ansage-text" data-ansage-text>{ansageText(gegner.name, gezeigt)}</p>
     {/if}
     {#if !zweispieler && ab.phase === 'wahl' && bedenkzeit >= KAMPF_TEMPO.hinweis && !spickzettel}
-      <p class="kampf-hinweis" data-bedenkzeit>Kein Grund zur Eile – der Spickzettel (<kbd>H</kbd>) zeigt die Zeichen.</p>
+      <p class="kampf-hinweis" data-bedenkzeit>Kein Grund zur Eile – der Spickzettel<span class="nur-tasten"> (<kbd>H</kbd>)</span> zeigt die Zeichen.</p>
     {/if}
   {/snippet}
 
@@ -459,7 +465,7 @@
               onclick={() => { markiert = i; befehl(k); }}
             >
               <span class="kampf-kommando-kopf">
-                <span class="kampf-taste" aria-hidden="true">{i + 1}</span> <strong>{KOMMANDO[k].name}</strong>
+                <span class="kampf-taste nur-tasten" aria-hidden="true">{i + 1}</span> <strong>{KOMMANDO[k].name}</strong>
                 <span class="klein kampf-lage {kLage.ueberlegen}" data-lage={kLage.ueberlegen} title="{lageText(kLage, andererName)}: {zweispieler ? aktiverName : 'Dein Drache'} {kLage.eigen}, {andererName} {kLage.gegner}">{lageText(kLage, null)}</span>
                 <span class="klein kampf-kosten" title="Kraft"><Piktogramm name="blitz" />{String(kosten).replace('.', ',')}<span class="unsichtbar"> Kraft</span></span>
               </span>

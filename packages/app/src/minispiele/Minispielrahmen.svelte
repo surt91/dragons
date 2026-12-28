@@ -177,7 +177,7 @@
             {#if feld[2]}<Tafel titel="Fürs Podest" wert={ergebnisText(disziplin, feld[2].ergebnis)} zeile="schlage {feld[2].name}" haken="podest" />{/if}
           </div>
         {/if}
-        {#if pausierbar}<p id="hinweis-start" class="leise klein">Pause jederzeit mit <kbd>Esc</kbd>.</p>{/if}
+        {#if pausierbar}<p id="hinweis-start" class="leise klein">Pause jederzeit mit <span class="nur-tasten"><kbd>Esc</kbd></span><span class="nur-finger">dem Knopf oben</span>.</p>{/if}
         {#if !aus}<div class="reihe">{@render start()}</div>{/if}
       </div>
     </div>

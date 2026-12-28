@@ -230,7 +230,7 @@
         onpointerdown={(e) => { e.preventDefault(); befehl(k, seite); }}
         onclick={(e) => { if (e.detail === 0) befehl(k, seite); }}
       >
-        <span>{#if pfeil}<Piktogramm name={pfeil} />{/if} {#if buchstabe}<span class="taste">{buchstabe}</span>{/if} <strong>{KOMMANDO[k].name}</strong></span>
+        <span>{#if pfeil}<Piktogramm name={pfeil} />{/if} {#if buchstabe}<span class="taste nur-tasten">{buchstabe}</span>{/if} <strong>{KOMMANDO[k].name}</strong></span>
         <span class="klein">{abbruch ? 'antäuschen' : zuWenig ? (ek.istAngriff(k) ? 'zu wenig Kraft' : 'wirkt halb') : GEGEN[k]}</span>
       </button>
     {/each}
@@ -242,7 +242,7 @@
         onclick={(e) => { if (e.detail === 0) befehl('ruhigesAuge'); }}
       >
         <span><Piktogramm name="auge" /> <strong>Ruhiges Auge</strong></span>
-        <span class="klein">{auge > 0 ? 'wirkt' : uebrig ? 'Leertaste · einmal' : 'verbraucht'}</span>
+        <span class="klein">{#if auge > 0}wirkt{:else if uebrig}<span class="nur-tasten">Leertaste · </span>einmal{:else}verbraucht{/if}</span>
       </button>
     {/if}
   </div>

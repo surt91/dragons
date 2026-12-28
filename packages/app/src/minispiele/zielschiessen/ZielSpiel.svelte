@@ -445,7 +445,8 @@
       e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
       zeiger = weltPunkt(e);
-      zeigerLaden = true;
+      // Ein Finger zielt nur: Er kann nicht schweben, lüde also schon beim Zielen, und deckt das Ziel zu. Geladen wird am Knopf.
+      zeigerLaden = e.pointerType !== 'touch';
     },
     onpointerup: () => (zeigerLaden = false),
     onpointercancel: () => (zeigerLaden = false),
@@ -527,7 +528,8 @@
         <Piktogramm name="blitz" /> Halten zum Laden
       </button>
       <p class="klein leise tipp">
-        Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> zielen, <kbd>Umschalt</kbd> fein · <kbd>Leertaste</kbd> oder Maustaste halten, loslassen schießt
+        <span class="nur-tasten">Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> zielen, <kbd>Umschalt</kbd> fein · <kbd>Leertaste</kbd> oder Maustaste halten, loslassen schießt</span>
+        <span class="nur-finger">Im Bild ziehen zielt · loslassen schießt</span>
       </p>
     </div>
   {/snippet}

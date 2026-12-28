@@ -190,7 +190,7 @@
         </li>
       {/each}
     </ul>
-    <p class="klein leise karte-tasten">
+    <p class="klein leise karte-tasten nur-tasten">
       <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> wählen · <kbd>Leertaste</kbd> oder Rechtsklick durchstreichen · <kbd>Eingabe</kbd> graben
     </p>
   </div>

@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:release": "vite build --mode release",
+    "build:release": "vite build --mode release && node ../../werkzeuge/release/build-pruefen.mjs",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },

@@ -44,13 +44,14 @@ jobs:
         run: npm run typecheck
 
       - name: Tests des Release-Werkzeugs
-        run: node --test werkzeuge/release/release.test.mjs
+        run: node --test werkzeuge/release/release.test.mjs werkzeuge/release/build-pruefen.test.mjs
 
       # Zwei Tests sind rechenintensiv; auf langsamen Runnern reicht sonst die 5-Sekunden-Grenze nicht.
       - name: Tests
         run: npx vitest run --testTimeout 60000
 
-      # Die Fassung ohne Entwicklerhilfen, wie sie veröffentlicht wird; den gewöhnlichen Build prüft der Rauchtest
+      # Die Fassung ohne Entwicklerhilfen, wie sie veröffentlicht wird, samt Prüfung ihres Inhalts
+      # (werkzeuge/release/build-pruefen.mjs); den gewöhnlichen Build prüft der Rauchtest
       - name: Build der veröffentlichten Fassung
         run: npm run -w packages/app build:release
 

@@ -1,15 +1,13 @@
 <!--
-  Rückfrage vor „Weiter“: Der Plan der Jahreszeit ist noch nicht bestätigt, am Festtag ist niemand genannt, oder der
-  selbst geführte Start wartet noch auf das Minispiel. Je Anlass ein Weg dorthin; „Trotzdem weiter“ lässt die Zeit
-  laufen, „Noch nicht“ schließt nur.
+  Rückfrage vor „Weiter“ (Anlässe: `rueckfragen` in lib/halte.ts). Je Anlass ein Weg dorthin; „Trotzdem weiter“ lässt
+  die Zeit laufen, „Noch nicht“ schließt nur.
 -->
 <script lang="ts">
-  import { offenerSelbstStart } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { haltZiel, rueckfragen } from '../lib/halte.ts';
+  import { type Rueckfrage, rueckfragen } from '../lib/halte.ts';
 
   interface Props {
     einzel: boolean;
@@ -17,8 +15,8 @@
   }
 
   let { einzel, schliessen }: Props = $props();
-  const s = $derived(spiel.stand);
-  const fragen = $derived(rueckfragen(s));
+  const fragen = $derived(rueckfragen(spiel.stand));
+  const ZEICHEN = { jahreszeit: 'kalender', festtag: 'pokal', gelege: 'ei' } as const satisfies Record<Rueckfrage['art'], string>;
 
   // Werte vor dem Schließen festhalten: danach gibt es die Eigenschaften des Fensters nicht mehr.
   function weiter(): void {
@@ -27,22 +25,19 @@
     oberflaeche.weiter(nurEine, true);
   }
 
-  function hin(f: (typeof fragen)[number]): void {
-    const selbst = f.halt.festtagId ? offenerSelbstStart(s, f.halt.festtagId) : undefined;
-    const ziel = haltZiel(s, f.halt);
+  function hin({ ziel }: Rueckfrage): void {
     schliessen();
-    if (selbst) oberflaeche.oeffne({ art: 'minispiel', startId: selbst });
-    else oberflaeche.gehe(ziel);
+    oberflaeche.gehe(ziel);
   }
 </script>
 
 <Fenster titel={einzel ? 'Eine Woche weiter?' : 'Weiter?'} breite="mittel" onschliessen={schliessen}>
   <ul class="liste-schlicht">
-    {#each fragen as f (f.halt.schluessel)}
+    {#each fragen as f (f.art)}
       <li class="frage">
-        <Piktogramm name={f.halt.art === 'jahreszeit' ? 'kalender' : 'pokal'} />
+        <Piktogramm name={ZEICHEN[f.art]} />
         <span>{f.text}</span>
-        <button class="knopf leise klein" type="button" onclick={() => hin(f)}>{f.halt.festtagId && offenerSelbstStart(s, f.halt.festtagId) ? 'Jetzt antreten' : haltZiel(s, f.halt).knopf}</button>
+        <button class="knopf leise klein" type="button" onclick={() => hin(f)}>{f.ziel.knopf}</button>
       </li>
     {/each}
   </ul>

@@ -26,10 +26,29 @@ const BRIEF_LESEN = {
   rueckkehr: 'Brief lesen', rivale: 'Brief lesen', abenteuerbrief: 'Brief lesen', ehreneinladung: 'Einladung lesen', besuch: 'Brief lesen', atelier: 'Brief lesen', vorhaben: 'Brief lesen',
 } as const satisfies Record<BriefArt, string>;
 
-const name = (stand: Spielstand, id: string | undefined): string => {
+/** Was die Statuszeile zu einem offenen Brief sagt, nach Art des Briefs. */
+const BRIEF_KURZ = {
+  schlupfbrief: 'Schlupfbrief', auftrag: 'Auftrag', deckanfrage: 'Deckanfrage', einladung: 'Einladung', urkunde: 'Urkunde',
+  zeitraum: 'Bericht', verband: 'Brief vom Verband', ehrung: 'Ehrung', abschied: 'Abschied', mitteilung: 'Mitteilung', halterbrief: 'Brief eines Halters',
+  bindungsmoment: 'Bindungsmoment', unterwegs: 'Brief von unterwegs', rueckkehr: 'Rückkehr', rivale: 'Brief eines Rivalen', abenteuerbrief: 'Brief zum Abenteuer',
+  ehreneinladung: 'Einladung', besuch: 'Besuch', atelier: 'Brief vom Atelier', vorhaben: 'Brief zum Vorhaben',
+} as const satisfies Record<BriefArt, string>;
+
+/** Wie ein Drache ohne Rufnamen im Satz heißt. */
+const OHNE_NAMEN = {
+  werfall: 'Schlüpfling', // allein stehend: „Schlüpfling: Kinderstube“
+  zu: 'zum Schlüpfling',
+  mit: 'mit dem Schlüpfling',
+} as const;
+
+/** Rufname, für „zu“ und „mit“ samt Verhältniswort; ohne Rufnamen „zum Schlüpfling“. */
+function drachenname(stand: Spielstand, id: string | undefined, satz: keyof typeof OHNE_NAMEN): string {
   const d = id ? stand.drachen[id] : undefined;
-  return d ? (d.benannt ? d.rufname : 'den Schlüpfling') : 'den Drachen';
-};
+  if (!d?.benannt) return OHNE_NAMEN[satz];
+  return satz === 'werfall' ? d.rufname : `${satz} ${d.rufname}`;
+}
+
+const grossAmAnfang = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Lebt der Drache noch im Gestüt (Stall, Bruthaus, Kinderstube, Sonnenwiese)? */
 const imGestuet = (stand: Spielstand, id: string | undefined): boolean => {
@@ -55,7 +74,7 @@ export function haltZiel(stand: Spielstand, h: Halt): HaltZiel {
       if (!imGestuet(stand, h.drachenId)) return { raum: 'stall', knopf: 'Zum Stall' };
       if (h.art === 'verpaarung') return { raum: 'bruthaus', fenster: { art: 'paarung', mutter: h.drachenId! }, knopf: 'Paarungsbuch' };
       if (h.art === 'namenGeben') return { raum: 'box', parameter: h.drachenId!, fenster: { art: 'name', drachenId: h.drachenId! }, knopf: 'Namen geben' };
-      return { raum: 'box', parameter: h.drachenId!, knopf: `Zu ${name(stand, h.drachenId)}` };
+      return { raum: 'box', parameter: h.drachenId!, knopf: grossAmAnfang(drachenname(stand, h.drachenId, 'zu')) };
     case 'post':
       if (h.art === 'bindungsmoment' && h.briefId) return { fenster: { art: 'bindungsmoment', briefId: h.briefId }, knopf: 'Moment ansehen' };
       if (h.art === 'abschied' && h.briefId) return { fenster: { art: 'abschied', briefId: h.briefId }, knopf: 'Abschied ansehen' };
@@ -91,32 +110,46 @@ export function offeneHalte(stand: Spielstand): HaltEintrag[] {
   return haltInfo(stand).halte.filter(istOffen);
 }
 
-/** Ein Anlass, bei dem „Weiter“ besser nachfragt, mit dem Grund in Worten. */
+/** Ein Anlass, bei dem „Weiter“ besser nachfragt: der Grund in Worten und der Weg dorthin. */
 export interface Rueckfrage {
-  readonly halt: HaltEintrag;
+  readonly art: 'jahreszeit' | 'festtag' | 'gelege';
   readonly text: string;
+  readonly ziel: HaltZiel;
 }
 
 /**
  * Wann „Weiter“ nachfragt: Für die Jahreszeit ist noch kein Vorhaben gewählt, am Festtag ist noch niemand genannt
- * (obwohl jemand starten könnte), oder der selbst geführte Start wartet noch auf das Minispiel (sonst führt ihn das
- * Personal). Alles andere geht ohne Nachfrage weiter.
+ * (obwohl jemand starten könnte), der selbst geführte Start wartet noch auf das Minispiel (sonst führt ihn das
+ * Personal), oder Eier gingen mit der nächsten Woche an einen Halter (Auftraggeber 2026-12-28; alle in einer Frage).
+ * Alles andere geht ohne Nachfrage weiter.
  */
 export function rueckfragen(stand: Spielstand): Rueckfrage[] {
   const liste: Rueckfrage[] = [];
-  for (const h of haltInfo(stand).halte) {
-    if (!istOffen(h)) continue;
-    if (h.art === 'jahreszeit') liste.push({ halt: h, text: 'Du hast dir für diese Jahreszeit noch nichts vorgenommen.' });
+  const offen = offeneHalte(stand);
+  for (const h of offen) {
+    const ziel = haltZiel(stand, h);
+    if (h.art === 'jahreszeit') liste.push({ art: 'jahreszeit', text: 'Du hast dir für diese Jahreszeit noch nichts vorgenommen.', ziel });
     if (h.art === 'festtag' && h.festtagId) {
       const selbst = offenerSelbstStart(stand, h.festtagId);
       const start = selbst !== null ? stand.wettbewerb.offeneStarts.find((x) => x.id === selbst) : undefined;
       if (start) {
-        const wer = name(stand, start.drachenId);
-        liste.push({ halt: h, text: start.angetreten ? `Dein abgebrochener Lauf mit ${wer} ist noch nicht gewertet.` : `Dein Start mit ${wer} ist noch offen.` });
+        const mitWem = drachenname(stand, start.drachenId, 'mit');
+        liste.push({
+          art: 'festtag', text: start.angetreten ? `Dein abgebrochener Lauf ${mitWem} ist noch nicht gewertet.` : `Dein Start ${mitWem} ist noch offen.`,
+          ziel: { fenster: { art: 'minispiel', startId: start.id }, knopf: 'Jetzt antreten' },
+        });
       } else if (nennungen(stand, h.festtagId).starts.length === 0) {
-        liste.push({ halt: h, text: 'Festtag, und noch kein Drache angemeldet.' });
+        liste.push({ art: 'festtag', text: 'Festtag, und noch kein Drache angemeldet.', ziel });
       }
     }
+  }
+  const eier = offen.filter((h) => h.art === 'gelege' && h.dringend);
+  if (eier.length === 1) liste.push({ art: 'gelege', text: 'Ein Ei ohne Nest geht nächste Woche an einen Halter.', ziel: haltZiel(stand, eier[0]!) });
+  if (eier.length > 1) {
+    liste.push({
+      art: 'gelege', text: `${eier.length} Eier ohne Nest gehen nächste Woche an Halter.`,
+      ziel: { raum: 'bruthaus', fenster: { art: 'eierkiste' }, knopf: 'Zur Eierkiste' },
+    });
   }
   return liste;
 }
@@ -143,9 +176,15 @@ function anlassZiel(a: NaechsterAnlass): HaltZiel {
   }
 }
 
-/** Text der offenen Entscheidungen für Statuszeile und Fähnchen der Leiste. */
+/** Text der offenen Entscheidungen für Statuszeile und Fähnchen der Leiste; Gleiches steht einmal da, mit der Zahl. */
 export function offenText(stand: Spielstand, offen: readonly Halt[]): string {
-  return `Noch offen: ${offen.map((h) => haltKurz(stand, h)).join(', ')}`;
+  const zahl = new Map<string, number>();
+  for (const h of offen) {
+    const kurz = haltKurz(stand, h);
+    zahl.set(kurz, (zahl.get(kurz) ?? 0) + 1);
+  }
+  const texte = [...zahl].map(([kurz, n]) => (n === 1 ? kurz : kurz === EI_WARTET ? `${n} Eier warten` : `${kurz} (${n})`));
+  return `Noch offen: ${texte.join(', ')}`;
 }
 
 /**
@@ -159,22 +198,27 @@ export function leistenAnlass(stand: Spielstand): LeistenAnlass {
   return { text: anlassText(a), ziel: anlassZiel(a) };
 }
 
+const EI_WARTET = 'Ein Ei wartet';
+
 /** Kurzer Text eines Halts für die Leiste (ohne Satzende, höchstens etwa 40 Zeichen). */
 export function haltKurz(stand: Spielstand, h: Halt): string {
   switch (h.art) {
     case 'festtag': return h.festtagId ? `Festtag: ${festtagName(h.festtagId)}` : 'Festtag';
     case 'jahreszeit': return 'Plan der Jahreszeit';
-    case 'verpaarung': return `${name(stand, h.drachenId)}: Verpaarung`;
-    case 'gelege': return 'Ein Ei wartet';
+    case 'verpaarung': return `${drachenname(stand, h.drachenId, 'werfall')}: Verpaarung`;
+    case 'gelege': return EI_WARTET;
     case 'schlupf': return 'Schlupf';
     case 'namenGeben': return 'Namen geben';
-    case 'kinderstube': return `${name(stand, h.drachenId)}: Kinderstube`;
-    case 'brief': return 'Schlupfbrief';
+    case 'kinderstube': return `${drachenname(stand, h.drachenId, 'werfall')}: Kinderstube`;
+    case 'brief': {
+      const brief = stand.post.find((b) => b.id === h.briefId);
+      return brief ? BRIEF_KURZ[brief.art] : 'Brief';
+    }
     case 'farbschlag': return 'Farbschlag anmeldbar';
     case 'warnung': return 'Warnung';
     case 'abschied': return 'Abschied';
     case 'bindungsmoment': return 'Bindungsmoment';
-    case 'rueckkehr': return `${name(stand, h.drachenId)}: zurück`;
+    case 'rueckkehr': return `${drachenname(stand, h.drachenId, 'werfall')}: zurück`;
     case 'rivalenBegegnung': return h.rivaleId ? rivalenGestuet(h.rivaleId) : 'Begegnung';
     case 'szenario': return 'Szenario entschieden';
     default: return h.art satisfies never;

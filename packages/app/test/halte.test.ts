@@ -3,7 +3,7 @@ import {
   type Spielstand, bereiteStartVor, eigeneDrachen, festtagInWoche, haltInfo, kalender, neuesSpiel,
   nennungen, pruefeStart, pruefeVorhaben, waehleVorhaben, weiter, werteStartAus,
 } from '@drachen/kern';
-import { haltKurz, haltZiel, istOffen, leistenAnlass, offeneHalte, rueckfragen } from '../src/lib/halte.ts';
+import { haltKurz, haltZiel, istOffen, leistenAnlass, offenText, offeneHalte, rueckfragen } from '../src/lib/halte.ts';
 import { RAUM_IDS, danebenSchliesst, fensterAusText, wegklickbar } from '../src/lib/fenster.ts';
 import { DEMOS } from '../src/lib/demo.ts';
 
@@ -31,7 +31,7 @@ describe('Halte in der Oberfläche', () => {
     const offen = offeneHalte(s);
     expect(offen.map((h) => h.art)).toContain('jahreszeit');
     expect(haltZiel(s, offen.find((h) => h.art === 'jahreszeit')!).fenster).toEqual({ art: 'jahreszeit' });
-    expect(rueckfragen(s).map((r) => r.halt.art)).toEqual(['jahreszeit']);
+    expect(rueckfragen(s).map((r) => r.art)).toEqual(['jahreszeit']);
     const b = waehleVorhaben(s, 'wanderzeit');
     expect(offeneHalte(b)).toHaveLength(0);
     expect(rueckfragen(b)).toHaveLength(0);
@@ -58,7 +58,7 @@ describe('Halte in der Oberfläche', () => {
         expect(istOffen(festHalt)).toBe(true);
         // Offene Entscheidungen gehen dem nächsten Anlass vor; ein Klick öffnet sie wie das Fähnchen.
         expect(leistenAnlass(s)).toMatchObject({ text: expect.stringMatching(/^Noch offen: .*Festtag/), ziel: { fenster: { art: 'halt' } } });
-        expect(rueckfragen(s).some((r) => r.halt.art === 'festtag')).toBe(true);
+        expect(rueckfragen(s).some((r) => r.art === 'festtag')).toBe(true);
         s = festtagSpielen(s);
         festtage++;
         expect(nennungen(s, festHalt.festtagId!).starts.length).toBeGreaterThan(0);
@@ -75,6 +75,31 @@ describe('Halte in der Oberfläche', () => {
     expect(festtage).toBe(8);
     expect(arten).toContain('jahreszeit');
     expect(arten).toContain('schlupf');
+  });
+
+  it('Eier ohne Nest: „Weiter“ fragt erst in der letzten Woche nach, alle in einer Frage', () => {
+    let s = DEMOS.ausgebaut().stand;
+    const eier = (st: Spielstand) => rueckfragen(st).filter((r) => r.art === 'gelege');
+    const gelagert = (st: Spielstand) => Object.values(st.eier).filter((e) => e.zustand === 'gelagert').length;
+    for (let i = 0; i < 4 && eier(s).length === 0; i++) s = weiter(s, { maxWochen: 1 }).stand;
+    const n = gelagert(s);
+    expect(n).toBeGreaterThan(1);
+    expect(eier(s)).toEqual([{ art: 'gelege', text: `${n} Eier ohne Nest gehen nächste Woche an Halter.`, ziel: { raum: 'bruthaus', fenster: { art: 'eierkiste' }, knopf: 'Zur Eierkiste' } }]);
+    // die Frage sagt die Wahrheit: eine Woche später sind sie weg
+    expect(gelagert(weiter(s, { maxWochen: 1 }).stand)).toBe(0);
+    const eines = Object.values(s.eier).find((e) => e.zustand === 'gelagert')!;
+    const uebrig = { ...s, eier: Object.fromEntries(Object.entries(s.eier).filter(([, e]) => e.zustand !== 'gelagert' || e === eines)) };
+    expect(eier(uebrig)).toMatchObject([{ text: 'Ein Ei ohne Nest geht nächste Woche an einen Halter.', ziel: { fenster: { art: 'ei', eiId: eines.id } } }]);
+  });
+
+  it('Statuszeile: Briefe heißen nach ihrer Art, Gleiches wird gezählt, ohne Rufnamen steht „Schlüpfling“', () => {
+    const halt = (art: 'brief' | 'gelege' | 'kinderstube', mehr: object) => ({ art, text: '', schluessel: art, ort: 'post', entscheidung: true, dringend: false, ...mehr }) as const;
+    const anfrage = { ...stand0, post: [{ ...stand0.post[0]!, id: 'B9', art: 'deckanfrage' as const }] };
+    expect(haltKurz(anfrage, halt('brief', { briefId: 'B9' }))).toBe('Deckanfrage');
+    const d = Object.values(stand0.drachen)[0]!;
+    const namenlos = { ...stand0, drachen: { ...stand0.drachen, [d.id]: { ...d, benannt: false } } };
+    expect(haltKurz(namenlos, halt('kinderstube', { drachenId: d.id }))).toBe('Schlüpfling: Kinderstube');
+    expect(offenText(stand0, [halt('gelege', { eiId: 'E1' }), halt('gelege', { eiId: 'E2' })])).toBe('Noch offen: 2 Eier warten');
   });
 
   it('Fenster-Kurztexte für die neuen Fenster', () => {

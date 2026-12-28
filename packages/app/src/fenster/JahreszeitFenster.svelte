@@ -103,18 +103,30 @@
         </li>
       {/each}
     </ul>
-    {#if gewaehlt && gewaehlt.kandidaten.length > 0}
-      <p class="mit-wem" id="mit-wem">{gewaehlt.name}: mit wem?</p>
-      <div class="kandidaten" bind:this={drachenwahl} role="group" aria-labelledby="mit-wem">
-        {#each gewaehlt.kandidaten as k (k.drachenId)}
-          <button
-            class="kandidat" class:gewaehlt={ziel === k.drachenId} type="button" aria-pressed={ziel === k.drachenId} disabled={k.grund !== null}
-            title={k.grund ?? undefined} data-vorhaben-drache={k.drachenId} onclick={() => (ziel = k.drachenId)}
-          >
-            <DrachenKopf aussehen={drachenAussehen(s, k.drachenId)} groesse={40} gedaempft={k.grund !== null} />
-            <span>{#if ziel === k.drachenId}<Piktogramm name="haken" /> {/if}{k.name}{#if k.gern}<br /><span class="klein"><Piktogramm name="herz" /> tut das gern</span>{/if}</span>
-          </button>
+    {#if plan.angebot.some((a) => a.kandidaten.length > 0)}
+      <p class="mit-wem" id="mit-wem">{gewaehlt ? `${gewaehlt.name}: mit wem?` : 'Mit wem?'}</p>
+      <div class="drachenwahl">
+        <!-- Unsichtbar hält jede mögliche Wahl ihren Platz frei: Sonst wüchse das Fenster beim Wählen, und die Karten sprängen -->
+        {#each plan.angebot as a (a.id)}
+          <div class="kandidaten platzhalter" aria-hidden="true">
+            {#each a.kandidaten as k (k.drachenId)}<span class="kandidat"><span class="kopfplatz"></span><span><Piktogramm name="haken" /> {k.name}{#if k.gern}<br /><span class="klein"><Piktogramm name="herz" /> tut das gern</span>{/if}</span></span>{/each}
+          </div>
         {/each}
+        {#if gewaehlt && gewaehlt.kandidaten.length > 0}
+          <div class="kandidaten" bind:this={drachenwahl} role="group" aria-labelledby="mit-wem">
+            {#each gewaehlt.kandidaten as k (k.drachenId)}
+              <button
+                class="kandidat" class:gewaehlt={ziel === k.drachenId} type="button" aria-pressed={ziel === k.drachenId} disabled={k.grund !== null}
+                title={k.grund ?? undefined} data-vorhaben-drache={k.drachenId} onclick={() => (ziel = k.drachenId)}
+              >
+                <DrachenKopf aussehen={drachenAussehen(s, k.drachenId)} groesse={40} gedaempft={k.grund !== null} />
+                <span>{#if ziel === k.drachenId}<Piktogramm name="haken" /> {/if}{k.name}{#if k.gern}<br /><span class="klein"><Piktogramm name="herz" /> tut das gern</span>{/if}</span>
+              </button>
+            {/each}
+          </div>
+        {:else}
+          <p class="leise">{gewaehlt ? 'Dafür brauchst du keinen Drachen.' : 'Wähle zuerst ein Vorhaben.'}</p>
+        {/if}
       </div>
     {/if}
   {:else if plan.vorhaben}
@@ -240,6 +252,21 @@
   .mit-wem {
     margin: 0.8rem 0 0.4rem;
     font-weight: 700;
+  }
+  .drachenwahl {
+    display: grid;
+  }
+  .drachenwahl > * {
+    grid-area: 1 / 1;
+    align-self: start;
+    margin: 0;
+  }
+  .platzhalter {
+    visibility: hidden;
+  }
+  .kopfplatz {
+    width: 40px;
+    height: 40px;
   }
   .kandidaten {
     display: flex;

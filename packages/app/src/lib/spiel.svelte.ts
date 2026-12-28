@@ -105,6 +105,8 @@ class Spiel {
    * ein klassisches Spiel; wer das Gründen schließt, spielt es (wie vor der Gründungsurkunde).
    */
   gruendungAnbieten = $state(false);
+  /** Der klassische Stand, der unter der angebotenen Gründung liegt; unberührt wird er nicht gespeichert. */
+  private vorlaeufig: Spielstand | null = null;
   /** `?seed=<n>` aus der Adresse: Weltsamen beim Gründen (Tests, Vorführadressen), sonst `null`. */
   readonly adressSeed: number | null = seedAusAdresse();
 
@@ -221,6 +223,7 @@ class Spiel {
       this.stand = kernNeuesSpiel(this.adressSeed ?? zufallsSeed());
       this.einstieg = true;
       this.gruendungAnbieten = this.adressSeed === null;
+      this.vorlaeufig = this.stand;
       if (unlesbar !== null && this.speicher) {
         // Der Stand bleibt an seinem Platz; hier beginnt ein anderes Gestüt (ADR 0050)
         const fehler = schalteUm(this.speicher, platz);
@@ -485,8 +488,10 @@ class Spiel {
     window.addEventListener('pageshow', beimZeigen);
     const aufraeumen = $effect.root(() => {
       $effect(() => {
-        void this.stand;
         if (this.speicherTimer) clearTimeout(this.speicherTimer);
+        this.speicherTimer = null;
+        // Gespeichert gälte er beim Neuladen als eigenes Gestüt, und die Gründung käme nicht wieder
+        if (this.gruendungAnbieten && this.stand === this.vorlaeufig) return;
         this.speicherTimer = setTimeout(() => void this.speichereJetzt(), 300);
       });
     });

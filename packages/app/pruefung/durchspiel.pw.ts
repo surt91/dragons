@@ -500,6 +500,12 @@ test('Erster Start: Raumwechsel und Fenstertasten überspringen Gründung und Be
   pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 5000)) === 'Gestüt gründen', 'Gründung erscheint beim ersten Start');
   const stall = page.getByRole('navigation', { name: 'Schnellnavigation' }).getByRole('button', { name: /Taste 2$/ });
 
+  // Der klassische Stand darunter darf beim Neuladen nicht als eigenes Gestüt gelten (gespeichert wird nach 300 ms)
+  await page.waitForTimeout(600);
+  await page.reload();
+  await s.raumBereit();
+  pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 5000)) === 'Gestüt gründen', 'Neuladen bietet die Gründung wieder an');
+
   await s.taste('2');
   pruefe((await s.zustand()).fenster === 'gruenden' && (await s.hash()) === '#/hof', 'Taste 2 lässt die Gründung stehen');
   pruefe((await s.status()) === '„Stall“ geht gerade nicht: Gründung noch offen.', `die Statuszeile sagt warum („${await s.status()}“)`);

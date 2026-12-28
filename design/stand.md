@@ -19,6 +19,7 @@ Stand: 2026-12-27. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Liegt beim Auftraggeber
 
 - **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (die vorgezogenen Features, Block G; der frühere Spieltest ist abgenommen). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
+- **13 neue Briefstimmen anhören** (2026-12-28): Lieferaufträge und Deckanfragen, nach Messwerten gewählt.
 - **Neue Sprüche anhören** (2026-12-28): je Figur der vierte und fünfte Satz in [`sprueche.ts`](../packages/app/src/lib/sprueche.ts); bisher nur gemessen, nicht gehört.
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
 

@@ -6,14 +6,14 @@ Stand: 2026-12-28. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **Labor-Bilder (Auftraggeber 2026-12-26):** Acht Geräte neu, Papierreste an Figuren und Porträts gelöst. Offen: Werkecke (Esse, Rückwand, Pfosten), Resonator, vier Figuren, Porträt Wolkenweid; Prompts oben in der [Bilderliste](grafik/bilder-offen.md), Rohbilder lokal unter `input/*-2026-12-26/`.
+- **Labor-Bilder (Auftraggeber 2026-12-26):** Esse der Laborkammer (`esse-1`) ist geliefert, aber noch nicht eingebaut. Für Hella, Resonator und Porträt Wolkenweid liegen brauchbare Originale vor. Offen: Esse in Stufe 2 und 3, drei Figuren; alles in der [Bilderliste](grafik/bilder-offen.md).
 
 - **Vorgezogene Features (Auftraggeber 2026-12-27):** ADR 0049, 0051–0056, 0059 (Sprachausgabe), 0062 (Vorhaben der Jahreszeit) und 0063 (Fotomodus) sind eingebaut. Der Auftraggeber nimmt sie ab ([Block G](abnahme-1-0-devserver.md)); Befunde danach umsetzen.
 
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: G5 Besuch, G8 Spieltest Spätspiel) aufnehmen und umsetzen.
-2. **Offene Bilder** (Pflicht vor 1.0, [Roadmap](roadmap.md)): [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand).
+2. **Offene Bilder** (Pflicht vor 1.0, [Roadmap](roadmap.md)): [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten: die ersten beiden Abschnitte gehen sofort (vorhandene Originale, Bildserver), der Rest über Nano Banana (Kontingent laut Dienst ab 2026-12-31, etwa 14:35 Uhr) oder von Hand durch den Auftraggeber.
 3. **Abschluss:** Offen nach den Punkten oben: Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
 
 ## Liegt beim Auftraggeber

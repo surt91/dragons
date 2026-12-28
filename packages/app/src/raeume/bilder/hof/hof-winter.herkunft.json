@@ -175,6 +175,43 @@
           ]
         },
         "saum": 3.9
+      },
+      {
+        "stelle": "schneestriche",
+        "seed": null,
+        "modell": null,
+        "verfahren": "schneestriche",
+        "ausschnitt": [
+          744,
+          756,
+          1096,
+          900
+        ],
+        "umriss": [
+          [
+            [
+              836,
+              806
+            ],
+            [
+              944,
+              800
+            ],
+            [
+              1050,
+              850
+            ],
+            [
+              1050,
+              900
+            ],
+            [
+              822,
+              900
+            ]
+          ]
+        ],
+        "saum": 0.3
       }
     ]
   }

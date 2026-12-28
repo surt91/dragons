@@ -54,7 +54,7 @@ RAENDER: dict[str, dict[str, int]] = {
 DEHNBAND = 130
 #: Zweiter Durchgang (alle Räume): geht vom Stand nach dem ersten aus, dessen Stellen dort `enthalten` sind
 ZWEITER_DURCHGANG = {*RAENDER, *(f"hof/hof-{j}" for j in ("fruehling", "sommer", "herbst", "winter")),
-                     *(f"trophaeenzimmer/{b}" for b in ("vitrine-1", "vitrine-3", "ehrenhalle-3")), "ausfluege/glocke-sichtung-ruhe"}
+                     *(f"trophaeenzimmer/{b}" for b in ("vitrine-1", "vitrine-3", "ehrenhalle-3")), "ausfluege/glocke-sichtung-ruhe", "ausfluege/glocke-mittag-ruhe"}
 #: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht
 NEU_GEMALT: dict[str, str] = {**dict.fromkeys(sorted(ZWEITER_DURCHGANG), "a2d246a2"),
                               # schon mit geschlossenen Nähten: nach naehte.py wieder liefern
@@ -615,6 +615,76 @@ def _ruinenhimmel(ref: Image.Image) -> Image.Image:
     return Image.fromarray((a + (neu - a) * anteil).clip(0, 255).round().astype(np.uint8))
 
 
+# Ausflug „Glocke“ am Mittag: Über der hinteren Mauer lag ein glatter brauner Schleier. Der Himmel dort bekommt je Zeile den Ton des heilen
+# Himmels links daneben und dessen Papierkorn; Vögel, Mauer und Glocke bleiben.
+_MITTAG_KASTEN: Kasten = (712, 400, 1000, 600)
+
+
+def _mittagshimmel(ref: Image.Image) -> Image.Image:
+    a = np.asarray(ref, np.float32)
+    heil = a[:, 2 * (725 - 712):2 * (764 - 712)]
+    glatt = ndimage.gaussian_filter1d(np.median(heil, axis=1), 12, axis=0, mode="nearest")[:, None]
+    korn = heil - ndimage.gaussian_filter(heil, (10, 10, 0))
+    kachel = np.concatenate([korn, korn[:, ::-1]], 1)
+    neu = glatt + np.concatenate([kachel] * 8, 1)[:, :a.shape[1]]
+    himmel = ndimage.binary_opening((a.min(2) > 168) & (a.max(2) - a.min(2) < 62), iterations=2)
+    marken, _ = ndimage.label(himmel)
+    himmel = marken == marken[2 * (470 - 400), 2 * (820 - 712)]
+    anteil = np.clip(ndimage.gaussian_filter(ndimage.binary_erosion(himmel, iterations=2, border_value=1).astype(np.float32), 1.5), 0, 1)[..., None]
+    return Image.fromarray((a + (neu - a) * anteil).clip(0, 255).round().astype(np.uint8))
+
+
+# Hof: Unten endete der Waldschatten an einem verwischten, senkrechten Streifen; im Winter war die Fläche daneben ganz leer, im Herbst grau.
+_HOF_KASTEN: Kasten = (744, 756, 1096, 900)
+
+
+def _flaeche(form: tuple[int, ...], x0: int, y0: int, x1: int, y1: int, weich: float) -> np.ndarray:
+    """Weich auslaufendes Rechteck (1×-Bild-Pixel) im Hofausschnitt."""
+    kx, ky = _HOF_KASTEN[:2]
+    m = np.zeros(form[:2], np.float32)
+    m[max(0, 2 * (y0 - ky)):2 * (y1 - ky), 2 * (x0 - kx):2 * (x1 - kx)] = 1
+    return np.clip(ndimage.gaussian_filter(m, weich, mode="nearest") * 2 - 1, 0, 1)[..., None]
+
+
+def _waldschatten(ref: Image.Image) -> Image.Image:
+    """Die verwischte Schattenkante unten kommt aus dem Stück darüber; graue Stellen daneben bekommen den Ton der Wiese weiter rechts."""
+    a = np.asarray(ref, np.float32)
+    wiese = np.zeros(a.shape[:2], np.float32)       # nur die Wiese zählt für den Ton, nicht die Schatten daneben
+    wiese[2 * (810 - _HOF_KASTEN[1]):, 2 * (846 - _HOF_KASTEN[0]):] = 1
+    grob = np.stack([ndimage.gaussian_filter(a[..., k] * wiese, 24, mode="nearest") for k in range(3)], -1)
+    grob /= np.maximum(ndimage.gaussian_filter(wiese, 24, mode="nearest"), 1e-3)[..., None]
+    heil = grob[:, 2 * (965 - _HOF_KASTEN[0])][:, None]
+    einsatz = np.clip((np.arange(a.shape[0]) / 2 + _HOF_KASTEN[1] - 796) / 44, 0, 1)[:, None, None]       # unter dem Baumschatten weich
+    aus = a + np.clip(heil - grob, 0, 40) * _flaeche(a.shape, 837, 790, 940, 900, 5) * einsatz
+    aus += (np.roll(a, 2 * 26, 0) - aus) * _flaeche(a.shape, 815, 875, 837, 900, 4)
+    return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
+
+
+def _herbstschatten(ref: Image.Image) -> Image.Image:
+    """Wie `_waldschatten`; im Herbst brach der dunkle Schatten dazu lotrecht ab. Die Zeilen werden um die Kante herum nach
+    unten zunehmend nach rechts gezogen, sodass sie schräg und unruhig weiterläuft."""
+    a = np.asarray(_waldschatten(ref), np.float32)
+    kx, ky = _HOF_KASTEN[:2]
+    yy, xx = np.mgrid[:a.shape[0], :a.shape[1]].astype(np.float32)
+    zeile = np.arange(a.shape[0]) / 2 + ky
+    unruhe = ndimage.gaussian_filter1d(np.random.default_rng(1).normal(0, 1, a.shape[0]), 5) * 7
+    zug = 2 * (np.interp(zeile, (826, 848, 900), (0, 5, 22)) + unruhe * np.interp(zeile, (826, 850), (0, 1)))
+    naehe = np.interp(xx / 2 + kx, (790, 836, 858, 925), (0, 1, 1, 0))
+    return Image.fromarray(np.stack([ndimage.map_coordinates(a[..., k], (yy, xx - zug[:, None] * naehe), order=3, mode="nearest")
+                                     for k in range(3)], -1).clip(0, 255).round().astype(np.uint8))
+
+
+def _schneestriche(ref: Image.Image) -> Image.Image:
+    """Leere Schneefläche mit den feinen Strichen der Nachbarschaft füllen (je Fläche: Rechteck in 1×, Versatz zur Quelle)."""
+    a = np.asarray(ref, np.float32)
+    aus = a.copy()
+    for (x0, y0, x1, y1), (dx, dy) in (((838, 806, 944, 900), (88, -44)), ((934, 852, 1044, 900), (-6, -58))):
+        m = _flaeche(a.shape, x0, y0, x1, y1, 7)
+        quelle = np.roll(a, (-2 * dy, -2 * dx), (0, 1))
+        aus = aus + (np.minimum(quelle, 252) - aus) * m
+    return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
+
+
 _SCHATTEN_WEG = (
     "Remove the blurry grey-blue drop shadow that lies on the sky, the clouds, the trees and the meadow directly beside the wooden posts and below "
     "the roof beam. There the sky, clouds, trees and grass continue in the same bright clean colours right up to the crisp dark outline of the "
@@ -638,6 +708,14 @@ STELLEN: dict[str, Stelle] = {
     **{f"baumschatten-{j}": Stelle(f"hof/hof-{j}", (736, 680, 1024, 896), (((880, 735), (960, 735), (960, 892), (846, 892), (836, 830), (858, 790)),),
                                    _BAUMSCHATTEN.format(boden=b), seed=1, weich=8, mal=2)
        for j, b in (("fruehling", "meadow"), ("sommer", "meadow"), ("herbst", "meadow"), ("winter", "snow"))},
+    **{f"waldschatten-{j}": Stelle(f"hof/hof-{j}", _HOF_KASTEN, (((800, 852), (838, 832), (846, 800), (936, 800), (936, 900), (800, 900)),),
+                                   None, seed=0, weich=5, vorarbeit=_herbstschatten if j == "herbst" else _waldschatten, nach=(f"baumschatten-{j}",))
+       for j in ("fruehling", "sommer", "herbst")},
+    "schneestriche": Stelle("hof/hof-winter", _HOF_KASTEN, (((836, 806), (944, 800), (1050, 850), (1050, 900), (822, 900)),), None, seed=0, weich=5,
+                            vorarbeit=_schneestriche, nach=("baumschatten-winter",)),
+    "mittagshimmel": Stelle("ausfluege/glocke-mittag-ruhe", _MITTAG_KASTEN, (((788, 470), (836, 462), (955, 466), (957, 543), (936, 544), (934, 556), (901, 560), (898, 573),
+                              (868, 573), (865, 560), (857, 558), (855, 544), (808, 541), (796, 526)),), None, seed=0, weich=1.5,
+                            vorarbeit=_mittagshimmel),
     "ruinenhimmel": Stelle("ausfluege/glocke-sichtung-ruhe", _RUINEN_KASTEN,
                            (((1012, 40), (1240, 40), (1400, 120), (1400, 170), (1378, 240), (1400, 262), (1400, 330), (1060, 330), (1016, 330)),), None, seed=0, weich=16, vorarbeit=_ruinenhimmel),
     "regal-3": Stelle("trophaeenzimmer/eingang-3", _REGAL_KASTEN, (

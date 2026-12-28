@@ -208,6 +208,47 @@
           ]
         },
         "saum": 11.9
+      },
+      {
+        "stelle": "waldschatten-fruehling",
+        "seed": null,
+        "modell": null,
+        "verfahren": "waldschatten",
+        "ausschnitt": [
+          744,
+          756,
+          1096,
+          900
+        ],
+        "umriss": [
+          [
+            [
+              800,
+              852
+            ],
+            [
+              838,
+              832
+            ],
+            [
+              846,
+              800
+            ],
+            [
+              936,
+              800
+            ],
+            [
+              936,
+              900
+            ],
+            [
+              800,
+              900
+            ]
+          ]
+        ],
+        "saum": 1.6
       }
     ]
   }

@@ -16,5 +16,85 @@
     1000
   ],
   "prompt": "Abgeleitet aus glocke-mittag (Nano Banana, 2026-12-24): Bereich des Skelettdrachen durch die Zeichnung der früheren Fassung ohne ihn ersetzt, Farbe und Licht vom Rand her angeglichen.",
-  "entscheidung": "Auftraggeber 2026-12-07 (L7)"
+  "entscheidung": "Auftraggeber 2026-12-07 (L7)",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "a2d246a2",
+    "geliefert": "2026-12-28",
+    "stellen": [
+      {
+        "stelle": "mittagshimmel",
+        "seed": null,
+        "modell": null,
+        "verfahren": "mittagshimmel",
+        "ausschnitt": [
+          712,
+          400,
+          1000,
+          600
+        ],
+        "umriss": [
+          [
+            [
+              788,
+              470
+            ],
+            [
+              836,
+              462
+            ],
+            [
+              955,
+              466
+            ],
+            [
+              957,
+              543
+            ],
+            [
+              936,
+              544
+            ],
+            [
+              934,
+              556
+            ],
+            [
+              901,
+              560
+            ],
+            [
+              898,
+              573
+            ],
+            [
+              868,
+              573
+            ],
+            [
+              865,
+              560
+            ],
+            [
+              857,
+              558
+            ],
+            [
+              855,
+              544
+            ],
+            [
+              808,
+              541
+            ],
+            [
+              796,
+              526
+            ]
+          ]
+        ],
+        "saum": 10.3
+      }
+    ]
+  }
 }

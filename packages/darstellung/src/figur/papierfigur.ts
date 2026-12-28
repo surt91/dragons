@@ -25,6 +25,7 @@ import { type Form, type GliederOptionen, type Gliederfigur, type Gruppe, type K
 import { type Hautauftrag, type Hautbild, type Unterlage, hautebeneSetzen, hautebenenVorbereiten, hautGrenzen, hautnetz, zeichneHautOhneSchatten } from './haut.ts';
 import { BILD_UEBERABTASTUNG, RASTER_GRENZE, aufloesungsStufe, begrenzteStufe, mipStufe } from './stufen.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
+import { type Papierschatten, mitTeilschatten } from './schatten.ts';
 import type { Loesung } from './stellung.ts';
 
 /** Bild eines Teils; (x, y) ist die linke obere Ecke im Raster der Figur (Pixel ab `rahmen.minX`, `rahmen.maxY`). */
@@ -369,13 +370,7 @@ export async function renderePapierfigur(aussehen: Aussehen | Gliederfigur, opti
 
 // ------------------------------------------------------------------ Zeichnen in 2D
 
-/** Schatten, den jedes Papierteil auf die Teile darunter wirft (Zielpixel des Kontexts). */
-export interface Papierschatten {
-  farbe: string;
-  weich: number;
-  dx: number;
-  dy: number;
-}
+export type { Papierschatten };
 /** Der gewählte leichte Schatten (ADR 0015), für ein Bild in CSS-Pixeln; bei höherer Pixeldichte mit `skaliert` anpassen. */
 export const SCHATTEN_LEICHT: Papierschatten = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 };
 export const SCHATTEN_DEUTLICH: Papierschatten = { farbe: 'rgba(50, 32, 10, 0.5)', weich: 9, dx: 3, dy: 5 };
@@ -485,7 +480,7 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, ganz: Papierfigur, l
     }
     const hautHier = hautAn.get(i);
     if (hautHier) hautHier();
-    else if (!kamm.has(i) && !ohneBild.has(i)) teilZeichnen(ctx, figur, i, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
+    else if (!kamm.has(i) && !ohneBild.has(i)) teilZeichnen(ctx, figur, i, V, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
     if (teil.klammer > 0 && (optionen.klammern || optionen.gelenke)) {
       const q = auf(mal(V, G), teil.gelenk);
       if (optionen.klammern) offen.push({ x: q[0], y: q[1], r: Math.max(1.6, teil.klammer * massstab) });
@@ -557,7 +552,7 @@ function hautStellen(
     for (const { teil, auftrag } of auftraege) stellen.set(teil, () => zeichneHautOhneSchatten(ctx, auftrag, loesung, V, figur.weltZuRaster));
     return stellen;
   }
-  const ebenen = hautebenenVorbereiten(ctx, figur, auftraege.map((a) => a.auftrag), loesung, V, figur.weltZuRaster);
+  const ebenen = hautebenenVorbereiten(ctx, figur, auftraege.map((a) => a.auftrag), loesung, V, figur.weltZuRaster, schatten);
   auftraege.forEach(({ teil }, k) => {
     const e = ebenen[k];
     stellen.set(teil, () => { if (e) hautebeneSetzen(ctx, e, schatten); });
@@ -573,16 +568,25 @@ function kammUnterlagen(figur: Papierfigur, loesung: Loesung): Unterlage[] {
   });
 }
 
-/** Ein starres Teil mit der Abbildung `C` (Raster → Kontext) und seinem Schatten. */
+/** Ein starres Teil mit der Abbildung `C` (Raster → Kontext, `V`: Welt → Kontext) und seinem Schatten. */
 function teilZeichnen(
-  ctx: CanvasRenderingContext2D, figur: Papierfigur, i: number, C: Mat, loesung: Loesung, schatten: Papierschatten | null,
+  ctx: CanvasRenderingContext2D, figur: Papierfigur, i: number, V: Mat, C: Mat, loesung: Loesung, schatten: Papierschatten | null,
   ersatz: ZeichenOptionen['teilbild'],
 ): void {
   const g = figur.glieder, tb = figur.bilder[i]!;
   const augenZu = i === g.kopf && loesung.augenZu;
   const geoeffnet = i === g.kopf && loesung.kiefer > KIEFER_ZU ? kopfMitKiefer(figur, loesung.kiefer, augenZu) : null;
-  const quelle = ersatz?.(i, augenZu) ?? geoeffnet ?? { bild: augenZu ? figur.kopfZu : tb.bild, versatz: 0 };
+  const wechselnd = ersatz?.(i, augenZu) ?? geoeffnet;
+  const fest = augenZu ? figur.kopfZu : tb.bild;
+  const quelle = wechselnd ?? { bild: fest, versatz: 0 };
   ctx.save();
+  if (schatten && !wechselnd) {
+    const sk = zielAufloesung(ctx, mal(V, figur.rasterZuWelt));
+    ctx.transform(C[0], C[1], C[2], C[3], C[4], C[5]);
+    mitTeilschatten(ctx, fest, tb.x, tb.y, schatten, sk);
+    ctx.restore();
+    return;
+  }
   ctx.transform(C[0], C[1], C[2], C[3], C[4], C[5]);
   if (schatten) {
     ctx.shadowColor = schatten.farbe;

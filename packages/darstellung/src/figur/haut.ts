@@ -16,6 +16,7 @@ import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { Gliederfigur, Leibhaut } from './gliederung.ts';
 import { type Mat, auf, dreheUm, mal } from './matrix.ts';
+import { Hautschatten, type Papierschatten, schattenRand } from './schatten.ts';
 import type { Loesung } from './stellung.ts';
 
 /** Ungefähre Anzahl der Scheiben je Leib, mindestens (siehe `hautScheiben`). */
@@ -412,10 +413,10 @@ const KNICK = 1.5;
 
 /**
  * Kürzeste Scheibe in Zielpixeln: Bei kleinem Maßstab (Feldrennen, Ställe) fallen Scheibengrenzen weg, die näher
- * beieinander lägen (L5, Leistung: jede Scheibe kostet ein bis zwei Clip-Flächen). Die Bogenhöhe einer so kurzen
+ * beieinander lägen (Leistung: jede Scheibe kostet ein bis zwei Stücke). Die Bogenhöhe einer so kurzen
  * Sehne bleibt auch in engen Biegungen unter einem halben Pixel; in großen Bildern bleibt jede Scheibe.
  */
-const SCHEIBE_MINDESTENS = 4;
+const SCHEIBE_MINDESTENS = 8;
 
 /** Indizes der Scheibengrenzen, die bei `sk` Zielpixeln je Bildpixel bleiben (erste und letzte immer). */
 export function ausgeduennt(Q: readonly (readonly [Punkt, Punkt])[], sk: number): number[] {
@@ -548,9 +549,6 @@ function unterlagenZeichnen(ctx: CanvasRenderingContext2D, unter: readonly Unter
   ctx.restore();
 }
 
-/** Schatten wie `Papierschatten` (Zielpixel des Kontexts). */
-interface Schatten { farbe: string; weich: number; dx: number; dy: number }
-
 /** Eine Haut, die auf eine Ebene kommt, samt Unterlagen (Rückenkamm), die mit ihr den Schatten werfen. */
 export interface Hautauftrag {
   haut: Hautbild;
@@ -560,6 +558,7 @@ export interface Hautauftrag {
 /** Eine fertige Hautebene: Ausschnitt `sx, sy, b, h` der Sammelleinwand, der an `x0, y0` des Kontexts (Pixel) gehört. */
 export interface Hautebene {
   leinwand: HTMLCanvasElement;
+  schatten: Hautschatten;
   sx: number;
   sy: number;
   b: number;
@@ -568,11 +567,8 @@ export interface Hautebene {
   y0: number;
 }
 
-/** Abstand (Pixel) zwischen den Ausschnitten der Sammelleinwand. */
-const FUGE = 2;
-
-/** Sammelleinwand je Figur (Schlüssel vom Aufrufer), jedes Bild neu belegt. */
-const sammlungen = new WeakMap<object, HTMLCanvasElement>();
+/** Sammelleinwand und Schatten je Figur (Schlüssel vom Aufrufer), jedes Bild neu belegt. */
+const sammlungen = new WeakMap<object, { leinwand: HTMLCanvasElement; schatten: Hautschatten }>();
 
 /** Abbildung Welt → Pixel des Kontexts aus `V` (vor dessen eigener Transformation, wie in `zeichneFigur`). */
 function zuPixeln(ctx: CanvasRenderingContext2D, V: Mat): Mat {
@@ -599,33 +595,32 @@ function pixelGrenzen(ctx: CanvasRenderingContext2D, a: Hautauftrag, lage: Hautl
 /**
  * Zeichnet alle Häute einer Figur in einer Stellung auf eine gemeinsame Leinwand (`schluessel`: eine je Figur), jede in
  * ihren eigenen Ausschnitt in Zielpixeln; gesetzt werden sie danach einzeln mit `hautebeneSetzen`, jede an ihrer Stelle
- * der Zeichenreihenfolge und mit ihrem eigenen Schatten. Eine Leinwand statt einer je Haut (L5, Leistung): Firefox
- * rechnet den Schatten einer Leinwand, die sich seit dem letzten Setzen geändert hat, teuer neu – je geänderter
- * Leinwand, nicht je Fläche; mit einer Leinwand je Haut fiel die Bildrate im Feldrennen von 60 auf 35 Bilder/s.
+ * der Zeichenreihenfolge und mit ihrem eigenen Schatten. Eine Leinwand statt einer je Haut: So entstehen auch alle
+ * Schatten in einem Zug.
  */
 export function hautebenenVorbereiten(
-  ctx: CanvasRenderingContext2D, schluessel: object, auftraege: readonly Hautauftrag[], l: Loesung, V: Mat, weltZuBild: Mat,
+  ctx: CanvasRenderingContext2D, schluessel: object, auftraege: readonly Hautauftrag[], l: Loesung, V: Mat, weltZuBild: Mat, schatten: Papierschatten,
 ): (Hautebene | null)[] {
   const P = zuPixeln(ctx, V);
   const lagen = auftraege.map((a) => hautlage(a.haut, l, P, weltZuBild));
   const grenzen = auftraege.map((a, k) => pixelGrenzen(ctx, a, lagen[k]!));
+  // Um jeden Ausschnitt bleibt Platz für seinen Schatten
+  const rand = schattenRand(schatten);
   // Regale: nebeneinander bis zur Breite des Kontexts (bzw. der breitesten Ebene), dann eine neue Reihe
   const reihe = Math.max(ctx.canvas.width, ...grenzen.map((g) => g?.b ?? 0));
   const lage: { sx: number; sy: number }[] = [];
-  let x = 0, y = 0, hoehe = 0, breite = 0;
+  let x = rand, y = rand, hoehe = 0, breite = 0;
   for (const g of grenzen) {
     if (!g) { lage.push({ sx: 0, sy: 0 }); continue; }
-    if (x > 0 && x + g.b > reihe) { x = 0; y += hoehe + FUGE; hoehe = 0; }
+    if (x > rand && x + g.b > reihe) { x = rand; y += hoehe + 2 * rand; hoehe = 0; }
     lage.push({ sx: x, sy: y });
-    x += g.b + FUGE; hoehe = Math.max(hoehe, g.h); breite = Math.max(breite, x);
+    breite = Math.max(breite, x + g.b + rand); x += g.b + 2 * rand; hoehe = Math.max(hoehe, g.h);
   }
-  const gesamtH = y + hoehe;
+  const gesamtH = y + hoehe + rand;
   if (breite === 0) return grenzen.map(() => null);
-  let leinwand = sammlungen.get(schluessel);
-  if (!leinwand) {
-    leinwand = document.createElement('canvas');
-    sammlungen.set(schluessel, leinwand);
-  }
+  let sammlung = sammlungen.get(schluessel);
+  if (!sammlung) sammlungen.set(schluessel, (sammlung = { leinwand: document.createElement('canvas'), schatten: new Hautschatten() }));
+  const { leinwand, schatten: hautschatten } = sammlung;
   if (leinwand.width < breite || leinwand.height < gesamtH) {
     leinwand.width = Math.max(leinwand.width, breite);
     leinwand.height = Math.max(leinwand.height, gesamtH);
@@ -633,7 +628,7 @@ export function hautebenenVorbereiten(
   const ectx = leinwand.getContext('2d')!;
   ectx.setTransform(1, 0, 0, 1, 0, 0);
   ectx.clearRect(0, 0, breite, gesamtH);
-  return auftraege.map((a, k) => {
+  const ebenen = auftraege.map((a, k) => {
     const g = grenzen[k], o = lage[k]!;
     if (!g) return null;
     const versatz: Punkt = [g.x0 - o.sx, g.y0 - o.sy];
@@ -646,18 +641,17 @@ export function hautebenenVorbereiten(
     unterlagenZeichnen(ectx, a.unter, P, versatz);
     hautZeichnen(ectx, lagen[k]!, versatz, true);
     ectx.restore();
-    return { leinwand, sx: o.sx, sy: o.sy, ...g };
+    return { leinwand, schatten: hautschatten, sx: o.sx, sy: o.sy, ...g };
   });
+  hautschatten.aufnehmen(leinwand, breite, gesamtH, schatten);
+  return ebenen;
 }
 
 /** Setzt eine vorbereitete Hautebene in einem Zug mit Schatten – sonst fiele jede Scheibe auf ihre Nachbarn. */
-export function hautebeneSetzen(ctx: CanvasRenderingContext2D, e: Hautebene, schatten: Schatten): void {
+export function hautebeneSetzen(ctx: CanvasRenderingContext2D, e: Hautebene, schatten: Papierschatten): void {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.shadowColor = schatten.farbe;
-  ctx.shadowBlur = schatten.weich;
-  ctx.shadowOffsetX = schatten.dx;
-  ctx.shadowOffsetY = schatten.dy;
+  e.schatten.setzen(ctx, e, schatten);
   ctx.drawImage(e.leinwand, e.sx, e.sy, e.b, e.h, e.x0, e.y0, e.b, e.h);
   ctx.restore();
 }

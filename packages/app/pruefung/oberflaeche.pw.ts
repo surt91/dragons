@@ -14,6 +14,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { ERWARTET, FENSTER, type Erwartet, type Optionen } from './oberflaeche/fenster.ts';
 import { KONTRAST_GRENZE, type Kontrastzeile, type Textzeile, kontrastInDerSeite } from './oberflaeche/kontrast.ts';
+import { bereitFuerFoto } from './bereit.ts';
 import { MIT_TEXT, OHNE_TEXT, PRUEFEN } from './oberflaeche/messen.ts';
 import { Spieler, abfragen } from './spieler.ts';
 import { BASIS, ERGEBNIS } from './umgebung.ts';
@@ -45,41 +46,6 @@ test.use({ konsoleIgnorieren: /Download the Svelte|GPU stall|WebGL/, trace: 'off
 
 /** Element am Ende des Pfads eines Befunds (Tag), für den Abgleich mit ERWARTET. */
 const endTag = (v: Befund): string | undefined => (v.el ?? v.textPfad ?? '').split(' > ').at(-1)?.split(/[.:\s]/)[0];
-
-/**
- * Wartet, bis die Seite für ein Foto steht: Schriften und Bilder geladen, keine Drachenbilder mehr in Arbeit, alle
- * Hotspots der Bühne bereit (`data-bereit`) und die Lage (Höhe der Seite und des Fensters, Zahl der Elemente) über
- * zwei Prüfungen gleich. Liefert `null`, wenn das innerhalb der Zeitgrenze gelang, sonst was zuletzt fehlte.
- */
-async function bereitFuerFoto(s: Spieler, ms = 20000): Promise<string | null> {
-  let vorher: string | null = null;
-  let gleich = 0;
-  let fehlt = '';
-  const ok = await abfragen(async () => {
-    await s.ruhe();
-    const z = await s.page.evaluate(() => {
-      const f = document.querySelector('[data-fensterschicht]');
-      const offen = {
-        schriften: document.fonts.status === 'loaded' ? 0 : 1,
-        bilder: [...document.images].filter((i) => !i.complete).length,
-        gemalt: document.querySelectorAll('[data-bild="laedt"]').length,
-        beschaeftigt: document.querySelectorAll('[aria-busy=true]').length,
-        buehne: ((document.querySelector('[data-bereit]') as HTMLElement | null)?.dataset['bereit'] ?? 'ja') === 'ja' ? 0 : 1,
-      };
-      return {
-        offen,
-        zeichen: [document.documentElement.scrollHeight, f?.getBoundingClientRect().height ?? 0, f?.querySelectorAll('*').length ?? 0, f?.textContent?.length ?? 0].join(':'),
-      };
-    });
-    const fertig = Object.values(z.offen).every((n) => n === 0);
-    fehlt = fertig ? (z.zeichen === vorher ? '' : `Lage wechselt (${vorher} → ${z.zeichen})`)
-      : Object.entries(z.offen).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ');
-    gleich = fertig && z.zeichen === vorher ? gleich + 1 : 0;
-    vorher = z.zeichen;
-    return gleich >= 2;
-  }, s.ms(ms));
-  return ok ? null : fehlt;
-}
 
 /** Bildlauf eines scrollenden Bereichs steht (weiches Scrollen nach dem Mausrad): zwei gleiche Lagen nacheinander. */
 async function bildlaufSteht(s: Spieler, selektor: string): Promise<boolean> {

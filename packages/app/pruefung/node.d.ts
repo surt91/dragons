@@ -7,6 +7,7 @@ declare module 'node:fs' {
   export function readFileSync(pfad: string, kodierung: 'base64'): string;
   export function writeFileSync(pfad: string, inhalt: string): void;
   export function mkdirSync(pfad: string, optionen?: { readonly recursive?: boolean }): void;
+  export function rmSync(pfad: string, optionen?: { recursive?: boolean; force?: boolean }): void;
 }
 
 declare module 'node:path' {

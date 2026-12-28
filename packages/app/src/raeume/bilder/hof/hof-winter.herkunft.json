@@ -112,5 +112,70 @@
   },
   "stem_erweitert": "spiegel-s4",
   "geliefert_erweitert": "2026-11-14 15:05",
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "a2d246a2",
+    "geliefert": "2026-12-28",
+    "stellen": [
+      {
+        "stelle": "baumschatten-winter",
+        "seed": 1,
+        "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+        "prompt": "Repair the shadow of the small tree: on its right side the shadow ends in a blurry airbrushed smudge with a straight edge. Let the shadow end there in a natural soft-edged oval made of the same fine slanted pen hatching, and draw the snow beside and below it with the same fine strokes and texture as all around, without any blurry or empty patch. Keep the tree, all other lines, colours and tones 100% identical in the exact same position. Add nothing new, no text. Same hand as the rest of the picture: warm brown ink linework, fine hatching, transparent watercolour on cream paper.",
+        "ausschnitt": [
+          736,
+          680,
+          1024,
+          896
+        ],
+        "dauer": 8.1,
+        "umriss": [
+          [
+            [
+              880,
+              735
+            ],
+            [
+              960,
+              735
+            ],
+            [
+              960,
+              892
+            ],
+            [
+              846,
+              892
+            ],
+            [
+              836,
+              830
+            ],
+            [
+              858,
+              790
+            ]
+          ]
+        ],
+        "ausgleich": {
+          "massstab_x": 0.996,
+          "massstab_y": 0.9993,
+          "matrix": [
+            [
+              0.99599,
+              0.00237,
+              0.03388
+            ],
+            [
+              0.00058,
+              0.99932,
+              0.14272
+            ]
+          ]
+        },
+        "saum": 3.9
+      }
+    ]
+  }
 }

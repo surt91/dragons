@@ -20,5 +20,14 @@
     }
   ],
   "skalierung": 1.0,
-  "flicken": []
+  "flicken": [],
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "a2d246a2",
+    "geliefert": "2026-12-28",
+    "stellen": [],
+    "raender": {
+      "links": 8
+    }
+  }
 }

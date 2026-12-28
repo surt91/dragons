@@ -16,5 +16,65 @@
     1000
   ],
   "prompt": "Abgeleitet aus glocke-sichtung (Nano Banana, 2026-12-24): Bereich des Skelettdrachen durch die Zeichnung der früheren Fassung ohne ihn ersetzt, Farbe und Licht vom Rand her angeglichen.",
-  "entscheidung": "Auftraggeber 2026-12-07 (L7)"
+  "entscheidung": "Auftraggeber 2026-12-07 (L7)",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "a2d246a2",
+    "geliefert": "2026-12-28",
+    "stellen": [
+      {
+        "stelle": "ruinenhimmel",
+        "seed": null,
+        "modell": null,
+        "verfahren": "ruinenhimmel",
+        "ausschnitt": [
+          600,
+          0,
+          1440,
+          336
+        ],
+        "umriss": [
+          [
+            [
+              1012,
+              40
+            ],
+            [
+              1240,
+              40
+            ],
+            [
+              1400,
+              120
+            ],
+            [
+              1400,
+              170
+            ],
+            [
+              1378,
+              240
+            ],
+            [
+              1400,
+              262
+            ],
+            [
+              1400,
+              330
+            ],
+            [
+              1060,
+              330
+            ],
+            [
+              1016,
+              330
+            ]
+          ]
+        ],
+        "saum": 9.1
+      }
+    ]
+  }
 }

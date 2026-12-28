@@ -53,8 +53,8 @@
   },
   "ausgebessert": {
     "werkzeug": "werkzeuge/raeume/ausbessern.py",
-    "vorlage_revision": "23527f27",
-    "geliefert": "2026-12-27",
+    "vorlage_revision": "a2d246a2",
+    "geliefert": "2026-12-28",
     "stellen": [
       {
         "stelle": "boden-3",
@@ -178,6 +178,10 @@
         "ausgleich": null,
         "saum": 7.1
       }
-    ]
+    ],
+    "raender": {
+      "rechts": 9,
+      "unten": 4
+    }
   }
 }

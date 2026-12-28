@@ -10,5 +10,14 @@
     2560,
     2600
   ],
-  "prompt": "Image 1 shows the right end of a village market square in autumn (golden-orange and rust-brown autumn trees, warm autumn light, fallen leaves on the cobblestones) with a plain grey area on the right. Image 2 shows the exact same village square already extended with the finished general store and the painter's studio house beside it, but in summer. Paint the complete scene of Image 2 in the exact autumn season, colours and light of Image 1: keep every building, roof, window, door, cobblestone and position from Image 2 identical, keep the left part identical to Image 1, and turn the trees behind the painter's studio into golden-orange and ochre autumn foliage with a few fallen leaves on the cobblestones and warm autumn sunlight. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything."
+  "prompt": "Image 1 shows the right end of a village market square in autumn (golden-orange and rust-brown autumn trees, warm autumn light, fallen leaves on the cobblestones) with a plain grey area on the right. Image 2 shows the exact same village square already extended with the finished general store and the painter's studio house beside it, but in summer. Paint the complete scene of Image 2 in the exact autumn season, colours and light of Image 1: keep every building, roof, window, door, cobblestone and position from Image 2 identical, keep the left part identical to Image 1, and turn the trees behind the painter's studio into golden-orange and ochre autumn foliage with a few fallen leaves on the cobblestones and warm autumn sunlight. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "a2d246a2",
+    "geliefert": "2026-12-28",
+    "stellen": [],
+    "raender": {
+      "unten": 9
+    }
+  }
 }

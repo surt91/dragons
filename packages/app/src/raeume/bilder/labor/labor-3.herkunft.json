@@ -112,5 +112,16 @@
   },
   "stem_erweitert": "grau-s4",
   "geliefert_erweitert": "2026-11-15 00:09",
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "a2d246a2",
+    "geliefert": "2026-12-28",
+    "stellen": [],
+    "raender": {
+      "links": 6,
+      "rechts": 17,
+      "unten": 7
+    }
+  }
 }

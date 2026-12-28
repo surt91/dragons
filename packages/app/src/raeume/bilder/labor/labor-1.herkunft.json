@@ -112,8 +112,8 @@
   "geliefert_erweitert": "2026-11-15 00:09",
   "ausgebessert": {
     "werkzeug": "werkzeuge/raeume/ausbessern.py",
-    "vorlage_revision": "23527f27",
-    "geliefert": "2026-12-27",
+    "vorlage_revision": "a2d246a2",
+    "geliefert": "2026-12-28",
     "stellen": [
       {
         "stelle": "labor-pfosten",
@@ -188,6 +188,9 @@
         ],
         "saum": 15.7
       }
-    ]
+    ],
+    "raender": {
+      "unten": 5
+    }
   }
 }

@@ -111,5 +111,16 @@
     "urteil": "ansehen"
   },
   "stem_erweitert": "grau-s5",
-  "geliefert_erweitert": "2026-11-15 00:09"
+  "geliefert_erweitert": "2026-11-15 00:09",
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "a2d246a2",
+    "geliefert": "2026-12-28",
+    "stellen": [],
+    "raender": {
+      "links": 5,
+      "rechts": 8,
+      "unten": 7
+    }
+  }
 }

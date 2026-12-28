@@ -81,7 +81,7 @@
   let aktiv = $state.raw<Aktiv | null>(null);
   let richtung = $state<-1 | 0 | 1>(0);
   let blende = $state(false);
-  let warteAufFiguren = $state(false);
+  let warteAufRaum = $state(false);
   let zeigeLadehinweis = $state(false);
   /** Verzögerung vor dem Ladehinweis (ms): schnelle Raumwechsel aus dem Cache bleiben ohne Hinweis. */
   const LADEHINWEIS_VERZUG_MS = 300;
@@ -93,8 +93,11 @@
   const lageSchluessel = (id: string, raumOrt = ort): string => `${raumOrt}|${id}`;
   const figurenIds = $derived(szene.objekte.filter((o) => o.art === 'drache' || o.art === 'ei').map((o) => o.id));
   const fertigeFiguren = $derived(figurenIds.filter((id) => lageSchluessel(id) in lagen).length);
-  const figurenBereit = $derived(fertigeFiguren >= figurenIds.length);
-  const ladeProzent = $derived(figurenIds.length > 0 ? Math.max(0, Math.min(100, Math.round((fertigeFiguren / figurenIds.length) * 100))) : 100);
+  /** Raumvariante, deren Hintergrund geladen ist. */
+  let hintergrundBereitFuer = $state<string | null>(null);
+  const hintergrundBereit = $derived(hintergrundBereitFuer === szene.variante.id);
+  const raumBereit = $derived(hintergrundBereit && fertigeFiguren >= figurenIds.length);
+  const ladeProzent = $derived(Math.min(100, Math.round(((fertigeFiguren + (hintergrundBereit ? 1 : 0)) / (figurenIds.length + 1)) * 100)));
 
   /**
    * Blick beim Betreten: Räume ohne Panorama mittig; im Panorama `?blick=` (0 … 1, nur der erste Raum), sonst der
@@ -134,7 +137,7 @@
     return blickFuer(start, r.x0, r.x1, szene.breite, 0);
   }
 
-  // Raumwechsel: Blick zurücksetzen, Blende halten, bis alle Figuren der Szene ihr Standbild gemeldet haben
+  // Raumwechsel: Blick zurücksetzen, Blende halten, bis der Hintergrund da ist und alle Figuren ihr Standbild gemeldet haben
   let blendeLauf = 0;
   $effect(() => {
     void ort;
@@ -153,13 +156,12 @@
         blendeLauf++;
         const lauf = blendeLauf;
         const reduziert = bewegungReduziert();
-        const hatFiguren = figurenIds.length > 0;
         zeigeLadehinweis = false;
-        if (hatFiguren && !figurenBereit) {
-          warteAufFiguren = true;
+        if (!raumBereit) {
+          warteAufRaum = true;
           blende = true;
         } else {
-          warteAufFiguren = false;
+          warteAufRaum = false;
           if (!reduziert) {
             blende = true;
             requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -173,12 +175,12 @@
     });
   });
 
-  // Wartet die Raumblende auf Figuren, gibt sie frei, sobald alle Standbilder da sind; dauert es länger, erscheint der Ladehinweis
+  // Wartet die Raumblende, gibt sie frei, sobald Hintergrund und Standbilder da sind; dauert es länger, erscheint der Ladehinweis
   $effect(() => {
-    if (!warteAufFiguren) return;
+    if (!warteAufRaum) return;
     const lauf = blendeLauf;
-    if (figurenBereit) {
-      warteAufFiguren = false;
+    if (raumBereit) {
+      warteAufRaum = false;
       if (bewegungReduziert()) {
         blende = false;
         zeigeLadehinweis = false;
@@ -196,11 +198,11 @@
       return;
     }
     const hinweis = setTimeout(() => {
-      if (blendeLauf === lauf && warteAufFiguren) zeigeLadehinweis = true;
+      if (blendeLauf === lauf && warteAufRaum) zeigeLadehinweis = true;
     }, LADEHINWEIS_VERZUG_MS);
     const frist = setTimeout(() => {
-      if (blendeLauf === lauf && warteAufFiguren) {
-        warteAufFiguren = false;
+      if (blendeLauf === lauf && warteAufRaum) {
+        warteAufRaum = false;
         blende = false;
         setTimeout(() => {
           if (blendeLauf === lauf) zeigeLadehinweis = false;
@@ -484,7 +486,10 @@
   onclick={klicken}
 >
   <div class="welt" data-buehne-welt style:width="{szene.breite}px" style:--welt-breite="{szene.breite}px" style:transform="translateX({-blick}px)">
-    <div class="ebene hintergrund" aria-hidden="true" style:left="{-reserveLinks}px"><Hintergrund bild={szene.hintergrund} /></div>
+    <div class="ebene hintergrund" aria-hidden="true" style:left="{-reserveLinks}px">
+      <!-- Je Raum und Stufe neu: Ein <img> zeigt sonst das Bild des vorigen Raums, bis das neue geladen ist -->
+      {#key szene.variante.id}<Hintergrund bild={szene.hintergrund} onbereit={() => (hintergrundBereitFuer = szene.variante.id)} />{/key}
+    </div>
 
     <div class="ebene szene" aria-hidden="true">
       {#each szene.objekte as o (o.id)}
@@ -586,7 +591,7 @@
               {dichte}
               aktiv={istAktiv('objekt', o.id)}
               {ruht}
-              bewegungFrei={!warteAufFiguren}
+              bewegungFrei={!warteAufRaum}
               onlage={(id, lage) => lageMelden(figurOrt, id, lage)}
             />
           {/key}
@@ -594,7 +599,7 @@
       {/each}
       {#each szene.masken as m, i (i)}
         <div class="maske" style:width="{szene.breite}px" style:z-index={maskenEbene(m)} style:clip-path={polygonCss(m)}>
-          <div class="maske-bild" style:left="{-reserveLinks}px"><Hintergrund bild={szene.hintergrund} /></div>
+          <div class="maske-bild" style:left="{-reserveLinks}px">{#key szene.variante.id}<Hintergrund bild={szene.hintergrund} />{/key}</div>
         </div>
       {/each}
     </div>
@@ -728,7 +733,7 @@
   {#if szene.platzhalter}
     <div class="platzhalter-schild" data-buehne-platzhalter aria-hidden="true">Platzhalter · {szene.platzhalter}</div>
   {/if}
-  <div class="blende" class:an={blende} data-buehne-laden={warteAufFiguren ? '' : undefined} aria-hidden={!zeigeLadehinweis}>
+  <div class="blende" class:an={blende} data-buehne-laden={warteAufRaum ? '' : undefined} aria-hidden={!zeigeLadehinweis}>
     {#if zeigeLadehinweis}
       <div class="blende-ladehinweis" role="status" aria-live="polite">
         <p class="blende-ladetitel">{szene.titel}</p>

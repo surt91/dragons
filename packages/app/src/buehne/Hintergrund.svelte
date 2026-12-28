@@ -1,5 +1,6 @@
 <!--
   Hintergrund eines Raums: ein Bild oder eine Folge von Kacheln (Ausschnitte, Panorama), in Bühnenpixeln.
+  `onbereit` meldet, sobald alle Bilder da (oder gescheitert) sind.
   Wird auch für die Prioritätsmasken verwendet (derselbe Hintergrund, über die Figuren gelegt und zugeschnitten).
 
   Kacheln überlappen: Jede Kachel außer der letzten reicht `UEBERLAPPUNG` Bühnenpixel unter ihre rechte Nachbarin (ihr
@@ -15,9 +16,11 @@
 
   interface Props {
     bild: HintergrundBild;
+    onbereit?: () => void;
   }
 
-  let { bild }: Props = $props();
+  let { bild, onbereit }: Props = $props();
+  const bilder = $state<(HTMLImageElement | null)[]>([]);
   const UEBERLAPPUNG = 2;
   const lagen = $derived(
     kachelLagen(bild).map((k0, i, alle) => {
@@ -28,11 +31,17 @@
       return { ...k, url: atelierDeko.urlFuer(k.bild) ?? scharfeBildUrl(k.bild), b: e.breite * fx, h: e.hoehe * fy, links: -k.ausschnitt[0] * fx, oben: -k.ausschnitt[1] * fy };
     }),
   );
+
+  // `complete` gilt auch für ein gescheitertes Bild; aus dem Speicher ist es schon beim Einhängen da
+  function pruefe(): void {
+    if (lagen.every((_, i) => bilder[i]?.complete)) onbereit?.();
+  }
+  $effect(pruefe);
 </script>
 
 {#each lagen as k, i (i)}
   <div class="kachel" data-kachel={i} style:left="{k.x}px" style:width="{k.breite}px" style:height="{k.hoehe}px">
-    <img src={k.url} alt="" draggable="false" style:width="{k.b}px" style:height="{k.h}px" style:left="{k.links}px" style:top="{k.oben}px" style:filter={k.filter} />
+    <img bind:this={bilder[i]} onload={pruefe} onerror={pruefe} src={k.url} alt="" draggable="false" style:width="{k.b}px" style:height="{k.h}px" style:left="{k.links}px" style:top="{k.oben}px" style:filter={k.filter} />
   </div>
 {/each}
 

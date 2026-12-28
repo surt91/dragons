@@ -14,11 +14,12 @@ Bisher passte das Spiel ab 1280 × 720 und brauchte eine Maus. Auf dem Tablet li
 2. **Dieselbe Oberfläche, kein zweites Layout.** Alles Eigene hängt an `(hover: none) and (pointer: coarse)`. Mit der Maus ändert sich nichts.
 3. **Die Grundgröße schrumpft mit**, höchstens auf 14 px (`grundlagen.css`). Wer es größer braucht, hat „große Schrift“.
 4. **Die Leiste bleibt eine Zeile** und nennt jeden Ort beim Namen. Mit großer Schrift dürfen es zwei werden.
-5. **Im Raum:** Tippen trifft, was unter dem Finger liegt, mit etwas Umkreis für kleine Dinge. Wischen schiebt den Blick.
+5. **Im Raum:** Tippen trifft, was unter dem Finger liegt, mit etwas Umkreis für kleine Dinge. Wischen schiebt den Blick. Während des Wischens hält die Bühne die Geste fest (`preventDefault` auf `touchmove`), sonst verschluckt Chromium das nächste Tippen.
 6. **Zielschießen:** Der Finger im Bild zielt nur, geladen wird am Knopf. Er kann nicht schweben, lüde also schon beim Zielen, und er verdeckt das Ziel.
 7. **Bedienhinweise in zwei Fassungen** (`nur-tasten`, `nur-finger`), zu sehen ist immer eine.
+8. **Tippflächen sind mindestens etwa 32 px hoch.** Kleine Zeichen bekommen `tippflaeche`, Verweise im Text `tippzeile` (`bausteine.css`): größere Fläche, gleiches Bild.
 
 ## Folgen
 
-- Tests: `pruefung/tablet.pw.ts` (echte Berührungen, Leiste in vier Größen).
-- Geprüft ist bisher nur in Chromium mit nachgestellten Berührungen. Was ein echtes Gerät zeigen muss, steht in den [Beobachtungen](../beobachtungen/oberflaeche-und-texte.md#tablet).
+- Tests: `pruefung/tablet.pw.ts` (Berührungen über das Chromium-Protokoll: Räume, jedes Minispiel, Ziehen in Trophäenzimmer und Fotomodus, Leiste in vier Größen).
+- Alle Fenster wurden bei 1024 × 680 einmal mit normaler und großer Schrift angesehen. Geprüft ist bisher nur in Chromium mit nachgestellten Berührungen. Was ein echtes Gerät zeigen muss, steht in den [Beobachtungen](../beobachtungen/oberflaeche-und-texte.md#tablet).

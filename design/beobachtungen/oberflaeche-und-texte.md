@@ -44,4 +44,5 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 | Nichts davon lief auf einem echten Gerät: Größe der Tippflächen, Schrift bei 14 px, Ruckeln beim Wischen, langes Drücken in Safari auf dem iPad | ADR 0064, 2026-12-28 | offen | im Heimnetz über `app-netz` öffnen, Räume, Rennen, Zielschießen und Echtzeit-Kampf spielen |
 | Beim Wischen gleitet der Raum nicht nach, er steht mit dem Finger | ADR 0064, 2026-12-28 | beobachten | auslaufen lassen, falls es sich zäh anfühlt |
 | Was in der Statuszeile nur beim Überfahren steht, sieht ein Finger nicht; dafür gibt es das Auge (alle Hotspots) | ADR 0064, 2026-12-28 | beobachten | im Spieltest fragen, ob jemand etwas nicht gefunden hat |
-| Zwei Spieler im Echtzeit-Kampf an einem Tablet: beide Knopfkreuze sind da, zugleich gedrückt nicht geprüft | ADR 0064, 2026-12-28 | offen | auf dem Gerät zu zweit spielen |
+| Zwei Spieler im Echtzeit-Kampf an einem Tablet: zwei Finger zugleich wirken (Test), ob beide bequem daran Platz haben, ist offen | ADR 0064, 2026-12-28 | offen | auf dem Gerät zu zweit spielen |
+| Große Schrift bei 1024 × 680: alles erreichbar, aber viel Scrollen, weil die Leiste zwei Zeilen braucht; lange Drachennamen sind im Bänderkampf gekürzt | Durchsicht aller Fenster, 2026-12-28 | beobachten | Leiste auch dort einzeilig (Zeichen ohne Namen), falls es stört |

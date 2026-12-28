@@ -155,7 +155,7 @@ export class Spieler {
 
   /** Sichtbares, benutzbares Element (CSS-Selektor, optional mit Text); erscheint es nicht innerhalb `ms`, `null`. */
   private async finde(selektor: string, text: string | null, ms: number): Promise<Locator | null> {
-    let l = this.page.locator(`${selektor}:not(:disabled)`).filter({ visible: true });
+    let l = this.page.locator(`${selektor}:not(:disabled, [aria-disabled='true'])`).filter({ visible: true });
     if (text !== null) l = l.filter({ hasText: regex(text) });
     try {
       await l.first().waitFor({ state: 'visible', timeout: this.ms(ms) });

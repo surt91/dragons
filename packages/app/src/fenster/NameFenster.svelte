@@ -41,6 +41,7 @@
         <!-- svelte-ignore a11y_autofocus -->
         <input type="text" bind:value={name} maxlength="20" autocomplete="off" autofocus />
       </label>
+      <p class="klein namensgrund" role="status" data-name-grund>{name.trim() ? grund ?? '' : ''}</p>
       {#if vorschlaege.length}
         <p class="reihe klein">Vorschläge: {#each vorschlaege as v (v)}<button type="button" class="knopf leise klein" onclick={() => (name = v)}>{v}</button>{/each}</p>
       {/if}
@@ -58,5 +59,11 @@
     grid-template-columns: auto 1fr;
     gap: 1rem;
     align-items: center;
+  }
+  /* Der Platz bleibt frei, damit beim Tippen nichts springt */
+  .namensgrund {
+    min-height: 1lh;
+    margin: 0.2rem 0 0;
+    color: var(--rote-tinte);
   }
 </style>

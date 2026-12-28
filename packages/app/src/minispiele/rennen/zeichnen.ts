@@ -11,7 +11,7 @@ import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
 import { type EbenenSatz, type Linien, type Luftstrich, type SatzJeKlasse, ebenenBilder, kachelEbenen, satzBilder, zeichneStreckenStuecke } from './ebenen.ts';
 import { type Luftlinie, type ThermikFarben, linienDer, zeichneThermik } from './thermik.ts';
 import { kulissenBild, ladeKulisse } from '../kulissenbild.ts';
-import { schriftImBild } from '../schrift.ts';
+import { lesbareGroesse, schriftImBild } from '../schrift.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 export const BREITE = 960;
@@ -482,7 +482,9 @@ function zeichneFeldgegner(ctx: CanvasRenderingContext2D, g: FeldgegnerBild, kam
     ctx.fill();
   }
   // Kompaktes Namensfähnchen über dem Gegner
-  ctx.font = schriftImBild('schild', 11);
+  const schrift = lesbareGroesse(11);
+  const hoehe = schrift + 5;
+  ctx.font = schriftImBild('schild', schrift);
   const breite = ctx.measureText(g.name).width + 10;
   const fx = gx - breite / 2;
   const fy = gy - 54 * skala;
@@ -490,13 +492,13 @@ function zeichneFeldgegner(ctx: CanvasRenderingContext2D, g: FeldgegnerBild, kam
   ctx.strokeStyle = 'rgba(74, 50, 28, 0.35)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.roundRect(fx, fy - 14, breite, 16, 4);
+  ctx.roundRect(fx, fy + 2 - hoehe, breite, hoehe, 4);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#4a321c';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(g.name, gx, fy - 6);
+  ctx.fillText(g.name, gx, fy + 2 - hoehe / 2);
   ctx.restore();
 }
 

@@ -470,4 +470,58 @@
     letter-spacing: 0;
     white-space: nowrap;
   }
+  /* Smartphone quer (ADR 0065): Die Kommandos liegen als Viererblock unter dem rechten Daumen; zu zweit hat jeder seinen
+     Block auf seiner Seite des Bilds. Zum Gegner hin liegt weiter „vor“. */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    :global(.spielbuehne.fuellend:has([data-kreuz])) {
+      --kreuz-breite: 12.2rem;
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--kreuz-breite);
+    }
+    :global(.spielbuehne.fuellend:has([data-kreuz='gegner'])) {
+      grid-template-columns: var(--kreuz-breite) minmax(0, 1fr) var(--kreuz-breite);
+    }
+    :global(.spielbuehne.fuellend:has([data-kreuz='gegner']) > .spielbuehne-mitte) {
+      grid-area: 2 / 2;
+    }
+    :global(.spielbuehne.fuellend:has([data-kreuz='gegner']) > .band-unten) {
+      display: contents;
+    }
+    .steuerung.voll {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steuerung.voll.zwei {
+      display: contents;
+    }
+    /* Was geschah, steht als Zettel im Bild; für den Satz dazu ist neben den Kommandos kein Platz */
+    .steuerung.voll .bericht {
+      display: none;
+    }
+    .kreuz,
+    .kreuz.gespiegelt {
+      grid-template: 'auge auge' auto 'odem vorstoss' 5.4rem 'ausweichen abwehr' 5.4rem / minmax(0, 1fr) minmax(0, 1fr);
+      align-content: end;
+    }
+    .kreuz.gespiegelt {
+      grid-template-areas: 'auge auge' 'vorstoss odem' 'abwehr ausweichen';
+    }
+    .kreuz button {
+      align-content: center;
+      border-inline-width: 6px;
+      padding: 0;
+      font-size: 0.93rem;
+    }
+    .zwei .kreuz {
+      padding: var(--a2);
+      background: var(--papier-hell);
+    }
+    .zwei [data-kreuz='eigen'] {
+      grid-area: 2 / 1;
+    }
+    .zwei [data-kreuz='gegner'] {
+      grid-area: 2 / 3;
+    }
+    .kopf {
+      gap: var(--a3);
+    }
+  }
 </style>

@@ -9,6 +9,8 @@
  * Keine der Schriften hat ✓, ✗ oder ♥, IM Fell English auch kein Minus (−): Zeichen malen, Werte mit Minus als `anzeige`.
  */
 
+import { aufTelefon } from '../lib/geraet.ts';
+
 /** Dieselben Familien wie `--schrift-titel` und `--schrift-text` in stil/grundlagen.css; die Leinwand kennt kein `var()`. */
 export const TITEL = "'Ziffern', 'IM Fell English', 'P052', 'Palatino Linotype', Georgia, serif";
 export const TEXT = "'EB Garamond', 'P052', 'Palatino Linotype', Georgia, serif";
@@ -34,6 +36,12 @@ const KLEIN_GEWICHT = 700;
 
 /** Die Schriften der Oberfläche wirken kleiner als Atkinson (wie `--groesse-text` in grundlagen.css) und werden so viel größer gesetzt. */
 const AUSGLEICH = 1.1;
+
+/** Auf dem Smartphone ist eine Einheit nur gut ein halber Bildschirmpunkt (ADR 0065). */
+const KLEINSTE_AUF_TELEFON = 18;
+
+/** Größe einer kleinen Beschriftung, für deren Schild Platz zum Wachsen ist: Auf dem Smartphone bleibt sie lesbar. */
+export const lesbareGroesse = (groesse: number): number => (aufTelefon() ? Math.max(groesse, KLEINSTE_AUF_TELEFON) : groesse);
 
 /**
  * Angabe für `ctx.font`. `groesse` ist die Größe in Einheiten der Leinwand, gemessen an Atkinson. Schrumpft eine

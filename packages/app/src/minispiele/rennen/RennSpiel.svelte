@@ -572,4 +572,31 @@
   .tipp {
     margin: 0;
   }
+  /* Smartphone quer (ADR 0065) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .anzeigen,
+    .werte {
+      flex-wrap: nowrap;
+      gap: var(--a2);
+    }
+    .energiebalken {
+      width: 3.5rem;
+    }
+    .anzeigename {
+      font-size: 0;
+    }
+    .anzeigename :global(svg) {
+      font-size: 1rem;
+    }
+    .uhr {
+      min-width: 5.6rem;
+    }
+    .steuerung {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steuerung .knopf {
+      min-height: 4rem;
+    }
+  }
 </style>

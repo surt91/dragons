@@ -844,4 +844,45 @@
   .cut-liste li.raus {
     opacity: 0.68;
   }
+  /* Smartphone quer (ADR 0065) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .kopfzeile {
+      flex-wrap: nowrap;
+    }
+    .richter,
+    .vorlieben {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .stand {
+      flex-wrap: nowrap;
+    }
+    .steuerung {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .takt {
+      justify-self: stretch;
+      height: 7rem;
+    }
+    .praesentation,
+    .optionen {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* Die Sterne unter die Geste, neben ihr ist kein Platz */
+    .option {
+      flex-wrap: wrap;
+      gap: 0 var(--a2);
+      line-height: 1.1;
+    }
+    .option .option-text > .leise {
+      display: none;
+    }
+    .praesentation .frage {
+      flex-wrap: wrap;
+    }
+    .praesentation .frage-text {
+      display: grid;
+      gap: 0;
+    }
+  }
 </style>

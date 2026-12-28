@@ -167,7 +167,7 @@
   <span class="spielbuehne-knoepfe">
     <button class="knopf leise klein" type="button" onclick={umschalten} aria-pressed={schleife.pausiert}>
       <Piktogramm name={schleife.pausiert ? 'start' : 'pause'} />
-      {schleife.pausiert ? 'Weiter' : 'Pause'}
+      <span class="nur-zeichen-am-telefon">{schleife.pausiert ? 'Weiter' : 'Pause'}</span>
     </button>
     {#if aus}<button class="knopf leise klein" type="button" onclick={() => aus.verlassen()} data-ausstieg>{aus.textImSpiel}</button>{/if}
   </span>
@@ -454,5 +454,65 @@
   }
   .fuellend :is(canvas, .spielbuehne-pause) {
     border-radius: 0;
+  }
+  /* Smartphone quer (ADR 0065) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    /* Das Bild bekommt die ganze Höhe unter den Anzeigen; die Steuerung steht rechts daneben, unter dem Daumen */
+    .spielbuehne.fuellend {
+      display: grid;
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 9.8rem;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .fuellend > .band-oben {
+      grid-column: 1 / -1;
+      padding-block: 0.1rem;
+    }
+    .fuellend > .band-unten {
+      display: grid;
+      align-content: end;
+      padding: var(--a2);
+      border-top: 0;
+      border-left: var(--rand);
+    }
+    .fuellend > .band-unten :global(.knopf) {
+      white-space: normal;
+    }
+    .fuellend > .spielbuehne-mitte:not(.mit-neben) {
+      min-height: 0;
+    }
+    .fuellend .spielbuehne-mitte .spielbuehne-flaeche {
+      min-height: 0;
+    }
+    /* Kämpfe: Die Kommandos stehen neben dem Bild, der Bericht als Band darunter */
+    .spielbuehne.fuellend:has(> .mit-neben) {
+      grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    }
+    .fuellend > .mit-neben {
+      flex-direction: row;
+    }
+    .fuellend > .mit-neben .spielbuehne-flaeche {
+      flex: 1 1 0;
+      height: auto;
+    }
+    .fuellend > .mit-neben .spielbuehne-neben {
+      flex: 0 0 13.5rem;
+      padding: 0.2rem var(--a2);
+      border-left: var(--rand);
+    }
+    .fuellend > .mit-neben + .band-unten {
+      padding-block: 0.1rem;
+      border-top: var(--rand);
+      border-left: 0;
+    }
+    /* Auch mit großer Schrift bleibt es bei einer Zeile Anzeigen */
+    :global([data-schrift='gross']) .fuellend > .band-oben {
+      zoom: 0.84;
+      padding-right: calc((var(--kreuz-groesse) + 2 * var(--a3)) / 0.84);
+    }
+    /* „Aufgeben“ fragt dasselbe wie das Schließkreuz */
+    .band-oben [data-ausstieg] {
+      display: none;
+    }
   }
 </style>

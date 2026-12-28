@@ -35,6 +35,7 @@ Messung und Verfahren: [`werkzeuge/leistung/`](../../werkzeuge/leistung/README.m
 | Firefox (Kontrolle, 2026-11-15): Im Zuchtnotizbuch (`47-notizbuch`, normal und groß) bricht die Tabelle der erschlossenen Gene nicht über die Spalten des Buchs um – am 2026-11-22 auf Grid-Zeilenblöcke (`NotizbuchFenster.svelte`) umgestellt | Firefox-Lauf der Oberflächenprüfung 2026-11-15 | zur Abnahme | beim nächsten `--firefox`-Lauf (`47-notizbuch`) gegenprüfen |
 | Firefox: Im Ei-Fenster wird das Bild im stehenden Kopf über `animation-timeline` kleiner. Kann der Browser das nicht, schneidet der Rand das Bild oben an; Name und Knöpfe bleiben zu sehen (U10, nur in Chromium geprüft) | Umbau U10, 2026-12-27 | offen | beim nächsten `--firefox`-Lauf `oberflaeche-ei.pw.ts` und `54e-lindwurm-ei` ansehen |
 | Abschlussprüfung lokal (Rechenserver aus) mit 8 Workern: Bei 30 GB ging der Speicher aus, das System beendete einen Testbrowser („Target crashed“). Zwei Durchspieltests wurden rot, einzeln wiederholt grün | Abschlussprüfung 2026-12-26 | beobachten | lokal weniger Worker, wenn es wieder vorkommt; daneben keine Aufnahmen laufen lassen |
+| Abschlussprüfung auf dem Rechenserver (8 Worker): In sechs Oberflächentests ging der WebGL-Kontext verloren („Grafikkarte verloren“), ohne Befund am Spiel; einzeln (lokal) wiederholt grün, der Lauf davor am selben Tag ohne Verlust. Ursache nicht geklärt | Abschlussprüfung 2026-12-28 (`302a1962`) | beobachten | kommt es wieder: Grafikspeicher und gleichzeitige Läufe auf dem Server mitschreiben, dann weniger Worker |
 
 ## Dokumente und Repo
 

@@ -39,6 +39,8 @@ Gerüchte machen ein Ziel neugierig, bevor man dort etwas erlebt hat. Sie kommen
 
 Entschieden (Auftraggeber, Spieltest 2): Beim Planen eines Ausflugs steht bei einem Ziel, an dem ein bekanntes Gerücht weitergeht, „Gerücht nachgehen“ (bei mehreren mit Auswahl); es führt sicher zur passenden Szene, und fehlt etwas, steht dort, was. Wer ein Gerücht hört, liest es im Ausflugsergebnis. Umsetzung: [ADR 0032, Nachtrag](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md#nachtrag-2026-11-17-gerüchten-nachgehen-gerüchte-im-ergebnis-spieltest-2-nr-30-und-31).
 
+Wer schreibt, achtet darauf, was der Spieler auf jedem Weg schon weiß: Regeln, Prüfung und Wegweiser in [ADR 0065](../entscheidungen/0065-erzaehlwissen-und-graph.md), Überblick in [Wege durch die Abenteuer](abenteuer-wege.md).
+
 ## Belohnungen
 
 Funde für den Hort, Kartenstücke, selten ein Wildei, Bindungsmomente, eine Eigenheit oder ein Beiname für den Drachen („Kupferhorn, der Höhlenfinder“). Keine Leistungsboni: Was ein Drache im Wettbewerb kann, kommt aus Zucht, Training und Erfahrung.

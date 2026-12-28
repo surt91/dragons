@@ -25,7 +25,10 @@ Für die Überarbeitung der gesamten Questlinie gelten fünf verallgemeinerte Le
 ```mermaid
 flowchart TD
     Welt["Welt & andere Abenteuer<br/>(Alltagsszenen, Schatzsuchen, Katalog-Quests)"] -->|"Kalte Relikte 1–5 auch schon<br/>vor Odila auffindbar (ohne Spoiler)"| Relikte["Bannstücke 1–5 bergen:<br/>1. Glocke · 2. Laterne · 3. Windharfe · 4. Handschuh · 5. Namensband"]
-    Welt -->|"Gießerzeichen der Glocke /<br/>Rauch über der Einsiedelei"| Odila1["Odilas Einsiedelei<br/>(erklärt den Frost des ‚Fahlen‘ & erkennt das Gestüt)"]
+    Welt -->|"Rauch über der Einsiedelei"| Zeichen["Odilas Stube<br/>(ihr Gießerzeichen: Dohle über Welle)"]
+    Welt -->|"Dohlen im Glockenstuhl"| Sichtung["Die stumme Glocke & der bleiche Drache<br/>(dasselbe Zeichen am Rand)"]
+    Zeichen -->|"beides gesehen"| Odila1["Odilas Geschichte der Glocke<br/>(erklärt den Frost des ‚Fahlen‘ & erkennt das Gestüt)"]
+    Sichtung -->|"beides gesehen"| Odila1
     Odila1 --> Gewoelbe["Questreihe: Das vergessene Gewölbe<br/>(Ruinen → Eisenbach → Gespräch am eigenen Hof)"]
     Odila1 -->|"Schaltet Weiterverarbeitung &<br/>Werkbank-Rezepte frei"| Loesen["Material-Folgeketten & Werkbank<br/>(Odila, Wiebke, Gerda, Bode, Kreideklippe)"]
     Relikte --> Loesen
@@ -37,7 +40,8 @@ flowchart TD
 - **Kein Quest-Automat bei Odila & kein Namens-Spoiler:** Bis das Namensband an der Werkbank blank poliert ist, kennt niemand mehr seinen wahren Namen – überall (auch bei Odila) heißt er nur **„der Fahle“** bzw. **„der letzte Wächter“**. Odila zählt beim Erstgespräch keine Liste fremder Fundorte auf, sondern erklärt das Wesen des Frosts, erkennt die von ihr selbst gegossene **Glocke** und entdeckt in der Chronik das **vergessene Gewölbe** unter dem Gestüt.
 - **Bannstücke 1–5 organisch in der Welt (vor Odila bergbar, erst ab Odila lösbar):** Spuren zu Laterne, Windharfe, Handschuh und Namensband kommen aus Alltagsszenen, Schatzsuchen und Katalog-Abenteuern (Handschuh und Namensband sind zu Fuß parallel erreichbar, nicht hinter die Flug-Windharfe gesperrt). Wer eines dieser Stücke vor `odila-stube` findet, birgt ein rätselhaft kaltes Fundstück ohne „Bannstück“-Spoiler; erst `odila-stube` schaltet die Material-Folgeketten und Werkbank-Rezepte frei.
 - **Bannstück 6 als krönendes Geheimnis:** Erst das an der Werkbank polierte Namensband legt den Namen **„Grauschwinge“** frei, öffnet `odila-name` und führt über die alten Reiterregister zum letzten Horst am Wolkenkamm (`steinernesEi`).
-- **Langsamer Einstieg (Auftraggeber 2026-12-28):** Szenen freier Ausflüge, die ein Gerücht der Questreihe bringen, verlangen `gegendBekannt`: Das Gestüt war schon in einer früheren Jahreszeit dort. So stößt kein erster Ausflug in eine Gegend auf die Reihe und niemand in der ersten Jahreszeit auf den Fahlen. Bei Odila gilt die Reihenfolge ankommen (`odila-pfad`), Grundlagen (`odila-stube`), Gewölbe und Warnung vor der Gruft (`odila-chronik`), alles am selben Tag. Den Namen „der Fahle“ nennt erst Odila.
+- **Langsamer Einstieg (Auftraggeber 2026-12-28):** Szenen freier Ausflüge, die ein Gerücht der Questreihe bringen, verlangen `gegendBekannt`: Das Gestüt war schon in einer früheren Jahreszeit dort. So stößt kein erster Ausflug in eine Gegend auf die Reihe und niemand in der ersten Jahreszeit auf den Fahlen. Den Namen „der Fahle“ nennt erst Odila.
+- **Zwei Wege zu Odilas Geschichte (Auftraggeber 2026-12-28, [ADR 0065](../entscheidungen/0065-erzaehlwissen-und-graph.md)):** Bei Odila gilt die Reihenfolge ankommen (`odila-pfad`), ihr Zeichen sehen (`odila-zeichen`), Grundlagen (`odila-stube`, erst nach `glocke-sichtung`), Gewölbe und Warnung vor der Gruft (`odila-chronik`). Wer die Glocke schon kennt, erlebt alles an einem Tag; wer Odila zuerst trifft, kommt nach der Glocke wieder. Das Zeichen führt nicht mehr von selbst zu ihr: Das Abenteuerbuch äußert nur eine Vermutung, und wer ihr folgt, trifft auf einen Wegweiser (`bergsee-dohle`, `ruinen-glockenstuhl`).
 - **Gewölbe mit Hof-Gespräch & sauberer Finale-Reihenfolge:** *Das vergessene Gewölbe* endet auf dem eigenen Hof (`ziel: 'gestuet'`, verbraucht keinen der 3 besonderen Tage). Die Gruft (`ruheDesFahlen`) setzt das geöffnete Gewölbe voraus, bleibt danach aber weiterhin früh (auch vor dem Lösen aller 6 Stücke) betretbar. Nach dem 6. gelösten Bannstück schickt Odila einen kurzen Aufbruchs-Brief.
 
 ---
@@ -72,10 +76,10 @@ Jede Bannstück-Linie trennt **Bergung** und **Materialbeschaffung / Lösung** s
 ### Bannstück 1: Die stumme Glocke (Ruinen → Bergsee)
 
 - **Bedeutung für Grauschwinge:** Die Glocke der Burgkapelle rief einst zum Morgenflug der Drachenreiter. Seit sie stumm und ohne Klöppel hängt, wartet Grauschwinge vergebens auf das Zeichen zum Aufbruch.
-- **Einstieg (wie bisher):** Gerücht `glocke` aus `ruinen-dohlen`, `horn-geschenk` oder `odila-stube`.
+- **Einstieg (wie bisher):** Gerücht `glocke` aus `ruinen-dohlen`, `horn-geschenk` oder, wenn man Odila schon kennt, sicher aus `ruinen-glockenstuhl`.
 - **Phase 1 – Sichtung & Bergung (überarbeitet):**
-  1. `glocke-kapelle` (Ruinen, Tag 1): Glocke entdeckt, Dohlen-Gießerzeichen am Rand.
-  2. `glocke-sichtung` (Ruinen, am selben Tag): Grauschwinge auf der Mauer; Flucht; Spur zu Odila (`geruecht: 'odila'`).
+  1. `glocke-kapelle` (Ruinen, Tag 1): Glocke entdeckt, Dohlen-Gießerzeichen am Rand (wer in Odilas Stube war, erkennt es).
+  2. `glocke-sichtung` (Ruinen, am selben Tag): Grauschwinge auf der Mauer; Flucht; das Zeichen bleibt ein Rätsel (kein Gerücht).
   3. `glocke-mittag` (Ruinen, Tag 2, `nachStationen: ['odila-stube']`): Mittagsstunde, Reif mit warmem Atem lösen.
   4. `glocke-schlucht` (Ruinen, am selben Tag): **Renn-Probe** (`nebelschlucht`, Schwierigkeit 38; Alternative: sicherer Randpfad; Öffner: `wendigkeit >= 50`).
   5. `glocke-heimweg` (Ruinen, am selben Tag): **Änderung:** Es löst sich *kein* zufälliges Stück Glockenspeise! Man bringt die stumme, klöppellose Glocke heim (`besonderesFundstueck: 'bannstueckGlocke'`) und erhält das Gerücht `glockenklang` („Odila hat diese Glocke einst gegossen – sie weiß, welches Metall ihren Ton zurückbringt.“).
@@ -113,11 +117,11 @@ Jede Bannstück-Linie trennt **Bergung** und **Materialbeschaffung / Lösung** s
 ### Bannstück 3: Die Windharfe (Nebelinseln → Bergsee → Schmiede/Odila) *(Kern-Anlass!)*
 
 - **Bedeutung für Grauschwinge:** Auf der windigen Terrasse der Drachenwarte hing die Windharfe. Immer wenn Grauschwinge nach einem langen Flug landete, sang der Wind durch ihre Saiten und beruhigte ihn. Jetzt hängen ihre Saiten zerrissen und bereift.
-- **Einstieg (wie bisher):** Gerücht `windharfe` aus `odila-stube` oder `nebelinseln-lied`.
+- **Einstieg (wie bisher):** Gerücht `windharfe` aus `nebelinseln-lied` oder der Schatzsuche der Nebelkrone.
 - **Phase 1 – Steinkreis & Bergung (überarbeitet):**
   1. `steinkreis-nebel` (Nebelinseln, Tag 1): Menhire im Nebel.
   2. `steinkreis-waechter` (Nebelinseln, am selben Tag): **Kampfprobe** gegen den wilden Wyvern (`steinkreis`, Schwierigkeit 42; Alternative: ruhig verharren; Öffner: `mutig`).
-  3. `steinkreis-harfe` (Nebelinseln, am selben Tag): **Änderung:** *Keine* unversehrten Messingsaiten im Kästchen am Fuß und *kein* eingeritzter Hinweis auf den Handschuh! Die Harfe ist stumm, die meisten Saiten sind gerissen und von Frost zerfressen. Man birgt `bannstueckWindharfe` und erhält das Gerücht `odilaHarfe` („Die Windharfe ist stumm und ihre Saiten sind gerissen. Odila am Bergsee kennt sich mit altem Metall und den Bannstücken aus – ich sollte sie ihr zeigen.“).
+  3. `steinkreis-harfe` (Nebelinseln, am selben Tag): **Änderung:** *Keine* unversehrten Messingsaiten im Kästchen am Fuß und *kein* eingeritzter Hinweis auf den Handschuh! Die Harfe ist stumm, die meisten Saiten sind gerissen und von Frost zerfressen. Man birgt `bannstueckWindharfe` und erhält das Gerücht `odilaHarfe` (ohne Odila zu nennen, denn man kennt sie hier vielleicht noch nicht).
 - **Phase 2 – Rückkehr zu Odila & neue Messingsaiten (neu, 2–3 Stationen):**
   1. **Die stumme Harfe bei Odila** (`odila-harfe`, Bergsee, Tag 1): Odila streicht behutsam über das Treibholz der Harfe. Sie erzählt, wie das Instrument einst auf der Brüstung der Drachenwarte klang und Grauschwinge in den Schlaf sang.
      - **Saiten-Erklärung (entschieden 2026-12-12, Variante B):** „Einfacher Draht reißt im ersten Frost. Man muss reines Glockenmessing dünn durch ein Zieheisen ziehen.“ Odila kennt als frühere Glockengießerin das Verfahren, hat aber keinen eigenen Zugofen mehr – sie schickt dich per Gerücht zu **Schmiedin Gerda** in Eisenbach (bereits etablierte Halterin), die die Saiten ziehen kann, wenn du ihr einen kleinen Gefallen tust.

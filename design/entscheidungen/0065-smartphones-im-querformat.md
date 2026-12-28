@@ -24,9 +24,16 @@ Quer hat ein Smartphone genug Breite, aber nur 330 bis 410 px Höhe. Leiste, Fen
 11. **Der Bildschirm bleibt an**, solange das Spiel zu sehen ist (`lib/bildschirm.ts`): Schalter in den Einstellungen, an Handys und Tablets von selbst an (Auftraggeber 2026-12-28), am Rechner aus. Browser bieten das nur über https oder localhost an; sonst ist der Schalter gesperrt und sagt es.
 12. **Zu langsam heißt seltener, nicht gleich still** (`lib/bewegungstempo.ts`, gilt auf allen Geräten): Schafft das Gerät die Bilder nicht, bewegen sich die Drachen im Raum erst mit weniger Bildern und stehen nur, wenn auch das nicht reicht; später versuchen sie es wieder. Ladezeit zählt nicht. Vorher genügten drei langsame Sekunden beim Laden, und alle Drachen standen bis zum Neuladen still.
 13. **Im Browser läuft das Spiel im Vollbild**, ohne die Leisten von Browser und Gerät (`lib/vollbild.ts`; Auftraggeber 2026-12-28): ab dem ersten Tippen, weil Browser es nur auf eine Berührung hin erlauben. Schalter in den Einstellungen, an Handys und Tablets von selbst an, am Rechner aus. Wer das Vollbild selbst verlässt, behält die Leisten, bis er neu lädt oder den Schalter umlegt; nach einem App-Wechsel holt das nächste Tippen es zurück. iPhones bieten es nicht an, dort hilft nur der Start vom Startbildschirm.
+14. **Drachen im Raum zeichnen sparsam** (Auftraggeber 2026-12-28: Luft auch für schwächere Geräte). Gilt auf allen Geräten, außer wo genannt:
+    - Hautstücke werden einmal ausgeschnitten und wiederverwendet statt in jedem Bild zugeschnitten (`figur/haut.ts`). Mit dem Hautbild als Füllmuster ginge es auch, aber Safari auf dem iPhone füllte dabei Flächen weiß.
+    - Kein `shadowBlur` für Haut und feste Teile in der Bewegung: Teile haben ein fertiges Schattenbild, die Haut wirft eine verkleinerte Kopie (`figur/schatten.ts`).
+    - Der Rückenkamm liegt auf einem Blatt, die Kopfschichten entstehen mit den übrigen Ebenen auf denselben Atlasseiten (`figur/papierfigur.ts`).
+    - Auf dichten Bildschirmen bekommen Drachen höchstens zwei Pixel je CSS-Pixel (`buehne/dichte.ts`); außerhalb des Ausschnitts wird nicht gezeichnet.
+    - Die Bühne erscheint erst, wenn ihre Fläche vermessen ist: Vorher entstand jeder Drache zweimal, zuerst in falscher Größe.
 
 ## Folgen
 
+- Änderungen am Zeichnen der Drachen auf dem iPhone in Safari und auf einem Android-Gerät in Firefox **am Foto** ansehen: Fehler dort zeigte der Rechner nicht.
 - Tests: `pruefung/oberflaeche-telefon.pw.ts` (Leiste in vier Größen, Fenster jeder Bauart, jedes Minispiel mit Leinwand, Steuerknüppel, Dreh-Hinweis, Lehrjahr, Manifest; in den Maßen von Pixel 7 Pro und 8a, dass Siegel und Schließkreuz keinen Text verdecken).
 - Ein neues Fenster braucht einen Blick bei 667 × 331, auch gerollt: Was absolut gesetzt ist (Siegel, Kreuz), liegt in schmalen Spalten leicht auf Text. Ein Fußknopf, der nur schließt, bekommt `wie-kreuz`.
 - Angesehen wurden alle Fensterarten bei 667 × 331, nur in Chromium. Was ein echtes Gerät zeigen muss, steht in den [Beobachtungen](../beobachtungen/oberflaeche-und-texte.md#smartphone).

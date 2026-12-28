@@ -4,7 +4,7 @@
   (`szenarioInfo`). Haken: `data-szenario` (`offen`, `geschafft`, `verfehlt`, `keines`).
 -->
 <script lang="ts">
-  import { SZENARIO_STUFEN, szenarioInfo } from '@drachen/kern';
+  import { SZENARIO_STUFEN, SZENARIO_TEXTE, aufnahmen, fuelleText, sprichSzenario, szenarioInfo } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -15,6 +15,7 @@
   import { anzahl, drachenAussehen } from '../raeume/hilfen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
+  const T = SZENARIO_TEXTE.schluss;
   const s = $derived(spiel.stand);
   const z = $derived(szenarioInfo(s));
   /** Der Drache, der das Ziel erfüllt hat, solange der Stand ihn kennt. */
@@ -22,24 +23,24 @@
 </script>
 
 {#if z}
-  <Fenster titel={z.name} untertitel="Szenario · {SZENARIO_STUFEN[z.stufe]}" onschliessen={schliessen}>
+  <Fenster titel={z.name} untertitel="Szenario · {SZENARIO_STUFEN[z.stufe]}" aufnahmen={z.ausgang ? aufnahmen(sprichSzenario(z.ausgang.art)) : undefined} onschliessen={schliessen}>
     <div class="szenario-stand" data-szenario={z.ausgang?.art ?? 'offen'}>
       {#if z.ausgang === null}
         <p>{z.lage}</p>
         <p><Piktogramm name="stern" /> <strong>{z.ziel}</strong><Info von="szenario" /></p>
         <p><Piktogramm name="uhr" /> Noch {anzahl(z.restWochen, 'Woche', 'Wochen')}, bis zum Ende von Jahr {z.jahre}.</p>
       {:else if z.ausgang.art === 'geschafft'}
-        <p class="szenario-schluss"><Piktogramm name="stern" /> Geschafft!</p>
+        <p class="szenario-schluss"><Piktogramm name="stern" /> {T.geschafft}</p>
         {#if held}
           <figure><DrachenBild aussehen={drachenAussehen(s, held.id)} alt={held.rufname} groesse="mittel" grund="aquarell" /></figure>
-          <p><strong>{held.rufname}</strong> hat dich ans Ziel gebracht.</p>
+          <p>{fuelleText(T.held, held)}</p>
         {/if}
         <p>{z.ziel}</p>
         <p class="klein"><Piktogramm name="haken" /> Erreicht: {datumText(z.ausgang.woche)}, Frist {anzahl(z.jahre, 'Jahr', 'Jahre')}</p>
       {:else if z.ausgang.art === 'verfehlt'}
-        <p class="szenario-schluss"><Piktogramm name="uhr" /> Die Frist ist vorbei.</p>
+        <p class="szenario-schluss"><Piktogramm name="uhr" /> {T.verfehlt}</p>
         <p>{z.ziel}</p>
-        <p class="leise">Dein Gestüt bleibt dir, es geht ohne Frist weiter.</p>
+        <p class="leise">{T.weiter}</p>
       {:else}
         {z.ausgang satisfies never}
       {/if}

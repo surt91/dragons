@@ -10,10 +10,10 @@
  *   eines Drachen (`CHAMPION_SIEGE` Siege in einer Disziplin), jede Ehrung der Jahreswertung (Rang 1 ist „Gestüt des
  *   Jahres“, in der Kampfliga der Ligapokal, ADR 0033) und jeder anerkannte Farbschlag. Ein Ligakampf allein bringt kein Stück.
  */
-import { absoluteWoche, kalender } from './grundlagen.ts';
+import { absoluteWoche, festerZufall, kalender } from './grundlagen.ts';
 import { naechsteMeisterschaft } from './festtage.ts';
 import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
-import { type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
+import { type Groesse, PREISANSAGE, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
 import { type EhrenSieg, ehrenSiege, wertungsTitel } from './jahreswertung.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
 import { type Disziplin, type Ehrung, type Liga, type Spielstand } from './typen.ts';
@@ -300,6 +300,11 @@ export function trophaeenAnlass(stand: Spielstand, t: Trophaee): string | null {
 export interface Preis {
   readonly trophaee: Trophaee;
   readonly gewinn: TrophaeenGewinn;
+}
+
+/** Der erzählte Satz zur Preisverleihung: je Festtag (Kennung) oder Ehrung (Jahr) bleibt es derselbe. */
+export function preisansage(stand: Spielstand, art: keyof typeof PREISANSAGE, anlass: string): string {
+  return festerZufall(stand.zufall.seed, `preisansage:${anlass}`).auswahl<string>(PREISANSAGE[art]);
 }
 
 /**

@@ -7,7 +7,7 @@ export const STIMMEN = [
   'wendel', 'ilka', 'handlerin', 'konrad', 'bruno', 'rudi', 'marga', 'hella', 'lorenz', 'verena',
   'rieke', 'kaspar', 'zahnrad', 'agathe', 'siegelmann', 'malerin',
   'hollerbusch', 'bode', 'gerda', 'anselm', 'moosgrund', 'wiebke', 'ole', 'mathilde', 'fritz',
-  'koehler', 'fischerin',
+  'koehler', 'fischerin', 'lene',
 ] as const;
 export type StimmeId = (typeof STIMMEN)[number];
 

@@ -4,7 +4,7 @@
   Esse. „Fertigen“ fragt einmal nach, weil die Zutaten umgearbeitet werden. Darunter, was gefertigt ist. Alles kommt aus dem Kern (`werkbank`, `pruefeFertigen`, `fertige`); ohne Werkbank führt das Fenster zum Ausbau.
 -->
 <script lang="ts">
-  import { fertige, pruefeFertigen, werkbank, type RezeptInfo } from '@drachen/kern';
+  import { aufnahmen, fertige, pruefeFertigen, sprichSzene, werkbank, type RezeptInfo } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -19,6 +19,8 @@
   const info = $derived(werkbank(s));
   const offen = $derived(info.rezepte.filter((r) => r.zustand === 'offen'));
   const gefertigt = $derived(info.rezepte.filter((r) => r.zustand === 'gefertigt'));
+  /** Vorgelesen wird nur ein Rezept: das erste mit allen Zutaten, sonst das erste offene. */
+  const vorgelesen = $derived(info.gebaut ? (offen.find((r) => r.zutaten.every((z) => z.vorhanden)) ?? offen[0]) : undefined);
   /** Gewählter Drache an der Esse je Rezept; ohne Wahl der erste, der die Esse heizen kann. */
   let esseWahl = $state<Record<string, string>>({});
   const esseVon = (r: RezeptInfo): string | undefined =>
@@ -33,7 +35,7 @@
   }
 </script>
 
-<Fenster titel="Werkbank" untertitel={info.gebaut ? 'Werkbank mit Esse' : 'Noch nicht gebaut'} breite="breit" onschliessen={schliessen}>
+<Fenster titel="Werkbank" untertitel={info.gebaut ? 'Werkbank mit Esse' : 'Noch nicht gebaut'} breite="breit" aufnahmen={vorgelesen ? aufnahmen(sprichSzene(vorgelesen.text)) : undefined} onschliessen={schliessen}>
   {#if !info.gebaut}
     <p data-werkbank="ungebaut">Im Labor steht noch keine Werkbank<Info von="werkbank" />.</p>
   {:else}

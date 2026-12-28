@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import {
-    EINFLUSS_NAMEN, EXPEDITION_TEXTE, brecheAuf, expeditionsPlanung, pruefeExpedition, type ProbenEinschaetzung, unterwegs,
+    EINFLUSS_NAMEN, EXPEDITION_TEXTE, aufnahmen, brecheAuf, expeditionsPlanung, pruefeExpedition, type ProbenEinschaetzung, sprichSzene, unterwegs,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -56,7 +56,7 @@
 
 {#if planung}
   {@const x = planung.expedition}
-  <Fenster titel="Expedition" untertitel={x.name} breite="breit" onschliessen={schliessen}>
+  <Fenster titel="Expedition" untertitel={x.name} breite="breit" aufnahmen={aufnahmen(sprichSzene(x.beschreibung))} onschliessen={schliessen}>
     {#snippet portraet()}<Portraet bild="portraets/kundschafterin-merle" name={planung.begleitung} rolle="Begleitung" />{/snippet}
     <p class="beschreibung">{x.beschreibung}<Info von="expedition" /></p>
     {#if x.wiederholbar}

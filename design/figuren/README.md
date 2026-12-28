@@ -66,7 +66,7 @@ Verbindliche redaktionelle Steckbriefe aller Figuren im Spiel ([Schema](schema.j
 | [erzaehler.json](erzaehler.json) | Erzähler | `hauptfigur` | `erzaehler` | – |
 | [koehler.json](koehler.json) | Der alte Köhler | `nebenfigur` | `koehler` | – |
 | [fischerin.json](fischerin.json) | Die Fischerin | `nebenfigur` | `fischerin` | – |
-| [dorfkinder.json](dorfkinder.json) | Lene, Till und die Dorfkinder | `randfigur` | – | – |
+| [dorfkinder.json](dorfkinder.json) | Lene, Till und die Dorfkinder | `randfigur` | `lene` | – |
 | [abenteuerbuch-autor.json](abenteuerbuch-autor.json) | Autor des Abenteuerbuchs | `randfigur` | – | – |
 | [verband.json](verband.json) | Verband der Drachenzüchter | `randfigur` | – | – |
 | [hofmarschallamt.json](hofmarschallamt.json) | Hofmarschallamt | `randfigur` | – | – |

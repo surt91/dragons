@@ -214,5 +214,11 @@
     "text": "Die Netze sind schon wieder leer, und zerrissen obendrein! Das war kein Hecht, sage ich dir. Da draußen ist etwas. Hast du die Lichter gesehen?",
     "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 5, "beschreibung": "A German fisherwoman around forty, weather-worn mezzo, plain, astonished, natural coastal calm, native German speaker." },
     "gewaehlt": "nach Messwerten im Auftrag des Auftraggebers 2026-12-27, Runde 5, Entwurf 1; nur in Stichproben gehört"
+  },
+  "lene": {
+    "figur": "Lene, das Wort der Dorfkinder", "spielweise": "neugierig, lebhaft, natürlich",
+    "text": "Dürfen wir mal gucken? Bitte! Wir sind auch ganz leise. In der Schule hab ich einen Drachen gemalt, mit richtig großen Flügeln. Aber Till sagt, die sind in echt viel größer. Stimmt das?",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 1, "beschreibung": "A German village girl, nine years old, clear natural child voice, curious and lively, medium pace, not shrill, native German speaker." },
+    "gewaehlt": "vom Auftraggeber 2026-12-28, blind aus vier Entwürfen (Entwurf 1)"
   }
 }

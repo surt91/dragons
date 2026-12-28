@@ -12,6 +12,7 @@
     "Hofbesuche (Briefe mit Besuchswunsch und Besuchsszenen in BesuchFenster)"
   ],
   "kennungen": {
+    "stimme": "lene",
     "besuchGast": "dorfkinder",
     "portraetSchluessel": "portraets/dorfkinder"
   },
@@ -30,6 +31,13 @@
       "keine altklugen Erwachsenensätze",
       "keine Umgangssprache"
     ]
+  },
+  "stimme": {
+    "lage": "helle, natürliche Kinderstimme (Lene, etwa neun Jahre)",
+    "klang": "klar, nicht schrill",
+    "tempo": "mittel, lebhaft",
+    "spielweise": "neugierig und lebhaft; Lene liest die Briefe der Kinder vor",
+    "abgrenzung": "die einzige Kinderstimme im Spiel"
   },
   "beziehungen": [
     {

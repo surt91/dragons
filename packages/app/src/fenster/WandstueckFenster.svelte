@@ -5,7 +5,7 @@
   `data-wandstueck`.
 -->
 <script lang="ts">
-  import { type WandstueckId, meisterurkundeVon, urkundeVon, wandstuecke } from '@drachen/kern';
+  import { type WandstueckId, aufnahmen, meisterurkundeVon, sprichSzene, urkundeVon, wandstuecke } from '@drachen/kern';
   import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
   import Meisterurkunde from '../lib/komponenten/Meisterurkunde.svelte';
   import Fenster from './Fenster.svelte';
@@ -34,7 +34,7 @@
   const bildId = $derived(`trophaeenzimmer/wandstueck-${id}` as BildId);
 </script>
 
-<Fenster titel={w?.name ?? 'Wandstück'} untertitel={w?.seit != null ? `Seit ${datumText(w.seit)}` : undefined} art="pergament" breite={BREITE[id]} onschliessen={schliessen}>
+<Fenster titel={w?.name ?? 'Wandstück'} untertitel={w?.seit != null ? `Seit ${datumText(w.seit)}` : undefined} art="pergament" breite={BREITE[id]} aufnahmen={w && w.seit !== null ? aufnahmen(sprichSzene(w.beschreibung)) : undefined} onschliessen={schliessen}>
   <div data-wandstueck={id}>
     {#if !w || w.seit === null}
       <p class="leise">Hier hängt noch nichts.</p>

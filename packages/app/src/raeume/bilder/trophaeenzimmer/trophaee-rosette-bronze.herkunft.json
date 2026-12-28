@@ -1,34 +1,18 @@
 {
-  "stueck": "rosette-bronze",
+  "art": "trophaeenzimmer",
   "schluessel": "trophaeenzimmer/trophaee-rosette-bronze",
-  "seed": 3,
-  "stem": "s3-s3",
-  "groesse": [
-    976,
-    1328
-  ],
-  "kamera": "schaustueck",
-  "basis": "rosette-silber:s3",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "Change only the colour of the rosette: its ribbons, its pleats and its centre button are now warm bronze-brown satin instead of silver-grey. Keep its shape, every part, the outline, the size and position, the lines and the paper exactly the same. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 22.7,
-  "werkzeug": "werkzeuge/raeume/schaustuecke.py",
-  "freistellen": {
-    "prompt": "Keep the rosette and its stand exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "farbe": "gruen",
-    "loecher": "klein",
-    "werkzeug": "werkzeuge/raeume/freistellen.py"
-  },
-  "freigestellt": [
-    547,
-    916
+  "modell": "Nano Banana (Gemini-Weboberfläche, Auftraggeber 2026-12-28, RGBA), in Bronze getönt mit werkzeuge/raeume/rosette_bronze.py",
+  "datum": "2026-12-28",
+  "prompt": "Redraw the object from the first attached image as a clean, high-resolution game asset: a prize rosette of pleated silver-white satin with a plain silver button in the centre and two broad ribbon tails, mounted on an upright dark wooden board on a flat dark wooden base. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The space beside and between ribbons and board outside the object is EMPTY and fully transparent. The second attached image shows only the required finish and line quality, do not draw that object. Soft watercolour shading instead of harsh, over-sharpened black strokes. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.",
+  "groesse": [
+    359,
+    600
   ],
-  "geliefert": "2026-11-16 12:13",
-  "lieferung": {
-    "kante": 600,
-    "guete": 82,
-    "alpha": 90
-  }
+  "roh": "nano-2026-12-28/trophaee-rosette-bronze-getoent.png",
+  "roh_groesse": [
+    1536,
+    2566
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
 }

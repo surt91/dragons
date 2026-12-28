@@ -9566,7 +9566,7 @@
   "trophaeenzimmer/trophaee-rosette-bronze": {
     "datei": "trophaeenzimmer/trophaee-rosette-bronze.webp",
     "art": "sprite",
-    "breite": 358,
+    "breite": 359,
     "hoehe": 600,
     "fuss": [
       0.4986,
@@ -9574,13 +9574,13 @@
     ],
     "stand": [
       0.0,
-      1.0
+      0.9972
     ],
     "schwerpunkt": [
-      0.5015,
-      0.5425
+      0.5009,
+      0.5414
     ],
-    "quelle": "werkzeuge/raeume/schaustuecke.py: rosette-bronze s3-s3",
+    "quelle": "Nano Banana 3: trophaeenzimmer/trophaee-rosette-bronze, werkzeuge/raeume/nano_liefern.py",
     "schatten": "trophaeenzimmer/trophaee-rosette-bronze-schatten",
     "schattenVersatz": [
       -19,
@@ -9590,7 +9590,7 @@
   "trophaeenzimmer/trophaee-rosette-bronze-schatten": {
     "datei": "trophaeenzimmer/trophaee-rosette-bronze-schatten.webp",
     "art": "schatten",
-    "breite": 412,
+    "breite": 413,
     "hoehe": 652
   },
   "trophaeenzimmer/trophaee-rosette-silber": {
@@ -9607,10 +9607,10 @@
       0.9972
     ],
     "schwerpunkt": [
-      0.5008,
-      0.5423
+      0.5009,
+      0.5414
     ],
-    "quelle": "werkzeuge/raeume/schaustuecke.py: rosette-silber s3",
+    "quelle": "Nano Banana 3: trophaeenzimmer/trophaee-rosette-silber, werkzeuge/raeume/nano_liefern.py",
     "schatten": "trophaeenzimmer/trophaee-rosette-silber-schatten",
     "schattenVersatz": [
       -19,

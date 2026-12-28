@@ -1,34 +1,18 @@
 {
-  "stueck": "rosette-silber",
+  "art": "trophaeenzimmer",
   "schluessel": "trophaeenzimmer/trophaee-rosette-silber",
-  "seed": 3,
-  "stem": "s3",
-  "groesse": [
-    976,
-    1328
-  ],
-  "kamera": "schaustueck",
-  "basis": null,
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "A single object drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Metal is described with ink hatching and a few light washes, its highlights left as bare paper; no opaque paint, no smooth digital shading, no glossy photographic reflections, no white border or white outline around it. Seen from the front and a little from above, not rotated, like a trophy on a shelf just below eye level: the top of the base is seen slightly from above. Lit softly from the upper left. It stands upright on its flat, level base; the bottom edge of the base is straight and horizontal. Only this single object, isolated on plain cream paper, nothing else: no shelf, no table, no floor, no background, no shadow. Centered, filling most of the image with a small margin. A round pleated ribbon rosette of pale silver-grey satin with a silver centre button and two long ribbon tails, propped upright on a small dark wooden stand. It carries no letters, numbers, symbols or writing of any kind.",
-  "dauer": 16.2,
-  "werkzeug": "werkzeuge/raeume/schaustuecke.py",
-  "freistellen": {
-    "prompt": "Keep the rosette and its stand exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "farbe": "gruen",
-    "loecher": "klein",
-    "werkzeug": "werkzeuge/raeume/freistellen.py"
-  },
-  "freigestellt": [
-    546,
-    913
+  "modell": "Nano Banana (Gemini-Weboberfläche, Auftraggeber 2026-12-28, RGBA)",
+  "datum": "2026-12-28",
+  "prompt": "Redraw the object from the first attached image as a clean, high-resolution game asset: a prize rosette of pleated silver-white satin with a plain silver button in the centre and two broad ribbon tails, mounted on an upright dark wooden board on a flat dark wooden base. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The space beside and between ribbons and board outside the object is EMPTY and fully transparent. The second attached image shows only the required finish and line quality, do not draw that object. Soft watercolour shading instead of harsh, over-sharpened black strokes. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.",
+  "groesse": [
+    359,
+    600
   ],
-  "geliefert": "2026-11-16 12:13",
-  "lieferung": {
-    "kante": 600,
-    "guete": 82,
-    "alpha": 90
-  }
+  "roh": "nano-2026-12-28/trophaee-rosette-silber.png",
+  "roh_groesse": [
+    1536,
+    2566
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
 }

@@ -1,6 +1,6 @@
 /**
- * Welchen ihrer Sprüche (`sprueche.ts`) eine Figur gerade sagt: bei jedem Öffnen ihres Fensters den nächsten. Kehrt man
- * aus einem anderen Fenster zurück, steht noch derselbe da.
+ * Welchen ihrer Sprüche (`sprueche.ts`) eine Figur gerade sagt: bei jedem Öffnen ihres Fensters einen zufälligen, nie
+ * zweimal hintereinander denselben. Kehrt man aus einem anderen Fenster zurück, steht noch derselbe da.
  */
 import { type Personal, aufnahmeId } from '@drachen/kern';
 import { oberflaeche } from './oberflaeche.svelte.ts';
@@ -12,18 +12,23 @@ export interface Spruch {
   readonly aufnahmen: readonly string[];
 }
 
-/** Wie oft eine Figur in dieser Sitzung schon gesprochen hat; so wechseln sich ihre Sätze ab. */
-const gesagt = new Map<Figurensprueche, number>();
+/** Was eine Figur in dieser Sitzung zuletzt gesagt hat. */
+const zuletzt = new Map<Figurensprueche, string>();
 /** Der Satz je geöffnetem Fenster (nach seinem Auftrag). */
 const steht = new WeakMap<object, Spruch>();
+
+/** Ein zufälliger Satz, aber nicht der vorige; `zufall` liegt in [0, 1). */
+export function andererSatz(saetze: Figurensprueche['saetze'], voriger: string | undefined, zufall: number): string {
+  const zurWahl = saetze.filter((satz) => satz !== voriger);
+  return zurWahl[Math.floor(zufall * zurWahl.length)] ?? saetze[0];
+}
 
 function naechster(f: Figurensprueche): Spruch {
   const oeffnung = oberflaeche.oben;
   const schon = oeffnung && steht.get(oeffnung);
   if (schon) return schon;
-  const n = gesagt.get(f) ?? 0;
-  gesagt.set(f, n + 1);
-  const text = f.saetze[n % f.saetze.length]!;
+  const text = andererSatz(f.saetze, zuletzt.get(f), Math.random());
+  zuletzt.set(f, text);
   const spruch = { text, aufnahmen: [aufnahmeId({ stimme: f.stimme, text })] };
   if (oeffnung) steht.set(oeffnung, spruch);
   return spruch;

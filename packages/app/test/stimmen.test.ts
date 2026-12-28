@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { PERSONAL_KANDIDATEN, STALLBURSCHE, STIMMEN, alleSprechtexte, aufnahmeId } from '@drachen/kern';
-import { spruchOderAnliegen } from '../src/lib/spruchwahl.ts';
+import { andererSatz, spruchOderAnliegen } from '../src/lib/spruchwahl.ts';
 import { PERSONAL_SPRUECHE, STADT_SPRUECHE, alleSprueche } from '../src/lib/sprueche.ts';
 
 // die Spruchwahl fragt nur nach dem obersten Fenster; der echte Zustand braucht den Browser
@@ -25,6 +25,20 @@ describe('Spruch und Anliegen', () => {
       return wahl.join(' ');
     });
     expect([...new Set(gesagt)].sort()).toEqual(['anliegen', 'spruch']);
+  });
+});
+
+describe('Spruchwahl', () => {
+  const saetze = ['a', 'b', 'c'] as const;
+
+  it('wählt aus allen Sätzen außer dem vorigen', () => {
+    const wahl = (voriger?: string): string[] => [0, 0.3, 0.5, 0.7, 0.999].map((z) => andererSatz(saetze, voriger, z));
+    expect(new Set(wahl())).toEqual(new Set(['a', 'b', 'c']));
+    for (const voriger of saetze) expect(new Set(wahl(voriger))).toEqual(new Set(saetze.filter((satz) => satz !== voriger)));
+  });
+
+  it('bleibt bei einem einzigen Satz bei diesem', () => {
+    expect(andererSatz(['a'], 'a', 0.5)).toBe('a');
   });
 });
 

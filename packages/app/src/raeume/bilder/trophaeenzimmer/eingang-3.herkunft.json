@@ -114,13 +114,13 @@
   "ausgebessert": {
     "werkzeug": "werkzeuge/raeume/ausbessern.py",
     "vorlage_revision": "d22344f7",
-    "geliefert": "2026-12-27",
+    "geliefert": "2026-12-28",
     "stellen": [
       {
         "stelle": "regal-3",
         "seed": null,
         "modell": null,
-        "verfahren": "regalstreifen",
+        "verfahren": "leisten",
         "ausschnitt": [
           320,
           496,

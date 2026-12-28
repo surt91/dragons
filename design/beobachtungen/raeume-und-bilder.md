@@ -18,7 +18,6 @@ Raumbilder im Spiel: Maßstab, Requisiten in situ, Jahreszeiten, Platzhalter. Wi
 | Wandkarte: noch ohne Schichten für „besucht“ und „abgeschlossen“ (die App setzt Kreuz und Fragezeichen als Etikett). Im Kontor hängt seit 2026-12-11 die Spielkarte, in situ in `kontor/kontor-1…3` gemalt (`werkzeuge/raeume/wandkarte_kontor.py`; abgenommen 2026-12-11) | Wandkarte gemalt 2026-11-16 | beobachten | Fahne/Kreuz als Bildteile je Ziel |
 | Trophäenzimmer: In Stufe 3 messen die Möbelkanten Podest und Schubladenschrank bis 10 px daneben (am Bild stimmig) | Auftrag „Trophäenzimmer-Bilder“ 2026-11-17 | beobachten | – |
 | Zettel im Raum sind klein (≈ 40–56 px breit bei 1600 × 900, bei 1280 × 720 ≈ 35–45 px); gemalt erkennt man Notiz, Brief (rotes Siegel) und Zeitungsausschnitt (dunkle Schlagzeile) an Form und Merkmal, der Kork bleibt aber zu zwei Dritteln leer | Zweig `kontor-arbeitswand` 2026-11-17, Kontor-Bilder 2026-11-17 | beobachten | im Spieltest prüfen; Vorschlag: Zettel 1,2-fach (`ZETTEL`, Bilder doppelt so groß neu liefern) mit weiter auseinanderliegenden Plätzen (`ARBEITSWAND.zettel`; die Pinnwand ist 236 × 298) |
-| Trophäenzimmer Stufe 3, Wächtertür: An den Rändern der Türausbesserung (2×: x ≈ 493 und 1486) haben Leiste und Täfelung eine flache Welle von 1 bis 2 px | Sichtprüfung 2026-12-27 | beobachten | in 1× kaum zu sehen; falls es stört, wie `naehte.richten` statt `feinrichten` anlegen |
 
 ## Räume
 

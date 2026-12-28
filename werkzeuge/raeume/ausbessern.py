@@ -44,7 +44,8 @@ WERKZEUG = "werkzeuge/raeume/ausbessern.py"
 VORHER = "23527f27"
 #: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht
 NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175", "trophaeenzimmer/vitrine-2": "d71dd885",
-                              "trophaeenzimmer/eingang-3": "d22344f7"}     # schon mit geschlossenen Nähten: nach naehte.py wieder liefern
+                              # schon mit geschlossenen Nähten: nach naehte.py wieder liefern
+                              "trophaeenzimmer/eingang-3": "d22344f7", "trophaeenzimmer/waechtertuer-3": "d46836b9"}
 GUETE = {1: 85, 2: 80}      # wie nachbessern.py
 
 Punkt = tuple[float, float]
@@ -65,6 +66,8 @@ class Stelle:
     aussparung: tuple[tuple[Punkt, ...], ...] = ()   # Vielecke, in denen trotz `umriss` alles stehen bleibt
 
     ton_ohne: tuple[Kasten, ...] = ()   # 1×-Pixel: zählt nicht beim Tonausgleich (rote Scheunenwand färbte den Schnee daneben rosa)
+    enthalten: bool = False             # steckt schon in der Vorlage aus `NEU_GEMALT`: nicht noch einmal einsetzen
+    je_groesse: bool = False            # gerechnet: 1× aus dem 1×-Bild selbst, wo es in Lage und Ton von 2× abweicht
     nach: tuple[str, ...] = ()          # Stellen, deren Ergebnis das Modell schon sehen soll (stehen in der Tabelle davor)
 
 
@@ -480,27 +483,33 @@ def einfach_aus_doppelt(vor1: Image.Image, vor2: Image.Image, bild2: Image.Image
 
 
 _REGAL_KASTEN: Kasten = (320, 496, 920, 816)
-# 2×-Bild-x der Spiegelachsen. Ab 691 bzw. 1790 saßen Leisten und Sockel zum Regal hin bis zu 10 px tiefer; der Abstand hält den
-# alten Kantensaum aus der Spiegelung
-_REGAL_LINKS, _REGAL_RECHTS = 681, 1800
 
 
-def _regalstreifen(ref: Image.Image) -> Image.Image:
-    """Gerechnet: Die waagerechten Leisten neben dem Regal laufen aus der heilen Täfelung (gespiegelt) bis an die Möbelkante."""
-    a = np.asarray(ref, np.float32)
-    xs = np.arange(a.shape[1])
-    links, rechts = _REGAL_LINKS - 2 * _REGAL_KASTEN[0], _REGAL_RECHTS - 2 * _REGAL_KASTEN[0]
-    mitte = a.shape[1] // 2
-    quelle = np.where((xs > links) & (xs < mitte), 2 * links - xs, np.where((xs < rechts) & (xs >= mitte), 2 * rechts - xs, xs))
-    b = a[:, quelle.clip(0, a.shape[1] - 1)]
-    schatten = np.where(xs >= mitte, 1 - 0.3 * np.clip((rechts - 10 - xs) / 27, 0, 1), 1)      # rechts liegt der Schatten des Regals
-    return Image.fromarray((b * schatten[None, :, None]).clip(0, 255).astype(np.uint8))
+def _leisten(kasten: Kasten, links: int, rechts: int, schatten: float = 0) -> Callable[[Image.Image], Image.Image]:
+    """Gerechnet: Waagerechte Leisten laufen aus der heilen Täfelung (gespiegelt) bis an die Möbelkante. `links` und `rechts` sind die
+    Spiegelachsen in 2×-Bild-x; sie liegen ein Stück vor der Schadstelle, sonst spiegelt sich ihr Kantensaum mit. `schatten` dunkelt
+    rechts zum Möbel hin ab."""
+    def leisten(ref: Image.Image) -> Image.Image:
+        a = np.asarray(ref, np.float32)
+        xs = np.arange(a.shape[1])
+        l, r, mitte = links - 2 * kasten[0], rechts - 2 * kasten[0], a.shape[1] // 2
+        quelle = np.where((xs > l) & (xs < mitte), 2 * l - xs, np.where((xs < r) & (xs >= mitte), 2 * r - xs, xs))
+        b = a[:, quelle.clip(0, a.shape[1] - 1)]
+        dunkler = np.where(xs >= mitte, 1 - schatten * np.clip((r - 10 - xs) / 27, 0, 1), 1)
+        return Image.fromarray((b * dunkler[None, :, None]).clip(0, 255).astype(np.uint8))
+    return leisten
 
 
+_TUER3_KASTEN: Kasten = (160, 496, 880, 816)
 STELLEN: dict[str, Stelle] = {
     "regal-3": Stelle("trophaeenzimmer/eingang-3", _REGAL_KASTEN, (
         ((339, 512), (368, 512), (368, 542), (339, 542)), ((339, 733), (357.5, 733), (357.5, 800), (339, 800)),
-        ((881.5, 512), (902, 512), (902, 800), (889.5, 800), (889.5, 750), (881.5, 750))), None, seed=0, weich=0.75, vorarbeit=_regalstreifen),
+        ((881.5, 512), (902, 512), (902, 800), (889.5, 800), (889.5, 750), (881.5, 750))), None, seed=0, weich=0.75, vorarbeit=_leisten(_REGAL_KASTEN, 681, 1800, schatten=0.3), je_groesse=True),
+    # Die Ausbesserung `tuer-3` ließ den Versatz der Leisten zur Tür hin auslaufen: eine Welle bis 2,5 px
+    "tuer-3-leisten": Stelle("trophaeenzimmer/waechtertuer-3", _TUER3_KASTEN, (
+        ((226, 512), (286.5, 512), (286.5, 542), (226, 542)), ((226, 758), (278, 758), (278, 799), (226, 799)),
+        ((729.5, 512), (804, 512), (804, 542), (729.5, 542)), ((737.5, 758), (804, 758), (804, 799), (737.5, 799))),
+        None, seed=0, weich=0.75, vorarbeit=_leisten(_TUER3_KASTEN, 460, 1600), je_groesse=True),
     "ehrenhalle-tapete": Stelle("trophaeenzimmer/ehrenhalle-2", (536, 56, 808, 384), (((598, 112), (724, 112), (724, 172), (752, 215), (778, 260), (778, 312), (690, 322), (598, 312)),),
                                 None, seed=0, weich=4, vorarbeit=_tapete("ehrenhalle-tapete", Motiv(
                                     (391, 442), ((390, 1190, 1390), (450, 1190, 1470), (560, 1190, 1470), (640, 1290, 1470)), (1450, 0, 1616, 420)))),
@@ -509,7 +518,7 @@ STELLEN: dict[str, Stelle] = {
     "vitrine-fuesse": Stelle("trophaeenzimmer/vitrine-2", _VITRINE_KASTEN, (((153, 722), (648, 722), (648, 835), (153, 835)),),
                              _VITRINE_PROMPT, seed=1, weich=4, vorarbeit=_vitrine_fuesse),
     **{f"weg-{j}": Stelle(f"hof/hof-{j}", _WEG_KASTEN, (((1005, 758), (1112, 758), (1112, 875), (1005, 875)),), None, seed=0, weich=4, vorarbeit=_wegrand) for j in ("fruehling", "sommer", "herbst")},
-    "tuer-1": _tuer(1, None, 2), "tuer-2": _tuer(2, 502, 2), "tuer-3": _tuer(3, 502, 3, hoch=40),
+    "tuer-1": _tuer(1, None, 2), "tuer-2": _tuer(2, 502, 2), "tuer-3": replace(_tuer(3, 502, 3, hoch=40), enthalten=True),
     "eingang-1": _eingang(1), "eingang-2": _eingang(2),
     **{f"boden-{j}": Stelle(f"kontor/kontor-{j}", _BODEN_KASTEN, (_BODEN_UMRISS,), None, seed=0, weich=5, vorarbeit=_boden(j)) for j in (1, 2, 3)},
     # Umriss: Wand mit Bild, Pfosten, Wandstreifen rechts davon; Halsband, Wandbord, Schrank, Glas und Tisch bleiben
@@ -767,7 +776,7 @@ def himmel_behalten(vor: Image.Image, neu: Image.Image, gebiet: np.ndarray) -> I
 
 
 def liefern(schluessel: str) -> None:
-    alle = {n: s for n, s in STELLEN.items() if s.schluessel == schluessel and s.seed is not None}
+    alle = {n: s for n, s in STELLEN.items() if s.schluessel == schluessel and s.seed is not None and not s.enthalten}
     vor1, bild2 = vorlage(schluessel, 1), vorlage(schluessel, 2)
     gesamt = np.zeros((bild2.height, bild2.width), np.float32)
     laeufe = []
@@ -780,6 +789,14 @@ def liefern(schluessel: str) -> None:
     m1 = Image.fromarray((gesamt * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).resize(vor1.size, Image.BOX)
     bild1 = vor1.copy()
     bild1.paste(bild2.resize(vor1.size, Image.LANCZOS), (0, 0), m1)
+    for s in alle.values():
+        if s.je_groesse and s.vorarbeit:
+            gross = vor1.resize(bild2.size, Image.LANCZOS)
+            eigen, _ = einsetzen(s, gross, s.vorarbeit(gross.crop(_mal(s.ausschnitt, 2))))
+            x0, y0, x1, y1 = s.ausschnitt
+            m = Image.fromarray(((maske(s) > 0) * 255).astype(np.uint8)).resize((x1 - x0, y1 - y0), Image.BOX)
+            bild1.paste(vor1.crop(s.ausschnitt), (x0, y0))
+            bild1.paste(eigen.resize(vor1.size, Image.LANCZOS).crop(s.ausschnitt), (x0, y0), m)
     if schluessel in EINFACH_AUS_DOPPELT:
         bild1 = einfach_aus_doppelt(vor1, vorlage(schluessel, 2), bild2)
     if schluessel in HIMMEL_BEHALTEN:
@@ -788,6 +805,7 @@ def liefern(schluessel: str) -> None:
     bild1.save(ziel, quality=GUETE[1], method=6)
     bild2.save(ziel.with_name(f"{ziel.stem}@2x.webp"), quality=GUETE[2], method=6)
     herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
+    laeufe = [e for e in herkunft.get("ausgebessert", {}).get("stellen", []) if e["stelle"] in STELLEN and STELLEN[e["stelle"]].enthalten] + laeufe
     herkunft_schreiben(ziel, {**herkunft, "ausgebessert": {"werkzeug": WERKZEUG, "vorlage_revision": NEU_GEMALT.get(schluessel, VORHER),
                                                           "geliefert": time.strftime("%Y-%m-%d"), "stellen": laeufe}})
     print(f"{schluessel}: {', '.join(alle)}")

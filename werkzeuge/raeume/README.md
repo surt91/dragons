@@ -192,8 +192,8 @@ Schnitt und zieht beide Seiten je zur Hälfte aufeinander zu. Fallen:
   Lauf probiert beide und nimmt die besser passende.
 - **Nach jedem Liefern wiederholen:** `ausbessern.py`, `nachbessern.py` und `naehte.py` setzen auf alten Revisionen auf und bringen die
   Sprünge zurück. Danach `--schnitte` für diese Bilder laufen lassen, für unveränderte nicht (jeder Lauf komprimiert neu).
-- **`eingang-3`:** `ausbessern.py` geht hier vom Stand mit geschlossenen Nähten aus; nach `naehte.py` zuerst `ausbessern.py liefern
-  trophaeenzimmer/eingang-3` (mit neuer Revision in `NEU_GEMALT`), dann `--schnitte`.
+- **`eingang-3`, `waechtertuer-3`:** `ausbessern.py` geht hier vom Stand mit geschlossenen Nähten aus. Nach `naehte.py`: committen,
+  Revision in `NEU_GEMALT` eintragen, `ausbessern.py liefern <bild>`, zuletzt `--schnitte` (nur, wenn die Vorlage sie noch nicht hatte).
 - Stellen, deren Linien seit dem Hochrechnen geändert wurden, bleiben unberührt.
 - Bilder aus `EINFACH_AUS_DOPPELT` (`ausbessern.py`) tragen die Sprünge auch in 1×.
 
@@ -205,6 +205,9 @@ Je Eintrag in `STELLEN` ein Ausschnitt der 2×-Fassung, eine Vorarbeit und ein U
 - **Auch die 1×-Fassung ansehen.** Der Bogen zeigt nur 2×. Die geänderte Stelle wird verkleinert ins 1×-Bild gesetzt; hängt dort etwas
   anders (Leuchter, die `nachbessern.py` je Auflösung eigens ausgerichtet hat), passt sie nicht. Dann den Schlüssel in
   `EINFACH_AUS_DOPPELT` eintragen: 1× entsteht ganz aus 2×.
+- **Verbogene oder versetzte Leisten neben Möbeln:** `_leisten` spiegelt sie aus der heilen Täfelung herüber. 1× und 2× weichen in Lage und
+  Ton voneinander ab, deshalb `je_groesse=True`; sonst entsteht in 1× am Rand ein Absatz.
+- **Stelle steckt schon in der Vorlage aus `NEU_GEMALT`:** `enthalten=True` setzen, sonst wird sie doppelt eingesetzt.
 - **Großflächig vor Himmel ausgebessert:** Der gemalte Himmel weicht im Ton ab, am Umriss bleiben Kanten, die erst mit erhöhtem
   Kontrast auffallen. Schlüssel in `HIMMEL_BEHALTEN` eintragen: Freier Himmel bleibt der alte.
 - **Zuerst rechnen, dann malen.** Meist gibt es denselben Gegenstand im Raum schon unbeschädigt (Wand im Nachbarabschnitt, Diele neben

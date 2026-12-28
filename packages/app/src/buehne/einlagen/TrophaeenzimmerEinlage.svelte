@@ -385,6 +385,7 @@
         style:width="{g.x1 - g.x0}px"
         style:height="{g.y1 - g.y0}px"
         data-griff={g.quelle.schluessel}
+        data-kein-wischen={bearbeiten ? '' : undefined}
         data-gewaehlt={an ? '' : undefined}
         use:ziehbar={ziehOptionen(g.quelle)}
         onclick={(e) => griffKlick(e, g.quelle)}

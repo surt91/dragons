@@ -142,6 +142,29 @@ export function sucheTreffer<O, F>(
   return null;
 }
 
+/** Acht Richtungen um einen Punkt, für den Umkreis eines Fingers. */
+const UMKREIS: readonly Punkt[] = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
+
+/**
+ * Treffer eines Fingers: zuerst genau der Punkt, dann der halbe und der ganze Umkreis (`radius` in Bühnenpixeln). Ein Finger
+ * deckt mehr ab als eine Mausspitze, und kleine Dinge (Ei, Ball) sind auf dem Tablet nur wenige Millimeter groß. Im
+ * Umkreis zählen nur Objekte: Flächen sind groß genug und sollen dem Objekt daneben nichts wegnehmen.
+ */
+export function sucheTrefferFinger<O, F>(
+  objekte: readonly TrefferZiel<O>[], flaechen: readonly { ziel: F; punkte: Polygon }[], x: number, y: number,
+  masken: readonly Polygon[], radius: number,
+): { art: 'objekt'; ziel: O } | { art: 'flaeche'; ziel: F } | null {
+  const genau = sucheTreffer(objekte, flaechen, x, y, masken);
+  if (genau?.art === 'objekt') return genau;
+  for (const r of [radius / 2, radius]) {
+    for (const [dx, dy] of UMKREIS) {
+      const nah = sucheTreffer<O, F>(objekte, [], x + dx * r, y + dy * r, masken);
+      if (nah) return nah;
+    }
+  }
+  return genau;
+}
+
 // ------------------------------------------------------------------ Lage der Objekte
 
 /**

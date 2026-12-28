@@ -20,6 +20,7 @@
   import SchattenEbenen from './SchattenEbenen.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { bildSchatten, maskenEbene, objektEbene, requisitSchatten, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
+  import { buehnenDichte } from './dichte.ts';
   import { bildMaske } from './masken.ts';
   import { bildUrl, scharfeBildUrl } from '../raeume/bildquellen.ts';
   import {
@@ -88,7 +89,7 @@
   /** Sicherheitsfrist (ms), nach der die Raumblende spätestens öffnet. */
   const BLENDE_FRIST_MS = 6000;
 
-  const dichte = $derived(Math.min(2.5, Math.max(1, Math.round(skala * Math.max(1, globalThis.devicePixelRatio || 1) * 2) / 2)));
+  const dichte = $derived(buehnenDichte(skala, globalThis.devicePixelRatio));
   const ort = $derived(`${szene.raum}|${parameter ?? ''}|${szene.variante.id}|${szene.titel}`);
   const lageSchluessel = (id: string, raumOrt = ort): string => `${raumOrt}|${id}`;
   const figurenIds = $derived(szene.objekte.filter((o) => o.art === 'drache' || o.art === 'ei').map((o) => o.id));

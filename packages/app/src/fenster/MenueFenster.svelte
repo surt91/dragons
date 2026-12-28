@@ -25,7 +25,7 @@
   import { tutorial } from '../lib/tutorial.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { RaumId } from '../lib/fenster.ts';
-  import { HAEUFIGE_EINTRAEGE, MENUE_ORTE, type MenueEintrag, drachenZiel, menueZiel } from '../lib/menue.ts';
+  import { HAEUFIGE_EINTRAEGE, MENUE_ORTE, type MenueEintrag, drachenZiel, menueZiel, sichtbareEintraege } from '../lib/menue.ts';
   import { anzahl, datumText } from '../lib/texte.ts';
   import { ortText } from '../lib/zucht.ts';
   import { kurzname } from '../raeume/hilfen.ts';
@@ -108,9 +108,10 @@
     </section>
     <div class="orte">
       {#each MENUE_ORTE.filter((o) => raumSichtbar(s, o.raum)) as o (o.raum)}
-        <section data-menue-ort={o.raum}>
+        {@const eintraege = sichtbareEintraege(o, s)}
+        <section class:lang={eintraege.length > 12} data-menue-ort={o.raum}>
           <h3><button class="ort" type="button" onclick={() => oberflaeche.betrete(o.raum)}>{RAEUME[o.raum].name}</button></h3>
-          <ul class="menueliste">{#each o.eintraege as e (e.name)}<li>{@render funktion(o.raum, e)}</li>{/each}</ul>
+          <ul class="menueliste">{#each eintraege as e (e.name)}<li>{@render funktion(o.raum, e)}</li>{/each}</ul>
         </section>
       {/each}
     </div>
@@ -267,6 +268,13 @@
     break-inside: avoid;
     padding-bottom: 0.9rem;
   }
+  /* Ein langer Ort bestimmte sonst allein die Höhe, und rechts blieben Spalten leer */
+  .orte > .lang {
+    break-inside: auto;
+  }
+  .orte h3 {
+    break-after: avoid;
+  }
   .orte h3 {
     margin: 0;
   }
@@ -288,7 +296,10 @@
   }
   .einstellung {
     display: flex;
-    align-items: baseline;
+    align-items: center;
+  }
+  .tutorial-zeile .knopf {
+    margin-left: 0.6rem;
   }
   @media (hover: none) and (pointer: coarse) {
     .eintrag,

@@ -19,7 +19,11 @@ export interface MenueZiel {
  */
 export type MenueEintrag =
   | { readonly name: string; readonly fenster: FensterAuftrag }
-  | { readonly name: string; readonly art: FensterArt; readonly ziel: (stand: Spielstand) => MenueZiel | { readonly grund: string } };
+  | {
+    readonly name: string; readonly art: FensterArt; readonly ziel: (stand: Spielstand) => MenueZiel | { readonly grund: string };
+    /** Fehlt der Eintrag, wo es seine Sache in diesem Spiel nie gibt? Ohne Angabe steht er immer da. */
+    readonly sichtbar?: (stand: Spielstand) => boolean;
+  };
 
 export interface MenueOrt {
   readonly raum: RaumId;
@@ -46,17 +50,13 @@ function expeditionZiel(s: Spielstand): MenueZiel | { grund: string } {
   return { raum: 'kontor', fenster: erste && weitere.length === 0 ? { art: 'expedition', expedition: erste.id } : { art: 'karte' } };
 }
 
-/** Ziel und Frist des laufenden oder entschiedenen Szenarios (ADR 0056). */
-function szenarioZiel(s: Spielstand): MenueZiel | { grund: string } {
-  return s.szenario ? { raum: 'hof', fenster: { art: 'szenario' } } : { grund: 'Dieses Gestüt ist kein Szenario.' };
-}
-
 /** Alle Orte in der Reihenfolge der Leiste (`NAVIGATION`), danach das Trophäenzimmer. Den Namen trägt der Raum. */
 export const MENUE_ORTE: readonly MenueOrt[] = [
   { raum: 'hof', eintraege: [
     { name: 'Sonnenwiese', fenster: { art: 'sonnenwiese' } },
     { name: 'Was ansteht', fenster: { art: 'halt' } },
-    { name: 'Szenario', art: 'szenario', ziel: szenarioZiel },
+    // Ziel und Frist des laufenden oder entschiedenen Szenarios (ADR 0056)
+    { name: 'Szenario', art: 'szenario', ziel: () => ({ raum: 'hof', fenster: { art: 'szenario' } }), sichtbar: (s) => Boolean(s.szenario) },
   ] },
   { raum: 'stall', eintraege: [
     { name: 'Plan der Jahreszeit', fenster: { art: 'jahreszeit' } },
@@ -134,6 +134,9 @@ export const HAEUFIGE_EINTRAEGE: readonly { readonly raum: RaumId; readonly eint
 export function menueZiel(raum: RaumId, e: MenueEintrag, stand: Spielstand): MenueZiel | { readonly grund: string } {
   return 'ziel' in e ? e.ziel(stand) : { raum, fenster: e.fenster };
 }
+
+/** Einträge eines Orts, die es in diesem Spiel gibt. */
+export const sichtbareEintraege = (o: MenueOrt, stand: Spielstand): MenueEintrag[] => o.eintraege.filter((e) => !('sichtbar' in e) || e.sichtbar === undefined || e.sichtbar(stand));
 
 const AM_DRACHEN = 'gehört zu einem Drachen: Box oder Steckbrief';
 const FOLGT = 'öffnet sich von selbst oder folgt auf eine Handlung';

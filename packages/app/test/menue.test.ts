@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { BESONDERE_TAGE, type Spielstand, beginneAusflug, besondereTage, eigeneDrachen, neuesSpiel, pruefeBesondererTag, pruefeExpeditionsplanung } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
 import type { FensterArt } from '../src/lib/fenster.ts';
-import { HAEUFIGE_EINTRAEGE, MENUE_ORTE, NICHT_IM_MENUE, drachenZiel, menueArt, menueZiel } from '../src/lib/menue.ts';
+import { HAEUFIGE_EINTRAEGE, MENUE_ORTE, NICHT_IM_MENUE, drachenZiel, menueArt, menueZiel, sichtbareEintraege } from '../src/lib/menue.ts';
 import { NAVIGATION } from '../src/raeume/index.ts';
 
 const start = neuesSpiel(4711);
@@ -35,6 +35,13 @@ describe('Menü', () => {
   it('„Häufig“ verweist auf Einträge, die auch an ihrem Ort stehen', () => {
     expect(HAEUFIGE_EINTRAEGE.map((h) => h.eintrag.name)).toEqual(['Plan der Jahreszeit', 'Anschlagbrett', 'Paarungsbuch', 'Zuchtbuch', 'Baupläne', 'Post']);
     for (const h of HAEUFIGE_EINTRAEGE) expect(MENUE_ORTE.find((o) => o.raum === h.raum)!.eintraege).toContain(h.eintrag);
+  });
+
+  it('„Szenario“ steht nur in einem Szenario da', () => {
+    const hof = MENUE_ORTE.find((o) => o.raum === 'hof')!;
+    const namen = (s: Spielstand) => sichtbareEintraege(hof, s).map((e) => e.name);
+    expect(namen(start)).toEqual(['Sonnenwiese', 'Was ansteht']);
+    expect(namen({ ...start, szenario: {} as NonNullable<Spielstand['szenario']> })).toContain('Szenario');
   });
 
   it('Ausflug: zum Plan der Jahreszeit, mit offener Szene zu ihr, ohne besondere Tage der Grund', () => {

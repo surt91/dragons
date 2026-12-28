@@ -1,6 +1,8 @@
 /*
  * Ladebildschirm (Markup in index.html, Ablauf in lib/vorladen/): ein Papierstreifen, über den ein Drache als
  * Scherenschnitt von links nach rechts fliegt; seine Lage ist der echte Fortschritt (`--fortschritt`, 0 … 1).
+ * Drache und Spur gleiten dem Fortschritt mit einem weichen Übergang nach (`--gleiten`). Er läuft nur über `transform`:
+ * Das zeichnet der Browser auch weiter, während das Laden den Hauptthread beschäftigt.
  * Er braucht keine Bilddatei: Papier aus Körnung und Flecken, Drache und Ziel als Inline-SVG.
  *
  * Kein Aufblitzen beim Laden aus dem Cache: Er erscheint erst nach einer kurzen Verzögerung (`erscheinen`); die
@@ -41,7 +43,8 @@
 }
 
 .ladebildschirm-inhalt {
-  width: min(36rem, 100%);
+  /* Obergrenze: Auf sehr breiten Bildschirmen legte der Drache sonst zu große Sprünge zurück */
+  width: min(75rem, 100%);
   text-align: center;
 }
 
@@ -53,9 +56,13 @@
 
 /* Papierstreifen: Pergament mit leicht unregelmäßigen Rändern; der Drache fliegt darüber */
 .ladebildschirm-streifen {
-  --drache: min(13rem, 45%);
+  container-type: inline-size;
+  /* 100cqi ist an den Kindern die Breite des Streifens */
+  --drache: min(16rem, 45cqi);
+  --flug: calc(var(--fortschritt, 0) * (100cqi - var(--drache) - 2rem));
+  --gleiten: transform 1.5s cubic-bezier(0.3, 0.55, 0.4, 1);
   position: relative;
-  height: 10rem;
+  height: 11rem;
   margin: 0 auto;
 }
 .ladebildschirm-streifen::before {
@@ -68,20 +75,21 @@
   clip-path: polygon(0 12%, 6% 0, 21% 9%, 37% 2%, 55% 10%, 72% 1%, 88% 8%, 100% 3%, 99% 86%, 84% 100%, 63% 91%, 45% 99%, 27% 90%, 11% 98%, 1% 92%);
   filter: drop-shadow(0 1px 1px rgb(40 25 10 / 0.3));
 }
-/* Flugspur: gestrichelt bis zum Ziel, durchgezogen bis unter den Schwanz des Drachen */
+/* Flugspur: gestrichelt bis zum Ziel, durchgezogen bis unter den Schwanz des Drachen (von links hereingeschoben) */
 .ladebildschirm-spur {
   position: absolute;
   inset: auto 2.6rem 1.35rem 0.8rem;
-  border-top: 2px dashed var(--tinte-hauch);
+  height: 2px;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, var(--tinte-hauch) 0 6px, transparent 6px 10px);
 }
-.ladebildschirm-streifen::after {
+.ladebildschirm-spur::after {
   content: '';
   position: absolute;
-  left: 0.8rem;
-  bottom: 1.35rem;
-  width: calc(var(--fortschritt, 0) * (100% - var(--drache) - 2rem) + 0.15 * var(--drache));
-  border-top: 2px solid var(--tinte-leise);
-  transition: width 0.5s ease-out;
+  inset: 0;
+  background: var(--tinte-leise);
+  transform: translateX(calc(-100% + var(--flug) + 0.15 * var(--drache)));
+  transition: var(--gleiten);
 }
 .ladebildschirm-ziel {
   position: absolute;
@@ -94,13 +102,14 @@
 
 .ladebildschirm-drache {
   position: absolute;
-  left: calc(var(--fortschritt, 0) * (100% - var(--drache) - 2rem));
+  left: 0;
   bottom: 2.6rem;
   width: var(--drache);
   height: auto;
   overflow: visible;
   fill: var(--tinte);
-  transition: left 0.5s ease-out;
+  transform: translateX(var(--flug));
+  transition: var(--gleiten);
   animation: ladebildschirm-schweben 0.9s ease-in-out infinite alternate;
 }
 .ladebildschirm-drache .fern {
@@ -153,6 +162,7 @@
 }
 
 .ladebildschirm-text {
+  max-width: none;
   margin: var(--a3) 0 0;
   color: var(--tinte-leise);
   font-variant-numeric: tabular-nums;
@@ -165,6 +175,7 @@
   display: none;
 }
 .ladebildschirm-fehler p {
+  max-width: none;
   margin: 0 0 var(--a3);
   color: var(--fehler);
 }
@@ -187,14 +198,14 @@
 @media (prefers-reduced-motion: reduce) {
   .ladebildschirm-drache,
   .ladebildschirm-drache .fluegel,
-  .ladebildschirm-streifen::after {
+  .ladebildschirm-spur::after {
     animation: none;
     transition: none;
   }
 }
 :root[data-bewegung='wenig'] .ladebildschirm-drache,
 :root[data-bewegung='wenig'] .ladebildschirm-drache .fluegel,
-:root[data-bewegung='wenig'] .ladebildschirm-streifen::after {
+:root[data-bewegung='wenig'] .ladebildschirm-spur::after {
   animation: none;
   transition: none;
 }

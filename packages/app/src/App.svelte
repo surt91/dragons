@@ -62,6 +62,14 @@
   // (Panorama, Seitenreserve des Raumbilds); der Rest der Fläche trägt die gezeichnete Füllung (--buehnenfuellung).
   let flaecheB = $state(0);
   let flaecheH = $state(0);
+  /**
+   * Erst wenn die Fläche vermessen ist, kommt die Bühne: Mit einem vorläufigen Maßstab forderte sie alle Drachen zuerst
+   * in einer falschen Größe an, und auf Handys entstand jeder zweimal.
+   */
+  let vermessen = $state(false);
+  $effect(() => {
+    if (flaecheB > 0 && flaecheH > 0) vermessen = true;
+  });
   const passung = $derived(buehnePassen(flaecheB, flaecheH, weltBreite(szene?.breite ?? 1600, szene?.variante.seitenreserve)));
 
   /** Darunter fehlt Platz: mit der Maus geprüft ab 1280 × 720, auf Tablets im Querformat ab 1024 × 680 (ADR 0064). Smartphones im
@@ -194,18 +202,20 @@
         style:width="{passung.sicht}px"
         style:transform="translate({passung.links}px, {passung.oben}px) scale({passung.skala})"
       >
-        <Buehne
-          {szene}
-          parameter={route.parameter}
-          skala={passung.skala}
-          onaktion={(a) => oberflaeche.fuehreAus(a)}
-          editor={oberflaeche.editor}
-          oneditor={(v) => (editorVarianten = { ...editorVarianten, [v.id]: v })}
-          startBlick={abfrage['blick'] !== undefined ? Number(abfrage['blick']) || 0 : undefined}
-          sicht={passung.sicht}
-          ruht={oberflaeche.fenster.length > 0}
-          {tutorialZiel}
-        />
+        {#if vermessen}
+          <Buehne
+            {szene}
+            parameter={route.parameter}
+            skala={passung.skala}
+            onaktion={(a) => oberflaeche.fuehreAus(a)}
+            editor={oberflaeche.editor}
+            oneditor={(v) => (editorVarianten = { ...editorVarianten, [v.id]: v })}
+            startBlick={abfrage['blick'] !== undefined ? Number(abfrage['blick']) || 0 : undefined}
+            sicht={passung.sicht}
+            ruht={oberflaeche.fenster.length > 0}
+            {tutorialZiel}
+          />
+        {/if}
       </div>
       {#if !spiel.demo && !oberflaeche.editor}<TutorialLeiste />{/if}
       <FensterSchicht />

@@ -52,7 +52,7 @@ RAENDER: dict[str, dict[str, int]] = {
 DEHNBAND = 130
 #: Zweiter Durchgang (alle Räume): geht vom Stand nach dem ersten aus, dessen Stellen dort `enthalten` sind
 ZWEITER_DURCHGANG = {*RAENDER, *(f"hof/hof-{j}" for j in ("fruehling", "sommer", "herbst", "winter")),
-                     *(f"trophaeenzimmer/{b}" for b in ("vitrine-1", "vitrine-3", "ehrenhalle-3")), "ausfluege/glocke-sichtung-ruhe", "ausfluege/glocke-mittag-ruhe",
+                     *(f"trophaeenzimmer/{b}" for b in ("vitrine-1", "vitrine-3", "ehrenhalle-3")), "ausfluege/glocke-mittag-ruhe",
                      "kontor/karte", "labor/labor-1"}
 #: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht. Das Labor kommt seit 2026-12-28 aus werkecke.py, das auf den hier
 #: gedehnten Rändern aufsetzt.
@@ -649,24 +649,6 @@ def _kompassrose(ref: Image.Image) -> Image.Image:
     return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
 
 
-# Ausflug „Glocke“: Wo der Skelettdrache aus dem Himmel genommen wurde, blieb ein verwischter Fleck. Darüber kommt der Himmel links daneben,
-# gespiegelt und dabei gestreckt und gekippt, damit man die Wolken nicht paarweise sieht; der Ton folgt der Umgebung (`tonfeld`).
-_RUINEN_KASTEN: Kasten = (600, 0, 1440, 336)
-
-
-def _ruinenhimmel(ref: Image.Image) -> Image.Image:
-    a = np.asarray(ref, np.float32)
-    neu, rand = a.copy(), 2 * (1012 - _RUINEN_KASTEN[0])
-    ys, xs = np.mgrid[:a.shape[0], :a.shape[1] - rand].astype(np.float32)
-    for k in range(3):
-        neu[:, rand:, k] = ndimage.map_coordinates(a[..., k], (ys + 0.16 * xs, rand - 0.62 * xs), order=1, mode="reflect")
-    # Vögel und Mauern bleiben: Himmel ist, was hell ist und mit der oberen Bildkante zusammenhängt
-    himmel = ndimage.binary_opening(a.min(2) > 158, iterations=2)
-    himmel = ndimage.binary_propagation(himmel & (np.arange(a.shape[0]) < 40)[:, None], mask=himmel)
-    anteil = np.clip(ndimage.gaussian_filter(ndimage.binary_erosion(himmel, iterations=3, border_value=1).astype(np.float32), 2), 0, 1)[..., None]
-    return Image.fromarray((a + (neu - a) * anteil).clip(0, 255).round().astype(np.uint8))
-
-
 # Ausflug „Glocke“ am Mittag: Über der hinteren Mauer lag ein glatter brauner Schleier. Der Himmel dort bekommt je Zeile den Ton des heilen
 # Himmels links daneben und dessen Papierkorn; Vögel, Mauer und Glocke bleiben.
 _MITTAG_KASTEN: Kasten = (712, 400, 1000, 600)
@@ -768,8 +750,6 @@ STELLEN: dict[str, Stelle] = {
     "mittagshimmel": Stelle("ausfluege/glocke-mittag-ruhe", _MITTAG_KASTEN, (((788, 470), (836, 462), (955, 466), (957, 543), (936, 544), (934, 556), (901, 560), (898, 573),
                               (868, 573), (865, 560), (857, 558), (855, 544), (808, 541), (796, 526)),), None, seed=0, weich=1.5,
                             vorarbeit=_mittagshimmel),
-    "ruinenhimmel": Stelle("ausfluege/glocke-sichtung-ruhe", _RUINEN_KASTEN,
-                           (((1012, 40), (1240, 40), (1400, 120), (1400, 170), (1378, 240), (1400, 262), (1400, 330), (1060, 330), (1016, 330)),), None, seed=0, weich=16, vorarbeit=_ruinenhimmel),
     "regal-3": Stelle("trophaeenzimmer/eingang-3", _REGAL_KASTEN, (
         ((339, 512), (368, 512), (368, 542), (339, 542)), ((339, 733), (357.5, 733), (357.5, 800), (339, 800)),
         ((881.5, 512), (902, 512), (902, 800), (889.5, 800), (889.5, 750), (881.5, 750))), None, seed=0, weich=0.75, vorarbeit=_leisten(_REGAL_KASTEN, 681, 1800, schatten=0.3), je_groesse=True),

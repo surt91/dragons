@@ -24,7 +24,7 @@
 import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
 import { ARTEN } from '../daten/arten.ts';
 import { EIGENHEITEN } from './daten/drachenleben.ts';
-import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugszielId, OEFFNER_ANMERKUNG, type WahlOeffner } from './daten/ausfluege.ts';
+import { AUSFLUGSZIELE, ALLTAGSSZENEN, WEGWEISER_SZENEN, type AusflugSzeneDef, type AusflugszielId, OEFFNER_ANMERKUNG, type WahlOeffner } from './daten/ausfluege.ts';
 import type { ExpeditionId } from './daten/expeditionen.ts';
 import { ABENTEUER_IDS, type AbenteuerDef, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
 import { WERKBANK_SZENEN } from './daten/werkbank.ts';
@@ -408,8 +408,9 @@ function expeditionEintrag(stand: Spielstand, x: ExpeditionInfo): Omit<Expeditio
   };
 }
 
-/** Szenen, die im Buch einzeln stehen: die alltäglichen und die, die ein Stück der Werkbank öffnet. */
-const EINZELSZENEN = [...ALLTAGSSZENEN, ...WERKBANK_SZENEN];
+/** Szenen, die im Buch einzeln stehen: die alltäglichen, die Wegweiser und die, die ein Stück der Werkbank öffnet. */
+const EINZELSZENEN = [...ALLTAGSSZENEN, ...WEGWEISER_SZENEN, ...WERKBANK_SZENEN];
+const WEGWEISER_IDS: ReadonlySet<string> = new Set(WEGWEISER_SZENEN.map((x) => x.id));
 const WERKBANK_SZENE_IDS: ReadonlySet<string> = new Set(WERKBANK_SZENEN.map((x) => x.id));
 
 interface ZielLage {
@@ -458,7 +459,7 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
   return {
     besucht, schatzsuchen, expeditionen: hier, abenteuer, szenen,
     mehrZuEntdecken: !AUSFLUGSZIELE[ziel].amHof && (
-      offeneSchatzsuche || amZiel.some((x) => !x.nurUeberSpur && a.erlebt[x.id] === undefined && !freieSzeneZurueckgestellt(x, a))
+      offeneSchatzsuche || amZiel.some((x) => !x.nurUeberSpur && !WEGWEISER_IDS.has(x.id) && a.erlebt[x.id] === undefined && !freieSzeneZurueckgestellt(x, a))
     ),
   };
 }

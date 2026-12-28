@@ -68,6 +68,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0062](0062-vorhaben-der-jahreszeit.md) | Ein Vorhaben je Jahreszeit statt fünf Schwerpunkten (ändert 0013 und 0037) | angenommen | 2026-12-27 |
 | [0063](0063-fotomodus-und-album.md) | Fotomodus und Album: ein Foto ist ein Rezept, Orte nur, wo man war | angenommen | 2026-12-27 |
 | [0064](0064-tablets-im-querformat.md) | Tablets im Querformat ab 1024 × 680: Antippen und Wischen, einzeilige Leiste, Hinweise für den Finger | angenommen | 2026-12-28 |
+| [0065](0065-erzaehlwissen-und-graph.md) | Erzählwissen und Graph der Abenteuer: Kein Text nennt, was der Spieler noch nicht wissen kann; zwei Wege zu Odila, Wegweiser | angenommen | 2026-12-28 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

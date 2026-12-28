@@ -231,13 +231,6 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
-  "ausfluege/glocke-sichtung-ruhe": {
-    "datei": "ausfluege/glocke-sichtung-ruhe.webp",
-    "art": "hintergrund",
-    "breite": 1500,
-    "hoehe": 1000,
-    "vorladen": "bedarf"
-  },
   "ausfluege/gruft-abstieg": {
     "datei": "ausfluege/gruft-abstieg.webp",
     "art": "hintergrund",

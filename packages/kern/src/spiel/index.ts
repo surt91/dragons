@@ -202,6 +202,8 @@ export {
   geruechtSpuren, pruefeGeruechtNachgehen, geheGeruechtNach, werkbankSpuren, pruefeWerkbankSzene, geheWerkbankSzeneNach,
   type GeruechtSpur, type WerkbankSpur,
 } from './geruecht-spur.ts';
+export { type Erreichbares, type Erzaehltext, type Verbindung, type Verbindungsart, type Wissensluecke, erreichbar, erzaehltexte, verbindungen, wissensluecken } from './abenteuer-graph.ts';
+export { ERZAEHLWISSEN, ERZAEHLWISSEN_IDS, type ErzaehlwissenDef, type ErzaehlwissenId } from './daten/erzaehlwissen.ts';
 export { geruechtBezuege, geruechtSperre, type GeruechtBezug } from './geruecht-folge.ts';
 export {
   voraussetzungErfuellt, alleErfuellt, fehlendeGegenstandIds, szeneFehlt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,

@@ -266,7 +266,7 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
       punkte: flaeche(v, 'waechtertuer'),
       hotspot: {
         text: grauschwingeZurRuhe(s)
-          ? 'Tor zur Halle des Wächters – Grauschwinges Halle betreten'
+          ? 'Tor zur Halle des Wächters – die Halle betreten'
           : 'Tor zur Halle des Wächters – Sockel der Bannstücke ansehen',
         aktion: zumRaum('waechterhalle'),
         zeiger: 'gehen',

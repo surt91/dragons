@@ -1094,13 +1094,13 @@ describe('Prüfung 2026-12-24: Wahlen, Spuren und Boxen', () => {
     }
   });
 
-  it('eine Kette, die auf Odila wartet, sagt das beim Gerücht und im Abenteuerbuch', () => {
+  it('eine Kette, die auf Odila wartet, sagt das (ohne sie zu nennen, solange man sie nicht kennt) beim Gerücht und im Abenteuerbuch', () => {
     const { s: s0 } = gestuet(3);
     for (const g of ['harzoel', 'odilaHarfe', 'bienenwachs', 'kreideklippe', 'meilerasche'] as const) {
       const s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: [g] } };
-      expect(offeneSzenenDesGeruechts(s.ausfluege, g), g).toBe(WARTET_AUF['odila-stube']);
+      expect(offeneSzenenDesGeruechts(s.ausfluege, g), g).toBe(WARTET_AUF['odila-stube'].at(-1)!.text);
       const texte = abenteuerbuch(s).seiten.flatMap((x) => x.eintraege).flatMap((e) => (e.art === 'abenteuer' ? [e.naechsteText] : []));
-      expect(texte, g).toContain(WARTET_AUF['odila-stube']);
+      expect(texte, g).toContain(WARTET_AUF['odila-stube'].at(-1)!.text);
     }
   });
 });

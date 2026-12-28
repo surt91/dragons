@@ -131,7 +131,7 @@ export const REZEPT_IDS = Object.keys(REZEPTE) as readonly RezeptId[];
 export const WERKBANK_TEXTE = {
   nichtGebaut: 'Im Labor steht noch keine Werkbank.',
   unbekannt: 'Dieses Rezept gibt es nicht.',
-  nochNichtBekannt: 'Erst Odila am Bergsee fragen, wie sich der Frost lösen lässt.',
+  nochNichtBekannt: 'Noch weiß hier niemand, wie sich dieser Frost lösen lässt.',
   schonGefertigt: 'Das ist schon gefertigt.',
   zutatFehlt: 'Dafür fehlt: {zutaten}.',
   zuWenigGeld: 'Dafür reicht das Geld nicht.',

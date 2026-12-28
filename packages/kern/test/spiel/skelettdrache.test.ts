@@ -87,13 +87,13 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     expect(GRAUSCHWINGE_STAERKE).toHaveLength(LOESBARE_BANNSTUECKE + 1);
   });
 
-  it('C4: Glocke erst sehen, ohne sie fliehen (Gerücht Odila), erst nach Odila bergen und Gewölbe entdecken', () => {
+  it('C4: Glocke erst sehen, ohne sie fliehen, erst nach Odila bergen und Gewölbe entdecken', () => {
     const { stand: s0, id: dracheId } = fuegeTierHinzu(reich(neuesSpiel(31)), {
       art: 'glutdrache', geschlecht: 'weiblich', alter: 45, entwicklung: 1,
     });
     let s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['glocke'] } };
 
-    // 1. Besuch: Kapelle → Sichtung → Flucht ohne Glocke, kein Gewölbe-Brief, aber Gerücht Odila
+    // 1. Besuch: Kapelle → Sichtung → Flucht ohne Glocke, kein Gewölbe-Brief, nur das Zeichen am Rand
     s = geheGeruechtNach(s, dracheId, 'glocke', 'ruinen').stand;
     expect(s.zuwendung.ausflug?.szene).toBe('glocke-kapelle');
     s = waehleImAusflug(s, 0).stand;
@@ -101,15 +101,18 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     s = waehleImAusflug(s, 0).stand;
     expect(besitztFundstueck(s, 'bannstueckGlocke')).toBe(false);
     expect(s.post.some((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe')).toBe(false);
-    expect(s.ausfluege.geruechte).toContain('odila');
+    expect(s.ausfluege.geruechte).not.toContain('odila');
 
     // Vor Odila ist die Rückkehr (`glocke-mittag`) noch nicht offen
     s = beendeWoche(s).stand;
     expect(pruefeGeruechtNachgehen(s, dracheId, 'glocke', 'ruinen')).not.toBeNull();
 
-    // Odila besuchen (`odila-pfad` → `odila-stube` → `odila-chronik`) – schaltet `gewoelbe`, `gruft` und `windharfe` frei
+    // Odila besuchen (`odila-pfad` → `odila-zeichen` → `odila-stube` → `odila-chronik`) – schaltet `gewoelbe` und `gruft` frei
+    s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...s.ausfluege.geruechte, 'odila'] } };
     s = geheGeruechtNach(s, dracheId, 'odila', 'bergsee').stand;
     expect(s.zuwendung.ausflug?.szene).toBe('odila-pfad');
+    s = waehleImAusflug(s, 0).stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('odila-zeichen');
     s = waehleImAusflug(s, 0).stand;
     expect(s.zuwendung.ausflug?.szene).toBe('odila-stube');
     expect(laufenderAusflug(s)?.text).toContain('dem bleichen Drachen auf der Mauer');
@@ -135,7 +138,7 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     expect(waechterhalleOffen(ende.stand)).toBe(false);
     // R1: Solange `gewoelbe-halle` nicht abgeschlossen ist, bleibt die Gruft noch gesperrt; danach ist sie auch bei 0 Bannstücken offen.
     const naechsteSaison: Spielstand = { ...ende.stand, woche: ende.stand.woche + 6 };
-    expect(pruefeGeruechtNachgehen(naechsteSaison, dracheId, 'gruft', 'ruinen')).toBe(WARTET_AUF['gewoelbe-halle']);
+    expect(pruefeGeruechtNachgehen(naechsteSaison, dracheId, 'gruft', 'ruinen')).toBe(WARTET_AUF['gewoelbe-halle'][0].text);
     const mitGewoelbe: Spielstand = {
       ...naechsteSaison,
       ausfluege: {
@@ -254,33 +257,23 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     expect(grauschwingeZurRuhe(ende)).toBe(true);
   });
 
-  it('K10: Die Sichtung zeigt nach Grauschwinges Ruhe Text und Bild ohne den Fahlen', () => {
-    const def = AUSFLUG_SZENEN.find((x) => x.id === 'glocke-sichtung')!;
-    const a = neuesSpiel(1).ausfluege;
-    expect(szenenBild(def, a)).toBe('glocke-sichtung');
-    expect(szenenText(def, a)).toContain('Skelettdrache');
-    const ruht = { ...a, erlebt: { ...a.erlebt, 'gruft-ruhe': { anzahl: 1, ersteWoche: 1, ersterDrache: 'D1', gewaehlt: [0], abgeschlossen: 1 } } };
-    expect(szenenBild(def, ruht)).toBe('glocke-sichtung-ruhe');
-    expect(szenenText(def, ruht)).toContain('Amseln');
-  });
-
   it('L6: Die Erinnerung an eine Szene zeigt das Bild der gesehenen Fassung, alte Einträge das Grundbild', () => {
     const { stand: s0, id } = fuegeTierHinzu(reich(neuesSpiel(5)), { art: 'glutdrache', geschlecht: 'weiblich', alter: 45, entwicklung: 1 });
-    const imHof = (s: Spielstand): Spielstand => ({ ...s, zuwendung: { ...s.zuwendung, ausflug: { drachenId: id, ziel: 'ruinen', szene: 'glocke-sichtung', woche: s.woche } } });
+    const imHof = (s: Spielstand): Spielstand => ({ ...s, zuwendung: { ...s.zuwendung, ausflug: { drachenId: id, ziel: 'ruinen', szene: 'glocke-mittag', woche: s.woche } } });
     const ausflugsMoment = (s: Spielstand) => erinnerungen(s).map((x) => x.erinnerung).find((e) => e.art === 'moment' && e.herkunft === 'ausflug');
     // Vor der Ruhe: Grundbild, kein eigener Bildvermerk
     const vorher = waehleImAusflug(imHof(s0), 0).stand;
     expect(vorher.drachen[id]!.lebensbuch.find((l) => l.art === 'ausflug')?.bild).toBeUndefined();
-    expect(ausflugsMoment(vorher)).toMatchObject({ szene: 'glocke-sichtung' });
+    expect(ausflugsMoment(vorher)).toMatchObject({ szene: 'glocke-mittag' });
     expect(ausflugsMoment(vorher)).not.toHaveProperty('bild');
     // Nach der Ruhe: die Fassung ohne den Fahlen bleibt in Erinnerung
     const ruht = { ...s0, ausfluege: { ...s0.ausfluege, erlebt: { ...s0.ausfluege.erlebt, 'gruft-ruhe': { anzahl: 1, ersteWoche: 1, ersterDrache: id, gewaehlt: [0], abgeschlossen: 1 } } } };
     const nachher = waehleImAusflug(imHof(ruht), 0).stand;
-    expect(nachher.drachen[id]!.lebensbuch.find((l) => l.art === 'ausflug')?.bild).toBe('glocke-sichtung-ruhe');
-    expect(ausflugsMoment(nachher)).toMatchObject({ szene: 'glocke-sichtung', bild: 'glocke-sichtung-ruhe' });
+    expect(nachher.drachen[id]!.lebensbuch.find((l) => l.art === 'ausflug')?.bild).toBe('glocke-mittag-ruhe');
+    expect(ausflugsMoment(nachher)).toMatchObject({ szene: 'glocke-mittag', bild: 'glocke-mittag-ruhe' });
   });
 
-  it('L6: Auch die Mittagsszene hat nach der Ruhe ein Bild ohne den Fahlen', () => {
+  it('K10: Die Mittagsszene hat nach der Ruhe ein Bild ohne den Fahlen', () => {
     const def = AUSFLUG_SZENEN.find((x) => x.id === 'glocke-mittag')!;
     const a = neuesSpiel(1).ausfluege;
     expect(szenenBild(def, a)).toBe('glocke-mittag');

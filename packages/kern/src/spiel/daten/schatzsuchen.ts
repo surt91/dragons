@@ -18,7 +18,7 @@
  */
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import {
-  ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugszielId,
+  ALLTAGSSZENEN, WEGWEISER_SZENEN, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugszielId,
   type ProbenAusklang, mitAusklang,
 } from './ausfluege.ts';
 import type { GelaendeId, HinweisArt, LandmarkeId } from './minispiele.ts';
@@ -420,13 +420,14 @@ export function schatzsucheSzenen(def: SchatzsucheDef): AusflugSzeneDef[] {
 }
 
 /**
- * Alle Ausflugsszenen: die alltäglichen, die Schritte der Schatzsuchen, die, die ein Stück der Werkbank öffnet, und die
- * Stationen der Abenteuer.
+ * Alle Ausflugsszenen: die alltäglichen, die Schritte der Schatzsuchen, die, die ein Stück der Werkbank öffnet, die
+ * Wegweiser und die Stationen der Abenteuer.
  */
 export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
   ...ALLTAGSSZENEN,
   ...SCHATZSUCHE_IDS.flatMap((id) => schatzsucheSzenen(SCHATZSUCHEN[id])),
   ...WERKBANK_SZENEN,
+  ...WEGWEISER_SZENEN,
   ...ABENTEUER_IDS.flatMap((id) => abenteuerSzenen(abenteuerDef(id))),
 ];
 

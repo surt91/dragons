@@ -1,7 +1,10 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
+import { KENNT_DIE_GLOCKE } from './gemeinsam.ts';
 
-// L4 Abenteuer C (ADR 0032; Reihenfolge Auftraggeber 2026-12-28): erst ankommen, dann erklärt Odila den Fahlen und die
-// Bannstücke, zuletzt erkennt sie in der Chronik das Gewölbe unter dem Gestüt und warnt vor der Gruft.
+// L4 Abenteuer C (ADR 0032, 0065; Auftraggeber 2026-12-28): Man lernt Odila zufällig kennen und sieht in ihrer Stube das
+// Gießerzeichen. Von Fahlem und Bannstücken erzählt sie erst, wenn man nach der Glocke fragen kann (`glocke-sichtung`):
+// noch am selben Tag, sonst bei einem späteren Besuch. Zuletzt erkennt sie in der Chronik das Gewölbe unter dem Gestüt
+// und warnt vor der Gruft.
 export const odilasEinsiedelei = {
   name: 'Odilas Einsiedelei',
   ziel: 'bergsee',
@@ -39,19 +42,50 @@ export const odilasEinsiedelei = {
       ],
     },
     {
-      id: 'odila-stube',
+      id: 'odila-zeichen',
       ziel: 'bergsee',
       titel: 'Odilas Steinstube',
-      text: 'In Odilas schlichter Stube liegen Pergamentrollen und Skizzen von Glocken. „Über den Ruinen wacht ein alter Drache aus Knochen und Frost“, erzählt sie leise. „Im Dorf heißt er der Fahle. Er diente einst den Drachenreitern. Sieben Bannstücke aus jener Zeit halten ihn fest. Das erste ist die stumme Glocke der Burgkapelle, ich habe sie selbst gegossen. Geht zur Mittagsstunde hin, wenn der Fahle döst. Löst den Reif der Glocke mit warmem Atem.“',
+      text: 'In Odilas schlichter Stube liegen Pergamentrollen und Skizzen von Glocken. „Früher habe ich Glocken gegossen“, sagt sie und schenkt dir Tee ein. „Heute schreibe ich auf, was man sich von den Drachenreitern noch erzählt.“ Unter jeder Skizze steht ihr Gießerzeichen: eine Dohle über einer Welle.',
       textJe: [
         {
-          // Wer den Fahlen schon auf der Mauer gesehen hat, fragt nach ihm.
-          wenn: [{ art: 'abgeschlossen', szene: 'glocke-sichtung' }],
-          text: 'In Odilas schlichter Stube liegen Pergamentrollen und Skizzen von Glocken. Du erzählst von der stummen Glocke und dem bleichen Drachen auf der Mauer. Odila nickt langsam. „Im Dorf heißt er der Fahle. Er diente einst den Drachenreitern, und sieben Bannstücke aus jener Zeit halten ihn fest. Das erste ist die Glocke, ich habe sie selbst gegossen. Geht zur Mittagsstunde hin, wenn der Fahle döst. Löst den Reif der Glocke mit warmem Atem.“',
+          wenn: [KENNT_DIE_GLOCKE],
+          text: 'In Odilas schlichter Stube liegen Pergamentrollen und Skizzen von Glocken. „Früher habe ich Glocken gegossen“, sagt sie und schenkt dir Tee ein. Unter jeder Skizze steht ihr Gießerzeichen: eine Dohle über einer Welle. Du hast es schon einmal gesehen, unter dem Reif am Rand der stummen Glocke.',
         },
       ],
-      // Wer Odila vor der Kapelle besucht (über `bergsee-einsiedelei`), hört hier zuerst von der Glocke (K10).
-      erzaehlt: 'glocke',
+      bild: 'odila-stube', // dieselbe Stube
+      amSelbenTag: true,
+      passtZu: { wesen: ['neugierig', 'gelassen'] },
+      wahl: [
+        {
+          text: 'Nach dem Zeichen fragen',
+          ergebnis: {
+            text: '„Das ist mein Gießerzeichen“, sagt Odila. „Jede meiner Glocken trägt es. Die Welle ist der See. Und eine Dohle hatte ich schon immer.“ Der Vogel auf ihrer Schulter plustert sich auf.',
+            bindung: 1.5, stimmung: 1, schliesstAb: true,
+          },
+        },
+        {
+          text: '{name} dösen lassen',
+          oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
+          ergebnis: {
+            text: '{name} legt den Kopf auf die Türschwelle, blinzelt ins Feuer und döst ein. „So ruhigen Besuch hatte ich lange nicht“, sagt Odila und legt leise ein Scheit nach.',
+            bindung: 2, stimmung: 1, schliesstAb: true,
+          },
+        },
+        {
+          text: 'Die Skizzen in Ruhe ansehen',
+          ergebnis: {
+            text: 'Große Glocken und kleine, jede mit Maßen in feiner Schrift. „Die meisten sind längst verstummt“, sagt Odila leise. „Aber ich weiß noch von jeder, wie sie klang.“',
+            bindung: 1.5, schliesstAb: true,
+          },
+        },
+      ],
+    },
+    {
+      id: 'odila-stube',
+      ziel: 'bergsee',
+      titel: 'Die Geschichte der Glocke',
+      text: 'An Odilas Feuer erzählst du von der stummen Glocke und dem bleichen Drachen auf der Mauer. Odila nickt langsam. „Im Dorf heißt er der Fahle. Er diente einst den Drachenreitern, und sieben Bannstücke aus jener Zeit halten ihn fest. Das erste ist die Glocke, ich habe sie selbst gegossen. Geht zur Mittagsstunde hin, wenn der Fahle döst. Löst den Reif der Glocke mit warmem Atem.“',
+      nachStationen: ['glocke-sichtung'],
       amSelbenTag: true,
       passtZu: { wesen: ['neugierig', 'gelassen'] },
       wahl: [

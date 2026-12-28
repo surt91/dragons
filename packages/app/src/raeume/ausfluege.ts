@@ -70,7 +70,6 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'glocke-mittag-ruhe': 'ganz-links', // Glockenrahmen und Torbogen rechts der Mitte, linke Hälfte frei
   'glocke-schlucht': 'nah-links', // Torbogen mitten im Bild
   'glocke-sichtung': 'ganz-links', // Grauschwinge auf der Mauer rechts oben, linke Hälfte frei
-  'glocke-sichtung-ruhe': 'ganz-links', // Mauer rechts leer mit Amseln, linke Hälfte frei im Morgennebel
   'gruft-abstieg': 'ganz-links',
   'gruft-begegnung': 'nah-links', // Skelett mit Kopf links der Mitte
   'gruft-epilog': 'ganz-links',

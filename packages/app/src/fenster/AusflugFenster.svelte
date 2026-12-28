@@ -105,6 +105,7 @@
   /** Wiederkehrende Gesprächspersonen in Ausflugsszenen, die ihr eigenes Porträt tragen (Daten statt Fallunterscheidung). */
   const SZENEN_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
     'odila-pfad': ODILA_PORTRAET,
+    'odila-zeichen': ODILA_PORTRAET,
     'odila-stube': ODILA_PORTRAET,
     'odila-chronik': ODILA_PORTRAET,
     'odila-harfe': ODILA_PORTRAET,

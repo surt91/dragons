@@ -7,9 +7,11 @@ import {
   AUSFLUG_SZENEN, AUSFLUGSZIELE, GERUECHTE, GERUECHT_IDS, type GeruechtId, type Spielstand, SCHATZSUCHEN, SCHATZSUCHE_IDS, SZENEN_KETTEN, Spielfehler,
   abenteuerbuch, abenteuerbuchSeite, besondereTage, beginneAusflug, geheGeruechtNach, geheWerkbankSzeneNach, geruechtBezuege, geruechtSpuren, karte, kettenSzenen,
   laufenderAusflug, pruefeAusflug, pruefeGeruechtNachgehen, pruefeWerkbankSzene, szeneFehlt, szeneMoeglich, waehleImAusflug, werkbankSpuren,
-  ABENTEUER_TEXTE, TAG_ARTEN, geruechtSperre, lageVon,
+  ABENTEUER_TEXTE, TAG_ARTEN, beendeWoche, geruechtSperre, lageVon, szenenText,
 } from '../../src/index.ts';
 import { waehleSzene } from '../../src/spiel/ausflug.ts';
+import { WARTET_AUF } from '../../src/spiel/daten/abenteuerketten.ts';
+import { WEGWEISER_SZENEN } from '../../src/spiel/daten/ausfluege.ts';
 import { erzeugeZufall } from '../../src/zufall.ts';
 import type { AusflugSzeneDef, AusflugVoraussetzung } from '../../src/spiel/daten/ausfluege.ts';
 import { BANNSTUECK_REZEPTE, BESONDERE_FUNDSTUECKE, type FundstueckDef } from '../../src/spiel/daten/trophaeenzimmer.ts';
@@ -88,7 +90,7 @@ describe('Nr. 30: Wer ein Gerücht hört, liest es im Ergebnis', () => {
 
   it('K10: eine Szene, die selbst von einem Gerücht erzählt, bringt es mit jeder Wahl, vor dem Gerücht der Wahl', () => {
     const erzaehlend = AUSFLUG_SZENEN.filter((x) => x.erzaehlt !== undefined);
-    expect(erzaehlend.map((x) => x.id)).toContain('odila-stube');
+    expect(erzaehlend.length).toBeGreaterThan(0);
     const { s: s0, a } = gestuet();
     for (const def of erzaehlend) {
       for (const i of def.wahl.keys()) {
@@ -104,28 +106,102 @@ describe('Nr. 30: Wer ein Gerücht hört, liest es im Ergebnis', () => {
     }
   });
 
-  it('K10: Wer Odila über die Einsiedelei zuerst besucht, hört dort von der Glocke und kann ihr nachgehen', () => {
+  // Zwei Wege zu Odilas Geschichte (Auftraggeber 2026-12-28, ADR 0065): Das Gießerzeichen erkennt nur, wer beides kennt.
+  const station = (s: Spielstand) => s.zuwendung.ausflug?.szene;
+  const fassung = (s: Spielstand, id: string) => szenenText(AUSFLUG_SZENEN.find((x) => x.id === id)!, s.ausfluege);
+  const weiter = (s: Spielstand) => beendeWoche(s).stand;
+
+  it('Erst Odila: Sie zeigt nur ihr Zeichen; an der Glocke erkennt man es, und beim nächsten Besuch erzählt sie vom Fahlen', () => {
     const { s: s0, a } = gestuet();
     const einsiedelei = AUSFLUG_SZENEN.find((x) => x.id === 'bergsee-einsiedelei')!;
     let s = waehleImAusflug(inSzene(s0, a, einsiedelei), 1).stand;
-    expect(s.ausfluege.geruechte).toContain('odila');
-    expect(s.ausfluege.geruechte).not.toContain('glocke');
+    expect(s.ausfluege.geruechte).toEqual(['odila']);
     s = geheGeruechtNach(s, a, 'odila', 'bergsee').stand;
-    expect(s.zuwendung.ausflug?.szene).toBe('odila-pfad');
+    expect(station(s)).toBe('odila-pfad');
     s = waehleImAusflug(s, 0).stand;
-    expect(s.zuwendung.ausflug?.szene).toBe('odila-stube');
-    expect(s.ausfluege.geruechte).not.toContain('glocke');
-    // Erst die Grundlagen, dann das Gewölbe und die Gruft (Auftraggeber 2026-12-28).
+    expect(station(s)).toBe('odila-zeichen');
+    expect(fassung(s, 'odila-zeichen')).not.toMatch(/stummen Glocke/);
+    s = waehleImAusflug(s, 0).stand;
+    // Der Besuch endet: Von Glocke, Fahlem und Gewölbe war noch keine Rede, der Hinweis fragt nach der Glocke.
+    expect(station(s)).toBeUndefined();
+    expect(s.ausfluege.geruechte).toEqual(['odila']);
+    expect(geruechtSperre(s.ausfluege, lageVon(s), 'odila')).toBe(WARTET_AUF['glocke-sichtung'][0].text);
+
+    // Später die Glocke: Das Zeichen ist bekannt.
+    s = weiter({ ...s, ausfluege: { ...s.ausfluege, geruechte: [...s.ausfluege.geruechte, 'glocke'] } });
+    s = geheGeruechtNach(s, a, 'glocke', 'ruinen').stand;
+    expect(fassung(s, 'glocke-kapelle')).toMatch(/aus Odilas Stube/);
+    s = waehleImAusflug(waehleImAusflug(s, 0).stand, 0).stand;
+    s = geheGeruechtNach(weiter(s), a, 'odila', 'bergsee').stand;
+    expect(station(s)).toBe('odila-stube');
+    s = waehleImAusflug(s, 0).stand;
+    expect(station(s)).toBe('odila-chronik');
     expect(s.ausfluege.geruechte).not.toContain('gewoelbe');
-    expect(s.ausfluege.geruechte).not.toContain('gruft');
     s = waehleImAusflug(s, 0).stand;
-    expect(s.zuwendung.ausflug?.szene).toBe('odila-chronik');
-    expect(s.ausfluege.geruechte).toContain('glocke');
-    expect(s.ausfluege.geruechte).not.toContain('gruft');
+    expect(s.ausfluege.geruechte).toEqual(expect.arrayContaining(['gruft', 'gewoelbe']));
+  });
+
+  it('Erst die Glocke: Das Zeichen bleibt eine Vermutung; in Odilas Stube erinnert man sich, und sie erzählt am selben Tag', () => {
+    const { s: s0, a } = gestuet();
+    let s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['glocke'] } };
+    s = geheGeruechtNach(s, a, 'glocke', 'ruinen').stand;
+    expect(fassung(s, 'glocke-kapelle')).not.toMatch(/Odila/);
+    s = waehleImAusflug(waehleImAusflug(s, 0).stand, 0).stand;
+    expect(s.ausfluege.geruechte).toEqual(['glocke']);
+    const sperre = geruechtSperre(s.ausfluege, lageVon(s), 'glocke');
+    expect(sperre).toMatch(/Dohle über einer Welle/);
+    expect(sperre).not.toMatch(/Odila|Bergsee/);
+
+    // Wer der Vermutung folgt, wird beim nächsten Ausflug an den Bergsee sicher fündig, mit jeder Wahl.
+    s = weiter(s);
+    for (let seed = 1; seed <= 20; seed++) expect(waehleSzene(s, s.drachen[a]!, 'bergsee', erzeugeZufall(seed)).id).toBe('bergsee-dohle');
+    const wegweiser = AUSFLUG_SZENEN.find((x) => x.id === 'bergsee-dohle')!;
+    for (const i of wegweiser.wahl.keys()) expect(waehleImAusflug(inSzene(s, a, wegweiser), i).stand.ausfluege.geruechte).toContain('odila');
+    s = weiter(waehleImAusflug(inSzene(s, a, wegweiser), 0).stand);
+    s = waehleImAusflug(geheGeruechtNach(s, a, 'odila', 'bergsee').stand, 0).stand;
+    expect(station(s)).toBe('odila-zeichen');
+    expect(fassung(s, 'odila-zeichen')).toMatch(/schon einmal gesehen/);
     s = waehleImAusflug(s, 0).stand;
-    expect(s.ausfluege.geruechte).toEqual(expect.arrayContaining(['glocke', 'gruft', 'gewoelbe']));
-    expect(s.ausfluege.geruechte).not.toContain('windharfe');
+    expect(station(s)).toBe('odila-stube');
+    s = waehleImAusflug(s, 0).stand;
     expect(geruechtSperre(s.ausfluege, lageVon(s), 'glocke')).toBeNull();
+  });
+
+  it('Wer Odilas Zeichen kennt und in den Ruinen nachsieht, findet die Glocke sicher, mit jeder Wahl', () => {
+    const { s: s0, a } = gestuet();
+    const erlebt = { anzahl: 1, ersteWoche: 0, ersterDrache: a, gewaehlt: [0], abgeschlossen: 0 };
+    const s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['odila'], erlebt: { 'odila-pfad': erlebt, 'odila-zeichen': erlebt } } };
+    for (let seed = 1; seed <= 20; seed++) expect(waehleSzene(s, s.drachen[a]!, 'ruinen', erzeugeZufall(seed)).id).toBe('ruinen-glockenstuhl');
+    const wegweiser = AUSFLUG_SZENEN.find((x) => x.id === 'ruinen-glockenstuhl')!;
+    for (const i of wegweiser.wahl.keys()) expect(waehleImAusflug(inSzene(s, a, wegweiser), i).stand.ausfluege.geruechte).toContain('glocke');
+  });
+
+  it('die Wegweiser kommen nur, wenn das andere Ende der Geschichte bekannt ist, und das Abenteuerbuch vermisst sie sonst nicht', () => {
+    const { s: s0, a } = gestuet();
+    const d = s0.drachen[a]!;
+    const ohne: Spielstand = { ...s0, woche: s0.woche + 6 };
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const { ziel, id } of WEGWEISER_SZENEN) expect(waehleSzene(ohne, d, ziel, erzeugeZufall(seed)).id).not.toBe(id);
+    }
+    const alles = Object.fromEntries(AUSFLUG_SZENEN.filter((x) => !WEGWEISER_SZENEN.includes(x))
+      .map((x) => [x.id, { anzahl: 1, ersteWoche: 0, ersterDrache: a, gewaehlt: [0], abgeschlossen: 0 }]));
+    const fertig: Spielstand = { ...ohne, ausfluege: { ...ohne.ausfluege, geruechte: [...GERUECHT_IDS], erlebt: alles } };
+    for (const { ziel } of WEGWEISER_SZENEN) expect(abenteuerbuchSeite(fertig, ziel)?.mehrZuEntdecken, ziel).toBe(false);
+  });
+
+  it('was eine abgeschlossene Kette ankündigt, kommt auch zum ersten Mal nicht mehr (die Glocke hängt nicht mehr in der Kapelle)', () => {
+    const { s: s0, a } = gestuet();
+    const kette = SZENEN_KETTEN.find((k) => k.geruecht === 'glocke')!;
+    const mit = (n: number): Spielstand => ({
+      ...s0, woche: s0.woche + 6,
+      ausfluege: {
+        ...s0.ausfluege, geruechte: ['glocke', 'odila'],
+        erlebt: Object.fromEntries(kette.szenen.slice(0, n).map((x) => [x.id, { anzahl: 1, ersteWoche: 0, ersterDrache: a, gewaehlt: [0], abgeschlossen: 0 }])),
+      },
+    });
+    const gezogen = (s: Spielstand) => new Set(Array.from({ length: 80 }, (_, i) => waehleSzene(s, s.drachen[a]!, 'ruinen', erzeugeZufall(i + 1)).id));
+    expect(gezogen(mit(2)).has('ruinen-dohlen')).toBe(true);
+    expect(gezogen(mit(kette.szenen.length)).has('ruinen-dohlen')).toBe(false);
   });
 });
 

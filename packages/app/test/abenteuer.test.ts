@@ -261,7 +261,7 @@ describe('Szenenbilder (ADR 0032)', () => {
 
   it('jede Bildfassung (K10) hat ein eigenes Bild oder ein Ersatzbild', () => {
     const fassungen = AUSFLUG_SZENEN.flatMap((x) => (x.textJe ?? []).flatMap((f) => (f.bild ? [f.bild] : [])));
-    expect(fassungen).toContain('glocke-sichtung-ruhe');
+    expect(fassungen).toContain('glocke-mittag-ruhe');
     for (const b of fassungen) {
       expect(ausflugSzeneBild(b), b).toBe(`ausfluege/${AUSFLUG_SZENEN_ERSATZBILD[b] ?? b}`);
     }

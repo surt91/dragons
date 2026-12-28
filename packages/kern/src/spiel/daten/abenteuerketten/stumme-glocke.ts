@@ -1,9 +1,10 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
-import { GRAUSCHWINGE_RUHT, GRAUSCHWINGE_WACHT } from './gemeinsam.ts';
+import { GRAUSCHWINGE_RUHT, KENNT_ODILAS_ZEICHEN } from './gemeinsam.ts';
 
 // L4 Abenteuer A (ADR 0032; C4, Auftraggeber 2026-12-03): Beim ersten Besuch die Glocke sehen, den Fahlen sichten und
-// ohne sie fliehen (seinen Namen nennt erst Odila); das Gießerzeichen führt zu Odila. Erst nach Odilas Rat (`odila-stube`) die Rückkehr, die die
-// Glocke als Bannstück birgt; der Brief zum alten Gewölbe folgt dem ersten Bannstück (`ausflug.ts`).
+// ohne sie fliehen (seinen Namen nennt erst Odila). Das Gießerzeichen am Rand erkennt nur, wer schon in Odilas Stube
+// war (ADR 0065); sonst bleibt es eine Vermutung (`WARTET_AUF`). Erst nach Odilas Rat (`odila-stube`) die Rückkehr, die
+// die Glocke als Bannstück birgt.
 export const stummeGlocke = {
   name: 'Die stumme Glocke',
   ziel: 'ruinen',
@@ -14,6 +15,12 @@ export const stummeGlocke = {
       ziel: 'ruinen',
       titel: 'Die Burgkapelle',
       text: 'Kein Vogel singt in den alten Mauern. Unter dem hölzernen Balken hängt die grüne Bronzeglocke ohne Klöppel, dick überzogen von Reif. Am Rand ist ein kleines Zeichen eingeprägt: eine Dohle über einer Welle.',
+      textJe: [
+        {
+          wenn: [KENNT_ODILAS_ZEICHEN],
+          text: 'Kein Vogel singt in den alten Mauern. Unter dem hölzernen Balken hängt die grüne Bronzeglocke ohne Klöppel, dick überzogen von Reif. Das Zeichen am Rand kennst du aus Odilas Stube: eine Dohle über einer Welle. Diese Glocke hat Odila gegossen.',
+        },
+      ],
       passtZu: { wesen: ['vorsichtig', 'neugierig'] },
       wahl: [
         {
@@ -34,7 +41,7 @@ export const stummeGlocke = {
         {
           text: 'Die Mauern der Kapelle absuchen',
           ergebnis: {
-            text: 'Unter dem Efeu findet ihr nur leere Nischen und kalten Stein. Keine Spur, wer die Glocke hier hängte. Nur das Zeichen mit der Dohle prägst du dir gut ein.',
+            text: 'Unter dem Efeu findet ihr nur leere Nischen und kalten Stein. Nichts verrät, seit wann die Glocke hier schweigt. Lange siehst du dir das Zeichen mit der Dohle an.',
             bindung: 1.5, erschoepfung: 0.02, schliesstAb: true,
           },
         },
@@ -45,37 +52,29 @@ export const stummeGlocke = {
       ziel: 'ruinen',
       titel: 'Auf der Burgmauer',
       text: 'Draußen im Burghof steht dünner Nebel über dem Kopfsteinpflaster. Oben auf der geborstenen Mauer ruht still ein bleicher Skelettdrache und sieht schweigend herab. {name} presst sich dicht an dich.',
-      textJe: [
-        {
-          wenn: [GRAUSCHWINGE_RUHT],
-          text: 'Draußen im Burghof steht dünner Nebel über dem Kopfsteinpflaster. Auf der geborstenen Mauer singen Amseln, doch um die Kapelle bleibt es kalt, als hielte die Glocke den Winter fest.',
-          bild: 'glocke-sichtung-ruhe', // Burghof ohne den Fahlen, Amseln auf der Mauer (K10)
-        },
-      ],
       amSelbenTag: true,
       passtZu: { wesen: ['mutig', 'gelassen'] },
       wahl: [
         {
           text: 'Rasch zum Torbogen hinaus',
           ergebnis: {
-            text: 'Ihr eilt hinaus bis an den Rand der Schlucht. Erst dort fällt dir das Zeichen am Glockenrand wieder ein: eine Dohle über einer Welle. So zeichnet die alte Glockengießerin vom Bergsee ihre Arbeit.',
-            bindung: 1.5, erschoepfung: 0.03, geruecht: 'odila', schliesstAb: true,
+            text: 'Ihr eilt hinaus bis an den Rand der Schlucht. Erst dort dreht ihr euch um. Niemand folgt euch. Doch das Zeichen am Glockenrand geht dir nicht aus dem Kopf: die Dohle über der Welle.',
+            bindung: 1.5, erschoepfung: 0.03, schliesstAb: true,
           },
         },
         {
           text: 'Ruhig stehen bleiben',
           oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
-          voraussetzungen: [GRAUSCHWINGE_WACHT],
           ergebnis: {
-            text: '{name} senkt ruhig den Kopf. Für einen Atemzug wirkt der bleiche Drache nicht drohend, sondern bloß unendlich müde. Auf dem Heimweg denkst du an die Dohle am Glockenrand, das Zeichen der Glockengießerin vom Bergsee.',
-            bindung: 2.5, stimmung: 1, geruecht: 'odila', schliesstAb: true,
+            text: '{name} senkt ruhig den Kopf. Für einen Atemzug wirkt der bleiche Drache nicht drohend, sondern bloß unendlich müde. Auf dem Heimweg denkst du an ihn und an das Zeichen am Glockenrand.',
+            bindung: 2.5, stimmung: 1, schliesstAb: true,
           },
         },
         {
           text: 'Hinter die Mauer ducken',
           ergebnis: {
-            text: 'Eng aneinandergedrückt wartet ihr hinter den Steinen, bis der Nebel dichter wird. Dann schleicht ihr davon. Unterwegs fällt dir die Dohle über der Welle ein: So zeichnet die alte Glockengießerin vom Bergsee.',
-            bindung: 2, geruecht: 'odila', schliesstAb: true,
+            text: 'Eng aneinandergedrückt wartet ihr hinter den Steinen, bis der Nebel dichter wird. Dann schleicht ihr davon. Unterwegs siehst du immer wieder das Zeichen am Glockenrand vor dir: die Dohle über der Welle.',
+            bindung: 2, schliesstAb: true,
           },
         },
       ],

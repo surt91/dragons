@@ -11,10 +11,10 @@
  */
 import { ABENTEUER_TEXTE, type GeruechtId } from './daten/abenteuer.ts';
 import type { AusflugSzeneDef } from './daten/ausfluege.ts';
-import { ABENTEUER_IDS, type AbenteuerId, WARTET_AUF, abenteuerDef } from './daten/abenteuerketten.ts';
+import { ABENTEUER_IDS, type AbenteuerId, type HinweisFassung, WARTET_AUF, abenteuerDef } from './daten/abenteuerketten.ts';
 import { EXPEDITIONEN, EXPEDITION_IDS, type ExpeditionId } from './daten/expeditionen.ts';
 import { type KettenInfo, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type SchatzsucheId, SZENEN_KETTEN } from './daten/schatzsuchen.ts';
-import { type Lage, offeneSzenenDerKette, szeneFehlt } from './voraussetzungen.ts';
+import { type Lage, alleErfuellt, offeneSzenenDerKette, szeneFehlt } from './voraussetzungen.ts';
 import type { Ausflugsstand } from './typen.ts';
 
 /** Wozu ein Gerücht gehört: zu einer Schatzsuche, einer Expedition oder einem Abenteuer. */
@@ -72,15 +72,15 @@ export function offeneSzenenDesGeruechts(a: Ausflugsstand, g: GeruechtId): reado
 
 /**
  * Worauf eine Kette ohne offene Szene wartet: der Hinweis zur Station eines anderen Abenteuers (`WARTET_AUF`), die
- * ihrer nächsten Szene fehlt.
+ * ihrer nächsten Szene fehlt, in der Fassung für das, was das Gestüt schon weiß.
  */
 export function wartetText(szenen: readonly AusflugSzeneDef[], a: Ausflugsstand): string {
-  const hinweise: Readonly<Record<string, string | undefined>> = WARTET_AUF;
+  const hinweise: Readonly<Record<string, readonly HinweisFassung[] | undefined>> = WARTET_AUF;
   const naechste = szenen.find((x) => a.erlebt[x.id]?.abgeschlossen === undefined);
   for (const v of naechste?.voraussetzungen ?? []) {
     if (v.art !== 'abgeschlossen' || a.erlebt[v.szene]?.abgeschlossen !== undefined) continue;
-    const hinweis = hinweise[v.szene];
-    if (hinweis) return hinweis;
+    const hinweis = hinweise[v.szene]?.find((f) => alleErfuellt(f.wenn, a));
+    if (hinweis) return hinweis.text;
   }
   return ABENTEUER_TEXTE.geruechtNochNicht;
 }
@@ -110,11 +110,21 @@ export function erzaehltBekanntesGeruecht(def: AusflugSzeneDef, a: Ausflugsstand
   return def.wahl.some((w) => [w.ergebnis.geruecht, w.misslungen?.geruecht].some((g) => g !== undefined && a.geruechte.includes(g)));
 }
 
+/** Kündigt die Szene eine Kette an, die das Gestüt schon abgeschlossen hat? */
+function kuendigtAbgeschlossenesAn(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
+  return def.wahl.some((w) => {
+    const kette = w.ergebnis.geruecht && KETTE_DES_GERUECHTS.get(w.ergebnis.geruecht);
+    return kette ? kette.szenen.every((x) => a.erlebt[x.id]?.abgeschlossen !== undefined) : false;
+  });
+}
+
 /**
  * Wird eine freie Szene am Ziel wegen bereits bekannter Gerüchte zurückgestellt (R4)? Erst wenn sie selbst schon
  * mindestens einmal erlebt wurde (`a.erlebt[def.id] !== undefined`), damit unerlebte Zweitszenen (und ihre Hortstücke)
- * erreichbar bleiben. Eine Wahrheit für `waehleSzene` und `mehrZuEntdecken`.
+ * erreichbar bleiben. Ist die angekündigte Kette dagegen abgeschlossen, kommt die Szene nicht mehr, auch nicht zum
+ * ersten Mal (ADR 0065): Sie zeigte sonst eine Glocke, die längst im Gestüt steht. Eine Wahrheit für `waehleSzene` und
+ * `mehrZuEntdecken`.
  */
 export function freieSzeneZurueckgestellt(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
-  return !def.vorrang && a.erlebt[def.id] !== undefined && erzaehltBekanntesGeruecht(def, a);
+  return !def.vorrang && ((a.erlebt[def.id] !== undefined && erzaehltBekanntesGeruecht(def, a)) || kuendigtAbgeschlossenesAn(def, a));
 }

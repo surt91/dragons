@@ -165,7 +165,7 @@ export const GERUECHTE = {
     text: 'Im verlassenen Leuchtturm an der Küste brennt manchmal ein kaltes Licht, das niemanden wärmt.',
   },
   odila: {
-    text: 'Über dem Bergsee lebt Odila, einst Glockengießerin und Chronistin der Drachenreiter. Sie kennt die alten Geschichten.',
+    text: 'Über dem Bergsee lebt Odila, die Chronistin der alten Drachenreiter. Sie kennt die alten Geschichten.',
   },
   windharfe: {
     text: 'Im Steinkreis der Nebelinseln wacht ein wilder Wyvern über eine alte Windharfe, deren Saiten auch ohne Wind klirren.',
@@ -223,7 +223,7 @@ export const GERUECHTE = {
     text: 'Normales Öl gefriert in der Sturmlaterne sofort wieder. Kapitänin Wiebke in Salzhafen kennt das Harzöl der alten Küstenwache.',
   },
   odilaHarfe: {
-    text: 'Die Windharfe vom Steinkreis ist stumm, ihre Saiten sind zerfressen. Odila am Bergsee kennt das Instrument und weiß, was fehlt.',
+    text: 'Die Windharfe vom Steinkreis ist stumm, ihre Saiten sind zerfressen. Wer die alten Geschichten kennt, weiß vielleicht Rat.',
   },
   bienenwachs: {
     text: 'Der Reiterhandschuh ist hart wie Stein gefroren. Imker Bode in Lindenau am Waldrand macht das beste Bienenwachs-Sattelfett der Gegend.',

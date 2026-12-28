@@ -626,7 +626,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Vom Ufer aus grüßen',
-        ergebnis: { text: 'Die Dohle krächzt vom First, und eine ältere Frau winkt aus dem Fenster. Im Dorf heißt es, dort wohne Odila, einst Chronistin der Drachenreiter. {name} schnaubt freundlich.', bindung: 1.5, stimmung: 1, geruecht: 'odila' },
+        ergebnis: { text: 'Die Dohle krächzt vom First, und eine ältere Frau winkt aus dem Fenster. Jeder im Dorf kennt sie: Es ist Odila, die Chronistin der alten Drachenreiter. {name} schnaubt freundlich.', bindung: 1.5, stimmung: 1, geruecht: 'odila' },
       },
     ],
   }),
@@ -1140,6 +1140,48 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
           text: 'Der Hang fällt lang und frei hinab. „Im Winter bauen wir hier die längste Schlittenbahn der Welt“, rufen die Kinder. „Kommt unbedingt vorbei!“',
           bindung: 1.5, geruecht: 'schlittenbahn',
         },
+      },
+    ],
+  }),
+];
+
+/**
+ * Wegweiser (ADR 0065): freie Szenen mit Vorrang für Gestüte, denen auf dem gewöhnlichen Weg ein Gerücht entgangen ist.
+ * Statt den Weg zu nennen, gibt die Geschichte eine Vermutung (`WARTET_AUF`); wer ihr folgt, wird hier sicher fündig.
+ * Wer das Gerücht schon kennt, sieht sie nie; das Abenteuerbuch vermisst sie deshalb nicht (`mehrZuEntdecken`).
+ */
+export const WEGWEISER_SZENEN: readonly AusflugSzeneDef[] = [
+  S({
+    // Wer das Zeichen am Glockenrand gesehen hat und am Bergsee nachsieht, findet Odila sicher.
+    id: 'bergsee-dohle', ziel: 'bergsee', titel: 'Die Dohle über dem See', bild: 'bergsee-einsiedelei', vorrang: true,
+    voraussetzungen: [{ art: 'abgeschlossen', szene: 'glocke-sichtung' }, { art: 'nicht', voraussetzung: { art: 'geruecht', geruecht: 'odila' } }],
+    text: 'Eine schwarze Dohle segelt dicht über die Wellen des Bergsees. Dann steigt sie hinauf zu einer kleinen Steinhütte, aus der Rauch kommt. {name} schaut ihr nach. Auch du bleibst stehen.',
+    passtZu: { wesen: ['vorsichtig', 'neugierig'] },
+    wahl: [
+      {
+        text: 'Zur Hütte hinaufwinken',
+        ergebnis: { text: 'Eine ältere Frau winkt aus dem Fenster zurück, und die Dohle landet neben ihr auf dem Sims. Jeder im Dorf kennt sie: Es ist Odila, die Chronistin der alten Drachenreiter. {name} schnaubt freundlich.', bindung: 1.5, stimmung: 1, geruecht: 'odila' },
+      },
+      {
+        text: 'Einen Fischer fragen',
+        ergebnis: { text: '„Da oben wohnt Odila mit ihrer Dohle“, sagt der Fischer und flickt weiter an seinem Netz. „Die weiß noch alles über die Drachenreiter.“ {name} bekommt einen kleinen Fisch.', bindung: 1.5, futter: 4, geruecht: 'odila' },
+      },
+    ],
+  }),
+  S({
+    // Umgekehrt: Wer Odilas Zeichen kennt und in den Ruinen nachsieht, findet die Glocke sicher.
+    id: 'ruinen-glockenstuhl', ziel: 'ruinen', titel: 'Der Glockenstuhl der Kapelle', bild: 'ruinen-dohlen', vorrang: true,
+    voraussetzungen: [{ art: 'abgeschlossen', szene: 'odila-zeichen' }, { art: 'nicht', voraussetzung: { art: 'geruecht', geruecht: 'glocke' } }],
+    text: 'Zwei schwarze Dohlen kreisen über der alten Burgkapelle und lassen sich oben im zerbrochenen Giebel nieder. Zwischen den Balken hängt eine große Glocke. {name} reckt den Hals und lauscht.',
+    passtZu: { wesen: ['neugierig', 'gelassen'] },
+    wahl: [
+      {
+        text: 'Auf den Klang warten',
+        ergebnis: { text: 'Der Wind fährt durch den Giebel, doch die Glocke bleibt stumm. Feiner Reif liegt auf ihr, mitten im Sonnenschein. {name} rückt näher an dich heran.', bindung: 1.5, geruecht: 'glocke' },
+      },
+      {
+        text: 'Durch die Kapellentür spähen',
+        ergebnis: { text: 'Drinnen ist es kalt wie in einem Keller. Oben im Gebälk hängt die Glocke ohne Klöppel, ihr Rand ist weiß von Reif. {name} schnaubt eine kleine Wolke.', bindung: 1.5, geruecht: 'glocke' },
       },
     ],
   }),

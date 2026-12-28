@@ -30,6 +30,7 @@ import {
   type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugWahlen, type AusflugszielId,
   type ProbenAusklang, type SzenenTextFassung, bildeWahlenAb, mitAusklang, nichtIm,
 } from './ausfluege.ts';
+import { KENNT_DIE_GLOCKE, KENNT_ODILAS_ZEICHEN } from './abenteuerketten/gemeinsam.ts';
 import { wilddrachenhorn } from './abenteuerketten/wilddrachenhorn.ts';
 import { stummeGlocke } from './abenteuerketten/stumme-glocke.ts';
 import { kaltesLicht } from './abenteuerketten/kaltes-licht.ts';
@@ -56,17 +57,34 @@ import { bienenwachs } from './abenteuerketten/bienenwachs.ts';
 import { kreideklippe } from './abenteuerketten/kreideklippe.ts';
 import { meilerasche } from './abenteuerketten/meilerasche.ts';
 
-/** Eine Station eines Abenteuers; ihre `id` ist die ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
+/** Odila kennt man schon, aber noch nicht die Glocke, nach der man sie fragen müsste. */
+const FEHLT_DIE_GLOCKE = 'Odila goss einst Glocken und prägte jeder ihr Zeichen ein: eine Dohle über einer Welle. Ob in alten Mauern noch eine ihrer Glocken hängt?';
+
 /**
  * Was das Gestüt erfährt, solange eine Station auf eine Station eines anderen Abenteuers wartet (`nachStationen`):
- * Nur Stationen mit einem solchen Hinweis dürfen dort stehen, sonst endete die Spur ohne Rat.
+ * Nur Stationen mit einem solchen Hinweis dürfen dort stehen, sonst endete die Spur ohne Rat. Es gilt die erste
+ * passende Fassung, die letzte ohne Bedingung (Test). Ein Hinweis nennt nur, was das Gestüt schon weiß; sonst ist er
+ * eine Vermutung, der man selbst nachgehen muss (ADR 0065).
  */
 export const WARTET_AUF = {
-  'odila-stube': 'Dafür braucht ihr erst Rat: Odila, die alte Glockengießerin am Bergsee, kennt solche erstarrten Stücke.',
-  'gewoelbe-halle': 'Erst das alte Gewölbe unter eurem Herrenhaus öffnen.',
-} as const satisfies Readonly<Record<string, string>>;
+  'glocke-sichtung': [{ wenn: [], text: FEHLT_DIE_GLOCKE }],
+  'odila-stube': [
+    { wenn: [KENNT_ODILAS_ZEICHEN, { art: 'nicht', voraussetzung: KENNT_DIE_GLOCKE }], text: FEHLT_DIE_GLOCKE },
+    { wenn: [{ art: 'geruecht', geruecht: 'odila' }], text: 'Erst Odila über dem Bergsee fragen. Sie kennt die alten Geschichten der Drachenreiter.' },
+    { wenn: [KENNT_DIE_GLOCKE], text: 'Am Rand der stummen Glocke ist eine Dohle über einer Welle eingeprägt. Ob das Zeichen von jemandem am Wasser stammt?' },
+    { wenn: [], text: 'Woher kommt dieser Frost? Vielleicht weiß es jemand, der die alten Geschichten noch kennt.' },
+  ],
+  'gewoelbe-halle': [{ wenn: [], text: 'Erst das alte Gewölbe unter deinem Herrenhaus öffnen.' }],
+} as const satisfies Readonly<Record<string, readonly HinweisFassung[]>>;
 export type WartetAuf = keyof typeof WARTET_AUF;
 
+/** Eine Fassung eines Hinweises, solange ihre Voraussetzungen erfüllt sind. */
+export interface HinweisFassung {
+  readonly wenn: readonly AusflugVoraussetzung[];
+  readonly text: string;
+}
+
+/** Eine Station eines Abenteuers; ihre `id` ist die ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
 export type AbenteuerStation = AbenteuerStationBasis & (
   | {
     /** Folgt am selben Tag auf die vorige Station; fehlt = beginnt einen neuen Ausflugstag. */

@@ -8,9 +8,15 @@
     421,
     431
   ],
-  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Lücke um die Naht neu gemalt -> Freistellen",
+  "luecke": {
+    "breite": 240,
+    "seed": 1,
+    "prompt": "The vertical band in the middle of <image 1> has been erased to flat magenta. Paint the missing part so that the band disappears completely: {was} on the left side continues through the middle and joins the right side naturally, with the same drawing style, colours, ink lines and light, at matching heights on both sides, without any vertical edge or cut. Keep everything left and right of the band exactly as it is. No magenta. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything."
+  },
   "beschreibung": "Naher bereifter Sandsteinrand der Nebelschlucht (unten, transparent, nahtlos kachelbar)",
-  "datum": "2026-12-07",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cold hushed misty palette of pale frost-dusted sandstone, muted greyish rose-beige, cool blue-grey shadows and silver-white hoarfrost, soft diffuse light, strictly no sunshine, no saturated orange, no green grass, illustrated storybook style. Wide horizontal foreground border strip along the bottom edge showing low weathered sandstone ledges, rounded frosted stones and a few tufts of dry, frozen pale grass covered in white hoarfrost, stretching cleanly from left edge to right edge, against a completely plain flat pure white empty upper background. Keep the rocks low and hugging the bottom half so the upper half stays completely empty white. No animals, no trees, no text.",
+  "datum": "2026-12-28",
   "groesse": [
     1920,
     146

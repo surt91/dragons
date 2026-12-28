@@ -8,7 +8,12 @@
     242,
     252
   ],
-  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Lücke um die Naht neu gemalt -> Freistellen",
+  "luecke": {
+    "breite": 200,
+    "seed": 3,
+    "prompt": "The vertical band in the middle of <image 1> has been erased to flat magenta. Paint the missing part so that the band disappears completely: {was} on the left side continues through the middle and joins the right side naturally, with the same drawing style, colours, ink lines and light, at matching heights on both sides, without any vertical edge or cut. Keep everything left and right of the band exactly as it is. No magenta. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything."
+  },
   "beschreibung": "Ferne Gipfelspitzen der Windscharte (unten, transparent, nahtlos kachelbar)",
   "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, bright high-altitude daylight palette of cool silver-grey granite, blue-grey shadows and brilliant white snow, strictly no warm colours, no beige, no brown, no ochre, no sand, illustrated storybook style. Wide horizontal side-view strip of a continuous row of distant sharp pale blue-grey granite mountain summits and needle peaks rising from the bottom edge, unbroken and filling the full width from the very left edge to the very right edge, cut off by both side edges, at uneven but similar height, misty and faint with thin snow streaks and delicate ink hatching, resting solidly along the bottom edge, against a completely plain flat pure white empty background above. No sky colour, no clouds, no trees, no buildings, no animals, no text.",
   "datum": "2026-12-28",

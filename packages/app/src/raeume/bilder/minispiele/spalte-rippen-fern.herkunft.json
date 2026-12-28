@@ -8,7 +8,12 @@
     103,
     113
   ],
-  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Lücke um die Naht neu gemalt -> Freistellen",
+  "luecke": {
+    "breite": 240,
+    "seed": 1,
+    "prompt": "The vertical band in the middle of <image 1> has been erased to flat magenta. Paint the missing part so that the band disappears completely: {was} on the left side continues through the middle and joins the right side naturally, with the same drawing style, colours, ink lines and light, at matching heights on both sides, without any vertical edge or cut. Keep everything left and right of the band exactly as it is. No magenta. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything."
+  },
   "beschreibung": "Ferne vereiste Felsrippen der Kristallspalte (unten, transparent, nahtlos kachelbar)",
   "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool dim dusk palette of pale ice blue, cold blue-grey granite and blue-white, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. Wide horizontal side-view strip of a continuous band of distant frozen rock ribs and jagged ice-glazed crags rising from the bottom edge, unbroken and filling the full width from the very left edge to the very right edge, cut off by both side edges, at uneven but similar height, pale misty blue-grey stone washed with smooth clear ice, a few short pale blue icicles and faint frost glitter, delicate ink hatching, resting solidly along the bottom edge, against a completely plain flat pure white empty background above. No sky colour, no trees, no buildings, no animals, no text.",
   "datum": "2026-12-28",

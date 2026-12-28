@@ -8,9 +8,15 @@
     102,
     112
   ],
-  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Lücke um die Naht neu gemalt -> Freistellen",
+  "luecke": {
+    "breite": 260,
+    "seed": 3,
+    "prompt": "The vertical band in the middle of <image 1> has been erased to flat magenta. Paint the missing part so that the band disappears completely: {was} on the left side continues through the middle and joins the right side naturally, with the same drawing style, colours, ink lines and light, at matching heights on both sides, without any vertical edge or cut. Keep everything left and right of the band exactly as it is. No magenta. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything."
+  },
   "beschreibung": "Naher vereister Felsgrund der Kristallspalte (unten, transparent, nahtlos kachelbar)",
-  "datum": "2026-12-07",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool dim dusk palette of pale ice blue, cold blue-grey granite and blue-white, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. Wide horizontal foreground border strip along the bottom edge showing low dark slate rock ledges glazed with slick clear ice, frozen puddles, small frost-covered stones and short pale blue icicles, stretching cleanly from left edge to right edge, against a completely plain flat pure white empty upper background. Keep the rocks low and hugging the bottom half so the upper half stays completely empty white. No animals, no trees, no text.",
+  "datum": "2026-12-28",
   "groesse": [
     1920,
     120

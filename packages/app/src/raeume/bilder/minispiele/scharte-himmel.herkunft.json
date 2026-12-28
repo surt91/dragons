@@ -8,9 +8,15 @@
     241,
     251
   ],
-  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung",
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Lücke um die Naht neu gemalt",
+  "luecke": {
+    "breite": 300,
+    "seed": 3,
+    "prompt": "The vertical band in the middle of <image 1> has been erased to flat magenta. Paint the missing part so that the band disappears completely: {was} on the left side continues through the middle and joins the right side naturally, with the same drawing style, colours, ink lines and light, at matching heights on both sides, without any vertical edge or cut. Keep everything left and right of the band exactly as it is. No magenta. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything."
+  },
   "beschreibung": "Himmel der Windscharte: klares Licht über einem weiten Wolkenmeer mit ziehenden Fetzen (nahtlos kachelbar)",
-  "datum": "2026-12-07",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, bright high-altitude daylight palette of cool silver-grey granite, blue-grey shadows and brilliant white snow, strictly no warm colours, no beige, no brown, no ochre, no sand, illustrated storybook style. Completely empty full-frame high-altitude skyscape far above the clouds in brilliant clear daylight: a clear pale sky blue upper half, and in the lower third a wide, flat, endless sea of soft white clouds stretching evenly from the left edge to the right edge, with long thin horizontal wisps and torn shreds of cloud streaming sideways in a strong wind through the middle. Evenly spread across the width, no focal point, no sun disc. No mountains, no rocks, no birds, no creatures, no animals, no people, no text.",
+  "datum": "2026-12-28",
   "groesse": [
     1280,
     720

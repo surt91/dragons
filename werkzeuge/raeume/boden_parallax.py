@@ -62,6 +62,8 @@ class Ebene:
     frei_von: str = "oben"         # "oben" | "unten": Seite, von der der weiße Grund freigestellt wird (Decke: "unten");
                                    # "nebel": weißer Dunst auf Schwarz, Alpha aus der Helligkeit (`_nebel_rgba`)
     naht_zusatz: str = ""          # Zusatz zum Heilen der Naht (etwa: einen Pfad über die Naht hinweg verbinden)
+    luecke: tuple[int, int] | None = None            # (Breite, seed): Das Heilen ließ die Naht stehen; eine leere Lücke dieser
+                                   # Breite um die Naht wird stattdessen neu gemalt (`_luecke_malen`)
     kachelbar: bool = True         # False: Einzelstück (Ziel-Element eines Satzes wie der Kutter), ohne Naht-Heilen,
                                    # Grün-Key mit `was_freistellen`, ringsum auf den Inhalt beschnitten
     key: str = "gruen"             # Freistellen bei `was_freistellen`: "gruen" = Grün-Key über den Bildserver; "papier" =
@@ -206,6 +208,7 @@ EBENEN |= {
         roh_groesse=(1920, 384),
         ziel_groesse=(1920, 376),
         seeds=(103, 113),
+        luecke=(240, 1),
         transparent_oben=True,
         was_freistellen="the band of frozen, ice-glazed rocks and crags along the bottom, including all white ice and snow on them",
         zeilen=(8, 384),
@@ -247,8 +250,10 @@ EBENEN |= {
         roh_groesse=(1920, 256),
         ziel_groesse=(1920, 120),
         seeds=(102, 112),
+        luecke=(260, 3),
         transparent_oben=True,
         was_freistellen="",
+        zeilen=(137, 256),
         beschreibung="Naher vereister Felsgrund der Kristallspalte (unten, transparent, nahtlos kachelbar)",
         prompt=(
             "Wide horizontal foreground border strip along the bottom edge showing low dark slate rock ledges glazed "
@@ -307,6 +312,7 @@ EBENEN |= {
         roh_groesse=(1280, 720),
         ziel_groesse=(1280, 720),
         seeds=(241, 251),
+        luecke=(300, 3),
         transparent_oben=False,
         was_freistellen="",
         beschreibung="Himmel der Windscharte: klares Licht über einem weiten Wolkenmeer mit ziehenden Fetzen (nahtlos kachelbar)",
@@ -327,6 +333,7 @@ EBENEN |= {
         roh_groesse=(1920, 384),
         ziel_groesse=(1920, 273),
         seeds=(242, 252),
+        luecke=(200, 3),
         transparent_oben=True,
         was_freistellen="the whole mountain range along the bottom, including all white snow fields and snowy slopes between the summits",
         zeilen=(111, 384),
@@ -681,8 +688,10 @@ EBENEN |= {
         roh_groesse=(1920, 256),
         ziel_groesse=(1920, 146),
         seeds=(421, 431),
+        luecke=(240, 1),
         transparent_oben=True,
         was_freistellen="",
+        zeilen=(110, 256),
         beschreibung="Naher bereifter Sandsteinrand der Nebelschlucht (unten, transparent, nahtlos kachelbar)",
         prompt=(
             "Wide horizontal foreground border strip along the bottom edge showing low weathered sandstone ledges, "
@@ -1055,6 +1064,45 @@ def _qwen_mit_wiederholung(prompt: str, ziel: Path, *, breite: int, hoehe: int, 
     raise SystemExit("Bildserver antwortet nicht – abgebrochen")
 
 
+LUECKE_PROMPT = (
+    "The vertical band in the middle of <image 1> has been erased to flat magenta. Paint the missing part so that the band "
+    "disappears completely: {was} on the left side continues through the middle and joins the right side naturally, with the "
+    "same drawing style, colours, ink lines and light, at matching heights on both sides, without any vertical edge or cut. "
+    "Keep everything left and right of the band exactly as it is. No magenta. " + VERWEIS
+)
+
+
+def _luecke_malen(eb: Ebene, kachel: Image.Image, seeds: tuple[int, ...]) -> dict[int, Image.Image]:
+    """Je Seed die Kachel mit neu gemalter Außennaht. Der Lauf sieht nur ein Stück um die Naht, doppelt so groß; übernommen
+    wird die Lücke mit weichem Rand, im Ton an die alten Nachbarn angeglichen."""
+    breite, _ = eb.luecke
+    ganz = np.roll(np.asarray(kachel.convert("RGB"), np.float32), kachel.width // 2, 1)
+    h, halb = kachel.height, min(384, kachel.width // 2) if kachel.height <= 384 else 480
+    m = kachel.width // 2
+    stueck = ganz[:, m - halb:m + halb]
+    mal = 2 if h <= 384 else 1
+    leer = stueck.copy()
+    leer[:, halb - breite // 2:halb + breite // 2] = (255, 0, 255)
+    o = ORDNER / eb.id
+    ref = o / "luecke-ref.png"
+    Image.fromarray(leer.astype(np.uint8)).resize((2 * halb * mal, h * mal), Image.LANCZOS).save(ref)
+    was = "the sky with its clouds and the sea of clouds" if eb.art == "hintergrund" else "the rock along the bottom and the empty background above it"
+    x = np.abs(np.arange(2 * halb) - halb + 0.5)
+    w = np.clip((breite / 2 + 12 - x) / 24, 0, 1)[None, :, None]        # 1 in der Lücke, weicher Rand
+    aussen = (w[0, :, 0] == 0) & (x < breite / 2 + 110)
+    fertig = {}
+    for seed in seeds:
+        ziel = o / f"luecke-s{seed}.png"
+        if not ziel.exists():
+            _qwen_mit_wiederholung(f"{LUECKE_PROMPT.format(was=was)} {eb.stil}", ziel, breite=2 * halb * mal, hoehe=h * mal, seed=seed, refs=[ref])
+        neu = np.asarray(Image.open(ziel).convert("RGB").resize((2 * halb, h), Image.LANCZOS), np.float32)
+        neu = neu + (stueck[:, aussen] - neu[:, aussen]).mean((0, 1))
+        erg = ganz.copy()
+        erg[:, m - halb:m + halb] = stueck * (1 - w) + neu * w
+        fertig[seed] = Image.fromarray(np.roll(erg, -m, 1).clip(0, 255).round().astype(np.uint8))
+    return fertig
+
+
 def _naht_blenden(gerollt: Image.Image, geheilt: Image.Image) -> Image.Image:
     """Nimmt die geheilte Mitte und blendet weich in die unveränderten Ränder von `gerollt` zurück."""
     a = np.asarray(gerollt.convert("RGB"), np.float32)
@@ -1184,6 +1232,13 @@ def _erzeuge_ebene(eb: Ebene) -> None:
             kachel = _naht_blenden(Image.open(gerollt_pfad), Image.open(geheilt_pfad))
             kachel.save(kachel_pfad)
 
+    if eb.luecke:
+        fertig = o / "kachel-luecke.png"
+        if not fertig.exists():
+            print(f"Male die Naht von {eb.id} neu (s{eb.luecke[1]}) …", flush=True)
+            _luecke_malen(eb, Image.open(kachel_pfad), (eb.luecke[1],))[eb.luecke[1]].save(fertig)
+        kachel_pfad, key_pfad, frei_pfad = fertig, o / "luecke-key.png", o / "luecke-frei.png"
+
     if eb.nachgearbeitet:
         print(f"Arbeite {eb.id} nach …", flush=True)
         (nacharbeit.inseln(o, eb.inseln) if eb.inseln else
@@ -1207,6 +1262,11 @@ def _erzeuge_ebene(eb: Ebene) -> None:
                 a = fs.alpha(bild.size, key_pfad, farbe="gruen", loecher="alle" if eb.kachelbar else "klein")
         else:
             a = _weiss_oben_alpha(bild.transpose(Image.FLIP_TOP_BOTTOM))[::-1] if eb.frei_von == "unten" else _weiss_oben_alpha(bild)
+        if eb.luecke:       # nur um die Lücke gilt der neue Umriss, sonst der bisherige
+            alt = np.asarray(Image.open(o / "kachel-frei.png"), np.float32)[..., 3] / 255
+            x = np.minimum(np.arange(bild.width), np.arange(bild.width)[::-1])
+            w = np.clip((eb.luecke[0] / 2 + 12 - x) / 12, 0, 1)
+            a = alt * (1 - w) + a * w
         rgba = np.dstack([np.asarray(bild, np.float32), a * 255.0]).clip(0, 255).astype(np.uint8)
         Image.fromarray(rgba).save(frei_pfad)
         print(f"  Freistellung fertig: {frei_pfad.name}", flush=True)
@@ -1214,7 +1274,8 @@ def _erzeuge_ebene(eb: Ebene) -> None:
 
 def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
     o = ORDNER / eb.id
-    quelle = o / ("kachel-nacharbeit.png" if eb.nachgearbeitet else "kachel-frei.png" if eb.transparent_oben else "kachel.png")
+    quelle = o / ("kachel-nacharbeit.png" if eb.nachgearbeitet else f"{'luecke' if eb.luecke else 'kachel'}-frei.png" if eb.transparent_oben
+                   else "kachel-luecke.png" if eb.luecke else "kachel.png")
     if not quelle.exists():
         raise SystemExit(f"Fehlt: {quelle} – zuerst `erzeugen` ausführen")
 
@@ -1284,7 +1345,9 @@ def _speichere(eb: Ebene, img: Image.Image, schluessel: str, beschreibung: str, 
         "verfahren": (_verfahren_einzelstueck(eb)
                       if not eb.kachelbar else
                       "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung"
+                      + (" -> Lücke um die Naht neu gemalt" if eb.luecke else "")
                       + (" -> Freistellen" if eb.transparent_oben else "")),
+        **({"luecke": {"breite": eb.luecke[0], "seed": eb.luecke[1], "prompt": LUECKE_PROMPT}} if eb.luecke else {}),
         **({"nacharbeit": {"werkzeug": "werkzeuge/raeume/ebenen_nacharbeit.py",
                            **({"inseln": [asdict(i) for i in eb.inseln], "prompt": nacharbeit.INSEL_PROMPT} if eb.inseln else
                               {"papier": asdict(eb.papier)} if eb.papier else

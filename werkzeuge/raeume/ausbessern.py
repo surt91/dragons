@@ -43,8 +43,9 @@ BILDER = Path("packages/app/src/raeume/bilder")
 WERKZEUG = "werkzeuge/raeume/ausbessern.py"
 VORHER = "23527f27"
 #: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht
-NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175", "trophaeenzimmer/vitrine-2": "d71dd885",
+NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175", 
                               # schon mit geschlossenen Nähten: nach naehte.py wieder liefern
+                              **{f"trophaeenzimmer/{b}": "3d8b8e4e" for b in ("eingang-1", "eingang-2", "vitrine-2", "waechtertuer-1", "waechtertuer-2")},
                               "trophaeenzimmer/eingang-3": "d22344f7", "trophaeenzimmer/waechtertuer-3": "d46836b9"}
 GUETE = {1: 85, 2: 80}      # wie nachbessern.py
 
@@ -516,10 +517,10 @@ STELLEN: dict[str, Stelle] = {
     "ehrenhalle-tapete-links": Stelle("trophaeenzimmer/ehrenhalle-2", (40, 200, 312, 376), (((104, 258), (250, 258), (250, 312), (104, 312)),),
                                       None, seed=0, weich=4, vorarbeit=_tapete("ehrenhalle-tapete-links", Motiv((-392, -398), ((516, 240, 440),), (380, 0, 480, 415)))),
     "vitrine-fuesse": Stelle("trophaeenzimmer/vitrine-2", _VITRINE_KASTEN, (((153, 722), (648, 722), (648, 835), (153, 835)),),
-                             _VITRINE_PROMPT, seed=1, weich=4, vorarbeit=_vitrine_fuesse),
+                             _VITRINE_PROMPT, seed=1, weich=4, vorarbeit=_vitrine_fuesse, enthalten=True),
     **{f"weg-{j}": Stelle(f"hof/hof-{j}", _WEG_KASTEN, (((1005, 758), (1112, 758), (1112, 875), (1005, 875)),), None, seed=0, weich=4, vorarbeit=_wegrand) for j in ("fruehling", "sommer", "herbst")},
-    "tuer-1": _tuer(1, None, 2), "tuer-2": _tuer(2, 502, 2), "tuer-3": replace(_tuer(3, 502, 3, hoch=40), enthalten=True),
-    "eingang-1": _eingang(1), "eingang-2": _eingang(2),
+    "tuer-1": replace(_tuer(1, None, 2), enthalten=True), "tuer-2": replace(_tuer(2, 502, 2), enthalten=True), "tuer-3": replace(_tuer(3, 502, 3, hoch=40), enthalten=True),
+    "eingang-1": replace(_eingang(1), enthalten=True), "eingang-2": replace(_eingang(2), enthalten=True),
     **{f"boden-{j}": Stelle(f"kontor/kontor-{j}", _BODEN_KASTEN, (_BODEN_UMRISS,), None, seed=0, weich=5, vorarbeit=_boden(j)) for j in (1, 2, 3)},
     # Umriss: Wand mit Bild, Pfosten, Wandstreifen rechts davon; Halsband, Wandbord, Schrank, Glas und Tisch bleiben
     "labor-pfosten": Stelle("labor/labor-1", _LABOR_KASTEN, (((256, 208), (362, 208), (362, 64), (466, 64), (469, 180), (482, 200), (482, 306),
@@ -568,9 +569,9 @@ STELLEN: dict[str, Stelle] = {
 
 # ---------------------------------------------------------------- Bausteine
 
-def vorlage(schluessel: str, faktor: int) -> Image.Image:
+def vorlage(schluessel: str, faktor: int, revision: str | None = None) -> Image.Image:
     pfad = BILDER / f"{schluessel}{'@2x' if faktor == 2 else ''}.webp"
-    roh = subprocess.run(["git", "show", f"{NEU_GEMALT.get(schluessel, VORHER)}:{pfad}"], cwd=WURZEL, capture_output=True, check=True).stdout
+    roh = subprocess.run(["git", "show", f"{revision or NEU_GEMALT.get(schluessel, VORHER)}:{pfad}"], cwd=WURZEL, capture_output=True, check=True).stdout
     return Image.open(BytesIO(roh)).convert("RGB")
 
 
@@ -775,6 +776,19 @@ def himmel_behalten(vor: Image.Image, neu: Image.Image, gebiet: np.ndarray) -> I
     return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
 
 
+def einfach_binden(alt1: Image.Image, umgebung: Image.Image, bild2: Image.Image, gebiet: np.ndarray, auslauf: float = 6) -> Image.Image:
+    """Ausgebesserte Flächen aus der 2×-Fassung nach 1× holen. Beide Fassungen weichen im Ton etwas ab: Der Unterschied wird außen
+    gemessen (`umgebung`) und nach innen fortgesetzt, am Rand blendet das Stück aus dem alten Bild `alt1` ein."""
+    m = np.asarray(Image.fromarray(((gebiet > 0) * 255).astype(np.uint8)).resize(umgebung.size, Image.BOX)) > 0
+    u, a = np.asarray(umgebung, np.float32), np.asarray(alt1, np.float32)
+    klein = np.asarray(bild2.resize(umgebung.size, Image.LANCZOS), np.float32)
+    neu = klein + tonfeld(u - klein, (~m).astype(np.float32))
+    # nur echte Bildteile zählen als Rand, nicht der Bildrand selbst
+    t = np.clip(ndimage.distance_transform_edt(np.pad(m, 1, mode="edge"))[1:-1, 1:-1] / auslauf, 0, 1)[..., None]
+    aus = np.where(m[..., None], a * (1 - t) + neu * t, u)
+    return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
+
+
 def liefern(schluessel: str) -> None:
     alle = {n: s for n, s in STELLEN.items() if s.schluessel == schluessel and s.seed is not None and not s.enthalten}
     vor1, bild2 = vorlage(schluessel, 1), vorlage(schluessel, 2)
@@ -786,9 +800,14 @@ def liefern(schluessel: str) -> None:
         x0, y0, x1, y1 = _mal(s.ausschnitt, 2)
         gesamt[y0:y1, x0:x1] = np.maximum(gesamt[y0:y1, x0:x1], maske(s) > 0)
         laeufe.append({**json.loads((o / f"s{s.seed}.json").read_text()), "umriss": s.umriss, **masse})
-    m1 = Image.fromarray((gesamt * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).resize(vor1.size, Image.BOX)
-    bild1 = vor1.copy()
-    bild1.paste(bild2.resize(vor1.size, Image.LANCZOS), (0, 0), m1)
+    frueher = [s for s in STELLEN.values() if s.schluessel == schluessel and s.enthalten]
+    if frueher:         # ihr 1×-Stück stand noch hart und ungetönt im Bild
+        schon = np.zeros_like(gesamt)
+        for s in frueher:
+            x0, y0, x1, y1 = _mal(s.ausschnitt, 2)
+            schon[y0:y1, x0:x1] = np.maximum(schon[y0:y1, x0:x1], maske(s) > 0)
+        vor1 = einfach_binden(vorlage(schluessel, 1, VORHER), vor1, vorlage(schluessel, 2), schon)
+    bild1 = einfach_binden(vor1, vor1, bild2, gesamt) if gesamt.any() else vor1.copy()
     for s in alle.values():
         if s.je_groesse and s.vorarbeit:
             gross = vor1.resize(bild2.size, Image.LANCZOS)
@@ -803,7 +822,8 @@ def liefern(schluessel: str) -> None:
         bild1, bild2 = (himmel_behalten(v, b, gesamt) for v, b in ((vor1, bild1), (vorlage(schluessel, 2), bild2)))
     ziel = WURZEL / BILDER / f"{schluessel}.webp"
     bild1.save(ziel, quality=GUETE[1], method=6)
-    bild2.save(ziel.with_name(f"{ziel.stem}@2x.webp"), quality=GUETE[2], method=6)
+    if alle:            # sonst ist 2× unverändert
+        bild2.save(ziel.with_name(f"{ziel.stem}@2x.webp"), quality=GUETE[2], method=6)
     herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
     laeufe = [e for e in herkunft.get("ausgebessert", {}).get("stellen", []) if e["stelle"] in STELLEN and STELLEN[e["stelle"]].enthalten] + laeufe
     herkunft_schreiben(ziel, {**herkunft, "ausgebessert": {"werkzeug": WERKZEUG, "vorlage_revision": NEU_GEMALT.get(schluessel, VORHER),

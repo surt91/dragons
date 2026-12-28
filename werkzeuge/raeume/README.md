@@ -207,6 +207,8 @@ Je Eintrag in `STELLEN` ein Ausschnitt der 2×-Fassung, eine Vorarbeit und ein U
   `EINFACH_AUS_DOPPELT` eintragen: 1× entsteht ganz aus 2×.
 - **Verbogene oder versetzte Leisten neben Möbeln:** `_leisten` spiegelt sie aus der heilen Täfelung herüber. 1× und 2× weichen in Lage und
   Ton voneinander ab, deshalb `je_groesse=True`; sonst entsteht in 1× am Rand ein Absatz.
+- **1× und 2× haben nicht denselben Ton:** Ein 2×-Stück, hart nach 1× übernommen, zeichnet sich dort als Rechteck ab (Gesims über den
+  Türen). `einfach_binden` misst den Unterschied außen, trägt ihn nach innen und blendet am Rand ein.
 - **Stelle steckt schon in der Vorlage aus `NEU_GEMALT`:** `enthalten=True` setzen, sonst wird sie doppelt eingesetzt.
 - **Großflächig vor Himmel ausgebessert:** Der gemalte Himmel weicht im Ton ab, am Umriss bleiben Kanten, die erst mit erhöhtem
   Kontrast auffallen. Schlüssel in `HIMMEL_BEHALTEN` eintragen: Freier Himmel bleibt der alte.

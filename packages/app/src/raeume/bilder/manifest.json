@@ -8228,14 +8228,14 @@
     "zweiX": "trainingsplatz/flugparcours-1@2x.webp",
     "schatten": "trainingsplatz/flugparcours-1-schatten",
     "schattenVersatz": [
-      -4,
+      -2,
       -2
     ]
   },
   "trainingsplatz/flugparcours-1-schatten": {
     "datei": "trainingsplatz/flugparcours-1-schatten.webp",
     "art": "schatten",
-    "breite": 868,
+    "breite": 865,
     "hoehe": 429
   },
   "trainingsplatz/flugparcours-2": {
@@ -8259,15 +8259,15 @@
     "zweiX": "trainingsplatz/flugparcours-2@2x.webp",
     "schatten": "trainingsplatz/flugparcours-2-schatten",
     "schattenVersatz": [
-      -4,
-      -3
+      -2,
+      -2
     ]
   },
   "trainingsplatz/flugparcours-2-schatten": {
     "datei": "trainingsplatz/flugparcours-2-schatten.webp",
     "art": "schatten",
-    "breite": 900,
-    "hoehe": 495
+    "breite": 890,
+    "hoehe": 493
   },
   "trainingsplatz/kampfring-1": {
     "datei": "trainingsplatz/kampfring-1.webp",
@@ -8291,14 +8291,14 @@
     "schatten": "trainingsplatz/kampfring-1-schatten",
     "schattenVersatz": [
       -6,
-      -4
+      -3
     ]
   },
   "trainingsplatz/kampfring-1-schatten": {
     "datei": "trainingsplatz/kampfring-1-schatten.webp",
     "art": "schatten",
     "breite": 831,
-    "hoehe": 354
+    "hoehe": 353
   },
   "trainingsplatz/kampfring-2": {
     "datei": "trainingsplatz/kampfring-2.webp",
@@ -8321,15 +8321,15 @@
     "zweiX": "trainingsplatz/kampfring-2@2x.webp",
     "schatten": "trainingsplatz/kampfring-2-schatten",
     "schattenVersatz": [
-      -5,
-      -3
+      -2,
+      -4
     ]
   },
   "trainingsplatz/kampfring-2-schatten": {
     "datei": "trainingsplatz/kampfring-2-schatten.webp",
     "art": "schatten",
-    "breite": 1110,
-    "hoehe": 503
+    "breite": 1108,
+    "hoehe": 504
   },
   "trainingsplatz/praesentationsring-1": {
     "datei": "trainingsplatz/praesentationsring-1.webp",
@@ -8353,14 +8353,14 @@
     "schatten": "trainingsplatz/praesentationsring-1-schatten",
     "schattenVersatz": [
       -5,
-      -3
+      2
     ]
   },
   "trainingsplatz/praesentationsring-1-schatten": {
     "datei": "trainingsplatz/praesentationsring-1-schatten.webp",
     "art": "schatten",
-    "breite": 846,
-    "hoehe": 325
+    "breite": 844,
+    "hoehe": 319
   },
   "trainingsplatz/praesentationsring-2": {
     "datei": "trainingsplatz/praesentationsring-2.webp",
@@ -8383,15 +8383,15 @@
     "zweiX": "trainingsplatz/praesentationsring-2@2x.webp",
     "schatten": "trainingsplatz/praesentationsring-2-schatten",
     "schattenVersatz": [
-      -5,
-      -3
+      3,
+      0
     ]
   },
   "trainingsplatz/praesentationsring-2-schatten": {
     "datei": "trainingsplatz/praesentationsring-2-schatten.webp",
     "art": "schatten",
-    "breite": 984,
-    "hoehe": 629
+    "breite": 975,
+    "hoehe": 625
   },
   "trainingsplatz/schiessstand-1": {
     "datei": "trainingsplatz/schiessstand-1.webp",
@@ -8415,14 +8415,14 @@
     "schatten": "trainingsplatz/schiessstand-1-schatten",
     "schattenVersatz": [
       -6,
-      -4
+      -2
     ]
   },
   "trainingsplatz/schiessstand-1-schatten": {
     "datei": "trainingsplatz/schiessstand-1-schatten.webp",
     "art": "schatten",
-    "breite": 694,
-    "hoehe": 288
+    "breite": 695,
+    "hoehe": 286
   },
   "trainingsplatz/schiessstand-2": {
     "datei": "trainingsplatz/schiessstand-2.webp",
@@ -8445,15 +8445,15 @@
     "zweiX": "trainingsplatz/schiessstand-2@2x.webp",
     "schatten": "trainingsplatz/schiessstand-2-schatten",
     "schattenVersatz": [
-      -6,
-      -3
+      -3,
+      -2
     ]
   },
   "trainingsplatz/schiessstand-2-schatten": {
     "datei": "trainingsplatz/schiessstand-2-schatten.webp",
     "art": "schatten",
-    "breite": 752,
-    "hoehe": 565
+    "breite": 750,
+    "hoehe": 566
   },
   "trainingsplatz/trainingsplatz": {
     "datei": "trainingsplatz/trainingsplatz.webp",

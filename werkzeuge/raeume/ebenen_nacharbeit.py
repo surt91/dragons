@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "comfyui"))
@@ -175,6 +175,7 @@ class Papier:
     anteil: float = 0.4            # und mindestens dieser Anteil der dunkelsten Tusche daneben (Lücken im Farn sind heller)
     heller_fels: tuple[tuple[int, int, int, int], ...] = ()     # Kästen (Kachel-px): blasser Fels, dort gilt nur HELL_FEST
     zart: tuple[tuple[int, int, int, int], ...] = ()            # Kästen: Kiefern oder ferner Dunst, dort gelten ZART_FEST, ZART_ANTEIL
+    weg: tuple[tuple[tuple[int, int], ...], ...] = ()           # Vielecke: blasse Geisterfelsen am Umriss, gelten ganz als Papier
 
 
 HELL_FEST = 15
@@ -206,6 +207,11 @@ def papier_loesen(bild: Image.Image, p: Papier, frei_von: str = "oben") -> Image
     """RGBA aus einer Kachel auf Papier: Fels bleibt deckend, in Farn, Gras und Wurzeln wird das Papier herausgerechnet."""
     c = np.asarray(bild.convert("RGB"), np.float32)
     h = c.shape[0]
+    if p.weg:
+        geist = Image.new("L", bild.size, 0)
+        for vieleck in p.weg:
+            ImageDraw.Draw(geist).polygon(vieleck, fill=255)
+        c = np.where(np.asarray(geist)[..., None] > 0, _papierfarbe(c), c).astype(np.float32)
     fest = np.full(c.shape[:2], float(p.fest), np.float32)
     anteil = np.full(c.shape[:2], p.anteil, np.float32)
     for x0, y0, x1, y1 in p.heller_fels:

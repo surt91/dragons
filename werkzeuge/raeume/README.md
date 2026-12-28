@@ -227,6 +227,15 @@ Je Eintrag in `STELLEN` ein Ausschnitt der 2×-Fassung, eine Vorarbeit und ein U
   ihren eigenen Vorlagen aus und bringen die alten Fehler zurück; danach committen, die Revision in `NEU_GEMALT` eintragen und
   `ausbessern.py erzeugen` und `liefern` wiederholen. `nachbessern.py --liefern` bricht bei ausgebesserten Bildern ab, außer mit
   `--ausgebesserte-neu`.
+- **Gespiegelte Ränder:** Fehlende Randpixel wurden früher gespiegelt ergänzt; schräge Fugen, Leisten und Dielen knicken dort. Solche
+  Streifen stehen in `RAENDER` (Breite in 1×): Sie fallen weg, das Bild daneben wird sanft bis an den Rand gedehnt. Eine Messung allein
+  findet sie nicht (waagerechte Maserung sieht auch gespiegelt aus), also den Randstreifen vergrößert ansehen. Die Breite ist die
+  Entfernung der Knickachse vom Rand; zu klein gewählt bleibt der Knick stehen.
+- **Leisten und Dielen lieber rechnen als malen:** Neben Podesten, Tisch- und Türbeinen verschiebt das Modell die Täfelung um einige Pixel.
+  `_gespiegelt` holt die Stücke (`Stueck`) spiegelbildlich aus der heilen Nachbarschaft und legt einen Bodenschatten (`Schatten`) darauf.
+- **Zweiter Durchgang:** Bilder in `ZWEITER_DURCHGANG` gehen vom Stand `a2d246a2` aus; ihre älteren Stellen sind dort `enthalten`.
+- **Freistellen vor weißem Himmel:** Schnee und Eis laufen beim Füllen nach Helligkeit aus (Löcher im Hang). In `boden_parallax.py` dafür
+  `was_freistellen` setzen (Schlüsselbild) und die gelieferte Höhe mit `zeilen` festhalten; blasse Geisterfelsen nimmt `Papier.weg` heraus.
 
 ### Neu aufbauen (Räume mit Maßstabsfehlern) und neue Bilder
 

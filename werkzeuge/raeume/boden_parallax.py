@@ -207,7 +207,8 @@ EBENEN |= {
         ziel_groesse=(1920, 376),
         seeds=(103, 113),
         transparent_oben=True,
-        was_freistellen="",
+        was_freistellen="the band of frozen, ice-glazed rocks and crags along the bottom, including all white ice and snow on them",
+        zeilen=(8, 384),
         beschreibung="Ferne vereiste Felsrippen der Kristallspalte (unten, transparent, nahtlos kachelbar)",
         prompt=(
             "Wide horizontal side-view strip of a continuous band of distant frozen rock ribs and jagged ice-glazed "
@@ -327,7 +328,8 @@ EBENEN |= {
         ziel_groesse=(1920, 273),
         seeds=(242, 252),
         transparent_oben=True,
-        was_freistellen="",
+        was_freistellen="the whole mountain range along the bottom, including all white snow fields and snowy slopes between the summits",
+        zeilen=(111, 384),
         beschreibung="Ferne Gipfelspitzen der Windscharte (unten, transparent, nahtlos kachelbar)",
         prompt=(
             "Wide horizontal side-view strip of a continuous row of distant sharp pale blue-grey granite mountain "
@@ -455,7 +457,11 @@ EBENEN |= {
         beschreibung="Ferne Felspfeiler der Klamm am Wolkenkamm (unten, transparent, nahtlos kachelbar)",
         papier=Papier(
             anteil=0.3, heller_fels=((0, 230, 150, 384), (155, 212, 207, 384), (300, 140, 468, 384), (1442, 260, 1482, 384)),
-            zart=((470, 230, 562, 335), (1050, 200, 1165, 310), (1330, 150, 1385, 350), (1482, 150, 1540, 365))),
+            zart=((470, 230, 562, 335), (1050, 200, 1165, 310), (1330, 150, 1385, 350), (1482, 150, 1540, 365)),
+            weg=(((1310, 130), (1316, 168), (1327, 180), (1333, 195), (1336, 215), (1337, 245), (1334, 262), (1331, 285), (1331, 298), (1354, 298),
+                  (1364, 200), (1350, 130)),
+                 ((1480, 150), (1540, 150), (1539, 185), (1534, 200), (1532, 215), (1534, 225), (1530, 240), (1522, 246), (1520, 262), (1519, 276),
+                  (1517, 292), (1512, 302), (1510, 318), (1506, 335), (1502, 352), (1494, 345), (1491, 330), (1490, 312), (1484, 300)))),
         zeilen=(106, 384),
         prompt=(
             "Wide horizontal side-view strip of a continuous band of distant weathered slate rock pillars and craggy "

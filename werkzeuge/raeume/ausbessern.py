@@ -26,7 +26,7 @@ import time
 from dataclasses import dataclass, replace
 from io import BytesIO
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NamedTuple
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -42,8 +42,21 @@ ORDNER = PAPIER / "ausbessern"
 BILDER = Path("packages/app/src/raeume/bilder")
 WERKZEUG = "werkzeuge/raeume/ausbessern.py"
 VORHER = "23527f27"
+#: Randstreifen (1×-Pixel), die beim Verbreitern oder Richten gespiegelt ergänzt wurden: Fugen, Leisten und Dielen knicken dort. Sie
+#: fallen weg, das Bild daneben wird auf `DEHNBAND` Pixeln sanft bis an den Rand gedehnt (`rand_dehnen`).
+RAENDER: dict[str, dict[str, int]] = {
+    **{f"kontor/kontor-{j}": {"rechts": 9, "unten": 4} for j in (1, 2, 3)},
+    "labor/labor-1": {"unten": 5}, "labor/labor-2": {"links": 5, "rechts": 8, "unten": 7},
+    "labor/labor-3": {"links": 6, "rechts": 17, "unten": 7}, "labor/werkecke-2": {"unten": 5},
+    "haendlerhof/haendlerhof": {"links": 8}, "stall/stall-3": {"unten": 7}, "box/box-wiese": {"unten": 9},
+    **{f"stadt/stadt{j}": {"unten": 9} for j in ("", "-herbst", "-winter")},
+}
+DEHNBAND = 130
+#: Zweiter Durchgang (alle Räume): geht vom Stand nach dem ersten aus, dessen Stellen dort `enthalten` sind
+ZWEITER_DURCHGANG = {*RAENDER, *(f"hof/hof-{j}" for j in ("fruehling", "sommer", "herbst", "winter")),
+                     *(f"trophaeenzimmer/{b}" for b in ("vitrine-1", "vitrine-3", "ehrenhalle-3")), "ausfluege/glocke-sichtung-ruhe"}
 #: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht
-NEU_GEMALT: dict[str, str] = {"hof/hof-herbst": "02431175", 
+NEU_GEMALT: dict[str, str] = {**dict.fromkeys(sorted(ZWEITER_DURCHGANG), "a2d246a2"),
                               # schon mit geschlossenen Nähten: nach naehte.py wieder liefern
                               **{f"trophaeenzimmer/{b}": "3d8b8e4e" for b in ("eingang-1", "eingang-2", "vitrine-2", "waechtertuer-1", "waechtertuer-2")},
                               "trophaeenzimmer/eingang-3": "d22344f7", "trophaeenzimmer/waechtertuer-3": "d46836b9"}
@@ -501,8 +514,132 @@ def _leisten(kasten: Kasten, links: int, rechts: int, schatten: float = 0) -> Ca
     return leisten
 
 
+class Stueck(NamedTuple):
+    """Rechteck in 2×-Bild-Pixeln, dessen Spalten von der anderen Seite der Achse kommen. `auslauf`: so viele Pixel von der Achse
+    entfernt steht wieder ganz das alte Bild (0 = das ganze Stück ist neu)."""
+    x0: int
+    y0: int
+    x1: int
+    y1: int
+    achse: int
+    auslauf: int = 0
+
+
+class Schatten(NamedTuple):
+    """Weicher Schatten auf dem Boden neben einer senkrechten Kante; `weite` mit Vorzeichen gibt die Seite an."""
+    kante: int
+    weite: int
+    y0: int
+    y1: int
+    staerke: float = 0.35
+
+
+def _spiegeln(kasten: Kasten, stuecke: tuple[Stueck, ...], schatten: tuple[Schatten, ...] = ()) -> Callable[[Image.Image], Image.Image]:
+    """Gerechnet wie `_leisten`, aber für mehrere Lücken und Höhen; danach kommen die Schatten darauf."""
+    def spiegeln(ref: Image.Image) -> Image.Image:
+        a = np.asarray(ref, np.float32)
+        aus, kx, ky = a.copy(), 2 * kasten[0], 2 * kasten[1]
+        for s in stuecke:
+            xs = np.arange(s.x0, s.x1)
+            anteil = np.clip(1 - np.abs(xs - s.achse) / s.auslauf, 0, 1)[None, :, None] if s.auslauf else 1.0
+            ziel = aus[s.y0 - ky:s.y1 - ky, s.x0 - kx:s.x1 - kx]
+            ziel[:] = ziel + (a[s.y0 - ky:s.y1 - ky][:, 2 * s.achse - xs - kx] - ziel) * anteil
+        for s in schatten:
+            x0, x1 = sorted((s.kante, s.kante + s.weite))
+            quer = np.clip(1 - np.abs(np.arange(x0, x1) - s.kante) / abs(s.weite), 0, 1) ** 1.5
+            ys = np.arange(s.y0, s.y1)
+            hoch = np.clip(np.minimum(ys - s.y0, s.y1 - ys) / 10, 0, 1)
+            aus[s.y0 - ky:s.y1 - ky, x0 - kx:x1 - kx] *= (1 - s.staerke * hoch[:, None] * quer[None, :])[..., None]
+        return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
+    return spiegeln
+
+
+def _gespiegelt(schluessel: str, kasten: Kasten, stuecke: tuple[Stueck, ...], schatten: tuple[Schatten, ...] = ()) -> Stelle:
+    umriss = tuple(((s.x0 / 2, s.y0 / 2), (s.x1 / 2, s.y0 / 2), (s.x1 / 2, s.y1 / 2), (s.x0 / 2, s.y1 / 2)) for s in stuecke)
+    return Stelle(schluessel, kasten, umriss, None, seed=0, weich=0.75, vorarbeit=_spiegeln(kasten, stuecke, schatten), je_groesse=True)
+
+
+# Vitrine Stufe 1 und 3: Von den Hinterbeinen standen nur Stummel, dazu Schattenblöcke. Von vorn verdecken die Vorderbeine sie ganz.
+_VITRINE_1 = ((Stueck(462, 1574, 526, 1611, 526), Stueck(456, 1611, 526, 1664, 526), Stueck(1084, 1574, 1141, 1613, 1083),
+               Stueck(1084, 1613, 1143, 1664, 1083), Stueck(1184, 1592, 1238, 1664, 1238)),
+              (Schatten(456, 44, 1594, 1662), Schatten(1143, -44, 1594, 1662), Schatten(1184, 44, 1594, 1662)))
+_VITRINE_3 = ((Stueck(304, 1457, 380, 1494, 413), Stueck(1240, 1457, 1300, 1494, 1208), Stueck(234, 1457, 259, 1491, 234),
+               Stueck(1346, 1457, 1367, 1492, 1367), Stueck(305, 1578, 359, 1640, 359), Stueck(258, 1640, 359, 1652, 359), Stueck(1240, 1640, 1346, 1652, 1239), Stueck(1240, 1574, 1300, 1640, 1239), Stueck(1346, 1590, 1397, 1650, 1397)),
+              (Schatten(305, 40, 1592, 1646), Schatten(1300, -40, 1592, 1646), Schatten(1346, 40, 1592, 1646)))
+
+# Ehrenhalle Stufe 3: Um jedes Podest stand ein Saum aus einem anderen Lauf – Leisten versetzt, Boden in anderem Ton. Je Seite (2×-Pixel):
+# Kante des Podests, Kante des Sockelsteins, Spiegelachse an der Wand und am Boden (im heilen Stück dazwischen).
+_PODEST_SEITEN = ((203, 184, 188, 160), (490, 509, 500, 526), (655, 636, 646, 618), (938, 953, 952, 978),
+                  (1057, 1038, 1048, 1022), (1339, 1356, 1352, 1380), (1514, 1491, 1504, 1476), (1799, 1819, 1812, 1842))
+
+
+def _podeste() -> tuple[tuple[Stueck, ...], tuple[Schatten, ...]]:
+    stuecke, schatten = [], []
+    for kante, stein, wand, boden in _PODEST_SEITEN:
+        hin = 1 if stein > boden else -1        # vom heilen Stück zum Podest
+        stuecke += [Stueck(min(kante, wand), 1434, max(kante, wand), 1568, wand), Stueck(min(stein, boden), 1586, max(stein, boden), 1644, boden),
+                    Stueck(min(boden, boden + 60 * hin), 1644, max(boden, boden + 60 * hin), 1694, boden, auslauf=60)]
+        schatten.append(Schatten(stein, -24 * hin, 1592, 1644, 0.3))
+    return tuple(stuecke), tuple(schatten)
+
+
+# Kontor Stufe 1: Der Deckenbalken links des Pfostens lief ins Leere. Sein Anfang ist das gespiegelte Stück rechts des Pfostens; dort
+# liegt die Unterkante 3 Pixel tiefer.
+_BALKEN_KASTEN: Kasten = (0, 0, 816, 96)
+
+
+def _balken(ref: Image.Image) -> Image.Image:
+    a = np.asarray(ref, np.float32)
+    aus = a.copy()
+    neu = a[3:, ::-1][:, a.shape[1] - 1 - 1625:][:, :520].copy()
+    neu[:62] *= a[:62, 470:520].mean((0, 1)) / neu[:62, 470:520].mean((0, 1))        # Ton des Holzes an der Naht
+    aus[:-3, :520] = neu
+    return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
+
+
+# Ausflug „Glocke“: Wo der Skelettdrache aus dem Himmel genommen wurde, blieb ein verwischter Fleck. Darüber kommt der Himmel links daneben,
+# gespiegelt und dabei gestreckt und gekippt, damit man die Wolken nicht paarweise sieht; der Ton folgt der Umgebung (`tonfeld`).
+_RUINEN_KASTEN: Kasten = (600, 0, 1440, 336)
+
+
+def _ruinenhimmel(ref: Image.Image) -> Image.Image:
+    a = np.asarray(ref, np.float32)
+    neu, rand = a.copy(), 2 * (1012 - _RUINEN_KASTEN[0])
+    ys, xs = np.mgrid[:a.shape[0], :a.shape[1] - rand].astype(np.float32)
+    for k in range(3):
+        neu[:, rand:, k] = ndimage.map_coordinates(a[..., k], (ys + 0.16 * xs, rand - 0.62 * xs), order=1, mode="reflect")
+    # Vögel und Mauern bleiben: Himmel ist, was hell ist und mit der oberen Bildkante zusammenhängt
+    himmel = ndimage.binary_opening(a.min(2) > 158, iterations=2)
+    himmel = ndimage.binary_propagation(himmel & (np.arange(a.shape[0]) < 40)[:, None], mask=himmel)
+    anteil = np.clip(ndimage.gaussian_filter(ndimage.binary_erosion(himmel, iterations=3, border_value=1).astype(np.float32), 2), 0, 1)[..., None]
+    return Image.fromarray((a + (neu - a) * anteil).clip(0, 255).round().astype(np.uint8))
+
+
+_SCHATTEN_WEG = (
+    "Remove the blurry grey-blue drop shadow that lies on the sky, the clouds, the trees and the meadow directly beside the wooden posts and below "
+    "the roof beam. There the sky, clouds, trees and grass continue in the same bright clean colours right up to the crisp dark outline of the "
+    "wood. Keep every wooden post, beam, board, line, tree, cloud and colour 100% identical in the exact same position. Add nothing new, no text. ") + STIL
+_BAUMSCHATTEN = (
+    "Repair the shadow of the small tree: on its right side the shadow ends in a blurry airbrushed smudge with a straight edge. Let the shadow end there "
+    "in a natural soft-edged oval made of the same fine slanted pen hatching, and draw the {boden} beside and below it with the same fine "
+    "strokes and texture as all around, without any blurry or empty patch. Keep the tree, all other lines, colours and tones 100% identical in the "
+    "exact same position. Add nothing new, no text. ") + STIL
+
+
 _TUER3_KASTEN: Kasten = (160, 496, 880, 816)
 STELLEN: dict[str, Stelle] = {
+    "vitrine-1-fuesse": _gespiegelt("trophaeenzimmer/vitrine-1", _VITRINE_KASTEN, *_VITRINE_1),
+    "vitrine-3-fuesse": _gespiegelt("trophaeenzimmer/vitrine-3", (32, 656, 768, 864), *_VITRINE_3),
+    "podeste-3": _gespiegelt("trophaeenzimmer/ehrenhalle-3", (32, 704, 968, 856), *_podeste()),
+    "balken-1": Stelle("kontor/kontor-1", _BALKEN_KASTEN, (((0, 0), (244, 0), (244, 50), (0, 50)),), None, seed=0, weich=14, vorarbeit=_balken, je_groesse=True),
+    "unterstand-schatten": Stelle("box/box-wiese", (1592, 48, 1880, 656), (
+        ((1624, 190), (1739, 144), (1739, 575), (1624, 575)), ((1802, 100), (1850, 74), (1850, 56), (1874, 56), (1874, 140), (1840, 160), (1840, 615), (1802, 615))),
+        _SCHATTEN_WEG, seed=1, weich=2, mal=2),
+    **{f"baumschatten-{j}": Stelle(f"hof/hof-{j}", (736, 680, 1024, 896), (((880, 735), (960, 735), (960, 892), (846, 892), (836, 830), (858, 790)),),
+                                   _BAUMSCHATTEN.format(boden=b), seed=1, weich=8, mal=2)
+       for j, b in (("fruehling", "meadow"), ("sommer", "meadow"), ("herbst", "meadow"), ("winter", "snow"))},
+    "ruinenhimmel": Stelle("ausfluege/glocke-sichtung-ruhe", _RUINEN_KASTEN,
+                           (((1012, 40), (1240, 40), (1400, 120), (1400, 170), (1378, 240), (1400, 262), (1400, 330), (1060, 330), (1016, 330)),), None, seed=0, weich=16, vorarbeit=_ruinenhimmel),
     "regal-3": Stelle("trophaeenzimmer/eingang-3", _REGAL_KASTEN, (
         ((339, 512), (368, 512), (368, 542), (339, 542)), ((339, 733), (357.5, 733), (357.5, 800), (339, 800)),
         ((881.5, 512), (902, 512), (902, 800), (889.5, 800), (889.5, 750), (881.5, 750))), None, seed=0, weich=0.75, vorarbeit=_leisten(_REGAL_KASTEN, 681, 1800, schatten=0.3), je_groesse=True),
@@ -518,24 +655,24 @@ STELLEN: dict[str, Stelle] = {
                                       None, seed=0, weich=4, vorarbeit=_tapete("ehrenhalle-tapete-links", Motiv((-392, -398), ((516, 240, 440),), (380, 0, 480, 415)))),
     "vitrine-fuesse": Stelle("trophaeenzimmer/vitrine-2", _VITRINE_KASTEN, (((153, 722), (648, 722), (648, 835), (153, 835)),),
                              _VITRINE_PROMPT, seed=1, weich=4, vorarbeit=_vitrine_fuesse, enthalten=True),
-    **{f"weg-{j}": Stelle(f"hof/hof-{j}", _WEG_KASTEN, (((1005, 758), (1112, 758), (1112, 875), (1005, 875)),), None, seed=0, weich=4, vorarbeit=_wegrand) for j in ("fruehling", "sommer", "herbst")},
+    **{f"weg-{j}": Stelle(f"hof/hof-{j}", _WEG_KASTEN, (((1005, 758), (1112, 758), (1112, 875), (1005, 875)),), None, seed=0, weich=4, vorarbeit=_wegrand, enthalten=True) for j in ("fruehling", "sommer", "herbst")},
     "tuer-1": replace(_tuer(1, None, 2), enthalten=True), "tuer-2": replace(_tuer(2, 502, 2), enthalten=True), "tuer-3": replace(_tuer(3, 502, 3, hoch=40), enthalten=True),
     "eingang-1": replace(_eingang(1), enthalten=True), "eingang-2": replace(_eingang(2), enthalten=True),
-    **{f"boden-{j}": Stelle(f"kontor/kontor-{j}", _BODEN_KASTEN, (_BODEN_UMRISS,), None, seed=0, weich=5, vorarbeit=_boden(j)) for j in (1, 2, 3)},
+    **{f"boden-{j}": Stelle(f"kontor/kontor-{j}", _BODEN_KASTEN, (_BODEN_UMRISS,), None, seed=0, weich=5, vorarbeit=_boden(j), enthalten=True) for j in (1, 2, 3)},
     # Umriss: Wand mit Bild, Pfosten, Wandstreifen rechts davon; Halsband, Wandbord, Schrank, Glas und Tisch bleiben
     "labor-pfosten": Stelle("labor/labor-1", _LABOR_KASTEN, (((256, 208), (362, 208), (362, 64), (466, 64), (469, 180), (482, 200), (482, 306),
                                                               (522, 330), (530, 446), (420, 510), (425, 456), (369, 456), (369, 400), (256, 400)),),
-                            None, seed=0, weich=4, vorarbeit=_labor,
+                            None, seed=0, weich=4, vorarbeit=_labor, enthalten=True,
                             aussparung=(((333, 411), (364, 411), (364, 422), (381, 433), (381, 463), (373, 475), (333, 475)),   # Glas
                                         ((474, 180), (680, 180), (680, 205), (520, 330), (494, 330), (482, 276), (472, 200)),
                                         ((421, 507), (526, 441), (700, 441), (700, 640), (420, 640)))),
     "karte": Stelle("kontor/karte", (280, 0, 904, 400), (((326, 20), (450, 20), (420, 120), (376, 175), (376, 236), (352, 220), (326, 160)),
                                                          ((770, 20), (868, 20), (868, 262), (800, 262), (790, 180), (740, 90))), _KARTE, weich=6, seed=4),
-    "wandkarte-1": _wandkarte(1, 600, 672, 775, 5),
-    "wandkarte-2": _wandkarte(2, 616, 686, 784, 1),
-    "wandkarte-3": _wandkarte(3, 592, 666, 776, 5),
+    "wandkarte-1": replace(_wandkarte(1, 600, 672, 775, 5), enthalten=True),
+    "wandkarte-2": replace(_wandkarte(2, 616, 686, 784, 1), enthalten=True),
+    "wandkarte-3": replace(_wandkarte(3, 592, 666, 776, 5), enthalten=True),
     "schrank-1": Stelle("kontor/kontor-1", (1400, 400, 1960, 760), (((1660, 424), (1900, 424), (1900, 742), (1660, 742)),), _SCHRANK,
-                        weich=3, vorarbeit=_dunkler, seed=1),
+                        weich=3, vorarbeit=_dunkler, seed=1, enthalten=True),
     "kahl-hof-links": Stelle("haendlerhof/haendlerhof-winter", (0, 88, 400, 520),
                              (((0, 100), (190, 100), (190, 161), (160, 172), (120, 185), (66, 212), (50, 211), (50, 228), (74, 234), (74, 246), (108, 252), (112, 262), (112, 468), (0, 468)),),
                              _KAHL_HOF, seed=5, weich=3, ton_ohne=((50, 100, 400, 520),)),
@@ -570,9 +707,36 @@ STELLEN: dict[str, Stelle] = {
 # ---------------------------------------------------------------- Bausteine
 
 def vorlage(schluessel: str, faktor: int, revision: str | None = None) -> Image.Image:
-    pfad = BILDER / f"{schluessel}{'@2x' if faktor == 2 else ''}.webp"
+    pfad = BILDER / f"{schluessel}{'@2x' if faktor == 2 and not nur_einfach(schluessel) else ''}.webp"
     roh = subprocess.run(["git", "show", f"{revision or NEU_GEMALT.get(schluessel, VORHER)}:{pfad}"], cwd=WURZEL, capture_output=True, check=True).stdout
-    return Image.open(BytesIO(roh)).convert("RGB")
+    bild = Image.open(BytesIO(roh)).convert("RGB")
+    if faktor == 2 and nur_einfach(schluessel):
+        bild = bild.resize((2 * bild.width, 2 * bild.height), Image.LANCZOS)
+    return rand_dehnen(bild, RAENDER[schluessel], faktor) if schluessel in RAENDER and revision is None else bild
+
+
+def nur_einfach(schluessel: str) -> bool:
+    """Ausflugsbilder gibt es nur in einer Auflösung; gearbeitet wird trotzdem in 2×."""
+    return not (WURZEL / BILDER / f"{schluessel}@2x.webp").exists()
+
+
+def rand_dehnen(bild: Image.Image, streifen: dict[str, int], faktor: int) -> Image.Image:
+    """Randstreifen verwerfen und das Band daneben bis an den Bildrand dehnen, zum Bildinneren hin ohne Knick auslaufend."""
+    a = np.asarray(bild, np.float32)
+    quellen = []
+    for laenge, vorn, hinten in ((a.shape[0], "oben", "unten"), (a.shape[1], "links", "rechts")):
+        q, band = np.arange(laenge, dtype=np.float32), DEHNBAND * faktor
+        q += streifen.get(vorn, 0) * faktor * np.clip(1 - np.arange(laenge) / band, 0, 1) ** 2
+        q -= streifen.get(hinten, 0) * faktor * np.clip(1 - np.arange(laenge)[::-1] / band, 0, 1) ** 2
+        quellen.append(q)
+    for achse, q in enumerate(quellen):         # je Achse für sich: billiger, und unverschobene Zeilen bleiben genau stehen
+        if (q == np.arange(len(q))).all():
+            continue
+        orte = np.broadcast_to(q[:, None] if achse == 0 else q[None, :], a.shape[:2])
+        andere = np.broadcast_to(np.arange(a.shape[1])[None, :] if achse == 0 else np.arange(a.shape[0])[:, None], a.shape[:2])
+        a = np.stack([ndimage.map_coordinates(a[..., k], (orte, andere) if achse == 0 else (andere, orte), order=3, mode="nearest")
+                      for k in range(3)], -1)
+    return Image.fromarray(a.clip(0, 255).round().astype(np.uint8))
 
 
 def _mal(k: Kasten, faktor: int) -> Kasten:
@@ -801,7 +965,7 @@ def liefern(schluessel: str) -> None:
         gesamt[y0:y1, x0:x1] = np.maximum(gesamt[y0:y1, x0:x1], maske(s) > 0)
         laeufe.append({**json.loads((o / f"s{s.seed}.json").read_text()), "umriss": s.umriss, **masse})
     frueher = [s for s in STELLEN.values() if s.schluessel == schluessel and s.enthalten]
-    if frueher:         # ihr 1×-Stück stand noch hart und ungetönt im Bild
+    if frueher and schluessel not in ZWEITER_DURCHGANG:         # ihr 1×-Stück stand noch hart und ungetönt im Bild
         schon = np.zeros_like(gesamt)
         for s in frueher:
             x0, y0, x1, y1 = _mal(s.ausschnitt, 2)
@@ -822,12 +986,13 @@ def liefern(schluessel: str) -> None:
         bild1, bild2 = (himmel_behalten(v, b, gesamt) for v, b in ((vor1, bild1), (vorlage(schluessel, 2), bild2)))
     ziel = WURZEL / BILDER / f"{schluessel}.webp"
     bild1.save(ziel, quality=GUETE[1], method=6)
-    if alle:            # sonst ist 2× unverändert
+    if (alle or schluessel in RAENDER) and not nur_einfach(schluessel):            # sonst ist 2× unverändert
         bild2.save(ziel.with_name(f"{ziel.stem}@2x.webp"), quality=GUETE[2], method=6)
     herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
     laeufe = [e for e in herkunft.get("ausgebessert", {}).get("stellen", []) if e["stelle"] in STELLEN and STELLEN[e["stelle"]].enthalten] + laeufe
     herkunft_schreiben(ziel, {**herkunft, "ausgebessert": {"werkzeug": WERKZEUG, "vorlage_revision": NEU_GEMALT.get(schluessel, VORHER),
-                                                          "geliefert": time.strftime("%Y-%m-%d"), "stellen": laeufe}})
+                                                          "geliefert": time.strftime("%Y-%m-%d"), "stellen": laeufe,
+                                                          **({"raender": RAENDER[schluessel]} if schluessel in RAENDER else {})}})
     print(f"{schluessel}: {', '.join(alle)}")
 
 
@@ -842,7 +1007,7 @@ def main() -> None:
         for n in auswahl(rest, list(STELLEN)):
             bogen(n)
     elif befehl == "liefern":
-        gewaehlt = list(dict.fromkeys(s.schluessel for s in STELLEN.values() if s.seed is not None))
+        gewaehlt = list(dict.fromkeys([*(s.schluessel for s in STELLEN.values() if s.seed is not None), *RAENDER]))
         for k in auswahl(rest, gewaehlt):
             liefern(k)
         subprocess.run([sys.executable, "-I", str(WURZEL / "packages/app/werkzeuge/raumbilder.py")], check=True)

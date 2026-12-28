@@ -23,6 +23,7 @@ import { SKELETT_TEILE } from '../teile/skelett.ts';
 import type { Rampe } from '../farbe.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { atlasPacken, aufRaster } from './atlas.ts';
+import { kopiereLeinwand } from './kopie.ts';
 import { type BildOptionen, type RaumBild, bildDaten, bildInhalt, bildRahmen, zuschneiden } from './bild.ts';
 import { type TeileQuellen, befehlsDateien, texturWahl } from './bedarf.ts';
 import { GrafikFehler, type KontextZustand, Kontextwache } from './kontext.ts';
@@ -484,7 +485,7 @@ export class DrachenRenderer {
       ziel.height = seite.hoehe;
       const ctx = ziel.getContext('2d');
       if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
-      ctx.drawImage(this.canvas, 0, this.bereich.y, seite.breite, seite.hoehe, 0, 0, seite.breite, seite.hoehe);
+      kopiereLeinwand(ctx, this.canvas, 0, this.bereich.y, seite.breite, seite.hoehe);
       this.lebend();
       return ziel;
     });
@@ -542,7 +543,7 @@ export class DrachenRenderer {
       ctx.fillRect(0, 0, breite, hoehe);
     }
     const q = this.bereich;
-    ctx.drawImage(this.canvas, q.x, q.y, q.breite, q.hoehe, 0, 0, q.breite, q.hoehe);
+    kopiereLeinwand(ctx, this.canvas, q.x, q.y, q.breite, q.hoehe);
     // ging der Kontext beim Zeichnen verloren, ist das Bild leer: lieber kein Ergebnis als ein leeres
     this.lebend();
     return ziel;
@@ -573,7 +574,7 @@ export class DrachenRenderer {
     canvas.height = quelle[3];
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
-    ctx.drawImage(this.canvas, q.x + quelle[0], q.y + quelle[1], quelle[2], quelle[3], 0, 0, quelle[2], quelle[3]);
+    kopiereLeinwand(ctx, this.canvas, q.x + quelle[0], q.y + quelle[1], quelle[2], quelle[3]);
     this.lebend();
     return { canvas, ...bildDaten(plan, rahmen) };
   }

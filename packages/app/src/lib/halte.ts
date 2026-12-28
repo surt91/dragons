@@ -176,14 +176,21 @@ function anlassZiel(a: NaechsterAnlass): HaltZiel {
   }
 }
 
+/** Gleiches in einer Liste zusammengefasst: das erste Stück je `schluessel` und wie oft es vorkommt, in der alten Reihenfolge. */
+export function zusammengefasst<T>(liste: readonly T[], schluessel: (x: T) => string): { readonly erstes: T; readonly zahl: number }[] {
+  const gruppen = new Map<string, { erstes: T; zahl: number }>();
+  for (const x of liste) {
+    const gruppe = gruppen.get(schluessel(x));
+    if (gruppe) gruppe.zahl++;
+    else gruppen.set(schluessel(x), { erstes: x, zahl: 1 });
+  }
+  return [...gruppen.values()];
+}
+
 /** Text der offenen Entscheidungen für Statuszeile und Fähnchen der Leiste; Gleiches steht einmal da, mit der Zahl. */
 export function offenText(stand: Spielstand, offen: readonly Halt[]): string {
-  const zahl = new Map<string, number>();
-  for (const h of offen) {
-    const kurz = haltKurz(stand, h);
-    zahl.set(kurz, (zahl.get(kurz) ?? 0) + 1);
-  }
-  const texte = [...zahl].map(([kurz, n]) => (n === 1 ? kurz : kurz === EI_WARTET ? `${n} Eier warten` : `${kurz} (${n})`));
+  const texte = zusammengefasst(offen.map((h) => haltKurz(stand, h)), (kurz) => kurz)
+    .map(({ erstes: kurz, zahl }) => (zahl === 1 ? kurz : kurz === EI_WARTET ? `${zahl} Eier warten` : `${kurz} (${zahl})`));
   return `Noch offen: ${texte.join(', ')}`;
 }
 

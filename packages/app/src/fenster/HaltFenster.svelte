@@ -11,14 +11,16 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { haltZiel, istOffen } from '../lib/halte.ts';
+  import { haltZiel, istOffen, zusammengefasst } from '../lib/halte.ts';
   import { formatGold, jahreszeitName } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   const info = $derived(haltInfo(s));
+  /** Die Eier eines Geleges stehen in einer Zeile: Ihr Fenster zeigt ohnehin alle nebeneinander. */
+  const anlaesse = $derived(zusammengefasst(info.halte, (h) => (h.art === 'gelege' ? `${h.text} ${h.dringend} ${istOffen(h)}` : h.schluessel)));
   /** Steht genau eine Entscheidung an, ist sie die Haupthandlung; bei mehreren hat keine den Vorrang. */
-  const eineOffen = $derived(info.halte.filter(istOffen).length === 1);
+  const eineOffen = $derived(anlaesse.filter((a) => istOffen(a.erstes)).length === 1);
   const datum = $derived(kalender(s.woche));
   /** Bericht dieses Halts: aus „Weiter“ (bis zur aktuellen Woche), sonst nichts (nach dem Laden steht er im Brief). */
   const bericht = $derived(spiel.bericht && spiel.bericht.bis === s.woche ? spiel.bericht : null);
@@ -27,9 +29,9 @@
   const ereignisse = $derived.by(() => {
     if (!bericht) return [];
     const liste = bericht.briefId ? bericht.ereignisse : bericht.wochenberichte.flatMap((w) => w.ereignisse.map((e) => ({ ...e, woche: w.woche })));
-    return liste.filter((e) => e.art !== 'jahreszeit');
+    return zusammengefasst(liste.filter((e) => e.art !== 'jahreszeit'), (e) => `${e.woche} ${e.text}`);
   });
-  const mehrereWochen = $derived(new Set(ereignisse.map((e) => e.woche)).size > 1);
+  const mehrereWochen = $derived(new Set(ereignisse.map((e) => e.erstes.woche)).size > 1);
   /** Festtag im Berichtszeitraum mit eigenem Sieg (z. B. vom Personal ohne „Starts austragen“, Spieltest 2, Nr. 24). */
   const preisFesttag = $derived.by((): string | null => {
     if (!bericht) return null;
@@ -62,7 +64,7 @@
   {#if info.halte.length > 0}
     <h3 class="erste">Jetzt steht an<Info von="halt" /></h3>
     <ul class="liste-schlicht anlaesse">
-      {#each info.halte as h (h.schluessel)}
+      {#each anlaesse as { erstes: h, zahl } (h.schluessel)}
         {@const ziel = haltZiel(s, h)}
         {@const offen = istOffen(h)}
         <li class:offen class:erledigt={h.entscheidung && !offen} data-anlass={offen ? 'offen' : 'erledigt'}>
@@ -70,6 +72,7 @@
           <span>
             {h.text}
             <span class="marken klein">
+              {#if zahl > 1}<span class="abzeichen" data-zahl={zahl}><Piktogramm name="ei" /> {zahl} Eier</span>{/if}
               {#if h.entscheidung && !offen}<span class="abzeichen moos"><Piktogramm name="haken" /> erledigt</span>
               {:else if h.entscheidung}<span class="abzeichen glut">Entscheidung</span>
               {:else}<span class="abzeichen">Nachricht</span>{/if}
@@ -90,10 +93,10 @@
       <p class="leise">Eine ruhige Zeit, nichts Besonderes.</p>
     {:else}
       <ul class="liste-schlicht ereignisse">
-        {#each ereignisse as e, i (i)}
+        {#each ereignisse as { erstes: e, zahl }, i (i)}
           <li>
             <Piktogramm name={ERGEBNIS_SYMBOL[e.art]} />
-            <span>{#if mehrereWochen}<strong class="woche">Woche {kalender(e.woche).wocheImJahr}:</strong> {/if}{e.text}</span>
+            <span>{#if mehrereWochen}<strong class="woche">Woche {kalender(e.woche).wocheImJahr}:</strong> {/if}{e.text}{#if zahl > 1}{' '}<span class="abzeichen">{zahl}-mal</span>{/if}</span>
           </li>
         {/each}
       </ul>

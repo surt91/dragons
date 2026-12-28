@@ -478,7 +478,7 @@
           <div class="kampf-kommando-zeile">
             <button type="button" class="knopf kampf-kommando kampf-auge" data-ruhiges-auge disabled={!kannSchauen(ab) || !!testListe} onclick={auge_}>
               <span class="kampf-kommando-kopf">
-                <span class="kampf-taste" aria-hidden="true">{KOMMANDOS.length + 1}</span> <strong>Ruhiges Auge</strong>
+                <span class="kampf-taste nur-tasten" aria-hidden="true">{KOMMANDOS.length + 1}</span> <strong>Ruhiges Auge</strong>
                 <span class="klein kampf-kosten">{ab.zustand.augeUebrig > 0 && !ab.blick ? 'einmal je Kampf' : 'eingesetzt'}</span>
               </span>
             </button>
@@ -703,6 +703,8 @@
     .kampf-spickzettel-zettel.spalte { display: block; }
   }
   .kampf-auge-marke {
+    width: max-content;
+    max-width: none;
     white-space: nowrap;
     margin: 0;
     padding: var(--a1) var(--a3);
@@ -834,6 +836,16 @@
   /* bündig mit dem Namen, hinter der Ziffer */
   .spalte .kampf-matt {
     margin-left: calc(1.4 * var(--groesse-klein) + 0.35rem);
+  }
+  /* Für den Finger fehlt die Ziffer: Der Name steht in ihrer Spalte, was darunter steht, beginnt dort */
+  @media (hover: none) and (pointer: coarse) {
+    .spalte .kampf-kommando :is(.kampf-lage, .kampf-matt) {
+      grid-column: 1 / -1;
+      margin-left: 0;
+    }
+    .spalte .kampf-auge .kampf-kosten {
+      grid-area: 2 / 1 / auto / -1;
+    }
   }
   .spalte .kampf-matt :global(svg) {
     width: 1em;

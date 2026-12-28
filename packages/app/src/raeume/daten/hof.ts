@@ -55,10 +55,11 @@ export const HOF: Variante = {
     // Trainingsplatz (ADR 0022) auf der freien Wiese links vom Kontor, unter dem Labor. In situ gemalt bei
     // (294, 561, b 168) (werkzeuge/raeume/insitu.py hof-trainingsplatz); dort lag der Zaun hinter dem Grasfleck von
     // Kontor 2 und 3, der ihn mit harter Kante abschnitt (Rückmeldung 2026-11-17). Deshalb 29 px links, 66 px höher und
-    // auf 166 px verkleinert, Winter um denselben Versatz; das Bild trägt kein Gras, es passt überall auf die Wiese.
+    // auf 166 px verkleinert; Winter- und Sommerbild sind deckungsgleich. Das Bild trägt kein Gras: Eines reicht für
+    // Frühling, Sommer und Herbst.
     // Abstand zu allen Gebäuden in allen Stufen und Jahreszeiten: test/hof-ueberdeckung.test.ts.
     trainingsplatz: { x: 265, y: 495, b: 166 },
-    'trainingsplatz-winter': { x: 269, y: 498, b: 170 },
+    'trainingsplatz-winter': { x: 265, y: 495, b: 166 },
     // Ortsschilder ohne Gebäude (Taste H): Sonnenwiese unter dem Raumtitel, Stadt auf dem Weg zum Tor
     'schild-sonnenwiese': { x: 800, y: 215 },
     'schild-tor': { x: 800, y: 835 },

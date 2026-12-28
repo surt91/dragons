@@ -1,102 +1,24 @@
 {
-  "art": "insitu",
-  "auftrag": "hof-trainingsplatz-winter",
-  "seed": 4,
-  "prompt": "Change only the fenced training ground in this picture: it is now winter: snow covers the ground inside and around the fence and lies on the rails, on the target and on the ring; the masts and pennants stay as they are. Keep its shape, size and position and everything else in the picture exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "referenzen": [
-    "insitu:hof-trainingsplatz:s5 (gerichtetes Fenster)"
-  ],
-  "hintergrund": "hof/hof-sommer",
-  "hintergrund_blob": "0607222d7389fee6d3fed63243e2092cdeb51edd",
-  "rahmen": [
-    559,
-    450,
-    769,
-    565
-  ],
-  "fenster": [
-    397,
-    358,
-    3.0
-  ],
+  "art": "hof",
+  "schluessel": "hof/trainingsplatz-winter",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 6.2,
-  "freistellen": {
-    "prompt": "Keep the fenced training ground exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "ausschnitt": [
-      266,
-      147,
-      1336,
-      750
-    ]
-  },
-  "registrierung": {
-    "massstab": 0.99,
-    "dx": 2,
-    "dy": -4,
-    "korrelation": 0.8094
-  },
-  "urteil": "ok",
+  "modell": "Nano Banana (Gemini-Weboberfläche, Auftraggeber 2026-12-28, RGBA)",
+  "datum": "2026-12-28",
+  "prompt": "Redraw the object from the first attached image as a clean, high-resolution game asset: a small training ground seen from above at an angle: a rectangular paddock with a low brown wooden rail fence, an oval sand pit in the middle, two tall wooden poles with red swallow-tailed pennants, and one round straw target on a wooden stand in the back corner. It is WINTER: thin caps of snow with cool blue-grey shading lie on the fence rails, on the posts, on the pole tops and on the target, and a little snow lies along the edge of the sand pit. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. Inside the paddock, between the rails and around the sand pit everything is EMPTY and fully transparent, there is no snow surface on the ground. Every post and pole appears exactly once, without a pale double beside it. The second attached image shows only how snow is drawn on the neighbouring building, do not draw it. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.",
+  "groesse": [
+    504,
+    334
+  ],
+  "roh": "nano-2026-12-28/hof-trainingsplatz-winter.png",
+  "roh_groesse": [
+    2496,
+    1654
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py",
   "bbox_buehne": [
     590.0,
     449.3,
-    762.0,
-    564.0
-  ],
-  "zoom": 3.0,
-  "guete": 17.8,
-  "stem": "hof-trainingsplatz-winter:s4",
-  "messung": {
-    "rechteck": [
-      173,
-      153,
-      1600,
-      725
-    ],
-    "drift_ring": 17.8,
-    "drift_global": 41.82,
-    "registrierung": {
-      "massstab": 1.01,
-      "dx": 0,
-      "dy": 2,
-      "korrelation": 0.8059
-    },
-    "flaeche_geraet": 75424,
-    "soll_flaeche": 119542,
-    "flaeche_objekt": 174464,
-    "flaeche_umfeld": 263963,
-    "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.018,
-    "unten": 616,
-    "oben": 329,
-    "mitte_x": 717,
-    "hoehe": 493,
-    "breite": 882,
-    "fuss_abstand": 28,
-    "mitte_abstand": -84,
-    "ok": true,
-    "schatten_bbox": [
-      179,
-      177,
-      1139,
-      725
-    ],
-    "glanz_bbox": [
-      351,
-      153,
-      1252,
-      659
-    ],
-    "freistellen": {
-      "iou_differenzmaske": 0.172,
-      "versatz": [
-        8,
-        8
-      ]
-    }
-  },
-  "geliefert": "2026-11-16 01:39"
+    758.0,
+    560.7
+  ]
 }

@@ -40,6 +40,7 @@ def main() -> None:
     ordner = Path(sys.argv[2])
     versaetze: dict[str, list[int]] = {}
     schluessel = []
+    vorbilder: dict[str, str] = {}
     for angabe in sys.argv[3:]:
         k, _, rest = angabe.partition("=")
         kennung, _, masse = rest.partition("@")
@@ -48,12 +49,16 @@ def main() -> None:
         bild = zuschneiden(roh)
         bild = bild.resize((round(bild.width * int(hoehe) / bild.height), int(hoehe)), Image.LANCZOS)
         ziel = insitu.APP_BILDER / f"{k}.webp"
+        # In situ gemaltes Stück neu gezeichnet: Die Lage auf der Bühne bleibt, die Tests gleichen sie mit den Ankern ab. `lage`
+        # in der Serie nennt das Bild, dessen Lage gilt (Winterfassung deckungsgleich mit der Sommerfassung).
+        vorbild = insitu.APP_BILDER / f"{serie[kennung].get('lage', k)}.herkunft.json"
+        lage = json.loads(vorbild.read_text()).get("bbox_buehne") if vorbild.exists() else None
         bild.save(ziel, quality=88, alpha_quality=95, method=6)
         herkunft_schreiben(ziel, {
             "art": {"labor": "objekt", "figuren": "figur"}.get(k.split("/")[0], k.split("/")[0]), "schluessel": k, "stil": "papier-federaquarell",
             "modell": serie[kennung].get("modell", "Nano Banana 3 (Antigravity image-generator, RGBA)"), "datum": time.strftime("%Y-%m-%d"),
             "prompt": serie[kennung]["prompt"], "groesse": list(bild.size), "roh": f"{ordner.name}/{roh.name}",
-            "roh_groesse": list(Image.open(roh).size), "werkzeug": WERKZEUG})
+            "roh_groesse": list(Image.open(roh).size), "werkzeug": WERKZEUG, **({"bbox_buehne": lage} if lage else {})})
         if k.startswith("figuren/"):    # Schatten der Raumfiguren wie in figuren_freistellen.py
             v = insitu.schatten_ebene(k, "papier-figur", 2)
         else:
@@ -61,15 +66,16 @@ def main() -> None:
         if v is not None:
             versaetze[k] = v
         schluessel.append(k)
+        vorbilder[k] = serie[kennung].get("lage", k)
         print(f"{k}: {bild.size}")
     alt = json.loads(insitu.APP_MANIFEST.read_text())
     insitu._manifest_eintraege(schluessel, versaetze, {k: f"Nano Banana 3: {k}, {WERKZEUG}" for k in schluessel})
     # Dasselbe Stück neu gezeichnet: Der seitliche Fußpunkt bleibt. Neu gemessen rückt er bei schräger Ansicht auf den
     # vordersten Fuß, und das Stück spränge von seinem Platz.
     neu = json.loads(insitu.APP_MANIFEST.read_text())
-    for k in schluessel:
-        if "fuss" in alt.get(k, {}):
-            neu[k]["fuss"][0] = alt[k]["fuss"][0]
+    for k, vorbild in vorbilder.items():
+        if "fuss" in alt.get(vorbild, {}):
+            neu[k]["fuss"][0] = alt[vorbild]["fuss"][0]
     insitu.APP_MANIFEST.write_text(json.dumps(neu, indent=2, ensure_ascii=False) + "\n")
 
 

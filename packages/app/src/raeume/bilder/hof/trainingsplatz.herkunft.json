@@ -1,103 +1,24 @@
 {
-  "art": "insitu",
-  "auftrag": "hof-trainingsplatz",
-  "seed": 5,
-  "prompt": "Image 1 shows a hand-coloured map-like view of a green meadow seen from high above at an angle, with a winding dirt path, fir forests and single trees with a red rectangular frame drawn on it. Draw a small training ground for dragons exactly inside the red frame, filling it: a small fenced training ground on the meadow, seen from high above at the same angle as the landscape: a rectangle of trampled grass and sand inside a low wooden rail fence; in it a small oval sand ring, two tall thin wooden masts with red pennants and a round straw target on a stand. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "referenzen": [
-    "app:hof/hof-sommer (Ausschnitt ab 397,358, 3-fach, roter Zielrahmen (559, 450, 769, 565))"
-  ],
-  "hintergrund": "hof/hof-sommer",
-  "hintergrund_blob": "0607222d7389fee6d3fed63243e2092cdeb51edd",
-  "rahmen": [
-    559,
-    450,
-    769,
-    565
-  ],
-  "fenster": [
-    397,
-    358,
-    3.0
-  ],
+  "art": "hof",
+  "schluessel": "hof/trainingsplatz",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 6.4,
-  "freistellen": {
-    "prompt": "Keep the fenced training ground exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "ausschnitt": [
-      266,
-      147,
-      1336,
-      750
-    ]
-  },
-  "registrierung": {
-    "massstab": 1.0,
-    "dx": 6,
-    "dy": -2,
-    "korrelation": 0.8334
-  },
-  "urteil": "ok",
+  "modell": "Nano Banana (Gemini-Weboberfläche, Auftraggeber 2026-12-28, RGBA)",
+  "datum": "2026-12-28",
+  "prompt": "Redraw the object from the first attached image as a clean, high-resolution game asset: a small training ground seen from above at an angle: a rectangular paddock with a low brown wooden rail fence, an oval sand pit in the middle, two tall wooden poles with red swallow-tailed pennants, and one round straw target on a wooden stand in the back corner. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. Inside the paddock, between the rails and around the sand pit everything is EMPTY and fully transparent. The second attached image shows only the required finish of the neighbouring building, do not draw it. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.",
+  "groesse": [
+    504,
+    334
+  ],
+  "roh": "nano-2026-12-28/hof-trainingsplatz.png",
+  "roh_groesse": [
+    2496,
+    1654
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py",
   "bbox_buehne": [
     590.0,
     449.3,
     758.0,
     560.7
-  ],
-  "zoom": 3.0,
-  "guete": 15.76,
-  "stem": "hof-trainingsplatz:s5",
-  "messung": {
-    "rechteck": [
-      173,
-      153,
-      1600,
-      725
-    ],
-    "drift_ring": 15.76,
-    "drift_global": 26.46,
-    "registrierung": {
-      "massstab": 1.0,
-      "dx": 0,
-      "dy": 0,
-      "korrelation": 0.8239
-    },
-    "flaeche_geraet": 125128,
-    "soll_flaeche": 119542,
-    "flaeche_objekt": 155783,
-    "flaeche_umfeld": 236917,
-    "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.012,
-    "unten": 606,
-    "oben": 275,
-    "mitte_x": 798,
-    "hoehe": 382,
-    "breite": 725,
-    "fuss_abstand": 28,
-    "mitte_abstand": -3,
-    "ok": true,
-    "schatten_bbox": [
-      416,
-      203,
-      1193,
-      725
-    ],
-    "glanz_bbox": [
-      420,
-      258,
-      1163,
-      659
-    ],
-    "freistellen": {
-      "iou_differenzmaske": 0.235,
-      "versatz": [
-        -4,
-        -2
-      ]
-    },
-    "massstab_ist": 1.0
-  },
-  "geliefert": "2026-11-16 01:39"
+  ]
 }

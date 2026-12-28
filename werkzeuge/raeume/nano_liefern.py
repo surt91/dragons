@@ -50,11 +50,14 @@ def main() -> None:
         ziel = insitu.APP_BILDER / f"{k}.webp"
         bild.save(ziel, quality=88, alpha_quality=95, method=6)
         herkunft_schreiben(ziel, {
-            "art": "objekt" if k.startswith("labor/") else k.split("/")[0], "schluessel": k, "stil": "papier-federaquarell",
-            "modell": "Nano Banana 3 (Antigravity image-generator, RGBA)", "datum": time.strftime("%Y-%m-%d"),
+            "art": {"labor": "objekt", "figuren": "figur"}.get(k.split("/")[0], k.split("/")[0]), "schluessel": k, "stil": "papier-federaquarell",
+            "modell": serie[kennung].get("modell", "Nano Banana 3 (Antigravity image-generator, RGBA)"), "datum": time.strftime("%Y-%m-%d"),
             "prompt": serie[kennung]["prompt"], "groesse": list(bild.size), "roh": f"{ordner.name}/{roh.name}",
             "roh_groesse": list(Image.open(roh).size), "werkzeug": WERKZEUG})
-        v = insitu.schatten_ebene(k, "papier-boden", int(hoehe) / int(anzeige)) if anzeige else insitu.schatten_ebene(k, "-", 1)
+        if k.startswith("figuren/"):    # Schatten der Raumfiguren wie in figuren_freistellen.py
+            v = insitu.schatten_ebene(k, "papier-figur", 2)
+        else:
+            v = insitu.schatten_ebene(k, "papier-boden", int(hoehe) / int(anzeige)) if anzeige else insitu.schatten_ebene(k, "-", 1)
         if v is not None:
             versaetze[k] = v
         schluessel.append(k)

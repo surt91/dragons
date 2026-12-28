@@ -3,14 +3,30 @@
   "schluessel": "portraets/zuechter-wolkenweid",
   "stil": "papier-federaquarell",
   "modell": "Nano Banana (Gemini)",
-  "datum": "2026-12-02",
+  "gemalt": "2026-12-02",
+  "entscheidung": "Auftraggeber 2026-12-02 (Block 4 Porträt-Vereinheitlichung)",
   "groesse": [
     491,
     600
   ],
+  "roh": "portraet-zuechter-wolkenweid.jpg",
   "roh_groesse": [
     896,
     1200
   ],
-  "entscheidung": "Auftraggeber 2026-12-02 (Block 4 Porträt-Vereinheitlichung)"
+  "freistellen": {
+    "verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
+    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
+    "datum": "2026-12-28",
+    "blass": [
+      9,
+      560
+    ],
+    "rahmen": [
+      26,
+      86,
+      880,
+      1129
+    ]
+  }
 }

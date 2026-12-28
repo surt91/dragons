@@ -25,6 +25,9 @@ die übrigen Angaben der Herkunft (Modell, Datum, Entscheidung) kommen als `feld
 
     python3 -I werkzeuge/raeume/figuren_freistellen.py papiergrund portraets/verband=input/verband.jpg \
         modell="Nano Banana (Gemini)" datum=2026-11-28
+
+Blasser Stoff auf reinweißem Grund: `--blass=9,560` (Schwelle, ab Zeile); fester Zuschnitt im Rohbild: `--rahmen=l,o,r,u`. Geräte mit
+offenen Zwischenräumen auf reinweißem Grund: `weissgrund <schlüssel>=<datei> … --hoehe=440 --anzeige=92 [--glas=x,y,radius]`.
 """
 
 from __future__ import annotations
@@ -109,13 +112,13 @@ def liefern(paare: list[str], ohne_schatten: bool = False) -> None:
     insitu._manifest_eintraege([p.partition("=")[0] for p in paare], versaetze, quellen)
 
 
-def papiergrund(paar: str, angaben: dict[str, str], ohne_schatten: bool = False) -> None:
-    """Gemaltes Porträt oder Figur auf Papiergrund lokal freistellen und liefern."""
+def papiergrund(paar: str, angaben: dict[str, str], ohne_schatten: bool = False, **zuschnitt: tuple[int, ...]) -> None:
+    """Gemaltes Porträt oder Figur auf Papiergrund lokal freistellen und liefern (`zuschnitt`: `blass`, `rahmen` aus `papier_freistellen`)."""
     import freistellen as fs  # noqa: PLC0415
     import insitu  # noqa: PLC0415
     k, _, datei = paar.partition("=")
     quelle = Path(datei)
-    bild = fs.papier_freistellen(quelle)
+    bild = fs.papier_freistellen(quelle, **zuschnitt)
     roh_groesse = list(Image.open(quelle).size)
     ist_portraet = k.startswith("portraets/")
     hoechstens = 600 if ist_portraet else 700   # Porträtrahmen bzw. Figuren wie `liefern`
@@ -127,7 +130,7 @@ def papiergrund(paar: str, angaben: dict[str, str], ohne_schatten: bool = False)
                               "stil": "papier-federaquarell", **angaben,
                               "groesse": list(bild.size), "roh": quelle.name, "roh_groesse": roh_groesse,
                               "freistellen": {"verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
-                                              "werkzeug": WERKZEUG, "datum": time.strftime("%Y-%m-%d")}})
+                                              "werkzeug": WERKZEUG, "datum": time.strftime("%Y-%m-%d"), **zuschnitt}})
     versaetze: dict[str, list[int]] = {}
     if ohne_schatten or ist_portraet:
         insitu.schatten_ebene(k, "-", 1)
@@ -136,6 +139,30 @@ def papiergrund(paar: str, angaben: dict[str, str], ohne_schatten: bool = False)
         if v is not None:
             versaetze[k] = v
     insitu._manifest_eintraege([k], versaetze, {k: f"{angaben.get('modell', '')}: {k}, {WERKZEUG} papiergrund"})
+    print(f"{k} ← {quelle}: {bild.size}")
+
+
+def weissgrund(paar: str, angaben: dict[str, str], hoehe: int, anzeige: int, glas: tuple[int, int, int] | None) -> None:
+    """Gerät auf reinweißem Grund mit seinen Zwischenräumen freistellen und liefern; der seitliche Fußpunkt bleibt (wie nano_liefern.py)."""
+    import freistellen as fs  # noqa: PLC0415
+    import insitu  # noqa: PLC0415
+    k, _, datei = paar.partition("=")
+    quelle = Path(datei)
+    bild = fs.weiss_freistellen(quelle, glas)
+    bild = bild.convert("RGBa").resize((round(bild.width * hoehe / bild.height), hoehe), Image.LANCZOS).convert("RGBA")
+    ziel = insitu.APP_BILDER / f"{k}.webp"
+    bild.save(ziel, quality=88, alpha_quality=95, method=6)
+    herkunft_schreiben(ziel, {"art": "objekt", "schluessel": k, "stil": "papier-federaquarell", **angaben,
+                              "groesse": list(bild.size), "roh": quelle.name, "roh_groesse": list(Image.open(quelle).size),
+                              "freistellen": {"verfahren": "Weißgrund lokal (freistellen.weiss_freistellen)", "werkzeug": WERKZEUG,
+                                              "datum": time.strftime("%Y-%m-%d"), **({"glas": glas} if glas else {})}})
+    fuss = json.loads(insitu.APP_MANIFEST.read_text()).get(k, {}).get("fuss")
+    v = insitu.schatten_ebene(k, "papier-boden", hoehe / anzeige)
+    insitu._manifest_eintraege([k], {k: v} if v else {}, {k: f"{angaben.get('modell', '')}: {k}, {WERKZEUG} weissgrund"})
+    if fuss:
+        daten = json.loads(insitu.APP_MANIFEST.read_text())
+        daten[k]["fuss"][0] = fuss[0]
+        insitu.APP_MANIFEST.write_text(json.dumps(daten, indent=2, ensure_ascii=False) + "\n")
     print(f"{k} ← {quelle}: {bild.size}")
 
 
@@ -154,6 +181,12 @@ def bogen(paare: list[str], datei: Path) -> None:
     blatt.save(datei, quality=85)
 
 
+def zahlen(schalter: str) -> tuple[int, ...] | None:
+    """`--schalter=1,2,3` als Zahlen."""
+    wert = next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{schalter}=")), None)
+    return tuple(int(x) for x in wert.split(",")) if wert else None
+
+
 if __name__ == "__main__":
     befehl, paare = sys.argv[1], [a for a in sys.argv[2:] if not a.startswith("--")]
     if befehl == "freistellen":
@@ -168,6 +201,9 @@ if __name__ == "__main__":
         ist_ziel = lambda a: a.startswith(("portraets/", "figuren/"))
         angaben = dict(a.split("=", 1) for a in paare if not ist_ziel(a) and "=" in a)
         for p in (a for a in paare if ist_ziel(a)):
-            papiergrund(p, angaben, "--ohne-schatten" in sys.argv)
+            papiergrund(p, angaben, "--ohne-schatten" in sys.argv, **{n: zahlen(n) for n in ("blass", "rahmen") if zahlen(n)})
+    elif befehl == "weissgrund":
+        ziel, *rest = paare
+        weissgrund(ziel, dict(a.split("=", 1) for a in rest), *(zahlen("hoehe") or (440,)), *(zahlen("anzeige") or (100,)), zahlen("glas"))
     else:
         raise SystemExit(__doc__)

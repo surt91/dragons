@@ -1,0 +1,26 @@
+{
+  "art": "objekt",
+  "schluessel": "labor/elementarResonator",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini)",
+  "gemalt": "2026-11-28",
+  "groesse": [
+    284,
+    440
+  ],
+  "roh": "elementarResonator.jpg",
+  "roh_groesse": [
+    1024,
+    1024
+  ],
+  "freistellen": {
+    "verfahren": "Weißgrund lokal (freistellen.weiss_freistellen)",
+    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
+    "datum": "2026-12-28",
+    "glas": [
+      506,
+      343,
+      92
+    ]
+  }
+}

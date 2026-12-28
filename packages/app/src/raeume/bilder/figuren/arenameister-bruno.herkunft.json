@@ -2,26 +2,17 @@
   "art": "figur",
   "schluessel": "figuren/arenameister-bruno",
   "stil": "papier-federaquarell",
-  "modell": "Nano Banana (Antigravity image-generator)",
-  "datum": "2026-12-07",
-  "prompt": "A hand-coloured pen-and-watercolour full-body character illustration in the exact style of the attached reference images: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in muted natural colours, bright and airy with cream paper highlights, no opaque paint, no glossy digital shading, no text. Full-body standing figure of the exact same man shown in the attached portrait reference (arena master Bruno): a calm, weathered man in his early fifties with short greying brown hair swept back, a short grey-flecked full beard and a steady, friendly look. He wears the exact same open-collared cream linen shirt and dark brown leather waistcoat with brass buttons and lighter leather trim, a small brass whistle on a cord around his neck, dark brown wool trousers and sturdy laced leather boots. A few coloured ribbons of the fighting ring hang from his belt, and he holds a rolled cloth ribbon loosely in his right hand. Relaxed, upright posture, arms not on the hips, a quiet authority rather than a show of strength. He stands in a natural three-quarter front pose, seen STRICTLY from a straight eye-level frontal camera perspective – strictly NOT from above, NOT a high-angle view, matching the eye-level camera height and grounded foot perspective of the attached standing stable-hand reference. Entire body from the top of his hair down to the soles of both boots completely visible with generous white margin. Isolated on a pure solid white background (#FFFFFF), strictly no floor, no ground, no cast shadow and no background.",
-  "entscheidung": "Auftraggeber 2026-12-07 (L7)",
+  "modell": "Nano Banana (Gemini-Weboberfläche, Auftraggeber 2026-12-28, RGBA)",
+  "datum": "2026-12-28",
+  "prompt": "Redraw the full-body figure of the first attached image as a clean, high-resolution game asset: a calm arena master in his fifties with greying hair and beard, open cream shirt with rolled sleeves, dark brown leather waistcoat, brass whistle on a cord, dark trousers with coloured ribbons at the belt, a rolled cloth in one hand, laced boots; there is a visible gap between his arm and the body. Exactly the same person, pose, clothing, colours, proportions and strict eye-level view as in the first image; the second image shows the face of the same person, match it closely. Hand-coloured pen-and-watercolour illustration: firm warm brown ink outlines, fine hatching, transparent watercolour. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). Everything outside the figure is fully transparent, ALSO the gaps enclosed by the figure: between arm and body, between hand, bag or tool and body, and inside loops of hair. The dark ink outline is the outermost edge, no white or cream halo. No floor, no cast shadow, no text. Entire body from hair to boot soles visible with clear margins.",
   "groesse": [
     257,
     700
   ],
-  "roh": "figur-arenameister-bruno.jpg",
+  "roh": "figuren-2026-12-28/arenameister-bruno.png",
   "roh_groesse": [
-    848,
-    1264
+    1664,
+    2480
   ],
-  "freistellen": {
-    "verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-    "datum": "2026-12-07"
-  },
-  "papierreste": {
-    "werkzeug": "werkzeuge/raeume/papierreste.py",
-    "datum": "2026-12-26"
-  }
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
 }

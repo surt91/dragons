@@ -1,43 +1,18 @@
 {
-  "art": "umgezeichnet",
+  "art": "figur",
   "schluessel": "figuren/tieraerztin-hella",
-  "fassung": "objekt",
-  "seed": 3,
-  "vorlage": "packages/app/src/raeume/bilder/figuren/tieraerztin-hella.webp",
-  "vorlage_blob": "6d574634fc7b07a51fc42f24a8bbe5884e78f284",
-  "vorlage_aufgehellt": false,
-  "vorlage_groesse": [
-    199,
-    620
-  ],
-  "arbeitsgroesse": [
-    1024,
-    1024
-  ],
-  "unterlage": [
-    150,
-    150,
-    150
-  ],
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-  "prompt": "Redraw this picture in a completely different technique. A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. Keep exactly the same object, outline, silhouette, viewpoint, details and proportions as in the picture, at exactly the same place and size, on the same plain background; only the technique changes.",
-  "dauer": 16.2,
-  "umgezeichnet": {
-    "stem": "objekt-s3",
-    "urteil_silhouette": "niete: Silhouette verändert (IoU 0.900, Kanten 0.92) (heller Saum? (Unterlage im Randband 14%))"
-  },
-  "freistellen": {
-    "prompt": "Keep the standing person exactly as they are, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow on the ground – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py"
-  },
-  "urteil": "ok (freigestellt)",
-  "stem": "figuren/tieraerztin-hella:objekt-s3",
-  "geliefert": "2026-11-13 23:33",
-  "papierreste": {
-    "werkzeug": "werkzeuge/raeume/papierreste.py",
-    "datum": "2026-12-26"
-  }
+  "modell": "Nano Banana 3 (Antigravity image-generator, RGBA)",
+  "datum": "2026-12-28",
+  "prompt": "Redraw the full-body figure of the first attached image as a clean, high-resolution game asset: a friendly young veterinarian with brown hair loosely pinned up, cream rolled-sleeve shirt, long brown leather apron over a cream skirt, a brass ear trumpet on a cord, laced brown boots, a brown leather doctor bag in her left hand; there is a visible gap between each arm and the body. Exactly the same person, pose, clothing, colours, proportions and strict eye-level view as in the first image; the second image shows the face of the same person, match it closely. Hand-coloured pen-and-watercolour illustration: firm warm brown ink outlines, fine hatching, transparent watercolour. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). Everything outside the figure is fully transparent, ALSO the gaps enclosed by the figure: between arm and body, between hand, bag or tool and body, and inside loops of hair. The dark ink outline is the outermost edge, no white or cream halo. No floor, no cast shadow, no text. Entire body from hair to boot soles visible with clear margins.",
+  "groesse": [
+    266,
+    700
+  ],
+  "roh": "figuren-2026-12-26/tieraerztin-hella.png",
+  "roh_groesse": [
+    832,
+    1248
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
 }

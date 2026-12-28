@@ -96,9 +96,32 @@ def alpha_papier(bild: Image.Image, schwelle: float = 29, saum: int = 3) -> np.n
     return ndimage.gaussian_filter(fest.astype(np.float32), 1.5)
 
 
-def papier_freistellen(roh: Path) -> Image.Image:
-    """Rohbild auf Papiergrund mit `alpha_papier`, auf den Umriss zugeschnitten (RGBA)."""
+def papier_freistellen(roh: Path, blass: tuple[int, int] | None = None, rahmen: tuple[int, int, int, int] | None = None) -> Image.Image:
+    """Rohbild auf Papiergrund mit `alpha_papier`, auf den Umriss zugeschnitten (RGBA). `blass` (Schwelle, ab Zeile) rettet blassen Stoff auf
+    reinweißem Grund; darüber gilt die übliche Schwelle, sonst füllen sich die Lücken zwischen Haar und Blumen. `rahmen` ist ein fester
+    Zuschnitt im Rohbild, damit Bildmaß und Kopflage eines gelieferten Porträts bleiben."""
     bild = Image.open(roh).convert("RGB")
     a = alpha_papier(bild)
+    if blass:
+        a[blass[1]:] = np.maximum(a, alpha_papier(bild, blass[0]))[blass[1]:]
     rgba = np.dstack([np.asarray(bild, np.float32), a * 255]).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(rgba).crop(rahmen or Image.fromarray((a > 0.05).astype(np.uint8) * 255).getbbox())
+
+
+def weiss_freistellen(roh: Path, glas: tuple[int, int, int] | None = None, kleinstes: int = 12) -> Image.Image:
+    """Gerät mit Tuschekontur auf reinweißem Grund, samt offenen Zwischenräumen (RGBA, zugeschnitten). `glas` (x, y, Radius im Rohbild) ist
+    eine Glaskugel: Ihre Lichter sind so weiß wie der Grund und bleiben stehen. Der Rand wird entmischt, sonst bleibt ein weißer Saum."""
+    x = np.asarray(Image.open(roh).convert("RGB"), np.float32)
+    dunkel = 255 - x.min(-1)
+    lab, n = ndimage.label(dunkel < 12)
+    groesse = ndimage.sum_labels(np.ones_like(lab), lab, np.arange(n + 1))
+    grund = (lab > 0) & (groesse[lab] >= kleinstes)
+    if glas:
+        ys, xs = np.mgrid[0:x.shape[0], 0:x.shape[1]]
+        grund &= (xs - glas[0]) ** 2 + (ys - glas[1]) ** 2 > glas[2] ** 2
+    rand = ndimage.binary_dilation(grund, iterations=3) & ~grund
+    a = np.where(grund, 0, 1).astype(np.float32)
+    a[rand] = np.clip(dunkel / np.maximum(ndimage.maximum_filter(dunkel, 7), 30), 0, 1)[rand]
+    farbe = (x - 255 * (1 - a[..., None])) / np.maximum(a[..., None], 0.05)
+    rgba = np.dstack([farbe, a * 255]).clip(0, 255).astype(np.uint8)
     return Image.fromarray(rgba).crop(Image.fromarray((a > 0.05).astype(np.uint8) * 255).getbbox())

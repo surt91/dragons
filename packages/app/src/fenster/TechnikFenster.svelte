@@ -78,7 +78,7 @@
     {#if auftrag}<p class="klein" data-lehrauftrag-hinweis>{auftrag.coach} lehrt {auftrag.technik}, {auftrag.wochen} von {auftrag.gesamt} Wochen<Info von="lehrauftrag" />.</p>{/if}
     <div class="zwei-spalten gruppen">
       {#each gruppen as g (g.schluessel)}
-        <section data-techniken={g.schluessel}>
+        <section class:viele={g.techniken.length > 2} data-techniken={g.schluessel}>
           <h3><Piktogramm name={g.zeichen} /> {g.titel}{#if g.info}<Info von={g.info} />{/if}</h3>
           <div class="liste-schlicht karten">
             {#each g.techniken as t (t.id)}
@@ -121,7 +121,7 @@
 {/if}
 
 <style>
-  /* je Rennklasse und Disziplin eine Spalte; mit dem Kampf sind es fünf Gruppen, die fünfte bricht um */
+  /* je Rennklasse und Disziplin eine Spalte; eine Gruppe mit vielen Techniken (Kampf) legt ihre Karten quer in eine eigene Zeile */
   .gruppen {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 0.8rem;
@@ -130,6 +130,13 @@
   .karten {
     display: grid;
     gap: 0.5rem;
+  }
+  .viele {
+    grid-column: 1 / -1;
+  }
+  .viele > .karten {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.8rem;
   }
   .technik {
     display: grid;

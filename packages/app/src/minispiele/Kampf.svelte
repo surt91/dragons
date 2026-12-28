@@ -198,7 +198,7 @@
         {/if}
         <li><span class="nur-tasten">Auch <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd> wählen; <kbd>Leertaste</kbd></span><span class="nur-finger">Tippen ins Bild</span> überspringt die Bewegungen.</li>
         {#if !zweispieler && aufgabe.eigen.auge > 0}<li><span class="nur-tasten"><kbd>5</kbd>: </span>Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
-        <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{probe ? '' : ` · Richter: ${richter.name}`}</li>
+        <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{probe ? '' : ` · ${richter.name}`}</li>
       </ul>
       {#if !zweispieler}
         <details data-spickzettel-einfuehrung>
@@ -221,7 +221,7 @@
         <li>Nach einem Konter ist der Angreifer kurz offen.</li>
         <li><strong>Finte</strong><Info von="kampfTaeuschung" />: Drück früh im eigenen Angriff <span class="nur-tasten">eine Abwehrtaste</span><span class="nur-finger">Abwehr oder Ausweichen</span>.</li>
         {#if !zweispieler && aufgabe.eigen.auge > 0}<li><span class="nur-tasten"><kbd>Leertaste</kbd>: </span>Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
-        <li>{drache}: {aufgabe.eigen.werte.lp} LP · {gegner.name}: {aufgabe.gegner.werte.lp} LP{probe ? '' : ` · Richter: ${richter.name}`}</li>
+        <li>{drache}: {aufgabe.eigen.werte.lp} LP · {gegner.name}: {aufgabe.gegner.werte.lp} LP{probe ? '' : ` · ${richter.name}`}</li>
       </ul>
       <Kampftempowahl />
     {/if}

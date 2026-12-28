@@ -6,7 +6,7 @@
   import { ARTEN, type LocusId, type NachwuchsVorschau, hatGeraet, nachwuchsVorschau } from '@drachen/kern';
   import VorschauBild from '../lib/komponenten/VorschauBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { geschlechtText, geschlechtZeichen, locusName } from '../lib/texte.ts';
+  import { anzahl, geschlechtText, geschlechtZeichen, locusName } from '../lib/texte.ts';
 
   interface Props {
     mutterId: string | undefined;
@@ -44,7 +44,7 @@
   {#if vorschau.bekannteLoci.length === 0}
     <p class="klein leise">Noch kein Gen beider Eltern bekannt; die Bilder zeigen einen typischen {ARTEN[vorschau.grundlage].name}.</p>
   {:else}
-    <p class="klein leise">Aus {vorschau.bekannteLoci.length} Genen, die du bei beiden Eltern kennst.</p>
+    <p class="klein leise">Aus {anzahl(vorschau.bekannteLoci.length, 'Gen', 'Genen')}, {vorschau.bekannteLoci.length === 1 ? 'das' : 'die'} du bei beiden Eltern kennst.</p>
   {/if}
   {#if vorschau.unbekannt.length > 0}<p class="klein leise">„?“ heißt unbekannt: {vorschau.unbekannt.map((b) => BEREICHE[b]).join(', ')}.</p>{/if}
 {/if}

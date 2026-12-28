@@ -198,7 +198,7 @@
         <li>Richtergremium: {programm.gremium.map((r) => r.name).join(', ')}</li>
         <li>Ablauf: 2 Vorrunden (Top 3 weiter) + 2 Kür-Runden im Finalring</li>
       {:else}
-        <li>Richter: {programm.richter.name}</li>
+        <li>Es richtet {programm.richter.name}.</li>
       {/if}
       <li>Dauer: etwa {Math.round(programm.ende)} Sekunden</li>
     </ul>

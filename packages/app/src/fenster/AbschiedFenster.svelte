@@ -46,7 +46,7 @@
 </script>
 
 {#if info}
-  <Fenster art="pergament" breite="breit" titel={info.titel} untertitel="{info.absender} · {datumText(info.woche)}" onschliessen={schliessen}>
+  <Fenster art="pergament" breite="breit" titel={info.titel} untertitel="{info.absender} · {datumText(info.woche)}" aufnahmen={brief?.aufnahmen} onschliessen={schliessen}>
     <div class="abschied-szene" data-abschied={info.drachenId}>
       {#if hatSzene}
         <SzenenBild bildId="ausfluege/drachenruh" aussehen={info.aussehen} alt="{info.name} auf dem Weg zur Drachenruh" />

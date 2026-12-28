@@ -132,15 +132,19 @@
     padding: 0;
   }
   .fensterschicht:not(.fuellend) > .fenster {
-    --kreuz-groesse: 2.4rem;
+    --kreuz-groesse: 2.1rem;
   }
   .fensterschicht:not(.fuellend) > .fenster:not(.schmal) {
     --fenster-breite: 100%;
   }
   .fensterschicht:not(.fuellend) > .fenster .schliessen {
-    top: 0.1rem;
+    /* Nicht tiefer als der Kopf: Darunter rollt der Inhalt durch */
+    top: -0.4rem;
     right: 0.1rem;
     z-index: 5;
+  }
+  .fensterschicht:not(.fuellend) > .fenster.pergament .schliessen {
+    top: -0.65rem;
   }
   .fenster-kopf {
     flex-wrap: nowrap;
@@ -215,6 +219,16 @@
     border-image-width: 20px;
     padding: 0 0.4rem;
   }
+  /* Szenenbild links über die ganze Fensterhöhe (es braucht 3 : 2); Kopf, Text und Fuß teilen sich die Spalte rechts */
+  .fenster.szene-am-rand {
+    --szenenbild: min(56%, calc((100svh - 28px) * 1.5));
+    min-height: 100%;
+    padding-left: calc(var(--szenenbild) + 1.4rem);
+  }
+  /* Neben dem Titel bliebe vom Untertitel nur ein Stummel; Drache und Ort zeigt das Bild */
+  .fenster.szene-am-rand .fenster-kopf > .untertitel {
+    display: none;
+  }
 
   .fenster.buch {
     --steg: 1rem;
@@ -235,8 +249,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .fenster.buch:not(:has(.daumenregister)) .fenster-kopf > .untertitel {
-    padding-right: 2rem;
+  .fenster.buch .fenster-kopf > .untertitel {
+    padding-right: 2.4rem;
   }
   .fenster.buch .fenster-kopf > .titelknoepfe {
     padding-bottom: 0.2rem;

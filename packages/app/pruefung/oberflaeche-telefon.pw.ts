@@ -8,7 +8,7 @@ import { expect, test } from './fixtures.ts';
 import { Spieler } from './spieler.ts';
 import { BROWSER } from './umgebung.ts';
 
-const FORMATE = [[667, 331], [734, 340], [844, 390], [915, 412]] as const;
+const FORMATE = [[667, 331], [734, 340], [803, 319], [844, 390], [915, 412]] as const;
 const KLEINSTES = { width: 667, height: 331 };
 
 test.use({ hasTouch: true, viewport: KLEINSTES, konsoleIgnorieren: /Download the Svelte|GPU stall|WebGL/, trace: 'off' });
@@ -170,6 +170,105 @@ test('K.-o.-Kampf: Schieben gibt das Kommando der Richtung, zu zweit jeder in se
   await expect.poll(() => spiel.evaluate((e) => [e.dataset['haltungEigen'], e.dataset['haltungGegner']])).not.toContain('frei');
   await finger(cdp, 'touchEnd');
   await expect(spiel.locator('[data-knueppel]')).toHaveCount(0);
+});
+
+test('Hochkant: Ein Drache bittet ums Drehen, das Minispiel wartet so lange', async ({ page }) => {
+  const s = new Spieler(page);
+  await s.gehe('/?demo=lindwurm#/stadt?fenster=minispiel:erster');
+  const hinweis = page.locator('[data-dreh-hinweis]');
+  await page.locator('[data-minispiel-start]').first().tap();
+  await expect(page.locator('[data-minispiel="rennen"]')).toBeVisible({ timeout: s.ms(20_000) });
+  await expect(hinweis).toHaveCount(0);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(hinweis).toBeVisible();
+  await expect(hinweis.locator('[data-bild="fertig"]'), 'der Drache ist gemalt').toBeVisible({ timeout: s.ms(20_000) });
+  await page.setViewportSize(KLEINSTES);
+  await expect(hinweis).toHaveCount(0);
+  await expect(page.locator('[data-minispiel="rennen"]').getByRole('button', { name: 'Weiter' }).first(), 'steht auf Pause').toBeVisible();
+});
+
+/** Pixel 7 Pro in Firefox quer (am Gerät gemessen), Pixel 8a und als App ohne Leisten. */
+const PIXEL = [[803, 319], [863, 340], [915, 412]] as const;
+/** Siegel, Bücher mit und ohne Register, Listen mit Knöpfen am rechten Rand unter dem Kreuz. */
+const RANDVOLL = [
+  ['Gründungsurkunde', '/?gruenden=urkunde#/hof'],
+  ['Gründerwerkstatt', '/?gruenden=werkstatt#/hof'],
+  ['Szenario-Wahl', '/?gruenden=szenario#/hof'],
+  ['Steckbrief', '/?demo=ausgebaut#/box/D3?fenster=steckbrief:D3'],
+  ['Zuchtbuch', '/?demo=ausgebaut#/kontor?fenster=zuchtbuch'],
+  ['Ausflug', '/?demo=ausgebaut#/box/D3?fenster=ausflug:D3'],
+] as const;
+
+for (const [breite, hoehe] of PIXEL) {
+  test(`Pixel bei ${breite} × ${hoehe}: Siegel und Schließkreuz verdecken beim Rollen keinen Text, kein Bild schrumpft weg`, async ({ page }) => {
+    await page.setViewportSize({ width: breite, height: hoehe });
+    for (const [name, adresse] of RANDVOLL) {
+      await new Spieler(page).gehe(adresse);
+      await expect(page.locator('[data-fensterart]').first(), name).toBeVisible();
+      const verdeckt = await page.evaluate(async () => {
+        const fenster = [...document.querySelectorAll('[data-fensterart]')].at(-1)!;
+        const rollbar = [...fenster.querySelectorAll<HTMLElement>('*')].filter((e) => e.scrollHeight > e.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+        const funde = new Set<string>();
+        /** Was die Rollbereiche von einem Element gerade zeigen: Nur das kann verdecken oder verdeckt sein. */
+        const ausschnitt = (e: Element) => {
+          const sicht = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+          for (let x: Element | null = e; x; x = x.parentElement) {
+            const stil = getComputedStyle(x);
+            if (stil.overflowX === 'visible' && stil.overflowY === 'visible') continue;
+            const k = x.getBoundingClientRect();
+            sicht.left = Math.max(sicht.left, k.left);
+            sicht.top = Math.max(sicht.top, k.top);
+            sicht.right = Math.min(sicht.right, k.right - (stil.textOverflow === 'ellipsis' ? parseFloat(stil.paddingRight) : 0));
+            sicht.bottom = Math.min(sicht.bottom, k.bottom);
+          }
+          return sicht;
+        };
+        for (const e of fenster.querySelectorAll('[data-bild]')) if (e.checkVisibility() && e.getBoundingClientRect().width < 20) funde.add('Bild ohne Breite');
+        for (let stand = -1; ;) {
+          const decken = [...fenster.querySelectorAll('[data-siegel], button[aria-label^="Schließen"]')].map((e) => ({ e, r: e.getBoundingClientRect(), sicht: ausschnitt(e.parentElement!) }));
+          const texte = document.createTreeWalker(fenster, NodeFilter.SHOW_TEXT);
+          for (let t = texte.nextNode(); t; t = texte.nextNode()) {
+            const text = t.textContent!.trim();
+            const e = t.parentElement!;
+            if (!text || !e.checkVisibility({ visibilityProperty: true })) continue;
+            const sicht = ausschnitt(e);
+            const bereich = document.createRange();
+            bereich.selectNodeContents(t);
+            for (const r of bereich.getClientRects()) {
+              for (const d of decken) {
+                if (d.e.contains(e)) continue;
+                const b = Math.min(r.right, sicht.right, d.r.right, d.sicht.right) - Math.max(r.left, sicht.left, d.r.left, d.sicht.left);
+                const h = Math.min(r.bottom, sicht.bottom, d.r.bottom, d.sicht.bottom) - Math.max(r.top, sicht.top, d.r.top, d.sicht.top);
+                if (b > 2 && h > r.height * 0.4) funde.add(text.slice(0, 40));
+              }
+            }
+          }
+          for (const e of rollbar) e.scrollTop += e.clientHeight * 0.25;
+          const neu = rollbar.reduce((n, e) => n + e.scrollTop, 0);
+          if (neu <= stand) return [...funde];
+          stand = neu;
+          await new Promise(requestAnimationFrame);
+        }
+      });
+      expect(verdeckt, name).toEqual([]);
+    }
+  });
+}
+
+test('Szenenbild eines Ausflugs: ganz im Fenster, Seiten 3 : 2, neben dem Text', async ({ page }) => {
+  for (const [width, height] of PIXEL) {
+    await page.setViewportSize({ width, height });
+    await new Spieler(page).gehe('/?demo=abenteuer&ausflug=D1:ruinen:ruinen-turm#/box/D1?fenster=ausflug:D1');
+    const wahl = page.locator('[data-ausflug-wahl]');
+    await expect(wahl).toBeVisible();
+    const bild = (await page.locator('[data-szenenbild]').boundingBox())!;
+    const fenster = (await page.locator('[data-fensterart]').boundingBox())!;
+    expect(bild.y).toBeGreaterThanOrEqual(fenster.y);
+    expect(bild.y + bild.height).toBeLessThanOrEqual(fenster.y + fenster.height);
+    expect(bild.width / bild.height).toBeCloseTo(1.5, 1);
+    expect(bild.width / fenster.width, 'mehr als die Hälfte der Breite').toBeGreaterThan(0.5);
+    expect((await wahl.boundingBox())!.x).toBeGreaterThan(bild.x + bild.width);
+  }
 });
 
 test('Lehrjahr: Das Lesezeichen liegt neben dem Schließkreuz, nicht darauf', async ({ page }) => {

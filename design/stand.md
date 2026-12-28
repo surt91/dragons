@@ -10,6 +10,8 @@ Stand: 2026-12-27. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 - **Vorgezogene Features (Auftraggeber 2026-12-27):** ADR 0049, 0051–0056, 0059 (Sprachausgabe), 0062 (Vorhaben der Jahreszeit) und 0063 (Fotomodus) sind eingebaut. Der Auftraggeber nimmt sie ab ([Block G](abnahme-1-0-devserver.md)); Befunde danach umsetzen.
 
+- **Tablets im Querformat (Auftraggeber 2026-12-28):** auf dem Zweig `post-1.0/tablet`, eigener Worktree ([ADR 0064](entscheidungen/0064-tablets-im-querformat.md)). Offen: Test auf einem echten Gerät, Abnahme der Einzelheiten.
+
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: G5 Besuch, G8 Spieltest Spätspiel) aufnehmen und umsetzen.

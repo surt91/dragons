@@ -36,3 +36,12 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 | Im Menü heißen die Einträge „Finanzen“ und „Trophäentruhe“, beide Fenster tragen aber noch den Titel „Truhe“ | Menü ordnen (U4) 2026-12-26 | beobachten | Fenstertitel angleichen |
 | Die Karte des Lehrjahr-Tutorials liegt oben links über breiten Fenstern (etwa Anschlagbrett) und verdeckt dort Kopf und Reiter; über dem Menü ruht sie deshalb | Menü ordnen (U4) 2026-12-26 | beobachten | Karte über Fenstern einklappen oder an eine freie Ecke setzen |
 | Unterkante scrollender Fenster (A6): Solange Inhalt folgt, blendet er unten immer über gut eine Zeile ins Papier aus (`lib/komponenten/Schnittrand.svelte`), in jeder Fensterart und bei jeder Zahl von Spalten | A6 2026-12-27 | zur Abnahme | – |
+
+## Tablet
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Nichts davon lief auf einem echten Gerät: Größe der Tippflächen, Schrift bei 14 px, Ruckeln beim Wischen, langes Drücken in Safari auf dem iPad | ADR 0064, 2026-12-28 | offen | im Heimnetz über `app-netz` öffnen, Räume, Rennen, Zielschießen und Echtzeit-Kampf spielen |
+| Beim Wischen gleitet der Raum nicht nach, er steht mit dem Finger | ADR 0064, 2026-12-28 | beobachten | auslaufen lassen, falls es sich zäh anfühlt |
+| Was in der Statuszeile nur beim Überfahren steht, sieht ein Finger nicht; dafür gibt es das Auge (alle Hotspots) | ADR 0064, 2026-12-28 | beobachten | im Spieltest fragen, ob jemand etwas nicht gefunden hat |
+| Zwei Spieler im Echtzeit-Kampf an einem Tablet: beide Knopfkreuze sind da, zugleich gedrückt nicht geprüft | ADR 0064, 2026-12-28 | offen | auf dem Gerät zu zweit spielen |

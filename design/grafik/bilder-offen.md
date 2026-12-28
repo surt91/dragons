@@ -10,20 +10,6 @@ Bilder, die gebraucht werden, aber noch nicht fertig sind, meist weil das enge K
 
 **Aufbau eines Eintrags** (das Werkzeug liest ihn): Überschrift dritter Stufe, die drei Zeilen, dann der Prompt als Codeblock. Stehen mehrere Schlüssel in einem Eintrag, gilt der Prompt für jeden; `{grund}` ist der Schlüssel ohne `-winter`.
 
-## Figuren (Auftraggeber 2026-12-26)
-
-Weiße Ränder an Figuren. Freigestelltes liefert `werkzeuge/raeume/nano_liefern.py` aus.
-
-### Schießmeister Konrad
-
-- Schlüssel: schiessmeister-konrad
-- Format: 2:3 portrait
-- Referenzen: input/figur-schiessmeister-konrad.jpg, packages/app/src/raeume/bilder/portraets/schiessmeister-konrad.webp
-
-```text
-Redraw the full-body figure of the first attached image as a clean, high-resolution game asset: a stern grey-haired shooting master with a moustache, long dark green leather coat, brass telescope on his belt, a round striped target under his left arm, dark trousers, laced boots. Exactly the same person, pose, clothing, colours, proportions and strict eye-level view as in the first image; the second image shows the face of the same person, match it closely. Hand-coloured pen-and-watercolour illustration: firm warm brown ink outlines, fine hatching, transparent watercolour. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). Everything outside the figure is fully transparent, ALSO the gaps enclosed by the figure: between arm and body, between hand, bag or tool and body, and inside loops of hair. The dark ink outline is the outermost edge, no white or cream halo. No floor, no cast shadow, no text. Entire body from hair to boot soles visible with clear margins.
-```
-
 ## Aus der Bildprüfung 2026-12-26
 
 Freigestelltes liefert `werkzeuge/raeume/nano_liefern.py` aus; Bildmaße, Fußpunkt und Schatten danach gegen das alte Bild prüfen.
@@ -98,34 +84,6 @@ Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fin
 
 ```text
 Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Repaint the attached picture as the same place in deep winter. Keep composition, camera and every building, rock, tree and object exactly where they are and at the same size. Fresh snow on ground, roofs, walls and branches; deciduous trees bare, conifers snow-laden; no green grass, no flowers, no heather in bloom, no autumn leaves; thin ice along still water, pale cold sky, soft blue shadows. Keep every person, animal, basket, cart and mushroom that is in the picture, in the same place and pose; add no others. Keep the lower foreground and the free side empty – a dragon figure is placed there later.
-```
-
-## Eigenes Hoffest (ADR 0049)
-
-Das Fest nutzt bisher die vorhandenen Bilder der Stadt und der Minispiele. Ein Szenenbild für die Einladung fehlt; beim Einbau bekommt es einen Platz im Fenster „Hoffest“.
-
-### Hoffest auf dem Gestüt
-
-- Schlüssel: hoffest
-- Format: 3:2 landscape
-- Referenzen: packages/app/src/raeume/bilder/hof/hof-sommer.webp, packages/app/src/raeume/bilder/hof/kontor-2.webp, packages/app/src/raeume/bilder/hof/stall-2.webp
-
-```text
-Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. The courtyard of a half-timbered dragon stud farm, seen from eye level: the first attached picture shows only the meadow and the fir forest around it, the second the main house, the third the stable; draw exactly these two buildings facing each other on this meadow. The courtyard is decorated for a private feast: garlands and paper lanterns between stable and house, long wooden tables with bread, cakes and jugs, a small roped-off show ring in the middle. A few well-dressed guests chat at the tables, two calm dragons with folded wings rest beside the ring. Late afternoon light, cheerful and welcoming.
-```
-
-## Besuch auf dem Gestüt (ADR 0054)
-
-Die Züchter zeigen im Fenster „Besuch“ ihr vorhandenes Porträt. Für die Dorfkinder gibt es keines; bis dahin steht dort nur ihr Name. Das Fenster nimmt das Bild, sobald es unter `portraets/dorfkinder` im Manifest steht; dazu braucht es einen Eintrag in `PORTRAET_KOPF`.
-
-### Porträt der Dorfkinder
-
-- Schlüssel: portraet-dorfkinder
-- Format: 3:4 portrait
-- Referenzen: packages/app/src/raeume/bilder/portraets/stallbursche.webp
-
-```text
-Hand-drawn European picture-book portrait in the style of the attached picture (style only, not the person): warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour. Two village children, head and shoulders, close together: a curious girl of about nine with brown braids and a linen apron, and a shy younger boy with tousled fair hair holding an apple, half hidden behind her shoulder. Simple rural clothes of a storybook past. Friendly, wide-eyed. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern). The dark ink outline is the outermost edge, no white or cream halo. The bust fades out at the bottom in a soft watercolour edge. Clear margins, nothing cropped, no frame, no text, no lettering.
 ```
 
 ## Regionen der Wildfang-Reisen (ADR 0051)

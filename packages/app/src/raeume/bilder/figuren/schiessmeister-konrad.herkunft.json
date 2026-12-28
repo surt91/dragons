@@ -2,26 +2,17 @@
   "art": "figur",
   "schluessel": "figuren/schiessmeister-konrad",
   "stil": "papier-federaquarell",
-  "modell": "Nano Banana (Antigravity image-generator)",
-  "datum": "2026-12-07",
-  "prompt": "A hand-coloured pen-and-watercolour full-body character illustration in the exact style of the attached reference images: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in muted natural colours, bright and airy with cream paper highlights, no opaque paint, no glossy digital shading, no text. Full-body standing figure of the exact same man shown in the attached portrait reference (shooting master Konrad): a lean, composed man in his late fifties with neatly combed grey hair, clean-shaven except for a trimmed grey moustache, no beard, and a calm, attentive face. He wears the exact same worn dark-green wool coat with brass buttons and a brown leather shoulder strap with a leather shoulder pad, a cream shirt with a standing collar, dark trousers and laced brown leather boots. A brass spyglass hangs on his belt, and he holds a small round wooden target board with painted rings under his left arm. He stands upright in a natural three-quarter front pose, seen STRICTLY from a straight eye-level frontal camera perspective – strictly NOT from above, NOT a high-angle view, matching the eye-level camera height and grounded foot perspective of the attached standing stable-hand reference. Entire body from the top of his hair down to the soles of both boots completely visible with generous white margin. Isolated on a pure solid white background (#FFFFFF), strictly no floor, no ground, no cast shadow and no background.",
-  "entscheidung": "Auftraggeber 2026-12-07 (L7)",
+  "modell": "Nano Banana (Gemini-Weboberfläche, Auftraggeber 2026-12-28, RGBA)",
+  "datum": "2026-12-28",
+  "prompt": "Redraw the full-body figure of the first attached image as a clean, high-resolution game asset: a stern grey-haired shooting master with a moustache, long dark green leather coat, brass telescope on his belt, a round striped target under his left arm, dark trousers, laced boots. Exactly the same person, pose, clothing, colours, proportions and strict eye-level view as in the first image; the second image shows the face of the same person, match it closely. Hand-coloured pen-and-watercolour illustration: firm warm brown ink outlines, fine hatching, transparent watercolour. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). Everything outside the figure is fully transparent, ALSO the gaps enclosed by the figure: between arm and body, between hand, bag or tool and body, and inside loops of hair. The dark ink outline is the outermost edge, no white or cream halo. No floor, no cast shadow, no text. Entire body from hair to boot soles visible with clear margins.",
   "groesse": [
     268,
     700
   ],
-  "roh": "figur-schiessmeister-konrad.jpg",
+  "roh": "figuren-2026-12-28/schiessmeister-konrad.png",
   "roh_groesse": [
-    848,
-    1264
+    1664,
+    2480
   ],
-  "freistellen": {
-    "verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-    "datum": "2026-12-07"
-  },
-  "papierreste": {
-    "werkzeug": "werkzeuge/raeume/papierreste.py",
-    "datum": "2026-12-26"
-  }
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
 }

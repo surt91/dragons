@@ -1,0 +1,18 @@
+{
+  "art": "portraets",
+  "schluessel": "portraets/dorfkinder",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini-Weboberfläche, Auftraggeber 2026-12-28, RGBA)",
+  "datum": "2026-12-28",
+  "prompt": "Hand-drawn European picture-book portrait in the style of the attached picture (style only, not the person): warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour. Two village children, head and shoulders, close together: a curious girl of about nine with brown braids and a linen apron, and a shy younger boy with tousled fair hair holding an apple, half hidden behind her shoulder. Simple rural clothes of a storybook past. Friendly, wide-eyed. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern). The dark ink outline is the outermost edge, no white or cream halo. The bust fades out at the bottom in a soft watercolour edge. Clear margins, nothing cropped, no frame, no text, no lettering.",
+  "groesse": [
+    490,
+    600
+  ],
+  "roh": "figuren-2026-12-28/portraet-dorfkinder.png",
+  "roh_groesse": [
+    1728,
+    2304
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
+}

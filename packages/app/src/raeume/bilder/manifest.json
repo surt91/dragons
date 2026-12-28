@@ -2004,10 +2004,10 @@
       0.8172
     ],
     "schwerpunkt": [
-      0.4771,
-      0.4917
+      0.478,
+      0.4922
     ],
-    "quelle": "Nano Banana (Antigravity image-generator): figuren/schiessmeister-konrad, werkzeuge/raeume/figuren_freistellen.py papiergrund",
+    "quelle": "Nano Banana 3: figuren/schiessmeister-konrad, werkzeuge/raeume/nano_liefern.py",
     "schatten": "figuren/schiessmeister-konrad-schatten",
     "schattenVersatz": [
       -6,
@@ -2017,8 +2017,8 @@
   "figuren/schiessmeister-konrad-schatten": {
     "datei": "figuren/schiessmeister-konrad-schatten.webp",
     "art": "schatten",
-    "breite": 286,
-    "hoehe": 718
+    "breite": 287,
+    "hoehe": 719
   },
   "figuren/stallbursche": {
     "datei": "figuren/stallbursche.webp",
@@ -6796,6 +6796,25 @@
       0.598
     ],
     "quelle": "Nano Banana (Gemini): portraets/arenameister-bruno, werkzeuge/raeume/figuren_freistellen.py papiergrund"
+  },
+  "portraets/dorfkinder": {
+    "datei": "portraets/dorfkinder.webp",
+    "art": "sprite",
+    "breite": 490,
+    "hoehe": 600,
+    "fuss": [
+      0.3217,
+      0.9983
+    ],
+    "stand": [
+      0.0245,
+      0.9694
+    ],
+    "schwerpunkt": [
+      0.5024,
+      0.5445
+    ],
+    "quelle": "Nano Banana 3: portraets/dorfkinder, werkzeuge/raeume/nano_liefern.py"
   },
   "portraets/farbkundler": {
     "datei": "portraets/farbkundler.webp",

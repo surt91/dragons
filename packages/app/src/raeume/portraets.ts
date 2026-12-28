@@ -37,6 +37,7 @@ export const PORTRAET_RAHMEN = { breite: 9.2, hoehe: 11.2, kopf: 0.42, oben: 0.0
 export const PORTRAET_KOPF: Readonly<Record<string, PortraetKopf>> = {
   'anatomin': { x: 0.53, oben: 0, kinn: 0.45 },
   'arenameister-bruno': { x: 0.524, oben: 0, kinn: 0.42 },
+  'dorfkinder': { x: 0.378, oben: 0, kinn: 0.44, begleiterRechts: 0.955 }, // Lene; daneben Till bis zum Haaransatz, einzelne Strähnen stehen weiter vor
   'farbkundler': { x: 0.45, oben: 0, kinn: 0.42 },
   'feinmechaniker': { x: 0.484, oben: 0, kinn: 0.42 },
   'flugjockey-ilka': { x: 0.43, oben: 0, kinn: 0.4 },

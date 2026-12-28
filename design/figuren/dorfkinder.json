@@ -16,6 +16,10 @@
     "besuchGast": "dorfkinder",
     "portraetSchluessel": "portraets/dorfkinder"
   },
+  "bilder": {
+    "portraet": "packages/app/src/raeume/bilder/portraets/dorfkinder.webp",
+    "ganzkoerper": null
+  },
   "sprache": {
     "register": "du",
     "ton": "kindlich-begeistert, höflich-bittend und staunend",

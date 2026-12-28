@@ -15,15 +15,12 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { drachenAussehen } from '../raeume/hilfen.ts';
-  import { gibtBild } from '../raeume/bilder.ts';
   import { zuechterBild } from './hilfen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   const b = $derived(besuchInfo(s));
-  /** Porträt des Gasts; ohne Bild (Dorfkinder, `design/grafik/bilder-offen.md`) bleibt der Rahmen ganz weg. */
-  const bildVon = (gast: BesuchsGast): string | undefined =>
-    gast === 'dorfkinder' ? (gibtBild('portraets/dorfkinder') ? 'portraets/dorfkinder' : undefined) : zuechterBild(gast);
+  const bildVon = (gast: BesuchsGast): string | undefined => (gast === 'dorfkinder' ? 'portraets/dorfkinder' : zuechterBild(gast));
   const bild = $derived(b ? bildVon(b.gast) : undefined);
 
   function absagen(): void {

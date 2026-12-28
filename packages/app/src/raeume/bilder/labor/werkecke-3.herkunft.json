@@ -1,57 +1,13 @@
 {
-  "raum": "labor-werkecke",
-  "stufe": 3,
-  "abschnitt": "werkecke",
-  "seed": 4,
-  "stem": "s4",
-  "verfahren": "nachbarrand",
-  "wandvorlage": null,
-  "kontext": {
-    "px": 240
-  },
-  "arbeitsgroesse": [
-    976,
-    928
-  ],
+  "art": "hintergrund",
+  "schluessel": "labor/werkecke-3",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "Image 1 shows on the left a finished drawing of a bright laboratory room with plastered walls, a dark timber ceiling beam and wooden floorboards, and on the right a rough blockout sketch of how the room continues. Continue the finished drawing to the right over the whole sketch, with exactly the layout and proportions of the sketch: walls, floor and ceiling continue straight and level from the finished part at exactly the same heights, in exactly the same colours, light and drawing technique, without any visible border. Keep the finished part on the left exactly as it is. In the new part: plain plastered wall continues to the right; on the left a small window; on the right, high on the wall, a funnel-shaped smoke hood of soot-darkened brick that narrows upwards into a chimney, its lower edge open and empty above the floor; the floorboards continue exactly like those on the left, running into the depth; in the middle the floor stays completely empty and free. No picture frames on the wall. No furniture, no tables, no tools, no fire, no people, no animals, no lettering.  A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – plaster in warm cream, wood in warm honey and chestnut browns, brick in soot-darkened red and grey – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
-  "dauer": 4.1,
-  "werkzeug": "werkzeuge/raeume/abschnitte.py",
-  "versatz": [
-    1,
-    -2
-  ],
-  "farbe": {
-    "faktor_mittel": [
-      0.979,
-      0.964,
-      0.94
-    ],
-    "faktor_spanne": [
-      0.927,
-      0.988
-    ]
-  },
-  "messung": {
-    "kanten": {},
-    "aus_raster": [],
-    "papierrand": {
-      "links": -3.9,
-      "rechts": 0.3
-    },
-    "farbflaechen": {},
-    "saettigung": 0.229,
-    "helligkeit": 218.4,
-    "naht": {
-      "kante": 5.54,
-      "koernung": 5.45,
-      "hell": 7.4,
-      "ok": false
-    }
-  },
-  "naehte": {},
-  "geliefert": "2026-11-16 12:45",
-  "webp_qualitaet": 82,
-  "nachbearbeitet": "Linke Kante an das Laborbild angepasst (Versatz, Farbe, weicher Übergang), damit an der Naht nichts springt (Durchsicht der Abnahmebilder 2026-12-27)."
+  "werkzeug": "werkzeuge/raeume/werkecke.py",
+  "vorlage_revision": "b94f9b85",
+  "leer": "leer-3-s4.png",
+  "mit_werkbank": "esse-1.jpg",
+  "modell": "leer: Qwen-Image 2.1 Turbo, Werkbank: Nano Banana 3",
+  "prompt_leer": "Edit the attached picture of a laboratory room. Remove the dark brick chimney hood on the right completely: the right half of the room is only one plain, empty, flat cream plaster wall with fine soft hatching, in exactly the same warm cream tone as the wall between the wooden post and the framed picture, without any seam or change of colour. Along the bottom of the back wall runs one thin wooden skirting board, one continuous horizontal line at the same height from the post to the right edge. The horizontal ceiling beam at the top runs straight and level to the right edge. The whole floor is one even surface of long floorboards in the same warm brown tone and brightness from the left edge to the right edge, without any bright area, diagonal edge or change of tone. Keep everything else exactly unchanged, at exactly the same position and size: windows, balustrade, bookshelves, long table, rug, post, small cabinet with its bottles, framed plant picture. Same hand-coloured pen drawing: warm brown ink outlines, fine hatching, transparent watercolour. No people, no lettering, no new objects.",
+  "seed_leer": 4,
+  "geliefert": "2026-12-28"
 }

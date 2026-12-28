@@ -122,5 +122,13 @@
       "rechts": 8,
       "unten": 7
     }
+  },
+  "rechter_teil": {
+    "werkzeug": "werkzeuge/raeume/werkecke.py",
+    "vorlage_revision": "b94f9b85",
+    "leer": "leer-2.jpg",
+    "mit_werkbank": "esse-2.jpg",
+    "modell": "Nano Banana 3",
+    "geliefert": "2026-12-28"
   }
 }

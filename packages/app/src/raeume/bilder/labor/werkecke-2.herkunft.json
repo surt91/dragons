@@ -1,66 +1,11 @@
 {
-  "raum": "labor-werkecke",
-  "stufe": 2,
-  "abschnitt": "werkecke",
-  "seed": 3,
-  "stem": "s3",
-  "verfahren": "nachbarrand",
-  "wandvorlage": null,
-  "kontext": {
-    "px": 240
-  },
-  "arbeitsgroesse": [
-    976,
-    928
-  ],
+  "art": "hintergrund",
+  "schluessel": "labor/werkecke-2",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "Image 1 shows on the left a finished drawing of a bright laboratory room with plastered walls, a dark timber ceiling beam and wooden floorboards, and on the right a rough blockout sketch of how the room continues. Continue the finished drawing to the right over the whole sketch, with exactly the layout and proportions of the sketch: walls, floor and ceiling continue straight and level from the finished part at exactly the same heights, in exactly the same colours, light and drawing technique, without any visible border. Keep the finished part on the left exactly as it is. In the new part: plain plastered wall continues to the right; on the left a small window; on the right, high on the wall, a funnel-shaped smoke hood of soot-darkened brick that narrows upwards into a chimney, its lower edge open and empty above the floor; the floorboards continue exactly like those on the left, running into the depth; in the middle the floor stays completely empty and free. No picture frames on the wall. No furniture, no tables, no tools, no fire, no people, no animals, no lettering.  A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – plaster in warm cream, wood in warm honey and chestnut browns, brick in soot-darkened red and grey – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
-  "dauer": 8.1,
-  "werkzeug": "werkzeuge/raeume/abschnitte.py",
-  "versatz": [
-    6,
-    4
-  ],
-  "farbe": {
-    "faktor_mittel": [
-      0.956,
-      0.93,
-      0.925
-    ],
-    "faktor_spanne": [
-      0.871,
-      0.975
-    ]
-  },
-  "messung": {
-    "kanten": {},
-    "aus_raster": [],
-    "papierrand": {
-      "links": 0.9,
-      "rechts": 0.3
-    },
-    "farbflaechen": {},
-    "saettigung": 0.226,
-    "helligkeit": 214.5,
-    "naht": {
-      "kante": 6.01,
-      "koernung": 4.73,
-      "hell": 17.95,
-      "ok": false
-    }
-  },
-  "naehte": {},
-  "geliefert": "2026-11-16 12:45",
-  "webp_qualitaet": 82,
-  "nachbearbeitet": "Linke Kante an das Laborbild angepasst (Versatz, Farbe, weicher Übergang), damit an der Naht nichts springt (Durchsicht der Abnahmebilder 2026-12-27).",
-  "ausgebessert": {
-    "werkzeug": "werkzeuge/raeume/ausbessern.py",
-    "vorlage_revision": "a2d246a2",
-    "geliefert": "2026-12-28",
-    "stellen": [],
-    "raender": {
-      "unten": 5
-    }
-  }
+  "werkzeug": "werkzeuge/raeume/werkecke.py",
+  "vorlage_revision": "b94f9b85",
+  "leer": "leer-2.jpg",
+  "mit_werkbank": "esse-2.jpg",
+  "modell": "Nano Banana 3",
+  "geliefert": "2026-12-28"
 }

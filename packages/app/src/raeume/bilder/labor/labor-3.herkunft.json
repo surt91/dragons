@@ -123,5 +123,15 @@
       "rechts": 17,
       "unten": 7
     }
+  },
+  "rechter_teil": {
+    "werkzeug": "werkzeuge/raeume/werkecke.py",
+    "vorlage_revision": "b94f9b85",
+    "leer": "leer-3-s4.png",
+    "mit_werkbank": "esse-1.jpg",
+    "modell": "leer: Qwen-Image 2.1 Turbo, Werkbank: Nano Banana 3",
+    "prompt_leer": "Edit the attached picture of a laboratory room. Remove the dark brick chimney hood on the right completely: the right half of the room is only one plain, empty, flat cream plaster wall with fine soft hatching, in exactly the same warm cream tone as the wall between the wooden post and the framed picture, without any seam or change of colour. Along the bottom of the back wall runs one thin wooden skirting board, one continuous horizontal line at the same height from the post to the right edge. The horizontal ceiling beam at the top runs straight and level to the right edge. The whole floor is one even surface of long floorboards in the same warm brown tone and brightness from the left edge to the right edge, without any bright area, diagonal edge or change of tone. Keep everything else exactly unchanged, at exactly the same position and size: windows, balustrade, bookshelves, long table, rug, post, small cabinet with its bottles, framed plant picture. Same hand-coloured pen drawing: warm brown ink outlines, fine hatching, transparent watercolour. No people, no lettering, no new objects.",
+    "seed_leer": 4,
+    "geliefert": "2026-12-28"
   }
 }

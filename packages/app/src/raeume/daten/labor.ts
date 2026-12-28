@@ -31,16 +31,16 @@ const RESERVE = 344;
 
 const AUSGANG = { ausgang: [[0, 872], [LABOR_BREITE, 872], [LABOR_BREITE, 900], [0, 900]] } as const;
 
-/** Lage der in situ unter dem Schornstein gemalten Werkbank mit Esse je Laborstufe (Fuß unten Mitte, Breite). */
+/** Lage der Werkbank mit Esse und Schornstein je Laborstufe (Fuß unten Mitte); nennt `werkzeuge/raeume/werkecke.py liefern`, geprüft in expedition.test.ts. */
 const WERKBANK: Readonly<Record<1 | 2 | 3, Anker>> = {
-  1: { x: 1988, y: 742, b: 624, h: 392 },
-  2: { x: 1988, y: 742, b: 624, h: 392 },
-  3: { x: 1976, y: 806, b: 560, h: 350 },
+  1: { x: 1977, y: 722, b: 646, h: 695 },
+  2: { x: 1977, y: 722, b: 646, h: 695 },
+  3: { x: 1965, y: 832, b: 590, h: 832 },
 };
 
-/** Fläche der Werkbank: ihr In-situ-Bereich unter dem Schornstein (für ungebauten Staubumriss und Tests). */
+/** Platz der Werkbank, solange sie nicht gebaut ist: ihr Bereich ohne den Schornstein. */
 function werkbankFlaeche(a: Anker): Polygon {
-  const b = a.b ?? 560, h = a.h ?? (b * 392) / 624;
+  const b = a.b ?? 560, h = b * 0.63;
   return [[a.x - b / 2, a.y - h], [a.x + b / 2, a.y - h], [a.x + b / 2, a.y], [a.x - b / 2, a.y]];
 }
 

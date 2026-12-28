@@ -4510,7 +4510,7 @@
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-1 farbigp-s8",
+    "quelle": "werkzeuge/raeume/werkecke.py: labor/labor-1",
     "zweiX": "labor/labor-1@2x.webp"
   },
   "labor/labor-2": {
@@ -4518,7 +4518,7 @@
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-2 farbig-s5f",
+    "quelle": "werkzeuge/raeume/werkecke.py: labor/labor-2",
     "zweiX": "labor/labor-2@2x.webp"
   },
   "labor/labor-3": {
@@ -4526,7 +4526,7 @@
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-3 farbig-s4f",
+    "quelle": "werkzeuge/raeume/werkecke.py: labor/labor-3",
     "zweiX": "labor/labor-3@2x.webp"
   },
   "labor/messstand": {
@@ -4766,61 +4766,61 @@
   "labor/werkbank-1": {
     "datei": "labor/werkbank-1.webp",
     "art": "sprite",
-    "breite": 936,
-    "hoehe": 588,
+    "breite": 646,
+    "hoehe": 695,
     "fuss": [
-      0.5272,
-      0.9507
+      0.5,
+      1.0
     ],
     "stand": [
-      0.0321,
+      0.0046,
       1.0
     ],
     "schwerpunkt": [
-      0.5159,
-      0.5
+      0.5013,
+      0.4989
     ],
-    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-1 s4 (in situ unter Schornstein)",
+    "quelle": "werkzeuge/raeume/werkecke.py: labor/werkbank-1",
     "zweiX": "labor/werkbank-1@2x.webp"
   },
   "labor/werkbank-2": {
     "datei": "labor/werkbank-2.webp",
     "art": "sprite",
-    "breite": 936,
-    "hoehe": 588,
+    "breite": 646,
+    "hoehe": 695,
     "fuss": [
-      0.5272,
-      0.9507
+      0.5,
+      1.0
     ],
     "stand": [
-      0.0321,
+      0.0046,
       1.0
     ],
     "schwerpunkt": [
-      0.5159,
-      0.5
+      0.5013,
+      0.4989
     ],
-    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-2 s4 (in situ unter Schornstein)",
+    "quelle": "werkzeuge/raeume/werkecke.py: labor/werkbank-2",
     "zweiX": "labor/werkbank-2@2x.webp"
   },
   "labor/werkbank-3": {
     "datei": "labor/werkbank-3.webp",
     "art": "sprite",
-    "breite": 840,
-    "hoehe": 525,
+    "breite": 590,
+    "hoehe": 832,
     "fuss": [
       0.5,
-      0.9448
+      1.0
     ],
     "stand": [
-      0.0357,
-      0.9655
+      0.0305,
+      0.9729
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.567,
+      0.6031
     ],
-    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-3 s4 (in situ unter Schornstein)",
+    "quelle": "werkzeuge/raeume/werkecke.py: labor/werkbank-3",
     "zweiX": "labor/werkbank-3@2x.webp"
   },
   "labor/werkbank-schatten": {
@@ -4834,7 +4834,7 @@
     "art": "hintergrund",
     "breite": 700,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-1 werkecke s3",
+    "quelle": "werkzeuge/raeume/werkecke.py: labor/werkecke-1",
     "zweiX": "labor/werkecke-1@2x.webp"
   },
   "labor/werkecke-2": {
@@ -4842,7 +4842,7 @@
     "art": "hintergrund",
     "breite": 700,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-2 werkecke s3",
+    "quelle": "werkzeuge/raeume/werkecke.py: labor/werkecke-2",
     "zweiX": "labor/werkecke-2@2x.webp"
   },
   "labor/werkecke-3": {
@@ -4850,7 +4850,7 @@
     "art": "hintergrund",
     "breite": 700,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-3 werkecke s4",
+    "quelle": "werkzeuge/raeume/werkecke.py: labor/werkecke-3",
     "zweiX": "labor/werkecke-3@2x.webp"
   },
   "minispiele/boden-brocken-1": {

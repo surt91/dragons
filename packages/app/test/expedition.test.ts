@@ -12,6 +12,7 @@ import { kartenAnsicht } from '../src/lib/karte.ts';
 import { LABOR_BREITE, LABOR_VARIANTEN } from '../src/raeume/daten/labor.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 import { gibtBild, kachelLagen } from '../src/raeume/bilder.ts';
+import { pruefeBildteil } from './herkunft.ts';
 
 const demo = DEMOS.expedition();
 const s = demo.stand;
@@ -74,6 +75,8 @@ describe('Labor als Panorama mit Werkecke', () => {
       expect(a.x + (a.b ?? 0) / 2).toBeLessThanOrEqual(LABOR_BREITE);
       expect(v.flaechen['werkbank']).toBeDefined();
     }
+    // Das Bildteil deckt die leere Wand genau dort, wo es herausgelöst wurde: Schornstein am Balken, Esse auf den Dielen
+    LABOR_VARIANTEN.forEach((v, i) => pruefeBildteil(`labor/werkbank-${i + 1}`, v.anker['werkbank']!, 344));
   });
 
   it('gebaut steht die Werkbank im Raum und öffnet ihr Fenster; sonst führt ihr Platz zum Bau', () => {

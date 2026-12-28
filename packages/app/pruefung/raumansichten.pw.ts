@@ -46,7 +46,8 @@ const GRUPPEN: Readonly<Record<string, readonly Ansicht[]>> = {
   anlagen: [1, 2].flatMap((n) => [8, 21].flatMap((woche) => ENDEN.map(([ende, blick]): Ansicht =>
     [`anlagen-${n}-woche${woche}-${ende}`, `/?demo=trainingsplatz&woche=${woche}&stufen=praesentationsring:${n},flugparcours:${n},schiessstand:${n},kampfring:${n}#/trainingsplatz?blick=${blick}`]))),
   kontor: jeStufe('kontor'),
-  labor: jeStufe('labor'),
+  // „ausgebaut“ hat keine Werkbank, „expedition“ schon
+  labor: [...jeStufe('labor'), ...STUFEN.map((n): Ansicht => [`labor-${n}-werkbank`, `/?demo=expedition&stufen=labor:${n}#/labor?blick=1`])],
   stall: jeStufe('stall'),
   bruthaus: jeStufe('bruthaus'),
   // Das Trophäenzimmer richtet sich nach der Stufe des Kontors; es ist so breit, dass die Mitte dazugehört

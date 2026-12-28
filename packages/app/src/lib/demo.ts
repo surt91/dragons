@@ -85,6 +85,7 @@
  * - `zuchttausch`: der Stand `rivalen`, mit Ammerland befreundet und von Wolkenweid geschätzt (ADR 0053); in der
  *   Eierkiste liegt ein eigenes Gelege
  * - `besuch`: der Stand `rivalen`, weitergespielt, bis sich der erste Züchter zu Besuch ankündigt (ADR 0054)
+ * - `besuchDorf`: ebenso mit den Dorfkindern, die noch auf einen Drachen warten
  * - `besuchMoment`: ebenso mit den Dorfkindern, denen sich schon ein Drache gezeigt hat
  * - `szenario`, `szenarioGeschafft`, `szenarioVerfehlt`: ein laufendes, ein geschafftes und ein verfehltes Szenario (ADR 0056)
  * - `kraemer`: der Stand `ausgebaut` mit gekaufter Ausrüstung und einer Portion von dem, was Krämer Kaspar sucht (ADR 0055)
@@ -103,7 +104,7 @@ import {
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'schiessmeisterschaft', 'schaumeisterschaft', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchMoment', 'kraemer', 'szenario', 'szenarioGeschafft', 'szenarioVerfehlt',
+  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchDorf', 'besuchMoment', 'kraemer', 'szenario', 'szenarioGeschafft', 'szenarioVerfehlt',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -1289,7 +1290,7 @@ export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   schiessmeisterschaft: () => bisMeisterschaft(zielschiessen(), 'zielschiessen'), schaumeisterschaft: () => bisMeisterschaft(ausgebaut(), 'schau'),
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
   expedition: expeditionDemo, wildfang: wildfangDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
-  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo, besuch: () => besuchDemo(false), besuchMoment: besuchMomentDemo, kraemer: kraemerDemo,
+  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo, besuch: () => besuchDemo(false), besuchDorf: () => besuchDemo(true), besuchMoment: besuchMomentDemo, kraemer: kraemerDemo,
   szenario: () => szenarioDemo('maerchengeweih', (s) => s, 5), szenarioVerfehlt: () => szenarioDemo('schleife', (s) => s, 24),
   szenarioGeschafft: () => szenarioDemo('vertrauen', (s) => ({ ...s, drachen: { ...s.drachen, D1: { ...s.drachen.D1!, bindung: 60 } } }), 3),
 };

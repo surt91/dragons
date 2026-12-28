@@ -1330,6 +1330,8 @@ export interface KraemerFund {
 export interface Besuch {
   readonly gast: BesuchsGast;
   readonly wunsch: BesuchsWunsch;
+  /** Welcher Brief des Gasts es war (Stelle in `BESUCH_GAESTE[gast].briefe`); fehlt in älteren Ständen (dann der erste). */
+  readonly brief?: number;
   /** Woche der Ankündigung (absolut). Die Frist folgt daraus (`besuchBis`). */
   readonly woche: number;
   /** `offen` bleibt auch nach Ablauf der Frist stehen; verstrichen ist abgeleitet. */

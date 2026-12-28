@@ -127,7 +127,10 @@ export function alleSprechtexte(): readonly SprechtextEintrag[] {
   for (const gast of BESUCH_GAESTE_IDS) {
     const def: BesuchsGastDef = BESUCH_GAESTE[gast];
     def.briefe.forEach((b, i) => dazu(`besuch/${gast}-brief-${i + 1}`, sprichBesuchsbrief(gast, b.text)));
-    def.momente.forEach((t, i) => dazu(`besuch/${gast}-moment-${i + 1}`, sprichSzene(t)));
+    def.briefe.forEach((b, i) => {
+      dazu(`besuch/${gast}-anlass-${i + 1}`, sprichSzene(b.anlass));
+      dazu(`besuch/${gast}-moment-${i + 1}`, sprichSzene(b.moment));
+    });
   }
   for (const z of Object.values(ZUECHTER)) {
     if (!z) continue;

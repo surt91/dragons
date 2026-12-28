@@ -70,6 +70,10 @@ export interface BesuchsBrief {
   readonly betreff: string;
   /** `{wunsch}`: der Wunsch im Akkusativ. */
   readonly text: string;
+  /** Wer kommt und warum: steht im Besuchsfenster, solange noch kein Drache gezeigt ist. */
+  readonly anlass: string;
+  /** Der Moment, wenn der Drache sich zeigt, passend zum Brief (`fuelleText`: {name}, {er}, {ihn}, {ihm}). */
+  readonly moment: string;
 }
 
 export interface BesuchsGastDef {
@@ -79,8 +83,6 @@ export interface BesuchsGastDef {
   readonly verhaeltnis: number;
   readonly wuensche: readonly BesuchsWunsch[];
   readonly briefe: readonly BesuchsBrief[];
-  /** Der Moment, wenn der Drache sich zeigt (`fuelleText`: {name}, {er}, {ihn}, {ihm}); je Besuch eine Fassung. */
-  readonly momente: readonly string[];
   /** Eintrag im Lebensbuch des Drachen (`fuelleText`). */
   readonly lebensbuch: string;
 }
@@ -105,18 +107,18 @@ export const BESUCH_GAESTE = {
         betreff: 'Dürfen wir euch besuchen?',
         text: 'Wir haben in der Schule Drachen gemalt, und nun streiten wir, wie sie wirklich aussehen. Dürfen wir vorbeikommen?\n\n'
           + 'Am liebsten möchten wir {wunsch} sehen. Wir sind auch ganz leise und fassen nichts an, außer wir dürfen.',
+        anlass: 'Lene, Till und die anderen haben in der Schule Drachen gemalt. Nun wollen sie wissen, wer richtig gemalt hat.',
+        moment: 'Die Kinder stehen erst mucksmäuschenstill am Zaun. Dann senkt {name} den Kopf, und Lene legt {ihm} vorsichtig die Hand auf die Schuppen. '
+          + '„Ganz warm!“, flüstert sie. Am Ende will keines nach Hause.',
       },
       {
         betreff: 'Eine große Bitte aus dem Dorf',
         text: 'Till hat noch nie einen Drachen aus der Nähe gesehen. Er glaubt uns kein Wort.\n\n'
           + 'Können wir ihm bei dir {wunsch} zeigen? Wir bringen Äpfel mit, und abends sind wir wieder zu Hause.',
+        anlass: 'Till ist der Jüngste und hat noch nie einen Drachen aus der Nähe gesehen. Lene und die anderen haben ihn mitgebracht.',
+        moment: 'Till versteckt sich hinter den anderen, bis {name} ihm den Apfel aus der Hand nimmt. Da lacht er so laut, dass die Tauben auffliegen. '
+          + 'Den ganzen Heimweg hört man ihn von {name|deinem Drachen} erzählen.',
       },
-    ],
-    momente: [
-      'Die Kinder stehen erst mucksmäuschenstill am Zaun. Dann senkt {name} den Kopf, und Lene legt {ihm} vorsichtig die Hand auf die Schuppen. '
-        + '„Ganz warm!“, flüstert sie. Am Ende will keines nach Hause.',
-      'Till versteckt sich hinter den anderen, bis {name} ihm den Apfel aus der Hand nimmt. Da lacht er so laut, dass die Tauben auffliegen. '
-        + 'Den ganzen Heimweg hört man ihn von {name|deinem Drachen} erzählen.',
     ],
     lebensbuch: 'Besuch aus dem Dorf: Die Kinder wollten gar nicht mehr nach Hause.',
   },
@@ -127,11 +129,10 @@ export const BESUCH_GAESTE = {
       betreff: 'Ich komme auf der Durchreise vorbei',
       text: 'Meine Kutsche führt mich demnächst an deinem Gestüt vorüber. Ich gedenke, kurz haltzumachen.\n\n'
         + 'Man erzählt sich, bei dir gebe es {wunsch|besondere Drachen} zu sehen. Davon überzeuge ich mich lieber selbst. Um Umstände bitte ich nicht.',
-    }],
-    momente: [
-      'Die Gräfin umrundet {name|deinen Drachen} einmal, die Hände hinter dem Rücken. {name} hält ihrem Blick stand. „Nun“, sagt sie schließlich, '
+      anlass: 'Die Gräfin ist auf der Durchreise. Ihre Kutsche wartet vor dem Tor.',
+      moment: 'Die Gräfin umrundet {name|deinen Drachen} einmal, die Hände hinter dem Rücken. {name} hält ihrem Blick stand. „Nun“, sagt sie schließlich, '
         + '„das hätte ich hier nicht erwartet.“ Beim Abschied streift sie den Handschuh ab und streicht {ihm} über den Hals.',
-    ],
+    }],
     lebensbuch: 'Die Gräfin von Ammerland kam eigens vorbei und zog für {ihn} den Handschuh aus.',
   },
   kaltfurt: {
@@ -141,11 +142,10 @@ export const BESUCH_GAESTE = {
       betreff: 'Ich will es selbst sehen',
       text: 'In meinem Buch steht einiges über dein Gestüt. Zahlen sagen aber nicht alles.\n\n'
         + 'Ich bin bald in der Gegend und möchte {wunsch} aus der Nähe sehen. Eine Viertelstunde genügt mir.',
-    }],
-    momente: [
-      'Ricarda klappt ihr Buch auf, sieht {name|deinen Drachen} an und schreibt nichts. {name} stupst mit der Nase gegen den Einband. „Schon gut“, murmelt sie '
+      anlass: 'Ricarda hat ihr Notizbuch dabei. Sie will sehen, ob ihre Zahlen stimmen.',
+      moment: 'Ricarda klappt ihr Buch auf, sieht {name|deinen Drachen} an und schreibt nichts. {name} stupst mit der Nase gegen den Einband. „Schon gut“, murmelt sie '
         + 'und steckt den Stift weg. Aus der Viertelstunde wird ein ganzer Nachmittag.',
-    ],
+    }],
     lebensbuch: 'Ricarda Kaltfurt kam zu Besuch und vergaß neben {ihm} ihr Notizbuch.',
   },
   silberquell: {
@@ -155,11 +155,10 @@ export const BESUCH_GAESTE = {
       betreff: 'Eine Frage, die ich nur vor Ort klären kann',
       text: 'Ich sitze an einer Abhandlung und komme am Schreibtisch nicht weiter. Mir fehlt die Anschauung.\n\n'
         + 'Dürfte ich bei dir {wunsch} betrachten? Ich bringe Lupe und Zeichenblock mit und bin sehr dankbar.',
-    }],
-    momente: [
-      'Doktor Silberquell zeichnet, misst und murmelt. {name} schaut ihr dabei über die Schulter und schnaubt auf das Blatt. '
+      anlass: 'Doktor Silberquell kommt mit ihrer Abhandlung nicht weiter. Lupe und Zeichenblock hat sie schon ausgepackt.',
+      moment: 'Doktor Silberquell zeichnet, misst und murmelt. {name} schaut ihr dabei über die Schulter und schnaubt auf das Blatt. '
         + '„Eine berechtigte Anmerkung“, sagt sie ernst. Die Zeichnung mit dem Fleck will sie rahmen lassen.',
-    ],
+    }],
     lebensbuch: 'Doktor Silberquell hat {ihn} gezeichnet, mit Lupe und viel Geduld.',
   },
   wolkenweid: {
@@ -169,11 +168,10 @@ export const BESUCH_GAESTE = {
       betreff: 'Auf einen Becher Most',
       text: 'Die Arbeit ist getan, und das Wetter ist schön. Da habe ich Lust, bei dir vorbeizuschauen.\n\n'
         + 'Zeigst du mir {wunsch}? So etwas macht mir den ganzen Tag hell. Den Most bringe ich mit, du brauchst nur zwei Becher.',
-    }],
-    momente: [
-      'Jakob setzt sich einfach ins Gras und wartet. Bald legt sich {name} neben ihn, als wäre {er} seit Jahren sein Nachbar. '
+      anlass: 'Jakob hat seine Arbeit getan. Unter dem Arm trägt er einen Krug Most.',
+      moment: 'Jakob setzt sich einfach ins Gras und wartet. Bald legt sich {name} neben ihn, als wäre {er} seit Jahren sein Nachbar. '
         + '„Ein feines Tier“, sagt er leise. Dann schweigt ihr zu dritt und schaut den Wolken nach.',
-    ],
+    }],
     lebensbuch: 'Lag mit Jakob Wolkenweid im Gras und schaute den Wolken nach.',
   },
   glutgrund: {
@@ -183,11 +181,10 @@ export const BESUCH_GAESTE = {
       betreff: 'Besuch',
       text: 'Ich komme nicht mehr oft vom Brutfeuer weg. Diesen Weg mache ich noch einmal.\n\n'
         + 'Ich möchte {wunsch} sehen. Koch nichts und räum nicht auf. Ich schaue nur.',
-    }],
-    momente: [
-      'Meister Glutgrund sagt lange nichts. Er hält {name|deinem Drachen} die vernarbte Hand hin, und {name} legt den Kopf hinein. „Gut gehalten“, brummt er. '
+      anlass: 'Meister Glutgrund ist den weiten Weg vom Brutfeuer gekommen. Viel sagt er dazu nicht.',
+      moment: 'Meister Glutgrund sagt lange nichts. Er hält {name|deinem Drachen} die vernarbte Hand hin, und {name} legt den Kopf hinein. „Gut gehalten“, brummt er. '
         + 'Von ihm ist das eine lange Rede.',
-    ],
+    }],
     lebensbuch: 'Meister Glutgrund sah {ihn} lange an und sagte: „Gut gehalten.“',
   },
 } as const satisfies Readonly<Record<BesuchsGast, BesuchsGastDef>>;

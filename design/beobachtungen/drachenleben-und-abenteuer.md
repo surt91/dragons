@@ -8,7 +8,7 @@ Bindung, Techniken, Halter, Lebenslauf und Abschied, Ausflüge und die Vorbereit
 |---|---|---|---|
 | Reiten verlangt „Verbunden“, ein erwachsenes Tier und Flugfähigkeit | Kern-Bericht Block 3 | beobachten | – |
 | Gründer sind nach etwa neun Wochen „Verbunden“, weil ihre Startbindung (30–42) im Code steht | Zahlen-Abstimmung | beobachten | umgesetzt (510a425, ba9f817); Startbindung 20–22 in den Daten; „Verbunden“ nach 13–14 Wochen, das Seelenband nach etwa 65 Wochen und nur in 8 von 12 Läufen |
-| Besuch der Dorfkinder wirkt plötzlich, man weiß nicht, wer Till ist (ADR 0054): Brief und Moment werden getrennt ausgelost, deshalb kann der Moment von Till erzählen, ohne dass der Brief ihn vorgestellt hat; ein Bild der Kinder fehlt | Auftraggeber zu G5, 2026-12-28 | offen | Moment passend zum Brief wählen (Till-Brief zu Till-Moment, braucht keine neue Aufnahme); Fenster zeigt vor dem Zeigen, was im Brief stand; Porträt der Dorfkinder steht in der [Bilderliste](../grafik/bilder-offen.md) |
+| Bild der Dorfkinder fehlt im Besuchsfenster (ADR 0054) | Auftraggeber zu G5, 2026-12-28 | offen | Porträt steht in der [Bilderliste](../grafik/bilder-offen.md) |
 
 ## Trophäen
 

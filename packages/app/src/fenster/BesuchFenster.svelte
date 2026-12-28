@@ -2,7 +2,7 @@
   Besuch auf dem Gestüt (ADR 0054), von der Pinnwand oder aus dem Brief: Wer kommt, was er sehen möchte und welche
   Drachen passen. Nach dem Zeigen steht hier der Moment mit dem Drachen und dem, was er bewirkt hat. Regeln, Gründe und
   Texte kommen aus dem Kern (`besuchInfo`, `zeigeBesuch`, `sageBesuchAb`).
-  Haken: `data-besuch` (Status), `data-besuch-kandidat`, `data-besuch-moment`.
+  Haken: `data-besuch` (Status), `data-besuch-anlass`, `data-besuch-kandidat`, `data-besuch-moment`.
 -->
 <script lang="ts">
   import { type BesuchsGast, besuchInfo, kalender, sageBesuchAb, zeigeBesuch } from '@drachen/kern';
@@ -34,9 +34,10 @@
 {#snippet gastPortraet()}{#if b}<Portraet name={b.name} rolle={b.rolle} {bild} />{/if}{/snippet}
 
 {#if b}
-  <Fenster titel="Besuch" untertitel={bild ? undefined : b.name} portraet={bild ? gastPortraet : undefined} aufnahmen={b.status === 'gezeigt' ? b.moment?.aufnahmen : undefined} onschliessen={schliessen}>
+  <Fenster titel="Besuch" untertitel={bild ? undefined : b.name} portraet={bild ? gastPortraet : undefined} aufnahmen={b.status === 'gezeigt' ? b.moment?.aufnahmen : b.status === 'offen' ? b.anlass.aufnahmen : undefined} onschliessen={schliessen}>
     <div class="besuch" data-besuch={b.status}>
       {#if b.status === 'offen'}
+        <p data-besuch-anlass>{b.anlass.text}</p>
         <p class="besuch-wunsch">„Zeigst du {b.rivale ? 'mir' : 'uns'} {b.wunsch}?“</p>
         <p class="klein"><Piktogramm name="uhr" /> {b.bis === s.woche ? 'Nur noch diese Woche' : `Bis Woche ${kalender(b.bis).wocheImJahr}`}<Info von="besuch" /></p>
         {#if b.kandidaten.length > 0}

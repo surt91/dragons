@@ -2,15 +2,31 @@
  * Sprachaufnahmen (ADR 0059): Jeder Text mit Stimme hat genau seine Aufnahme. Ist hier etwas rot, hat sich ein Text
  * geändert: neu aufnehmen (Skill `sprachaufnahmen`), nicht die Prüfung lockern.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PERSONAL_KANDIDATEN, STALLBURSCHE, STIMMEN, alleSprechtexte, aufnahmeId } from '@drachen/kern';
+import { spruchOderAnliegen } from '../src/lib/spruchwahl.ts';
 import { PERSONAL_SPRUECHE, STADT_SPRUECHE, alleSprueche } from '../src/lib/sprueche.ts';
+
+// die Spruchwahl fragt nur nach dem obersten Fenster; der echte Zustand braucht den Browser
+vi.mock('../src/lib/oberflaeche.svelte.ts', () => ({ oberflaeche: { oben: null } }));
 
 const OPUS = import.meta.glob('../src/stimmen/*.opus', { query: '?url' });
 const HERKUNFT = import.meta.glob<object>('../src/stimmen/herkunft.json', { eager: true, import: 'default' });
 const WERKZEUG = import.meta.glob<object>('../../../werkzeuge/stimmen/stimmen.json', { eager: true, import: 'default' });
 const schluessel = (glob: Record<string, object>): string[] => Object.values(glob).flatMap((o) => Object.keys(o)).sort();
 const texte = [...alleSprechtexte(), ...alleSprueche().map((s) => ({ ...s, id: aufnahmeId(s) }))];
+
+describe('Spruch und Anliegen', () => {
+  it('sagt nur eines von beiden und bleibt dabei, solange der Spruch steht', () => {
+    const gesagt = Array.from({ length: 60 }, () => {
+      const spruch = { text: 'Spruch', aufnahmen: ['spruch'] };
+      const wahl = spruchOderAnliegen(spruch, ['anliegen']);
+      expect(spruchOderAnliegen(spruch, ['anliegen'])).toBe(wahl);
+      return wahl.join(' ');
+    });
+    expect([...new Set(gesagt)].sort()).toEqual(['anliegen', 'spruch']);
+  });
+});
 
 describe('Sprachaufnahmen', () => {
   const dateien = Object.keys(OPUS).map((d) => d.slice(d.lastIndexOf('/') + 1, -'.opus'.length));

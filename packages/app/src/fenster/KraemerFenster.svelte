@@ -4,6 +4,7 @@
   Preis und Sperrgrund aus dem Kern, `gegenstandsAngebot`), was das Gestüt schon hat, ist als im Besitz markiert.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { aufnahmen, gegenstandsAngebot, kaufeGegenstand, kraemerAnkauf, kraemerGesuch, pruefeFundverkauf, sprichGesuch, verkaufeFunde } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -11,7 +12,7 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { stadtspruch } from '../lib/spruchwahl.ts';
+  import { spruchOderAnliegen, stadtspruch } from '../lib/spruchwahl.ts';
   import { formatGold } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
@@ -21,9 +22,10 @@
   const imBesitz = $derived(ausruestung.filter((g) => g.besessen).length);
   const gesuch = $derived(kraemerGesuch(s));
   const ankauf = $derived(kraemerAnkauf(s));
+  const ansage = untrack(() => spruchOderAnliegen(spruch, aufnahmen(sprichGesuch(gesuch.wunsch))));
 </script>
 
-<Fenster breite="breit" titel="Krämer Kaspar" untertitel="{imBesitz} von {ausruestung.length} Stücken im Besitz" aufnahmen={[...aufnahmen(sprichGesuch(gesuch.wunsch)), ...spruch.aufnahmen]} onschliessen={schliessen}>
+<Fenster breite="breit" titel="Krämer Kaspar" untertitel="{imBesitz} von {ausruestung.length} Stücken im Besitz" aufnahmen={ansage} onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/kraemer" name="Kaspar" rolle="Krämer" farbe="#6b5632" />{/snippet}
   <section data-kraemer-gesuch>
     <h3>Kaspar sucht: {gesuch.name}<Info von="kraemerAnkauf" /></h3>

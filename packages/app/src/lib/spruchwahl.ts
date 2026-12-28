@@ -29,6 +29,16 @@ function naechster(f: Figurensprueche): Spruch {
   return spruch;
 }
 
+/** Was eine Figur mit eigenem Anliegen je geöffnetem Fenster sagt (nach ihrem Spruch, der ebenso lange steht). */
+const gewaehlt = new WeakMap<Spruch, readonly string[]>();
+
+/** Hat eine Figur neben ihrem Spruch ein Anliegen, sagt sie zufällig nur eines von beiden; zu lesen ist beides. */
+export function spruchOderAnliegen(spruch: Spruch, anliegen: readonly string[]): readonly string[] {
+  const wahl = gewaehlt.get(spruch) ?? (Math.random() < 0.5 ? spruch.aufnahmen : anliegen);
+  gewaehlt.set(spruch, wahl);
+  return wahl;
+}
+
 /** Beim Aufbau des Fensters aufrufen, nicht in einem `$derived`: Es zählt das Fenster, das dann oben liegt. */
 export const stadtspruch = (figur: Stadtfigur): Spruch => naechster(STADT_SPRUECHE[figur]);
 

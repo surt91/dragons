@@ -368,6 +368,13 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     expect(oberflaeche.fenster).toEqual([{ art: 'post' }, { art: 'brief', briefId: 'B1' }]);
   });
 
+  it('ersetze legt kein Fenster doppelt in den Stapel', () => {
+    oberflaeche.oeffne({ art: 'anschlagbrett' });
+    oberflaeche.oeffne({ art: 'ergebnis', festtagId: 'J1-W2' });
+    oberflaeche.ersetze({ art: 'anschlagbrett' });
+    expect(oberflaeche.fenster).toEqual([{ art: 'anschlagbrett' }]);
+  });
+
   it('oeffneBrief unterscheidet normale Briefe und Bindungsmomente', () => {
     oberflaeche.oeffneBrief({ id: 'B1', art: 'mitteilung' });
     expect(oberflaeche.oben).toEqual({ art: 'brief', briefId: 'B1' });

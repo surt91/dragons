@@ -211,7 +211,10 @@ class Oberflaeche {
     this.setzeStapel([]);
   }
 
-  private setzeStapel(fenster: FensterAuftrag[]): void {
+  /** Jedes Fenster liegt höchstens einmal im Stapel; kommt es noch einmal (etwa „Zum Anschlagbrett“), zählt das obere. */
+  private setzeStapel(stapel: FensterAuftrag[]): void {
+    const schluessel = stapel.map(fensterSchluessel);
+    const fenster = stapel.filter((_, i) => schluessel.lastIndexOf(schluessel[i]!) === i);
     this.fenster = fenster;
     this.festtagsfenster = this.festtagsfenster.filter((k) => fenster.some((f) => fensterSchluessel(f) === k));
     this.fragtVerwerfen = false;

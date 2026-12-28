@@ -488,10 +488,12 @@ class Spiel {
     window.addEventListener('pageshow', beimZeigen);
     const aufraeumen = $effect.root(() => {
       $effect(() => {
+        // Vor jeder Bedingung gelesen: Nur so läuft der Effekt bei jeder Änderung des Stands
+        const stand = this.stand;
         if (this.speicherTimer) clearTimeout(this.speicherTimer);
         this.speicherTimer = null;
         // Gespeichert gälte er beim Neuladen als eigenes Gestüt, und die Gründung käme nicht wieder
-        if (this.gruendungAnbieten && this.stand === this.vorlaeufig) return;
+        if (this.gruendungAnbieten && stand === this.vorlaeufig) return;
         this.speicherTimer = setTimeout(() => void this.speichereJetzt(), 300);
       });
     });

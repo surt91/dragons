@@ -6,7 +6,7 @@ import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import { describe, expect, it } from 'vitest';
 import { bauen } from '../src/geometrie/bauen.ts';
 import type { Punkt } from '../src/geometrie/vektor.ts';
-import { TEILE } from '../src/teile/index.ts';
+import { KIEFER, TEILE } from '../src/teile/index.ts';
 import { KOPF_SCHNITT, SKELETT_KOPF_SCHNITT, type KopfSchnitt, schnittAbstand, schnittFlaeche } from '../src/teile/kopf-schnitt.ts';
 import type { UV } from '../src/teile/manifest.ts';
 import { type Befehl, KOPF_TEIL, geschnittenerKopf, zeichenplan } from '../src/webgl/plan.ts';
@@ -41,6 +41,14 @@ function imPolygon(p: Punkt, poly: readonly Punkt[]): boolean {
   return drin;
 }
 
+/** Höhe v der Maullinie in der Spalte u (an den Enden festgehalten). */
+function maulHoehe(linie: readonly UV[], u: number): number {
+  const l = [...linie].sort((a, b) => a[0] - b[0]);
+  const j = l.findIndex((p) => p[0] >= u);
+  if (j <= 0) return (j === 0 ? l[0]! : l.at(-1)!)[1];
+  const [a, b] = [l[j - 1]!, l[j]!];
+  return a[1] + ((b[1] - a[1]) * (u - a[0])) / Math.max(1e-9, b[0] - a[0]);
+}
 
 describe('Kopf-Hals-Naht', () => {
   for (const f of FAELLE) {
@@ -77,6 +85,20 @@ describe('Kopf-Hals-Naht', () => {
         };
         expect(naechste(schnitt.linie[0]!)).toBeLessThan(0.15);
         expect(naechste(schnitt.linie.at(-1)!)).toBeGreaterThanOrEqual(kopf.material.bauchAb!);
+      });
+
+      it(`${f.name} ${pose}: Bauchlasur bleibt vorn an der Schnauze unter der Maullinie`, () => {
+        const { uv, q } = kopf.netz, { schnauzeAb } = TEILE[teil].meta;
+        const maul = KIEFER[teil].maullinie;
+        let geprueft = 0;
+        for (let k = 0; k < q.length; k++) {
+          const u = uv[2 * k]!, v = uv[2 * k + 1]!;
+          if (u < schnauzeAb || v >= maulHoehe(maul, u) || !imPolygon([u, v], TEILE[teil].meta.kontur)) continue;
+          geprueft++;
+          // 0,05: halbe Breite des Übergangs der Bauchlasur im Shader
+          expect(q[k]!, `Ecke ${u.toFixed(2)}, ${v.toFixed(2)}`).toBeLessThanOrEqual(kopf.material.bauchAb! - 0.05);
+        }
+        expect(geprueft).toBeGreaterThan(50);
       });
     }
   }

@@ -6,7 +6,6 @@ Renderer, Gliederfigur und Papierfigur, Kiefergelenk, Teile und Eier, Laden und 
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| Schnauze: gerade, schräge Farbkante vorn über Maullinie und Nasenspitze (Hals von hinten). Der Bauchstreifen am Kinn (`kopfQuer` in `plan.ts`, seit F3) wird senkrecht über der Unterkante gemessen; vorn steigt der Umriss steil an, der Streifen läuft deshalb über die Schnauze hoch | Auftraggeber 2026-12-28 (Abnahme G11) | offen | Streifen vor der Schnauzenspitze auslaufen lassen oder an der Maullinie begrenzen, alle fünf Köpfe ansehen |
 | Stummelflügel zeichnet die Darstellung als verkleinerte normale Flügel (Spannweite folgt `aussehen.fluegel`); beim jungen Kriechwyvern kaum von Jungtierflügeln zu unterscheiden | Lindwurm in der App | beobachten | eigener Stummel-Umriss in der Darstellung, falls der Kriechwyvern im Spieltest nicht erkennbar ist |
 | Pose „fliegend“ des Lindwurms ist ein Kriechen am Boden | Lindwurm in der App | beobachten | das Minispiel am Boden nimmt die Gangfigur (`gehen`), nicht die Flugfigur; beim Kriechwyvern läuft sie zweibeinig |
 | Junger Lindwurm und junger Himmelsdrache sind an der Boxtür zu sehen, aber sehr klein (Maßstab, nicht Pose) | Arbeitspaket 3 | beobachten | im Spieltest prüfen |

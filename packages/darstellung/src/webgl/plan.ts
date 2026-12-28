@@ -522,20 +522,24 @@ const KOPF_NAHT_SAUM = 0.3;
  * Querkoordinate des Kopfes, wenn der Hals von hinten kommt (dort ist er kein Stück der Halsröhre). An der Naht läuft sie
  * wie am Hals vom Nacken (0, oberes Ende der Schnittlinie) zur Kehle (1, unteres Ende): Phase des Schillerns und
  * Bauchlasur gehen dort stetig weiter. Weiter weg bleibt der Kopf unter der Bauchlasur (`KOPF_Q_OHNE_BAUCH`) bis auf
- * einen Streifen entlang der Unterkante (Kinn), der zum Rand hin auf 1 geht. Hängt nur vom Kopfbild und seinem Schnitt
+ * einen Streifen entlang der Unterkante (Kinn), der zum Rand hin auf 1 geht. Er wird ab dem Schnauzenansatz schmaler und
+ * endet an der Nasenspitze: Dort steigt die Unterkante steil an, ein gleich breiter Streifen liefe mit ihr quer über
+ * Maullinie und Schnauze. Hängt nur vom Kopfbild und seinem Schnitt
  * ab und wird darum an den Ecken des Kopfnetzes je Kopf einmal gerechnet (wie `deckungsTafel`).
  */
 function kopfQuer(teil: KopfName, schnitt: KopfSchnitt): (u: number, v: number) => number {
   const { linie, halsHoehe } = schnitt;
   const meta = TEILE[teil].meta;
   const v0 = linie[0]![1], v1 = Math.max(v0 + 1e-3, linie.at(-1)![1]);
-  const kante = unterkante(meta.kontur), streifen = Math.max(1e-3, halsHoehe * KOPF_BAUCH_STREIFEN);
+  const kante = unterkante(meta.kontur);
+  const streifen = (u: number): number =>
+    Math.max(1e-3, halsHoehe * KOPF_BAUCH_STREIFEN * (1 - glatt01((u - meta.schnauzeAb) / (meta.nase - meta.schnauzeAb))));
   const saum = Math.max(1e-3, halsHoehe * KOPF_NAHT_SAUM);
   const rechne = (u: number, v: number, abstand: number): number => {
     const quer = klemme((v - v0) / (v1 - v0), 0, 1), ohne = Math.min(KOPF_Q_OHNE_BAUCH, quer);
     const naht = 1 - glatt01(Math.abs(abstand) / saum);
     const q = ohne + (quer - ohne) * naht;
-    return q + (1 - q) * (1 - glatt01((kante(u) - v) / streifen));
+    return q + (1 - q) * (1 - glatt01((kante(u) - v) / streifen(u)));
   };
   return tafelOderRechnen(QUER_TAFELN, teil, schnitt, rechne);
 }

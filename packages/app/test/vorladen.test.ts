@@ -1,17 +1,20 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KOPF_TEIL, TEILE, TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
-import { REFERENZ_AUSSEHEN, type Spielstand, aussehenVon, eiAussehen, neuesSpiel } from '@drachen/kern';
-import { BILDER, istBedarfsbild, ladeklasse } from '../src/raeume/bilder.ts';
+import { REFERENZ_AUSSEHEN, type Spielstand, aussehenVon, eiAussehen, gebaeudeStufe, kalender, neuesSpiel } from '@drachen/kern';
+import { BILDER, istBedarfsbild } from '../src/raeume/bilder.ts';
 import { bildUrl, scharfeBildUrl } from '../src/raeume/bildquellen.ts';
 import { DEMOS, type DemoName } from '../src/lib/demo.ts';
 import { RAUM_IDS, type RaumId } from '../src/lib/fenster.ts';
-import { szeneBilder, szeneFuer } from '../src/raeume/index.ts';
-import { ladeBedarfsbilder } from '../src/lib/vorladen/laden.ts';
+import { raumSichtbar, szeneBilder, szeneFuer } from '../src/raeume/index.ts';
+import { ladeBedarfsbilder, ladeImHintergrund } from '../src/lib/vorladen/laden.ts';
 import { type Posten, type PlanEingabe, RENDERER, deckt, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from '../src/lib/vorladen/plan.ts';
-import { OBERFLAECHE, OBERFLAECHE_SPAETER, PAPIER_SPAETER, bedarfsPosten, stufenBilder, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
+import { OBERFLAECHE, OBERFLAECHE_SPAETER, PAPIER_SPAETER, VORLAUF_WOCHEN, ausbauBilder, bedarfsPosten, bildvorrat, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
 
 const plan = (stand: Spielstand, raum: RaumId | null, parameter?: string) =>
-  planeVorladen(vorladeEingabe(stand, raum, parameter, ['normal 400 16px "EB Garamond"'], () => undefined), 'voll');
+  planeVorladen(vorladeEingabe(stand, raum, parameter, ['normal 400 16px "EB Garamond"'], () => undefined));
+
+/** Neues Spiel beginnt in Woche 0; eine Jahreszeit hat sechs Wochen. */
+const LETZTE_FRUEHLINGSWOCHE = 5;
 
 const schluessel = (p: readonly Posten[]): string[] => p.map((x) => x.schluessel);
 const STAENDE: [string, Spielstand][] = [
@@ -20,16 +23,15 @@ const STAENDE: [string, Spielstand][] = [
 ];
 
 describe('Vorladeplan aus den Katalogen', () => {
-  it('jedes Raumbild und jede Datei der Teile steht in genau einer Stufe – für jeden Stand und jeden Startraum', () => {
-    const alle = new Set([
-      ...Object.entries(BILDER).filter(([, e]) => ladeklasse(e) !== 'bedarf').map(([id]) => bildUrl(id)),
-      ...TEIL_DATEIEN,
-    ].filter((u) => !u.startsWith('data:')));
+  it('jede Datei der Teile und jedes Bild der Räume des Stands steht in genau einer Stufe – für jeden Stand und jeden Startraum', () => {
     for (const [name, stand] of STAENDE) {
+      const box = Object.keys(stand.drachen)[0];
+      const bilder = RAUM_IDS.filter((r) => r !== 'box' && raumSichtbar(stand, r))
+        .flatMap((r) => szeneBilder(szeneFuer(r, stand))).filter((id) => !istBedarfsbild(id)).map(bildUrl);
+      const alle = new Set([...bilder, ...TEIL_DATEIEN].filter((u) => !u.startsWith('data:')));
       for (const raum of [...RAUM_IDS, null]) {
-        const p = plan(stand, raum, Object.keys(stand.drachen)[0]);
-        const eins = schluessel(p.stufe1), zwei = schluessel(p.stufe2);
-        const gesamt = [...eins, ...zwei];
+        const p = plan(stand, raum, box);
+        const gesamt = [...schluessel(p.stufe1), ...schluessel(p.stufe2)];
         expect(new Set(gesamt).size, `${name}/${raum}: doppelt`).toBe(gesamt.length);
         for (const u of alle) expect(gesamt.includes(u), `${name}/${raum}: ${u} fehlt`).toBe(true);
       }
@@ -63,7 +65,7 @@ describe('Vorladeplan aus den Katalogen', () => {
   });
 
   it('Teile anderer Arten kommen in Stufe 2, nach den Räumen des jetzigen Stands und vor der nächsten Jahreszeit', () => {
-    const stand = neuesSpiel(1);
+    const stand = { ...neuesSpiel(1), woche: LETZTE_FRUEHLINGSWOCHE };
     const p = plan(stand, 'hof');
     const eigene = new Set(Object.values(stand.drachen).map((d) => aussehenVon(d, stand.woche).kopfTyp));
     const fremd = Object.values(REFERENZ_AUSSEHEN).filter((a) => !eigene.has(a.kopfTyp));
@@ -71,9 +73,9 @@ describe('Vorladeplan aus den Katalogen', () => {
     const teileEins = schluessel(p.stufe1.filter((x) => x.art === 'teil'));
     expect(teileEins.length).toBeLessThan(TEIL_DATEIEN.length);
     const zwei = schluessel(p.stufe2);
-    // erstes Bild, das nur die Räume in der nächsten Jahreszeit brauchen (zweite Gruppe von `danach`)
-    const [jetzt, spaeter] = vorladeEingabe(stand, 'hof', undefined, [], () => undefined).danach;
-    const nurSpaeter = spaeter!.filter((u) => !jetzt!.includes(u));
+    // erstes Bild, das nur die Räume in der nächsten Jahreszeit brauchen
+    const { raeume, bald } = bildvorrat(stand);
+    const nurSpaeter = bald.filter((u) => !raeume.includes(u));
     const naechsteJahreszeit = Math.min(...nurSpaeter.map((u) => zwei.indexOf(u)).filter((i) => i >= 0));
     expect(naechsteJahreszeit).toBeLessThan(Infinity);
     for (const a of fremd) {
@@ -138,10 +140,62 @@ describe('Vorladen: nur was die Bühne auch zeigt', () => {
     for (const id of stall) expect(alle, id).toContain(scharfeBildUrl(id));
   });
 
+  it('die nächste Jahreszeit lädt erst in ihren letzten Wochen davor mit', () => {
+    const stand = neuesSpiel(1);
+    const wechsel = LETZTE_FRUEHLINGSWOCHE + 1;
+    expect(kalender(wechsel).jahreszeit).not.toBe(kalender(wechsel - 1).jahreszeit);
+    expect(bildvorrat({ ...stand, woche: wechsel - VORLAUF_WOCHEN - 1 }).bald).toEqual([]);
+    const { raeume, bald } = bildvorrat({ ...stand, woche: wechsel - VORLAUF_WOCHEN });
+    expect(bald.some((u) => !raeume.includes(u))).toBe(true);
+    // genau das, was die Räume nach dem Wechsel zeigen
+    expect(bald).toEqual(bildvorrat({ ...stand, woche: wechsel }).raeume);
+  });
+
+  it('der Bauplan lädt die Räume der nächsten Stufe, bevor sie gebaut ist', () => {
+    const stand = neuesSpiel(1);
+    const neu = ausbauBilder(stand, 'stall');
+    expect(neu.length).toBeGreaterThan(0);
+    const gebaut = { ...stand, gebaeude: { ...stand.gebaeude, stall: gebaeudeStufe(stand, 'stall') + 1 } };
+    const fehlt = bildvorrat(gebaut).raeume.filter((u) => !bildvorrat(stand).raeume.includes(u));
+    expect(neu).toEqual(fehlt);
+  });
+
+  it('Räume, die es noch nicht gibt, laden nicht vor (Labor vor dem Bau)', () => {
+    const stand = neuesSpiel(1);
+    expect(raumSichtbar(stand, 'labor')).toBe(false);
+    const labor = szeneBilder(szeneFuer('labor', stand)).map(bildUrl).filter((u) => u.includes('/labor/'));
+    expect(labor.length).toBeGreaterThan(0);
+    const { raeume } = bildvorrat(stand);
+    for (const u of labor) expect(raeume).not.toContain(u);
+  });
+
+  it('Nachladen im Hintergrund: jedes Bild einmal, spätere Wünsche reihen sich ein, Gescheitertes darf noch einmal', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const geladen: string[] = [];
+      let kaputt = true;
+      const lader = async (p: Posten): Promise<void> => {
+        await Promise.resolve();
+        if (p.schluessel === '/nach-b.webp' && kaputt) throw new Error('netz');
+        geladen.push(p.schluessel);
+      };
+      const erste = ladeImHintergrund(['/nach-a.webp', '/nach-b.webp', 'data:x'], lader);
+      await ladeImHintergrund(['/nach-a.webp', '/nach-c.webp'], lader);
+      await erste;
+      expect(geladen).toEqual(['/nach-a.webp', '/nach-c.webp']);
+      expect(warn).toHaveBeenCalledTimes(1);
+      kaputt = false;
+      await ladeImHintergrund(['/nach-a.webp', '/nach-b.webp'], lader);
+      expect(geladen).toEqual(['/nach-a.webp', '/nach-c.webp', '/nach-b.webp']);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   // Grenzen in MB mit etwas Luft über dem Stand vom 2026-12-28. Reißt eine: erst nachsehen, was dazukam, dann anheben.
   it.each([
-    { name: 'gewöhnlicher Bildschirm', dichte: 1, stufe1: 3, stufe2: 40 },
-    { name: 'scharfer Bildschirm', dichte: 2, stufe1: 5, stufe2: 45 },
+    { name: 'gewöhnlicher Bildschirm', dichte: 1, stufe1: 3, stufe2: 14 },
+    { name: 'scharfer Bildschirm', dichte: 2, stufe1: 5, stufe2: 26 },
   ])('ein neues Spiel lädt nicht mehr als vorgesehen: $name', ({ dichte, stufe1, stufe2 }) => {
     vi.stubGlobal('window', { innerHeight: 900, devicePixelRatio: dichte });
     const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { statSync(p: URL): { size: number } } } }).process.getBuiltinModule('node:fs');
@@ -157,32 +211,31 @@ describe('Vorladen: nur was die Bühne auch zeigt', () => {
 });
 
 const eingabe = (teil: Partial<PlanEingabe>): PlanEingabe => ({
-  schriften: [], oberflaeche: [], spaeteOberflaeche: [], ersteSzene: [], teile: [], standTeile: [], weitereTeile: [], danach: [], alleBilder: [], groesse: () => undefined, ...teil,
+  schriften: [], oberflaeche: [], spaeteOberflaeche: [], ersteSzene: [], teile: [], standTeile: [], weitereTeile: [], raeume: [], bald: [], groesse: () => undefined, ...teil,
 });
 
 describe('Vorladeplan (rein)', () => {
   it('ohne Doppelte und ohne Daten-URLs; Frühere Stufe gewinnt', () => {
-    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'data:x'], teile: ['b', 't'], danach: [['a', 'c']], alleBilder: ['a', 'c', 'd'] }), 'voll');
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'data:x'], teile: ['b', 't'], raeume: ['a', 'c'], bald: ['a', 'c', 'd'] }));
     expect(schluessel(p.stufe1)).toEqual(['a', 'b', 't', RENDERER]);
     expect(schluessel(p.stufe2)).toEqual(['c', 'd']);
     expect(p.stufe2.map((x) => x.dekodieren)).toEqual([true, false]);
   });
 
-  it('sparsame Leitung: Stufe 2 nur mit der ersten Gruppe und den Teilen', () => {
-    const e = eingabe({ ersteSzene: ['a'], weitereTeile: ['t'], danach: [['a', 'c'], ['e']], alleBilder: ['a', 'c', 'd', 'e'] });
-    expect(schluessel(planeVorladen(e, 'sparsam').stufe2)).toEqual(['c', 't']);
-    expect(schluessel(planeVorladen(e, 'voll').stufe2)).toEqual(['c', 't', 'e', 'd']);
+  it('Stufe 2: Räume, dann die übrigen Teile, dann was bald kommt', () => {
+    const p = planeVorladen(eingabe({ ersteSzene: ['a'], weitereTeile: ['t'], raeume: ['a', 'c'], bald: ['c', 'e'] }));
+    expect(schluessel(p.stufe2)).toEqual(['c', 't', 'e']);
   });
 
   it('gewichtet nach Bytes; Unbekanntes wiegt den Median', () => {
     const groesse = (s: string): number | undefined => ({ a: 100, b: 300, c: 200 })[s];
-    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b'], alleBilder: ['c', 'x'], groesse }), 'voll');
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b'], bald: ['c', 'x'], groesse }));
     expect(p.stufe1.map((x) => x.gewicht)).toEqual([100, 300, 200]);
     expect(p.stufe2.map((x) => x.gewicht)).toEqual([200, 200]);
   });
 
   it('der Fortschritt steigt monoton bis 1, auch mit Vorab-Bytes', async () => {
-    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c', 'd'], groesse: (s) => s.charCodeAt(0) }), 'voll').stufe1;
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c', 'd'], groesse: (s) => s.charCodeAt(0) })).stufe1;
     const werte: number[] = [];
     const erledigt = new Set<string>();
     werte.push(fortschritt(p, erledigt, 50));
@@ -193,7 +246,7 @@ describe('Vorladeplan (rein)', () => {
   });
 
   it('Fehler brechen nichts ab; ein neuer Versuch lädt nur, was fehlte', async () => {
-    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c'] }), 'voll').stufe1;
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c'] })).stufe1;
     const erledigt = new Set<string>();
     const geladen: string[] = [];
     let kaputt = true;
@@ -212,7 +265,7 @@ describe('Vorladeplan (rein)', () => {
   });
 
   it('lädt höchstens so viele Posten zugleich wie erlaubt', async () => {
-    const p = planeVorladen(eingabe({ alleBilder: Array.from({ length: 12 }, (_, i) => `b${i}`) }), 'voll').stufe2;
+    const p = planeVorladen(eingabe({ bald: Array.from({ length: 12 }, (_, i) => `b${i}`) })).stufe2;
     let jetzt = 0, hoechstens = 0;
     await ladeStufe(p, async () => {
       hoechstens = Math.max(hoechstens, ++jetzt);
@@ -229,27 +282,6 @@ describe('Vorladeplan (rein)', () => {
     expect(schriftGebraucht('U+0100-02BA, U+1E00-1E9F')).toBe(false);
     expect(schriftGebraucht('U+0102-0103, U+0110-0111, U+1EA0-1EF9')).toBe(false);
     expect(deckt('U+00??', 0x41)).toBe(true);
-  });
-
-  it('Ladeklasse „bedarf“ bleibt aus Stufe 2 heraus; „stufen“ und Standard laden weiter (Sprites vor Hintergründen)', () => {
-    expect(ladeklasse({})).toBe('stufen');
-    expect(ladeklasse({ vorladen: 'stufen' })).toBe('stufen');
-    expect(ladeklasse({ vorladen: 'bedarf' })).toBe('bedarf');
-
-    const manifest = {
-      'raum/hg': { art: 'hintergrund' as const },
-      'raum/sprite': { art: 'sprite' as const, vorladen: 'stufen' as const },
-      'abenteuer/szene-1': { art: 'hintergrund' as const, vorladen: 'bedarf' as const },
-      'abenteuer/objekt': { art: 'ui' as const, vorladen: 'bedarf' as const },
-    };
-    const url = (id: string): string => `/${id}.webp`;
-    const urls = stufenBilder(manifest, url, url);
-    expect(urls).toEqual(['/raum/sprite.webp', '/raum/hg.webp']);
-
-    const p = planeVorladen(eingabe({ alleBilder: urls }), 'voll');
-    expect(schluessel(p.stufe2)).toEqual(['/raum/sprite.webp', '/raum/hg.webp']);
-    expect(schluessel(p.stufe2)).not.toContain('/abenteuer/szene-1.webp');
-    expect(schluessel(p.stufe2)).not.toContain('/abenteuer/objekt.webp');
   });
 
   it('Bedarfsbilder gezielt nachladen: ohne Doppelte und Daten-URLs, merkt Geladenes und bricht bei Fehlern nicht ab', async () => {

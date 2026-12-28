@@ -21,8 +21,8 @@ export const BUEHNE = { breite: 1600, hoehe: 900 } as const;
 export type BildId = string;
 
 /**
- * Ladeklasse beim Vorladen (Standard `'stufen'`): `'stufen'` lädt in Stufe 1 bzw. im Hintergrund in Stufe 2;
- * `'bedarf'` bleibt aus Stufe 2 heraus und wird erst bei Bedarf nachgeladen (z. B. Abenteuer-Szenenbilder).
+ * Ladeklasse beim Vorladen (Standard `'stufen'`): `'stufen'` lädt vor, sobald ein Raum des Spielstands das Bild zeigt
+ * oder bald zeigen wird (`lib/vorladen/`); `'bedarf'` lädt nie vor (z. B. Abenteuer-Szenenbilder, Halle des Wächters).
  */
 export type Ladeklasse = 'stufen' | 'bedarf';
 

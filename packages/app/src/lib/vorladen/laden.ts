@@ -19,8 +19,8 @@ import type { BildId } from '../../raeume/typen.ts';
 import type { Route } from '../routen.ts';
 import { raumDerRoute } from '../routen.ts';
 import { beendeLadebildschirm, zeigeFehler, zeigeFortschritt } from './ladebildschirm.ts';
-import { type Ladeart, type Ladefehler, type Leitung, type Posten, type Vorladeplan, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from './plan.ts';
-import { bedarfsPosten, vorladeEingabe } from './quellen.ts';
+import { type Ladeart, type Ladefehler, type Posten, type Vorladeplan, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from './plan.ts';
+import { bedarfsPosten, bildPosten, vorladeEingabe } from './quellen.ts';
 
 type Haken = 'laeuft' | 'fehler' | 'bereit' | 'fertig';
 const melde = (stand: Haken): void => {
@@ -64,6 +64,9 @@ function schonGeladen(groessen: Map<string, number>): number {
 }
 
 // ------------------------------------------------------------------ Laden
+
+/** Was auf dieser Seite schon geladen ist, über alle Wege hinweg. */
+const geladen = new Set<string>();
 
 /** Geladene und dekodierte Bilder bleiben gehalten, damit der Browser sie nicht wieder verwirft. */
 const gehalten: HTMLImageElement[] = [];
@@ -111,22 +114,7 @@ const ladePosten = (p: Posten, leise: boolean): Promise<void> => LADER[p.art](p,
 
 export function vorladeplan(stand: Spielstand, route: Route): Vorladeplan {
   const groessen = dateigroessen();
-  return planeVorladen(vorladeEingabe(stand, raumDerRoute(route), route.parameter, schriftenDesDokuments(), (s) => groessen.get(dateiname(s))), leitung());
-}
-
-/** Network Information API (Chromium; Firefox und Safari kennen sie nicht und laden voll). */
-interface Verbindung {
-  readonly saveData?: boolean;
-  readonly effectiveType?: string;
-  readonly type?: string;
-}
-
-/** Sparsam bei „Daten sparen“, mobilen Daten (`type` kennt nur Chrome auf Android) oder einer Verbindung, die der Browser als 3G oder langsamer einschätzt. */
-function leitung(): Leitung {
-  const v = (navigator as Navigator & { connection?: Verbindung }).connection;
-  if (!v) return 'voll';
-  const langsam = ['slow-2g', '2g', '3g'].includes(v.effectiveType ?? '');
-  return v.saveData === true || v.type === 'cellular' || langsam ? 'sparsam' : 'voll';
+  return planeVorladen(vorladeEingabe(stand, raumDerRoute(route), route.parameter, schriftenDesDokuments(), (s) => groessen.get(dateiname(s))));
 }
 
 /**
@@ -136,12 +124,11 @@ function leitung(): Leitung {
 export async function ladeErsteStufe(posten: readonly Posten[]): Promise<void> {
   melde('laeuft');
   const vorab = schonGeladen(dateigroessen());
-  const erledigt = new Set<string>();
-  const zeigen = (): void => zeigeFortschritt(fortschritt(posten, erledigt, vorab));
+  const zeigen = (): void => zeigeFortschritt(fortschritt(posten, geladen, vorab));
   zeigen();
   // Der Posten des Renderers zuletzt: Er meldet, ob es Drachen gibt, und hält den Start bei fehlendem WebGL2 nicht auf
   const dateien = posten.filter((p) => p.art !== 'renderer');
-  const ablauf = { gleichzeitig: GLEICHZEITIG_STUFE1, erledigt, beiFortschritt: zeigen };
+  const ablauf = { gleichzeitig: GLEICHZEITIG_STUFE1, erledigt: geladen, beiFortschritt: zeigen };
   for (;;) {
     const fehler = await ladeStufe(dateien, (p) => ladePosten(p, false), ablauf);
     if (fehler.length === 0) break;
@@ -158,12 +145,36 @@ export async function nachDemStart(posten: readonly Posten[]): Promise<void> {
   melde('bereit');
   await beendeLadebildschirm();
   await new Promise<void>((ok) => ('requestIdleCallback' in window ? requestIdleCallback(() => ok(), { timeout: 2000 }) : setTimeout(ok, 500)));
-  const fehler = await ladeStufe(posten, (p) => ladePosten(p, true), { gleichzeitig: GLEICHZEITIG_STUFE2, erledigt: new Set() });
+  const fehler = await ladeStufe(posten, (p) => ladePosten(p, true), { gleichzeitig: GLEICHZEITIG_STUFE2, erledigt: geladen });
   for (const f of fehler) console.warn(`Vorladen im Hintergrund: ${f.posten.schluessel}`, f.grund);
   melde('fertig');
 }
 
-const erledigtBedarf = new Set<string>();
+const warteschlange = new Set<string>();
+let laedtNach = false;
+
+/**
+ * Lädt Bilder nach dem Start still nach, die der Spielstand bald zeigt (bildvorrat.svelte.ts, Ausbau). Läuft schon eine
+ * Ladung, reihen sie sich ein. Was scheitert, meldet die Konsole; der Raum lädt es dann beim Betreten.
+ */
+export async function ladeImHintergrund(
+  urls: readonly string[],
+  lader: (p: Posten) => Promise<void> = (p) => ladePosten(p, true),
+): Promise<void> {
+  for (const u of urls) if (!u.startsWith('data:') && !geladen.has(u)) warteschlange.add(u);
+  if (laedtNach) return;
+  laedtNach = true;
+  try {
+    while (warteschlange.size > 0) {
+      const posten = [...warteschlange].map((u) => bildPosten(u, false));
+      warteschlange.clear();
+      const fehler = await ladeStufe(posten, lader, { gleichzeitig: GLEICHZEITIG_STUFE2, erledigt: geladen });
+      for (const f of fehler) console.warn(`Nachladen im Hintergrund: ${f.posten.schluessel}`, f.grund);
+    }
+  } finally {
+    laedtNach = false;
+  }
+}
 
 /**
  * Lädt gezielt Bedarfsbilder nach (Manifest-Schlüssel mit `vorladen: 'bedarf'`, die aus Stufe 2 herausbleiben).
@@ -181,7 +192,7 @@ export async function ladeBedarfsbilder(
   const posten = bedarfsPosten(schluessel, optionen?.zuUrl ?? scharfeBildUrl, optionen?.dekodieren ?? true);
   if (posten.length === 0) return [];
   const lader = optionen?.lader ?? ((p: Posten) => ladePosten(p, false));
-  const erledigt = optionen?.erledigt ?? erledigtBedarf;
+  const erledigt = optionen?.erledigt ?? geladen;
   const fehler = await ladeStufe(posten, lader, { gleichzeitig: GLEICHZEITIG_STUFE2, erledigt });
   for (const f of fehler) console.warn(`Bedarfsbild nicht geladen: ${f.posten.schluessel}`, f.grund);
   return fehler;

@@ -12,6 +12,8 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
   import { gebaeudeBild } from '../lib/trainingsplatz.ts';
+  import { ladeImHintergrund } from '../lib/vorladen/laden.ts';
+  import { ausbauBilder } from '../lib/vorladen/quellen.ts';
 
   interface Props {
     gebaeude: GebaeudeId;
@@ -22,6 +24,11 @@
   const info = $derived(gebaeudeInfo(spiel.stand, gebaeude));
   const bildJetzt = $derived(gebaeudeBild(gebaeude, info.stufe));
   const bildNaechst = $derived(gebaeudeBild(gebaeude, info.stufe + 1));
+
+  // Der Ausbau steht sofort: Die Räume der nächsten Stufe laden, während der Spieler den Bauplan liest
+  $effect(() => {
+    if (info.naechsteStufe) void ladeImHintergrund(ausbauBilder(spiel.stand, gebaeude));
+  });
 
   function bauen(): void {
     const name = info.naechsteStufe?.name;

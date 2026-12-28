@@ -7,7 +7,6 @@ Ergebnisse (Kennzahlen, Profile, Spuren) landen in `werkzeuge/leistung/ergebnis/
 node werkzeuge/leistung/messen.mjs                                   # alle Szenen, Grafikkarte, 5 Wiederholungen, mit Profil
 node werkzeuge/leistung/messen.mjs --szenen raumwechsel --grafik gpu,swiftshader --drossel 1,4,6
 node werkzeuge/leistung/messen.mjs --szenen kaltstart --leitung 4 --ohne-profil   # Start auf 4 Mbit/s (Netz gedrosselt)
-node werkzeuge/leistung/messen.mjs --szenen kaltstart --chromium "--force-effective-connection-type=3G"   # sparsames Vorladen (mobile Daten)
 node werkzeuge/leistung/messen.mjs --nur kern                        # Tests und Langzeit-Probe unter node --cpu-prof
 werkzeuge/leistung/bauen.sh vorher main                              # Profil-Build eines Commits (Vorher/Nachher)
 node werkzeuge/leistung/rennen.mjs vorher=<app> nachher=<app> --nur firefox-sichtbar,chromium-gl-sichtbar   # Feldrennen (8 Starter): Bildrate je Browser/Grafik
@@ -68,7 +67,7 @@ Ausgabe: `ergebnis.json` (alles), `tabelle.txt` (lesbar: Median ± halber Quarti
   erscheint das nur als Warten an Synchronisationspunkten (`getImageData`, `readPixels`, `toBlob`, Größenänderung der
   Leinwand). Die Spur zeigt es als beschäftigte Zeit des GPU-Prozesses.
 - **Drosselung** (`--drossel`) bremst nur den Hauptthread der Seite, nicht den GPU-Prozess.
-- **Leitung** (`--leitung`) drosselt das Netz der Seite (40 ms Latenz); ob Anfragen aus Workern mitgedrosselt werden, ist ungeprüft. Die gedrosselte Leitung meldet der Seite `effectiveType` 4g (40 ms Latenz); das sparsame Vorladen sieht man nur mit `--force-effective-connection-type=3G` ohne `--leitung`, und dann endet die Messung bei „still“, bevor Stufe 2 durch ist (Bytes bis `data-vorladen=fertig` zählen).
+- **Leitung** (`--leitung`) drosselt das Netz der Seite (40 ms Latenz); ob Anfragen aus Workern mitgedrosselt werden, ist ungeprüft.
 - **Alte Commits bauen:** `bauen.sh` verlinkt die Pakete des Arbeitsbaums aus `node_modules`, die eigenen Pakete
   (`@drachen/…`) aber aus dem Commit; sonst baute es die App des Commits gegen den heutigen Kern.
 - **Feldrennen** (`rennen.mjs`): Bilder/s, Bildabstand und Skriptzeit je Bild mit `requestAnimationFrame`-Haken, auch im

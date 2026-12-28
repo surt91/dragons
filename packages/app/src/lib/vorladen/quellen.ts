@@ -7,17 +7,17 @@
  * - Teile: die Dateien, die die Figuren der ersten Szene brauchen (`teilDateienFuer`); die der übrigen Drachen und Eier
  *   des Spielstands zu Beginn von Stufe 2 (ADR 0020, Nachtrag 2026-12-10).
  * - Auf scharfen Bildschirmen laden Räume die 2×-Fassungen, die die Bühne dort zeigt (`raumBildUrls`).
- * - Bedarfsbilder (`vorladen: 'bedarf'`) lädt Stufe 2 nie, auch nicht über die Szene ihres Raums (Halle des Wächters).
- * - Stufe 2: nach den späten Texturen und den Teilen des Stands zuerst die Szenen aller übrigen Räume mit dem jetzigen Stand, dann die übrigen Teile (die Drachen des
- *   Händlers zuerst, dann alle aus `TEIL_DATEIEN`), dann dieselben Räume in der nächsten Jahreszeit, zuletzt der Rest
- *   des Manifests – kleine Bilder der Fenster vor großen Hintergründen anderer Stufen.
+ * - Räume: die Szenen aller Räume, die es im Stand gibt; dieselben in der nächsten Jahreszeit, sobald sie näher ist als
+ *   `VORLAUF_WOCHEN`. Bedarfsbilder (`vorladen: 'bedarf'`) nie, auch nicht über die Szene ihres Raums (Halle des
+ *   Wächters).
+ * - Übrige Teile: die Drachen des Händlers zuerst, dann alle aus `TEIL_DATEIEN`.
  */
 import { TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
-import { type Spielstand, aussehenVon, eiAussehen, kalender, stallDrachen, urkundeVon } from '@drachen/kern';
-import { BILDER, bild, istBedarfsbild, ladeklasse } from '../../raeume/bilder.ts';
+import { type GebaeudeId, type Spielstand, aussehenVon, eiAussehen, gebaeudeStufe, kalender, stallDrachen, urkundeVon } from '@drachen/kern';
+import { bild, istBedarfsbild } from '../../raeume/bilder.ts';
 import { bildUrl, scharfeBildUrl } from '../../raeume/bildquellen.ts';
-import { NAVIGATION, RAEUME, type Szene, szeneBilder, szeneFuer } from '../../raeume/index.ts';
-import type { BildEintrag, BildId } from '../../raeume/typen.ts';
+import { NAVIGATION, RAEUME, type Szene, raumSichtbar, szeneBilder, szeneFuer } from '../../raeume/index.ts';
+import type { BildId } from '../../raeume/typen.ts';
 import { RIVALEN_SIEGEL_NAMEN, eigenesSiegelUrls } from '../komponenten/siegel.ts';
 import type { RaumId } from '../fenster.ts';
 import type { PlanEingabe, Posten } from './plan.ts';
@@ -88,31 +88,38 @@ function naechsteJahreszeit(woche: number): number {
   return w;
 }
 
-/** Alle Räume in der Reihenfolge der Leiste, danach die übrigen; die Box mit dem ersten Drachen im Stall. */
+/** Die Räume, die es im Stand gibt, in der Reihenfolge der Leiste, danach die übrigen; die Box mit dem ersten Drachen im Stall. */
 function raeumeMitParameter(stand: Spielstand): [RaumId, string | undefined][] {
   const box = stallDrachen(stand)[0]?.id;
   const reihe = [...new Set<RaumId>([...NAVIGATION.map((n) => n.raum), ...(Object.keys(RAEUME) as RaumId[])])];
-  return reihe.map((r) => [r, r === 'box' ? box : undefined]);
+  return reihe.filter((r) => raumSichtbar(stand, r)).map((r) => [r, r === 'box' ? box : undefined]);
 }
 
-/**
- * Alle vorzuladenden Raumbilder eines Manifests für Stufe 2: kleine Bilder der Fenster vor großen Hintergründen anderer
- * Stufen; Einträge mit `vorladen: 'bedarf'` bleiben aus Stufe 2 heraus.
- */
-export function stufenBilder(
-  manifest: Readonly<Record<BildId, Pick<BildEintrag, 'art' | 'vorladen'>>>,
-  zuUrl: (id: BildId) => string = bildUrl,
-  scharfeUrl: (id: BildId) => string = scharfeBildUrl,
-): string[] {
-  // Zeigt die Bühne einen Hintergrund in der 2×-Fassung, nützt die einfache nichts; alle 2×-Fassungen auf Vorrat wären zu
-  // schwer. Die der Räume laden mit ihrer Szene (`szeneUrls`), der Rest beim Betreten.
-  const nurScharf = (id: BildId, e: Pick<BildEintrag, 'art'>): boolean => e.art === 'hintergrund' && scharfeUrl(id) !== zuUrl(id);
-  const eintraege = Object.entries(manifest).filter(([id, e]) => ladeklasse(e) !== 'bedarf' && !nurScharf(id, e));
-  return [
-    ...eintraege.filter(([, e]) => e.art !== 'hintergrund'),
-    ...eintraege.filter(([, e]) => e.art === 'hintergrund'),
-  ].map(([id]) => zuUrl(id));
+/** So viele Wochen vor ihrem Beginn lädt die nächste Jahreszeit vor (eine Jahreszeit hat sechs Wochen). */
+export const VORLAUF_WOCHEN = 3;
+
+const alleRaeume = (stand: Spielstand): string[] => [...new Set(
+  raeumeMitParameter(stand).flatMap(([r, p]) => szeneUrls(r, stand, p)),
+)];
+
+/** Bilder der Räume, wie sie der Stand jetzt zeigt, und was in den nächsten Wochen dazukommt. */
+export function bildvorrat(stand: Spielstand): Pick<PlanEingabe, 'raeume' | 'bald'> {
+  const wechsel = naechsteJahreszeit(stand.woche);
+  return {
+    raeume: alleRaeume(stand),
+    bald: wechsel - stand.woche <= VORLAUF_WOCHEN ? alleRaeume({ ...stand, woche: wechsel }) : [],
+  };
 }
+
+/** Bilder, die der Ausbau eines Gebäudes auf seine nächste Stufe in die Räume bringt. */
+export function ausbauBilder(stand: Spielstand, gebaeude: GebaeudeId): string[] {
+  const jetzt = new Set(alleRaeume(stand));
+  const danach = { ...stand, gebaeude: { ...stand.gebaeude, [gebaeude]: gebaeudeStufe(stand, gebaeude) + 1 } };
+  return alleRaeume(danach).filter((u) => !jetzt.has(u));
+}
+
+/** Ein Bild, das außerhalb des Plans lädt; dort zählt kein Ladebalken. */
+export const bildPosten = (schluessel: string, dekodieren: boolean): Posten => ({ schluessel, art: 'bild', gewicht: 1, dekodieren });
 
 /** Baut Posten zum gezielten Nachladen von Bedarfsbildern (Manifest-Schlüssel, ohne Doppelte und Daten-URLs). */
 export function bedarfsPosten(
@@ -126,7 +133,7 @@ export function bedarfsPosten(
     const url = zuUrl(id);
     if (url.startsWith('data:') || gesehen.has(url)) continue;
     gesehen.add(url);
-    liste.push({ schluessel: url, art: 'bild', gewicht: 1, dekodieren });
+    liste.push(bildPosten(url, dekodieren));
   }
   return liste;
 }
@@ -135,8 +142,6 @@ export function bedarfsPosten(
 export function vorladeEingabe(
   stand: Spielstand, raum: RaumId | null, parameter: string | undefined, schriften: readonly string[], groesse: PlanEingabe['groesse'],
 ): PlanEingabe {
-  const raeume = raeumeMitParameter(stand);
-  const spaeter: Spielstand = { ...stand, woche: naechsteJahreszeit(stand.woche) };
   const szene = raum ? szeneOderNichts(raum, stand, parameter) : null;
   return {
     schriften,
@@ -147,11 +152,7 @@ export function vorladeEingabe(
     teile: szeneTeile(szene),
     standTeile: standTeile(stand),
     weitereTeile: [...stand.markt.angebot.flatMap((a) => teilDateienFuer(aussehenVon(a.drache, stand.woche))), ...TEIL_DATEIEN],
-    danach: [
-      raeume.flatMap(([r, p]) => szeneUrls(r, stand, p)),
-      raeume.flatMap(([r, p]) => szeneUrls(r, spaeter, p)),
-    ],
-    alleBilder: stufenBilder(BILDER),
+    ...bildvorrat(stand),
     groesse,
   };
 }

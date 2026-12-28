@@ -81,3 +81,20 @@ Stufe 1 nimmt nur noch die Teile, die die Figuren der ersten Szene brauchen (was
 ## Nachtrag 2026-12-28: nur, was die Bühne zeigt
 
 Auf scharfen Bildschirmen (`scharfeBildUrl`) lädt Stufe 2 für die Räume des jetzigen Stands und der nächsten Jahreszeit die 2×-Hintergründe, die die Bühne dort zeigt. Einfache Hintergründe mit einer 2×-Fassung lädt sie dort gar nicht, die übrigen 2×-Fassungen erst beim Betreten. Bedarfsbilder (`vorladen: 'bedarf'`) bleiben auch dann draußen, wenn sie zur Szene eines Raums gehören. Tests sichern beides und begrenzen die Menge beider Stufen.
+
+## Nachtrag 2026-12-28: Vorladen nach dem Spielstand statt auf Vorrat
+
+Die Punkte 1 bis 3 hat der Auftraggeber am 2026-12-28 entschieden, 4 und 5 folgen aus der Umsetzung. Der Nachtrag ersetzt in Entscheidung 1 „dann der Rest des Raum-Manifests“ und den zweiten Satz des Nachtrags „nur, was die Bühne zeigt“.
+
+1. **Stufe 2 lädt, was der Stand zeigt:** die Räume, die es schon gibt, und die Drachenteile. Andere Baustufen, Trophäen und Bilder der Fenster lädt sie nicht mehr.
+2. **Die nächste Jahreszeit** kommt dazu, sobald sie höchstens `VORLAUF_WOCHEN` entfernt ist.
+3. **Nach dem Start folgt der Bildvorrat dem Stand** (`lib/vorladen/bildvorrat.svelte.ts`): Neue Geräte, Pokale und Stufen laden, sobald der Stand sie hat. Der Bauplan lädt die Räume der nächsten Stufe schon beim Lesen, weil ein Ausbau sofort steht.
+4. **Die Sonderregel für sparsame Leitungen entfällt.** Alle Browser laden jetzt so wenig wie vorher nur Chromium auf langsamer Leitung.
+5. **Keine Platzhalterbilder.** Fehlt der Hintergrund eines Raums, hält die Raumblende mit ihrem Ladehinweis, wie sie es für die Drachen tut; vorher stand so lange der vorige Raum da. Fenster behalten Rahmen und Platz ihrer Bilder, das Bild erscheint darin.
+
+| Stufe 2, neues Spiel | vorher | nachher |
+|---|---|---|
+| gewöhnlicher Bildschirm | 36 MB | 11 MB |
+| scharfer Bildschirm | 40 MB | 20 MB |
+
+Der Preis: Ein Fenster zeigt seine Bilder beim ersten Öffnen einen Augenblick später, und wer die Verbindung verliert, sieht noch nicht geladene Bilder nicht.

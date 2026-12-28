@@ -6,11 +6,11 @@
  * - Stufe 1, vor dem ersten Bild: Schriften, Oberflächen-Texturen, die Bilder der ersten Szene, die Dateien der
  *   Drachenteile, die die Figuren der ersten Szene brauchen, und zuletzt der Renderer selbst.
  * - Stufe 2, im Hintergrund: zuerst die Texturen, die der erste Bildschirm nicht zeigt (Siegel der Briefe), dann die
- *   Teile der übrigen Drachen und Eier des Spielstands, dann alle übrigen Raumbilder, die wahrscheinlichsten zuerst; nach
- *   den Räumen des jetzigen Stands die übrigen Teile (ein neuer Drache einer anderen Art erscheint dann ohne Warten).
+ *   Teile der übrigen Drachen und Eier des Spielstands, die Räume, wie sie der Stand jetzt zeigt, die übrigen Teile (ein
+ *   neuer Drache einer anderen Art erscheint dann ohne Warten) und, wenn sie nah ist, die nächste Jahreszeit.
  *
- * Auf sparsamer Leitung (`Save-Data` oder langsame Verbindung, `Leitung`) holt Stufe 2 nur die erste Gruppe der Räume
- * und die Teile; die übrigen Raumbilder kommen erst beim Betreten.
+ * Alles andere lädt nicht auf Vorrat (ADR 0020, Nachtrag 2026-12-28): Was der Stand später zeigt, holt
+ * bildvorrat.svelte.ts nach, Bilder der Fenster kommen beim Öffnen.
  * Jede URL steht in genau einer Stufe; Daten-URLs (von Vite eingebettete kleine Dateien) brauchen kein Laden.
  */
 
@@ -41,12 +41,12 @@ export interface PlanEingabe {
   readonly teile: readonly string[];
   /** Teile der Drachen und Eier des Spielstands, die die erste Szene nicht zeigt: Stufe 2 gleich nach `spaeteOberflaeche`. */
   readonly standTeile: readonly string[];
-  /** Die übrigen Dateien der Drachenteile (Stufe 2, nach der ersten Gruppe von `danach`); was schon in Stufe 1 steht, entfällt. */
+  /** Die übrigen Dateien der Drachenteile (Stufe 2, nach `raeume`); was schon in Stufe 1 steht, entfällt. */
   readonly weitereTeile: readonly string[];
-  /** Raumbilder für Stufe 2 in Gruppen absteigender Wahrscheinlichkeit; die erste Gruppe wird dekodiert. */
-  readonly danach: readonly (readonly string[])[];
-  /** Alle Raumbilder; was in keiner Gruppe und nicht in Stufe 1 steht, kommt in dieser Reihenfolge ans Ende. */
-  readonly alleBilder: readonly string[];
+  /** Bilder der Räume, wie sie der Stand jetzt zeigt; werden dekodiert. */
+  readonly raeume: readonly string[];
+  /** Bilder, die bald dazukommen (nächste Jahreszeit), am Ende von Stufe 2; leer, solange nichts ansteht. */
+  readonly bald: readonly string[];
   /** Bytes einer Datei, soweit bekannt (im Build). */
   readonly groesse: (schluessel: string) => number | undefined;
 }
@@ -58,11 +58,8 @@ export interface Vorladeplan {
 
 type Roh = Omit<Posten, 'gewicht'>;
 
-/** Leitung des Geräts: `sparsam` bei `Save-Data` oder langsamer Verbindung (laden.ts, `leitung`). */
-export type Leitung = 'voll' | 'sparsam';
-
 /** Teilt alles auf die beiden Stufen auf: ohne Doppelte, ohne Daten-URLs, gewichtet nach Bytes. */
-export function planeVorladen(e: PlanEingabe, leitung: Leitung): Vorladeplan {
+export function planeVorladen(e: PlanEingabe): Vorladeplan {
   const gesehen = new Set<string>();
   const sammle = (ziel: Roh[], schluessel: readonly string[], art: Ladeart, dekodieren: boolean): void => {
     for (const s of schluessel) {
@@ -80,14 +77,9 @@ export function planeVorladen(e: PlanEingabe, leitung: Leitung): Vorladeplan {
   const zwei: Roh[] = [];
   sammle(zwei, e.spaeteOberflaeche, 'oberflaeche', true);
   sammle(zwei, e.standTeile, 'teil', false);
-  const gruppen = leitung === 'sparsam' ? e.danach.slice(0, 1) : e.danach;
-  for (const [i, gruppe] of gruppen.entries()) {
-    sammle(zwei, gruppe, 'bild', i === 0);
-    if (i === 0) sammle(zwei, e.weitereTeile, 'teil', false);
-  }
-  // ohne Gruppen in `danach` (nur in Tests) stehen die Teile hier; sonst sind sie schon gesammelt
+  sammle(zwei, e.raeume, 'bild', true);
   sammle(zwei, e.weitereTeile, 'teil', false);
-  if (leitung === 'voll') sammle(zwei, e.alleBilder, 'bild', false);
+  sammle(zwei, e.bald, 'bild', false);
 
   // Unbekannte Größen (Schriften, Renderer, alles in der Entwicklung) wiegen so viel wie der Median der bekannten
   const bekannt = [...eins, ...zwei].map((p) => e.groesse(p.schluessel)).filter((g): g is number => g !== undefined && g > 0);

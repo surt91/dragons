@@ -4,7 +4,7 @@
  * Das Manifest schreibt `packages/app/werkzeuge/raumbilder.py`; Format siehe README.md.
  */
 import MANIFEST from './bilder/manifest.json';
-import type { BildEintrag, BildId, HintergrundBild, Kachel, Ladeklasse } from './typen.ts';
+import type { BildEintrag, BildId, HintergrundBild, Kachel } from './typen.ts';
 import { BUEHNE } from './typen.ts';
 
 export const BILDER: Readonly<Record<BildId, BildEintrag>> = MANIFEST as unknown as Record<BildId, BildEintrag>;
@@ -24,12 +24,7 @@ export function istPlatzhalter(id: BildId): boolean {
   return BILDER[id]?.platzhalter === true;
 }
 
-/** Ladeklasse eines Manifest-Eintrags (Standard `'stufen'`). */
-export function ladeklasse(e: Pick<BildEintrag, 'vorladen'>): Ladeklasse {
-  return e.vorladen ?? 'stufen';
-}
-
-/** Ob ein Bild nur bei Bedarf nachgeladen wird (`vorladen: 'bedarf'`) und aus Stufe 2 herausbleibt. */
+/** Ob ein Bild auch dann nicht vorlädt, wenn die Szene eines Raums es zeigt (`vorladen: 'bedarf'`). */
 export function istBedarfsbild(id: BildId): boolean {
   return BILDER[id]?.vorladen === 'bedarf';
 }

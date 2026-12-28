@@ -1,22 +1,54 @@
 {
   "$schema": "./schema.json",
   "id": "salome",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "auftraggeber",
   "name": "Salome",
   "anrede": "Apothekerin",
   "rolle": "Apothekerin in Heiligenbronn und Zuchtauftraggeberin",
   "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 45,
+    "wirkung": "ruhig und gepflegt, Mitte vierzig"
+  },
   "ort": "Heiligenbronn (Apotheke)",
   "auftritte": [
     "Briefe: Zuchtaufträge (wünscht sich einen ruhigen Hofdrachen für ihren Kräutergarten)"
   ],
   "kennungen": {
+    "stimme": "salome",
     "auftraggeber": "apothekerin"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "ruhig",
+      "bedacht",
+      "herzlich",
+      "geduldig"
+    ],
+    "staerken": [
+      "hört erst zu und rät dann"
+    ],
+    "eigenheiten": [
+      "spricht mit ihren Kräutern, wenn sie sich allein glaubt"
+    ],
+    "hintergrund": "Führt die Apotheke in Heiligenbronn und zieht ihre Heilpflanzen selbst im Garten hinter der Mauer. Nach Feierabend ist es dort sehr still.",
+    "drachenbezug": "Wünscht sich seit Jahren einen ruhigen Hofdrachen als Gesellschaft im Kräutergarten."
   },
   "sprache": {
     "register": "du",
     "ton": "ruhig, herzlich und bedacht",
+    "satzbau": "ruhige, kurze Sätze ohne Eile",
+    "wortschatz": [
+      "Kräutergarten",
+      "Apotheke",
+      "Gesellschaft",
+      "ruhig"
+    ],
     "brief": {
       "gruss": "Herzliche Grüße aus der Apotheke",
       "unterschrift": "Apothekerin Salome"
@@ -28,6 +60,13 @@
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "warmer, tiefer Mezzosopran",
+    "klang": "sanft und gleichmäßig",
+    "tempo": "gemächlich",
+    "spielweise": "gelassen, beruhigend",
+    "abgrenzung": "jünger und klarer als Kräuterfrau Gundula"
+  },
   "beziehungen": [
     {
       "zu": "anselm",
@@ -35,6 +74,7 @@
     }
   ],
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

@@ -1,22 +1,54 @@
 {
   "$schema": "./schema.json",
   "id": "gundula",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "auftraggeber",
   "name": "Gundula",
   "anrede": "Kräuterfrau",
   "rolle": "Kräuterfrau in Lindenau und Zuchtauftraggeberin",
   "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 68,
+    "wirkung": "alt und freundlich, Ende sechzig"
+  },
   "ort": "Lindenau",
   "auftritte": [
     "Briefe: Zuchtaufträge (sucht nach dem letzten Winter einen treuen Gefährten für ihren Hof)"
   ],
   "kennungen": {
+    "stimme": "gundula",
     "auftraggeber": "kraeuterfrau"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "warmherzig",
+      "schlicht",
+      "treu",
+      "etwas einsam"
+    ],
+    "staerken": [
+      "weiß gegen fast alles einen Tee"
+    ],
+    "eigenheiten": [
+      "stellt noch immer einen zweiten Becher auf den Tisch"
+    ],
+    "hintergrund": "Kräuterfrau mit einem kleinen Hof in Lindenau. Im letzten Winter hat sie ihren treuen Gefährten verloren, seitdem ist es dort zu still.",
+    "drachenbezug": "Sucht keinen Sieger, sondern einen Gefährten für alle Tage."
   },
   "sprache": {
     "register": "du",
     "ton": "warm, schlicht und herzlich",
+    "satzbau": "schlichte, warme Sätze",
+    "wortschatz": [
+      "Hof",
+      "Gefährte",
+      "Winter",
+      "treu"
+    ],
     "brief": {
       "gruss": "Herzliche Grüße aus Lindenau",
       "unterschrift": "Kräuterfrau Gundula"
@@ -28,6 +60,13 @@
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "warmer, rauer Alt",
+    "klang": "leise und nah",
+    "tempo": "langsam",
+    "spielweise": "schlicht, von Herzen, ein wenig wehmütig",
+    "abgrenzung": "tiefer und schlichter als Frau Hollerbusch"
+  },
   "beziehungen": [
     {
       "zu": "bode",
@@ -35,6 +74,7 @@
     }
   ],
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

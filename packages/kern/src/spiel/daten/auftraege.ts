@@ -4,6 +4,7 @@
  */
 import type { HornTyp, MusterTyp, RueckenTyp, SchwanzSpitze } from '../../aussehen.ts';
 import type { Geschlecht } from '../../genetik/typen.ts';
+import type { StimmeId } from './stimmen.ts';
 
 // ---------------------------------------------------------------- Parameter
 
@@ -120,6 +121,8 @@ export interface AuftraggeberDef {
   readonly ort: string;
   readonly anlass: string;
   readonly gruss: string;
+  /** Wer unterschreibt, liest den Brief auch vor (ADR 0059). */
+  readonly stimme: StimmeId;
 }
 
 export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
@@ -129,6 +132,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     ort: 'Schloss Falkenried',
     anlass: 'Für die kommende Herbstjagd auf unserem Gut suche ich einen wohlgeratenen Drachen.',
     gruss: 'Mit freundlichem Gruß aus Falkenried',
+    stimme: 'hildegard',
   },
   {
     id: 'baumeister',
@@ -136,6 +140,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     ort: 'Steinbach',
     anlass: 'Unsere Zunft möchte dem neuen Rathaus einen stattlichen Drachen als Wappentier schenken.',
     gruss: 'Beste Grüße aus der Bauhütte',
+    stimme: 'ruprecht',
   },
   {
     id: 'apothekerin',
@@ -143,6 +148,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     ort: 'Heiligenbronn',
     anlass: 'Seit Jahren wünsche ich mir einen ruhigen Hofdrachen, der mir im Kräutergarten Gesellschaft leistet.',
     gruss: 'Herzliche Grüße aus der Apotheke',
+    stimme: 'salome',
   },
   {
     id: 'wirt',
@@ -150,6 +156,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     ort: 'Gasthof zum Goldenen Krug',
     anlass: 'Für den Hof unseres Gasthofs suche ich einen Drachen, den unsere Gäste schon von weitem bewundern.',
     gruss: 'Mit herzlichem Gruß',
+    stimme: 'hannes',
   },
   {
     id: 'buergermeisterin',
@@ -157,6 +164,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     ort: 'Riedlingen',
     anlass: 'Die Gemeinde Riedlingen stiftet zur Kirchweih einen Drachen für den neuen Wachturm.',
     gruss: 'Freundliche Grüße aus Riedlingen',
+    stimme: 'berta',
   },
   {
     id: 'malermeister',
@@ -164,6 +172,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     ort: 'Kupfertal',
     anlass: 'Für meine Werkstatt suche ich einen Drachen mit ganz besonderem Aussehen.',
     gruss: 'Mit bunten Grüßen',
+    stimme: 'tobias',
   },
   {
     id: 'schmied',
@@ -171,6 +180,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     ort: 'Eisengrund',
     anlass: 'In meiner Schmiede ist immer Platz für einen kräftigen Drachen, der die Glut liebt.',
     gruss: 'Kräftige Grüße aus der Esse',
+    stimme: 'gunther',
   },
   {
     id: 'kraeuterfrau',
@@ -178,6 +188,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     ort: 'Lindenau',
     anlass: 'Auf meinem Hof fehlt seit dem letzten Winter ein treuer Gefährte mit dem rechten Aussehen.',
     gruss: 'Herzliche Grüße aus Lindenau',
+    stimme: 'gundula',
   },
 ] as const;
 
@@ -187,14 +198,16 @@ export interface DeckAnfragerDef {
   readonly gestuet: string;
   readonly ort: string;
   readonly gruss: string;
+  /** Wer unterschreibt, liest den Brief auch vor (ADR 0059). */
+  readonly stimme: StimmeId;
 }
 
 export const DECK_ANFRAGER: readonly DeckAnfragerDef[] = [
-  { id: 'birkengrund', name: 'Züchterin Alma', gestuet: 'Gestüt Birkengrund', ort: 'Birkengrund', gruss: 'Mit Züchtergruß' },
-  { id: 'tannenhang', name: 'Meister Dietrich', gestuet: 'Zwinger Tannenhang', ort: 'Tannenhang', gruss: 'Freundliche Grüße vom Tannenhang' },
-  { id: 'weiherhof', name: 'Frau Klara', gestuet: 'Weiherhof', ort: 'Mühlweiher', gruss: 'Herzliche Grüße vom Weiherhof' },
-  { id: 'steinhorst', name: 'Herr Lambert', gestuet: 'Gestüt Steinhorst', ort: 'Steinhorst', gruss: 'Mit bestem Gruß' },
-  { id: 'rosental', name: 'Züchterin Mechthild', gestuet: 'Drachenhof Rosental', ort: 'Rosental', gruss: 'Herzliche Grüße aus dem Rosental' },
+  { id: 'birkengrund', name: 'Züchterin Alma', gestuet: 'Gestüt Birkengrund', ort: 'Birkengrund', gruss: 'Mit Züchtergruß', stimme: 'alma' },
+  { id: 'tannenhang', name: 'Meister Dietrich', gestuet: 'Zwinger Tannenhang', ort: 'Tannenhang', gruss: 'Freundliche Grüße vom Tannenhang', stimme: 'dietrich' },
+  { id: 'weiherhof', name: 'Frau Klara', gestuet: 'Weiherhof', ort: 'Mühlweiher', gruss: 'Herzliche Grüße vom Weiherhof', stimme: 'klara' },
+  { id: 'steinhorst', name: 'Herr Lambert', gestuet: 'Gestüt Steinhorst', ort: 'Steinhorst', gruss: 'Mit bestem Gruß', stimme: 'lambert' },
+  { id: 'rosental', name: 'Züchterin Mechthild', gestuet: 'Drachenhof Rosental', ort: 'Rosental', gruss: 'Herzliche Grüße aus dem Rosental', stimme: 'mechthild' },
 ] as const;
 
 /** Ortsangabe mit passender Präposition („auf Gestüt Birkengrund“, „im Zwinger Tannenhang“, „auf dem Weiherhof“). */

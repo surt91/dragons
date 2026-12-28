@@ -75,9 +75,9 @@ export const sprichEinladung = (anfang: string, hoehepunkt: string, schluss: str
 export const sprichEhreneinladung = (): Sprechtext[] => sagt('erzaehler', EHRENGAST.brief.text);
 
 export const sprichAuftrag = (k: AuftraggeberDef): Sprechtext[] => [
-  ...sagt('erzaehler', AUFTRAG_TEXTE.einleitung.replace('{anlass}', k.anlass), B.auftragWunsch), gruss('erzaehler', k.gruss, k.name),
+  ...sagt(k.stimme, AUFTRAG_TEXTE.einleitung.replace('{anlass}', k.anlass), B.auftragWunsch), gruss(k.stimme, k.gruss, k.name),
 ];
-export const sprichDeckanfrage = (a: DeckAnfragerDef): Sprechtext[] => [...sagt('erzaehler', AUFTRAG_TEXTE.deckText), gruss('erzaehler', a.gruss, a.name)];
+export const sprichDeckanfrage = (a: DeckAnfragerDef): Sprechtext[] => [...sagt(a.stimme, AUFTRAG_TEXTE.deckText), gruss(a.stimme, a.gruss, a.name)];
 
 /** Brief der Kundschafterin; `zugabe` ist der Zusatz einer glänzenden Rückkehr. */
 export const sprichExpedition = (text: string, zugabe = ''): Sprechtext[] => [

@@ -91,6 +91,7 @@
  * - `kraemer`: der Stand `ausgebaut` mit gekaufter Ausrüstung und einer Portion von dem, was Krämer Kaspar sucht (ADR 0055)
  */
 import {
+  AUFTRAGGEBER, DECK_ANFRAGER, aufnahmen, beiGestuet, sprichAuftrag, sprichDeckanfrage,
   LEBEN, WOCHEN_JE_JAHR,
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, rivaleVon, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
@@ -1192,23 +1193,26 @@ function auftraegeDemo(): Demo {
   const passend = drachen[0]!;
   const maennchen = drachen.find((d) => d.geschlecht === 'maennlich' && istZuchtreif(d, s.woche)) ?? passend;
   const st = auftraegeVon(s);
+  const graefin = AUFTRAGGEBER.find((a) => a.id === 'graefin')!;
+  const baumeister = AUFTRAGGEBER.find((a) => a.id === 'baumeister')!;
+  const alma = DECK_ANFRAGER.find((a) => a.id === 'birkengrund')!;
   const briefAng = `B${s.woche}-A1`;
   const briefOff = `B${s.woche}-A2`;
   const briefDeck = `B${s.woche}-DK1`;
   const angenommen: Lieferauftrag = {
-    id: 'A101', briefId: briefAng, kunde: 'Gräfin Hildegard von Falkenried', ort: 'Schloss Falkenried',
+    id: 'A101', briefId: briefAng, kunde: graefin.name, ort: graefin.ort,
     drachenArt: null, wuensche: [{ art: 'geschlecht', wert: passend.geschlecht }],
     lohn: { gold: 160, ruf: 3, dreingabe: { art: 'deckrecht' } },
     gestelltWoche: Math.max(0, s.woche - 2), angebotBisWoche: s.woche + 4, fristWoche: s.woche + 16, status: 'angenommen',
   };
   const offen: Lieferauftrag = {
-    id: 'A102', briefId: briefOff, kunde: 'Baumeister Konrad', ort: 'Steinbach',
+    id: 'A102', briefId: briefOff, kunde: baumeister.name, ort: baumeister.ort,
     drachenArt: 'glutdrache', wuensche: [{ art: 'farbe', wert: 'rot' }],
     lohn: { gold: 180, ruf: 3, dreingabe: { art: 'ei', spielArt: 'glutdrache' } },
     gestelltWoche: s.woche, angebotBisWoche: s.woche + 6, fristWoche: s.woche + 20, status: 'offen',
   };
   const deck: Deckanfrage = {
-    id: 'DK101', briefId: briefDeck, anfrager: 'Züchterin Alma', gestuet: 'Gestüt Birkengrund',
+    id: 'DK101', briefId: briefDeck, anfrager: alma.name, gestuet: alma.gestuet,
     drachenId: maennchen.id, gebuehr: 120, gestelltWoche: s.woche, angebotBisWoche: s.woche + 3, status: 'offen',
   };
   s = {
@@ -1218,17 +1222,18 @@ function auftraegeDemo(): Demo {
       {
         id: briefAng, woche: angenommen.gestelltWoche, ton: 'alltag', absender: `${angenommen.kunde} (${angenommen.ort})`,
         betreff: `Lieferauftrag von ${angenommen.kunde}`, art: 'auftrag', gelesen: true, auftragId: angenommen.id,
-        text: 'Für die kommende Herbstjagd auf unserem Gut suche ich einen wohlgeratenen Drachen.\n\nMit freundlichem Gruß aus Falkenried\nGräfin Hildegard von Falkenried',
+        text: `${graefin.anlass}\n\n${graefin.gruss}\n${graefin.name}`, aufnahmen: aufnahmen(sprichAuftrag(graefin)),
       },
       {
         id: briefOff, woche: s.woche, ton: 'alltag', absender: `${offen.kunde} (${offen.ort})`,
         betreff: `Lieferauftrag von ${offen.kunde}`, art: 'auftrag', gelesen: false, auftragId: offen.id,
-        text: 'Unsere Zunft möchte dem neuen Ratshaus einen stattlichen Drachen als Wappentier schenken.\n\nBeste Grüße aus der Bauhütte\nBaumeister Konrad',
+        text: `${baumeister.anlass}\n\n${baumeister.gruss}\n${baumeister.name}`, aufnahmen: aufnahmen(sprichAuftrag(baumeister)),
       },
       {
         id: briefDeck, woche: s.woche, ton: 'alltag', absender: `${deck.anfrager} (${deck.gestuet})`,
         betreff: `Deckanfrage für ${maennchen.rufname}`, art: 'deckanfrage', gelesen: false, drachenId: maennchen.id, deckanfrageId: deck.id,
-        text: `Dein ${maennchen.rufname} hat sich in der Gegend einen Namen gemacht. Dürften wir ihn für eine Woche auf dem ${deck.gestuet} zum Decken ausleihen?\n\nAls Deckgebühr bieten wir ${deck.gebuehr} Gold.\n\nMit Züchtergruß\nZüchterin Alma, Gestüt Birkengrund`,
+        text: `Dein ${maennchen.rufname} hat sich in der Gegend einen Namen gemacht. Dürften wir ihn für eine Woche ${beiGestuet(alma.gestuet)} zum Decken ausleihen?\n\nAls Deckgebühr bieten wir ${deck.gebuehr} Gold.\n\n${alma.gruss}\n${alma.name}, ${alma.gestuet}`,
+        aufnahmen: aufnahmen(sprichDeckanfrage(alma)),
       },
     ],
     auftraege: {

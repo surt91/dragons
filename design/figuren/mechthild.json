@@ -1,31 +1,74 @@
 {
   "$schema": "./schema.json",
   "id": "mechthild",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "tauschzuechter",
   "name": "Mechthild",
   "anrede": "Züchterin",
   "rolle": "Züchterin vom Drachenhof Rosental (Deckanfragen)",
   "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 52,
+    "wirkung": "lebendig und warm, Anfang fünfzig"
+  },
   "ort": "Drachenhof Rosental (Rosental)",
   "auftritte": [
     "Briefe: Deckanfragen für eigene Männchen des Spielers"
   ],
   "kennungen": {
+    "stimme": "mechthild",
     "deckAnfrager": "rosental"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "herzlich",
+      "begeistert",
+      "erfahren",
+      "kollegial"
+    ],
+    "staerken": [
+      "kennt die Ahnen ihrer Drachen auswendig"
+    ],
+    "eigenheiten": [
+      "benennt ihre Rosen nach Drachen"
+    ],
+    "hintergrund": "Züchterin auf dem Drachenhof Rosental. Seit vielen Jahren freut sie sich auf jeden Frühling, als wäre es der erste.",
+    "drachenbezug": "Liebt vor allem die Jungtiere und spricht gern mit anderen über gelungene Würfe."
   },
   "sprache": {
     "register": "du",
     "ton": "herzlich und züchterisch-kollegial",
+    "satzbau": "warme, begeisterte Sätze",
+    "wortschatz": [
+      "Rosental",
+      "Frühling",
+      "Zucht",
+      "Nachwuchs"
+    ],
     "brief": {
       "gruss": "Herzliche Grüße aus dem Rosental",
       "unterschrift": "Züchterin Mechthild"
     },
+    "musterzitate": [
+      "Dürften wir ihn für eine Woche auf unserem Hof zum Decken ausleihen?"
+    ],
     "stilgrenzen": [
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "melodischer Alt",
+    "klang": "strahlend und warm",
+    "tempo": "fließend",
+    "spielweise": "begeistert, von Herzen",
+    "abgrenzung": "wärmer und schwungvoller als Züchterin Alma"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

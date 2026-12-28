@@ -220,5 +220,83 @@
     "text": "Dürfen wir mal gucken? Bitte! Wir sind auch ganz leise. In der Schule hab ich einen Drachen gemalt, mit richtig großen Flügeln. Aber Till sagt, die sind in echt viel größer. Stimmt das?",
     "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 1, "beschreibung": "A German village girl, nine years old, clear natural child voice, curious and lively, medium pace, not shrill, native German speaker." },
     "gewaehlt": "vom Auftraggeber 2026-12-28, blind aus vier Entwürfen (Entwurf 1)"
+  },
+  "hildegard": {
+    "figur": "Gräfin Hildegard von Falkenried", "spielweise": "lebhaft, wohlerzogen, selbstbewusst",
+    "text": "Der Wald liegt still, und die Hunde schlafen noch. Um diese Stunde reite ich am liebsten aus. Kommst du mit? Dann nimm den grauen Mantel, es wird kühl am Weiher.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 3, "beschreibung": "A German noblewoman who loves hunting, forty-eight years old, clear firm alto, lively and well-bred, brisk pace, speaking calmly, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 3), Auswahl vom Auftraggeber überlassen"
+  },
+  "ruprecht": {
+    "figur": "Baumeister Ruprecht", "spielweise": "ruhig, stolz auf sein Handwerk",
+    "text": "Schau dir diesen Bogen an. Kein Mörtel, nur Steine, und er hält seit hundert Jahren. Was sagst du dazu? Gut gemessen ist halb gebaut, das war schon immer so.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 1, "beschreibung": "A German master builder, fifty years old, solid resonant bass-baritone, proud of his craft, steady measured pace, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 1), Auswahl vom Auftraggeber überlassen"
+  },
+  "salome": {
+    "figur": "Apothekerin Salome", "spielweise": "gelassen, beruhigend",
+    "text": "Drei Tropfen, nicht mehr. Dann warten wir, bis der Tee gezogen hat. Riechst du den Lavendel? Er kommt aus meinem Garten, gleich hinter der Mauer.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 3, "beschreibung": "A serene German herbalist and apothecary, woman around forty-five, warm low mezzo, soothing, even pace, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 3), Auswahl vom Auftraggeber überlassen"
+  },
+  "hannes": {
+    "figur": "Wirt Hannes", "spielweise": "gesprächig, einladend, ohne zu rufen",
+    "text": "Komm herein, setz dich, der Ofen ist warm. Was darf es sein? Heute gibt es Linsensuppe und frisches Brot. Und wer zuletzt geht, der löscht das Licht.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 2, "beschreibung": "A friendly German tavern host, man of forty-four, warm slightly husky tenor-baritone, chatty and welcoming, lively rhythm, speaking not shouting, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 2), Auswahl vom Auftraggeber überlassen"
+  },
+  "berta": {
+    "figur": "Bürgermeisterin Berta", "spielweise": "freundlich, geordnet, deutlich",
+    "text": "Zuerst der Brunnen, dann die Brücke, und danach reden wir über das Fest. Hat noch jemand eine Frage? Gut. Dann schreibe ich es so ins Gemeindebuch.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 1, "beschreibung": "A German village mayor, woman around fifty, bright firm mezzo, friendly and organised, clear public speaking, medium pace, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 1), Auswahl vom Auftraggeber überlassen"
+  },
+  "tobias": {
+    "figur": "Malermeister Tobias", "spielweise": "lächelnd, fantasievoll",
+    "text": "Siehst du das Blau dort im Schatten? Eben war es noch grau. Man muss nur lange genug hinsehen. Ich nehme Ocker, einen Hauch Rot, und schon lebt die Wand.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 3, "beschreibung": "A German painter craftsman, thirty-five years old, smiling airy tenor voice, imaginative, relaxed rhythm, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 3), Auswahl vom Auftraggeber überlassen"
+  },
+  "gunther": {
+    "figur": "Schmied Gunther", "spielweise": "direkt, herzlich, schwer betont",
+    "text": "Das Eisen sagt dir, wann es so weit ist. Rot reicht nicht. Gelb muss es sein. Siehst du? Jetzt. Drei Schläge, mehr braucht es nicht.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 2, "beschreibung": "A strong German smith, man around fifty, gravelly low voice, direct and hearty, heavy emphasis, slow pace, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 2), Auswahl vom Auftraggeber überlassen"
+  },
+  "gundula": {
+    "figur": "Kräuterfrau Gundula", "spielweise": "schlicht, von Herzen, ein wenig wehmütig",
+    "text": "Der Holunder blüht, da kommt bald Regen. Magst du einen Becher Tee? Ich habe Salbei getrocknet und Honig dazu. Früher saß der alte Hund hier neben mir.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 1, "beschreibung": "A German herb woman, sixty-eight years old, warm husky alto, simple and heartfelt, slow pace, a little wistful, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 1), Auswahl vom Auftraggeber überlassen"
+  },
+  "alma": {
+    "figur": "Züchterin Alma", "spielweise": "praktisch, offen",
+    "text": "Die Stute steht gut im Futter, die Papiere sind in Ordnung. Mehr will ich gar nicht wissen. Und bei dir? Habt ihr das Heu schon trocken drin?",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 2, "beschreibung": "A German stable manager, woman of thirty-six, fresh firm mezzo, practical and open, brisk pace, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 2), Auswahl vom Auftraggeber überlassen"
+  },
+  "dietrich": {
+    "figur": "Meister Dietrich", "spielweise": "kollegial, bedächtig",
+    "text": "Den Zaun habe ich selbst gesetzt, Pfahl für Pfahl. Der steht noch, wenn wir beide alt sind. Willst du ihn sehen? Dann zieh feste Stiefel an.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 2, "beschreibung": "A German kennel master from the forest hills, man of sixty, nasal warm tenor-baritone, companionable, deliberate, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 2), Auswahl vom Auftraggeber überlassen"
+  },
+  "klara": {
+    "figur": "Frau Klara", "spielweise": "herzlich, etwas außer Atem",
+    "text": "Ach, da bist du ja. Ich habe gerade Kuchen aus dem Ofen geholt. Nimmst du ein Stück mit für den Weg? Die Enten auf dem Weiher schauen schon ganz neidisch.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 3, "beschreibung": "A motherly German woman, sixty years old, round soft voice, hearty and a bit breathless, cheerful, unhurried, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 3), Auswahl vom Auftraggeber überlassen"
+  },
+  "lambert": {
+    "figur": "Herr Lambert", "spielweise": "höflich, knapp",
+    "text": "Guten Tag. Ich halte mich kurz. Die Unterlagen liegen bei, der Termin steht. Passt es dir am Donnerstag? Sehr gut. Dann ist alles gesagt.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 3, "beschreibung": "A German gentleman of few words, fifty-five years old, dark velvety low voice, polite, crisp short phrases, low pitch, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 3), Auswahl vom Auftraggeber überlassen"
+  },
+  "mechthild": {
+    "figur": "Züchterin Mechthild", "spielweise": "begeistert, von Herzen",
+    "text": "Weißt du, was ich an diesem Beruf liebe? Jeden Frühling fängt alles neu an. Die Rosen, die Nester, die kleinen Drachen. Man wird nie fertig damit.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 2, "beschreibung": "A German rose gardener and breeder, woman of fifty-two, glowing melodious alto, enthusiastic, heartfelt, flowing, native German speaker." },
+    "gewaehlt": "vom Agenten 2026-12-28 nach Messwerten aus drei Entwürfen (Entwurf 2), Auswahl vom Auftraggeber überlassen"
   }
 }

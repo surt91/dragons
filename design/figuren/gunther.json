@@ -1,22 +1,54 @@
 {
   "$schema": "./schema.json",
   "id": "gunther",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "auftraggeber",
   "name": "Gunther",
   "anrede": "Schmied",
   "rolle": "Schmied in Eisengrund und Zuchtauftraggeber",
   "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 50,
+    "wirkung": "kräftig und rußig, um die fünfzig"
+  },
   "ort": "Eisengrund (Schmiede)",
   "auftritte": [
     "Briefe: Zuchtaufträge (sucht einen kräftigen, glutliebenden Drachen für seine Schmiede)"
   ],
   "kennungen": {
+    "stimme": "gunther",
     "auftraggeber": "schmied"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "kräftig",
+      "direkt",
+      "handfest",
+      "gutherzig"
+    ],
+    "staerken": [
+      "hört am Klang, ob das Eisen gelungen ist"
+    ],
+    "eigenheiten": [
+      "macht nicht viele Worte"
+    ],
+    "hintergrund": "Schmied in Eisengrund. Seine Esse geht selten aus, und in der Werkstatt ist Platz für ein großes Tier.",
+    "drachenbezug": "Mag kräftige Drachen, die die Glut lieben und den Lärm der Schmiede nicht scheuen."
   },
   "sprache": {
     "register": "du",
     "ton": "kräftig, direkt und handfest",
+    "satzbau": "kurze, handfeste Sätze",
+    "wortschatz": [
+      "Schmiede",
+      "Esse",
+      "Glut",
+      "kräftig"
+    ],
     "brief": {
       "gruss": "Kräftige Grüße aus der Esse",
       "unterschrift": "Schmied Gunther"
@@ -28,7 +60,15 @@
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "tiefe, raue Männerstimme",
+    "klang": "kernig",
+    "tempo": "langsam",
+    "spielweise": "direkt, herzlich, schwer betont",
+    "abgrenzung": "tiefer und rauer als Baumeister Ruprecht"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

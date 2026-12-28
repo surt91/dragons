@@ -14,9 +14,12 @@
  * kleine nicht. Sie laden über das Vorladen nach Bedarf; eingebettet lagen sie alle beim Start im Hauptchunk
  * (Leistungsmessung K8, 2026-12-07: 138 Bilder, 316 kB Base64). Ebenso die Sprachaufnahmen (`src/stimmen/`).
  *
+ * `ohneEntwicklerhilfen`: Der Modus `release` baut die veröffentlichte Fassung (src/lib/entwicklerhilfen.ts). Steckt darin
+ * doch einer der `ENTWICKLERTEILE`, bricht der Build ab.
+ *
  * `VITE_SPIELVERSION`: die Versionsnummer aus package.json, ihrer einzigen Stelle (ADR 0057); das Menü zeigt sie.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { type Plugin, defineConfig } from 'vite';
@@ -45,11 +48,29 @@ function dateigroessen(): Plugin {
   };
 }
 
+const ENTWICKLERTEILE = ['src/lib/demo.ts', 'src/lib/grafikprobe.ts', 'src/seiten/Minispiele.svelte', 'src/buehne/Editor.svelte'].map(pfad);
+
+function ohneEntwicklerhilfen(): Plugin {
+  return {
+    name: 'drachen-ohne-entwicklerhilfen',
+    apply: (_, { command, mode }) => command === 'build' && mode === 'release',
+    buildStart() {
+      const fehlt = ENTWICKLERTEILE.filter((d) => !existsSync(d));
+      if (fehlt.length > 0) this.error(`Umbenannt? Diese Entwicklerteile gibt es nicht mehr: ${fehlt.join(', ')}`);
+    },
+    generateBundle(_, bundle) {
+      const dabei = Object.values(bundle).flatMap((d) => (d.type === 'chunk' ? Object.keys(d.modules) : []))
+        .filter((m) => ENTWICKLERTEILE.includes(m.split('?')[0]!));
+      if (dabei.length > 0) this.error(`Gehört nicht in die veröffentlichte Fassung: ${dabei.join(', ')}`);
+    },
+  };
+}
+
 export default defineConfig({
   root: pfad('.'),
   base: './',
   define: { 'import.meta.env.VITE_SPIELVERSION': JSON.stringify(version) },
-  plugins: [svelte(), dateigroessen()],
+  plugins: [svelte(), dateigroessen(), ohneEntwicklerhilfen()],
   build: {
     outDir: pfad('dist'),
     emptyOutDir: true,

@@ -18,7 +18,8 @@ Bis 1.0 geht alles direkt auf `main`. Sobald Spieler das Spiel über GitHub Page
    - Minor: neue Funktionen, alte Spielstände laden weiter.
    - Major: ein Umbruch, etwa wenn alte Spielstände nicht mehr laden.
 5. **Die Release-Action** (`release.yml`) prüft bei jedem Merge auf `main` Nummer, Typen, Tests, Build und Rauchtest, veröffentlicht auf GitHub Pages und legt danach Tag und GitHub-Release mit den Änderungen an. Ist die Nummer nicht höher als das letzte Release, bricht sie ab; der Pull-Request zeigt das schon vorher.
-6. **Die Abschlussprüfung** mit Grafikkarte, auch in Firefox, läuft vor dem Release-Pull-Request lokal auf `develop`.
+6. **Veröffentlicht wird eine eigene Fassung ohne Entwicklerhilfen** (`build:release`; Auftraggeber 2026-12-28): keine Vorführstände, keine Entwicklerseite. Der gewöhnliche Build behält sie, weil Rauchtest und Abschlussprüfung sie brauchen.
+7. **Die Abschlussprüfung** mit Grafikkarte, auch in Firefox, läuft vor dem Release-Pull-Request lokal auf `develop`.
 
 ## Ein Release machen
 

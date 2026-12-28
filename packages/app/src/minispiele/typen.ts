@@ -12,6 +12,7 @@ import { ASSISTENZ_P, type Aussehen, type Ausfuehrung, type Jahreszeit, type Pla
 
 export { type Leistungswerte, P_SAUBER, auf01, wert } from '@drachen/kern';
 import type { Leistungswerte } from '@drachen/kern';
+import { ENTWICKLERHILFEN } from '../lib/entwicklerhilfen.ts';
 
 interface MinispielEingabe {
   aussehen: Aussehen;
@@ -80,11 +81,11 @@ export interface ZielProbe extends ProbenZiel {
   readonly mass: ProbenMass;
 }
 
-/** Simulierte Spielstärke im Testmodus. */
+/** Simulierte Spielstärke im Testmodus (`test=gut` in der Adresse); die veröffentlichte Fassung kennt ihn nicht. */
 export type Testmodus = Spielstaerke;
 
 export function istTestmodus(x: unknown): x is Testmodus {
-  return typeof x === 'string' && (SPIELSTAERKEN as readonly string[]).includes(x);
+  return ENTWICKLERHILFEN && typeof x === 'string' && (SPIELSTAERKEN as readonly string[]).includes(x);
 }
 
 export function assistenzErgebnis(): MinispielErgebnis {

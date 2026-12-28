@@ -24,6 +24,7 @@ import { browserAblage } from './platz-ablage.ts';
 import { ERSTER_PLATZ, type PlatzId, platzSchluessel } from './platz-schluessel.ts';
 import { neuLadenImHof } from './routen.ts';
 import type { DemoName } from './demo.ts';
+import { ENTWICKLERHILFEN, entwicklerteile } from './entwicklerhilfen.ts';
 import { bitteUmDauerspeicher } from './dauerspeicher.ts';
 import { type SicherungsAnlass, alsSicherung, sichere, sichereMitFrist } from './sicherungen.ts';
 import { TAB_SCHLUESSEL, Tabwache } from './tabwache.ts';
@@ -44,9 +45,9 @@ function adressParameter(): URLSearchParams {
   return params;
 }
 
-/** Rohwert von `demo` aus der Adresse (vor oder hinter dem Hash); Prüfung gegen `DEMO_NAMEN` erst im nachgeladenen `demo.ts`. */
+/** Rohwert von `demo` aus der Adresse (vor oder hinter dem Hash); Prüfung gegen `DEMO_NAMEN` erst im nachgeladenen `demo.ts`. Die veröffentlichte Fassung kennt ihn nicht. */
 function demoParamAusAdresse(): string | null {
-  return adressParameter().get('demo') || null;
+  return ENTWICKLERHILFEN ? adressParameter().get('demo') || null : null;
 }
 
 /** `?seed=<n>`: fester Seed für ein neues Spiel ohne gespeicherten Stand (Durchspieltest: Ablauf hängt am Seed, nicht am Zufall). */
@@ -153,8 +154,8 @@ class Spiel {
       await this.findeRuhende();
       return;
     }
-    if (this.demoParam) {
-      const { DEMOS, istDemo, mitAdresse } = await import('./demo.ts');
+    if (entwicklerteile && this.demoParam) {
+      const { DEMOS, istDemo, mitAdresse } = await entwicklerteile.demo();
       if (istDemo(this.demoParam)) {
         const d = DEMOS[this.demoParam]();
         this._demo = this.demoParam;

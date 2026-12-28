@@ -29,6 +29,7 @@
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
   import { BUEHNE } from '../raeume/typen.ts';
   import { begrenzeBlick as begrenzen, blickFuer as blickFuerSicht, blickGrenzen, randRichtung as randRichtungSicht, reserveSeiten, wandert } from '../lib/komponenten/buehnenpassung.ts';
+  import { entwicklerteile } from '../lib/entwicklerhilfen.ts';
   import type { Aktion, RaumId } from '../lib/fenster.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
@@ -682,9 +683,9 @@
 
   </div>
 
-  {#if editor && oneditor}
+  {#if entwicklerteile && editor && oneditor}
     <!-- Editor (nur Entwicklung): erst bei Bedarf geladen -->
-    {#await import('./Editor.svelte') then m}<m.default variante={szene.variante} {blick} breite={szene.breite} {begrenzungen} onaenderung={oneditor} />{/await}
+    {#await entwicklerteile.editor() then m}<m.default variante={szene.variante} {blick} breite={szene.breite} {begrenzungen} onaenderung={oneditor} />{/await}
   {/if}
 
   <div class="licht {licht.art}" style:--lx="{(licht.x ?? 0.15) * 100}%" style:--ly="{(licht.y ?? 0) * 100}%" aria-hidden="true"></div>

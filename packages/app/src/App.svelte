@@ -29,6 +29,7 @@
   import { type Aktion, type FensterAuftrag, type RaumId, fensterAusText, wegklickbar } from './lib/fenster.ts';
   import { navigation, raumDerRoute } from './lib/navigation.svelte.ts';
   import { oberflaeche } from './lib/oberflaeche.svelte.ts';
+  import { ENTWICKLERHILFEN, entwicklerteile } from './lib/entwicklerhilfen.ts';
   import { spiel } from './lib/spiel.svelte.ts';
   import { einstellungen } from './lib/einstellungen.svelte.ts';
   import { klang } from './lib/klang.ts';
@@ -39,11 +40,10 @@
   const raum = $derived<RaumId | null>(raumDerRoute(route));
   const abfrage = $derived({ ...Object.fromEntries(new URLSearchParams(location.search)), ...route.abfrage });
 
-  // Editor (nur Entwicklung): bearbeitete Varianten ersetzen die aus den Raumdaten
-  const editorErlaubt = import.meta.env.DEV;
+  // Editor (Entwicklerhilfe): bearbeitete Varianten ersetzen die aus den Raumdaten
   let editorVarianten = $state.raw<Record<string, Variante>>({});
   $effect(() => {
-    oberflaeche.editor = editorErlaubt && 'editor' in abfrage;
+    oberflaeche.editor = ENTWICKLERHILFEN && 'editor' in abfrage;
   });
 
   const szene = $derived.by(() => {
@@ -193,11 +193,11 @@
     </main>
     <Leiste {szene} {zurueck} />
   </div>
-{:else}
+{:else if entwicklerteile}
   <main class="entwicklerseite">
     <p><a href="#/hof">◄ Zurück zum Gestüt</a></p>
     <!-- Entwicklerseite: erst bei Bedarf geladen (eigener Bundle-Teil) -->
-    {#await import('./seiten/Minispiele.svelte') then m}<m.default abfrage={route.abfrage} />{/await}
+    {#await entwicklerteile.minispiele() then m}<m.default abfrage={route.abfrage} />{/await}
   </main>
 {/if}
 

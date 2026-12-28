@@ -5,6 +5,7 @@
  * Abfrageparameter hinter dem Hash dienen Aufnahmen, Tests und der Entwicklerseite der Minispiele
  * (z. B. `#/bruthaus?fenster=ei:D5`). Der reaktive Zustand liegt in navigation.svelte.ts.
  */
+import { ENTWICKLERHILFEN } from './entwicklerhilfen.ts';
 import { type RaumId, istRaum } from './fenster.ts';
 
 /** Ziele: die Räume und die Entwicklerseite der Minispiele. */
@@ -28,8 +29,9 @@ export function raumDerRoute(route: Route): RaumId | null {
   return route.ziel === 'minispiele' ? null : (route.ziel ?? START_RAUM);
 }
 
+/** Die Entwicklerseite ist in der veröffentlichten Fassung ein unbekannter Pfad. */
 export function istZiel(id: string): id is Ziel {
-  return id === 'minispiele' || istRaum(id);
+  return (ENTWICKLERHILFEN && id === 'minispiele') || istRaum(id);
 }
 
 /** Zerlegt einen Hash wie `#/box/D3?fenster=steckbrief:D3` (rein, testbar). */

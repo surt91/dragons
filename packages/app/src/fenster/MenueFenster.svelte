@@ -20,6 +20,7 @@
   import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
   import { ladePortraets } from '../lib/bildserver.ts';
   import { einstellungen } from '../lib/einstellungen.svelte.ts';
+  import { ENTWICKLERHILFEN } from '../lib/entwicklerhilfen.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { tutorial } from '../lib/tutorial.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -219,7 +220,7 @@
         <dt><kbd>M</kbd> / <kbd>P</kbd></dt><dd>Menü / Post</dd>
       </dl>
     </div>
-    {#if import.meta.env.DEV}<p class="klein leise">Entwicklung: <a href="#/minispiele">Minispiele ausprobieren</a> · Editor der Bühne mit <code>?editor</code> hinter der Raumadresse.</p>{/if}
+    {#if ENTWICKLERHILFEN}<p class="klein leise">Entwicklung: <a href="#/minispiele">Minispiele ausprobieren</a> · Editor der Bühne mit <code>?editor</code> hinter der Raumadresse.</p>{/if}
   {/if}
   {#snippet fuss()}<span class="klein leise" data-version={version}>Version {version}</span><button class="knopf leise" type="button" onclick={schliessen}>Weiterspielen</button>{/snippet}
 </Fenster>

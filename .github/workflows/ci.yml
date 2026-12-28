@@ -50,8 +50,9 @@ jobs:
       - name: Tests
         run: npx vitest run --testTimeout 60000
 
-      - name: Build der App
-        run: npm run -w packages/app build
+      # Die Fassung ohne Entwicklerhilfen, wie sie veröffentlicht wird; den gewöhnlichen Build prüft der Rauchtest
+      - name: Build der veröffentlichten Fassung
+        run: npm run -w packages/app build:release
 
       # Nur für ein Release (release.yml)
       - name: Build für GitHub Pages bereitlegen

@@ -7,6 +7,7 @@ import './stil/spiel.css';
 import './stil/ladebildschirm.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
+import { entwicklerteile } from './lib/entwicklerhilfen.ts';
 import { einstellungenVerbinden } from './lib/einstellungen.svelte.ts';
 import { atelier } from './lib/atelier.svelte.ts';
 import { atelierDeko } from './lib/atelier-deko.svelte.ts';
@@ -20,7 +21,7 @@ import { ladeErsteStufe, nachDemStart, vorladeplan } from './lib/vorladen/laden.
 const startUeberwachungBeenden = ueberwacheStart();
 
 // Nur Entwicklung und Prüfungen: Verlust des WebGL-Kontexts auslösen (nachgeladen, App-Regel 9)
-if (new URLSearchParams(location.search).has('grafikprobe')) void import('./lib/grafikprobe.ts');
+if (new URLSearchParams(location.search).has('grafikprobe')) void entwicklerteile?.grafikprobe();
 
 async function starte(): Promise<ReturnType<typeof mount> | undefined> {
   try {

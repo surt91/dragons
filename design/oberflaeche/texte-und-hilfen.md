@@ -85,7 +85,7 @@ Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme 
 - **Die neun Halter (`daten/zucht.ts`):** jeder mit eigenem Schlupf-Akzent, Erfolgs-Akzent und Briefgruß passend zu Beruf und Ort (Kräutergarten, Imkerei, Schmiede, Pfarrgarten, Hof Moosgrund, Salzhafen, Schloss Rosenhag, Schule Birkenried, Post Wegscheid).
 - **Kundschafterin Merle (`daten/expeditionen.ts`):** trocken-praktisch, scharfblickend, besonnen gegenüber Wetter und Gefahren.
 - **Odila vom Bergsee & Autor des Abenteuerbuchs:** Odila ruhig, chronistisch, mit Blick für alte Geschichten; der Buchautor schreibt knappe Vermutungen in der Ich-Form, keine Spielhinweise.
-- **Personal & Stadtfiguren (`PersonFenster`, Stadt-Fenster, Atelier):** jedes Mitglied des Personals (alle elf Angestellten), Drachenhändlerin Rieke, Krämer Kaspar, Meister Zahnrad, Vermittlerin Agathe, Frau Siegelmann und Malerin Flora sprechen in je drei eigenen, kurzen Sätzen im „du“-Ton, die sich abwechseln (`lib/sprueche.ts` in der App).
+- **Personal & Stadtfiguren (`PersonFenster`, Stadt-Fenster, Atelier):** jedes Mitglied des Personals (alle elf Angestellten), Drachenhändlerin Rieke, Krämer Kaspar, Meister Zahnrad, Vermittlerin Agathe, Frau Siegelmann und Malerin Flora sprechen in je drei bis fünf eigenen, deutlich verschiedenen kurzen Sätzen im „du“-Ton; der Zufall wählt, nie zweimal hintereinander denselben (`lib/sprueche.ts` in der App).
 
 ## Erklärungen bei Bedarf: das Info-Zeichen
 

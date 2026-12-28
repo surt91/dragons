@@ -34,7 +34,7 @@ Wünsche in die Beschreibung übersetzen, zum Beispiel:
 ## Texte aufnehmen
 
 1. **Texte des Spiels kommen aus den Spieldaten.** Vor neuen Aufnahmen bei neuen Figuren oder größeren Textänderungen zuerst die betroffenen Texte zusammen mit `design/figuren/<id>.json` einem Prüfunteragenten auf Konsistenz, Verständlichkeit und Stil vorlegen (`design/oberflaeche/texte-und-hilfen.md`). `auftrag.ts` sammelt danach, was noch keine Aufnahme hat, samt Sprechfassung (aus dem Namen wird „dein Drache“, die Anrede entfällt); Befehle in der README, Abschnitt „Ein Text hat sich geändert“. Klingt die Sprechfassung schief, den Platzhalter beugen (`{name|deinem Drachen}`), nicht den Auftrag von Hand ändern.
-2. **Neuer Spruch oder neues Personal:** Sätze in `packages/app/src/lib/sprueche.ts` eintragen, je Figur mindestens drei.
+2. **Neuer Spruch oder neues Personal:** Sätze in `packages/app/src/lib/sprueche.ts` eintragen, je Figur drei bis fünf deutlich verschiedene.
 3. **Wichtige Sätze in drei Fassungen** (Seeds 1 bis 3). Fassungen mit Wortfehlern fallen weg, sofern sich nicht nur die Spracherkennung verhört, ebenso alle mit „ENDE ABGESCHNITTEN“.
 4. **Lange Texte am Stück sprechen,** nicht Satz für Satz, damit Stimme und Satzmelodie zusammenhängen.
 5. **Rohaufnahmen bleiben außerhalb von Git** in `input/stimmen-<datum>/` und werden nicht gelöscht.

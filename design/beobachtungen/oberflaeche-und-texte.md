@@ -43,4 +43,12 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 | Was in der Statuszeile nur beim Überfahren steht, sieht ein Finger nicht; dafür gibt es das Auge (alle Hotspots) | ADR 0064, 2026-12-28 | beobachten | im Spieltest fragen, ob jemand etwas nicht gefunden hat |
 | Zwei Spieler im Echtzeit-Kampf an einem Tablet: zwei Finger zugleich wirken (Test), ob beide bequem daran Platz haben, ist offen | ADR 0064, 2026-12-28 | offen | auf dem Gerät zu zweit spielen |
 | Große Schrift bei 1024 × 680: alles erreichbar, aber viel Scrollen, weil die Leiste zwei Zeilen braucht; lange Drachennamen sind im Bänderkampf gekürzt | Durchsicht aller Fenster, 2026-12-28 | beobachten | Leiste auch dort einzeilig (Zeichen ohne Namen), falls es stört |
-| Smartphone (Machbarkeit): Quer bei 844 × 340 bleiben im Fenster im Median 50 px Inhalt, weil Leiste (105 px), Fensterkopf und -fuß alles brauchen; im Hochformat ragt der Inhalt in 44 von 76 Fensterarten seitlich hinaus, und die Leiste schneidet ihre letzten Knöpfe ab. Versuch mit CSS (Fenster über den ganzen Bildschirm, schmaler Kopf und Fuß): quer rund 230 bis 260 px und nichts ragt hinaus, hoch noch 16 Fenster. Die Minispiele laufen in beiden Lagen, die Schrift in ihren Bildern wird zu klein. Ein Web-App-Manifest fehlt | Machbarkeitscheck in Chromium, 2026-12-28 | offen | erst Querformat: Vollbildfenster, einzeilige Leiste, Schrift im Minispielbild; Hochformat danach als eigener Schritt |
+
+## Smartphone
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Nichts davon lief auf einem echten Gerät: Safari (Leisten, Notch, langes Drücken), Größe der Tippflächen (Leiste ab 31 px), Erreichbarkeit mit dem Daumen, Start vom Startbildschirm | ADR 0065, 2026-12-28 | offen | im Heimnetz über `app-netz` öffnen und einen Spieltag durchspielen |
+| Schau: Titel auf den gesteckten Wertungstafeln („Standard“, „Glanz“) sind bei 667 × 331 nicht zu lesen, die Zahlen schon | ADR 0065, 2026-12-28 | offen | Tafeln auf dem Telefon größer stecken |
+| Große Schrift: Der Fuß des Steckbriefs braucht zwei Zeilen und nimmt dem Inhalt Platz | ADR 0065, 2026-12-28 | beobachten | seltene Knöpfe in ein Menü |
+| Hochformat (Machbarkeit): In 44 von 76 Fensterarten ragt der Inhalt seitlich hinaus, mit Fenstern über den ganzen Schirm noch in 16; die Leiste schneidet Knöpfe ab | Machbarkeitscheck in Chromium, 2026-12-28 | offen | eigener Schritt nach der Abnahme des Querformats |

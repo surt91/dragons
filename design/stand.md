@@ -7,6 +7,7 @@ Stand: 2026-12-28. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Gerade in Arbeit
 
 - **Vorgezogene Features (Auftraggeber 2026-12-27):** ADR 0049, 0051–0056, 0059 (Sprachausgabe), 0062 (Vorhaben der Jahreszeit) und 0063 (Fotomodus) sind eingebaut. Der Auftraggeber nimmt sie ab ([Block G](abnahme-1-0-devserver.md)); Befunde danach umsetzen.
+- **Smartphone im Querformat** ([ADR 0065](entscheidungen/0065-smartphones-im-querformat.md)): Zweig `post-1.0/telefon`, wartet auf Abnahme und Merge.
 
 ## Hier weitermachen
 

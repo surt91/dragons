@@ -19,7 +19,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 - **Zuchtschau im Herbst** mit eigenem Ideal je anerkanntem Farbschlag, dazu Kundenbriefe, die nach den eigenen Farbschlägen fragen (Auftraggeber 2026-12-26; G1 und G2 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md)); ein jährliches Motto später
 - **Ausflüge im Spätspiel** (Auftraggeber 2026-12-26; G6): zuerst bei der Ortswahl andeuten, wo noch etwas zu entdecken ist, danach Rückblicke in bekannten Szenen
 - Gestütschronik: auch vermittelte und pensionierte Drachen würdigen (Auftraggeber 2026-12-26; [ADR 0052](entscheidungen/0052-gestuetschronik.md))
-- Telefon und Tablet: „cool, aber keine Priorität“ (Auftraggeber 2026-12-23). Tablets im Querformat ab 1024 × 680 sind eingebaut ([ADR 0064](entscheidungen/0064-tablets-im-querformat.md)); offen sind der Test auf echten Geräten, danach Hochformat und Telefon
+- Telefon und Tablet: „cool, aber keine Priorität“ (Auftraggeber 2026-12-23). Tablets im Querformat ab 1024 × 680 sind eingebaut ([ADR 0064](entscheidungen/0064-tablets-im-querformat.md)); Smartphones im Querformat ab 667 × 331 liegen auf dem Zweig `post-1.0/telefon` ([ADR 0065](entscheidungen/0065-smartphones-im-querformat.md)); offen sind der Test auf echten Geräten und das Hochformat
 - Königliche Aufträge, mit ihnen das Wandstück „Dankschreiben des Königs“ (Auftraggeber 2026-12-10)
 - weitere Arten (Frost-, Gezeitendrache), Rituale für Fernhybride; der Himmelsdrache ist vorgezogen und spielbar ([ADR 0029](entscheidungen/0029-himmelsdrache-als-fuenfte-art.md))
 - Futterproduktion, Habitate als eigene Ausbaustufe, Auktionen, Atavismen

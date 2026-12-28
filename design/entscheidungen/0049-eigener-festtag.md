@@ -40,3 +40,7 @@ Festgelegt beim Bau, abgenommen am 2026-12-28 (Zahlen in `daten/eigenes-fest.ts`
 - Neue optionale Felder `Spielstand.eigenesFest` (fehlt = noch nie eingeladen) und `RivalenStand.verhaeltnis` (fehlt = 0 Punkte); ältere Stände laden weiter, die Version bleibt.
 - Neuer Siegertitel „Sieger Hoffest: …“ (`festtag: 'eigen'`).
 - Der simulierte Spieler lädt nur mit dem Profil `hoffest` ein; die übrigen Proben bleiben vergleichbar.
+
+## Nachtrag 2026-12-28: Bild des Hoffests
+
+Das Fenster „Hoffest“ zeigt den geschmückten Hof. Die Drachen darauf sind nicht gemalt, sondern eigene (Wunsch des Auftraggebers): die zwei mit der engsten Bindung, die gerade daheim und keine Schlüpflinge mehr sind. Die Auswahl nach Bindung ist abzunehmen. Plätze und Auswahl: `packages/app/src/raeume/hoffest.ts`.

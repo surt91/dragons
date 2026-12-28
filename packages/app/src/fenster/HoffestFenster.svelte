@@ -11,6 +11,7 @@
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import HoffestBild from '../lib/komponenten/HoffestBild.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { DISZIPLIN_ANZEIGE } from '../lib/disziplinen.ts';
@@ -41,8 +42,10 @@
   }
 </script>
 
-<Fenster breite="breit" titel="Hoffest" untertitel="in {anzahl(termin - s.woche, 'Woche', 'Wochen')} (Woche {kalender(termin).wocheImJahr})" onschliessen={schliessen}>
+<Fenster breite="breit" klasse="szene" titel="Hoffest" untertitel="in {anzahl(termin - s.woche, 'Woche', 'Wochen')} (Woche {kalender(termin).wocheImJahr})" onschliessen={schliessen}>
   <div class="hoffest" data-hoffest>
+    <HoffestBild />
+    <div class="hoffest-wahl">
     <fieldset>
       <legend>Größe<Info von="hoffest" /></legend>
       <div class="hoffest-karten">
@@ -92,6 +95,7 @@
         <dt>Bringt</dt><dd>{ruf > 0 ? `Ruf +${ruf}` : 'keinen Ruf mehr'}<Info von="ruf" /> · Verhältnis +{def.verhaeltnis} je Gast</dd>
       </dl>
     </section>
+    </div>
   </div>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={schliessen}>Abbrechen</button>
@@ -102,7 +106,18 @@
 <style>
   .hoffest {
     display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);
+    gap: 1.4rem;
+    align-items: start;
+  }
+  .hoffest-wahl {
+    display: grid;
     gap: 0.8rem;
+  }
+  @media (max-width: 48rem) {
+    .hoffest {
+      grid-template-columns: 1fr;
+    }
   }
   .hoffest fieldset {
     margin: 0;

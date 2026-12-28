@@ -1776,6 +1776,13 @@
     ],
     "quelle": "werkzeuge/raeume/insitu.py: bruthaus-thermometer-voll s5"
   },
+  "feste/hoffest": {
+    "datei": "feste/hoffest.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "figuren/arenameister-bruno": {
     "datei": "figuren/arenameister-bruno.webp",
     "art": "sprite",

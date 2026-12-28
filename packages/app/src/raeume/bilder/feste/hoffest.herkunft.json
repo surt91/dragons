@@ -1,0 +1,14 @@
+{
+  "art": "szenenbild",
+  "schluessel": "feste/hoffest",
+  "werkzeug": "werkzeuge/raeume/hoffest.py",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "vorlage": "input/hoffest.jpeg (Nano Banana über die Weboberfläche, Auftraggeber 2026-12-28; Prompt im Git-Log von design/grafik/bilder-offen.md)",
+  "modell": "Qwen-Image 2.1",
+  "seed": 3,
+  "prompt": "Edit the attached picture: remove the red dragon, the green dragon and the man in the brown leather apron who strokes the green dragon. Where they were there is only open meadow: short green grass with a few trodden sandy patches, and behind it the complete rope fence of the small show ring with its wooden posts and hanging ropes. Keep EVERYTHING else exactly as it is, at exactly the same position, size, colour and crop: both half-timbered houses, garlands, lanterns, tables with food, the two boys, all guests on the left and the three guests on the right, stone, flowers, sky and the soft paper edge. No dragons, no animals, no new objects, no text.",
+  "nachbearbeitung": "nur der Bereich der Drachen übernommen, Zuschnitt auf 3:2"
+}

@@ -456,6 +456,18 @@
     blick = blickFuer(blick, r.x0, r.x1, szene.breite);
   }
 
+  // Während des Wischens gehört die Geste der Bühne. Sonst gibt ihr der Browser beim Loslassen Schwung und schluckt das
+  // nächste Tippen als „Anhalten“ (Chromium). Svelte meldet `touchmove` passiv an, deshalb von Hand.
+  $effect(() => {
+    const el = buehne;
+    if (!el) return;
+    const festhalten = (e: TouchEvent): void => {
+      if (wisch && gewischt && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchmove', festhalten, { passive: false });
+    return () => el.removeEventListener('touchmove', festhalten);
+  });
+
   $effect(() => {
     const el = buehne;
     if (!el) return;

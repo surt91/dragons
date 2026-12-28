@@ -51,7 +51,8 @@
   });
 </script>
 
-<!-- Antippen zeigt den Grund ohne Fokus auf dem Knopf; das nächste Antippen räumt ihn weg -->
+<!-- Antippen zeigt den Grund ohne Fokus auf dem Knopf; das nächste Antippen räumt ihn weg. Der Grund wird vor der Handlung
+  gelesen (`capture`): Danach kann es die Sache, von der er abhängt, nicht mehr geben -->
 <svelte:window onpointerdown={verbergen} />
 <!-- svelte-ignore a11y_click_events_have_key_events (die Eingabetaste löst auf dem Knopf darin denselben Klick aus) -->
 <span
@@ -60,7 +61,7 @@
   bind:this={huelle}
   onpointerenter={zeigen}
   onpointerleave={verbergen}
-  onclick={zeigen}
+  onclickcapture={zeigen}
   onfocusin={fokus}
   onfocusout={verbergen}
   role="presentation"

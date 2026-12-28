@@ -1247,7 +1247,8 @@ test('Menü: Häufig und Drachen ohne Scrollen, Einträge wechseln Raum und Fens
 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await menue('expedition');
-  for (const ort of await fenster.locator('[data-menue-ort]').all()) await expect(ort).toBeInViewport({ ratio: 1 });
+  // je Zeile, nicht je Ort: Ein langer Ort bricht über zwei Spalten um
+  for (const zeile of await fenster.locator('[data-menue-ort] :is(h3, li)').all()) await expect(zeile).toBeInViewport({ ratio: 1 });
   await expect(fenster.locator('[data-menue-drachen] li').filter({ hasText: 'unterwegs' })).toHaveCount(1);
   await fenster.locator('[data-menue-ort="labor"]').getByRole('button', { name: 'Werkbank' }).click();
   await expect.poll(() => s.zustand()).toMatchObject({ raum: 'labor', fenster: 'werkbank' });

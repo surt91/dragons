@@ -470,4 +470,9 @@
     font-style: italic;
     color: var(--tinte-leise);
   }
+  @media (hover: none) and (pointer: coarse) {
+    .ziel {
+      min-height: 2.6rem;
+    }
+  }
 </style>

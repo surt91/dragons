@@ -465,6 +465,23 @@ legend {
     position: absolute;
     inset: -9px;
   }
+  /* Verweise im Text: größere Tippfläche, ohne die Zeilen auseinanderzurücken */
+  .tippzeile {
+    position: relative;
+  }
+  .tippzeile::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
+  /* Was in eigenen Zeilen steht, bekommt Höhe */
+  summary,
+  label:has(> input:is([type='checkbox'], [type='radio'])) {
+    padding-block: 0.45rem;
+  }
+  .fenster .reiter button {
+    min-height: 2.6rem;
+  }
   /* Tippflächen am Rand sollen keinen waagrechten Bildlauf erzeugen */
   .fenster-koerper,
   .buchseite-fluss,

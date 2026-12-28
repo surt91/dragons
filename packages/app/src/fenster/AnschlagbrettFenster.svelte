@@ -711,4 +711,9 @@
     color: var(--tinte-leise);
     font-style: italic;
   }
+  @media (hover: none) and (pointer: coarse) {
+    .disziplin-reiter button {
+      min-height: 2.6rem;
+    }
+  }
 </style>

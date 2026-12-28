@@ -65,7 +65,7 @@
       <li><strong>Festtag</strong><Info von="festtag" />: Melde deine Drachen am Anschlagbrett in der Stadt an.</li>
     </ol>
     <p class="klein">Das <Info von="infoZeichen" /> erklärt einen Begriff, das Handbuch alle: <span class="nur-tasten">Taste <kbd>B</kbd></span><span class="nur-finger">im Menü</span>.</p>
-    {#if willkommen}<p class="klein"><button class="link" type="button" onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: willkommen.id })}>Brief von Jost lesen</button></p>{/if}
+    {#if willkommen}<p class="klein"><button class="link tippzeile" type="button" onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: willkommen.id })}>Brief von Jost lesen</button></p>{/if}
   {/if}
   <input bind:this={dateiFeld} class="unsichtbar" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" onchange={dateiGewaehlt} />
   {#snippet fuss()}

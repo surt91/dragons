@@ -174,7 +174,7 @@
         {#if bereit && bild}
           {#each Object.entries(bild.griffe) as [g, p] (g)}
             {#if p[0] > 0 && p[0] < 1 && p[1] > 0 && p[1] < 1}
-              <span class="foto-griff" role="presentation" title="{GRIFF_NAME[g as FotoGriff]}: hoch oder runter ziehen" style:left="{p[0] * 100}%" style:top="{p[1] * 100}%"
+              <span class="foto-griff tippflaeche" role="presentation" title="{GRIFF_NAME[g as FotoGriff]}: hoch oder runter ziehen" style:left="{p[0] * 100}%" style:top="{p[1] * 100}%"
                 data-foto-griff={g} onpointerdown={(e) => ziehe(e, g as FotoGriff)}></span>
             {/if}
           {/each}

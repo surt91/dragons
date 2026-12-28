@@ -320,7 +320,7 @@
       {#if info.hort.anzahl > 0}
         <p class="klein" data-hort-groesse={info.hort.groesse}>
           <strong>Hort<Info von="hort" />:</strong> {info.hort.stuecke.join(' · ')}
-          <button type="button" class="link-knopf" onclick={() => (reiter = 'hort')}>Alle Stücke ansehen</button>
+          <button type="button" class="link-knopf tippzeile" onclick={() => (reiter = 'hort')}>Alle Stücke ansehen</button>
         </p>
       {/if}
       {#if info.lebensbuch.length === 0}
@@ -366,7 +366,7 @@
               <tbody>
                 {#each genotypen as [locus, g] (locus)}
                   {@const zusatz = genZusatz(locus, g)}
-                  <tr><th scope="row">{#if g.sicherheit >= 1 && info.ort !== null}<button type="button" class="sb-spur" title="Spur im Stammbaum" data-merkmalsspur={locus} onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId, merkmal: locus })}>{locusName(locus)}</button>{:else}{locusName(locus)}{/if}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info && ersterZusatz.get(zusatz.info) === locus}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
+                  <tr><th scope="row">{#if g.sicherheit >= 1 && info.ort !== null}<button type="button" class="sb-spur tippzeile" title="Spur im Stammbaum" data-merkmalsspur={locus} onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId, merkmal: locus })}>{locusName(locus)}</button>{:else}{locusName(locus)}{/if}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info && ersterZusatz.get(zusatz.info) === locus}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
                 {/each}
               </tbody>
             </table>

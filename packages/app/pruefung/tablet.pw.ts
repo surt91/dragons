@@ -216,3 +216,16 @@ test('Trophäenzimmer: Umräumen mit dem Finger zieht das Stück, nicht den Raum
   await expect(page.locator(eintrag), 'liegt wieder in der Truhe').toBeVisible();
   expect(await blick(page), 'der Raum bleibt stehen').toBe(vorher);
 });
+
+test.describe('Mit der Maus', () => {
+  test.use({ hasTouch: false });
+  test('bleibt bei gleicher Fenstergröße alles beim Alten: Schriftgröße und Tastenhinweise', async ({ page }) => {
+    const s = new Spieler(page);
+    await s.gehe(`${SIEBEN_ORTE}#/stall`);
+    await s.ruhe();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('16px');
+    await s.gehe('/?demo=zielschiessen#/stadt?fenster=minispiel:erster');
+    await expect(page.locator('[data-fensterschicht] kbd:visible').first()).toBeVisible();
+    await expect(page.locator('[data-fensterschicht]').getByText('Zum Zielen im Bild ziehen')).toBeHidden();
+  });
+});

@@ -65,12 +65,142 @@
           1540,
           365
         ]
+      ],
+      "weg": [
+        [
+          [
+            1310,
+            130
+          ],
+          [
+            1316,
+            168
+          ],
+          [
+            1327,
+            180
+          ],
+          [
+            1333,
+            195
+          ],
+          [
+            1336,
+            215
+          ],
+          [
+            1337,
+            245
+          ],
+          [
+            1334,
+            262
+          ],
+          [
+            1331,
+            285
+          ],
+          [
+            1331,
+            298
+          ],
+          [
+            1354,
+            298
+          ],
+          [
+            1364,
+            200
+          ],
+          [
+            1350,
+            130
+          ]
+        ],
+        [
+          [
+            1480,
+            150
+          ],
+          [
+            1540,
+            150
+          ],
+          [
+            1539,
+            185
+          ],
+          [
+            1534,
+            200
+          ],
+          [
+            1532,
+            215
+          ],
+          [
+            1534,
+            225
+          ],
+          [
+            1530,
+            240
+          ],
+          [
+            1522,
+            246
+          ],
+          [
+            1520,
+            262
+          ],
+          [
+            1519,
+            276
+          ],
+          [
+            1517,
+            292
+          ],
+          [
+            1512,
+            302
+          ],
+          [
+            1510,
+            318
+          ],
+          [
+            1506,
+            335
+          ],
+          [
+            1502,
+            352
+          ],
+          [
+            1494,
+            345
+          ],
+          [
+            1491,
+            330
+          ],
+          [
+            1490,
+            312
+          ],
+          [
+            1484,
+            300
+          ]
+        ]
       ]
     }
   },
   "beschreibung": "Ferne Felspfeiler der Klamm am Wolkenkamm (unten, transparent, nahtlos kachelbar)",
   "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool overcast mountain palette of blue-grey slate, cold granite grey, misty white and muted dark moss green, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. Wide horizontal side-view strip of a continuous band of distant weathered slate rock pillars and craggy gorge ledges rising from the bottom edge, unbroken and filling the full width from the very left edge to the very right edge, cut off by both side edges, at uneven but similar height, misty cool blue-grey stone with small tufts of dark moss and a few tiny wind-bent dark pines, delicate ink hatching, resting solidly along the bottom edge, against a completely plain flat pure white empty background above. No sky colour, no buildings, no animals, no birds, no text.",
-  "datum": "2026-12-27",
+  "datum": "2026-12-28",
   "groesse": [
     1920,
     278

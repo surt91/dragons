@@ -10,7 +10,8 @@
   ],
   "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
   "beschreibung": "Ferne vereiste Felsrippen der Kristallspalte (unten, transparent, nahtlos kachelbar)",
-  "datum": "2026-12-07",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool dim dusk palette of pale ice blue, cold blue-grey granite and blue-white, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. Wide horizontal side-view strip of a continuous band of distant frozen rock ribs and jagged ice-glazed crags rising from the bottom edge, unbroken and filling the full width from the very left edge to the very right edge, cut off by both side edges, at uneven but similar height, pale misty blue-grey stone washed with smooth clear ice, a few short pale blue icicles and faint frost glitter, delicate ink hatching, resting solidly along the bottom edge, against a completely plain flat pure white empty background above. No sky colour, no trees, no buildings, no animals, no text.",
+  "datum": "2026-12-28",
   "groesse": [
     1920,
     376

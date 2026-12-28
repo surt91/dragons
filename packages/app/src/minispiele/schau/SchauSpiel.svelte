@@ -448,6 +448,7 @@
     },
   }}
   ontaste={tasten}
+  data-takte={trefferAnzahl + fehltritte}
 >
   {#snippet oben(pause)}
     <div class="kopfzeile">
@@ -549,6 +550,7 @@
               <button
                 type="button"
                 class="option"
+                data-option={option}
                 class:gewaehlt
                 disabled={!wahlOffen}
                 aria-pressed={gewaehlt}

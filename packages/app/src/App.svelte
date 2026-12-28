@@ -32,6 +32,7 @@
   import { ENTWICKLERHILFEN, entwicklerteile } from './lib/entwicklerhilfen.ts';
   import { spiel } from './lib/spiel.svelte.ts';
   import { einstellungen } from './lib/einstellungen.svelte.ts';
+  import { aufTelefon, bedientPerFinger } from './lib/geraet.ts';
   import { klang } from './lib/klang.ts';
   import { istTutorialZiel } from './lib/tutorial.ts';
   import { tutorial } from './lib/tutorial.svelte.ts';
@@ -62,7 +63,8 @@
   let flaecheH = $state(0);
   const passung = $derived(buehnePassen(flaecheB, flaecheH, weltBreite(szene?.breite ?? 1600, szene?.variante.seitenreserve)));
 
-  /** Darunter fehlt Platz: mit der Maus geprüft ab 1280 × 720, auf Tablets im Querformat ab 1024 × 680 (ADR 0064). */
+  /** Darunter fehlt Platz: mit der Maus geprüft ab 1280 × 720, auf Tablets im Querformat ab 1024 × 680 (ADR 0064). Smartphones im
+      Querformat haben einen eigenen Aufbau (ADR 0065). */
   const KLEINES_FENSTER = { breite: 1000, hoehe: 600 } as const;
 
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
@@ -82,8 +84,11 @@
       else if (spiel.gruendungAnbieten && !spiel.demo) oberflaeche.oeffne({ art: 'gruenden' });
       else if (spiel.einstieg && !spiel.demo) oberflaeche.oeffne({ art: 'einstieg' });
       if ('hotspots' in abfrage) oberflaeche.hotspotsZeigen = true;
-      if (!spiel.demo && (innerWidth < KLEINES_FENSTER.breite || innerHeight < KLEINES_FENSTER.hoehe)) {
-        spiel.melde('Dieses Fenster ist recht klein. Am besten spielt es sich ab etwa 1280 × 720.');
+      if (!spiel.demo && !aufTelefon() && (innerWidth < KLEINES_FENSTER.breite || innerHeight < KLEINES_FENSTER.hoehe)) {
+        // Fürs Hochformat gibt es noch keinen Aufbau (ADR 0065)
+        spiel.melde(bedientPerFinger() && innerWidth < innerHeight
+          ? 'Dreh das Gerät ins Querformat. Hochkant ist zu wenig Platz.'
+          : 'Dieses Fenster ist recht klein. Am besten spielt es sich ab etwa 1280 × 720.');
       }
     });
   });

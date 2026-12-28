@@ -1,0 +1,12 @@
+/** Womit gespielt wird: dieselben Abfragen wie in den Stilen. */
+
+/** Ob der Finger der Hauptzeiger des Geräts ist (Tablet); dieselbe Abfrage wie in den Stilen (ADR 0064). */
+export const bedientPerFinger = (): boolean => matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+/** Ob auf einem Smartphone im Querformat gespielt wird; dieselbe Abfrage wie in `stil/telefon.css` (ADR 0065). */
+export function aufTelefon(): boolean {
+  // einmal angelegt, weil die Zeichner der Minispiele in jedem Bild fragen
+  telefonQuer ??= matchMedia('(hover: none) and (pointer: coarse) and (max-height: 500px)');
+  return telefonQuer.matches;
+}
+let telefonQuer: MediaQueryList | undefined;

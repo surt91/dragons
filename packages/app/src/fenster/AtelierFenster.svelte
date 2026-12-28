@@ -433,7 +433,7 @@
   {/if}
 
   {#snippet fuss()}
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

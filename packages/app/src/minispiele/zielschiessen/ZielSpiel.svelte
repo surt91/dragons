@@ -11,7 +11,8 @@
     type ProbenMass, type SchiessGegner, besserAls, ergebnisText, platzUnter, schiessstand,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
-  import { bedientPerFinger, bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
+  import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
+  import { bedientPerFinger } from '../../lib/geraet.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';

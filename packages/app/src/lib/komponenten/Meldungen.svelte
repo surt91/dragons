@@ -174,4 +174,23 @@
     box-shadow: inset 0 0 0 1.5px var(--rote-tinte);
     color: var(--rote-tinte);
   }
+  /* Smartphone quer (ADR 0065) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .meldungen {
+      --meldung-rand: calc(var(--spalte-stand) + 0.4rem);
+      /* über den Fußknöpfen der Fenster */
+      --meldung-unten: 3.4rem;
+      z-index: 40;
+      width: min(20rem, 46vw);
+      font-size: 0.93rem;
+      line-height: 1.25;
+    }
+    .meldungen.oben {
+      top: 0.4rem;
+    }
+    .meldung {
+      gap: var(--a2);
+      padding: 0.35rem 0.5rem 0.35rem 0.7rem;
+    }
+  }
 </style>

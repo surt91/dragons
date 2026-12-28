@@ -290,7 +290,7 @@
     </table>
     {#snippet fuss()}
       <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'temperatur' })}><Piktogramm name="temperatur" /> Brut: {BRUT.modi[s.bruthaus.modus].kurz}</button>
-      <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+      <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>
 {:else}

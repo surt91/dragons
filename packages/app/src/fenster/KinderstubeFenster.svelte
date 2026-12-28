@@ -190,7 +190,7 @@
     {#if d}<DrachenKopf aussehen={drachenAussehen(s, d.id)} groesse={40} />{/if}
     {#if tier}<button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('bruthaus')}>Zum Bruthaus</button>
     {:else}<button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung' })}><Piktogramm name="herz" /> Paarungsbuch</button>{/if}
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 
@@ -273,5 +273,11 @@
     padding-left: 1.1rem;
     display: grid;
     gap: 0.2rem;
+  }
+  /* Smartphone quer (ADR 0065) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .oben {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

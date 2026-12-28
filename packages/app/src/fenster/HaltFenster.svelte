@@ -114,7 +114,7 @@
     {#if preisFesttag}{@const festtagId = preisFesttag}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } })}><Piktogramm name="pokal" /> Preisverleihung</button>{/if}
     {#if brief}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: brief.id })}><Piktogramm name="buch" /> Bericht als Brief</button>{/if}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

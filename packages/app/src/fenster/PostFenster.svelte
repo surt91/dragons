@@ -34,7 +34,7 @@
   {/if}
   {#snippet fuss()}
     {#if ungelesen > 0}<button class="knopf leise" type="button" onclick={() => spiel.tue((st) => markiereAlleGelesen(st))}>Alle gelesen</button>{/if}
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

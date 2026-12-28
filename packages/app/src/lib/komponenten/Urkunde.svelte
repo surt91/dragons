@@ -84,4 +84,14 @@
     bottom: -0.7rem;
     transform: rotate(6deg);
   }
+  /* Smartphone quer (ADR 0065) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .urkunde {
+      padding: 0.8rem 1rem 1.6rem;
+    }
+    .ueberschrift {
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+    }
+  }
 </style>

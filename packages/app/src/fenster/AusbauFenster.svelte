@@ -60,7 +60,7 @@
     {#if info.naechsteStufe}
       <Aktionsknopf grund={info.ausbauGrund} onclick={bauen}><Piktogramm name="plus" /> Ausbauen</Aktionsknopf>
     {/if}
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

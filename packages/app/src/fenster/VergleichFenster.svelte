@@ -192,7 +192,7 @@
       {@const p = paar.paarung}
       <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', ...p })}><Piktogramm name="herz" /> Im Paarungsbuch</button>
     {/if}
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 
@@ -251,5 +251,26 @@
   }
   .besser .ziffern {
     font-weight: 700;
+  }
+  /* Smartphone quer (ADR 0065) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .vg-koepfe {
+      grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .vg-kopf {
+      min-width: 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .vg-kopf :global(.drachenbild),
+    .vg-kopf :global(img) {
+      max-width: 100%;
+      height: auto;
+    }
+    .vg-namen {
+      width: 7rem;
+    }
+    .vg-wert {
+      grid-template-columns: minmax(2.5rem, 1fr) 1.2rem minmax(0, 6.5rem);
+    }
   }
 </style>

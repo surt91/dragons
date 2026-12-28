@@ -94,7 +94,7 @@
       <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'ausbau', gebaeude: 'werkbank' })}>Werkbank bauen</button>
     {/if}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch</button>
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

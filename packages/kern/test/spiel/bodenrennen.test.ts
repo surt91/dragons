@@ -118,3 +118,17 @@ describe('Gelände im Lauf', () => {
     }
   });
 });
+
+describe('Stufenlose Höhensteuerung', () => {
+  it('der Anteil bestimmt die Steigrate; in der Mitte hält der Drache seine Höhe', () => {
+    const s = strecke(1, PROFILE[0]!);
+    const nach = (anteil: number): rennlauf.RennZustand => {
+      let z = rennlauf.startZustand(s, fw());
+      for (let i = 0; i < 20; i++) z = rennlauf.schritt(z, { ...rennlauf.KEINE_EINGABE, zielY: rennlauf.hoehenziel(z, fw(), anteil) }, s, fw());
+      return z;
+    };
+    expect(nach(0).vy).toBeCloseTo(0);
+    expect(nach(-0.5).vy).toBeCloseTo(-0.5 * fw().steig);
+    expect(nach(1).vy).toBeCloseTo(fw().steig);
+  });
+});

@@ -37,6 +37,10 @@
   --tinte: #2a1f16; /* 13,6 : 1 auf dem Blatt (Median), ≥ 7,5 an den dunkelsten Stellen */
   --tinte-leise: #55432f; /* 8,0 : 1 (Median), ≥ 6,1 */
   --tinte-hauch: rgb(42 31 22 / 0.14);
+  /* Steuerknüppel über dem Minispielbild (Steuerknueppel.svelte): durchscheinend */
+  --knueppel-rand: rgb(42 31 22 / 0.6);
+  --knueppel-grund: rgb(251 246 232 / 0.28);
+  --knueppel-griff-grund: rgb(251 246 232 / 0.6);
 
   /* ---- Akzente */
   --rote-tinte: #a3301f; /* 5,9 : 1 auf dem Blatt; Überschriften, Verweise, Info-Zeichen */

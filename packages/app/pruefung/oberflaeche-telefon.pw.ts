@@ -3,7 +3,7 @@
  * kleinsten geprüften Gerät bis zu einem großen. Geprüft wird, was dort knapp ist: Die Leiste passt neben die Bühne,
  * Fenster lassen Platz zum Lesen und ragen nirgends hinaus, Minispiele haben Bild und Steuerung zugleich im Blick.
  */
-import type { Page } from '@playwright/test';
+import type { CDPSession, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { Spieler } from './spieler.ts';
 import { BROWSER } from './umgebung.ts';
@@ -120,6 +120,56 @@ test('Rennen: Halten neben dem Bild hält den Sprint, Loslassen beendet ihn', as
   await expect(spiel.locator('[data-zustand="sprint"][data-an]')).toBeVisible();
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(spiel.locator('[data-zustand="sprint"][data-an]')).toHaveCount(0);
+});
+
+type Punkt = readonly [number, number];
+const finger = (cdp: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd', ...punkte: Punkt[]) =>
+  cdp.send('Input.dispatchTouchEvent', { type, touchPoints: punkte.map(([x, y], id) => ({ x, y, id })) });
+
+test('Rennen: Der Steuerknüppel zählt den Weg des Daumens, nicht seinen Ort', async ({ page }) => {
+  const s = new Spieler(page);
+  await s.gehe('/?demo=lindwurm#/stadt?fenster=minispiel:erster');
+  await page.locator('[data-minispiel-start]').first().tap();
+  const spiel = page.locator('[data-minispiel="rennen"]');
+  await expect(spiel.locator('[data-knueppel="frei"]'), 'lädt vor dem Start ein').toBeVisible({ timeout: s.ms(20_000) });
+  await expect(spiel.locator('[data-knueppel]'), 'verschwindet mit dem Start').toHaveCount(0, { timeout: s.ms(20_000) });
+  const k = (await spiel.locator('canvas').boundingBox())!;
+  const hoehe = async () => Number(await spiel.getAttribute('data-hoehe'));
+  const cdp = await page.context().newCDPSession(page);
+  // Der Daumen bleibt unten im Bild: Nach seinem Ort müsste der Drache sinken
+  const [x, y] = [k.x + k.width * 0.2, k.y + k.height * 0.85];
+  const vorher = await hoehe();
+  await finger(cdp, 'touchStart', [x, y]);
+  await expect(spiel.locator('[data-knueppel="liegt"]')).toBeVisible();
+  await finger(cdp, 'touchMove', [x, y - 35]);
+  await expect(spiel.locator('[data-knueppel]')).toHaveAttribute('data-richtung', 'hoch');
+  await expect.poll(hoehe, { message: 'steigt', timeout: s.ms(15_000) }).toBeLessThan(vorher - 40);
+  const oben = await hoehe();
+  await finger(cdp, 'touchMove', [x, y + 40]);
+  await expect.poll(hoehe, { message: 'sinkt', timeout: s.ms(15_000) }).toBeGreaterThan(oben + 40);
+  await finger(cdp, 'touchEnd');
+  await expect(spiel.locator('[data-knueppel]')).toHaveCount(0);
+});
+
+test('K.-o.-Kampf: Schieben gibt das Kommando der Richtung, zu zweit jeder in seiner Bildhälfte', async ({ page }) => {
+  const s = new Spieler(page);
+  await s.gehe('/?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-ko~D4~selbst');
+  await page.locator('[data-minispiel-start]').first().tap();
+  const spiel = page.locator('[data-minispiel="kampf"]');
+  await expect(spiel).toHaveAttribute('data-phase', 'kampf', { timeout: s.ms(20_000) });
+  const k = (await spiel.locator('canvas').boundingBox())!;
+  const cdp = await page.context().newCDPSession(page);
+  const y = k.y + k.height / 2;
+  const [links, rechts] = [k.x + k.width * 0.25, k.x + k.width * 0.75];
+  await finger(cdp, 'touchStart', [links, y], [rechts, y]);
+  await expect(spiel.locator('[data-knueppel="liegt"]')).toHaveCount(2);
+  // Beide zum Gegner hin: Vorstoß gegen Vorstoß
+  await finger(cdp, 'touchMove', [links + 30, y], [rechts - 30, y]);
+  await expect(spiel.locator('[data-richtung="rechts"]')).toContainText('Vorstoß');
+  await expect(spiel.locator('[data-richtung="links"]')).toContainText('Vorstoß');
+  await expect.poll(() => spiel.evaluate((e) => [e.dataset['haltungEigen'], e.dataset['haltungGegner']])).not.toContain('frei');
+  await finger(cdp, 'touchEnd');
+  await expect(spiel.locator('[data-knueppel]')).toHaveCount(0);
 });
 
 test('Lehrjahr: Das Lesezeichen liegt neben dem Schließkreuz, nicht darauf', async ({ page }) => {

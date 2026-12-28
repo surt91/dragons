@@ -17,7 +17,11 @@
   import type { BildId } from '../../../raeume/typen.ts';
   import { ausstieg } from '../../ausstieg.svelte.ts';
   import type { RichterBild } from '../../richterpult.ts';
+  import { bedientPerFinger } from '../../../lib/geraet.ts';
+  import { RICHTUNGEN, type Richtung } from '../../knueppel.ts';
   import Spielbuehne from '../../Spielbuehne.svelte';
+  import SteuerknueppelBild from '../../Steuerknueppel.svelte';
+  import { Steuerknueppel } from '../../steuerknueppel.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../../typen.ts';
   import { TEST_P } from '../ablauf.ts';
@@ -173,6 +177,29 @@
     ab = druecke(ab, k, seite);
   }
 
+  /** Kommandos am Steuerknüppel wie auf dem Steuerkreuz: „vor“ ist für beide zum Gegner hin. */
+  const RICHTUNG = {
+    eigen: { hoch: 'odem', rechts: 'vorstoss', runter: 'abwehr', links: 'ausweichen' },
+    gegner: { hoch: 'odem', rechts: 'ausweichen', runter: 'abwehr', links: 'vorstoss' },
+  } as const satisfies Record<ek.Kampfseite, Record<Richtung, Kommando>>;
+  const PFEIL = { hoch: 'pfeilHoch', rechts: 'pfeilRechts', runter: 'pfeilRunter', links: 'pfeilLinks' } as const satisfies Record<Richtung, string>;
+  const pfeilAmKnueppel = (seite: ek.Kampfseite, k: Kommando): string => PFEIL[RICHTUNGEN.find((r) => RICHTUNG[seite][r] === k)!];
+  const perFinger = bedientPerFinger();
+  /** Ein Knüppel je Spieler; zu zweit gehört jedem seine Hälfte des Bilds. */
+  const knueppel = KREUZE.map(({ seite }) => ({
+    seite,
+    stand: new Steuerknueppel('kreuz', (r) => befehl(RICHTUNG[seite][r], seite)),
+    namen: { hoch: KOMMANDO[RICHTUNG[seite].hoch].name, rechts: KOMMANDO[RICHTUNG[seite].rechts].name, runter: KOMMANDO[RICHTUNG[seite].runter].name, links: KOMMANDO[RICHTUNG[seite].links].name },
+  }));
+
+  function aufsetzen(e: PointerEvent & { currentTarget: HTMLCanvasElement }): void {
+    if (e.pointerType !== 'touch') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const haelfte = e.clientX < r.left + r.width / 2 ? 0 : 1;
+    (knueppel[haelfte] ?? knueppel[0])?.stand.aufsetzen(e);
+  }
+  const abheben = (e?: PointerEvent): void => knueppel.forEach((k) => k.stand.loslassen(e));
+
   function taste(e: KeyboardEvent, gedrueckt: boolean): void {
     // Leertaste auf einem Knopf gehört dem Knopf
     if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
@@ -230,7 +257,7 @@
         onpointerdown={(e) => { e.preventDefault(); befehl(k, seite); }}
         onclick={(e) => { if (e.detail === 0) befehl(k, seite); }}
       >
-        <span>{#if pfeil}<Piktogramm name={pfeil} />{/if} {#if buchstabe}<span class="taste nur-tasten">{buchstabe}</span>{/if} <strong>{KOMMANDO[k].name}</strong></span>
+        <span>{#if pfeil}<Piktogramm name={pfeil} />{:else}<span class="nur-finger"><Piktogramm name={pfeilAmKnueppel(seite, k)} /></span>{/if} {#if buchstabe}<span class="taste nur-tasten">{buchstabe}</span>{/if} <strong>{KOMMANDO[k].name}</strong></span>
         <span class="klein">{abbruch ? 'antäuschen' : zuWenig ? (ek.istAngriff(k) ? 'zu wenig Kraft' : 'wirkt halb') : GEGEN[k]}</span>
       </button>
     {/each}
@@ -260,7 +287,9 @@
   mauszeiger="var(--zeiger-pfeil)"
   format={{ breite: KAMPF_BREITE, hoehe: KAMPF_HOEHE }}
   fuellend={{ oben: 0, unten: 0 }}
+  zeiger={{ onpointerdown: aufsetzen, onpointermove: (e) => knueppel.forEach((k) => k.stand.bewegen(e)), onpointerup: abheben, onpointercancel: abheben, onlostpointercapture: abheben }}
   ontaste={taste}
+  onloesen={() => abheben()}
   data-kampfart={aufgabe.art}
   data-phase={phase}
   data-finte-gegner={anlaufRing(ab, 'gegner')?.finte ?? undefined}
@@ -280,6 +309,9 @@
   {/snippet}
 
   {#snippet ueberlagerung()}
+    {#each knueppel as k (k.seite)}
+      <SteuerknueppelBild knueppel={k.stand} namen={k.namen} ecke={k.seite === 'eigen' ? 'links' : 'rechts'} einladen={perFinger && !testmodus && phase === 'vorlauf'} />
+    {/each}
     {#if phase === 'vorlauf'}<p class="countdown ziffern" aria-hidden="true">{countdown}</p>{/if}
     {#if auge > 0 && phase === 'kampf'}
       <div class="auge-schleier"></div>

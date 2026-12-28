@@ -7,13 +7,14 @@
   "modell": "Nano Banana (Antigravity image-generator)",
   "datum": "2026-11-24",
   "groesse": [
-    960,
-    640
+    1500,
+    1000
   ],
   "roh_groesse": [
     1264,
     848
   ],
   "prompt": "Sunlit overgrown medieval castle courtyard where mossy stone steps descend into a sunken arched cellar doorway crisscrossed by dense thorny briar vines, revealing warm lantern-lit wooden cellar shelves behind the vines, flat mossy courtyard flagstone foreground strip; hand-coloured brown-ink pen drawing with transparent light watercolour on cream paper.",
-  "entscheidung": "Auftraggeber 2026-11-24 (Nachbesserung Wolkenkamm-Vordergrund / Burgkeller-Treppe)"
+  "entscheidung": "Auftraggeber 2026-11-24 (Nachbesserung Wolkenkamm-Vordergrund / Burgkeller-Treppe)",
+  "neu_geliefert": "2026-12-28"
 }

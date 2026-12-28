@@ -107,8 +107,8 @@
   "ausfluege/drachenruh": {
     "datei": "ausfluege/drachenruh.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/geroell-geruecht": {
@@ -387,8 +387,8 @@
   "ausfluege/krone-klamm": {
     "datei": "ausfluege/krone-klamm.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/krone-nebel": {
@@ -783,8 +783,8 @@
   "ausfluege/reiter-keller": {
     "datei": "ausfluege/reiter-keller.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/ruinen-dohlen": {
@@ -839,8 +839,8 @@
   "ausfluege/ruinen-turm": {
     "datei": "ausfluege/ruinen-turm.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/ruinen-turm-winter": {
@@ -1076,8 +1076,8 @@
   "ausfluege/wolkenkamm-horst": {
     "datei": "ausfluege/wolkenkamm-horst.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wrack-ebbe": {

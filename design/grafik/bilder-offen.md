@@ -16,7 +16,6 @@ Gefunden 2026-12-28, liegt lokal. Nur freistellen, einbauen und ansehen; das kos
 
 | Bild | Original | Was zu tun ist |
 |---|---|---|
-| `ausfluege/drachenruh`, `krone-klamm`, `reiter-keller`, `ruinen-turm`, `wolkenkamm-horst` (bisher nur 960 × 640) | `input/offen-originale-2026-12-28/` (1264 × 848) | nach `input/ausfluege/` kopieren, `szenen_nachliefern.py --original`; Motiv und Ausschnitt stimmen überein |
 | `portraets/zuechter-wolkenweid` (Loch im Ärmel) | `input/offen-originale-2026-12-28/portraet-zuechter-wolkenweid.jpg` | Ärmel ist im Original ganz, das Loch kommt vom Freistellen: neu freistellen |
 | `labor/elementarResonator` (weiße Ränder) | `input/offen-originale-2026-12-28/elementarResonator.jpg` (1024 × 1024) | in voller Größe freistellen, Zwischenräume der Ringe öffnen, dann verkleinern |
 | `figuren/tieraerztin-hella` (heller Saum) | `input/figuren-2026-12-26/tieraerztin-hella.png` (RGBA) | mit `nano_liefern.py` ausliefern |

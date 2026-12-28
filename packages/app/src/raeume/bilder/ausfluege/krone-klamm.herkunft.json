@@ -7,13 +7,14 @@
   "modell": "Nano Banana (Antigravity image-generator)",
   "datum": "2026-11-24",
   "groesse": [
-    960,
-    640
+    1500,
+    1000
   ],
   "roh_groesse": [
     1264,
     848
   ],
   "prompt": "Entrance of a narrow alpine limestone gorge framed by towering pale grey-ochre cliff walls on left and right, drifting white mist revealing a distant rocky ledge deep inside under pale blue sky, flat ochre gravel-and-pebble canyon floor across the foreground; hand-coloured brown-ink pen drawing with transparent light watercolour on cream paper.",
-  "entscheidung": "Auftraggeber 2026-11-24 (Nachbesserung Wolkenkamm-Vordergrund / Burgkeller-Treppe)"
+  "entscheidung": "Auftraggeber 2026-11-24 (Nachbesserung Wolkenkamm-Vordergrund / Burgkeller-Treppe)",
+  "neu_geliefert": "2026-12-28"
 }

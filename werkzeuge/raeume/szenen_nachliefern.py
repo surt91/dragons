@@ -58,21 +58,22 @@ def aus_originalen() -> None:
             if jetzt.width >= GROESSE[0]:
                 continue
             jetzt = jetzt.copy()
-        quelle = next((q for o in QUELLEN for e in ENDUNGEN if (q := o / f'{pfad.stem}{e}').exists()), None)
-        if quelle is None:
-            print(f'{pfad.stem}: kein Original')
+        # Unter demselben Namen liegen auch verworfene Fassungen mit anderem Motiv: das Original nehmen, das am besten passt
+        funde = []
+        for quelle in (q for o in QUELLEN for e in ENDUNGEN if (q := o / f'{pfad.stem}{e}').exists()):
+            with Image.open(quelle) as original:
+                if original.width > jetzt.width:
+                    # Der Zuschnitt der alten Lieferung ist nicht festgehalten: ebenso den passendsten nehmen
+                    funde += [(abweichung(z, jetzt), z, original.size) for z in zuschnitte(original)]
+        if not funde:
+            print(f'{pfad.stem}: kein größeres Original')
             continue
-        with Image.open(quelle) as original:
-            if original.width <= jetzt.width:
-                print(f'{pfad.stem}: Original nicht größer')
-                continue
-            # Der Zuschnitt der alten Lieferung ist nicht festgehalten: den nehmen, der am besten passt
-            d, neu = min(((abweichung(z, jetzt), z) for z in zuschnitte(original)), key=lambda x: x[0])
-            if d > GLEICH_BIS:
-                print(f'{pfad.stem}: weicht ab ({d:.1f}), bleibt')
-                continue
-            schreibe(neu, pfad.stem, {'roh_groesse': list(original.size), 'neu_geliefert': date.today().isoformat()})
-            print(f'{pfad.stem}: ok ({d:.1f}) aus {original.size[0]} × {original.size[1]}')
+        d, neu, groesse = min(funde, key=lambda x: x[0])
+        if d > GLEICH_BIS:
+            print(f'{pfad.stem}: weicht ab ({d:.1f}), bleibt')
+            continue
+        schreibe(neu, pfad.stem, {'roh_groesse': list(groesse), 'neu_geliefert': date.today().isoformat()})
+        print(f'{pfad.stem}: ok ({d:.1f}) aus {groesse[0]} × {groesse[1]}')
 
 
 def neue(ordner: Path, prompts: Path | None) -> None:

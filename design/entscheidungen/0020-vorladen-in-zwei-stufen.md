@@ -77,3 +77,7 @@ Messung (Profil-Build, Szene `kaltstart` mit `--leitung 4`, je 5 Läufe abwechse
 ## Nachtrag 2026-12-10: Teile des Stands in Stufe 2
 
 Stufe 1 nimmt nur noch die Teile, die die Figuren der ersten Szene brauchen (was sie zeigt, folgt aus dem Spielstand); die Teile der übrigen Drachen und Eier des Stands laden zu Beginn von Stufe 2 gleich nach den späten Texturen, vor den Räumen. Das ändert Punkt 3 des Nachtrags „Laden nach Bedarf und WebP“. Beim frischen Start zeigt der erste Bildschirm (Hof, Einstieg, Plan der Jahreszeit) keinen Drachen: Stufe 1 schrumpft um gut 2 MB, bedienbar bei 4 Mbit/s gut 40 % früher, der Hof sieht gleich aus. Ein Fenster mit Drachen, das gleich nach dem Start aufgeht, wartet wie unter Punkt 4 beschrieben kurz auf seine Teile. Zahlen: [Technik-Hinweise](../beobachtungen/technik-hinweise.md). Ein Test sichert, dass die Teile des Stands Stufe 2 nach den späten Texturen eröffnen.
+
+## Nachtrag 2026-12-28: nur, was die Bühne zeigt
+
+Auf scharfen Bildschirmen (`scharfeBildUrl`) lädt Stufe 2 für die Räume des jetzigen Stands und der nächsten Jahreszeit die 2×-Hintergründe, die die Bühne dort zeigt. Einfache Hintergründe mit einer 2×-Fassung lädt sie dort gar nicht, die übrigen 2×-Fassungen erst beim Betreten. Bedarfsbilder (`vorladen: 'bedarf'`) bleiben auch dann draußen, wenn sie zur Szene eines Raums gehören. Tests sichern beides und begrenzen die Menge beider Stufen.

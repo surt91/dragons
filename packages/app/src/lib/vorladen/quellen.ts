@@ -6,13 +6,15 @@
  * - Erste Szene: die Bilder der Szene, die die Adresse zeigt (`szeneFuer` mit dem Spielstand).
  * - Teile: die Dateien, die die Figuren der ersten Szene brauchen (`teilDateienFuer`); die der übrigen Drachen und Eier
  *   des Spielstands zu Beginn von Stufe 2 (ADR 0020, Nachtrag 2026-12-10).
+ * - Auf scharfen Bildschirmen laden Räume die 2×-Fassungen, die die Bühne dort zeigt (`raumBildUrls`).
+ * - Bedarfsbilder (`vorladen: 'bedarf'`) lädt Stufe 2 nie, auch nicht über die Szene ihres Raums (Halle des Wächters).
  * - Stufe 2: nach den späten Texturen und den Teilen des Stands zuerst die Szenen aller übrigen Räume mit dem jetzigen Stand, dann die übrigen Teile (die Drachen des
  *   Händlers zuerst, dann alle aus `TEIL_DATEIEN`), dann dieselben Räume in der nächsten Jahreszeit, zuletzt der Rest
  *   des Manifests – kleine Bilder der Fenster vor großen Hintergründen anderer Stufen.
  */
 import { TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
 import { type Spielstand, aussehenVon, eiAussehen, kalender, stallDrachen, urkundeVon } from '@drachen/kern';
-import { BILDER, ladeklasse } from '../../raeume/bilder.ts';
+import { BILDER, bild, istBedarfsbild, ladeklasse } from '../../raeume/bilder.ts';
 import { bildUrl, scharfeBildUrl } from '../../raeume/bildquellen.ts';
 import { NAVIGATION, RAEUME, type Szene, szeneBilder, szeneFuer } from '../../raeume/index.ts';
 import type { BildEintrag, BildId } from '../../raeume/typen.ts';
@@ -49,10 +51,18 @@ function szeneOderNichts(raum: RaumId, stand: Spielstand, parameter?: string): S
   }
 }
 
-/** Bild-URLs einer Szene. */
+/**
+ * Dateien, die die Bühne für ein Raumbild lädt: die scharfe Fassung und bei Objekten zusätzlich die einfache, aus der
+ * sie die Klickmaske und den Schattenriss nimmt.
+ */
+function raumBildUrls(id: BildId): string[] {
+  return bild(id).art === 'hintergrund' ? [scharfeBildUrl(id)] : [scharfeBildUrl(id), bildUrl(id)];
+}
+
+/** Bild-URLs einer Szene für Stufe 2, ohne Bedarfsbilder. */
 function szeneUrls(raum: RaumId, stand: Spielstand, parameter?: string): string[] {
   const szene = szeneOderNichts(raum, stand, parameter);
-  return szene ? szeneBilder(szene).map(bildUrl) : [];
+  return szene ? szeneBilder(szene).filter((id) => !istBedarfsbild(id)).flatMap(raumBildUrls) : [];
 }
 
 /** Dateien der Teile, die die Figuren der Szene brauchen (was sie zeigt, folgt aus dem Spielstand). */
@@ -92,8 +102,12 @@ function raeumeMitParameter(stand: Spielstand): [RaumId, string | undefined][] {
 export function stufenBilder(
   manifest: Readonly<Record<BildId, Pick<BildEintrag, 'art' | 'vorladen'>>>,
   zuUrl: (id: BildId) => string = bildUrl,
+  scharfeUrl: (id: BildId) => string = scharfeBildUrl,
 ): string[] {
-  const eintraege = Object.entries(manifest).filter(([, e]) => ladeklasse(e) !== 'bedarf');
+  // Zeigt die Bühne einen Hintergrund in der 2×-Fassung, nützt die einfache nichts; alle 2×-Fassungen auf Vorrat wären zu
+  // schwer. Die der Räume laden mit ihrer Szene (`szeneUrls`), der Rest beim Betreten.
+  const nurScharf = (id: BildId, e: Pick<BildEintrag, 'art'>): boolean => e.art === 'hintergrund' && scharfeUrl(id) !== zuUrl(id);
+  const eintraege = Object.entries(manifest).filter(([id, e]) => ladeklasse(e) !== 'bedarf' && !nurScharf(id, e));
   return [
     ...eintraege.filter(([, e]) => e.art !== 'hintergrund'),
     ...eintraege.filter(([, e]) => e.art === 'hintergrund'),

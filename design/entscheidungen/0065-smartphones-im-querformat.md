@@ -10,7 +10,7 @@ Quer hat ein Smartphone genug Breite, aber nur 330 bis 410 px Höhe. Leiste, Fen
 
 ## Entscheidung
 
-1. **Kleinste geprüfte Fläche: 667 × 331** (sichtbar im Browser), nur Querformat. Das Hochformat ist ein eigener, späterer Schritt; dort bittet ein Hinweis, das Gerät zu drehen.
+1. **Kleinste geprüfte Fläche: 667 × 331** (sichtbar im Browser), flachste 803 × 319 (Pixel 7 Pro in Firefox), nur Querformat; ein Aufbau fürs Hochformat ist nicht geplant (Auftraggeber 2026-12-28). Hochkant deckt ein Hinweis alles zu und bittet ums Drehen (`DrehHinweis.svelte`): Der erste eigene Drache schlägt dazu einen Purzelbaum. Ein laufendes Minispiel wartet so lange.
 2. **Was übereinander lag, liegt nebeneinander.** Die Leiste wird zu zwei Spalten: links die Orte, rechts Stand und „Weiter“. Dazwischen hat die Bühne die volle Höhe.
 3. **Fenster decken Bühne und Orte ab**, die rechte Spalte bleibt frei. Kopf und Fuß sind je eine Zeile. Fußknöpfe, die nur schließen (`wie-kreuz`), entfallen: Das Kreuz tut dasselbe.
 4. **Minispiele:** Die Steuerung steht rechts neben dem Bild unter dem Daumen. Zu zweit hat jeder sein Steuerkreuz auf seiner Seite. „Aufgeben“ liegt nur noch im Kreuz, Pause und Spickzettel zeigen nur ihr Zeichen (der Name bleibt für Vorleser).
@@ -19,8 +19,11 @@ Quer hat ein Smartphone genug Breite, aber nur 330 bis 410 px Höhe. Leiste, Fen
 7. **Eine Abfrage:** `(hover: none) and (pointer: coarse) and (max-height: 500px)`. Gemeinsames steht in `stil/telefon.css`, was nur ein Fenster oder Spiel betrifft, am Ende seiner Stile. Für die Maus ändert sich nichts, für Tablets nur der Steuerknüppel.
 8. **Vom Startbildschirm** startet das Spiel ohne Adressleiste und quer (`public/app.webmanifest`). iPhones beachten die Lage nicht.
 
+9. **Szenenbild der Ausflüge** (Auftraggeber 2026-12-28): Es steht links ganz und ungeschnitten über die Fensterhöhe; Titel, Text und Wahl teilen sich die Spalte rechts.
+10. **Firefox unter Android** kopiert aus der WebGL-Leinwand oft noch das vorige Bild; Drachen erschienen in Stücken. Dort geht jede Kopie über den Arbeitsspeicher (`webgl/kopie.ts`), überall sonst bleibt der direkte Weg.
+
 ## Folgen
 
-- Tests: `pruefung/oberflaeche-telefon.pw.ts` (Leiste in vier Größen, Fenster jeder Bauart, jedes Minispiel mit Leinwand, Steuerknüppel, Lehrjahr, Manifest).
-- Ein neues Fenster braucht einen Blick bei 667 × 331. Ein Fußknopf, der nur schließt, bekommt `wie-kreuz`.
+- Tests: `pruefung/oberflaeche-telefon.pw.ts` (Leiste in vier Größen, Fenster jeder Bauart, jedes Minispiel mit Leinwand, Steuerknüppel, Dreh-Hinweis, Lehrjahr, Manifest; in den Maßen von Pixel 7 Pro und 8a, dass Siegel und Schließkreuz keinen Text verdecken).
+- Ein neues Fenster braucht einen Blick bei 667 × 331, auch gerollt: Was absolut gesetzt ist (Siegel, Kreuz), liegt in schmalen Spalten leicht auf Text. Ein Fußknopf, der nur schließt, bekommt `wie-kreuz`.
 - Angesehen wurden alle Fensterarten bei 667 × 331, nur in Chromium. Was ein echtes Gerät zeigen muss, steht in den [Beobachtungen](../beobachtungen/oberflaeche-und-texte.md#smartphone).

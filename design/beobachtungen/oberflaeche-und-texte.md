@@ -48,8 +48,7 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| Nichts davon lief auf einem echten Gerät: Safari (Leisten, Notch, langes Drücken), Größe der Tippflächen (Leiste ab 31 px), Erreichbarkeit mit dem Daumen, Start vom Startbildschirm | ADR 0065, 2026-12-28 | offen | im Heimnetz über `app-netz` öffnen und einen Spieltag durchspielen |
+| Auf einem echten Gerät erst teilweise erprobt (Pixel 7 Pro, Auftraggeber 2026-12-28, läuft): Safari (Leisten, Notch, langes Drücken), Größe der Tippflächen (Leiste ab 31 px), Erreichbarkeit mit dem Daumen, Start vom Startbildschirm | ADR 0065, 2026-12-28 | offen | im Heimnetz über `app-netz` öffnen und einen Spieltag durchspielen |
 | Steuerknüppel: voller Ausschlag nach 40 px, im Kampf wirkt eine Richtung ab 20 px (`KNUEPPEL`); mit echtem Daumen nicht erprobt, ein Knopf reagiert etwas früher | ADR 0065, 2026-12-28 | offen | auf dem Gerät Rennen und K.-o.-Kampf spielen, Wege anpassen |
 | Schau: Titel auf den gesteckten Wertungstafeln („Standard“, „Glanz“) sind bei 667 × 331 nicht zu lesen, die Zahlen schon | ADR 0065, 2026-12-28 | offen | Tafeln auf dem Telefon größer stecken |
 | Große Schrift: Der Fuß des Steckbriefs braucht zwei Zeilen und nimmt dem Inhalt Platz | ADR 0065, 2026-12-28 | beobachten | seltene Knöpfe in ein Menü |
-| Hochformat (Machbarkeit): In 44 von 76 Fensterarten ragt der Inhalt seitlich hinaus, mit Fenstern über den ganzen Schirm noch in 16; die Leiste schneidet Knöpfe ab | Machbarkeitscheck in Chromium, 2026-12-28 | offen | eigener Schritt nach der Abnahme des Querformats |

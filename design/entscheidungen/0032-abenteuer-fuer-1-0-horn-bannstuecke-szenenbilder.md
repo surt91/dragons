@@ -183,3 +183,10 @@ Auftraggeber 2026-12-04: Der eigene Drache darf das Hauptmotiv eines Szenenbilds
 ## Nachtrag 2026-12-07: Bild je Fassung einer Szene (K10)
 
 Eine Szene hat ein Bild; passt es nach einer Wendung der Geschichte nicht mehr zum Text, darf die Textfassung (`textJe`) ein eigenes Bild nennen (`SzenenTextFassung.bild`). Der Kern gibt den Schlüssel als `AusflugSzene.bild` heraus (`szenenBild`), die App zeigt ihn wie ein Szenenbild, bis zur Lieferung mit einem Ersatzbild (`AUSFLUG_SZENEN_ERSATZBILD`). Erster Fall: `glocke-sichtung` nach Grauschwinges Ruhe (`glocke-sichtung-ruhe`, Burghof ohne den Fahlen). Erinnerungen bleiben an der Szene; die Drachen-Darstellung folgt seit dem Nachtrag unten dem gezeigten Bild.
+
+## Nachtrag 2026-12-28: Langsamer Einstieg in die Questreihe
+
+Anlass (Spieltest des Auftraggebers): Glocke, Fahler und Odila kamen alle in der ersten Woche. Odila sprach vom Gewölbe unter dem Gestüt, bevor man sie traf, und warnte vor dem Knochendrachen, bevor sie ihn erklärt hatte.
+
+- **Die Gegend muss bekannt sein:** Freie Szenen mit einem Gerücht der Questreihe verlangen `gegendBekannt` (in einer früheren Jahreszeit schon dort gewesen, abgeleitet aus `erlebt`). Der Auftraggeber wollte, dass der erste Ausflug in eine Gegend nicht auf die Reihe stößt; die Grenze „frühere Jahreszeit“ ist ein Vorschlag, abzunehmen. Ohne sie reichten die drei besonderen Tage der ersten Jahreszeit bis zu Odila. Wer einem Gerücht gezielt nachgeht, darf eine Gegend weiterhin zum ersten Mal betreten.
+- **Odila erzählt der Reihe nach:** `odila-pfad` ist nur die Ankunft, `odila-stube` erklärt den Fahlen, die Bannstücke und die Glocke (eigene Fassung für alle, die ihn schon gesehen haben), die neue Station `odila-chronik` bringt am selben Tag das Gewölbe und die Warnung vor der Gruft.

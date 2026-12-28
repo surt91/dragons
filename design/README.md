@@ -71,7 +71,7 @@ Nachschlagen nach Frage statt nach Dokument. Hier stehen nur Orte, keine Zahlen.
 | Prompts für Nano Banana | [grafik/nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md) |
 | Stil-Festlegungen (Papiertheater) | [grafik/papiertheater-umsetzung.md](grafik/papiertheater-umsetzung.md) |
 | Sprachaufnahmen | Skill `sprachaufnahmen` (`.agents/skills/`), [werkzeuge/stimmen/README.md](../werkzeuge/stimmen/README.md) |
-| Bilder erzeugen, Rechenserver | Skills `bilder-erzeugen` und `rechenserver` (`.agents/skills/`), [werkzeuge/README.md](../werkzeuge/README.md) |
+| Bilder erzeugen und prüfen, Rechenserver | Skills `bilder-erzeugen`, `bilder-pruefen` und `rechenserver` (`.agents/skills/`), [werkzeuge/README.md](../werkzeuge/README.md) |
 | Bilder, die noch erzeugt werden müssen (Todo-Liste, über `agy` oder von Hand) | [grafik/bilder-offen.md](grafik/bilder-offen.md) |
 | Hochauflösende Originale und Rohbilder (nicht in Git) | `input/`, `werkzeuge/raeume/roh/` |
 | Zahlen und Kataloge der Spielregeln | `packages/kern/src/spiel/daten/` |

@@ -79,4 +79,4 @@ Ist es erschöpft, nicht weiter probieren und nicht auf einen anderen Bilddienst
   - Abenteuer-Szenenbilder: **1500 × 1000 px (3:2)** als WebP
   - Minispiel-Kulissen: **1920 × 1080 px (16:9)** als WebP
 - **Herkunft dokumentieren:** Neben jedes gelieferte Bild gehört seine `<schlüssel>.herkunft.json` (bzw. der Eintrag im entsprechenden Pipeline-Werkzeug).
-- **Sichtprüfung im Spiel:** Fertige Bilder nicht nur isoliert prüfen, sondern am Bildschirmfoto im Spiel (Regel 5 der Wurzel-`AGENTS.md`).
+- **Sichtprüfung im Spiel:** Fertige Bilder nicht nur isoliert prüfen, sondern am Bildschirmfoto im Spiel (Regel 5 der Wurzel-`AGENTS.md`); Ablauf und Werkzeuge: Skill `bilder-pruefen`.

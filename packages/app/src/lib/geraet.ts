@@ -10,3 +10,6 @@ export function aufTelefon(): boolean {
   return telefonQuer.matches;
 }
 let telefonQuer: MediaQueryList | undefined;
+
+/** Smartphone hochkant: Dafür gibt es keinen Aufbau, nur die Bitte, es zu drehen (ADR 0065). */
+export const TELEFON_HOCHKANT = '(hover: none) and (pointer: coarse) and (orientation: portrait) and (max-width: 500px)';

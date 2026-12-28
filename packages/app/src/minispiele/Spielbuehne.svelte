@@ -18,6 +18,7 @@
   import { BILDLAUF_LEER, type Bildlauf, bildlaufBeobachten } from '../lib/komponenten/bildlauf.ts';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Schnittrand from '../lib/komponenten/Schnittrand.svelte';
+  import { TELEFON_HOCHKANT } from '../lib/geraet.ts';
   import type { Spielschleife } from './spielschleife.svelte.ts';
   import { ausstieg } from './ausstieg.svelte.ts';
 
@@ -144,11 +145,17 @@
     const sichtbarkeit = (): void => {
       if (document.hidden) schleife.pausieren();
     };
+    // Wird das Telefon hochkant gedreht, verdeckt die Dreh-Aufforderung das Spiel
+    const hochkant = matchMedia(TELEFON_HOCHKANT);
+    const drehung = (): void => {
+      if (hochkant.matches) schleife.pausieren();
+    };
     const loesen = (): void => onloesen?.();
     // In der Einfangphase, damit das Spiel vor den Tasten der App (Räume, Fenster) dran ist
     const runter = (e: KeyboardEvent): void => taste(e, true);
     const hoch = (e: KeyboardEvent): void => taste(e, false);
     document.addEventListener('visibilitychange', sichtbarkeit);
+    hochkant.addEventListener('change', drehung);
     window.addEventListener('blur', loesen);
     window.addEventListener('keydown', runter, true);
     window.addEventListener('keyup', hoch, true);
@@ -158,6 +165,7 @@
       schleife.stoppen();
       aus?.endet();
       document.removeEventListener('visibilitychange', sichtbarkeit);
+      hochkant.removeEventListener('change', drehung);
       window.removeEventListener('blur', loesen);
     };
   });

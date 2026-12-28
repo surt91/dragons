@@ -20,6 +20,7 @@
   import Buehne from './buehne/Buehne.svelte';
   import Leiste from './buehne/Leiste.svelte';
   import FensterSchicht from './fenster/FensterSchicht.svelte';
+  import DrehHinweis from './lib/komponenten/DrehHinweis.svelte';
   import Meldungen from './lib/komponenten/Meldungen.svelte';
   import TabHinweis from './lib/komponenten/TabHinweis.svelte';
   import TutorialLeiste from './lib/komponenten/TutorialLeiste.svelte';
@@ -32,7 +33,7 @@
   import { ENTWICKLERHILFEN, entwicklerteile } from './lib/entwicklerhilfen.ts';
   import { spiel } from './lib/spiel.svelte.ts';
   import { einstellungen } from './lib/einstellungen.svelte.ts';
-  import { aufTelefon, bedientPerFinger } from './lib/geraet.ts';
+  import { TELEFON_HOCHKANT, aufTelefon, bedientPerFinger } from './lib/geraet.ts';
   import { klang } from './lib/klang.ts';
   import { istTutorialZiel } from './lib/tutorial.ts';
   import { tutorial } from './lib/tutorial.svelte.ts';
@@ -84,8 +85,9 @@
       else if (spiel.gruendungAnbieten && !spiel.demo) oberflaeche.oeffne({ art: 'gruenden' });
       else if (spiel.einstieg && !spiel.demo) oberflaeche.oeffne({ art: 'einstieg' });
       if ('hotspots' in abfrage) oberflaeche.hotspotsZeigen = true;
-      if (!spiel.demo && !aufTelefon() && (innerWidth < KLEINES_FENSTER.breite || innerHeight < KLEINES_FENSTER.hoehe)) {
-        // Fürs Hochformat gibt es noch keinen Aufbau (ADR 0065)
+      // Das Smartphone hat quer einen eigenen Aufbau und hochkant den DrehHinweis (ADR 0065)
+      if (!spiel.demo && !aufTelefon() && !matchMedia(TELEFON_HOCHKANT).matches && (innerWidth < KLEINES_FENSTER.breite || innerHeight < KLEINES_FENSTER.hoehe)) {
+        // Tablet hochkant (ADR 0064)
         spiel.melde(bedientPerFinger() && innerWidth < innerHeight
           ? 'Dreh das Gerät ins Querformat. Hochkant ist zu wenig Platz.'
           : 'Dieses Fenster ist recht klein. Am besten spielt es sich ab etwa 1280 × 720.');
@@ -219,6 +221,7 @@
 {/if}
 
 <Meldungen />
+{#if raum}<DrehHinweis stand={spiel.stand} />{/if}
 {#if spiel.verdraengt}<TabHinweis />{/if}
 
 <style>

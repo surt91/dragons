@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Darstellung: prozedurale Geometrie und WebGL-Renderer für bemalte Teile",
+  "sideEffects": [
+    "./demo/**"
+  ],
   "exports": {
     ".": "./src/index.ts"
   },

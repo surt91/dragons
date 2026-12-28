@@ -304,6 +304,27 @@ test('Bildschirm bleibt an: am Handy von selbst, nach dem Wiederkommen erneut, b
   await expect.poll(probe).toEqual({ gehalten: 0, angefordert: 2 });
 });
 
+test('Vollbild: ab dem ersten Tippen; wer es verlässt, behält die Leisten, bis er den Schalter umlegt', async ({ page }) => {
+  await new Spieler(page).gehe('/?demo=ausgebaut#/hof?fenster=menue');
+  const imVollbild = () => page.evaluate(() => document.fullscreenElement !== null);
+  expect(await imVollbild()).toBe(false);
+  const reiter = page.getByRole('tab', { name: 'Einstellungen' });
+  await reiter.tap();
+  await expect.poll(imVollbild).toBe(true);
+  // vom Spieler verlassen: Tippen holt es nicht zurück
+  await page.evaluate(() => document.exitFullscreen());
+  await expect.poll(imVollbild).toBe(false);
+  await reiter.tap();
+  const schalter = page.locator('[data-einstellung="vollbild"] input');
+  await expect(schalter).toBeChecked();
+  expect(await imVollbild()).toBe(false);
+  await schalter.uncheck();
+  await schalter.check();
+  await expect.poll(imVollbild).toBe(true);
+  await schalter.uncheck();
+  await expect.poll(imVollbild).toBe(false);
+});
+
 test('Lehrjahr: Das Lesezeichen liegt neben dem Schließkreuz, nicht darauf', async ({ page }) => {
   const s = new Spieler(page);
   await s.gehe('/?seed=5&gruenden=1#/hof');

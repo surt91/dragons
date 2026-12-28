@@ -6,6 +6,7 @@
 import { lasseBildschirmAn } from './bildschirm.ts';
 import { bedientPerFinger } from './geraet.ts';
 import { type Kampftempo, istKampftempo } from './kampftempo.ts';
+import { haltImVollbild } from './vollbild.ts';
 
 export interface Einstellungen {
   /** Klänge, Klickgeräusche und Taktgeräusche in Minispielen. */
@@ -20,6 +21,8 @@ export interface Einstellungen {
   wenigBewegung: boolean;
   /** Bildschirm geht nicht aus, solange das Spiel zu sehen ist; ohne Wahl an Handys und Tablets an, am Rechner aus. */
   bildschirmAn: boolean;
+  /** Spiel im Vollbild, ohne die Leisten von Browser und Gerät; ohne Wahl an Handys und Tablets an, am Rechner aus. */
+  vollbild: boolean;
   /** Kampf: die Ansage des Gegners auch als Text zeigen (die Beobachtung, nicht die Deutung). */
   kampfZeichenAnsagen: boolean;
   /** Kampf: Spickzettel aufgeklappt (zu Beginn zu: Die Zeichen stehen hinter den Info-Zeichen der Kommandos; Taste H). */
@@ -30,13 +33,16 @@ export interface Einstellungen {
 
 const SCHLUESSEL = 'drachengestuet.einstellungen.v1';
 
+const PER_FINGER = typeof matchMedia === 'function' && bedientPerFinger();
+
 const STANDARD: Einstellungen = {
   ton: true,
   raumklang: true,
   stimmen: true,
   grosseSchrift: false,
   wenigBewegung: false,
-  bildschirmAn: typeof matchMedia === 'function' && bedientPerFinger(),
+  bildschirmAn: PER_FINGER,
+  vollbild: PER_FINGER,
   kampfZeichenAnsagen: false,
   kampfSpickzettel: false,
   kampftempo: 'normal',
@@ -54,6 +60,7 @@ function laden(): Einstellungen {
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,
       bildschirmAn: typeof gelesen.bildschirmAn === 'boolean' ? gelesen.bildschirmAn : STANDARD.bildschirmAn,
+      vollbild: typeof gelesen.vollbild === 'boolean' ? gelesen.vollbild : STANDARD.vollbild,
       kampfZeichenAnsagen: gelesen.kampfZeichenAnsagen === true,
       kampfSpickzettel: gelesen.kampfSpickzettel === true,
       kampftempo: istKampftempo(gelesen.kampftempo) ? gelesen.kampftempo : STANDARD.kampftempo,
@@ -80,6 +87,7 @@ export function einstellungenVerbinden(): () => void {
       html.dataset.bewegung = wert.wenigBewegung ? 'wenig' : 'normal';
     });
     $effect(() => (einstellungen.bildschirmAn ? lasseBildschirmAn() : undefined));
+    $effect(() => (einstellungen.vollbild ? haltImVollbild() : undefined));
   });
 }
 

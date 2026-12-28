@@ -20,6 +20,7 @@
   import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
   import { ladePortraets } from '../lib/bildserver.ts';
   import { kannBildschirmAnlassen } from '../lib/bildschirm.ts';
+  import { kannVollbild } from '../lib/vollbild.ts';
   import { einstellungen } from '../lib/einstellungen.svelte.ts';
   import { ENTWICKLERHILFEN } from '../lib/entwicklerhilfen.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -149,6 +150,11 @@
       <label class="schalter">
         <input type="checkbox" bind:checked={einstellungen.wenigBewegung} />
         <strong>Bewegung reduzieren</strong>
+      </label>
+      <label class="schalter" data-einstellung="vollbild">
+        <input type="checkbox" bind:checked={einstellungen.vollbild} disabled={!kannVollbild()} />
+        <strong>Vollbild</strong>
+        {#if !kannVollbild()}<span class="klein leise">Dieser Browser bietet das hier nicht an.</span>{/if}
       </label>
       <label class="schalter" data-einstellung="bildschirmAn">
         <input type="checkbox" bind:checked={einstellungen.bildschirmAn} disabled={!kannBildschirmAnlassen()} />

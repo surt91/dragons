@@ -23,6 +23,7 @@ Quer hat ein Smartphone genug Breite, aber nur 330 bis 410 px Höhe. Leiste, Fen
 10. **Firefox unter Android** kopiert aus der WebGL-Leinwand oft noch das vorige Bild; Drachen erschienen in Stücken. Dort geht jede Kopie über den Arbeitsspeicher (`webgl/kopie.ts`), überall sonst bleibt der direkte Weg.
 11. **Der Bildschirm bleibt an**, solange das Spiel zu sehen ist (`lib/bildschirm.ts`): Schalter in den Einstellungen, an Handys und Tablets von selbst an (Auftraggeber 2026-12-28), am Rechner aus. Browser bieten das nur über https oder localhost an; sonst ist der Schalter gesperrt und sagt es.
 12. **Zu langsam heißt seltener, nicht gleich still** (`lib/bewegungstempo.ts`, gilt auf allen Geräten): Schafft das Gerät die Bilder nicht, bewegen sich die Drachen im Raum erst mit weniger Bildern und stehen nur, wenn auch das nicht reicht; später versuchen sie es wieder. Ladezeit zählt nicht. Vorher genügten drei langsame Sekunden beim Laden, und alle Drachen standen bis zum Neuladen still.
+13. **Im Browser läuft das Spiel im Vollbild**, ohne die Leisten von Browser und Gerät (`lib/vollbild.ts`; Auftraggeber 2026-12-28): ab dem ersten Tippen, weil Browser es nur auf eine Berührung hin erlauben. Schalter in den Einstellungen, an Handys und Tablets von selbst an, am Rechner aus. Wer das Vollbild selbst verlässt, behält die Leisten, bis er neu lädt oder den Schalter umlegt; nach einem App-Wechsel holt das nächste Tippen es zurück. iPhones bieten es nicht an, dort hilft nur der Start vom Startbildschirm.
 
 ## Folgen
 

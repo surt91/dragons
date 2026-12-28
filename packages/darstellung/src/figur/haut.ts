@@ -531,9 +531,16 @@ function hautZeichnen(ctx: CanvasRenderingContext2D, lage: Hautlage, versatz: Pu
   ctx.restore();
 }
 
-/** Ein starres Bild unter der Haut (Rückenkamm): `M` bildet seine Pixel auf die Welt in der Stellung ab. */
+/**
+ * Ein starres Bild unter der Haut (Rückenkamm): Ausschnitt `sx, sy, b, h` von `bild`; `M` bildet dessen Pixel (ab der
+ * Ecke des Ausschnitts) auf die Welt in der Stellung ab.
+ */
 export interface Unterlage {
-  bild: CanvasImageSource & { width: number; height: number };
+  bild: HTMLCanvasElement;
+  sx: number;
+  sy: number;
+  b: number;
+  h: number;
   M: Mat;
 }
 
@@ -544,7 +551,7 @@ function unterlagenZeichnen(ctx: CanvasRenderingContext2D, unter: readonly Unter
   for (const u of unter) {
     const C = mal(P, u.M);
     ctx.setTransform(C[0], C[1], C[2], C[3], C[4] - versatz[0], C[5] - versatz[1]);
-    ctx.drawImage(u.bild, 0, 0);
+    if (u.b > 0 && u.h > 0) ctx.drawImage(u.bild, u.sx, u.sy, u.b, u.h, 0, 0, u.b, u.h);
   }
   ctx.restore();
 }
@@ -581,7 +588,7 @@ function pixelGrenzen(ctx: CanvasRenderingContext2D, a: Hautauftrag, lage: Hautl
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const P = lage.P, ecken: Punkt[] = lage.Z.flat();
   for (const u of a.unter) {
-    const C = mal(P, u.M), b = u.bild.width, h = u.bild.height;
+    const C = mal(P, u.M), { b, h } = u;
     ecken.push(auf(C, [0, 0]), auf(C, [b, 0]), auf(C, [0, h]), auf(C, [b, h]));
   }
   for (const q of ecken) {

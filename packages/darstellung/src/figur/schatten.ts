@@ -86,7 +86,9 @@ export class Hautschatten {
         c.width = Math.max(c.width, Math.ceil(zb));
         c.height = Math.max(c.height, Math.ceil(zh));
       }
-      ctx.globalCompositeOperation = 'copy';
+      // nicht `copy`: Das legt in Chrome je Aufruf eine Zwischenebene an
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, c.width, c.height);
       ctx.drawImage(bild, 0, 0, qb, qh, 0, 0, zb, zh);
       bild = c; qb = zb; qh = zh; rest /= f; i++;
     } while (rest > 1);

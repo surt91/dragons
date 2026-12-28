@@ -42,6 +42,9 @@ const GRUPPEN: Readonly<Record<string, readonly Ansicht[]>> = {
   stadt: jeJahreszeit('stadt'),
   haendlerhof: jeJahreszeit('haendlerhof'),
   trainingsplatz: jeJahreszeit('trainingsplatz', 'trainingsplatz'),
+  // Alle Anlagen je Ausbaustufe; der Winter zeigt Säume am deutlichsten
+  anlagen: [1, 2].flatMap((n) => [8, 21].flatMap((woche) => ENDEN.map(([ende, blick]): Ansicht =>
+    [`anlagen-${n}-woche${woche}-${ende}`, `/?demo=trainingsplatz&woche=${woche}&stufen=praesentationsring:${n},flugparcours:${n},schiessstand:${n},kampfring:${n}#/trainingsplatz?blick=${blick}`]))),
   kontor: jeStufe('kontor'),
   labor: jeStufe('labor'),
   stall: jeStufe('stall'),

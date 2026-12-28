@@ -161,10 +161,14 @@
     }
     // jeder Drache zeichnet zu seiner Zeit, damit nicht alle dasselbe Bild des Browsers belegen
     let naechstes = performance.now() + (stabilerWert(o.id) * 1000) / STUFEN[0], rahmen = 0;
+    // auf schmalen Bildschirmen stehen viele Drachen außerhalb des Ausschnitts: Sie kosten dann nichts
+    let imAusschnitt = true;
+    const beobachter = new IntersectionObserver((e) => { imAusschnitt = e[e.length - 1]!.isIntersecting; }, { rootMargin: '5%' });
+    beobachter.observe(c);
     const bild = (jetzt: number): void => {
       rahmen = requestAnimationFrame(bild);
       bildGezeigt(jetzt);
-      if (jetzt < naechstes) return;
+      if (!imAusschnitt || jetzt < naechstes) return;
       naechstes = jetzt + 1000 / Math.max(1, takt) - 2;
       zeichne(bewegungsZeit(jetzt));
     };
@@ -172,6 +176,7 @@
     rahmen = requestAnimationFrame(bild);
     return () => {
       cancelAnimationFrame(rahmen);
+      beobachter.disconnect();
       // bis zur nächsten bewegten Figur kann Zeit vergehen (Raumwechsel)
       tempo.neuMessen();
     };

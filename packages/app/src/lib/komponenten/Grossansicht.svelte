@@ -48,6 +48,8 @@
 <style>
   .grossansicht {
     display: grid;
+    /* Das Bild schrumpft mit dem Fenster, statt über den Rand zu ragen */
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 0.6rem;
     /* Bilder im Querformat (etwa 3 : 2) passen ganz hinein, auch in niedrigen Fenstern */

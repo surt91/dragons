@@ -3,7 +3,7 @@
   Eigene Zucht und Gründer tragen den Zwingernamen („Funkel vom Aschenhorst“).
 -->
 <script lang="ts">
-  import { benenneDrache, pruefeName } from '@drachen/kern';
+  import { benenneDrache, namensvorschlaege, pruefeName } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -19,8 +19,7 @@
   const d = $derived(spiel.stand.drachen[drachenId]);
   let name = $state('');
   const grund = $derived(name.trim() ? pruefeName(spiel.stand, drachenId, name.trim()) : 'Noch kein Name.');
-  const VORSCHLAEGE = ['Funkel', 'Glimmer', 'Asche', 'Zunder', 'Flocke', 'Kiesel', 'Nebel', 'Wirbel'];
-  const frei = $derived(VORSCHLAEGE.filter((v) => pruefeName(spiel.stand, drachenId, v) === null).slice(0, 5));
+  const vorschlaege = $derived(d ? namensvorschlaege(spiel.stand, drachenId) : []);
 
   function benennen(): void {
     const n = name.trim();
@@ -42,8 +41,8 @@
         <!-- svelte-ignore a11y_autofocus -->
         <input type="text" bind:value={name} maxlength="20" autocomplete="off" autofocus />
       </label>
-      {#if frei.length}
-        <p class="reihe klein">Vorschläge: {#each frei as v (v)}<button type="button" class="knopf leise klein" onclick={() => (name = v)}>{v}</button>{/each}</p>
+      {#if vorschlaege.length}
+        <p class="reihe klein">Vorschläge: {#each vorschlaege as v (v)}<button type="button" class="knopf leise klein" onclick={() => (name = v)}>{v}</button>{/each}</p>
       {/if}
     </form>
     {#snippet fuss()}

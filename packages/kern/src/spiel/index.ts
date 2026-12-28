@@ -64,6 +64,7 @@ export {
   type BindungsstufeDef, type StimmungDef, type BesondererTagDef, type EigenheitDef, BLESSUR, BLESSUR_TEXTE, LEBENSBUCH_ARCHIV,
 } from './daten/drachenleben.ts';
 export { anwesendeTieraerztin, blessurChance, koBlessurChance, blessurWochen, ziehBlessur, ziehKoBlessur, mitBlessur } from './blessur.ts';
+export { NAMENSVORSCHLAEGE_ANZAHL, RUFNAMEN } from './daten/namen.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
 export {
   BESONDERE_TAGE, TECHNIKEN, TECHNIK, MEISTERTECHNIK, LEHRAUFTRAG, TAG_TEXTE, type TechnikDef,
@@ -257,7 +258,7 @@ export {
   eiAussehen, eiInfo, bruthausInfo, type EiInfo, type BruthausInfo, type SchierlampenBefund, type EiGenbefund, type EiZuchtziel,
 } from './eier.ts';
 export {
-  bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
+  bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName, namensvorschlaege,
   schickeInRuhestand, pruefeRuhestand, ahnengalerie, abschiedInfo, type AbschiedInfo, erfahrungsFaktor, erfahrungsStufe, mitErfahrung, type ErfahrungsStufe, istGepraegt, wesenZuege, beinameVon, beinamenIdsVon, pruefeBeinameWahl, waehleBeiname, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
 export {

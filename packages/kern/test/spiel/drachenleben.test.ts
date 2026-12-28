@@ -6,7 +6,7 @@ import {
   pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeOhneAbschied, pruefeVorhabenZiel,
   sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu, waehleTraining,
   VORLIEBEN_PRAEGUNG, erzeugeZufall, DISZIPLINEN, ERFAHRUNG, ERFAHRUNGS_STUFEN, erfahrungsStufe, mitErfahrung, laufbahn,
-  bestleistungen, RIVALEN, type StartErgebnis,
+  bestleistungen, RIVALEN, type StartErgebnis, NAMENSVORSCHLAEGE_ANZAHL, RUFNAMEN, SPIEL_ARTEN, namensvorschlaege,
 } from '../../src/index.ts';
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
 import { ziehBlessur } from '../../src/spiel/blessur.ts';
@@ -228,6 +228,63 @@ describe('Namensgebung und Lebensbuch', () => {
     s = benenneDrache(s, kind.id, 'Funkel');
     expect(s.drachen[kind.id]!.lebensbuch.at(-1)!.text).toMatch(/Heißt jetzt Funkel/);
     expect(sichtbareInfo(s, kind.id)).toMatchObject({ rufname: 'Funkel', benannt: true, ort: 'bruthaus' });
+  });
+});
+
+describe('Namensvorschläge', () => {
+  const alleNamen = SPIEL_ARTEN.flatMap((a) => [...RUFNAMEN[a].maennlich, ...RUFNAMEN[a].weiblich]);
+  const kindMit = (seed: number, aenderung: Partial<Drache>) =>
+    fuegeTierHinzu(leeresGestuet(seed), { geschlecht: aenderung.geschlecht ?? 'weiblich', alter: 0, aenderung: { benannt: false, rufname: 'Schlüpfling', herkunft: 'zucht', ...aenderung } });
+
+  it('Jeder Name der Listen ist gültig und steht nur einmal darin', () => {
+    expect(new Set(alleNamen.map((n) => n.toLocaleLowerCase('de'))).size).toBe(alleNamen.length);
+    const { stand, id } = kindMit(1, {});
+    for (const n of alleNamen) expect(pruefeName(stand, id, n), n).toBeNull();
+  });
+
+  it('richten sich nach Art und Geschlecht', () => {
+    for (const art of SPIEL_ARTEN) for (const geschlecht of ['maennlich', 'weiblich'] as const) {
+      const { stand, id } = kindMit(3, { geschlecht, artanteile: { [art]: 1 } });
+      const v = namensvorschlaege(stand, id);
+      expect(new Set(v).size).toBe(NAMENSVORSCHLAEGE_ANZAHL);
+      for (const n of v) expect(RUFNAMEN[art][geschlecht]).toContain(n);
+    }
+  });
+
+  it('wechseln von Drache zu Drache, bleiben je Drache aber fest', () => {
+    const auswahlen = new Set<string>();
+    for (let seed = 1; seed <= 20; seed++) {
+      const { stand, id } = kindMit(seed, { artanteile: { wyvern: 1 } });
+      expect(namensvorschlaege(stand, id)).toEqual(namensvorschlaege(stand, id));
+      auswahlen.add(namensvorschlaege(stand, id).join());
+    }
+    expect(auswahlen.size).toBeGreaterThan(15);
+    const erstes = kindMit(5, { artanteile: { wyvern: 1 } });
+    const zweites = fuegeTierHinzu(erstes.stand, { geschlecht: 'weiblich', alter: 0, aenderung: { benannt: false, artanteile: { wyvern: 1 } } });
+    expect(namensvorschlaege(zweites.stand, zweites.id)).not.toEqual(namensvorschlaege(zweites.stand, erstes.id));
+  });
+
+  it('Mischlinge bekommen Namen ihrer Arten, überwiegend der stärkeren', () => {
+    const zahl = { glutdrache: 0, wyvern: 0 };
+    for (let seed = 1; seed <= 60; seed++) {
+      const { stand, id } = kindMit(seed, { artanteile: { glutdrache: 0.75, wyvern: 0.25 } });
+      for (const n of namensvorschlaege(stand, id)) {
+        if ((RUFNAMEN.glutdrache.weiblich as readonly string[]).includes(n)) zahl.glutdrache++;
+        else if ((RUFNAMEN.wyvern.weiblich as readonly string[]).includes(n)) zahl.wyvern++;
+        else expect.fail(`${n} passt zu keiner der Arten`);
+      }
+    }
+    expect(zahl.wyvern).toBeGreaterThan(0);
+    expect(zahl.glutdrache).toBeGreaterThan(zahl.wyvern);
+  });
+
+  it('Vergebene Namen fallen heraus, die übrigen Vorschläge bleiben stehen', () => {
+    const { stand, id } = kindMit(4, { artanteile: { lindwurm: 1 } });
+    const vorher = namensvorschlaege(stand, id);
+    const { stand: s2 } = fuegeTierHinzu(stand, { geschlecht: 'weiblich', aenderung: { rufname: vorher[0]! } });
+    const nachher = namensvorschlaege(s2, id);
+    expect(nachher).toHaveLength(NAMENSVORSCHLAEGE_ANZAHL);
+    expect(nachher.slice(0, -1)).toEqual(vorher.slice(1));
   });
 });
 

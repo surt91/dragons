@@ -192,6 +192,7 @@ Vier Stufen Scheu, Vertraut, Verbunden, Seelenband (`BINDUNGSSTUFEN`: Bereich, V
 - Erfahrung je Disziplin 0–100 aus Starts (mit Platzbonus), Training (`Drache.training`, ADR 0039) und Technik-Tagen, jeweils abnehmend zur Obergrenze (`ERFAHRUNG`). Wirkt auf den Basiswert über `erfahrungsFaktor`.
 - Lebensbuch (`drache.lebensbuch`, in `sichtbareInfo`): Schlupf, Ankunft, Namensgebung, Phasenwechsel, Zuchtreife, Eigenheit/Vorliebe entdeckt, Bindungsstufe, erster Start, Siege, Titel, Nachkommen, Abgabe, Ruhestand, Abschied, Ausflug, Fundstück, Technik.
 - `benenneDrache(stand, id, name)` – Prüfung `pruefeName(stand, id, name)`: Länge und erlaubte Zeichen, kein zweiter gleicher Rufname im Gestüt. Eigene Zucht und Gründer bekommen den Zwingernamen („Funkel vom Aschenhorst“). Erneutes Benennen ist möglich (Lebensbuch: „Heißt jetzt …“).
+- `namensvorschlaege(stand, id)` – freie Rufnamen aus `RUFNAMEN` (`daten/namen.ts`) nach Art und Geschlecht, Mischlinge gewichtet nach Artanteil; je Drache fest aus dem Weltsamen.
 
 ### Ruhestand, Abschied, Ahnengalerie
 

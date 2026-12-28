@@ -10,12 +10,14 @@ import type { Zufall } from '../zufall.ts';
 import { FUTTER } from './daten/aufzucht.ts';
 import { WESEN_ZUEGE, type WesenZug } from './daten/ausfluege.ts';
 import { type BeinameId, beinameDef } from './daten/abenteuer.ts';
+import { SPIEL_ARTEN } from './daten/arten.ts';
 import {
   BESCHAEFTIGUNGEN, BINDUNG, BINDUNGSSTUFEN, type BindungsstufeDef, EIGENHEITEN, EIGENHEITEN_ZUWEISUNG, ERFAHRUNG, ERFAHRUNGS_STUFEN,
   LEBEN, type Neigung, STIMMUNGEN, type StimmungDef, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
 } from './daten/drachenleben.ts';
+import { NAMENSVORSCHLAEGE_ANZAHL, RUFNAMEN } from './daten/namen.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, bereinigeRufname, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, istEigen, kalender, lebensphase, mitDrache, phaenotypVon, pruefeRufname,
+  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, bereinigeRufname, eigenerDrache, festerZufall, freieWiesenplaetze, gibZuwendungFrei, istEigen, kalender, lebensphase, mitDrache, phaenotypVon, pruefeRufname,
 } from './grundlagen.ts';
 import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { JOST_BRIEF } from './daten/post.ts';
@@ -380,6 +382,26 @@ export function pruefeName(stand: Spielstand, drachenId: string, name: string): 
     x.id !== drachenId && (x.status === 'stall' || x.status === 'ruhestand') && x.rufname.toLocaleLowerCase('de') === n.toLocaleLowerCase('de'));
   if (vergeben) return `Es gibt schon einen Drachen namens ${n}.`;
   return null;
+}
+
+/**
+ * Freie Rufnamen zur Auswahl, passend zu Art und Geschlecht. Mischlinge bekommen Namen aller ihrer Arten, gewichtet
+ * nach Artanteil. Je Drache eine eigene, feste Auswahl: Wer das Fenster erneut öffnet, sieht dieselben Namen.
+ */
+export function namensvorschlaege(stand: Spielstand, drachenId: string): readonly string[] {
+  const d = eigenerDrache(stand, drachenId);
+  const z = festerZufall(stand.zufall.seed, `namensvorschlag:${drachenId}`);
+  // Gewichtetes Ziehen ohne Zurücklegen: Jeder Name bekommt ein Los, die kleinsten gewinnen. Vergebene Namen
+  // verschieben die Lose der übrigen nicht.
+  return SPIEL_ARTEN
+    .flatMap((art) => {
+      const anteil = d.artanteile[art] ?? 0;
+      return RUFNAMEN[art][d.geschlecht].map((name) => ({ name, anteil, los: -Math.log(1 - z.zahl()) / anteil }));
+    })
+    .filter((x) => x.anteil > 0 && x.name !== d.rufname && pruefeName(stand, drachenId, x.name) === null)
+    .sort((a, b) => a.los - b.los)
+    .slice(0, NAMENSVORSCHLAEGE_ANZAHL)
+    .map((x) => x.name);
 }
 
 /** Benennt (oder benennt um) einen eigenen Drachen. Der erste Name kommt ins Lebensbuch. */

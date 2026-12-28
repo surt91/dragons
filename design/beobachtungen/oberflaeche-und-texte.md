@@ -52,3 +52,4 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 | Steuerknüppel: voller Ausschlag nach 40 px, im Kampf wirkt eine Richtung ab 20 px (`KNUEPPEL`); mit echtem Daumen nicht erprobt, ein Knopf reagiert etwas früher | ADR 0065, 2026-12-28 | offen | auf dem Gerät Rennen und K.-o.-Kampf spielen, Wege anpassen |
 | Schau: Titel auf den gesteckten Wertungstafeln („Standard“, „Glanz“) sind bei 667 × 331 nicht zu lesen, die Zahlen schon | ADR 0065, 2026-12-28 | offen | Tafeln auf dem Telefon größer stecken |
 | Große Schrift: Der Fuß des Steckbriefs braucht zwei Zeilen und nimmt dem Inhalt Platz | ADR 0065, 2026-12-28 | beobachten | seltene Knöpfe in ein Menü |
+| „Bildschirm anlassen“ lief noch auf keinem Gerät; über die Heimnetz-Adresse (http) geht es nicht | ADR 0065, 2026-12-28 | offen | mit `adb reverse tcp:5182 tcp:5182` am Handy `http://localhost:5182` öffnen und die Bildschirmzeit abwarten |

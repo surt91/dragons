@@ -21,6 +21,7 @@ Quer hat ein Smartphone genug Breite, aber nur 330 bis 410 px Höhe. Leiste, Fen
 
 9. **Szenenbild der Ausflüge** (Auftraggeber 2026-12-28): Es steht links ganz und ungeschnitten über die Fensterhöhe; Titel, Text und Wahl teilen sich die Spalte rechts.
 10. **Firefox unter Android** kopiert aus der WebGL-Leinwand oft noch das vorige Bild; Drachen erschienen in Stücken. Dort geht jede Kopie über den Arbeitsspeicher (`webgl/kopie.ts`), überall sonst bleibt der direkte Weg.
+11. **Der Bildschirm bleibt an**, solange das Spiel zu sehen ist (`lib/bildschirm.ts`): Schalter in den Einstellungen, an Handys und Tablets von selbst an (Auftraggeber 2026-12-28), am Rechner aus. Browser bieten das nur über https oder localhost an; sonst ist der Schalter gesperrt und sagt es.
 
 ## Folgen
 

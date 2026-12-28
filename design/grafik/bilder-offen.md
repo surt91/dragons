@@ -1,6 +1,6 @@
 # Offene Bilder
 
-Bilder, die gebraucht werden, aber noch nicht fertig sind, meist weil das enge Kontingent von Nano Banana erschöpft war. Zuerst kommt, was kein Kontingent braucht, danach die Einträge mit Prompt für Nano Banana, das Wichtigste oben. Ein geliefertes Bild wird hier gelöscht.
+Bilder, die gebraucht werden, aber noch nicht fertig sind, meist weil das enge Kontingent von Nano Banana erschöpft war. Das Wichtigste steht oben. Ein geliefertes Bild wird hier gelöscht.
 
 **Über `agy`** (Skill `bilder-erzeugen`), nur bestimmte oder alle: `python3 werkzeuge/nano_banana.py design/grafik/bilder-offen.md --aus input/offen [--nur gruft-abstieg,gruft-ruhe]`
 
@@ -10,66 +10,9 @@ Bilder, die gebraucht werden, aber noch nicht fertig sind, meist weil das enge K
 
 **Aufbau eines Eintrags** (das Werkzeug liest ihn): Überschrift dritter Stufe, die drei Zeilen, dann der Prompt als Codeblock. Stehen mehrere Schlüssel in einem Eintrag, gilt der Prompt für jeden; `{grund}` ist der Schlüssel ohne `-winter`.
 
-## Ohne neues Bild: Original vorhanden
+## Figuren (Auftraggeber 2026-12-26)
 
-Gefunden 2026-12-28, liegt lokal. Nur freistellen, einbauen und ansehen; das kostet kein Kontingent. Reicht das Freistellen nicht, kommt der Prompt aus dem Git-Log mit dem Original als Referenz zurück auf die Liste.
-
-| Bild | Original | Was zu tun ist |
-|---|---|---|
-| `portraets/zuechter-wolkenweid` (Loch im Ärmel) | `input/offen-originale-2026-12-28/portraet-zuechter-wolkenweid.jpg` | Ärmel ist im Original ganz, das Loch kommt vom Freistellen: neu freistellen |
-| `labor/elementarResonator` (weiße Ränder) | `input/offen-originale-2026-12-28/elementarResonator.jpg` (1024 × 1024) | in voller Größe freistellen, Zwischenräume der Ringe öffnen, dann verkleinern |
-| `figuren/tieraerztin-hella` (heller Saum) | `input/figuren-2026-12-26/tieraerztin-hella.png` (RGBA) | mit `nano_liefern.py` ausliefern |
-| `labor/werkecke-1` und rechter Teil von `labor/labor-1` | `input/werkecke-2026-12-26/esse-1.jpg` (2000 × 1333, Auftraggeber 2026-12-28) | einbauen, `labor/werkbank-1` entfällt dabei; der Pfosten neigt sich noch um gut 1°, geraderücken (`ausbessern.py`, `labor-pfosten` als Muster) |
-
-## Über den Bildserver
-
-Bearbeitungen, bei denen Lage, Maß oder Umriss gleich bleiben müssen (Verfahren: `werkzeuge/raeume/README.md`). Keine Einträge für `nano_banana.py`.
-
-| Bild | Fehler | Was sich ändern soll | Werkzeug |
-|---|---|---|---|
-| `labor/labor-3` mit `labor/werkecke-3` | Rauchfang hängt ohne Esse an der Wand, Wandton springt an der Naht, Fußleiste nur rechts | leere Ecke: Rauchfang weg, eine Rückwand mit durchgehender Fußleiste. Ergebnis als `input/werkecke-2026-12-26/leer-3.jpg` ablegen, Grundlage für `esse-3` | `ausbessern.py` |
-| `trainingsplatz/schiessstand-2` | Säume seit 2026-12-28 weg; die Bretterwand schwebt weiter ohne Pfosten über dem Boden, Striche härter als bei Stufe 1 | Wand mit Pfosten bis zum Boden | `anlagen_saeubern.py` (`was` ergänzen) |
-| `trainingsplatz/flugparcours-2` | Säume seit 2026-12-28 weg; zwischen Steinhügel und Schotterfläche klaffen links und rechts noch Lücken | Hügel liegt auf dem Schotter auf | `anlagen_saeubern.py` (`was` ergänzen) |
-| `bruthaus/flammen-mittel`, `-2`, `-3`, `flammen-stark`, `-2` | blasse Holzstücke und wandfarbene Reste an und unter den Flammen, Löcher in der Flamme | Reste im Farbton lösen, Löcher schließen. Phasen derselben Flamme: Leinwand und Fußlinie bleiben, deshalb nicht neu zeichnen. | wie `anlagen_saeubern.py` |
-| `kontor/karte` | Kompassrose unten rechts ist am rechten Bildrand angeschnitten | Rose ganz im Bild, übrige Karte unverändert | Ausschnitt umzeichnen (`umzeichnen.py flicken`) |
-| `hort/glasprisma` | kleines Loch in der rechten Fläche; geringer Vorrang | Loch schließen | `ausbessern.py` |
-| `trophaeenzimmer/trophaee-rennen-gold` | heller Rand an Flügeln und Säule, nur auf dunklem Grund zu sehen; geringer Vorrang | Saum lösen, kein neues Bild | `papierreste.py` |
-
-## Labor: Werkecke und Figuren (Auftraggeber 2026-12-26)
-
-Esse nicht am Schornstein, Rückwand mit falscher Perspektive, weiße Ränder an Figuren. `esse-1` ist da und gibt Werkbank und Esse für alle Stufen vor. Freigestelltes liefert `werkzeuge/raeume/nano_liefern.py` aus.
-
-### Werkbank mit Esse, Werkstatt
-
-Das Turmlabor (`esse-3`) folgt mit demselben Prompt und `leer-3.jpg` als erster Referenz, sobald die leere Ecke vom Bildserver da ist. Bis dahin steht `esse-3` nicht unter „Schlüssel“, sonst bricht das Werkzeug an der fehlenden Datei ab.
-
-- Schlüssel: esse-2
-- Format: 3:2 landscape
-- Referenzen: input/werkecke-2026-12-26/leer-2.jpg, input/werkecke-2026-12-26/esse-1.jpg
-
-```text
-Edit the first attached picture of a laboratory room: keep EVERYTHING in it exactly as it is, at exactly the same position, size, colour and crop (window, shelves, table, post, cabinet, framed picture, ceiling beam, wall, skirting, floorboards). Only ADD in the empty right half, standing on the floor directly against the back wall: (1) a sturdy wooden workbench with a black iron vice, tongs, pliers and a hammer lying on it, and to the right of it (2) a small blacksmith's forge, built as ONE single solid piece of red-brown brickwork: a brick hearth about as high as the workbench with a fire opening with glowing embers in front, an arched wood store below it, and directly on top of the hearth, resting on its full width without any gap, a brick smoke hood that tapers evenly upwards into a straight vertical chimney which passes behind the ceiling beam. Hearth, hood and chimney share the same centre axis, the same back wall and the same bricks; the mortar joints run through; the hood visibly rests on the side walls of the hearth and is closed, there is no open pit on top. A leather bellows hangs on a hook at the right side of the hearth. Both pieces are drawn frontally in the same perspective as the long table on the left, their feet a little in front of the skirting, with only soft contact shading on the floor. Leave a clear strip of empty wall at the right edge of the picture so that nothing is cut off. The second attached picture shows the same workbench and forge already finished in another room: draw exactly this workbench with these tools and this forge with its hood, chimney and bellows, in the same design, at the same size and the same place in front of the wall; take nothing else from that picture. Same hand-coloured pen drawing technique as the first picture: warm brown ink outlines, fine hatching, transparent watercolour. No people, no lettering.
-```
-
-### Arenameister Bruno
-
-- Schlüssel: arenameister-bruno
-- Format: 2:3 portrait
-- Referenzen: input/figur-arenameister-bruno.jpg, packages/app/src/raeume/bilder/portraets/arenameister-bruno.webp
-
-```text
-Redraw the full-body figure of the first attached image as a clean, high-resolution game asset: a calm arena master in his fifties with greying hair and beard, open cream shirt with rolled sleeves, dark brown leather waistcoat, brass whistle on a cord, dark trousers with coloured ribbons at the belt, a rolled cloth in one hand, laced boots; there is a visible gap between his arm and the body. Exactly the same person, pose, clothing, colours, proportions and strict eye-level view as in the first image; the second image shows the face of the same person, match it closely. Hand-coloured pen-and-watercolour illustration: firm warm brown ink outlines, fine hatching, transparent watercolour. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). Everything outside the figure is fully transparent, ALSO the gaps enclosed by the figure: between arm and body, between hand, bag or tool and body, and inside loops of hair. The dark ink outline is the outermost edge, no white or cream halo. No floor, no cast shadow, no text. Entire body from hair to boot soles visible with clear margins.
-```
-
-### Stallbursche
-
-- Schlüssel: stallbursche
-- Format: 2:3 portrait
-- Referenzen: input/figur-stallbursche.jpg, packages/app/src/raeume/bilder/portraets/stallbursche.webp
-
-```text
-Redraw the full-body figure of the first attached image as a clean, high-resolution game asset: a cheerful blond stable boy, cream rolled-sleeve shirt, stained brown leather apron, grey trousers, brown boots, holding a pitchfork upright in his right hand; there is a visible gap between arm and apron. Exactly the same person, pose, clothing, colours, proportions and strict eye-level view as in the first image; the second image shows the face of the same person, match it closely. Hand-coloured pen-and-watercolour illustration: firm warm brown ink outlines, fine hatching, transparent watercolour. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). Everything outside the figure is fully transparent, ALSO the gaps enclosed by the figure: between arm and body, between hand, bag or tool and body, and inside loops of hair. The dark ink outline is the outermost edge, no white or cream halo. No floor, no cast shadow, no text. Entire body from hair to boot soles visible with clear margins.
-```
+Weiße Ränder an Figuren. Freigestelltes liefert `werkzeuge/raeume/nano_liefern.py` aus.
 
 ### Schießmeister Konrad
 

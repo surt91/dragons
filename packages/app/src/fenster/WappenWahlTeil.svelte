@@ -201,4 +201,17 @@
     inset: auto 1px 1px auto;
     margin: 0;
   }
+  /* Für den Finger: Reiter über dem Raster, dafür fast doppelt so große Felder */
+  @media (hover: none) and (pointer: coarse) {
+    .wappenwahl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wappenwahl-reiter {
+      grid-auto-flow: column;
+    }
+    .wappenwahl-reiter button {
+      min-height: 2.5rem;
+      align-items: center;
+    }
+  }
 </style>

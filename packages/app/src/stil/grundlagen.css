@@ -211,6 +211,15 @@
   font-size: calc(clamp(1rem, min(100vw / 120, 100vh / 67.5), 2.5rem) * var(--schrift-faktor));
 }
 
+/* Tablets (Finger als Zeiger): Unter 1280 × 720 schrumpft die Grundgröße mit, höchstens auf 14 px. So bleibt die
+   Anordnung die eines kleinen Bildschirms, statt dass Leiste und Knöpfe den Fenstern den Platz nehmen (ADR 0064).
+   Mit der Maus bleibt es bei der Browser-Grundgröße. */
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    font-size: calc(max(clamp(0.875rem, min(100vw / 80, 100svh / 45), 1rem), min(100vw / 120, 100svh / 67.5, 2.5rem)) * var(--schrift-faktor));
+  }
+}
+
 /* Einstellung „große Schrift“ */
 :root[data-schrift='gross'] {
   --schrift-faktor: 1.1875;

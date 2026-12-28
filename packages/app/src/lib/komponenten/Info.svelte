@@ -163,7 +163,7 @@
   <button
     bind:this={knopf}
     type="button"
-    class="info-zeichen"
+    class="info-zeichen tippflaeche"
     aria-label="Erklärung: {inhalt.titel}"
     aria-expanded={offen}
     aria-controls={offen ? `${kennung}-zettel` : undefined}

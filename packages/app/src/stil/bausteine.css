@@ -428,3 +428,47 @@ legend {
   margin: 0;
   font-weight: 600;
 }
+
+/* ------------------------------------------------------------------ Finger statt Maus (Tablets, ADR 0064) */
+
+/* Bedienhinweise gibt es für Tasten und Maus oder für den Finger, nie beide */
+.nur-finger {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .nur-finger {
+    display: revert;
+  }
+  .nur-tasten,
+  button kbd {
+    display: none !important;
+  }
+  /* Kein Zoom beim schnellen Tippen, kein Aufleuchten und kein Menü beim langen Drücken auf Bedienelemente */
+  html {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(button, summary, label, canvas, img) {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .knopf.klein {
+    min-height: 2.6rem;
+  }
+  /* Kleine runde Zeichen behalten ihr Bild und bekommen eine größere Tippfläche */
+  .tippflaeche {
+    position: relative;
+  }
+  .tippflaeche::after {
+    content: '';
+    position: absolute;
+    inset: -9px;
+  }
+  /* Tippflächen am Rand sollen keinen waagrechten Bildlauf erzeugen */
+  .fenster-koerper,
+  .buchseite-fluss,
+  .spielbuehne-neben-fluss {
+    overflow-x: hidden;
+  }
+}

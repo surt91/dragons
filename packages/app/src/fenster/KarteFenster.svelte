@@ -295,4 +295,9 @@
     max-width: none;
     margin: 0.6rem 0 0;
   }
+  @media (hover: none) and (pointer: coarse) {
+    button.ort {
+      min-height: 2.5rem;
+    }
+  }
 </style>

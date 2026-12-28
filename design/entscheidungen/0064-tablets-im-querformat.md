@@ -21,5 +21,5 @@ Bisher passte das Spiel ab 1280 × 720 und brauchte eine Maus. Auf dem Tablet li
 
 ## Folgen
 
-- Tests: `pruefung/tablet.pw.ts` (Berührungen über das Chromium-Protokoll: Räume, jedes Minispiel, Ziehen in Trophäenzimmer und Fotomodus, Leiste in vier Größen).
+- Tests: `pruefung/oberflaeche-tablet.pw.ts` (Berührungen über das Chromium-Protokoll: Räume, jedes Minispiel, Ziehen in Trophäenzimmer und Fotomodus, Leiste in vier Größen).
 - Alle Fenster wurden bei 1024 × 680 einmal mit normaler und großer Schrift angesehen. Geprüft ist bisher nur in Chromium mit nachgestellten Berührungen. Was ein echtes Gerät zeigen muss, steht in den [Beobachtungen](../beobachtungen/oberflaeche-und-texte.md#tablet).

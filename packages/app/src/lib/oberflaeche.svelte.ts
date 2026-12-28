@@ -71,7 +71,8 @@ class Oberflaeche {
     this.status = null;
     // dasselbe Fenster nicht doppelt stapeln
     const gleich = (a: FensterAuftrag) => fensterSchluessel(a) === fensterSchluessel(f);
-    this.setzeStapel([...this.fenster.filter((a) => !gleich(a)), f]);
+    // Kopie: Hotspots öffnen jedes Mal mit demselben Objekt, Spruchwahl und Vorleser erkennen daran aber die einzelne Öffnung
+    this.setzeStapel([...this.fenster.filter((a) => !gleich(a)), { ...f }]);
     klang.spiele(f.art === 'preisverleihung' ? 'erfolg' : 'blatt', einstellungen.ton);
   }
 

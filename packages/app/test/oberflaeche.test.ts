@@ -188,6 +188,20 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     spiel.meldungen = [];
   });
 
+  it('eine Raumfigur sagt bei jedem Öffnen etwas anderes, auch wenn ihr Hotspot denselben Auftrag wiederverwendet', async () => {
+    const { stadtspruch } = await import('../src/lib/spruchwahl.ts');
+    const auftrag = { art: 'haendler' } as const;
+    let voriger = '';
+    for (let i = 0; i < 20; i++) {
+      oberflaeche.oeffne(auftrag);
+      const { text } = stadtspruch('rieke');
+      expect(text).not.toBe(voriger);
+      expect(stadtspruch('rieke').text, 'solange das Fenster offen ist').toBe(text);
+      voriger = text;
+      oberflaeche.schliesse();
+    }
+  });
+
   it('oeffne, oben, schliesse und schliesseAlle verwalten den Stapel in LIFO-Reihenfolge', () => {
     expect(oberflaeche.oben).toBeUndefined();
     oberflaeche.status = 'Hinweis';

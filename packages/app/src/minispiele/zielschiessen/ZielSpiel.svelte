@@ -1,7 +1,7 @@
 <!--
   Laufendes Zielschießen: feste Simulationsschritte (`schiessstand` im Kern), Zeichnen per Canvas 2D (zeichnen.ts), Eingaben über
-  Tastatur (Pfeile zielen, Umschalt fein, Leertaste halten zum Laden), Maus/Touch (zeigen zielt, gedrückt halten lädt)
-  und einen Knopf zum Laden. Escape pausiert.
+  Tastatur (Pfeile zielen, Umschalt fein, Leertaste halten zum Laden), Maus (zeigen zielt, gedrückt halten lädt),
+  Finger (ziehen zielt) und einen Knopf zum Laden. Escape pausiert.
 -->
 <script lang="ts">
   import EigenMarke from '../../lib/komponenten/EigenMarke.svelte';
@@ -11,7 +11,7 @@
     type ProbenMass, type SchiessGegner, besserAls, ergebnisText, platzUnter, schiessstand,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
-  import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
+  import { bedientPerFinger, bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
@@ -79,6 +79,8 @@
   const tasten = { links: false, rechts: false, hoch: false, runter: false, fein: false, laden: false };
   let knopfLaden = false;
   let zeigerLaden = false;
+  /** Womit zuletzt im Bild gezielt wurde; bis dahin gilt, was das Gerät hat. */
+  let finger = bedientPerFinger();
   let zeiger: [number, number] | null = null;
   let banner: { meldung: Meldung; bis: number } | null = null;
   let fertigSeit: number | null = null;
@@ -366,7 +368,7 @@
           }
           : null;
         zeichneZielschiessen(ctx, canvasAnpassen(canvas, SCHIESSSTAND_BREITE), {
-          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ausstattung, gestalt, duell,
+          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), finger, meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ausstattung, gestalt, duell,
         });
       }
     }
@@ -440,12 +442,17 @@
   format={{ breite: SCHIESSSTAND_BREITE, hoehe: SCHIESSSTAND_HOEHE }}
   fuellend={BEDECKBAR}
   zeiger={{
-    onpointermove: (e) => (zeiger = weltPunkt(e)),
+    onpointermove: (e) => {
+      finger = e.pointerType === 'touch';
+      zeiger = weltPunkt(e);
+    },
     onpointerdown: (e) => {
       e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
       zeiger = weltPunkt(e);
-      zeigerLaden = true;
+      // Ein Finger zielt nur: Er kann nicht schweben, lüde also schon beim Zielen, und deckt das Ziel zu. Geladen wird am Knopf.
+      finger = e.pointerType === 'touch';
+      zeigerLaden = !finger;
     },
     onpointerup: () => (zeigerLaden = false),
     onpointercancel: () => (zeigerLaden = false),
@@ -527,7 +534,8 @@
         <Piktogramm name="blitz" /> Halten zum Laden
       </button>
       <p class="klein leise tipp">
-        Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> zielen, <kbd>Umschalt</kbd> fein · <kbd>Leertaste</kbd> oder Maustaste halten, loslassen schießt
+        <span class="nur-tasten">Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> zielen, <kbd>Umschalt</kbd> fein · <kbd>Leertaste</kbd> oder Maustaste halten, loslassen schießt</span>
+        <span class="nur-finger">Im Bild ziehen zielt · loslassen schießt</span>
       </p>
     </div>
   {/snippet}

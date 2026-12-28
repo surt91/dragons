@@ -290,4 +290,11 @@
     display: flex;
     align-items: baseline;
   }
+  @media (hover: none) and (pointer: coarse) {
+    .eintrag,
+    .ort,
+    .wohnort dt {
+      padding: 0.45rem 0;
+    }
+  }
 </style>

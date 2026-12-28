@@ -62,8 +62,8 @@
   let flaecheH = $state(0);
   const passung = $derived(buehnePassen(flaecheB, flaecheH, weltBreite(szene?.breite ?? 1600, szene?.variante.seitenreserve)));
 
-  /** Darunter fehlt Platz: Fenster und Minispiele müssen gescrollt werden (geprüft passend ab 1280 × 720). */
-  const KLEINES_FENSTER = { breite: 1100, hoehe: 600 } as const;
+  /** Darunter fehlt Platz: mit der Maus geprüft ab 1280 × 720, auf Tablets im Querformat ab 1024 × 680 (ADR 0064). */
+  const KLEINES_FENSTER = { breite: 1000, hoehe: 600 } as const;
 
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
   let gestartet = false;

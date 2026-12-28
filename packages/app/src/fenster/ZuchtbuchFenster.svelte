@@ -238,7 +238,7 @@
             <ul class="spuren klein" data-spuren={spurMerkmal}>
               {#each spuren as x, i (i)}
                 <li data-spur-ende={x.ende}><strong>{allelName(spurMerkmal, x.allel)}:</strong>
-                  {#each x.stationen as st, j (j)}{j > 0 ? ' ← ' : ' '}{#if j === 0}{sel.rufname}{:else}<button type="button" class="verweis" onclick={() => waehle(st.id)}>{s.drachen[st.id]?.rufname ?? st.name}</button>{/if}{/each}
+                  {#each x.stationen as st, j (j)}{j > 0 ? ' ← ' : ' '}{#if j === 0}{sel.rufname}{:else}<button type="button" class="verweis tippzeile" onclick={() => waehle(st.id)}>{s.drachen[st.id]?.rufname ?? st.name}</button>{/if}{/each}
                   <span class="leise">· {spurEndeText(s, x)}</span></li>
               {/each}
             </ul>
@@ -247,7 +247,7 @@
         <p class="klein">Inzucht{#if reiter !== 'stammbaum'}<Info von="inzucht" />{/if}: <strong>{formatAnteil(sel.inzucht)}, {iz.text}</strong></p>
         {#if kinder.length > 0}
           <p class="klein"><strong>Kinder, {kinder.length}:</strong>
-            {#each kinder as k, i (k.id)}{i > 0 ? ', ' : ' '}<button type="button" class="verweis" onclick={() => waehle(k.id)}>{k.rufname}</button>{/each}
+            {#each kinder as k, i (k.id)}{i > 0 ? ', ' : ' '}<button type="button" class="verweis tippzeile" onclick={() => waehle(k.id)}>{k.rufname}</button>{/each}
           </p>
         {/if}
 

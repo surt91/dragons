@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten nach den Regeln für Arbeitsdokumente in [AGENTS.md](../AGENTS.md#aufbau).
 
-Stand: 2026-12-27. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
+Stand: 2026-12-28. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
 
 ## Gerade in Arbeit
 
@@ -18,6 +18,7 @@ Stand: 2026-12-27. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Liegt beim Auftraggeber
 
+- **Tablet-Test:** Räume, Rennen, Zielschießen und Echtzeit-Kampf auf einem echten Tablet im Querformat ([Beobachtungen](beobachtungen/oberflaeche-und-texte.md#tablet)).
 - **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (die vorgezogenen Features, Block G; der frühere Spieltest ist abgenommen). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
 - **13 neue Briefstimmen anhören** (2026-12-28): Lieferaufträge und Deckanfragen, nach Messwerten gewählt.
 - **Neue Sprüche anhören** (2026-12-28): je Figur der vierte und fünfte Satz in [`sprueche.ts`](../packages/app/src/lib/sprueche.ts); bisher nur gemessen, nicht gehört.

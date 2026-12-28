@@ -78,7 +78,7 @@
           {#if m.art === 'fehler'}<strong>Das geht gerade nicht.</strong>{/if}
           {m.text}
         </p>
-        <button type="button" class="schliessen" onclick={() => spiel.entferneMeldung(m.id)} aria-label="Meldung schließen">
+        <button type="button" class="schliessen tippflaeche" onclick={() => spiel.entferneMeldung(m.id)} aria-label="Meldung schließen">
           <Piktogramm name="kreuz" />
         </button>
       </div>

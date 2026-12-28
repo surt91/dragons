@@ -15,7 +15,7 @@
 {#each ziele as z (z.richtung)}
   <button
     type="button"
-    class="blaetterpfeil"
+    class="blaetterpfeil tippflaeche"
     title={z.text}
     aria-label={z.text}
     data-blaettern={z.richtung}

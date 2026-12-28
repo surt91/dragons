@@ -34,6 +34,16 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 | Im Menü heißen die Einträge „Finanzen“ und „Trophäentruhe“, beide Fenster tragen aber noch den Titel „Truhe“ | Menü ordnen (U4) 2026-12-26 | beobachten | Fenstertitel angleichen |
 | Die Karte des Lehrjahr-Tutorials liegt oben links über breiten Fenstern (etwa Anschlagbrett) und verdeckt dort Kopf und Reiter; über dem Menü ruht sie deshalb | Menü ordnen (U4) 2026-12-26 | beobachten | Karte über Fenstern einklappen oder an eine freie Ecke setzen |
 | Unterkante scrollender Fenster (A6): Solange Inhalt folgt, blendet er unten immer über gut eine Zeile ins Papier aus (`lib/komponenten/Schnittrand.svelte`), in jeder Fensterart und bei jeder Zahl von Spalten | A6 2026-12-27 | zur Abnahme | – |
+
+## Tablet
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Nichts davon lief auf einem echten Gerät: Größe der Tippflächen, Schrift bei 14 px, Ruckeln beim Wischen, langes Drücken in Safari auf dem iPad | ADR 0064, 2026-12-28 | offen | im Heimnetz über `app-netz` öffnen, Räume, Rennen, Zielschießen und Echtzeit-Kampf spielen |
+| Beim Wischen gleitet der Raum nicht nach, er steht mit dem Finger | ADR 0064, 2026-12-28 | beobachten | auslaufen lassen, falls es sich zäh anfühlt |
+| Was in der Statuszeile nur beim Überfahren steht, sieht ein Finger nicht; dafür gibt es das Auge (alle Hotspots) | ADR 0064, 2026-12-28 | beobachten | im Spieltest fragen, ob jemand etwas nicht gefunden hat |
+| Zwei Spieler im Echtzeit-Kampf an einem Tablet: zwei Finger zugleich wirken (Test), ob beide bequem daran Platz haben, ist offen | ADR 0064, 2026-12-28 | offen | auf dem Gerät zu zweit spielen |
+| Große Schrift bei 1024 × 680: alles erreichbar, aber viel Scrollen, weil die Leiste zwei Zeilen braucht; lange Drachennamen sind im Bänderkampf gekürzt | Durchsicht aller Fenster, 2026-12-28 | beobachten | Leiste auch dort einzeilig (Zeichen ohne Namen), falls es stört |
 | Neuladen (F5) während „Gestüt gründen“ verwirft die Gründung: Danach begrüßt das Spiel im Gestüt „Aschenhorst“, Name und Wappen sind weg. `gruendungAnbieten` steht nur im Speicher der Seite, der vorläufige Stand ist aber schon gesichert (`spiel.svelte.ts`) | Papercut-Review 2026-12-28 | offen | vorläufigen Stand erst mit der Gründung sichern oder das Angebot mitsichern |
 | Fenster vergessen beim Abstecher in ein zweites Fenster ihren Zustand, weil das untere abgebaut wird (`aufgebaut` in `oberflaeche.svelte.ts`). Nachgestellt: Plan der Jahreszeit (gewähltes Vorhaben), Paarungsbuch (Eltern), Deckkatalog (Rüde), Anschlagbrett (Disziplin), Zuchtbuch (Reiter), Post (Bildlauf). „Paarungsbuch“ im Deckkatalog nimmt den gewählten Rüden auch nicht mit | Papercut-Review 2026-12-28 | offen | untere Fenster grundsätzlich verborgen stehen lassen statt nur die mit Entwurf; Rüden als Vater übergeben |
 | Statuszeile nennt jeden offenen Brief „Schlupfbrief“, auch Deckanfragen und Lieferaufträge (`haltKurz` in `halte.ts`) | Papercut-Review 2026-12-28 | offen | Kurztext nach Briefart, vollständig über `BriefArt` |

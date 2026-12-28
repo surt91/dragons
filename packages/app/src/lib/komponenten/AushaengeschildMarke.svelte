@@ -34,7 +34,7 @@
 {/snippet}
 {#if akte}
   <button
-    type="button" class="schild-marke" data-aushaengeschild={rivale}
+    type="button" class="schild-marke tippzeile" data-aushaengeschild={rivale}
     aria-label="{imJahr.schild.name}, Aushängeschild von {wer} – Dossier öffnen"
     onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: rivale })}
   >{@render inhalt()}</button>

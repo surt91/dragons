@@ -175,8 +175,8 @@
   {/snippet}
   {#snippet anleitung()}
     <ul>
-      <li>Zielen mit Maus oder Pfeiltasten.</li>
-      <li>Maustaste oder <kbd>Leertaste</kbd> halten lädt, loslassen schießt.</li>
+      <li><span class="nur-tasten">Zielen mit Maus oder Pfeiltasten.</span><span class="nur-finger">Zum Zielen im Bild ziehen.</span></li>
+      <li><span class="nur-tasten">Maustaste oder <kbd>Leertaste</kbd> halten</span><span class="nur-finger">Roten Knopf halten</span> lädt, loslassen schießt.</li>
     </ul>
     {#if schiessformat === 'meisterschaft'}
       <p><strong>2 Weitziele (8→5), 2 Tonkrüge (5→2), dann Finalduell auf die große Scheibe.</strong></p>

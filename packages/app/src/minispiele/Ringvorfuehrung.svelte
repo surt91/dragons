@@ -191,8 +191,8 @@
   {/snippet}
   {#snippet anleitung()}
     <ul>
-      <li><kbd>Leertaste</kbd>: im Takt laufen</li>
-      <li><kbd>1</kbd> bis <kbd>3</kbd>: wählen, was du zeigst</li>
+      <li><span class="nur-tasten"><kbd>Leertaste</kbd></span><span class="nur-finger">Knopf „Takt“</span>: im Takt laufen</li>
+      <li><span class="nur-tasten"><kbd>1</kbd> bis <kbd>3</kbd></span><span class="nur-finger">Antippen</span>: wählen, was du zeigst</li>
       <li>Dein Drache: <strong>{unruheText}</strong></li>
       {#if programm.gremium.length > 1}
         <li>Richtergremium: {programm.gremium.map((r) => r.name).join(', ')}</li>

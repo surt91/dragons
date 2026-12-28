@@ -33,7 +33,7 @@
       {@const rivale = mitGesicht && rivaleBegegnet(spiel.stand, mitGesicht) ? mitGesicht : null}
       <tr class:liga-eigen={z.eigen} data-ligazeile={z.team}>
         <td class="liga-rang ziffern">{z.kaempfe > 0 ? `${z.rang}.` : '–'}</td>
-        <th scope="row">{#if z.eigen}<EigenMarke text="dein Gestüt" />{/if}{#if rivale}<button type="button" class="liga-gestuet" data-rivale-link={rivale} onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: rivale })}>{z.gestuet}</button>{:else}{z.gestuet}{/if}</th>
+        <th scope="row">{#if z.eigen}<EigenMarke text="dein Gestüt" />{/if}{#if rivale}<button type="button" class="liga-gestuet tippzeile" data-rivale-link={rivale} onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: rivale })}>{z.gestuet}</button>{:else}{z.gestuet}{/if}</th>
         <td class="liga-zahl ziffern">{z.kaempfe}</td>
         <td class="liga-zahl ziffern">{z.siege}</td>
         <td class="liga-zahl ziffern">{z.unentschieden}</td>

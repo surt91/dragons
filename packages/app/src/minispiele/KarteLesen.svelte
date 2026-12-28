@@ -36,9 +36,9 @@
   {/snippet}
   {#snippet anleitung()}
     <ul>
-      <li>Feld anklicken oder mit den Pfeiltasten wählen.</li>
-      <li>Rechtsklick oder <kbd>Leertaste</kbd> streicht ein Feld für dich durch.</li>
-      <li>„Hier graben“ oder <kbd>Eingabe</kbd> gräbt, nur einmal.</li>
+      <li><span class="nur-tasten">Feld anklicken oder mit den Pfeiltasten wählen.</span><span class="nur-finger">Feld antippen wählt es.</span></li>
+      <li><span class="nur-tasten">Rechtsklick oder <kbd>Leertaste</kbd></span><span class="nur-finger">„Durchstreichen“</span> streicht ein Feld für dich durch.</li>
+      <li>„Hier graben“<span class="nur-tasten"> oder <kbd>Eingabe</kbd></span> gräbt, nur einmal.</li>
     </ul>
     <p class="klein leise" data-hinweis-zahl>{anzahl(aufgabe.hinweise.length, 'Hinweis', 'Hinweise')} · keine Eile</p>
   {/snippet}

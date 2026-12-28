@@ -218,4 +218,9 @@
     padding-block: 0.1rem;
     line-height: 1.3;
   }
+  @media (hover: none) and (pointer: coarse) {
+    .chronik-blaettern :global(.knopf) {
+      min-width: 2.6rem;
+    }
+  }
 </style>

@@ -72,7 +72,7 @@
 
   // Anzeige (reaktiv, aus dem Simulationszustand abgeleitet)
   let anzeige = $state({
-    zeit: 0, uhr: 0, energie: 1, tempo: 0, fortschritt: 0, tore: 0, verpasst: 0, gestreift: 0,
+    zeit: 0, uhr: 0, energie: 1, hoehe: 0, tempo: 0, fortschritt: 0, tore: 0, verpasst: 0, gestreift: 0,
     zustaende: { sprint: false, windschatten: false, thermik: false, erschoepft: false },
     feldPlatz: null as number | null,
     feldPunkte: [] as { readonly name: string; readonly anteil: number; readonly platz: number }[],
@@ -183,6 +183,7 @@
       // Die Uhr zeigt die Rennzeit: gelaufene Zeit plus Strafzeit; im Ziel genau die Zeit der Rangliste.
       uhr: z.fertig ? rennlauf.rennzeit(z) : Math.max(0, z.t) + RENNLAUF.torStrafe * rennlauf.verpassteTore(z),
       energie: z.energie / fahrwerte.energieMax,
+      hoehe: z.y,
       tempo: z.tempo,
       fortschritt: Math.min(1, z.x / strecke.laenge),
       tore: z.tore.length - rennlauf.verpassteTore(z),
@@ -338,6 +339,7 @@
     onpointercancel: () => (zeigerY = null),
   }}
   ontaste={taste}
+  data-hoehe={Math.round(anzeige.hoehe)}
   onloesen={loesen}
 >
   {#snippet oben(pause)}
@@ -394,7 +396,7 @@
         <Piktogramm name="blitz" /> {k.sprint} halten
       </button>
       <p class="klein leise tipp">
-        <kbd>↑</kbd> <kbd>↓</kbd> steuern · <kbd>Leertaste</kbd> {k.sprint} · oder im Bild ziehen
+        <span class="nur-tasten"><kbd>↑</kbd> <kbd>↓</kbd> steuern · <kbd>Leertaste</kbd> {k.sprint} · oder im Bild ziehen</span><span class="nur-finger">oder im Bild ziehen</span>
       </p>
     </div>
   {/snippet}

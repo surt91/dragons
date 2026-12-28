@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { stallDrachen } from '@drachen/kern';
 import {
   type Alphamaske, begrenzeBlick, blickFuer, buehnenPunkt, drachenRahmen, einpassen, imPolygon, maskenZ, maxBlick,
-  LESEGRENZE, objektRahmen, randRichtung, rechteck, setzeBeschriftung, stabilerWert, sucheTreffer, trifftMaske, umbrochen,
+  LESEGRENZE, objektRahmen, randRichtung, rechteck, setzeBeschriftung, stabilerWert, sucheTreffer, sucheTrefferFinger, trifftMaske, umbrochen,
 } from '../src/raeume/geometrie.ts';
 import { ERSCHOEPFT_AB, waehlePose } from '../src/raeume/posen.ts';
 import { bild } from '../src/raeume/bilder.ts';
@@ -138,6 +138,18 @@ describe('Treffertest', () => {
     expect(sucheTreffer(objekte, flaechen, 20, 20)).toEqual({ art: 'objekt', ziel: 'hinten' });
     expect(sucheTreffer(objekte, flaechen, 300, 300)).toEqual({ art: 'flaeche', ziel: 'boden' });
     expect(sucheTreffer(objekte, flaechen, 500, 500)).toBeNull();
+  });
+
+  it('ein Finger trifft auch knapp daneben, aber nie statt eines genauen Treffers', () => {
+    const objekte = [
+      { ziel: 'ball', rahmen: { x0: 100, y0: 100, x1: 120, y1: 120 }, z: 10 },
+      { ziel: 'truhe', rahmen: { x0: 130, y0: 100, x1: 230, y1: 200 }, z: 20 },
+    ];
+    const flaechen = [{ ziel: 'boden', punkte: rechteck(0, 0, 400, 400) }];
+    expect(sucheTrefferFinger(objekte, flaechen, 110, 132, [], 30)).toEqual({ art: 'objekt', ziel: 'ball' });
+    expect(sucheTrefferFinger(objekte, flaechen, 132, 110, [], 30)).toEqual({ art: 'objekt', ziel: 'truhe' });
+    expect(sucheTrefferFinger(objekte, flaechen, 30, 300, [], 30)).toEqual({ art: 'flaeche', ziel: 'boden' });
+    expect(sucheTrefferFinger(objekte, [], 30, 300, [], 30)).toBeNull();
   });
 
   it('gespiegelte Objekte spiegeln die Maske', () => {

@@ -83,3 +83,6 @@ export function bewegungReduziert(): boolean {
   return einstellungen.wenigBewegung || systemReduziert.matches;
 }
 let systemReduziert: MediaQueryList | undefined;
+
+/** Ob der Finger der Hauptzeiger des Geräts ist (Tablet); dieselbe Abfrage wie in den Stilen (ADR 0064). */
+export const bedientPerFinger = (): boolean => matchMedia('(hover: none) and (pointer: coarse)').matches;

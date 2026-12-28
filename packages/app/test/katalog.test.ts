@@ -108,6 +108,10 @@ describe('Katalog der Erklärungen', () => {
   });
 });
 
+/** Bedienhinweise gibt es für Tasten und für den Finger; zu sehen ist immer nur eine Fassung (stil/bausteine.css). */
+const fassungen = (inhalt: string): string[] =>
+  ['nur-finger', 'nur-tasten'].map((weg) => inhalt.replace(new RegExp(`<span class="${weg}">.*?</span>`, 'gs'), ''));
+
 describe('Texte der Oberfläche', () => {
   const dateien = Object.keys(QUELLEN);
 
@@ -149,8 +153,7 @@ describe('Texte der Oberfläche', () => {
       // Absätze und kleine Zeilen: ein Zustand ist ein Satz mit höchstens zwölf Wörtern (etwas Luft für Namen)
       for (const tag of ['p', 'li', 'dd']) {
         for (const { inhalt } of elemente(m, tag)) {
-          const t = sichtbar(inhalt);
-          if (woerter(t) > 15 || saetze(t) > 1) verstoesse.push(`${name}: „${t}“`);
+          for (const t of fassungen(inhalt).map(sichtbar)) if (woerter(t) > 15 || saetze(t) > 1) verstoesse.push(`${name}: „${t}“`);
         }
       }
       for (const { attribute, inhalt } of elemente(m, 'span')) {

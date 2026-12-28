@@ -163,7 +163,7 @@
   <button
     bind:this={knopf}
     type="button"
-    class="info-zeichen"
+    class="info-zeichen tippflaeche"
     aria-label="Erklärung: {inhalt.titel}"
     aria-expanded={offen}
     aria-controls={offen ? `${kennung}-zettel` : undefined}
@@ -185,7 +185,7 @@
       >
         <strong class="titel {kapKlasse(inhalt.titel)}">{inhalt.titel}</strong>
         {#each inhalt.zeilen as zeile, i (i)}<span class="text">{zeile}</span>{/each}
-        {#if inhalt.handbuch}<button type="button" class="mehr" data-zum-handbuch onclick={zumHandbuch}>Im Handbuch</button>{/if}
+        {#if inhalt.handbuch}<button type="button" class="mehr tippzeile" data-zum-handbuch onclick={zumHandbuch}>Im Handbuch</button>{/if}
       </span>
     {/if}
   </span>

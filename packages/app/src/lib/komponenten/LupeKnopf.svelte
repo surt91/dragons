@@ -17,7 +17,7 @@
 
 <button
   type="button"
-  class="lupe-knopf {klasse}"
+  class="lupe-knopf tippflaeche {klasse}"
   aria-label={label}
   title={label}
   data-lupe

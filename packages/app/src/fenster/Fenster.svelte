@@ -105,12 +105,12 @@
         {@render titelknoepfe?.()}
         {#if zuLesen}
           {@const hinweis = einstellungen.stimmen ? 'Vorlesen ausschalten' : 'Vorlesen einschalten'}
-          <button type="button" class="stimmknopf" aria-label={hinweis} title={hinweis} data-stimmknopf={einstellungen.stimmen ? 'an' : 'aus'} onclick={() => (einstellungen.stimmen = !einstellungen.stimmen)}><Piktogramm name={einstellungen.stimmen ? 'stimme' : 'stumm'} /></button>
+          <button type="button" class="stimmknopf tippflaeche" aria-label={hinweis} title={hinweis} data-stimmknopf={einstellungen.stimmen ? 'an' : 'aus'} onclick={() => (einstellungen.stimmen = !einstellungen.stimmen)}><Piktogramm name={einstellungen.stimmen ? 'stimme' : 'stumm'} /></button>
         {/if}
       </div>
     {/if}
     {#if untertitel}<p class="untertitel" class:unsichtbar={fuellend}>{untertitel}</p>{/if}
-    <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={() => oberflaeche.schliesseOberstes()}><span aria-hidden="true">×</span></button>
+    <button type="button" class="schliessen tippflaeche" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={() => oberflaeche.schliesseOberstes()}><span aria-hidden="true">×</span></button>
   </header>
   <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={bildlauf.mehrOben} class:mehr-unten={bildlauf.mehrUnten} data-schnitt inert={gefragt} bind:this={koerper}>
     {#if portraet}<aside class="portraet-spalte">{@render portraet()}</aside>{/if}

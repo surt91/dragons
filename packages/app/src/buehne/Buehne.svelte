@@ -24,7 +24,7 @@
   import { bildUrl, scharfeBildUrl } from '../raeume/bildquellen.ts';
   import {
     type Alphamaske, type Lage, type Rechteck, LESEGRENZE, figurRahmenGeschaetzt, objektRahmen, objektZ, setzeBeschriftung,
-    polygonRahmen, sucheTreffer,
+    polygonRahmen, sucheTreffer, sucheTrefferFinger,
   } from '../raeume/geometrie.ts';
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
   import { BUEHNE } from '../raeume/typen.ts';
@@ -339,8 +339,56 @@
     return [((e.clientX - r.left) / r.width) * sicht, ((e.clientY - r.top) / r.height) * BUEHNE.hoehe];
   }
 
+  // Finger und Stift schweben nicht: Ein Tippen trifft dort, wo es aufsetzt, ein waagrechtes Wischen schiebt den Blick.
+  // Rand-Gleiten und Schwebetexte gehören der Maus. Was sich selbst ziehen lässt, trägt `data-kein-wischen`.
+  /** Ab so vielen CSS-Pixeln wird aus dem Tippen ein Wischen. */
+  const WISCH_SCHWELLE = 8;
+  /** Umkreis eines Fingers in CSS-Pixeln. */
+  const FINGER_RADIUS = 20;
+  const WISCHT_NICHT = '[data-kein-rand], [data-kein-wischen]';
+  /** Womit zuletzt gedrückt wurde (ein `click` nennt es nicht in jedem Browser). */
+  let perFinger = false;
+  let wisch: { id: number; x: number; blick: number } | null = null;
+  let gewischt = false;
+
+  function druecken(e: PointerEvent): void {
+    perFinger = e.pointerType !== 'mouse';
+    if (!perFinger || editor || !e.isPrimary) return;
+    gewischt = false;
+    wisch = panorama && !(e.target as HTMLElement).closest?.(WISCHT_NICHT) ? { id: e.pointerId, x: e.clientX, blick } : null;
+  }
+
+  function wischen(e: PointerEvent): void {
+    if (!wisch || e.pointerId !== wisch.id) return;
+    const weg = e.clientX - wisch.x;
+    if (!gewischt) {
+      if (Math.abs(weg) < WISCH_SCHWELLE) return;
+      gewischt = true;
+      buehne?.setPointerCapture(e.pointerId);
+    }
+    blick = begrenzeBlick(wisch.blick - weg / skala, szene.breite);
+  }
+
+  /** Der `click` nach einem Wischen löst nichts aus (`detail` 0: Tastatur, die bleibt). */
+  function klickNachWischen(e: MouseEvent): void {
+    if (!gewischt || e.detail === 0) return;
+    gewischt = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function fingerTreffer(e: MouseEvent): Hotspot | null {
+    const p = weltPunkt(e);
+    const t = p && sucheTrefferFinger(ziele, flaechenZiele, p[0] + blick, p[1], szene.masken, FINGER_RADIUS / skala);
+    return t ? t.ziel.hotspot! : null;
+  }
+
   function bewegen(e: PointerEvent): void {
     if (editor) return;
+    if (e.pointerType !== 'mouse' && !(e.target as HTMLElement).closest?.('[data-kein-wischen]')) {
+      wischen(e);
+      return;
+    }
     const p = weltPunkt(e);
     if (!p) return;
     // über einer Leiste der Einlage (`data-kein-rand`) wandert der Blick nicht
@@ -371,9 +419,10 @@
   }
 
   function klicken(e: MouseEvent): void {
-    if (editor || !aktiv) return;
+    if (editor) return;
     if ((e.target as HTMLElement).closest?.('[data-buehne-schild][data-hotspot], [data-buehne-hotspots]')) return;
-    onaktion(aktiv.hotspot.aktion);
+    const hotspot = perFinger ? fingerTreffer(e) : aktiv?.hotspot;
+    if (hotspot) onaktion(hotspot.aktion);
   }
 
   /** Blick um einen festen Schritt schieben (Bühnenpixel): Pfeiltasten und Tippen auf ein Pfeilschild. */
@@ -408,6 +457,18 @@
   function blickeAuf(r: Rechteck): void {
     blick = blickFuer(blick, r.x0, r.x1, szene.breite);
   }
+
+  // Während des Wischens gehört die Geste der Bühne. Sonst gibt ihr der Browser beim Loslassen Schwung und schluckt das
+  // nächste Tippen als „Anhalten“ (Chromium). Svelte meldet `touchmove` passiv an, deshalb von Hand.
+  $effect(() => {
+    const el = buehne;
+    if (!el) return;
+    const festhalten = (e: TouchEvent): void => {
+      if (wisch && gewischt && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchmove', festhalten, { passive: false });
+    return () => el.removeEventListener('touchmove', festhalten);
+  });
 
   $effect(() => {
     const el = buehne;
@@ -481,8 +542,12 @@
   data-hotspots-zeigen={oberflaeche.hotspotsZeigen ? 'ja' : 'nein'}
   role="region"
   aria-label="Raumansicht: {szene.titel}"
+  onpointerdown={druecken}
   onpointermove={bewegen}
+  onpointerup={() => (wisch = null)}
+  onpointercancel={() => (wisch = null)}
   onpointerleave={verlassen}
+  onclickcapture={klickNachWischen}
   onclick={klicken}
 >
   <div class="welt" data-buehne-welt style:width="{szene.breite}px" style:--welt-breite="{szene.breite}px" style:transform="translateX({-blick}px)">

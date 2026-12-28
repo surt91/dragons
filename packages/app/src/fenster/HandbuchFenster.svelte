@@ -60,7 +60,7 @@
               {x.text}
               {#if x.siehe?.length}
                 <span class="siehe">Siehe:
-                  {#each x.siehe as s, i (s)}{#if istInfoSchluessel(s)}<button type="button" class="verweis" onclick={() => zeige(s)}>{KATALOG[s].titel}</button>{#if i < x.siehe.length - 1}{', '}{/if}{/if}{/each}
+                  {#each x.siehe as s, i (s)}{#if istInfoSchluessel(s)}<button type="button" class="verweis tippzeile" onclick={() => zeige(s)}>{KATALOG[s].titel}</button>{#if i < x.siehe.length - 1}{', '}{/if}{/if}{/each}
                 </span>
               {/if}
             </dd>
@@ -150,5 +150,10 @@
     text-decoration: underline;
     text-underline-offset: 0.15em;
     cursor: var(--zeiger-benutzen);
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .thema {
+      min-height: 2.6rem;
+    }
   }
 </style>

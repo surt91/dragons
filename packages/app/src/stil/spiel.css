@@ -871,6 +871,48 @@ body.spiel-aktiv {
   }
 }
 
+/* Tablets: Höhe ist knapper als Breite, die Leiste bleibt deshalb eine Zeile. Die Knöpfe rücken zusammen, von den Rauten
+   bleibt eine mit der Zahl daneben. Reicht es doch nicht (große Schrift), rutscht die rechte Gruppe in eine zweite
+   Zeile und die Statuszeile füllt die erste, statt eine eigene zu bekommen. */
+@media (hover: none) and (pointer: coarse) {
+  .spielleiste .leisten-name {
+    font-size: max(12px, 0.78rem);
+  }
+  @container leiste (width < 82rem) {
+    .spielleiste .leisten-reihe {
+      --leisten-etikett: 3.1rem;
+      column-gap: 0.3rem;
+      padding-inline: 0.4rem;
+    }
+    .spielleiste .leiste-gruppe {
+      gap: 0.1rem;
+    }
+    .spielleiste .namensknopf {
+      border-inline-width: 7px;
+      border-image-width: 5px;
+      padding: 0;
+    }
+    .spielleiste .leiste-feld {
+      border-inline-width: 5px;
+    }
+    .spielleiste .tage i:not(:first-child) {
+      display: none;
+    }
+    .spielleiste .tage-zahl {
+      display: inline;
+    }
+    .spielleiste .statusplatz {
+      order: 0;
+      flex-basis: 0;
+      min-width: 4.5rem;
+      height: var(--leisten-etikett);
+    }
+    .spielleiste .leiste-gruppe:last-child {
+      margin-left: auto;
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ Fenster */
 
 .fensterschicht {

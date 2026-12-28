@@ -271,6 +271,39 @@ test('Szenenbild eines Ausflugs: ganz im Fenster, Seiten 3 : 2, neben dem Text',
   }
 });
 
+test('Bildschirm bleibt an: am Handy von selbst, nach dem Wiederkommen erneut, bis der Schalter aus ist', async ({ page }) => {
+  await page.addInitScript(() => {
+    const zaehler = { gehalten: 0, angefordert: 0 };
+    const sperren: { released: boolean; release(): Promise<void> }[] = [];
+    Object.assign(window, { bildschirmProbe: zaehler, bildschirmSperren: sperren });
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: {
+        request: async () => {
+          zaehler.angefordert++;
+          zaehler.gehalten++;
+          const sperre = { released: false, release: async () => { if (!sperre.released) zaehler.gehalten--; sperre.released = true; } };
+          sperren.push(sperre);
+          return sperre;
+        },
+      },
+    });
+  });
+  const probe = () => page.evaluate(() => ({ ...(window as unknown as { bildschirmProbe: { gehalten: number; angefordert: number } }).bildschirmProbe }));
+  await new Spieler(page).gehe('/?demo=ausgebaut#/hof?fenster=menue');
+  await expect.poll(probe).toEqual({ gehalten: 1, angefordert: 1 });
+  // Der Browser nimmt die Sperre beim Weggehen selbst zurück
+  await page.evaluate(async () => {
+    for (const s of (window as unknown as { bildschirmSperren: { release(): Promise<void> }[] }).bildschirmSperren) await s.release();
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(probe).toEqual({ gehalten: 1, angefordert: 2 });
+  await page.getByRole('tab', { name: 'Einstellungen' }).tap();
+  const schalter = page.locator('[data-einstellung="bildschirmAn"] input');
+  await expect(schalter).toBeChecked();
+  await schalter.uncheck();
+  await expect.poll(probe).toEqual({ gehalten: 0, angefordert: 2 });
+});
+
 test('Lehrjahr: Das Lesezeichen liegt neben dem Schließkreuz, nicht darauf', async ({ page }) => {
   const s = new Spieler(page);
   await s.gehe('/?seed=5&gruenden=1#/hof');

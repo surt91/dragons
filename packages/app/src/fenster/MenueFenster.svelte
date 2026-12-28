@@ -19,6 +19,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
   import { ladePortraets } from '../lib/bildserver.ts';
+  import { kannBildschirmAnlassen } from '../lib/bildschirm.ts';
   import { einstellungen } from '../lib/einstellungen.svelte.ts';
   import { ENTWICKLERHILFEN } from '../lib/entwicklerhilfen.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -148,6 +149,11 @@
       <label class="schalter">
         <input type="checkbox" bind:checked={einstellungen.wenigBewegung} />
         <strong>Bewegung reduzieren</strong>
+      </label>
+      <label class="schalter" data-einstellung="bildschirmAn">
+        <input type="checkbox" bind:checked={einstellungen.bildschirmAn} disabled={!kannBildschirmAnlassen()} />
+        <strong>Bildschirm anlassen</strong>
+        {#if !kannBildschirmAnlassen()}<span class="klein leise">Dieser Browser bietet das hier nicht an.</span>{/if}
       </label>
       <span class="einstellung">
         <label class="schalter" data-einstellung="kampfZeichenAnsagen">

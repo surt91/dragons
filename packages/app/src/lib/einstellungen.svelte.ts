@@ -3,6 +3,8 @@
  * Der spielrelevante Assistenzmodus liegt im Spielstand (`setzeAssistenzmodus`).
  */
 
+import { lasseBildschirmAn } from './bildschirm.ts';
+import { bedientPerFinger } from './geraet.ts';
 import { type Kampftempo, istKampftempo } from './kampftempo.ts';
 
 export interface Einstellungen {
@@ -16,6 +18,8 @@ export interface Einstellungen {
   grosseSchrift: boolean;
   /** Dekorative Bewegungen reduzieren (zusätzlich zur Systemvorgabe). */
   wenigBewegung: boolean;
+  /** Bildschirm geht nicht aus, solange das Spiel zu sehen ist; ohne Wahl an Handys und Tablets an, am Rechner aus. */
+  bildschirmAn: boolean;
   /** Kampf: die Ansage des Gegners auch als Text zeigen (die Beobachtung, nicht die Deutung). */
   kampfZeichenAnsagen: boolean;
   /** Kampf: Spickzettel aufgeklappt (zu Beginn zu: Die Zeichen stehen hinter den Info-Zeichen der Kommandos; Taste H). */
@@ -32,6 +36,7 @@ const STANDARD: Einstellungen = {
   stimmen: true,
   grosseSchrift: false,
   wenigBewegung: false,
+  bildschirmAn: typeof matchMedia === 'function' && bedientPerFinger(),
   kampfZeichenAnsagen: false,
   kampfSpickzettel: false,
   kampftempo: 'normal',
@@ -48,6 +53,7 @@ function laden(): Einstellungen {
       stimmen: gelesen.stimmen !== false,
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,
+      bildschirmAn: typeof gelesen.bildschirmAn === 'boolean' ? gelesen.bildschirmAn : STANDARD.bildschirmAn,
       kampfZeichenAnsagen: gelesen.kampfZeichenAnsagen === true,
       kampfSpickzettel: gelesen.kampfSpickzettel === true,
       kampftempo: istKampftempo(gelesen.kampftempo) ? gelesen.kampftempo : STANDARD.kampftempo,
@@ -73,6 +79,7 @@ export function einstellungenVerbinden(): () => void {
       html.dataset.schrift = wert.grosseSchrift ? 'gross' : 'normal';
       html.dataset.bewegung = wert.wenigBewegung ? 'wenig' : 'normal';
     });
+    $effect(() => (einstellungen.bildschirmAn ? lasseBildschirmAn() : undefined));
   });
 }
 

@@ -1,7 +1,7 @@
 <!--
   Einstieg beim ersten Spiel (ADR 0016: kurz; nach Gründungsmarkt oder Werkstatt ohne das Lehrgen, ADR 0031): worum es geht, der Start (ein Paar Funkendrachen, ihr erstes Ei, das
   Lehrgen am Grundton) und die ersten drei Schritte – Plan der Jahreszeit, „Weiter“, Festtag. Alles Weitere steht hinter
-  den Info-Zeichen und im Handbuch. Danach zeigt das Spiel den Plan des Frühlings.
+  den Info-Zeichen und im Handbuch. Dazu liest Jost seinen Willkommensbrief vor (ADR 0059). Danach zeigt das Spiel den Plan des Frühlings.
 -->
 <script lang="ts">
   import { type Gruendungsweg, stallDrachen, szenarioInfo, urkundeVon } from '@drachen/kern';
@@ -45,7 +45,7 @@
   }
 </script>
 
-<Fenster art="pergament" titel="Willkommen im Gestüt {s.gestuet.name}!" onschliessen={fertig}>
+<Fenster art="pergament" titel="Willkommen im Gestüt {s.gestuet.name}!" aufnahmen={willkommen?.aufnahmen} onschliessen={fertig}>
   {#if importVorschau}
     <SpielstandImportTeil
       paket={importVorschau.paket}

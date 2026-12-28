@@ -6,7 +6,7 @@
  * im ADR), `test/spiel/szenarien.test.ts` prüft, dass die Gründer alles Nötige tragen und keiner das Ziel schon erfüllt.
  * Ziel und Texte verraten nichts, was man erforschen muss: Sie nennen nur, was man sehen kann, nie, wer etwas trägt.
  *
- * Auswahl, Fristen und Texte sind vorläufig und vom Auftraggeber abzunehmen.
+ * Auswahl, Fristen und Texte sind vom Auftraggeber abgenommen (2026-12-28).
  */
 import type { AllelId, Geschlecht, LocusId } from '../../genetik/typen.ts';
 import type { AussehensWunsch, Bindungsstufe, Disziplin, GebaeudeId, Liga } from '../typen.ts';

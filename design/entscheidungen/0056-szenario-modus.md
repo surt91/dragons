@@ -1,6 +1,6 @@
 # 0056 – Szenario-Modus: vorgegebenes Gestüt, ein Ziel, eine Frist
 
-- Status: angenommen (Feature aus dem Ideen-Pool, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Auswahl, Fristen, Belohnung und Texte sind abzunehmen
+- Status: angenommen (Feature aus dem Ideen-Pool, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Auswahl, Fristen, Belohnung und Texte abgenommen am 2026-12-28
 - Datum: 2026-12-25
 - Betrifft: Spielstart ([ADR 0031](0031-spielstart-gruendung-werkstatt-markt.md)), Pinnwand ([ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md)), mehrere Gestüte ([ADR 0050](0050-mehrere-gestuete.md)), Halte ([ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md))
 
@@ -40,11 +40,11 @@ Die Quoten sind keine Vorhersage für Menschen: Der simulierte Spieler weiß, da
 
 Erste Entwürfe mit weniger Boxen, kleineren Gelegen und kürzerer Frist lagen bei den mittleren und schweren Zuchtzielen deutlich niedriger (zum Teil, weil auch der simulierte Spieler noch schlechter züchtete). Deshalb beginnen die mittleren und schweren Szenarien mit ausgebautem Stall und Gründern mit großen Gelegen.
 
-## Abzunehmen
+## Abgenommen
 
 - Die sechs Szenarien, ihre Stufen, Fristen, Namen und Texte.
 - Der Stern als einzige Belohnung.
-- „Die erste Schleife“ kann schon am ersten Festtag gelingen, „Erstes Vertrauen“ in der ersten Jahreszeit: gewollt leicht?
+- „Die erste Schleife“ kann schon am ersten Festtag gelingen, „Erstes Vertrauen“ in der ersten Jahreszeit: gewollt leicht.
 - Das Szenario ist beim Gründen der vierte Startweg, nicht der empfohlene.
 
 ## Verworfen

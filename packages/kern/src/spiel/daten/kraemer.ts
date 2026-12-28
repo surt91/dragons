@@ -1,6 +1,6 @@
 /**
  * Was Krämer Kaspar ankauft (ADR 0055): je Jahreszeit und Nahziel eine einfache Ware, die ein Ausflug nebenbei bringt.
- * Alle Zahlen und Texte sind vorläufig und vom Auftraggeber abzunehmen.
+ * Zahlen und Texte sind vom Auftraggeber abgenommen (2026-12-28).
  */
 import type { Jahreszeit } from '../id-typen.ts';
 import type { AusflugszielId } from './ausfluege.ts';

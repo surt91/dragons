@@ -1,6 +1,6 @@
 # 0055 – Verkauf beim Krämer: Kaspar sucht einfache Funde der Jahreszeit
 
-- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); die Einzelheiten sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Einzelheiten abgenommen am 2026-12-28
 - Datum: 2026-12-25
 - Betrifft: [Abenteuer](../systeme/abenteuer.md), [Wirtschaft](../systeme/wirtschaft-und-progression.md); ergänzt 0024 (Ausrüstung beim Krämer), setzt 0049 und 0051 (Geldsenken) voraus
 
@@ -25,7 +25,7 @@ Etwas davon zum Verkauf anzubieten hieße, dem Spieler eine Falle zu stellen: ei
 
 Vom Auftraggeber: Der Krämer kauft an, dauerhaft und in kleinem Umfang.
 
-Festgelegt beim Bau, **abzunehmen** (Zahlen und Texte in `daten/kraemer.ts`):
+Festgelegt beim Bau, abgenommen am 2026-12-28 (Zahlen und Texte in `daten/kraemer.ts`):
 
 1. **Kaspar sucht in jeder Jahreszeit eine einfache Ware**, etwa Morcheln aus dem Wald oder Treibholz von der Küste. Der Katalog hat sechzehn: vier Jahreszeiten mal die vier Ziele, die jeder Drache zu Fuß erreicht.
 2. **Man bringt sie nebenbei mit:** Jeder Ausflug an den gesuchten Ort bringt eine Portion, auch wenn man dort einem Gerücht nachgeht, gleich welcher Drache mitgeht, welche Szene kommt und wie sie ausgeht. Es gibt keine eigene Aktion und keine Suche.

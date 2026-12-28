@@ -74,7 +74,7 @@
         <span class="symbol"><Piktogramm name={SYMBOL[t.art]} groesse="1.6rem" /></span>
         <span>
           <strong>{t.name}</strong><Info von={TAG_INFO[t.art]} />
-          {#if t.grund}<br /><span class="klein grund" id="tag-grund-{t.art}">⚠ {t.grund}</span>{/if}
+          {#if t.grund}<br /><span class="klein grund" id="tag-grund-{t.art}">⚠&#xFE0E; {t.grund}</span>{/if}
         </span>
         <button class="knopf leise klein" type="button" disabled={t.grund !== null && !fortsetzbar(t.art)} aria-describedby={t.grund ? `tag-grund-${t.art}` : undefined} data-ausflug-fortsetzen={fortsetzbar(t.art) || undefined} onclick={() => tag(t.art)}>{fortsetzbar(t.art) ? 'Ausflug fortsetzen' : tagKnopf[t.art]}</button>
       </li>

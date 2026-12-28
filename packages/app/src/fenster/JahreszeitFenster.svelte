@@ -97,7 +97,7 @@
             <span class="inhalt">
               <strong>{a.name}</strong>
               <span class="klein">{a.beschreibung}</span>
-              {#if a.grund}<span class="klein leise">⚠ {a.grund}</span>{/if}
+              {#if a.grund}<span class="klein leise">⚠&#xFE0E; {a.grund}</span>{/if}
             </span>
           </button>
         </li>

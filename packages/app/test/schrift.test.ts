@@ -31,3 +31,12 @@ describe('Schriften im Bild der Minispiele', () => {
     expect(zuweisungen.filter((z) => !z.wert.startsWith('schriftImBild('))).toEqual([]);
   });
 });
+
+describe('Zeichen in der Oberfläche', () => {
+  it('sind als Text gekennzeichnet, wo Safari sonst ein buntes Emoji malt', () => {
+    const quelle = new URL('../src/', import.meta.url);
+    const ohne = fs.readdirSync(quelle, { recursive: true }).filter((d) => /\.(ts|svelte)$/.test(d)).flatMap((d) =>
+      [...fs.readFileSync(new URL(d, quelle), 'utf8').matchAll(/[❄☀⚠♀♂](?!\\uFE0E|&#xFE0E;).{0,20}/gu)].map((m) => `${d}: ${m[0]}`));
+    expect(ohne).toEqual([]);
+  });
+});

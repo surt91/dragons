@@ -299,26 +299,105 @@ export function anNaehtenGeweitet(p: readonly Punkt[], innen: readonly boolean[]
   });
 }
 
-/** Ein Stück der Haut: Clip-Fläche (Ziel, an den inneren Kanten `innen` geweitet) und Ausschnitt des Hautbildes mit der Abbildung Bild → Ziel. */
-function stueckZeichnen(
-  ctx: CanvasRenderingContext2D, bild: HTMLCanvasElement, quelle: readonly Punkt[], ziel: readonly Punkt[], innen: readonly boolean[], M: Mat,
-): void {
-  const flaeche = anNaehtenGeweitet(ziel, innen, UEBERLAPPUNG);
+/** Ein Vieleck der Haut: Ecken im Hautbild (`quelle`) und im Ziel, innere Kanten (`innen`) und die Abbildung Bild → Ziel. */
+interface Stueck { quelle: readonly Punkt[]; ziel: readonly Punkt[]; innen: readonly boolean[]; M: Mat }
+
+/** Ausschnitt des Hautbildes (ganze Pixel, mit Rand für die Abtastung) um die Punkte; null, wenn er leer ist. */
+function ausschnitt(bild: HTMLCanvasElement, punkte: readonly Punkt[]): { x: number; y: number; b: number; h: number } | null {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const q of quelle) {
+  for (const q of punkte) {
     x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]);
   }
   x0 = Math.max(0, Math.floor(x0) - 2); y0 = Math.max(0, Math.floor(y0) - 2);
   x1 = Math.min(bild.width, Math.ceil(x1) + 2); y1 = Math.min(bild.height, Math.ceil(y1) + 2);
-  if (x1 <= x0 || y1 <= y0) return;
-  ctx.save();
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, b: x1 - x0, h: y1 - y0 } : null;
+}
+
+/** Beschneidet `ctx` auf das Vieleck, an den inneren Kanten um `um` geweitet. */
+function beschneiden(ctx: CanvasRenderingContext2D, punkte: readonly Punkt[], innen: readonly boolean[], um: number): void {
   ctx.beginPath();
-  flaeche.forEach((q, k) => (k === 0 ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1])));
+  anNaehtenGeweitet(punkte, innen, um).forEach((q, k) => (k === 0 ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1])));
   ctx.closePath();
   ctx.clip();
+}
+
+/** Zeichnet ein Stück unmittelbar aus dem Hautbild, im Ziel zugeschnitten. */
+function stueckZeichnen(ctx: CanvasRenderingContext2D, bild: HTMLCanvasElement, s: Stueck): void {
+  const a = ausschnitt(bild, s.quelle), M = s.M;
+  if (!a) return;
+  ctx.save();
+  beschneiden(ctx, s.ziel, s.innen, UEBERLAPPUNG);
   ctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
-  ctx.drawImage(bild, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+  ctx.drawImage(bild, a.x, a.y, a.b, a.h, a.x, a.y, a.b, a.h);
   ctx.restore();
+}
+
+/** Fertig ausgeschnittenes Stück: Platz auf seiner Seite (`sx`, `sy`) und im Hautbild (`x`, `y`). */
+interface Schnittbild { seite: HTMLCanvasElement; sx: number; sy: number; x: number; y: number; b: number; h: number }
+
+/** Kantenlänge (Pixel) einer Seite mit ausgeschnittenen Stücken; größere Stücke bekommen eine eigene. */
+const STUECKSEITE = 512;
+
+/**
+ * Ausgeschnittene Stücke einer Haut für einen Maßstab. In der Bewegung ändert sich nur, wohin ein Stück kommt, nicht
+ * sein Ausschnitt im Hautbild: Einmal im Hautbild zugeschnitten, ist es danach ein fertiges Bild. Der Zuschnitt je Stück
+ * und Bild (über hundert je Drache) bremste Safari und Firefox auf Handys auf die halbe Bildrate (ADR 0065).
+ */
+class Stuecke {
+  private readonly bild: HTMLCanvasElement;
+  /** Zielpixel je Bildpixel. */
+  private readonly sk: number;
+  private readonly fertig = new Map<number, Schnittbild | null>();
+  private seite: CanvasRenderingContext2D | null = null;
+  private x = 0;
+  private y = 0;
+  private reihe = 0;
+
+  constructor(bild: HTMLCanvasElement, sk: number) {
+    this.bild = bild;
+    this.sk = sk;
+  }
+
+  /** Zeichnet das Stück `kennung`; `ctx` behält danach dessen Abbildung. */
+  zeichnen(ctx: CanvasRenderingContext2D, kennung: number, s: Stueck): void {
+    let f = this.fertig.get(kennung);
+    if (f === undefined) this.fertig.set(kennung, (f = this.schneiden(s)));
+    if (!f) return;
+    ctx.setTransform(s.M[0], s.M[1], s.M[2], s.M[3], s.M[4], s.M[5]);
+    ctx.drawImage(f.seite, f.sx, f.sy, f.b, f.h, f.x, f.y, f.b, f.h);
+  }
+
+  private schneiden(s: Stueck): Schnittbild | null {
+    // die Überlappung ist in Zielpixeln gemeint, geschnitten wird im Hautbild
+    const um = UEBERLAPPUNG / this.sk;
+    const a = ausschnitt(this.bild, anNaehtenGeweitet(s.quelle, s.innen, um));
+    if (!a) return null;
+    const { ctx, sx, sy } = this.platz(a.b, a.h);
+    ctx.save();
+    ctx.translate(sx - a.x, sy - a.y);
+    beschneiden(ctx, s.quelle, s.innen, um);
+    ctx.drawImage(this.bild, a.x, a.y, a.b, a.h, a.x, a.y, a.b, a.h);
+    ctx.restore();
+    return { seite: ctx.canvas, sx, sy, ...a };
+  }
+
+  /** Freier Platz in Reihen auf der laufenden Seite, sonst auf einer neuen. */
+  private platz(b: number, h: number): { ctx: CanvasRenderingContext2D; sx: number; sy: number } {
+    if (this.x + b > (this.seite?.canvas.width ?? 0)) { this.x = 0; this.y += this.reihe; this.reihe = 0; }
+    if (!this.seite || this.x + b > this.seite.canvas.width || this.y + h > this.seite.canvas.height) {
+      const c = document.createElement('canvas');
+      c.width = Math.max(STUECKSEITE, b);
+      c.height = Math.max(STUECKSEITE, h);
+      const ctx = c.getContext('2d');
+      if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
+      this.seite = ctx;
+      this.x = this.y = this.reihe = 0;
+    }
+    const platz = { ctx: this.seite, sx: this.x, sy: this.y };
+    this.x += b;
+    this.reihe = Math.max(this.reihe, h);
+    return platz;
+  }
 }
 
 /** Abweichung (Pixel), unter der eine Scheibe als starr gilt und in einem Stück gezeichnet wird. */
@@ -353,7 +432,7 @@ export function ausgeduennt(Q: readonly (readonly [Punkt, Punkt])[], sk: number)
 type Grenze = readonly [Punkt, Punkt];
 
 /** Bleibende Ecken einer Haut im Hautbild für einen Maßstab: hängen nur von Netz und Maßstab ab, nicht von der Stellung. */
-interface Auswahl { sk: number; netz: NetzEcke[]; Q: Grenze[] }
+interface Auswahl { sk: number; netz: NetzEcke[]; Q: Grenze[]; stuecke: Stuecke }
 const auswahlen = new WeakMap<Hautbild, Auswahl>();
 
 function auswahl(haut: Hautbild, weltZuBild: Mat, sk: number): Auswahl {
@@ -364,40 +443,41 @@ function auswahl(haut: Hautbild, weltZuBild: Mat, sk: number): Auswahl {
     return [[o[0] - haut.x, o[1] - haut.y], [u[0] - haut.x, u[1] - haut.y]];
   });
   const bleibt = ausgeduennt(alle, sk);
-  const neu = { sk, netz: bleibt.map((k) => haut.netz[k]!), Q: bleibt.map((k) => alle[k]!) };
+  const neu = { sk, netz: bleibt.map((k) => haut.netz[k]!), Q: bleibt.map((k) => alle[k]!), stuecke: new Stuecke(haut.bild, sk) };
   auswahlen.set(haut, neu);
   return neu;
 }
 
 /** Eine Haut in einer Stellung: bleibende Ecken im Hautbild (`Q`) und in Zielpixeln des Kontexts (`Z`, ohne Versatz). */
-interface Hautlage { haut: Hautbild; netz: readonly NetzEcke[]; Q: readonly Grenze[]; Z: Grenze[]; P: Mat; l: Loesung }
+interface Hautlage { haut: Hautbild; netz: readonly NetzEcke[]; Q: readonly Grenze[]; Z: Grenze[]; P: Mat; l: Loesung; stuecke: Stuecke }
 
 /** Lage einer Haut in einer Stellung; `P` bildet Welt auf Pixel des Kontexts ab, Ruhelage → Bild: `weltZuBild`. */
 function hautlage(haut: Hautbild, l: Loesung, P: Mat, weltZuBild: Mat): Hautlage {
   // Zielpixel je Bildpixel: hängt nur vom Maßstab ab, nicht von der Stellung – die Auswahl der Scheiben flackert nicht
   const sk = Math.sqrt(Math.abs(P[0] * P[3] - P[1] * P[2]) / Math.abs(weltZuBild[0] * weltZuBild[3] - weltZuBild[1] * weltZuBild[2]));
-  const { netz, Q } = auswahl(haut, weltZuBild, sk);
+  const { netz, Q, stuecke } = auswahl(haut, weltZuBild, sk);
   const Z = hautInStellung(netz, l).map(([o, u]): Grenze => [auf(P, o), auf(P, u)]);
-  return { haut, netz, Q, Z, P, l };
+  return { haut, netz, Q, Z, P, l, stuecke };
 }
 
 /**
  * Eine Scheibe zwischen den Grenzen `q0`→`q1` (Hautbild) bzw. `z0`→`z1` (Ziel): starr in einem Stück, sonst als zwei
  * Dreiecke. `vorn`/`hinten`: grenzt die Scheibe dort an eine Nachbarscheibe (dann überlappen die Clip-Flächen dort).
+ * Belegt die Kennungen `kennung` bis `kennung + 2`.
  */
-function scheibeZeichnen(ctx: CanvasRenderingContext2D, bild: HTMLCanvasElement, q0: Grenze, q1: Grenze, z0: Grenze, z1: Grenze, vorn: boolean, hinten: boolean): void {
+function scheibeZeichnen(male: Stueckmaler, kennung: number, q0: Grenze, q1: Grenze, z0: Grenze, z1: Grenze, vorn: boolean, hinten: boolean): void {
   const [qo0, qu0] = q0, [qo1, qu1] = q1, [zo0, zu0] = z0, [zo1, zu1] = z1;
   const M = affin(qo0, qu0, qo1, zo0, zu0, zo1);
   if (M) {
     const vorher = auf(M, qu1);
     if (Math.hypot(vorher[0] - zu1[0], vorher[1] - zu1[1]) < STARR) {
-      stueckZeichnen(ctx, bild, [qo0, qu0, qu1, qo1], [zo0, zu0, zu1, zo1], [vorn, false, hinten, false], M);
+      male(kennung, { quelle: [qo0, qu0, qu1, qo1], ziel: [zo0, zu0, zu1, zo1], innen: [vorn, false, hinten, false], M });
       return;
     }
-    stueckZeichnen(ctx, bild, [qo0, qu0, qo1], [zo0, zu0, zo1], [vorn, true, false], M);
+    male(kennung + 1, { quelle: [qo0, qu0, qo1], ziel: [zo0, zu0, zo1], innen: [vorn, true, false], M });
   }
   const N = affin(qu0, qu1, qo1, zu0, zu1, zo1);
-  if (N) stueckZeichnen(ctx, bild, [qu0, qu1, qo1], [zu0, zu1, zo1], [false, hinten, true], N);
+  if (N) male(kennung + 2, { quelle: [qu0, qu1, qo1], ziel: [zu0, zu1, zo1], innen: [false, hinten, true], M: N });
 }
 
 /** Wie weit (Zielpixel) die vierte Ecke einer langen Scheibe von der affinen Abbildung der drei anderen abweicht (kurze: 0). */
@@ -421,21 +501,31 @@ function mittelgrenze(lage: Hautlage, k: number, versatz: Punkt): { q: Grenze; z
   return { q: [halb(qa[0], qb[0]), halb(qa[1], qb[1])], z: [ziel(halb(a.oben, b.oben)), ziel(halb(a.unten, b.unten))] };
 }
 
-/** Zeichnet die verformte Haut in `ctx` (dessen eigene Transformation wird überschrieben); `versatz` wird von allen Zielpunkten abgezogen. */
-function hautZeichnen(ctx: CanvasRenderingContext2D, lage: Hautlage, versatz: Punkt): void {
-  const { Q, haut } = lage;
+/** Malt ein Stück; `kennung` ist je Haut und Maßstab für dasselbe Vieleck im Hautbild immer dieselbe. */
+type Stueckmaler = (kennung: number, s: Stueck) => void;
+/** Kennungen je Scheibe: ganz, vordere und hintere Hälfte mit je drei Formen (Viereck, zwei Dreiecke). */
+const FORMEN = 3, KENNUNGEN = 3 * FORMEN;
+
+/**
+ * Zeichnet die verformte Haut in `ctx` (dessen eigene Transformation wird überschrieben); `versatz` wird von allen
+ * Zielpunkten abgezogen. `bewegt`: mit ausgeschnittenen Stücken (`Stuecke`), für viele Bilder in einem Maßstab; einzelne
+ * Bilder schneiden im Ziel zu.
+ */
+function hautZeichnen(ctx: CanvasRenderingContext2D, lage: Hautlage, versatz: Punkt, bewegt: boolean): void {
+  const { Q, haut, stuecke } = lage;
+  const male: Stueckmaler = bewegt ? (kennung, s) => stuecke.zeichnen(ctx, kennung, s) : (_, s) => stueckZeichnen(ctx, haut.bild, s);
   const Z = lage.Z.map(([o, u]): Grenze => [[o[0] - versatz[0], o[1] - versatz[1]], [u[0] - versatz[0], u[1] - versatz[1]]]);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (let k = 0; k + 1 < Q.length; k++) {
     const vorn = k > 0, hinten = k + 2 < Q.length;
     if (kruemmung(Q[k]!, Q[k + 1]!, Z[k]!, Z[k + 1]!) < KNICK) {
-      scheibeZeichnen(ctx, haut.bild, Q[k]!, Q[k + 1]!, Z[k]!, Z[k + 1]!, vorn, hinten);
+      scheibeZeichnen(male, k * KENNUNGEN, Q[k]!, Q[k + 1]!, Z[k]!, Z[k + 1]!, vorn, hinten);
       continue;
     }
     const m = mittelgrenze(lage, k, versatz);
-    scheibeZeichnen(ctx, haut.bild, Q[k]!, m.q, Z[k]!, m.z, vorn, true);
-    scheibeZeichnen(ctx, haut.bild, m.q, Q[k + 1]!, m.z, Z[k + 1]!, true, hinten);
+    scheibeZeichnen(male, k * KENNUNGEN + FORMEN, Q[k]!, m.q, Z[k]!, m.z, vorn, true);
+    scheibeZeichnen(male, k * KENNUNGEN + 2 * FORMEN, m.q, Q[k + 1]!, m.z, Z[k + 1]!, true, hinten);
   }
   ctx.restore();
 }
@@ -554,7 +644,7 @@ export function hautebenenVorbereiten(
     ectx.rect(o.sx, o.sy, g.b, g.h);
     ectx.clip();
     unterlagenZeichnen(ectx, a.unter, P, versatz);
-    hautZeichnen(ectx, lagen[k]!, versatz);
+    hautZeichnen(ectx, lagen[k]!, versatz, true);
     ectx.restore();
     return { leinwand, sx: o.sx, sy: o.sy, ...g };
   });
@@ -576,5 +666,5 @@ export function hautebeneSetzen(ctx: CanvasRenderingContext2D, e: Hautebene, sch
 export function zeichneHautOhneSchatten(ctx: CanvasRenderingContext2D, a: Hautauftrag, l: Loesung, V: Mat, weltZuBild: Mat): void {
   const P = zuPixeln(ctx, V);
   unterlagenZeichnen(ctx, a.unter, P, [0, 0]);
-  hautZeichnen(ctx, hautlage(a.haut, l, P, weltZuBild), [0, 0]);
+  hautZeichnen(ctx, hautlage(a.haut, l, P, weltZuBild), [0, 0], false);
 }

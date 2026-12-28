@@ -15,7 +15,7 @@ Bisher passte das Spiel ab 1280 × 720 und brauchte eine Maus. Auf dem Tablet li
 3. **Die Grundgröße schrumpft mit**, höchstens auf 14 px (`grundlagen.css`). Wer es größer braucht, hat „große Schrift“.
 4. **Die Leiste bleibt eine Zeile** und nennt jeden Ort beim Namen. Mit großer Schrift dürfen es zwei werden.
 5. **Im Raum:** Tippen trifft, was unter dem Finger liegt, mit etwas Umkreis für kleine Dinge. Wischen schiebt den Blick. Während des Wischens hält die Bühne die Geste fest (`preventDefault` auf `touchmove`), sonst verschluckt Chromium das nächste Tippen.
-6. **Zielschießen:** Der Finger im Bild zielt nur, geladen wird am Knopf. Er kann nicht schweben, lüde also schon beim Zielen, und er verdeckt das Ziel.
+6. **Zielschießen:** Der Finger im Bild zielt nur, geladen wird am Knopf. Er kann nicht schweben, lüde also schon beim Zielen, und er verdeckt das Ziel. Der Hinweis im Bild nennt deshalb den Knopf und steht über dem Kreuz statt unter der Hand.
 7. **Bedienhinweise in zwei Fassungen** (`nur-tasten`, `nur-finger`), zu sehen ist immer eine.
 8. **Tippflächen sind mindestens etwa 32 px hoch.** Kleine Zeichen bekommen `tippflaeche`, Verweise im Text `tippzeile` (`bausteine.css`): größere Fläche, gleiches Bild.
 

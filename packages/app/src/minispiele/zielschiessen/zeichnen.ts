@@ -59,6 +59,8 @@ export interface ZielBild {
   zeit: number;
   figur: Schuetzenfigur | null;
   bewegung: boolean;
+  /** Gezielt wird mit dem Finger: Der Hinweis nennt den Knopf und steht über dem Kreuz statt unter der Hand. */
+  finger: boolean;
   meldung: Meldung | null;
   /** Optionale gemalte 16:9-Kulisse (z. B. Ranken-Probe). */
   kulisseBild?: BildId | null;
@@ -550,13 +552,15 @@ function kreuz(ctx: CanvasRenderingContext2D, b: ZielBild): void {
 function auftakt(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   const z = b.zustand;
   if (!schiessstand.istAuftakt(b.stand, z) || (z.phase !== 'zielen' && z.phase !== 'laden')) return;
-  const text = z.phase === 'zielen' ? AUFTAKT.zielen : z.vollSeit !== null ? AUFTAKT.voll : AUFTAKT.laden;
+  const text = z.phase === 'zielen' ? (b.finger ? AUFTAKT.zielenFinger : AUFTAKT.zielen) : z.vollSeit !== null ? AUFTAKT.voll : AUFTAKT.laden;
   const [x, y] = schiessstand.einschlag(b.stand, z);
   ctx.font = schriftImBild('schild', 16);
   const w = ctx.measureText(text).width + 20;
   // unter dem Kreuz (dort steht kein Ziel: das Kreuz liegt beim Zielen auf ihm), über dem Kreuz, wenn unten kein Platz ist
+  // oder dort die Hand liegt
   const px = Math.max(8, Math.min(SCHIESSSTAND_BREITE - 8 - w, x - w / 2));
-  const py = y + 44 + 30 > SCHIESSSTAND_HOEHE - 8 ? y - 44 - 30 : y + 44;
+  const oben = y - 44 - 30, unten = y + 44;
+  const py = b.finger ? (oben < 8 ? unten : oben) : unten + 30 > SCHIESSSTAND_HOEHE - 8 ? oben : unten;
   const p = new Path2D();
   p.rect(px, py, w, 30);
   papier(ctx, p, '#f8f0da', 1.2);

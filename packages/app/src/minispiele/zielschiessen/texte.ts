@@ -139,6 +139,8 @@ export function zieleAusgang(gestalt: ZielGestalt, gefallen: number, ziele: numb
 /** Hinweise beim ruhigen Auftakt (erstes Ziel): was der Spieler jetzt tun kann. */
 export const AUFTAKT = {
   zielen: 'Kreuz aufs Ziel – halten lädt',
+  /** Mit dem Finger: Im Bild wird nur gezielt (ADR 0064). */
+  zielenFinger: 'Kreuz aufs Ziel – der Knopf lädt',
   laden: 'Loslassen schießt',
   voll: 'Voll – jetzt loslassen!',
 } as const;

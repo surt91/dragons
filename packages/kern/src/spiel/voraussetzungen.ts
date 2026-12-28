@@ -3,7 +3,8 @@
  * Eigenes Modul, damit Ausflug, Proben und Abenteuerbuch sie gleich lesen, ohne einander zu kennen.
  */
 import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
-import type { AusflugSzeneDef, AusflugVoraussetzung, AusflugWahlDef, SzenenTextFassung } from './daten/ausfluege.ts';
+import type { AusflugSzeneDef, AusflugVoraussetzung, AusflugWahlDef, AusflugszielId, SzenenTextFassung } from './daten/ausfluege.ts';
+import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckDef, type FundstueckId } from './daten/trophaeenzimmer.ts';
 import { geloesteBannstuecke } from './fundstuecke.ts';
 import { JAHRESZEIT_NAMEN, kalender, lebensphase } from './grundlagen.ts';
@@ -56,6 +57,17 @@ export function lageVon(stand: Spielstand, drache?: Drache): Lage {
   };
 }
 
+/** War das Gestüt schon in einer früheren Jahreszeit als der jetzigen an diesem Ziel? */
+function gegendBekannt(ziel: AusflugszielId, a: Ausflugsstand, woche: number): boolean {
+  const jetzt = kalender(woche);
+  return AUSFLUG_SZENEN.some((x) => {
+    const e = x.ziel === ziel ? a.erlebt[x.id] : undefined;
+    if (!e) return false;
+    const damals = kalender(e.ersteWoche);
+    return damals.jahr !== jetzt.jahr || damals.jahreszeit !== jetzt.jahreszeit;
+  });
+}
+
 /** Ist eine Voraussetzung im Stand der Ausflüge (und optional der Lage für Jahreszeit und Bannstücke) erfüllt? */
 export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand, lage?: Lage): boolean {
   switch (v.art) {
@@ -67,6 +79,7 @@ export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand,
     case 'bannstuecke': return lage === undefined ? true : lage.bannstueckeGeloest >= v.mindestens;
     case 'bannstueckGeloest': return lage === undefined ? true : (lage.geloesteBannstuecke?.has(v.fundstueck) ?? false);
     case 'mindestPhase': return lage?.drachenPhase === undefined ? true : PHASEN_RANG[lage.drachenPhase] >= PHASEN_RANG[v.phase];
+    case 'gegendBekannt': return lage === undefined ? true : gegendBekannt(v.ziel, a, lage.woche);
     // Ohne Lage gilt jede Zeit als möglich, auch „nicht im Winter“
     case 'nicht': return lage === undefined && v.voraussetzung.art === 'jahreszeit' ? true : !voraussetzungErfuellt(v.voraussetzung, a, lage);
     default: {
@@ -90,6 +103,7 @@ export const VORAUSSETZUNG_ROLLE = {
   bannstuecke: 'lage',
   bannstueckGeloest: 'lage',
   mindestPhase: 'drache',
+  gegendBekannt: 'lage',
   nicht: 'lage',
 } as const satisfies Readonly<Record<AusflugVoraussetzung['art'], 'kette' | 'ausruestung' | 'zeit' | 'lage' | 'drache'>>;
 
@@ -99,7 +113,7 @@ export function fehlendeGegenstandIds(liste: readonly AusflugVoraussetzung[] | u
     if (VORAUSSETZUNG_ROLLE[v.art] !== 'ausruestung' || voraussetzungErfuellt(v, a)) return [];
     switch (v.art) {
       case 'gegenstand': return [v.gegenstand];
-      case 'erlebt': case 'abgeschlossen': case 'geruecht': case 'jahreszeit': case 'bannstuecke': case 'bannstueckGeloest': case 'mindestPhase': case 'nicht': return [];
+      case 'erlebt': case 'abgeschlossen': case 'geruecht': case 'jahreszeit': case 'bannstuecke': case 'bannstueckGeloest': case 'mindestPhase': case 'gegendBekannt': case 'nicht': return [];
       default: return v satisfies never;
     }
   });

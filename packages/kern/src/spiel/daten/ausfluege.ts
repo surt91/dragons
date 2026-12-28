@@ -142,6 +142,8 @@ export type AusflugVoraussetzung =
   | { readonly art: 'bannstuecke'; readonly mindestens: number }
   | { readonly art: 'bannstueckGeloest'; readonly fundstueck: FundstueckId }
   | { readonly art: 'mindestPhase'; readonly phase: Lebensphase }
+  /** Das Gestüt war schon in einer früheren Jahreszeit an diesem Ziel (Auftraggeber 2026-12-28). */
+  | { readonly art: 'gegendBekannt'; readonly ziel: AusflugszielId }
   | { readonly art: 'nicht'; readonly voraussetzung: AusflugVoraussetzung };
 
 /**
@@ -362,10 +364,18 @@ export function nichtIm(jahreszeit: Jahreszeit): AusflugVoraussetzung {
   return { art: 'nicht', voraussetzung: { art: 'jahreszeit', jahreszeit } };
 }
 
+/**
+ * Voraussetzung freier Szenen, die in die Questreihe um Grauschwinge führen (Auftraggeber 2026-12-28): Der erste
+ * Ausflug in eine Gegend stößt nie auf sie, und in der ersten Jahreszeit eines Gestüts kommt sie gar nicht vor.
+ */
+function gegendBekannt(ziel: AusflugszielId): AusflugVoraussetzung {
+  return { art: 'gegendBekannt', ziel };
+}
+
 const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;
 
 /**
- * Alltägliche Szenen ohne Voraussetzungen: je drei bis vier an den vier Zielen zu Fuß, je zwei an den beiden Zielen im
+ * Alltägliche Szenen, höchstens an Lebensphase oder `gegendBekannt` gebunden: je drei bis vier an den vier Zielen zu Fuß, je zwei an den beiden Zielen im
  * Flug. Einige Wahlen bringen ein Gerücht, das eine Schatzsuche ankündigt oder ihre Karte ergänzt (vorläufig).
  */
 export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
@@ -428,6 +438,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'wald-vogelsang', ziel: 'wald', titel: 'Der Kreis ohne Vogelsang',
+    voraussetzungen: [gegendBekannt('wald')],
     text: 'Unter den alten Buchen wird es plötzlich still. Kein Vogel singt, und auf den Farnen und Wurzeln schimmert ein feiner Schleier aus Reif. {name} hebt den Kopf und wittert.',
     passtZu: { wesen: ['vorsichtig', 'neugierig'] },
     wahl: [
@@ -498,6 +509,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'kueste-strandgut', ziel: 'kueste', titel: 'Die Strandgutsammlerin',
+    voraussetzungen: [gegendBekannt('kueste')],
     text: 'Eine alte Frau liest grüne Glasschwimmer zwischen Treibholz auf. Sie winkt {name|deinem Drachen} zu und deutet hinüber zum schmalen Leuchtturm auf der Landzunge.',
     passtZu: { eigenheiten: ['gesellig'], wesen: ['gelassen', 'neugierig'] },
     wahl: [
@@ -604,6 +616,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'bergsee-einsiedelei', ziel: 'bergsee', titel: 'Rauch über der Einsiedelei',
+    voraussetzungen: [gegendBekannt('bergsee')],
     text: 'Über dem steilen Ufer steigt aus einer kleinen Steinhütte ein dünner Faden Rauch auf. Auf dem Schindeldach sitzt eine einzelne schwarze Dohle und mustert {name|deinen Drachen}.',
     passtZu: { wesen: ['vorsichtig', 'neugierig'], eigenheiten: ['gesellig'] },
     wahl: [
@@ -688,6 +701,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'ruinen-dohlen', ziel: 'ruinen', titel: 'Dohlen im Glockenstuhl',
+    voraussetzungen: [gegendBekannt('ruinen')],
     text: 'Oben im zerbrochenen Giebel der Burgkapelle hängt eine große, stumme Glocke. Zwei schwarze Dohlen hüpfen über das Balkenwerk und krächzen auf {name|deinen Drachen} hinab.',
     passtZu: { wesen: ['neugierig', 'gelassen'], eigenheiten: ['sternengucker'] },
     wahl: [
@@ -861,6 +875,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'nebelinseln-lied', ziel: 'nebelinseln', titel: 'Das Lied im Steinkreis',
+    voraussetzungen: [gegendBekannt('nebelinseln')],
     text: 'Weißer Seenebel zieht durch den alten Steinkreis. Durch runde Löcher in den hohen Steinen pfeift der Wind wie eine leise, tiefe Melodie, und {name} legt den Kopf schief.',
     passtZu: { wesen: ['gelassen', 'neugierig'], eigenheiten: ['sternengucker'] },
     wahl: [

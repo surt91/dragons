@@ -121,6 +121,7 @@
   "quellen": [
     "packages/kern/src/spiel/daten/abenteuer.ts",
     "packages/kern/src/spiel/daten/werkbank.ts",
+    "packages/kern/src/spiel/daten/abenteuerketten/odilas-einsiedelei.ts",
     "packages/kern/src/spiel/daten/abenteuerketten/glockenklang.ts",
     "packages/kern/src/spiel/daten/abenteuerketten/odila-harfe.ts",
     "packages/kern/src/spiel/daten/abenteuerketten/ruhe-des-fahlen.ts",

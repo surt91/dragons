@@ -36,7 +36,7 @@ function mitErfuellt(s: Spielstand, liste: readonly AusflugVoraussetzung[] | und
       case 'erlebt': case 'abgeschlossen':
         a = { ...a, erlebt: { ...a.erlebt, [v.szene]: { anzahl: 1, ersteWoche: s.woche, ersterDrache: drachenId, gewaehlt: [0], abgeschlossen: s.woche } } };
         break;
-      case 'jahreszeit': case 'mindestPhase': case 'nicht': break;
+      case 'jahreszeit': case 'mindestPhase': case 'gegendBekannt': case 'nicht': break;
       case 'bannstuecke':
         gefertigt = { ...gefertigt, ...Object.fromEntries(BANNSTUECK_REZEPTE.slice(0, v.mindestens).map((r) => [r, { woche: s.woche }])) };
         break;
@@ -115,6 +115,13 @@ describe('Nr. 30: Wer ein Gerücht hört, liest es im Ergebnis', () => {
     s = waehleImAusflug(s, 0).stand;
     expect(s.zuwendung.ausflug?.szene).toBe('odila-stube');
     expect(s.ausfluege.geruechte).not.toContain('glocke');
+    // Erst die Grundlagen, dann das Gewölbe und die Gruft (Auftraggeber 2026-12-28).
+    expect(s.ausfluege.geruechte).not.toContain('gewoelbe');
+    expect(s.ausfluege.geruechte).not.toContain('gruft');
+    s = waehleImAusflug(s, 0).stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('odila-chronik');
+    expect(s.ausfluege.geruechte).toContain('glocke');
+    expect(s.ausfluege.geruechte).not.toContain('gruft');
     s = waehleImAusflug(s, 0).stand;
     expect(s.ausfluege.geruechte).toEqual(expect.arrayContaining(['glocke', 'gruft', 'gewoelbe']));
     expect(s.ausfluege.geruechte).not.toContain('windharfe');
@@ -279,7 +286,11 @@ describe('Spieltest 10, Nr. 18: Gerüchte nur einmal und mit Grund', () => {
       }
     }
     // R4: Noch nie erlebte Zweitszenen bleiben trotz bereits bekanntem Gerücht erreichbar.
-    const nurBekannt: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: alleGeruechte } };
+    const besucht = Object.fromEntries(ziele.map((ziel) => {
+      const def = AUSFLUG_SZENEN.find((x) => x.ziel === ziel && !x.voraussetzungen)!;
+      return [def.id, { anzahl: 1, ersteWoche: s0.woche, ersterDrache: a, gewaehlt: [0] }];
+    }));
+    const nurBekannt: Spielstand = { ...s0, woche: s0.woche + 6, ausfluege: { ...s0.ausfluege, geruechte: alleGeruechte, erlebt: besucht } };
     for (const [ziel, szeneId] of [['wolkenkamm', 'wolkenkamm-horst'], ['bergsee', 'bergsee-einsiedelei'], ['ruinen', 'ruinen-dohlen'], ['nebelinseln', 'nebelinseln-lied']] as const) {
       const gezogen = new Set(Array.from({ length: 80 }, (_, i) => waehleSzene(nurBekannt, d, ziel, erzeugeZufall(i + 1)).id));
       expect(gezogen.has(szeneId), `${szeneId} bleibt erreichbar`).toBe(true);

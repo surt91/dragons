@@ -5,6 +5,7 @@ import {
   sichtbareInfo, szenenText, waehleImAusflug,
 } from '../../src/index.ts';
 import { szeneMoeglich, vermerkeSzene, voraussetzungErfuellt, waehleSzene } from '../../src/spiel/ausflug.ts';
+import type { GeruechtId } from '../../src/spiel/daten/abenteuer.ts';
 import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { fuelleText, zufallsstrom } from '../../src/spiel/grundlagen.ts';
 import { aendereDrache, mitVorhaben, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
@@ -182,8 +183,8 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
 
   it('die alltäglichen Szenen haben keine Voraussetzungen und schließen nichts ab; jedes Ziel hat immer eine Szene', () => {
     for (const sz of ALLTAGSSZENEN) {
-      // Alltagsszenen hängen nie an Ketten, Gegenständen oder Jahreszeiten (höchstens `mindestPhase`, R5).
-      expect((sz.voraussetzungen ?? []).every((v) => v.art === 'mindestPhase')).toBe(true);
+      // Alltagsszenen hängen nie an Ketten, Gegenständen oder Jahreszeiten (höchstens `mindestPhase`, R5, oder `gegendBekannt`).
+      expect((sz.voraussetzungen ?? []).every((v) => v.art === 'mindestPhase' || v.art === 'gegendBekannt')).toBe(true);
       for (const w of sz.wahl) {
         expect(w.voraussetzungen).toBeUndefined();
         expect(w.ergebnis.schliesstAb).toBeUndefined();
@@ -199,6 +200,28 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
       const offen = AUSFLUG_SZENEN.filter((x) => x.ziel === ziel && !x.voraussetzungen && !x.wahl.some((w) => w.ergebnis.schliesstAb));
       expect(offen.length).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it('kein erster Ausflug in eine Gegend führt in die Questreihe um Grauschwinge, auch nicht in derselben Jahreszeit', () => {
+    const questGeruechte = new Set<GeruechtId>(['glocke', 'odila', 'laterne', 'windharfe', 'handschuh', 'namensband', 'steinei', 'gewoelbe', 'gruft']);
+    const einstiege = AUSFLUG_SZENEN.filter((x) => !x.nurUeberSpur && !x.vorrang && x.wahl.some((w) => w.ergebnis.geruecht && questGeruechte.has(w.ergebnis.geruecht)));
+    expect(einstiege.length).toBeGreaterThan(0);
+    const mit = (def: AusflugSzeneDef, ersteWoche: number) => {
+      const andere = AUSFLUG_SZENEN.find((x) => x.ziel === def.ziel && x.id !== def.id)!;
+      return { ...LEER, erlebt: { [andere.id]: { anzahl: 1, ersteWoche, ersterDrache: 'D1', gewaehlt: [0] } } };
+    };
+    const lage = (woche: number) => ({ woche, bannstueckeGeloest: 0 });
+    for (const def of einstiege) {
+      expect(szeneMoeglich(def, LEER, lage(0)), `${def.id}: nie dort`).toBe(false);
+      expect(szeneMoeglich(def, LEER, lage(100)), `${def.id}: erster Ausflug spät im Spiel`).toBe(false);
+      expect(szeneMoeglich(def, mit(def, 0), lage(5)), `${def.id}: dieselbe Jahreszeit`).toBe(false);
+      expect(szeneMoeglich(def, mit(def, 0), lage(6)), `${def.id}: nächste Jahreszeit`).toBe(true);
+      expect(szeneMoeglich(def, mit(def, 0), lage(24)), `${def.id}: dieselbe Jahreszeit im nächsten Jahr`).toBe(true);
+    }
+    // Eine andere Gegend zählt nicht
+    const [erste] = einstiege;
+    const anderswo = einstiege.find((x) => x.ziel !== erste!.ziel)!;
+    expect(szeneMoeglich(erste!, mit(anderswo, 0), lage(6))).toBe(false);
   });
 
   it('Voraussetzungen: erlebt, abgeschlossen, Gerücht, Gegenstand', () => {

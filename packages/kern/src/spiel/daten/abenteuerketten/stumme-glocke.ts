@@ -2,7 +2,7 @@ import type { AbenteuerDef } from '../abenteuerketten.ts';
 import { GRAUSCHWINGE_RUHT, GRAUSCHWINGE_WACHT } from './gemeinsam.ts';
 
 // L4 Abenteuer A (ADR 0032; C4, Auftraggeber 2026-12-03): Beim ersten Besuch die Glocke sehen, den Fahlen sichten und
-// ohne sie fliehen; das Gießerzeichen führt zu Odila. Erst nach Odilas Rat (`odila-stube`) die Rückkehr, die die
+// ohne sie fliehen (seinen Namen nennt erst Odila); das Gießerzeichen führt zu Odila. Erst nach Odilas Rat (`odila-stube`) die Rückkehr, die die
 // Glocke als Bannstück birgt; der Brief zum alten Gewölbe folgt dem ersten Bannstück (`ausflug.ts`).
 export const stummeGlocke = {
   name: 'Die stumme Glocke',
@@ -43,7 +43,7 @@ export const stummeGlocke = {
     {
       id: 'glocke-sichtung',
       ziel: 'ruinen',
-      titel: 'Der Fahle auf der Mauer',
+      titel: 'Auf der Burgmauer',
       text: 'Draußen im Burghof steht dünner Nebel über dem Kopfsteinpflaster. Oben auf der geborstenen Mauer ruht still ein bleicher Skelettdrache und sieht schweigend herab. {name} presst sich dicht an dich.',
       textJe: [
         {
@@ -67,7 +67,7 @@ export const stummeGlocke = {
           oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
           voraussetzungen: [GRAUSCHWINGE_WACHT],
           ergebnis: {
-            text: '{name} senkt ruhig den Kopf. Für einen Atemzug wirkt der Fahle nicht drohend, sondern bloß unendlich müde. Auf dem Heimweg denkst du an die Dohle am Glockenrand, das Zeichen der Glockengießerin vom Bergsee.',
+            text: '{name} senkt ruhig den Kopf. Für einen Atemzug wirkt der bleiche Drache nicht drohend, sondern bloß unendlich müde. Auf dem Heimweg denkst du an die Dohle am Glockenrand, das Zeichen der Glockengießerin vom Bergsee.',
             bindung: 2.5, stimmung: 1, geruecht: 'odila', schliesstAb: true,
           },
         },

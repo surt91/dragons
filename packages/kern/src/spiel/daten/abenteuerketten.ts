@@ -90,6 +90,8 @@ interface AbenteuerStationBasis {
   readonly text: string;
   /** Andere Fassungen des Texts je Lage (C12, `AusflugSzeneDef.textJe`). */
   readonly textJe?: readonly SzenenTextFassung[];
+  /** Szenenbild einer Station an einem schon gemalten Ort (`AusflugSzeneDef.bild`); fehlt = `id`. */
+  readonly bild?: string;
   /** Ausklang am selben Tag nach der Probe dieser Station, gelungen oder nicht (K9, `ProbenAusklang`). */
   readonly ausklang?: ProbenAusklang;
   /** Gerücht, von dem der Text der Station erzählt (K10, `AusflugSzeneDef.erzaehlt`). */
@@ -193,6 +195,7 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
     return [{
       id: station.id, ziel: station.ziel, titel: station.titel, text: station.text, nurUeberSpur: true,
       ...(station.textJe ? { textJe: station.textJe } : {}),
+      ...(station.bild ? { bild: station.bild } : {}),
       ...(station.erzaehlt ? { erzaehlt: station.erzaehlt } : {}),
       ...(station.passtZu ? { passtZu: station.passtZu } : {}),
       voraussetzungen: [

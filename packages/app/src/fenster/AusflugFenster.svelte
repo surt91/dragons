@@ -106,6 +106,7 @@
   const SZENEN_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
     'odila-pfad': ODILA_PORTRAET,
     'odila-stube': ODILA_PORTRAET,
+    'odila-chronik': ODILA_PORTRAET,
     'odila-harfe': ODILA_PORTRAET,
     'odila-name': ODILA_PORTRAET,
     'glocke-giesshuette': ODILA_PORTRAET,

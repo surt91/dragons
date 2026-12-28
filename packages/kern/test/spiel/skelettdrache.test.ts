@@ -107,11 +107,15 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     s = beendeWoche(s).stand;
     expect(pruefeGeruechtNachgehen(s, dracheId, 'glocke', 'ruinen')).not.toBeNull();
 
-    // Odila besuchen (`odila-pfad` → `odila-stube`) – schaltet `gewoelbe`, `gruft` und `windharfe` frei
+    // Odila besuchen (`odila-pfad` → `odila-stube` → `odila-chronik`) – schaltet `gewoelbe`, `gruft` und `windharfe` frei
     s = geheGeruechtNach(s, dracheId, 'odila', 'bergsee').stand;
     expect(s.zuwendung.ausflug?.szene).toBe('odila-pfad');
     s = waehleImAusflug(s, 0).stand;
     expect(s.zuwendung.ausflug?.szene).toBe('odila-stube');
+    expect(laufenderAusflug(s)?.text).toContain('dem bleichen Drachen auf der Mauer');
+    expect(s.ausfluege.geruechte).not.toContain('gruft');
+    s = waehleImAusflug(s, 0).stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('odila-chronik');
     s = waehleImAusflug(s, 0).stand;
     expect(s.ausfluege.geruechte).toContain('gruft');
     expect(s.ausfluege.geruechte).toContain('gewoelbe');

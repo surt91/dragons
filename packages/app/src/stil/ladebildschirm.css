@@ -53,7 +53,7 @@
 
 /* Papierstreifen: Pergament mit leicht unregelmäßigen Rändern; der Drache fliegt darüber */
 .ladebildschirm-streifen {
-  --drache: 9rem;
+  --drache: min(13rem, 45%);
   position: relative;
   height: 10rem;
   margin: 0 auto;
@@ -106,20 +106,25 @@
 .ladebildschirm-drache .fern {
   fill: var(--tinte-leise);
 }
-/* Ausgeschnittenes: Auge und Rippen der Flügelhaut zeigen das Papier dahinter */
+/* Ausgeschnittenes: Auge, Nüster, Maul, Bauchplatten und Rippen der Flügelhaut zeigen das Papier dahinter */
 .ladebildschirm-drache .auge {
   fill: var(--papier);
+}
+/* Feiner Papierrand: hebt den nahen Flügel vom Leib ab */
+.ladebildschirm-drache .nah use {
+  stroke: var(--papier);
+  stroke-width: 4;
 }
 .ladebildschirm-drache .rippe {
   fill: none;
   stroke: var(--papier);
-  stroke-width: 1.2;
+  stroke-width: 5;
   stroke-linecap: round;
 }
 .ladebildschirm-drache .fluegel {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: ladebildschirm-schlag 0.45s ease-in-out infinite alternate;
+  /* Schultergelenk (Einheiten der viewBox) */
+  transform-origin: 850px 345px;
+  animation: ladebildschirm-schlag 0.5s ease-in-out infinite alternate;
 }
 .ladebildschirm-drache .fern {
   animation-delay: -0.08s;
@@ -129,7 +134,7 @@
     transform: scaleY(1);
   }
   to {
-    transform: scaleY(-0.45);
+    transform: scaleY(-0.95) skewX(-12deg);
   }
 }
 @keyframes ladebildschirm-schweben {

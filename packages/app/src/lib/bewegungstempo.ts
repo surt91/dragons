@@ -13,8 +13,11 @@ export const STUFEN = [30, 15, 8, 0] as const;
 /** Höchstens so viele Bilder je Sekunde, solange das Laden stockt. */
 const LADETAKT = 8;
 
-/** Mittlerer Bildabstand (ms), ab dem eine Sekunde als langsam gilt, und bis zu dem sie als flüssig gilt. */
-const LANGSAM_MS = 50, FLUESSIG_MS = 25;
+/**
+ * Mittlerer Bildabstand (ms), ab dem eine Sekunde als langsam gilt, und bis zu dem sie als flüssig gilt. Im Stromsparmodus
+ * zeigt das iPhone höchstens 30 Bilder je Sekunde (33 ms): Das gilt noch als flüssig.
+ */
+const LANGSAM_MS = 50, FLUESSIG_MS = 36;
 /** So viele langsame bzw. flüssige Sekunden hintereinander ändern die Stufe. */
 const LANGSAME_SEKUNDEN = 2, FLUESSIGE_SEKUNDEN = 6;
 /** Wartezeit (ms) nach einer Verlangsamung, bis es wieder schneller werden darf; sie verdoppelt sich bei jedem Rückfall. */

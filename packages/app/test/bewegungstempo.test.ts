@@ -52,6 +52,14 @@ describe('Tempo der Drachen im Raum', () => {
     expect(t.takt).toBe(STUFEN[0]);
   });
 
+  it('wird auch wieder schnell, wenn der Browser nur 30 Bilder je Sekunde zeigt', () => {
+    const t = new Bewegungstempo();
+    const jetzt = spiele(t, 0, 2.5, 100);
+    expect(t.takt).toBe(STUFEN[1]);
+    spiele(t, jetzt, 40, 1000 / 30);
+    expect(t.takt).toBe(STUFEN[0]);
+  });
+
   it('lässt stehende Drachen wieder anfangen und wartet nach jedem Rückfall länger', () => {
     const t = new Bewegungstempo();
     let jetzt = spiele(t, 0, 12, 100);

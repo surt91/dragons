@@ -1,6 +1,6 @@
 # 0049 – Eigener Festtag: das Gestüt lädt zum Hoffest
 
-- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); die Einzelheiten sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Einzelheiten abgenommen am 2026-12-28
 - Datum: 2026-12-24
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Wirtschaft](../systeme/wirtschaft-und-progression.md); ergänzt 0013 (Saisonkalender) und 0027 (Rivalen mit Gesichtern)
 
@@ -17,7 +17,7 @@ Vom Auftraggeber (2026-12-24):
 3. **Das Gold bringt vor allem Ruf und ein besseres Verhältnis zu den Gästen.** Es gibt kein Eintrittsgeld.
 4. **Es bleibt eine Ausgabe.** Bewirtung und Gäste kosten so viel, dass auch beim besten eigenen Ergebnis spürbar Gold fehlt. Ein Test sichert das für alle Stufen, Gästezahlen und Schwierigkeitsgrade.
 
-Festgelegt beim Bau, **abzunehmen** (Zahlen in `daten/eigenes-fest.ts` und `daten/rivalen.ts`):
+Festgelegt beim Bau, abgenommen am 2026-12-28 (Zahlen in `daten/eigenes-fest.ts` und `daten/rivalen.ts`):
 
 5. **Drei Stufen, je Liga eine.** Die Stufe bestimmt Preisgeld, Bewirtung, Zahl der Gäste und die Klasse der Ausschreibung (Dorf, Regional, Königlich). Damit steht die Gegnerstärke fest, ohne eigene Regeln.
 6. **Termin:** zwei Wochen nach der Einladung; fällt das auf einen Festtag, eine Woche später. Je Spieljahr ein Fest. Bezahlt wird mit der Einladung, abgesagt wird nicht.

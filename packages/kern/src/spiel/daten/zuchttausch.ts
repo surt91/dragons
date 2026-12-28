@@ -1,4 +1,4 @@
-/** Zuchttausch mit Rivalen (ADR 0053): Zahlen und Texte. Schwellen vorläufig, abzunehmen. */
+/** Zuchttausch mit Rivalen (ADR 0053): Zahlen und Texte. */
 import type { Verhaeltnisstufe } from './rivalen.ts';
 
 export const TAUSCH = {

@@ -1,6 +1,6 @@
 /**
- * Eigener Festtag auf dem Gestüt (ADR 0049): Stufen, Ausschreibungen und Texte des Hoffests. Alle Zahlen und Texte sind
- * vorläufig und vom Auftraggeber abzunehmen.
+ * Eigener Festtag auf dem Gestüt (ADR 0049): Stufen, Ausschreibungen und Texte des Hoffests. Zahlen und Texte
+ * sind vom Auftraggeber abgenommen (2026-12-28).
  */
 import type { Disziplin, Liga, Rennklasse } from '../id-typen.ts';
 import { RIVALEN_MIT_GESICHT } from './rivalen.ts';

@@ -1,6 +1,6 @@
 # 0051 – Wiederholbare Wildfang-Reisen: frisches Blut suchen
 
-- Status: angenommen (Auftraggeber am 2026-12-01 und 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Regionen, Zahlen und Texte sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-01 und 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Regionen, Zahlen und Texte abgenommen am 2026-12-28
 - Datum: 2026-12-24
 - Ergänzt: [ADR 0025](0025-werkbank-und-expeditionen.md) (Expeditionen), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) (Aussicht)
 - Betrifft: [Arten und Hybride](../systeme/arten-und-hybride.md#wildfänge), [Abenteuer](../systeme/abenteuer.md)
@@ -20,7 +20,7 @@ Wer lange züchtet, sammelt Verwandtschaft an, und im Spätspiel fehlt eine lohn
 7. **Jedes Tier ist anders und mit niemandem verwandt.** Es kommt aus einem Zufallsstrom je Region und Versuch und trägt verdeckt ein bis drei seltene Allele für sichtbare Merkmale, je besser die Reise ausgeht, desto mehr. Es beginnt „Scheu“ und ohne Zertifikat; seine Gene muss das Gestüt selbst erforschen.
 8. **Kein Gewinn beim Verkauf:** Der Wildfang trägt dauerhaft einen Höchsterlös, die Hälfte der Reisekosten. Er gilt überall, wo der Händlerpreis gilt, auch bei der Vermittlung. Die Reisekosten liegen außerdem über dem höchsten Goldlohn eines Lieferauftrags; ein Test hält das fest.
 
-## Abzunehmen
+## Zahlen (abgenommen)
 
 | Reise | Region | Art | Kosten (Gold) |
 |---|---|---|---|

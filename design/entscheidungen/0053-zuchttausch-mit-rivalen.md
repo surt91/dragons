@@ -1,6 +1,6 @@
 # 0053 – Zuchttausch mit Rivalen: ein Ei gegen ein Ei
 
-- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); die Einzelheiten sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Einzelheiten abgenommen am 2026-12-28
 - Datum: 2026-12-24
 - Betrifft: [Aufzucht](../systeme/aufzucht.md), [Wirtschaft](../systeme/wirtschaft-und-progression.md); ergänzt 0027 (Rivalen mit Gesichtern) und baut auf 0049 (Verhältnis) auf
 
@@ -15,7 +15,7 @@ Vom Auftraggeber (2026-12-24):
 1. **Mit einem Rivalen lässt sich ein Ei gegen ein Ei tauschen**, abhängig vom Verhältnis.
 2. **Das Ei stammt erkennbar aus seiner Linie:** frisches Blut mit Geschichte statt aus dem Katalog.
 
-Festgelegt beim Bau, **abzunehmen** (Zahlen in `daten/zuchttausch.ts`):
+Festgelegt beim Bau, abgenommen am 2026-12-28 (Zahlen in `daten/zuchttausch.ts`):
 
 3. **Verhältnis:** Ab „geschätzt“ bietet ein Züchter ein Ei an, ab „befreundet“ zwei Geschwister zur Wahl.
 4. **Häufigkeit:** je Züchter ein Tausch im Spieljahr, im ganzen Gestüt höchstens zwei.

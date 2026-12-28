@@ -1,6 +1,6 @@
 /**
- * Gestütschronik (ADR 0052): Stellgrößen, Gewichte und Texte der Momente. Alle Zahlen und Texte sind vorläufig und vom
- * Auftraggeber abzunehmen.
+ * Gestütschronik (ADR 0052): Stellgrößen, Gewichte und Texte der Momente. Zahlen und Texte sind vom Auftraggeber
+ * abgenommen (2026-12-28).
  */
 import type { HortQuelle, LebensbuchArt } from '../typen.ts';
 

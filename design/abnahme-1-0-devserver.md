@@ -14,10 +14,10 @@ Schon abgenommen am 2026-12-11: Einstieg und Gründung, Räume, Minispiele und K
 
 Je Punkt: Verständlich? Texte gut? Zahlen (Kosten, Fristen, Belohnung) stimmig? Hintergrund im jeweiligen ADR.
 
-- [ ] **G1 Hoffest** ([ADR 0049](entscheidungen/0049-eigener-festtag.md)) → [Einladung](http://localhost:5180/?demo=rivalen#/kontor?fenster=hoffest), [Woche des Fests](http://localhost:5180/?demo=hoffest#/stadt?fenster=anschlagbrett)
-- [ ] **G2 Gestütschronik** ([ADR 0052](entscheidungen/0052-gestuetschronik.md)) → [Doppelseite](http://localhost:5180/?demo=zucht#/kontor?fenster=chronik): Auswahl der Momente, Bild des Jahres, Ort im Menü statt eines Buchs im Kontor
-- [ ] **G3 Wildfang-Reisen** ([ADR 0051](entscheidungen/0051-wiederholbare-wildfang-reisen.md)) → [Wandkarte](http://localhost:5180/?demo=wildfang#/kontor?fenster=karte): Lohnt sich eine Reise im Spätspiel?
-- [ ] **G4 Zuchttausch** ([ADR 0053](entscheidungen/0053-zuchttausch-mit-rivalen.md)) → [Aktenschrank](http://localhost:5180/?demo=zuchttausch#/kontor?fenster=aktenschrank), dort Ammerland oder Wolkenweid
+- [x] **G1 Hoffest** ([ADR 0049](entscheidungen/0049-eigener-festtag.md)) → [Einladung](http://localhost:5180/?demo=rivalen#/kontor?fenster=hoffest), [Woche des Fests](http://localhost:5180/?demo=hoffest#/stadt?fenster=anschlagbrett)
+- [x] **G2 Gestütschronik** ([ADR 0052](entscheidungen/0052-gestuetschronik.md)) → [Doppelseite](http://localhost:5180/?demo=zucht#/kontor?fenster=chronik): Auswahl der Momente, Bild des Jahres, Ort im Menü statt eines Buchs im Kontor
+- [x] **G3 Wildfang-Reisen** ([ADR 0051](entscheidungen/0051-wiederholbare-wildfang-reisen.md)) → [Wandkarte](http://localhost:5180/?demo=wildfang#/kontor?fenster=karte): Lohnt sich eine Reise im Spätspiel?
+- [x] **G4 Zuchttausch** ([ADR 0053](entscheidungen/0053-zuchttausch-mit-rivalen.md)) → [Aktenschrank](http://localhost:5180/?demo=zuchttausch#/kontor?fenster=aktenschrank), dort Ammerland oder Wolkenweid
 - [ ] **G5 Besuch** ([ADR 0054](entscheidungen/0054-besuch-auf-dem-gestuet.md)) → [Ein Züchter kommt](http://localhost:5180/?demo=besuch#/hof?fenster=besuch), [die Dorfkinder](http://localhost:5180/?demo=besuchMoment#/hof?fenster=besuch)
 - [ ] **G6 Verkauf beim Krämer** ([ADR 0055](entscheidungen/0055-verkauf-beim-kraemer.md)) → [Krämer Kaspar](http://localhost:5180/?demo=kraemer#/stadt?fenster=kraemer)
 - [ ] **G7 Szenarien** ([ADR 0056](entscheidungen/0056-szenario-modus.md)) → [Auswahl](http://localhost:5180/?demo=start#/hof?fenster=gruenden:szenario), [laufend](http://localhost:5180/?demo=szenario#/hof?fenster=szenario), [geschafft](http://localhost:5180/?demo=szenarioGeschafft#/hof?fenster=szenario), [verfehlt](http://localhost:5180/?demo=szenarioVerfehlt#/hof?fenster=szenario)

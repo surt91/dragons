@@ -120,11 +120,21 @@
     return (a: Aktion) => istTutorialZiel(a, schritt, aktuellerRaum);
   });
 
+  /** Gehört die Taste dem Eingabefeld im Fokus? Ein Kästchen braucht nur die Leertaste, ein leeres Suchfeld kein Escape. */
+  function behaeltTaste(ziel: HTMLElement, key: string): boolean {
+    const feld = ziel.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (!feld) return false;
+    if (!(feld instanceof HTMLInputElement)) return true;
+    if (feld.type === 'checkbox') return false;
+    if (feld.type === 'radio') return key.startsWith('Arrow');
+    return !(feld.type === 'search' && feld.value === '' && key === 'Escape');
+  }
+
   function taste(e: KeyboardEvent): void {
     // Was ein Minispiel (oder ein anderes Element) schon behandelt hat, gehört ihm: Im Übungslauf wählt „2“ ein Kommando, nicht den Stall
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || raum === null || spiel.verdraengt) return;
     const ziel = e.target as HTMLElement;
-    if (ziel.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (behaeltTaste(ziel, e.key)) return;
     const oben = oberflaeche.oben;
     // ein Fenster, das sich nicht wegklicken lässt (laufendes Minispiel), sperrt auch die Tasten der App
     if (oben && !wegklickbar(oben)) return;

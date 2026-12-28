@@ -2,6 +2,8 @@
   Lehrjahr-Tutorial auf der Bühne: kompakte Pergament-Karte oben links. Zeigt die aktuelle Aufgabe in einem Satz,
   nutzt den Erklärungskatalog über `<Info>` und bietet Sprung, Überspringen und Beenden. Über dem Menü ruht sie: Sie läge
   auf dessen Reitern und Einträgen, und das Menü schaltet sie selbst an und ab. Ebenso, solange eine Spielbühne den Bildschirm füllt.
+  Über jedem anderen Fenster klappt sie zu einem Lesezeichen am linken Rand ein, damit dessen Titel frei bleibt; ein Klick
+  klappt sie aus und wieder ein. Haken: `data-tutorial-lesezeichen`.
 -->
 <script lang="ts">
   import Info from './Info.svelte';
@@ -10,6 +12,12 @@
   import { tutorial } from '../tutorial.svelte.ts';
 
   const schritt = $derived(tutorial.schritt);
+  const ueberFenster = $derived(oberflaeche.oben !== undefined);
+  let ausgeklappt = $state(false);
+  // Ohne Fenster steht die Karte ganz da; das nächste Fenster findet sie wieder eingeklappt
+  $effect(() => {
+    if (!ueberFenster) ausgeklappt = false;
+  });
 
   function dorthin(): void {
     const ziel = schritt?.sprung;
@@ -22,11 +30,16 @@
 {#if tutorial.aktiv && oberflaeche.oben?.art !== 'menue' && !oberflaeche.buehneFuellt}
   <aside
     class="tutorial-karte"
+    class:lesezeichen={ueberFenster && !ausgeklappt}
     data-tutorial={schritt?.id ?? 'fertig'}
     data-tutorial-schritt={tutorial.nummer}
     aria-label="Lehrjahr-Tutorial"
   >
-    {#if schritt}
+    {#if ueberFenster && !ausgeklappt}
+      <button type="button" class="ausklappen tippflaeche" aria-expanded="false" title={schritt?.aufgabe ?? 'Dein Gestüt läuft.'} onclick={() => (ausgeklappt = true)} data-tutorial-lesezeichen>
+        Lehrjahr{schritt ? ` ${tutorial.nummer} / ${TUTORIAL_SCHRITTE.length}` : ''}
+      </button>
+    {:else if schritt}
       <div class="tutorial-kopf">
         <span class="tutorial-fortschritt">Lehrjahr · {tutorial.nummer} / {TUTORIAL_SCHRITTE.length}</span>
         <strong>{schritt.titel}<Info von={schritt.info} /></strong>
@@ -37,6 +50,7 @@
           <button type="button" class="knopf leise klein" aria-disabled={oberflaeche.sperre !== null} title={oberflaeche.sperre} onclick={dorthin} data-tutorial-dorthin>Dorthin</button>
         {/if}
         <button type="button" class="knopf leise klein" onclick={() => tutorial.ueberspringe()} data-tutorial-weiter>Überspringen</button>
+        {#if ueberFenster}<button type="button" class="knopf leise klein" onclick={() => (ausgeklappt = false)}>Einklappen</button>{/if}
         <button type="button" class="knopf leise klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Beenden</button>
       </div>
     {:else}
@@ -57,7 +71,8 @@
     top: 0.75rem;
     left: 0.75rem;
     z-index: 25;
-    max-width: 24rem;
+    /* schmal genug, dass im Stall das erste Namensschild frei bleibt */
+    max-width: 21rem;
     padding: 0.65rem 0.85rem;
     background: var(--pergament-hell, var(--pergament));
     color: var(--tinte);
@@ -67,6 +82,27 @@
     display: grid;
     gap: 0.4rem;
     animation: tutorial-ein 0.18s ease-out both;
+  }
+
+  /* Lesezeichen im freien Rand neben dem Fenster */
+  .lesezeichen {
+    top: 4.5rem;
+    left: 0;
+    padding: 0;
+    border-left: 0;
+  }
+  .ausklappen {
+    padding: 0.7rem 0.3rem;
+    border: 0;
+    background: none;
+    font: 600 0.9em/1.2 var(--schrift-titel);
+    color: var(--tinte);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    cursor: var(--zeiger-benutzen);
+  }
+  .ausklappen:hover {
+    background: var(--wasch);
   }
 
   @keyframes tutorial-ein {

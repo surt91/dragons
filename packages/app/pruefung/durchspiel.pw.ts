@@ -2547,11 +2547,17 @@ test('Lehrjahr-Tutorial: beim Gründen wählen, Ziel auf der Bühne, Fortschritt
   await page.locator('[data-tutorial-weiter]').click();
   pruefe(await s.warteAuf(`document.querySelector('[data-tutorial]')?.dataset.tutorial === 'weiter'`, 3000), 'Überspringen rückt auf Schritt 3');
 
+  await s.taste('j');
+  await page.locator('[data-tutorial-lesezeichen]').click();
+  pruefe((await s.zaehle('[data-tutorial-weiter]')) === 1, 'Über einem Fenster klappt das Lesezeichen die Karte aus');
+  await s.schliesseAlles();
+
   await s.taste('m');
   pruefe((await s.warteAufFenster((t) => t === 'Menü', 3000)) === 'Menü', 'Menü offen');
   await page.getByRole('tab', { name: 'Einstellungen' }).click();
   await page.locator('[data-einstellung="tutorial"] input').uncheck();
-  await s.schliesseAlles();
+  await s.taste('Escape');
+  pruefe((await s.zaehle('[data-fensterschicht]')) === 0, 'Escape schließt das Menü auch mit dem Fokus auf einem Kästchen');
   pruefe((await s.zaehle('[data-tutorial]')) === 0, 'Tutorial im Menü abgeschaltet');
 });
 

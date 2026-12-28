@@ -828,11 +828,20 @@ function gedeckt(s: Papierschatten, a: number): Papierschatten {
   return { ...s, farbe: `rgba(${m[1]}, ${Number(m[2]) * a})` };
 }
 
+/** Zwischenbild je Ziel: Beim Einblenden wird es in jedem Bild gebraucht, eine neue Leinwand je Bild wäre teuer. */
+const SCHATTEN_LEINWAND = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+
 /** Zeichnet die Figur ohne Schatten je Teil auf eine eigene Leinwand und setzt sie mit einem Schatten des ganzen Umrisses. */
 function mitGesamtschatten(ctx: CanvasRenderingContext2D, schatten: Papierschatten, zeichne: (z: CanvasRenderingContext2D) => void): void {
-  const ohne = leinwand(ctx.canvas.width, ctx.canvas.height);
+  const { width: b, height: h } = ctx.canvas;
+  let ohne = SCHATTEN_LEINWAND.get(ctx.canvas);
+  if (!ohne || ohne.width !== b || ohne.height !== h) {
+    ohne = leinwand(b, h);
+    SCHATTEN_LEINWAND.set(ctx.canvas, ohne);
+  }
   const z = ohne.getContext('2d');
   if (!z) throw new Error('2D-Kontext nicht verfügbar');
+  z.clearRect(0, 0, b, h);
   zeichne(z);
   ctx.save();
   ctx.shadowColor = schatten.farbe;

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GEN_KATALOG, SPIEL_ARTEN, werkstattGene } from '@drachen/kern';
-import { KATALOG, THEMEN, ZWISCHENFORM_INFO, genErklaerung, handbuch, istInfoSchluessel } from '../src/lib/katalog.ts';
+import { KATALOG, THEMEN, ZWISCHENFORM_INFO, genErklaerung, handbuch, istInfoSchluessel, sucheImHandbuch } from '../src/lib/katalog.ts';
 
 /** Alle Svelte-Dateien unter `src` mit ihrem Quelltext (Pfad relativ zu `src`). */
 const QUELLEN: Readonly<Record<string, string>> = Object.fromEntries(
@@ -105,6 +105,15 @@ describe('Katalog der Erklärungen', () => {
   it('jeder Eintrag steht genau einmal im Handbuch', () => {
     const imBuch = handbuch().flatMap((k) => k.eintraege.map((e) => e.schluessel));
     expect([...imBuch].sort()).toEqual(Object.keys(KATALOG).sort());
+  });
+
+  it('die Suche findet alle Wörter ohne Rücksicht auf Groß und Klein, Treffer im Titel zuerst', () => {
+    expect(sucheImHandbuch('  ')).toEqual([]);
+    expect(sucheImHandbuch('xyzzy')).toEqual([]);
+    const treffer = sucheImHandbuch('LEGEPAUSE');
+    expect(treffer[0]).toMatchObject({ schluessel: 'legepause' });
+    expect(treffer.length).toBeGreaterThan(1);
+    expect(sucheImHandbuch('mangel größe').map((x) => x.schluessel)).toContain('versorgung');
   });
 });
 

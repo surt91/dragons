@@ -1,12 +1,12 @@
 <!--
   Handbuch (ADR 0016): alle Erklärungen des Katalogs nach Themen – links das Inhaltsverzeichnis, rechts die Einträge des
-  gewählten Themas. Zu finden im Regal im Kontor, im Menü und mit Taste B; der Verweis „Im Handbuch“ eines Erklärzettels
+  gewählten Themas oder die Treffer der Suche (`sucheImHandbuch`). Zu finden im Regal im Kontor, im Menü und mit Taste B; der Verweis „Im Handbuch“ eines Erklärzettels
   schlägt es beim Eintrag auf.
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
-  import { type Thema, KATALOG, handbuch, istInfoSchluessel } from '../lib/katalog.ts';
+  import { type InfoSchluessel, type Thema, KATALOG, handbuch, istInfoSchluessel, sucheImHandbuch } from '../lib/katalog.ts';
 
   let { eintrag, schliessen }: { eintrag?: string; schliessen: () => void } = $props();
 
@@ -16,9 +16,13 @@
   let markiert = $state<string | null>(start);
   let seite = $state<HTMLElement | null>(null);
   const aktuell = $derived(kapitel.find((k) => k.thema === thema)!);
+  let suche = $state('');
+  const sucht = $derived(suche.trim() !== '');
+  const treffer = $derived(sucheImHandbuch(suche));
 
   async function zeige(schluessel: string): Promise<void> {
     if (!istInfoSchluessel(schluessel)) return;
+    suche = '';
     thema = KATALOG[schluessel].thema;
     markiert = schluessel;
     await tick();
@@ -26,6 +30,7 @@
   }
 
   function waehle(t: Thema): void {
+    suche = '';
     thema = t;
     markiert = null;
     seite?.scrollTo?.({ top: 0 });
@@ -36,14 +41,31 @@
   });
 </script>
 
+{#snippet zeile(schluessel: InfoSchluessel, kapitelTitel: string | null)}
+  {@const x = KATALOG[schluessel]}
+  {@const siehe = 'siehe' in x ? x.siehe : undefined}
+  <div class="eintrag" class:markiert={markiert === schluessel} data-eintrag={schluessel} data-markiert={markiert === schluessel ? '' : undefined}>
+    <dt>{x.titel}{#if kapitelTitel}<span class="klein leise">{` · ${kapitelTitel}`}</span>{/if}</dt>
+    <dd>
+      {x.text}
+      {#if siehe?.length}
+        <span class="siehe">Siehe:
+          {#each siehe as s, i (s)}{#if istInfoSchluessel(s)}<button type="button" class="verweis tippzeile" onclick={() => zeige(s)}>{KATALOG[s].titel}</button>{#if i < siehe.length - 1}{', '}{/if}{/if}{/each}
+        </span>
+      {/if}
+    </dd>
+  </div>
+{/snippet}
+
 <Fenster art="buch" breite="breit" titel="Handbuch" onschliessen={schliessen}>
   <div class="seiten">
     <nav class="inhalt" aria-label="Themen">
+      <label class="feld suche"><span>Suchen</span><input type="search" autocomplete="off" bind:value={suche} oninput={() => (markiert = null)} data-handbuch-suche /></label>
       <h3>Inhalt</h3>
       <ol class="liste-schlicht">
         {#each kapitel as k (k.thema)}
           <li>
-            <button type="button" class="thema" data-thema={k.thema} aria-current={k.thema === thema ? 'true' : undefined} onclick={() => waehle(k.thema)}>
+            <button type="button" class="thema" data-thema={k.thema} aria-current={!sucht && k.thema === thema ? 'true' : undefined} onclick={() => waehle(k.thema)}>
               {k.titel}<span class="leise">{` · ${k.eintraege.length}`}</span>
             </button>
           </li>
@@ -51,22 +73,13 @@
       </ol>
     </nav>
     <section class="eintraege" bind:this={seite} aria-labelledby="handbuch-kapitel">
-      <h3 id="handbuch-kapitel">{aktuell.titel}</h3>
-      <dl>
-        {#each aktuell.eintraege as { schluessel, eintrag: x } (schluessel)}
-          <div class="eintrag" class:markiert={markiert === schluessel} data-eintrag={schluessel} data-markiert={markiert === schluessel ? '' : undefined}>
-            <dt>{x.titel}</dt>
-            <dd>
-              {x.text}
-              {#if x.siehe?.length}
-                <span class="siehe">Siehe:
-                  {#each x.siehe as s, i (s)}{#if istInfoSchluessel(s)}<button type="button" class="verweis tippzeile" onclick={() => zeige(s)}>{KATALOG[s].titel}</button>{#if i < x.siehe.length - 1}{', '}{/if}{/if}{/each}
-                </span>
-              {/if}
-            </dd>
-          </div>
-        {/each}
-      </dl>
+      {#if sucht}
+        <h3 id="handbuch-kapitel" role="status" data-handbuch-treffer={treffer.length}>{treffer.length === 0 ? 'Nichts gefunden' : `${treffer.length} Treffer`}</h3>
+        <dl>{#each treffer as e (e.schluessel)}{@render zeile(e.schluessel, e.kapitel)}{/each}</dl>
+      {:else}
+        <h3 id="handbuch-kapitel">{aktuell.titel}</h3>
+        <dl>{#each aktuell.eintraege as e (e.schluessel)}{@render zeile(e.schluessel, null)}{/each}</dl>
+      {/if}
     </section>
   </div>
   {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Zuklappen</button>{/snippet}
@@ -88,6 +101,9 @@
     position: sticky;
     top: 0;
     align-self: start;
+  }
+  .suche {
+    margin-bottom: 0.8rem;
   }
   .inhalt ol {
     gap: 0.2rem;

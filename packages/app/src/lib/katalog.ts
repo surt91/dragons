@@ -354,6 +354,18 @@ export function handbuch(): { thema: Thema; titel: string; eintraege: { schluess
   return THEMEN.map((t) => ({ thema: t.id, titel: t.titel, eintraege: eintraegeZu(t.id) }));
 }
 
+/** Einträge, in deren Titel oder Text alle Wörter der Suche vorkommen, Treffer im Titel zuerst; ohne Suchwort keine. */
+export function sucheImHandbuch(suche: string): { schluessel: InfoSchluessel; eintrag: Eintrag; kapitel: string }[] {
+  const klein = (text: string): string => text.toLocaleLowerCase('de');
+  const woerter = klein(suche).split(/\s+/).filter((w) => w !== '');
+  if (woerter.length === 0) return [];
+  const alle = handbuch().flatMap((k) => k.eintraege.map((e) => ({ ...e, kapitel: k.titel })));
+  const enthaelt = (text: string): boolean => woerter.every((w) => klein(text).includes(w));
+  const imTitel = alle.filter((e) => enthaelt(e.eintrag.titel));
+  const imText = alle.filter((e) => !imTitel.includes(e) && enthaelt(`${e.eintrag.titel} ${e.eintrag.text}`));
+  return [...imTitel, ...imText];
+}
+
 // ---------------------------------------------------------------- Erklärungen aus Kerndaten
 
 /**

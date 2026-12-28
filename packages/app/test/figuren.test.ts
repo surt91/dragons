@@ -207,6 +207,12 @@ describe('Figurenverzeichnis (design/figuren/)', () => {
     expect(kennungsListe('auftraggeber')).toEqual(AUFTRAGGEBER.map((a) => a.id).sort());
     expect(kennungsListe('deckAnfrager')).toEqual(DECK_ANFRAGER.map((d) => d.id).sort());
 
+    // Wer unterschreibt, liest auch vor (ADR 0059): Der Brief nimmt die Stimme der Figur, die ihn unterzeichnet.
+    const stimmeJeKennung = (art: 'auftraggeber' | 'deckAnfrager') =>
+      Object.fromEntries(FIGUREN.flatMap(({ daten: { kennungen: k } }) => (k?.[art] ? [[k[art], k.stimme]] : [])));
+    expect(stimmeJeKennung('auftraggeber')).toEqual(Object.fromEntries(AUFTRAGGEBER.map((a) => [a.id, a.stimme])));
+    expect(stimmeJeKennung('deckAnfrager')).toEqual(Object.fromEntries(DECK_ANFRAGER.map((d) => [d.id, d.stimme])));
+
     const besuchImRegister = new Set([...rivalenIds, ...kennungsListe('besuchGast')]);
     for (const gast of BESUCH_GAESTE_IDS) {
       expect(besuchImRegister.has(gast), `BESUCH_GAESTE: Gast "${gast}" fehlt im Figurenregister`).toBe(true);

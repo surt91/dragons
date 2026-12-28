@@ -1,22 +1,54 @@
 {
   "$schema": "./schema.json",
   "id": "tobias",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "auftraggeber",
   "name": "Tobias",
   "anrede": "Malermeister",
   "rolle": "Malermeister in Kupfertal und Zuchtauftraggeber",
   "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 35,
+    "wirkung": "jung und unbeschwert, Mitte dreißig"
+  },
   "ort": "Kupfertal (Werkstatt)",
   "auftritte": [
     "Briefe: Zuchtaufträge (sucht einen Drachen mit ganz besonderem Erscheinungsbild für seine Werkstatt)"
   ],
   "kennungen": {
+    "stimme": "tobias",
     "auftraggeber": "malermeister"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "farbfroh",
+      "begeisterungsfähig",
+      "aufmerksam",
+      "verspielt"
+    ],
+    "staerken": [
+      "sieht Farbtöne, die anderen entgehen"
+    ],
+    "eigenheiten": [
+      "hat immer irgendwo einen Farbklecks am Ärmel"
+    ],
+    "hintergrund": "Malermeister in Kupfertal. Er streicht Häuser und malt am Abend für sich selbst. Für die Werkstatt sucht er etwas, an dem er sich nicht sattsieht.",
+    "drachenbezug": "Ihn reizt das Aussehen: ungewöhnliche Farben, Muster und Formen."
   },
   "sprache": {
     "register": "du",
     "ton": "freundlich, farbfroh und kunstinteressiert",
+    "satzbau": "lebhafte, bildreiche Sätze",
+    "wortschatz": [
+      "Werkstatt",
+      "Farbe",
+      "bunt",
+      "Aussehen"
+    ],
     "brief": {
       "gruss": "Mit bunten Grüßen",
       "unterschrift": "Malermeister Tobias"
@@ -28,7 +60,15 @@
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "leichter Bariton",
+    "klang": "luftig und freundlich",
+    "tempo": "entspannt",
+    "spielweise": "lächelnd, fantasievoll",
+    "abgrenzung": "weniger verträumt als die Malerin, leichter als Wirt Hannes"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

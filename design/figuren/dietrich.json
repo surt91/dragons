@@ -1,31 +1,74 @@
 {
   "$schema": "./schema.json",
   "id": "dietrich",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "tauschzuechter",
   "name": "Dietrich",
   "anrede": "Meister",
   "rolle": "Züchter vom Zwinger Tannenhang (Deckanfragen)",
   "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 60,
+    "wirkung": "wettergegerbt, um die sechzig"
+  },
   "ort": "Zwinger Tannenhang (Tannenhang)",
   "auftritte": [
     "Briefe: Deckanfragen für eigene Männchen des Spielers"
   ],
   "kennungen": {
+    "stimme": "dietrich",
     "deckAnfrager": "tannenhang"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "bodenständig",
+      "freundlich",
+      "ehrlich",
+      "handwerklich geschickt"
+    ],
+    "staerken": [
+      "baut Ställe und Zäune selbst"
+    ],
+    "eigenheiten": [
+      "zeigt Besuchern zuerst die Zäune und dann die Drachen"
+    ],
+    "hintergrund": "Meister im Zwinger Tannenhang, hoch am Waldrand. Er hat dort jeden Pfahl selbst gesetzt.",
+    "drachenbezug": "Achtet bei Drachen auf gesunde Glieder und ein ehrliches Wesen."
   },
   "sprache": {
     "register": "du",
     "ton": "freundlich und handwerklich-kollegial",
+    "satzbau": "feste, einfache Sätze",
+    "wortschatz": [
+      "Zwinger",
+      "Tannenhang",
+      "Hof",
+      "decken"
+    ],
     "brief": {
       "gruss": "Freundliche Grüße vom Tannenhang",
       "unterschrift": "Meister Dietrich"
     },
+    "musterzitate": [
+      "Dürften wir ihn für eine Woche auf unserem Hof zum Decken ausleihen?"
+    ],
     "stilgrenzen": [
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "warmer, leicht nasaler Bariton",
+    "klang": "kernig und freundlich",
+    "tempo": "bedächtig",
+    "spielweise": "kollegial, bedächtig",
+    "abgrenzung": "höher als Herr Lambert, jünger als Bertram Glutgrund"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

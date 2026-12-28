@@ -1,22 +1,54 @@
 {
   "$schema": "./schema.json",
   "id": "berta",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "auftraggeber",
   "name": "Berta",
   "anrede": "Bürgermeisterin",
   "rolle": "Bürgermeisterin von Riedlingen und Zuchtauftraggeberin",
   "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 50,
+    "wirkung": "freundlich und ordentlich, um die fünfzig"
+  },
   "ort": "Riedlingen",
   "auftritte": [
     "Briefe: Zuchtaufträge (stifte zur Kirchweih einen Drachen für den neuen Wachturm)"
   ],
   "kennungen": {
+    "stimme": "berta",
     "auftraggeber": "buergermeisterin"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "ordentlich",
+      "freundlich",
+      "tatkräftig",
+      "gemeindebewusst"
+    ],
+    "staerken": [
+      "bringt auch zerstrittene Leute an einen Tisch"
+    ],
+    "eigenheiten": [
+      "schreibt jeden Beschluss sofort ins Gemeindebuch"
+    ],
+    "hintergrund": "Bürgermeisterin von Riedlingen. Zur Kirchweih wird der neue Wachturm eingeweiht, und die Gemeinde hat lange dafür gespart.",
+    "drachenbezug": "Sieht im Drachen auf dem Wachturm einen Beschützer für das ganze Dorf."
   },
   "sprache": {
     "register": "du",
     "ton": "freundlich, ordentlich und gemeindebewusst",
+    "satzbau": "geordnete, klare Sätze",
+    "wortschatz": [
+      "Gemeinde",
+      "Kirchweih",
+      "Wachturm",
+      "stiften"
+    ],
     "brief": {
       "gruss": "Freundliche Grüße aus Riedlingen",
       "unterschrift": "Bürgermeisterin Berta"
@@ -28,7 +60,15 @@
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "heller, fester Mezzosopran",
+    "klang": "klar wie in einer Gemeindeversammlung",
+    "tempo": "mittel",
+    "spielweise": "freundlich, geordnet, deutlich",
+    "abgrenzung": "höher und freundlicher als Frau Siegelmann"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

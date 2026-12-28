@@ -7,7 +7,7 @@ import { erfuelltWunsch } from './auftraege.ts';
 import { tagesBindung } from './besondere-tage.ts';
 import {
   BESUCH_GAESTE, BESUCH_GAESTE_IDS, BESUCH_GEWICHT, BESUCH_GRUENDE, BESUCH_JUNGTIER, BESUCH_REGELN, BESUCH_WUNSCH_TEXT,
-  type BesuchsGast, type BesuchsGastDef, type BesuchsWunsch, DORFKINDER, DORFKINDER_GEWICHT,
+  type BesuchsBrief, type BesuchsGast, type BesuchsGastDef, type BesuchsWunsch, DORFKINDER, DORFKINDER_GEWICHT,
 } from './daten/besuch.ts';
 import type { RivaleId } from './daten/wettbewerb.ts';
 import { mitLebensbuch, wesenZuege } from './drachenleben.ts';
@@ -112,6 +112,8 @@ export interface BesuchInfo {
   readonly rolle: string;
   /** Der Wunsch im Akkusativ. */
   readonly wunsch: string;
+  /** Wer kommt und warum, mit seiner Aufnahme. */
+  readonly anlass: { readonly text: string; readonly aufnahmen: readonly string[] };
   readonly status: BesuchsStatus;
   /** Woche der Ankündigung und letzte Woche der Frist (absolut). */
   readonly woche: number;
@@ -124,12 +126,17 @@ export interface BesuchInfo {
 
 const nameVon = (d: Drache): string => fuelleText('{name}', d);
 
+/** Der Brief, mit dem sich der Gast angekündigt hat; Anlass und Moment gehören dazu. */
+function briefVon(b: Besuch): BesuchsBrief {
+  const def: BesuchsGastDef = BESUCH_GAESTE[b.gast];
+  return def.briefe[b.brief ?? 0]!;
+}
+
 function moment(stand: Spielstand, b: Besuch): BesuchInfo['moment'] {
   if (b.ausgang.art !== 'gezeigt') return null;
   const d = stand.drachen[b.ausgang.drachenId];
   if (!d) return null;
-  const def: BesuchsGastDef = BESUCH_GAESTE[b.gast];
-  const text = festerZufall(stand.zufall.seed, `besuch-moment:W${b.woche}`).auswahl(def.momente);
+  const text = briefVon(b).moment;
   const rivale = besuchsRivale(b.gast);
   const v = rivale ? rivalenVerhaeltnis(stand, rivale) : null;
   return {
@@ -146,6 +153,7 @@ export function besuchInfo(stand: Spielstand): BesuchInfo | null {
   const st = status(stand, b);
   return {
     gast: b.gast, rivale: besuchsRivale(b.gast), name: wer.name, rolle: wer.rolle, wunsch: besuchsWunschText(b.wunsch), status: st,
+    anlass: { text: briefVon(b).anlass, aufnahmen: aufnahmen(sprichSzene(briefVon(b).anlass)) },
     woche: b.woche, bis: besuchBis(b),
     kandidaten: st !== 'offen' ? [] : eigeneDrachen(stand)
       .filter((d) => erfuelltBesuchswunsch(d, stand.woche, b.wunsch))
@@ -235,7 +243,7 @@ export function besuchImWochenwechsel(stand: Spielstand): Spielstand {
   const def: BesuchsGastDef = BESUCH_GAESTE[gast];
   const brief = z.auswahl(def.briefe);
   const wer = auftritt(gast);
-  return schreibeBrief({ ...stand, besuch: { gast, wunsch, woche: stand.woche, ausgang: { art: 'offen' } } }, {
+  return schreibeBrief({ ...stand, besuch: { gast, wunsch, brief: def.briefe.indexOf(brief), woche: stand.woche, ausgang: { art: 'offen' } } }, {
     art: 'besuch', absender: wer.name, betreff: brief.betreff,
     text: `${fuelleText(brief.text, null, { wunsch: besuchsWunschText(wunsch) })}\n\n${briefschluss(wer.gruss, wer.unterschrift)}`,
     aufnahmen: aufnahmen(sprichBesuchsbrief(gast, brief.text)),

@@ -1,10 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KOPF_TEIL, TEILE, TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
 import { REFERENZ_AUSSEHEN, type Spielstand, aussehenVon, eiAussehen, neuesSpiel } from '@drachen/kern';
-import { BILDER, ladeklasse } from '../src/raeume/bilder.ts';
-import { bildUrl } from '../src/raeume/bildquellen.ts';
+import { BILDER, istBedarfsbild, ladeklasse } from '../src/raeume/bilder.ts';
+import { bildUrl, scharfeBildUrl } from '../src/raeume/bildquellen.ts';
 import { DEMOS, type DemoName } from '../src/lib/demo.ts';
 import { RAUM_IDS, type RaumId } from '../src/lib/fenster.ts';
+import { szeneBilder, szeneFuer } from '../src/raeume/index.ts';
 import { ladeBedarfsbilder } from '../src/lib/vorladen/laden.ts';
 import { type Posten, type PlanEingabe, RENDERER, deckt, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from '../src/lib/vorladen/plan.ts';
 import { OBERFLAECHE, OBERFLAECHE_SPAETER, PAPIER_SPAETER, bedarfsPosten, stufenBilder, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
@@ -111,6 +112,50 @@ describe('Vorladeplan aus den Katalogen', () => {
   });
 });
 
+describe('Vorladen: nur was die Bühne auch zeigt', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('Bedarfsbilder stehen in keinem Plan, auch nicht über die Szene ihres Raums', () => {
+    const bedarf = new Set(Object.keys(BILDER).filter(istBedarfsbild).map(bildUrl));
+    for (const [name, stand] of STAENDE) {
+      expect(schluessel(plan(stand, 'hof').stufe2).filter((u) => bedarf.has(u)), name).toEqual([]);
+    }
+    // Gegenprobe: Die Halle des Wächters besteht aus solchen Bildern
+    expect(szeneBilder(szeneFuer('waechterhalle', neuesSpiel(1))).some(istBedarfsbild)).toBe(true);
+  });
+
+  it('auf scharfen Bildschirmen laden die Räume ihre 2×-Hintergründe, die einfachen gar nicht', () => {
+    vi.stubGlobal('window', { innerHeight: 900, devicePixelRatio: 2 });
+    const stand = neuesSpiel(1);
+    const p = plan(stand, 'hof');
+    const alle = schluessel([...p.stufe1, ...p.stufe2]);
+    expect(new Set(alle).size).toBe(alle.length);
+    const doppelt = Object.entries(BILDER).filter(([id, e]) => e.art === 'hintergrund' && scharfeBildUrl(id) !== bildUrl(id)).map(([id]) => id);
+    expect(doppelt.length).toBeGreaterThan(20);
+    for (const id of doppelt) expect(alle, id).not.toContain(bildUrl(id));
+    const stall = szeneBilder(szeneFuer('stall', stand)).filter((id) => doppelt.includes(id));
+    expect(stall.length).toBeGreaterThan(0);
+    for (const id of stall) expect(alle, id).toContain(scharfeBildUrl(id));
+  });
+
+  // Grenzen in MB mit etwas Luft über dem Stand vom 2026-12-28. Reißt eine: erst nachsehen, was dazukam, dann anheben.
+  it.each([
+    { name: 'gewöhnlicher Bildschirm', dichte: 1, stufe1: 3, stufe2: 40 },
+    { name: 'scharfer Bildschirm', dichte: 2, stufe1: 5, stufe2: 45 },
+  ])('ein neues Spiel lädt nicht mehr als vorgesehen: $name', ({ dichte, stufe1, stufe2 }) => {
+    vi.stubGlobal('window', { innerHeight: 900, devicePixelRatio: dichte });
+    const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { statSync(p: URL): { size: number } } } }).process.getBuiltinModule('node:fs');
+    const wurzel = new URL('../../../', import.meta.url);
+    // Vitest liefert die Adressen als Pfad ab der Wurzel des Repos
+    const mb = (posten: readonly Posten[]): number => posten.filter((p) => p.art !== 'schrift' && p.art !== 'renderer')
+      .reduce((summe, p) => summe + fs.statSync(new URL(`.${p.schluessel.split('?')[0]!}`, wurzel)).size, 0) / 1e6;
+    const p = plan(neuesSpiel(1), 'hof');
+    expect(mb(p.stufe1)).toBeLessThan(stufe1);
+    expect(mb(p.stufe2)).toBeLessThan(stufe2);
+    expect(mb(p.stufe2)).toBeGreaterThan(1);
+  });
+});
+
 const eingabe = (teil: Partial<PlanEingabe>): PlanEingabe => ({
   schriften: [], oberflaeche: [], spaeteOberflaeche: [], ersteSzene: [], teile: [], standTeile: [], weitereTeile: [], danach: [], alleBilder: [], groesse: () => undefined, ...teil,
 });
@@ -197,7 +242,8 @@ describe('Vorladeplan (rein)', () => {
       'abenteuer/szene-1': { art: 'hintergrund' as const, vorladen: 'bedarf' as const },
       'abenteuer/objekt': { art: 'ui' as const, vorladen: 'bedarf' as const },
     };
-    const urls = stufenBilder(manifest, (id) => `/${id}.webp`);
+    const url = (id: string): string => `/${id}.webp`;
+    const urls = stufenBilder(manifest, url, url);
     expect(urls).toEqual(['/raum/sprite.webp', '/raum/hg.webp']);
 
     const p = planeVorladen(eingabe({ alleBilder: urls }), 'voll');

@@ -425,6 +425,16 @@ export type WandstueckId = keyof typeof WANDSTUECKE;
 
 // ---------------------------------------------------------------- Texte
 
+/** Was der Erzähler bei der Preisverleihung sagt; an Festtagen wechselnd (`preisansage`). */
+export const PREISANSAGE = {
+  festtag: [
+    'Der Applaus hallt über den ganzen Festplatz. Dein Gestüt wird nach vorn gerufen.',
+    'Die Menge wird still, dann fällt der Name deines Gestüts. Der Preis gehört dir.',
+    'Ein Tusch, ein Händedruck, und schon hältst du den Preis in den Händen.',
+  ],
+  ehrung: ['Das Zuchtjahr ist zu Ende, und die besten Gestüte werden geehrt. Deines ist dabei.'],
+} as const satisfies Readonly<Record<string, readonly [string, ...string[]]>>;
+
 /** Sperrgründe (kurz, ohne Regel-Erklärung, design/oberflaeche/texte-und-hilfen.md). */
 export const TROPHAEENZIMMER_GRUENDE = {
   unbekannt: 'Dieses Stück gibt es nicht.',

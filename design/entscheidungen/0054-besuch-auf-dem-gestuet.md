@@ -24,6 +24,7 @@ Festgelegt beim Bau, **abzunehmen** (Zahlen und Texte in `daten/besuch.ts`):
 7. **Nur Erfüllbares:** Gewünscht wird nur, was ein anwesender Drache jetzt erfüllt und am Ende der Frist noch erfüllen würde. Danach kann er trotzdem verkauft sein oder verreisen.
 8. **Zeigen:** ein Klick, einmal je Besuch. Auch Ruheständler, Schlüpflinge und geschonte Drachen dürfen sich zeigen, abwesende nicht. Es kostet keinen besonderen Tag.
 9. **Folgen:** Der Drache gewinnt etwas Bindung, bei den Dorfkindern etwas mehr. Bei einem Züchter steigt das Verhältnis um 1. Ruf gibt es keinen.
+10. **Man weiß, wer kommt** (Auftraggeber zu G5, 2026-12-28): Das Besuchsfenster sagt vor dem Zeigen, wer da ist und warum. Anlass und Schlussszene gehören zum Brief, der den Besuch angekündigt hat; `Besuch.brief` merkt sich, welcher es war.
 
 ## Verworfen
 

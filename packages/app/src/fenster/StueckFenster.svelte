@@ -5,7 +5,7 @@
   Haken: `data-stueck-gross` (Schlüssel), `data-gewinn` (je Gewinn).
 -->
 <script lang="ts">
-  import { type Ausstellort, type FundstueckHerkunft, ausstellbareStuecke, trophaeenHerkunft } from '@drachen/kern';
+  import { type Ausstellort, type FundstueckHerkunft, aufnahmen, ausstellbareStuecke, sprichSzene, trophaeenHerkunft } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import StueckBild from '../lib/komponenten/StueckBild.svelte';
@@ -63,7 +63,7 @@
 {/snippet}
 
 {#if st}
-  <Fenster titel={stueckText(st)} untertitel={st.ort ? ORT_TEXT[st.ort.ort] : 'Liegt in der Truhe.'} breite="mittel" onschliessen={schliessen}>
+  <Fenster titel={stueckText(st)} untertitel={st.ort ? ORT_TEXT[st.ort.ort] : 'Liegt in der Truhe.'} breite="mittel" aufnahmen={st.art === 'trophaee' ? undefined : aufnahmen(sprichSzene(st.fundstueck.beschreibung))} onschliessen={schliessen}>
     <div class="sf-gross" data-stueck-gross={st.schluessel}>
       <div class="sf-buehne"><StueckBild stueck={st} massstab={1.5} /></div>
       <div>

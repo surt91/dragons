@@ -3,7 +3,7 @@
 Verbindliche redaktionelle Steckbriefe aller Figuren im Spiel ([Schema](schema.json)) – als gemeinsame Wahrheit für Texte, Briefe, Bild-Prompts und Sprachaufnahmen.
 
 - **Keine doppelten Spielwerte:** Gehälter, Boni, komplette Spruchlisten und technische TTS-Parameter (Modell, Seed, Vorlagen-FLAC) bleiben im Code bzw. in [werkzeuge/stimmen/stimmen.json](../../werkzeuge/stimmen/stimmen.json).
-- **Pflichtfelder nach `tiefe`:** `hauptfigur` (Personal, Stadt, Rivalen, Odila, Merle, Erzähler), `nebenfigur` (Halter, Abenteuer-Sprecher), `randfigur` (Auftraggeber, Tausch-Züchter, Institutionen, Statisten).
+- **Pflichtfelder nach `tiefe`:** `hauptfigur` (Personal, Stadt, Rivalen, Odila, Merle, Erzähler), `nebenfigur` (Halter, Abenteuer-Sprecher, Auftraggeber, Tausch-Züchter), `randfigur` (Institutionen, Statisten).
 - **Automatische Prüfung:** `packages/app/test/figuren.test.ts` prüft Schema, Vollständigkeit gegenüber dem Code, existierende Bild- und Quellenpfade, Stimmen-Zuordnung und Beziehungs-Verweise.
 
 ## Personal (11)
@@ -66,14 +66,16 @@ Verbindliche redaktionelle Steckbriefe aller Figuren im Spiel ([Schema](schema.j
 | [erzaehler.json](erzaehler.json) | Erzähler | `hauptfigur` | `erzaehler` | – |
 | [koehler.json](koehler.json) | Der alte Köhler | `nebenfigur` | `koehler` | – |
 | [fischerin.json](fischerin.json) | Die Fischerin | `nebenfigur` | `fischerin` | – |
-| [dorfkinder.json](dorfkinder.json) | Lene, Till und die Dorfkinder | `randfigur` | – | – |
+| [dorfkinder.json](dorfkinder.json) | Lene, Till und die Dorfkinder | `randfigur` | `lene` | – |
 | [abenteuerbuch-autor.json](abenteuerbuch-autor.json) | Autor des Abenteuerbuchs | `randfigur` | – | – |
 | [verband.json](verband.json) | Verband der Drachenzüchter | `randfigur` | – | – |
 | [hofmarschallamt.json](hofmarschallamt.json) | Hofmarschallamt | `randfigur` | – | – |
 | [richter.json](richter.json) | Turnierrichter | `randfigur` | – | Ganzkörper |
 | [richterin.json](richterin.json) | Turnierrichterin | `randfigur` | – | Ganzkörper |
 
-## Auftraggeber & Tausch-Züchter (13 Randfiguren)
+## Auftraggeber & Tausch-Züchter (13 Nebenfiguren)
+
+Jede liest ihre Briefe selbst vor; die Stimme heißt wie die Datei.
 
 - **Auftraggeber:** [hildegard.json](hildegard.json) (Gräfin Hildegard von Falkenried), [ruprecht.json](ruprecht.json) (Baumeister Ruprecht), [salome.json](salome.json) (Apothekerin Salome), [hannes.json](hannes.json) (Wirt Hannes), [berta.json](berta.json) (Bürgermeisterin Berta), [tobias.json](tobias.json) (Malermeister Tobias), [gunther.json](gunther.json) (Schmied Gunther), [gundula.json](gundula.json) (Kräuterfrau Gundula)
 - **Tausch-Züchter (Deckanfragen):** [alma.json](alma.json) (Züchterin Alma), [dietrich.json](dietrich.json) (Meister Dietrich), [klara.json](klara.json) (Frau Klara), [lambert.json](lambert.json) (Herr Lambert), [mechthild.json](mechthild.json) (Züchterin Mechthild)

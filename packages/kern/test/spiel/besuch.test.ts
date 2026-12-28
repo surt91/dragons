@@ -129,6 +129,17 @@ describe('Besuch: zeigen, absagen, verstreichen lassen', () => {
     }
   });
 
+  it('Anlass und Moment gehören zum Brief: Schreibt Till, kommt auch Till', () => {
+    const g = gestuet();
+    BESUCH_GAESTE.dorfkinder.briefe.forEach((brief, i) => {
+      const s = mitBesuch(g.stand, { gast: 'dorfkinder', brief: i });
+      expect(besuchInfo(s)!.anlass.text).toBe(brief.anlass);
+      expect(besuchInfo(zeigeBesuch(s, g.jung))!.moment!.text.includes('Till')).toBe(brief.text.includes('Till'));
+    });
+    // Ältere Stände kennen den Brief nicht: Es gilt der erste.
+    expect(besuchInfo(mitBesuch(g.stand, { gast: 'dorfkinder' }))!.anlass.text).toBe(BESUCH_GAESTE.dorfkinder.briefe[0]!.anlass);
+  });
+
   it('zeigt sich je Besuch nur einmal, auch kein zweiter Drache', () => {
     const g = gestuet();
     const zweit = fuegeTierHinzu(g.stand, { geschlecht: 'weiblich', alter: 5 });

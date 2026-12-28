@@ -72,7 +72,9 @@
     gestartet = true;
     untrack(() => {
       // Kurzformen wie `minispiel:erster` löst der Kurztext mit dem Spielstand auf (lib/fenster.ts)
-      const f = abfrage['fenster'] ? fensterAusText(abfrage['fenster'], spiel.stand) : null;
+      const ausAdresse = abfrage['fenster'] ? fensterAusText(abfrage['fenster'], spiel.stand) : null;
+      // Die vorbereiteten Spielstände sind eine Entwicklerhilfe (App-Regel 9)
+      const f = ausAdresse?.art === 'spielstaende' && !ENTWICKLERHILFEN ? null : ausAdresse;
       // `?gruenden=1` bzw. `?gruenden=werkstatt&voreinstellung=normal`: Gestüt gründen, auf einem Schritt aufgeschlagen
       const gruenden = abfrage['gruenden'] !== undefined ? fensterAusText(`gruenden:${abfrage['gruenden']}:${abfrage['voreinstellung'] ?? ''}`, spiel.stand) : null;
       if (f) oberflaeche.oeffne(f);

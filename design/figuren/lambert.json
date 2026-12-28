@@ -1,31 +1,74 @@
 {
   "$schema": "./schema.json",
   "id": "lambert",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "tauschzuechter",
   "name": "Lambert",
   "anrede": "Herr",
   "rolle": "Züchter von Gestüt Steinhorst (Deckanfragen)",
   "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 55,
+    "wirkung": "gepflegt und zurückhaltend, Mitte fünfzig"
+  },
   "ort": "Gestüt Steinhorst (Steinhorst)",
   "auftritte": [
     "Briefe: Deckanfragen für eigene Männchen des Spielers"
   ],
   "kennungen": {
+    "stimme": "lambert",
     "deckAnfrager": "steinhorst"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "höflich",
+      "knapp",
+      "genau",
+      "zurückhaltend"
+    ],
+    "staerken": [
+      "hält jede Abmachung auf den Tag genau ein"
+    ],
+    "eigenheiten": [
+      "beendet Gespräche, sobald alles gesagt ist"
+    ],
+    "hintergrund": "Züchter auf Gestüt Steinhorst. Er schreibt wenig, dafür stimmt jedes Wort.",
+    "drachenbezug": "Beurteilt Drachen nüchtern nach Abstammung und Leistung und behandelt sie tadellos."
   },
   "sprache": {
     "register": "du",
     "ton": "höflich, knapp und sachlich",
+    "satzbau": "knappe, höfliche Sätze",
+    "wortschatz": [
+      "Gestüt",
+      "Termin",
+      "Woche",
+      "decken"
+    ],
     "brief": {
       "gruss": "Mit bestem Gruß",
       "unterschrift": "Herr Lambert"
     },
+    "musterzitate": [
+      "Dürften wir ihn für eine Woche auf unserem Hof zum Decken ausleihen?"
+    ],
     "stilgrenzen": [
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "sehr tiefe, samtige Stimme",
+    "klang": "dunkel und ruhig",
+    "tempo": "knappe Sätze",
+    "spielweise": "höflich, knapp",
+    "abgrenzung": "die tiefste Stimme der Briefschreiber"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

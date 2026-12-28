@@ -193,9 +193,11 @@
     <SicherungenTeil onwahl={(v) => (importVorschau = v)} />
     <h3>Gründungsurkunde<Info von="gruendungsurkunde" /></h3>
     <Gruendungsurkunde {...urkunde} />
-    <h3>Vorbereitete Spielstände</h3>
-    <p>Spätere Jahre zum Ausprobieren; sie ersetzen deinen Stand.</p>
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'spielstaende' })}><Piktogramm name="buch" /> Spielstände …</button>
+    {#if ENTWICKLERHILFEN}
+      <h3>Vorbereitete Spielstände</h3>
+      <p>Spätere Jahre zum Ausprobieren; sie ersetzen deinen Stand.</p>
+      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'spielstaende' })}><Piktogramm name="buch" /> Spielstände …</button>
+    {/if}
     <div class="reihe">
       <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einstieg' })}><Piktogramm name="buch" /> Einstieg zeigen</button>
     </div>

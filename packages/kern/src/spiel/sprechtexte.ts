@@ -15,8 +15,10 @@ import { AMTLICHER_GRUSS, EINLADUNG, JOST_BRIEF } from './daten/post.ts';
 import { type BriefFassungen, RIVALEN_BRIEFE, RIVALEN_VORSTELLUNG, ZUECHTER, type ZuechterDef } from './daten/rivalen.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { BRIEF_SPRECHFASSUNG as B, type StimmeId } from './daten/stimmen.ts';
+import { SZENARIO_TEXTE } from './daten/szenarien.ts';
+import { BESONDERE_FUNDSTUECKE, PREISANSAGE, WANDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { VORHABEN, VORHABEN_TEXTE, type VorhabenId } from './daten/vorhaben.ts';
-import { BRIEF_ODILA_AUFBRUCH } from './daten/werkbank.ts';
+import { BRIEF_ODILA_AUFBRUCH, REZEPTE } from './daten/werkbank.ts';
 import { EHRENGAST, FESTTAGE } from './daten/wettbewerb.ts';
 import { HALTER, type HalterDef } from './daten/zucht.ts';
 import { aufnahmeId, type Sprechtext } from './sprechen.ts';
@@ -24,8 +26,18 @@ import { aufnahmeId, type Sprechtext } from './sprechen.ts';
 const sagt = (stimme: StimmeId, ...texte: readonly string[]): Sprechtext[] => texte.map((text) => ({ stimme, text }));
 const gruss = (stimme: StimmeId, formel: string, name: string): Sprechtext => ({ stimme, text: `${formel}, ${name}.` });
 
-/** Erzählte Szene (Abenteuer, Bindungsmoment, Besuch, Vorstellung eines Rivalen): der Erzähler, wörtliche Rede die Figur. */
+/** Erzählte Szene oder Beschreibung (Abenteuer, Bindungsmoment, Besuch, Rezept, Fundstück …): der Erzähler, wörtliche Rede die Figur. */
 export const sprichSzene = (text: string): Sprechtext[] => sagt('erzaehler', text);
+
+/** Schlussfenster eines Szenarios. */
+export function sprichSzenario(ausgang: 'geschafft' | 'verfehlt'): Sprechtext[] {
+  const t = SZENARIO_TEXTE.schluss;
+  switch (ausgang) {
+    case 'geschafft': return sprichSzene(`${t.geschafft} ${t.held}`);
+    case 'verfehlt': return sprichSzene(`${t.verfehlt} ${t.weiter}`);
+    default: return ausgang satisfies never;
+  }
+}
 
 export function sprichWillkommen(weg: 'klassisch' | 'werkstatt' | 'markt' | 'szenario', nest: 'ei' | 'paar' | 'leer'): Sprechtext[] {
   const w = B.willkommen;
@@ -63,9 +75,9 @@ export const sprichEinladung = (anfang: string, hoehepunkt: string, schluss: str
 export const sprichEhreneinladung = (): Sprechtext[] => sagt('erzaehler', EHRENGAST.brief.text);
 
 export const sprichAuftrag = (k: AuftraggeberDef): Sprechtext[] => [
-  ...sagt('erzaehler', AUFTRAG_TEXTE.einleitung.replace('{anlass}', k.anlass), B.auftragWunsch), gruss('erzaehler', k.gruss, k.name),
+  ...sagt(k.stimme, AUFTRAG_TEXTE.einleitung.replace('{anlass}', k.anlass), B.auftragWunsch), gruss(k.stimme, k.gruss, k.name),
 ];
-export const sprichDeckanfrage = (a: DeckAnfragerDef): Sprechtext[] => [...sagt('erzaehler', AUFTRAG_TEXTE.deckText), gruss('erzaehler', a.gruss, a.name)];
+export const sprichDeckanfrage = (a: DeckAnfragerDef): Sprechtext[] => [...sagt(a.stimme, AUFTRAG_TEXTE.deckText), gruss(a.stimme, a.gruss, a.name)];
 
 /** Brief der Kundschafterin; `zugabe` ist der Zusatz einer glänzenden Rückkehr. */
 export const sprichExpedition = (text: string, zugabe = ''): Sprechtext[] => [
@@ -73,7 +85,7 @@ export const sprichExpedition = (text: string, zugabe = ''): Sprechtext[] => [
 ];
 export const sprichRivalenbrief = (z: ZuechterDef, text: string): Sprechtext[] => [...sagt(z.sprecher, text), gruss(z.sprecher, z.gruss, z.unterschrift)];
 export function sprichBesuchsbrief(gast: BesuchsGast, text: string): Sprechtext[] {
-  const z = gast === 'dorfkinder' ? { sprecher: 'erzaehler' as const, gruss: DORFKINDER.gruss, unterschrift: DORFKINDER.unterschrift } : ZUECHTER[gast]!;
+  const z = gast === 'dorfkinder' ? { sprecher: 'lene' as const, gruss: DORFKINDER.gruss, unterschrift: DORFKINDER.unterschrift } : ZUECHTER[gast]!;
   return [...sagt(z.sprecher, text), gruss(z.sprecher, z.gruss, z.unterschrift)];
 }
 export const sprichAbenteuerbrief = (b: Pick<NonNullable<AusflugErgebnisDef['brief']>, 'stimme' | 'text'>): Sprechtext[] => sagt(b.stimme, b.text);
@@ -115,7 +127,10 @@ export function alleSprechtexte(): readonly SprechtextEintrag[] {
   for (const gast of BESUCH_GAESTE_IDS) {
     const def: BesuchsGastDef = BESUCH_GAESTE[gast];
     def.briefe.forEach((b, i) => dazu(`besuch/${gast}-brief-${i + 1}`, sprichBesuchsbrief(gast, b.text)));
-    def.momente.forEach((t, i) => dazu(`besuch/${gast}-moment-${i + 1}`, sprichSzene(t)));
+    def.briefe.forEach((b, i) => {
+      dazu(`besuch/${gast}-anlass-${i + 1}`, sprichSzene(b.anlass));
+      dazu(`besuch/${gast}-moment-${i + 1}`, sprichSzene(b.moment));
+    });
   }
   for (const z of Object.values(ZUECHTER)) {
     if (!z) continue;
@@ -124,6 +139,7 @@ export function alleSprechtexte(): readonly SprechtextEintrag[] {
     for (const [anlass, f] of Object.entries(briefe)) f.forEach((b, i) => dazu(`rivale/${z.sprecher}-${anlass}-${i + 1}`, sprichRivalenbrief(z, b.text)));
   }
   for (const [id, e] of Object.entries(EXPEDITIONEN) as [string, ExpeditionDef][]) {
+    dazu(`expedition/${id}-beschreibung`, sprichSzene(e.beschreibung));
     dazu(`expedition/${id}-unterwegs`, sprichExpedition(e.unterwegs));
     dazu(`expedition/${id}-erfolg`, sprichExpedition(e.erfolg.text, e.glanz.text));
     dazu(`expedition/${id}-misserfolg`, sprichExpedition(e.misserfolg));
@@ -144,5 +160,13 @@ export function alleSprechtexte(): readonly SprechtextEintrag[] {
   for (const a of DECK_ANFRAGER) dazu(`deckanfrage/${a.id}`, sprichDeckanfrage(a));
   for (const anlass of Object.keys(ATELIER_BRIEF.anlass) as (keyof typeof ATELIER_BRIEF.anlass)[]) dazu(`atelier/${anlass}`, sprichAtelierbrief(anlass));
   for (const [zeit, orte] of Object.entries(KRAEMER_WAREN)) for (const [ort, g] of Object.entries(orte)) dazu(`kraemer/${zeit}-${ort}`, sprichGesuch(g.wunsch));
+  for (const ausgang of ['geschafft', 'verfehlt'] as const) dazu(`szenario/${ausgang}`, sprichSzenario(ausgang));
+  for (const [art, texte] of Object.entries(PREISANSAGE)) texte.forEach((t, i) => dazu(`preisverleihung/${art}-${i + 1}`, sprichSzene(t)));
+  for (const [id, r] of Object.entries(REZEPTE)) dazu(`rezept/${id}`, sprichSzene(r.text));
+  for (const [id, f] of Object.entries(BESONDERE_FUNDSTUECKE)) {
+    dazu(`fundstueck/${id}`, sprichSzene(f.beschreibung));
+    if ('bannstueck' in f && 'geloestBeschreibung' in f.bannstueck) dazu(`fundstueck/${id}-geloest`, sprichSzene(f.bannstueck.geloestBeschreibung));
+  }
+  for (const [id, w] of Object.entries(WANDSTUECKE)) dazu(`wandstueck/${id}`, sprichSzene(w.beschreibung));
   return [...liste.values()];
 }

@@ -1,31 +1,74 @@
 {
   "$schema": "./schema.json",
   "id": "alma",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "tauschzuechter",
   "name": "Alma",
   "anrede": "Züchterin",
   "rolle": "Züchterin von Gestüt Birkengrund (Deckanfragen)",
   "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 36,
+    "wirkung": "frisch und zupackend, Mitte dreißig"
+  },
   "ort": "Gestüt Birkengrund (Birkengrund)",
   "auftritte": [
     "Briefe: Deckanfragen für eigene Männchen des Spielers"
   ],
   "kennungen": {
+    "stimme": "alma",
     "deckAnfrager": "birkengrund"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "kollegial",
+      "sachlich",
+      "verlässlich",
+      "offen"
+    ],
+    "staerken": [
+      "führt ihre Zuchtpapiere lückenlos"
+    ],
+    "eigenheiten": [
+      "fragt immer zuerst nach dem Futter"
+    ],
+    "hintergrund": "Züchterin auf Gestüt Birkengrund. Sie arbeitet lieber mit anderen Gestüten zusammen, als gegen sie anzutreten.",
+    "drachenbezug": "Leiht für ihre Zucht gern bewährte Drachen aus und gibt sie gepflegt zurück."
   },
   "sprache": {
     "register": "du",
     "ton": "kollegial und sachlich-freundlich",
+    "satzbau": "sachliche, freundliche Sätze",
+    "wortschatz": [
+      "Zucht",
+      "Gestüt",
+      "decken",
+      "ausleihen"
+    ],
     "brief": {
       "gruss": "Mit Züchtergruß",
       "unterschrift": "Züchterin Alma"
     },
+    "musterzitate": [
+      "Dürften wir ihn für eine Woche auf unserem Hof zum Decken ausleihen?"
+    ],
     "stilgrenzen": [
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "fester Mezzosopran",
+    "klang": "frisch und sachlich",
+    "tempo": "zügig",
+    "spielweise": "praktisch, offen",
+    "abgrenzung": "sachlicher als die anderen Züchterinnen der Deckanfragen"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

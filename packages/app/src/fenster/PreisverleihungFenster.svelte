@@ -6,7 +6,7 @@
   Haken: `data-preisverleihung` (Anlass), `data-preis` (Schlüssel der Trophäe), `data-preis-ort`.
 -->
 <script lang="ts">
-  import { type Ausstellort, type Preis, ausstellbareStuecke, festtag, preiseAmFesttag, preiseDerEhrung } from '@drachen/kern';
+  import { type Ausstellort, type Preis, aufnahmen, ausstellbareStuecke, festtag, preisansage, preiseAmFesttag, preiseDerEhrung, sprichSzene } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -45,6 +45,7 @@
       default: return anlass satisfies never;
     }
   });
+  const ansage = $derived(preisansage(s, anlass.art, anlass.art === 'festtag' ? anlass.festtagId : String(anlass.jahr)));
   const stuecke = $derived(ausstellbareStuecke(s));
   /** Das ausstellbare Stück zur Trophäe des Preises (dasselbe wie im Trophäenzimmer). */
   const stueckVon = (p: Preis) => stuecke.find((x) => x.art === 'trophaee' && x.trophaee.schluessel === p.trophaee.schluessel);
@@ -65,8 +66,9 @@
   const zumZimmer = (): void => oberflaeche.betrete('trophaeenzimmer');
 </script>
 
-<Fenster titel="Preisverleihung" {untertitel} breite="mittel" onschliessen={schliessen}>
+<Fenster titel="Preisverleihung" {untertitel} breite="mittel" aufnahmen={preise.length > 0 ? aufnahmen(sprichSzene(ansage)) : undefined} onschliessen={schliessen}>
   <div class="pv-preise" data-preisverleihung={anlass.art === 'festtag' ? anlass.festtagId : `ehrung:${anlass.jahr}`}>
+    {#if preise.length > 0}<p>{ansage}</p>{/if}
     {#each preise as p, i (`${p.trophaee.schluessel}:${i}`)}
       {@const st = stueckVon(p)}
       {@const d = p.gewinn.drachenId ? s.drachen[p.gewinn.drachenId] : undefined}

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Simulationskern: Genetik, Vererbung, Phänotyp – ohne DOM, deterministisch",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   }

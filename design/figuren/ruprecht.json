@@ -1,22 +1,54 @@
 {
   "$schema": "./schema.json",
   "id": "ruprecht",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "auftraggeber",
   "name": "Ruprecht",
   "anrede": "Baumeister",
   "rolle": "Zunftbaumeister in Steinbach und Zuchtauftraggeber",
   "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 50,
+    "wirkung": "gestanden und kräftig, um die fünfzig"
+  },
   "ort": "Steinbach (Bauhütte)",
   "auftritte": [
     "Briefe: Zuchtaufträge (sucht einen stattlichen Drachen als Wappentier für das neue Rathaus)"
   ],
   "kennungen": {
+    "stimme": "ruprecht",
     "auftraggeber": "baumeister"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "gründlich",
+      "stolz auf sein Handwerk",
+      "freundlich",
+      "verlässlich"
+    ],
+    "staerken": [
+      "denkt in Jahrzehnten statt in Wochen"
+    ],
+    "eigenheiten": [
+      "misst alles zweimal nach"
+    ],
+    "hintergrund": "Leitet die Bauhütte in Steinbach. Das neue Rathaus ist die größte Arbeit seiner Zunft, und sie will ihm etwas Bleibendes schenken.",
+    "drachenbezug": "Ein Wappentier muss für ihn stattlich sein und sicher stehen wie ein guter Bau."
   },
   "sprache": {
     "register": "du",
     "ton": "freundlich, sachlich und stolz auf sein Handwerk",
+    "satzbau": "ruhige, klar gebaute Sätze",
+    "wortschatz": [
+      "Zunft",
+      "Bauhütte",
+      "Rathaus",
+      "Wappentier"
+    ],
     "brief": {
       "gruss": "Beste Grüße aus der Bauhütte",
       "unterschrift": "Baumeister Ruprecht"
@@ -29,7 +61,15 @@
       "kein amtliches Siezen (Alltagsbrief)"
     ]
   },
+  "stimme": {
+    "lage": "voller Bassbariton",
+    "klang": "fest und klangvoll",
+    "tempo": "ruhig, abgemessen",
+    "spielweise": "ruhig, stolz auf sein Handwerk",
+    "abgrenzung": "heller und sorgfältiger als Schmied Gunther"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

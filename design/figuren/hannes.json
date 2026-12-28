@@ -1,22 +1,54 @@
 {
   "$schema": "./schema.json",
   "id": "hannes",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "auftraggeber",
   "name": "Hannes",
   "anrede": "Wirt",
   "rolle": "Gastwirt im Gasthof zum Goldenen Krug und Zuchtauftraggeber",
   "geschlecht": "maennlich",
+  "alter": {
+    "jahre": 44,
+    "wirkung": "gemütlich und offen, Mitte vierzig"
+  },
   "ort": "Gasthof zum Goldenen Krug",
   "auftritte": [
     "Briefe: Zuchtaufträge (sucht einen beeindruckenden Hofdrachen, den seine Gäste schon von weitem bewundern)"
   ],
   "kennungen": {
+    "stimme": "hannes",
     "auftraggeber": "wirt"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "gastfreundlich",
+      "unkompliziert",
+      "gesellig",
+      "gutmütig"
+    ],
+    "staerken": [
+      "merkt sich jedes Gesicht"
+    ],
+    "eigenheiten": [
+      "erzählt jedem Gast, was heute im Topf ist"
+    ],
+    "hintergrund": "Wirt im Gasthof zum Goldenen Krug. Wer vorbeikommt, soll einkehren, und wer einkehrt, soll wiederkommen.",
+    "drachenbezug": "Hätte gern einen Drachen im Hof, den die Gäste schon von weitem bewundern."
   },
   "sprache": {
     "register": "du",
     "ton": "herzlich, gastfreundlich und unkompliziert",
+    "satzbau": "lockere, einladende Sätze",
+    "wortschatz": [
+      "Gasthof",
+      "Gäste",
+      "Hof",
+      "Krug"
+    ],
     "brief": {
       "gruss": "Mit herzlichem Gruß",
       "unterschrift": "Wirt Hannes"
@@ -28,7 +60,15 @@
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "warmer, etwas rauer Bariton",
+    "klang": "herzlich",
+    "tempo": "lebhaft",
+    "spielweise": "gesprächig, einladend, ohne zu rufen",
+    "abgrenzung": "jünger und flotter als Imker Bode"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

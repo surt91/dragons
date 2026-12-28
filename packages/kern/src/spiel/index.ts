@@ -150,7 +150,7 @@ export {
 /** Sprachausgabe (ADR 0059): welche Aufnahme zu welchem Text gehört und die Liste aller Sprechtexte. */
 export { STIMMEN, type StimmeId } from './daten/stimmen.ts';
 export { aufnahmeId, aufnahmen, sprechfassung, type Sprechtext } from './sprechen.ts';
-export { alleSprechtexte, sprichGesuch, type SprechtextEintrag } from './sprechtexte.ts';
+export { alleSprechtexte, sprichAuftrag, sprichDeckanfrage, sprichGesuch, sprichSzenario, sprichSzene, type SprechtextEintrag } from './sprechtexte.ts';
 export { neuesSpiel, pruefeNeuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen, type Gruenderwahl } from './neues-spiel.ts';
 /** Gründung (ADR 0031): Urkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt. */
 export {
@@ -320,7 +320,7 @@ export {
 } from './wettbewerb-anzeige.ts';
 export {
   trophaeen, type Trophaee, type TrophaeenArt,
-  championtitel, trophaeenGroesse, trophaeenHerkunft, trophaeenAnlass, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
+  championtitel, trophaeenGroesse, trophaeenHerkunft, trophaeenAnlass, preisansage, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
   trophaeenzimmer, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, ahnentafel, meisterurkundeVon, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
@@ -373,6 +373,7 @@ export {
 export { szenarioInfo, szenarioKarte, szenarioKarten, szenarioZielText, zielErreicht, type SzenarioInfo, type SzenarioKarte } from './szenario.ts';
 export {
   SZENARIEN, SZENARIO_IDS, SZENARIO_STUFEN, type SzenarioDef, type SzenarioId, type SzenarioStufe, type SzenarioZiel,
+  SZENARIO_TEXTE,
 } from './daten/szenarien.ts';
 /** Ankauf beim Krämer (ADR 0055). */
 export { kraemerGesuch, kraemerAnkauf, pruefeFundverkauf, verkaufeFunde, type KraemerGesuch, type KraemerAnkauf } from './kraemer.ts';

@@ -134,6 +134,13 @@ export const SZENARIO_TEXTE = {
   },
   brief: 'Willkommen auf dem {gestuet}! {gruender} stehen schon im Stall. {lage}',
   briefZiel: 'Du hast dir viel vorgenommen: {ziel} Zeit bleibt dir bis zum Ende von Jahr {jahr}.',
+  /** Schlussfenster; vorgelesen vom Erzähler (`sprichSzenario`). `{name}` ist der Drache, der das Ziel erfüllt hat. */
+  schluss: {
+    geschafft: 'Geschafft!',
+    held: '{name} hat dich ans Ziel gebracht.',
+    verfehlt: 'Die Frist ist vorbei.',
+    weiter: 'Dein Gestüt bleibt dir, es geht ohne Frist weiter.',
+  },
   haltGeschafft: 'Geschafft: {name}!',
   haltVerfehlt: 'Die Frist für „{name}“ ist vorbei.',
 } as const;

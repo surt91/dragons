@@ -1,31 +1,74 @@
 {
   "$schema": "./schema.json",
   "id": "klara",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "tauschzuechter",
   "name": "Klara",
   "anrede": "Frau",
   "rolle": "Züchterin auf dem Weiherhof in Mühlweiher (Deckanfragen)",
   "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 60,
+    "wirkung": "mütterlich, um die sechzig"
+  },
   "ort": "Weiherhof (Mühlweiher)",
   "auftritte": [
     "Briefe: Deckanfragen für eigene Männchen des Spielers"
   ],
   "kennungen": {
+    "stimme": "klara",
     "deckAnfrager": "weiherhof"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "herzlich",
+      "nachbarschaftlich",
+      "gesprächig",
+      "fürsorglich"
+    ],
+    "staerken": [
+      "bei ihr geht niemand hungrig vom Hof"
+    ],
+    "eigenheiten": [
+      "gibt jedem Boten ein Stück Kuchen mit"
+    ],
+    "hintergrund": "Züchtet auf dem Weiherhof in Mühlweiher, zwischen Enten und Obstbäumen.",
+    "drachenbezug": "Behandelt geliehene Drachen wie Gäste und verwöhnt sie ein wenig zu sehr."
   },
   "sprache": {
     "register": "du",
     "ton": "herzlich und nachbarschaftlich",
+    "satzbau": "herzliche, fließende Sätze",
+    "wortschatz": [
+      "Weiherhof",
+      "Nachbarn",
+      "sorgen",
+      "wohlbehalten"
+    ],
     "brief": {
       "gruss": "Herzliche Grüße vom Weiherhof",
       "unterschrift": "Frau Klara"
     },
+    "musterzitate": [
+      "Dürften wir ihn für eine Woche auf unserem Hof zum Decken ausleihen?"
+    ],
     "stilgrenzen": [
       "keine Umgangssprache"
     ]
   },
+  "stimme": {
+    "lage": "weiche, runde, hellere Stimme",
+    "klang": "fröhlich",
+    "tempo": "gemütlich",
+    "spielweise": "herzlich, etwas außer Atem",
+    "abgrenzung": "heller und gesprächiger als Kräuterfrau Gundula"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

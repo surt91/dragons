@@ -1,22 +1,54 @@
 {
   "$schema": "./schema.json",
   "id": "hildegard",
-  "tiefe": "randfigur",
+  "tiefe": "nebenfigur",
   "gruppe": "auftraggeber",
   "name": "Hildegard von Falkenried",
   "anrede": "Gräfin",
   "rolle": "Adlige Gutsherrin auf Schloss Falkenried und Zuchtauftraggeberin",
   "geschlecht": "weiblich",
+  "alter": {
+    "jahre": 48,
+    "wirkung": "gepflegt und tatkräftig, Ende vierzig"
+  },
   "ort": "Schloss Falkenried",
   "auftritte": [
     "Briefe: Zuchtaufträge (sucht einen wohlgeratenen Drachen für die Herbstjagd auf ihrem Gut)"
   ],
   "kennungen": {
+    "stimme": "hildegard",
     "auftraggeber": "graefin"
+  },
+  "bilder": {
+    "portraet": null,
+    "ganzkoerper": null
+  },
+  "charakter": {
+    "wesen": [
+      "gewandt",
+      "selbstbewusst",
+      "großzügig",
+      "jagdbegeistert"
+    ],
+    "staerken": [
+      "erkennt auf einen Blick ein gut geführtes Tier"
+    ],
+    "eigenheiten": [
+      "reitet jeden Morgen aus, bei jedem Wetter"
+    ],
+    "hintergrund": "Führt Schloss Falkenried und die Güter ringsum selbst. Die Herbstjagd ist der Höhepunkt ihres Jahres, das halbe Umland ist dann zu Gast.",
+    "drachenbezug": "Schätzt wohlgeratene Drachen, die im Trubel einer Jagd ruhig bleiben."
   },
   "sprache": {
     "register": "du",
     "ton": "gepflegt, höflich und selbstbewusst",
+    "satzbau": "gepflegte, vollständige Sätze",
+    "wortschatz": [
+      "Gut",
+      "Herbstjagd",
+      "wohlgeraten",
+      "Umland"
+    ],
     "brief": {
       "gruss": "Mit freundlichem Gruß aus Falkenried",
       "unterschrift": "Gräfin Hildegard von Falkenried"
@@ -29,7 +61,15 @@
       "kein steifes Behörden-Siezen"
     ]
   },
+  "stimme": {
+    "lage": "klarer, fester Alt",
+    "klang": "gepflegt und lebendig",
+    "tempo": "zügig",
+    "spielweise": "lebhaft, wohlerzogen, selbstbewusst",
+    "abgrenzung": "jünger und lebhafter als Gräfin Adelheid, nie kühl"
+  },
   "quellen": [
-    "packages/kern/src/spiel/daten/auftraege.ts"
+    "packages/kern/src/spiel/daten/auftraege.ts",
+    "werkzeuge/stimmen/stimmen.json"
   ]
 }

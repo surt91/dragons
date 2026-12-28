@@ -8,7 +8,7 @@ import { type Kampftempo, istKampftempo } from './kampftempo.ts';
 export interface Einstellungen {
   /** Klänge, Klickgeräusche und Taktgeräusche in Minispielen. */
   ton: boolean;
-  /** Leiser Raumklang je Raum (Hof, Stall, Bruthaus, Kontor, Stadt …). */
+  /** Leiser Raumklang je Raum (Hof, Stall, Bruthaus, Kontor, Stadt …); zu Beginn aus: Das Dauerrauschen wirkt leicht wie ein Fehler. */
   raumklang: boolean;
   /** Briefe, Abenteuer und Sprüche vorlesen; auch der Knopf im Fensterkopf stellt das um. */
   stimmen: boolean;
@@ -28,7 +28,7 @@ const SCHLUESSEL = 'drachengestuet.einstellungen.v1';
 
 const STANDARD: Einstellungen = {
   ton: true,
-  raumklang: true,
+  raumklang: false,
   stimmen: true,
   grosseSchrift: false,
   wenigBewegung: false,
@@ -44,7 +44,7 @@ function laden(): Einstellungen {
     const gelesen = JSON.parse(roh) as Partial<Einstellungen>;
     return {
       ton: gelesen.ton !== false,
-      raumklang: gelesen.raumklang !== false,
+      raumklang: gelesen.raumklang === true,
       stimmen: gelesen.stimmen !== false,
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,

@@ -8259,15 +8259,15 @@
     "zweiX": "trainingsplatz/flugparcours-2@2x.webp",
     "schatten": "trainingsplatz/flugparcours-2-schatten",
     "schattenVersatz": [
-      -2,
+      -3,
       -2
     ]
   },
   "trainingsplatz/flugparcours-2-schatten": {
     "datei": "trainingsplatz/flugparcours-2-schatten.webp",
     "art": "schatten",
-    "breite": 890,
-    "hoehe": 493
+    "breite": 897,
+    "hoehe": 496
   },
   "trainingsplatz/kampfring-1": {
     "datei": "trainingsplatz/kampfring-1.webp",
@@ -8445,15 +8445,15 @@
     "zweiX": "trainingsplatz/schiessstand-2@2x.webp",
     "schatten": "trainingsplatz/schiessstand-2-schatten",
     "schattenVersatz": [
-      -3,
-      -2
+      -4,
+      -3
     ]
   },
   "trainingsplatz/schiessstand-2-schatten": {
     "datei": "trainingsplatz/schiessstand-2-schatten.webp",
     "art": "schatten",
-    "breite": 750,
-    "hoehe": 566
+    "breite": 751,
+    "hoehe": 567
   },
   "trainingsplatz/trainingsplatz": {
     "datei": "trainingsplatz/trainingsplatz.webp",

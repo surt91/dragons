@@ -62,6 +62,8 @@ class Anlage:
     violett: bool = False                               # echtes Violett im Bild (Schnüre): Fliederreste nur am Rand lösen
     leeren: tuple[Kasten, ...] = ()                     # 2×-Pixel: Trümmer, die vorab wegkommen
     kopien: tuple[tuple[Kasten, int, int], ...] = ()    # heile Stücke desselben Bilds: Kasten, dx, dy
+    vorher: str = VORHER                                # Git-Stand der Vorlage
+    sauber: bool = False                                # Vorlage ist schon gesäubert: nur noch umbauen, was `was` verlangt
 
 
 _ZAUN = ("The wooden fence at the back of the sand ring has three long horizontal boards one above the other between the posts; "
@@ -72,15 +74,16 @@ ANLAGEN: dict[str, Anlage] = {
                                            "as clean straight wooden beams.", seed=1),
     "flugparcours-1": Anlage("The three tall wooden masts have frayed edges: each mast is one straight round pole of even "
                              "thickness from the ground to its knob.", seed=2),
-    "flugparcours-2": Anlage("The five tall wooden masts have frayed edges: each mast is one straight wooden pole of the same "
-                             "even thickness from the ground to its knob.", seed=1,
-                             # Vom rechten Mast stand nur ein Strich, das Modell ließ ihn weg: heiler Nachbarmast an seine Stelle
-                             leeren=((1440, 100, 1600, 670),),
-                             kopien=(((1108, 40, 1290, 210), 342, 78), ((1108, 210, 1142, 598), 342, 78),
-                                     ((1110, 215, 1140, 355), -371, 115))),
+    # Zweiter Gang auf dem gesäuberten Stand vom 2026-12-28 (der erste steht in der Git-Geschichte dieser Tabelle)
+    "flugparcours-2": Anlage("The mound of boulders lies directly on the flat gravel bed: fill the two thin wedge-shaped gaps between the foot "
+                             "of the mound and the gravel bed, at the far left and at the far right, with the same grey gravel and small stones, "
+                             "so that mound and bed are one connected piece of ground.", seed=14, vorher="633e1ab8", sauber=True),
     "schiessstand-1": Anlage("The easel legs, the jug handles and the bench have frayed edges.", seed=1),
-    "schiessstand-2": Anlage("The easel legs, the white wind vanes, the white streamers and the upper edge of the plank wall have "
-                             "frayed edges.", seed=2),
+    "schiessstand-2": Anlage("CORRECT ONE MISTAKE: the wall of upright planks at the back floats in the air. Extend its planks straight down "
+                             "by a hand's width, so that the lower edge of the wall stands on the ground exactly at the height of the feet of the "
+                             "four small targets in front of it, with four short sturdy wooden posts carrying it. Draw the "
+                             "black, over-sharpened outlines of targets, jugs and bench a little softer, as fine brown ink lines.",
+                             seed=13, vorher="633e1ab8", sauber=True),
     "kampfring-1": Anlage("The coloured cloth ribbons and the log kerb have frayed edges.", seed=1, violett=True),
     "kampfring-2": Anlage("The coloured cloth ribbons, the posts of the green tent and the log kerb have frayed edges.",
                           seed=2, violett=True, gruen=(660, 0, 1420, 140)),
@@ -88,7 +91,7 @@ ANLAGEN: dict[str, Anlage] = {
 
 
 def vorlage(name: str) -> Image.Image:
-    roh = subprocess.run(["git", "show", f"{VORHER}:{BILDER}/{name}@2x.webp"], cwd=WURZEL, check=True, capture_output=True).stdout
+    roh = subprocess.run(["git", "show", f"{ANLAGEN[name].vorher}:{BILDER}/{name}@2x.webp"], cwd=WURZEL, check=True, capture_output=True).stdout
     return Image.open(BytesIO(roh)).convert("RGBA")
 
 
@@ -114,7 +117,7 @@ def entsaeumen(bild: Image.Image, gruen: Kasten | None = None, f: int = 2) -> Im
 
 
 def auf_magenta(name: str) -> Image.Image:
-    teil = entsaeumen(vorlage(name), ANLAGEN[name].gruen)
+    teil = vorlage(name) if ANLAGEN[name].sauber else entsaeumen(vorlage(name), ANLAGEN[name].gruen)
     heil = teil.copy()
     for x0, y0, x1, y1 in ANLAGEN[name].leeren:
         teil.paste((0, 0, 0, 0), (x0, y0, x1, y1))
@@ -206,7 +209,7 @@ def liefern(name: str) -> None:
     einfach.save(ziel, quality=88, alpha_quality=95, method=6)
     doppelt.save(ziel.with_name(f"{name}@2x.webp"), quality=80, alpha_quality=90, method=6)
     herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
-    herkunft["gesaeubert"] = {"werkzeug": WERKZEUG, "vorlage": VORHER, "datum": time.strftime("%Y-%m-%d"),
+    herkunft["gesaeubert"] = {"werkzeug": WERKZEUG, "vorlage": ANLAGEN[name].vorher, "datum": time.strftime("%Y-%m-%d"),
                               **json.loads(lauf.with_suffix(".json").read_text())}
     herkunft_schreiben(ziel, herkunft)
     schatten(f"trainingsplatz/{name}")

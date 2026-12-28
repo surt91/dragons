@@ -1,6 +1,6 @@
 # 0064 – Tablets im Querformat
 
-- Status: in Arbeit auf `post-1.0/tablet` (Auftraggeber 2026-12-28: auf einem Zweig anfangen); Einzelheiten abzunehmen
+- Status: angenommen (Auftraggeber 2026-12-28, anhand von Bildern; der Test auf einem echten Gerät steht aus)
 - Datum: 2026-12-28
 - Betrifft: [Roadmap, nach 1.0](../roadmap.md#nach-10), Befund F11 im [Spiel-Review](../reviews/2026-12-23-spiel-review.md)
 

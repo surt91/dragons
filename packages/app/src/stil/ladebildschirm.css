@@ -60,7 +60,8 @@
   /* 100cqi ist an den Kindern die Breite des Streifens */
   --drache: min(16rem, 45cqi);
   --flug: calc(var(--fortschritt, 0) * (100cqi - var(--drache) - 2rem));
-  --gleiten: transform 1.5s cubic-bezier(0.3, 0.55, 0.4, 1);
+  /* Am Anfang 1,5 s, zum Ziel hin 0,6 s: Unterwegs glättet das Sprünge, und der Drache kommt an, ehe der Ladebildschirm geht */
+  --gleiten: transform calc(1.5s - 0.9s * var(--fortschritt, 0) * var(--fortschritt, 0)) cubic-bezier(0.3, 0.55, 0.4, 1);
   position: relative;
   height: 11rem;
   margin: 0 auto;

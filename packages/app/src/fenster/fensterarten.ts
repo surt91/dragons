@@ -68,7 +68,7 @@ import RivalenVorstellungFenster from './RivalenVorstellungFenster.svelte';
 import ProbeFenster from './ProbeFenster.svelte';
 import SchubladenschrankFenster from './SchubladenschrankFenster.svelte';
 import SonnenwieseFenster from './SonnenwieseFenster.svelte';
-import SpielstaendeFenster from './SpielstaendeFenster.svelte';
+import SpielstaendeNachladen from './SpielstaendeNachladen.svelte';
 import StandardtafelFenster from './StandardtafelFenster.svelte';
 import SteckbriefFenster from './SteckbriefFenster.svelte';
 import StueckFenster from './StueckFenster.svelte';
@@ -156,7 +156,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   deckkatalog: (f, schliessen) => zeige(DeckkatalogFenster, { mutter: f.mutter, schliessen }),
   farbschlag: (f, schliessen) => zeige(FarbschlagFenster, { artId: f.artId, schliessen }),
   verbandshaus: (_, schliessen) => zeige(VerbandshausFenster, { schliessen }),
-  spielstaende: (_, schliessen) => zeige(SpielstaendeFenster, { schliessen }),
+  spielstaende: (_, schliessen) => zeige(SpielstaendeNachladen, { schliessen }),
   gestuete: (_, schliessen) => zeige(GestueteFenster, { schliessen }),
   person: (f, schliessen) => zeige(PersonFenster, { personalId: f.personalId, schliessen }),
   gesinde: (_, schliessen) => zeige(GesindeFenster, { schliessen }),

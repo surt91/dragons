@@ -15,11 +15,15 @@
  * (Leistungsmessung K8, 2026-12-07: 138 Bilder, 316 kB Base64). Ebenso die Sprachaufnahmen (`src/stimmen/`).
  *
  * `ohneEntwicklerhilfen`: Der Modus `release` baut die veröffentlichte Fassung (src/lib/entwicklerhilfen.ts). Steckt darin
- * doch einer der `ENTWICKLERTEILE`, bricht der Build ab.
+ * doch einer der `ENTWICKLERTEILE`, bricht der Build ab. Die vorbereiteten Spielstände (`public/spielstaende/`) kommen nicht mit.
+ *
+ * `manifestOhneHerkunft`: `quelle` und `hinweis` im Manifest der Raumbilder (Skript, Seed, Notizen) liest nur die
+ * Bildpipeline; der Build lässt sie weg.
  *
  * `VITE_SPIELVERSION`: die Versionsnummer aus package.json, ihrer einzigen Stelle (ADR 0057); das Menü zeigt sie.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { type Plugin, defineConfig } from 'vite';
@@ -48,12 +52,33 @@ function dateigroessen(): Plugin {
   };
 }
 
-const ENTWICKLERTEILE = ['src/lib/demo.ts', 'src/lib/grafikprobe.ts', 'src/seiten/Minispiele.svelte', 'src/buehne/Editor.svelte'].map(pfad);
+const ENTWICKLERTEILE = ['src/lib/demo.ts', 'src/lib/grafikprobe.ts', 'src/seiten/Minispiele.svelte', 'src/buehne/Editor.svelte',
+  'src/fenster/SpielstaendeFenster.svelte', 'src/lib/spielstaende.ts'].map(pfad);
+
+function manifestOhneHerkunft(): Plugin {
+  const manifest = pfad('src/raeume/bilder/manifest.json');
+  return {
+    name: 'drachen-manifest-ohne-herkunft',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (id.split('?')[0] !== manifest) return null;
+      return { code: JSON.stringify(JSON.parse(code), (schluessel, wert: unknown) => (schluessel === 'quelle' || schluessel === 'hinweis' ? undefined : wert)), map: null };
+    },
+  };
+}
 
 function ohneEntwicklerhilfen(): Plugin {
+  let ausgabe = '';
   return {
     name: 'drachen-ohne-entwicklerhilfen',
     apply: (_, { command, mode }) => command === 'build' && mode === 'release',
+    configResolved(config) {
+      ausgabe = resolve(config.root, config.build.outDir);
+    },
+    writeBundle() {
+      rmSync(join(ausgabe, 'spielstaende'), { recursive: true, force: true });
+    },
     buildStart() {
       const fehlt = ENTWICKLERTEILE.filter((d) => !existsSync(d));
       if (fehlt.length > 0) this.error(`Umbenannt? Diese Entwicklerteile gibt es nicht mehr: ${fehlt.join(', ')}`);
@@ -70,7 +95,7 @@ export default defineConfig({
   root: pfad('.'),
   base: './',
   define: { 'import.meta.env.VITE_SPIELVERSION': JSON.stringify(version) },
-  plugins: [svelte(), dateigroessen(), ohneEntwicklerhilfen()],
+  plugins: [svelte(), manifestOhneHerkunft(), dateigroessen(), ohneEntwicklerhilfen()],
   build: {
     outDir: pfad('dist'),
     emptyOutDir: true,

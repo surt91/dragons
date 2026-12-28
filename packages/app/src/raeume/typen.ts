@@ -49,6 +49,7 @@ export interface BildEintrag {
   readonly schattenVersatz?: readonly [number, number];
   /** Platzhalter-Skizze: wird ersetzt, sobald ein echtes Bild unter demselben Schlüssel liegt. */
   readonly platzhalter?: boolean;
+  /** Nur für die Bildpipeline: `quelle` und `hinweis` fehlen im Build (`manifestOhneHerkunft`, vite.config.ts). */
   readonly quelle?: string;
   readonly hinweis?: string;
 }

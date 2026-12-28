@@ -1,6 +1,6 @@
 /**
  * Entwicklerhilfen: Vorführstände (`?demo=`), Entwicklerseite (`#/minispiele`), Editor der Bühne (`?editor`), Grafikprobe
- * (`?grafikprobe`) und Testmodus der Minispiele (`test=`). Nur die veröffentlichte Fassung
+ * (`?grafikprobe`), vorbereitete Spielstände (Menü → Spielstand) und Testmodus der Minispiele (`test=`). Nur die veröffentlichte Fassung
  * (`npm run -w packages/app build:release`, Vite-Modus `release`) hat sie nicht. Der gewöhnliche Produktionsbuild behält
  * sie, weil Browser-Prüfungen, Aufnahmen und Leistungsmessung gegen ihn laufen.
  *
@@ -12,6 +12,7 @@ export const entwicklerteile = import.meta.env.MODE === 'release' ? null : {
   grafikprobe: () => import('./grafikprobe.ts'),
   minispiele: () => import('../seiten/Minispiele.svelte'),
   editor: () => import('../buehne/Editor.svelte'),
+  spielstaende: () => import('../fenster/SpielstaendeFenster.svelte'),
 };
 
 /** Für Hilfen ohne eigenen nachgeladenen Teil. */

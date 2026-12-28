@@ -23,8 +23,8 @@
   "flicken": [],
   "ausgebessert": {
     "werkzeug": "werkzeuge/raeume/ausbessern.py",
-    "vorlage_revision": "23527f27",
-    "geliefert": "2026-12-27",
+    "vorlage_revision": "4ccf690a",
+    "geliefert": "2026-12-28",
     "stellen": [
       {
         "stelle": "karte",
@@ -113,6 +113,39 @@
           ]
         },
         "saum": 6.3
+      },
+      {
+        "stelle": "karte-rose",
+        "seed": null,
+        "modell": null,
+        "verfahren": "kompassrose",
+        "ausschnitt": [
+          904,
+          592,
+          1200,
+          896
+        ],
+        "umriss": [
+          [
+            [
+              1018,
+              600
+            ],
+            [
+              1200,
+              600
+            ],
+            [
+              1200,
+              885
+            ],
+            [
+              1018,
+              885
+            ]
+          ]
+        ],
+        "saum": 0.2
       }
     ]
   },

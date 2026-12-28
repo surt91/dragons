@@ -112,5 +112,10 @@
     },
     "massstab_ist": 0.92
   },
-  "geliefert": "2026-11-13 23:06"
+  "geliefert": "2026-11-13 23:06",
+  "gesaeubert": {
+    "werkzeug": "werkzeuge/raeume/flammen_saeubern.py",
+    "vorlage_revision": "4ccf690a",
+    "datum": "2026-12-28"
+  }
 }

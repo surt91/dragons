@@ -46,20 +46,21 @@ VORHER = "23527f27"
 #: fallen weg, das Bild daneben wird auf `DEHNBAND` Pixeln sanft bis an den Rand gedehnt (`rand_dehnen`).
 RAENDER: dict[str, dict[str, int]] = {
     **{f"kontor/kontor-{j}": {"rechts": 9, "unten": 4} for j in (1, 2, 3)},
-    "labor/labor-1": {"unten": 5}, "labor/labor-2": {"links": 5, "rechts": 8, "unten": 7},
-    "labor/labor-3": {"links": 6, "rechts": 17, "unten": 7}, "labor/werkecke-2": {"unten": 5},
     "haendlerhof/haendlerhof": {"links": 8}, "stall/stall-3": {"unten": 7}, "box/box-wiese": {"unten": 9},
     **{f"stadt/stadt{j}": {"unten": 9} for j in ("", "-herbst", "-winter")},
 }
 DEHNBAND = 130
 #: Zweiter Durchgang (alle Räume): geht vom Stand nach dem ersten aus, dessen Stellen dort `enthalten` sind
 ZWEITER_DURCHGANG = {*RAENDER, *(f"hof/hof-{j}" for j in ("fruehling", "sommer", "herbst", "winter")),
-                     *(f"trophaeenzimmer/{b}" for b in ("vitrine-1", "vitrine-3", "ehrenhalle-3")), "ausfluege/glocke-sichtung-ruhe", "ausfluege/glocke-mittag-ruhe"}
-#: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht
+                     *(f"trophaeenzimmer/{b}" for b in ("vitrine-1", "vitrine-3", "ehrenhalle-3")), "ausfluege/glocke-sichtung-ruhe", "ausfluege/glocke-mittag-ruhe",
+                     "kontor/karte", "labor/labor-1"}
+#: Seither neu gelieferte Bilder: Stand, von dem ihre Ausbesserung ausgeht. Das Labor kommt seit 2026-12-28 aus werkecke.py, das auf den hier
+#: gedehnten Rändern aufsetzt.
 NEU_GEMALT: dict[str, str] = {**dict.fromkeys(sorted(ZWEITER_DURCHGANG), "a2d246a2"),
                               # schon mit geschlossenen Nähten: nach naehte.py wieder liefern
                               **{f"trophaeenzimmer/{b}": "3d8b8e4e" for b in ("eingang-1", "eingang-2", "vitrine-2", "waechtertuer-1", "waechtertuer-2")},
-                              "trophaeenzimmer/eingang-3": "d22344f7", "trophaeenzimmer/waechtertuer-3": "d46836b9"}
+                              "trophaeenzimmer/eingang-3": "d22344f7", "trophaeenzimmer/waechtertuer-3": "d46836b9",
+                              "kontor/karte": "4ccf690a", "labor/labor-1": "6ded1d4c"}
 GUETE = {1: 85, 2: 80}      # wie nachbessern.py
 
 Punkt = tuple[float, float]
@@ -597,6 +598,57 @@ def _balken(ref: Image.Image) -> Image.Image:
     return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
 
 
+# Kontorkarte: Die Kompassrose lief rechts aus dem Bild, am Rand stand außerdem ein Splitter eines dritten Boots. Die Rose ist
+# spiegelgleich, also ergänzt ihre linke Hälfte das fehlende Stück; etwas kleiner rückt sie ganz ins Bild. Der Grund darunter läuft weich aus
+# der Umgebung zu, die Papierkörnung kommt vom Wasser daneben.
+_ROSE_KASTEN: Kasten = (904, 592, 1200, 896)
+_ROSE = (2270.4, 1517.6)        # Mitte im Bild (2×), gemessen am kleinsten Unterschied zum Spiegelbild
+_ROSE_NEU, _ROSE_MASS = (2205.0, 1517.6), 0.88
+
+
+def _kompassrose(ref: Image.Image) -> Image.Image:
+    a = np.asarray(ref, np.float32)
+    h, b = a.shape[:2]
+    mx, my = _ROSE[0] - 2 * _ROSE_KASTEN[0], _ROSE[1] - 2 * _ROSE_KASTEN[1]
+    nx, ny = _ROSE_NEU[0] - 2 * _ROSE_KASTEN[0], _ROSE_NEU[1] - 2 * _ROSE_KASTEN[1]
+    ys, xs = np.mgrid[0:h, 0:b].astype(np.float32)
+
+    def spitzen(x: np.ndarray, y: np.ndarray, zugabe: float) -> np.ndarray:
+        """Umriss der Nadelspitzen und der Lilie um (0, 0)."""
+        x = np.abs(x)
+        return (((x < 6 + zugabe) & (y > 0) & (y < 197 + zugabe)) | ((np.abs(y) < 6 + zugabe) & (x < 191 + zugabe))
+                | ((x < 34 + zugabe) & (y < -184) & (y > -218 - zugabe)) | ((x < 13 + zugabe) & (y < 0) & (y > -270 - zugabe)))
+
+    # Grund ohne Rose und ohne Bootssplitter: nahe Farben zuerst, dann immer weitere
+    weg = (np.hypot(xs - mx, ys - my) < 185) | spitzen(xs - mx, ys - my, 7) | ((xs > 2344 - 2 * _ROSE_KASTEN[0]) & (ys > 1212 - 2 * _ROSE_KASTEN[1]) & (ys < 1262 - 2 * _ROSE_KASTEN[1]))
+    da = (~weg).astype(np.float32)[..., None]
+    grund, rest = np.zeros_like(a), np.ones((h, b, 1), np.float32)
+    for s in (6, 14, 30, 60, 120):
+        g = ndimage.gaussian_filter(da, (s, s, 0), mode="nearest")
+        teil = np.clip(g / 0.25, 0, 1) * rest
+        grund += teil * ndimage.gaussian_filter(a * da, (s, s, 0), mode="nearest") / np.maximum(g, 1e-4)
+        rest -= teil
+    grund = ndimage.gaussian_filter(grund / np.maximum(1 - rest, 1e-4), (5, 5, 0), mode="nearest")
+    probe = a[240:370, 190:240]                      # freies Wasser neben der Rose
+    korn = (probe - ndimage.gaussian_filter(probe, (6, 6, 0), mode="mirror")).clip(-14, 14)
+    korn = np.pad(korn, ((0, h - korn.shape[0]), (0, b - korn.shape[1]), (0, 0)), mode="symmetric")
+    aus = a * da + (grund + korn) * (1 - da)
+
+    # Rose aus der linken Hälfte und dem vorhandenen Teil der rechten, verkleinert an den neuen Platz
+    qx, qy = (xs - nx) / _ROSE_MASS, (ys - ny) / _ROSE_MASS
+    rand = b - 6 - mx
+    gespiegelt = np.clip((qx - rand + 8) / 8, 0, 1)[..., None]
+    hole = lambda x: np.stack([ndimage.map_coordinates(a[..., k], (my + qy, mx + x), order=3, mode="nearest") for k in range(3)], -1)  # noqa: E731
+    rose = hole(qx) * (1 - gespiegelt) + hole(-qx) * gespiegelt
+    scheibe = np.clip((177.5 - np.hypot(qx, qy)) / 1.5, 0, 1)[..., None]
+    # Spitzen und Lilie außerhalb der Scheibe: nur ihre Tusche, auf den neuen Grund gelegt
+    hell = ndimage.gaussian_filter(ndimage.maximum_filter(rose, (9, 9, 1)), (4, 4, 0))
+    tusche = np.where(spitzen(qx, qy, 3)[..., None], np.clip(rose / np.maximum(hell, 1), 0, 1), 1)
+    tusche = np.where(tusche > 0.9, 1, tusche)
+    aus = aus * tusche * (1 - scheibe) + rose * scheibe
+    return Image.fromarray(aus.clip(0, 255).round().astype(np.uint8))
+
+
 # Ausflug „Glocke“: Wo der Skelettdrache aus dem Himmel genommen wurde, blieb ein verwischter Fleck. Darüber kommt der Himmel links daneben,
 # gespiegelt und dabei gestreckt und gekippt, damit man die Wolken nicht paarweise sieht; der Ton folgt der Umgebung (`tonfeld`).
 _RUINEN_KASTEN: Kasten = (600, 0, 1440, 336)
@@ -745,7 +797,10 @@ STELLEN: dict[str, Stelle] = {
                                         ((474, 180), (680, 180), (680, 205), (520, 330), (494, 330), (482, 276), (472, 200)),
                                         ((421, 507), (526, 441), (700, 441), (700, 640), (420, 640)))),
     "karte": Stelle("kontor/karte", (280, 0, 904, 400), (((326, 20), (450, 20), (420, 120), (376, 175), (376, 236), (352, 220), (326, 160)),
-                                                         ((770, 20), (868, 20), (868, 262), (800, 262), (790, 180), (740, 90))), _KARTE, weich=6, seed=4),
+                                                         ((770, 20), (868, 20), (868, 262), (800, 262), (790, 180), (740, 90))), _KARTE, weich=6, seed=4,
+                    enthalten=True),
+    "karte-rose": Stelle("kontor/karte", _ROSE_KASTEN, (((1018, 600), (1200, 600), (1200, 885), (1018, 885)),), None, seed=0, weich=2,
+                         vorarbeit=_kompassrose),
     "wandkarte-1": replace(_wandkarte(1, 600, 672, 775, 5), enthalten=True),
     "wandkarte-2": replace(_wandkarte(2, 616, 686, 784, 1), enthalten=True),
     "wandkarte-3": replace(_wandkarte(3, 592, 666, 776, 5), enthalten=True),

@@ -30,5 +30,10 @@
     "kante": 320,
     "guete": 82,
     "alpha": 90
+  },
+  "gesaeubert": {
+    "werkzeug": "werkzeuge/raeume/flammen_saeubern.py",
+    "vorlage_revision": "4ccf690a",
+    "datum": "2026-12-28"
   }
 }

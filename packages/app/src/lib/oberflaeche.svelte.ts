@@ -7,7 +7,7 @@ import {
   type Ausfuehrung, type Brief, type Halt, type RivaleId, type RivalenErstbegegnung, laufenderAusflug, offenerSelbstStart, preiseAmFesttag,
   pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus, werteTurnierRundeAus,
 } from '@drachen/kern';
-import { type Aktion, type FensterAuftrag, type RaumId, type SteckbriefReiter, danebenSchliesst, fensterSchluessel, haeltAuf, wegklickbar } from './fenster.ts';
+import { type Aktion, type FensterAuftrag, type RaumId, type SteckbriefReiter, bleibtVerdecktStehen, danebenSchliesst, fensterSchluessel, haeltAuf, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
 import { type Blaetterrichtung, blaetterziele } from './blaettern.ts';
 import { navigation, raumDerRoute } from './navigation.svelte.ts';
@@ -134,11 +134,12 @@ class Oberflaeche {
   }
 
   /**
-   * Fenster, die aufgebaut sind: das oberste und darunter jene, deren Eingaben oder Folgen sonst verloren gingen (etwa die
-   * Gründung unter dem Handbuch). Ein Minispiel gehört nicht dazu: Es soll nicht verdeckt beginnen oder weiterlaufen.
+   * Fenster, die aufgebaut sind: das oberste und darunter jene, die der Spieler schon gesehen hat (sie haben ihren
+   * Schließweg angemeldet). So steht nach einem Abstecher ins Handbuch oder zum Steckbrief alles da wie vorher. Ein
+   * Fenster, das noch nicht an der Reihe war, wartet; Ausnahmen: `bleibtVerdecktStehen`.
    */
   get aufgebaut(): readonly FensterAuftrag[] {
-    return this.fenster.filter((f) => f === this.oben || (wegklickbar(f) && (haeltAuf(f) !== null || this.entwurfVon(f) !== undefined)));
+    return this.fenster.filter((f) => f === this.oben || (bleibtVerdecktStehen(f) && this.schliesswege.some((w) => w.schluessel === fensterSchluessel(f))));
   }
 
   /**

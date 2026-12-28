@@ -59,7 +59,9 @@
 
   // Die Frage „Entwurf verwerfen?“ gehört dem obersten Fenster; der Fokus liegt auf dem ungefährlichen Knopf und kehrt danach zurück
   const eigener = oberflaeche.oben ? fensterSchluessel(oberflaeche.oben) : null;
-  const frage = $derived(oberflaeche.oben && fensterSchluessel(oberflaeche.oben) === eigener ? oberflaeche.verwerfenFrage : null);
+  /** Liegt dieses Fenster oben? Darunter steht es verborgen weiter (`oberflaeche.aufgebaut`). */
+  const liegtOben = $derived(oberflaeche.oben !== undefined && fensterSchluessel(oberflaeche.oben) === eigener);
+  const frage = $derived(liegtOben ? oberflaeche.verwerfenFrage : null);
   const gefragt = $derived(frage !== null);
   let fensterEl = $state<HTMLElement | null>(null);
   let sicherer = $state<HTMLButtonElement | null>(null);
@@ -75,11 +77,11 @@
     };
   });
 
-  // Vorlesen beim Öffnen und sobald etwas Neues dasteht (vorleser.ts, ADR 0059)
+  // Vorlesen beim Öffnen und sobald etwas Neues dasteht (vorleser.ts, ADR 0059); ein Fenster darüber bricht es ab
   const oeffnung: object = oberflaeche.oben ?? {};
   const zuLesen = $derived(aufnahmen.join(' '));
   $effect(() => {
-    if (zuLesen === '') return;
+    if (zuLesen === '' || !liegtOben) return;
     if (einstellungen.stimmen) return vorleser.lies(zuLesen.split(' '), oeffnung);
     vorleser.vergiss(oeffnung);
   });

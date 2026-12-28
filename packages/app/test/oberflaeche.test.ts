@@ -6,6 +6,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bereiteStartVor, festtagInWoche, neuesSpiel, veranstaltungFuer } from '@drachen/kern';
 import { Browserverlauf } from './browserverlauf.ts';
+import type { FensterAuftrag } from '../src/lib/fenster.ts';
 import { kapitaelchenErlaubt, kapKlasse } from '../src/lib/komponenten/kapitaelchen.ts';
 
 const roh = (q: Record<string, string>): [string, string][] => Object.entries(q).map(([p, t]) => [p.replace('../src/', ''), t]);
@@ -334,12 +335,15 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     ab();
   });
 
-  it('unter einem anderen Fenster bleibt nur aufgebaut, was sonst Eingaben oder Folgen verlöre', () => {
-    oberflaeche.oeffne({ art: 'post' });
-    oberflaeche.oeffne({ art: 'gruenden' });
-    oberflaeche.oeffne({ art: 'minispiel', startId: 'S1' });
-    oberflaeche.oeffne({ art: 'handbuch' });
-    expect(oberflaeche.aufgebaut.map((f) => f.art)).toEqual(['gruenden', 'handbuch']);
+  it('unter einem anderen Fenster bleibt stehen, was der Spieler schon gesehen hat, aber kein Minispiel', () => {
+    const gezeigt = (f: FensterAuftrag): (() => void) => { oberflaeche.oeffne(f); return oberflaeche.meldeSchliessweg(() => oberflaeche.schliesse()); };
+    const ab = [
+      gezeigt({ art: 'post' }), gezeigt({ art: 'uebungslauf', drachenId: 'D1', ziel: { disziplin: 'schau' } }), gezeigt({ art: 'minispiel', startId: 'S1' }),
+    ];
+    oberflaeche.oeffne({ art: 'halt' }); // im selben Zug verdeckt, nie gezeigt
+    oberflaeche.oeffne({ art: 'jahreszeit' });
+    expect(oberflaeche.aufgebaut.map((f) => f.art)).toEqual(['post', 'jahreszeit']);
+    for (const weg of ab) weg();
   });
 
   it('Tasten, Leiste und Tutorial-Karte gehen den Weg des Spielers', () => {

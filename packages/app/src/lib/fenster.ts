@@ -229,6 +229,14 @@ export function wegklickbar(f: FensterAuftrag): boolean {
   return WEGKLICKBAR[f.art] !== false;
 }
 
+/**
+ * Bleibt das Fenster unter einem anderen aufgebaut stehen, mit Auswahl, Reiter und Bildlauf? Nicht, wenn darin ein
+ * Minispiel läuft: Es soll nicht verdeckt weiterlaufen.
+ */
+export function bleibtVerdecktStehen(f: FensterAuftrag): boolean {
+  return wegklickbar(f) && f.art !== 'uebungslauf';
+}
+
 /** Schließt auch ein Klick neben das Fenster? Sonst nur Esc und seine eigenen Knöpfe. */
 export function danebenSchliesst(f: FensterAuftrag): boolean {
   return WEGKLICKBAR[f.art] === true;

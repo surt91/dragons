@@ -162,7 +162,7 @@
   </div>
   {#snippet fuss()}
     <Aktionsknopf {grund} onclick={verpaaren}><Piktogramm name="herz" /> Verpaaren</Aktionsknopf>
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', ...(mutterId ? { mutter: mutterId } : {}) })}>Paarungsbuch</button>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', ...(mutterId ? { mutter: mutterId } : {}), ...(ruede ? { vater: ruede } : {}) })}>Paarungsbuch</button>
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>

@@ -1,8 +1,9 @@
 <!--
-  Fensterschicht über der abgedunkelten Bühne: zeigt das oberste Fenster des Stapels. Fenster darunter sind abgebaut,
-  außer ihre Eingaben gingen dabei verloren (`oberflaeche.aufgebaut`): Sie bleiben verborgen stehen. Esc (App), ein Klick neben das Fenster und das Schließkreuz (Fenster.svelte) gehen denselben Weg, `oberflaeche.schliesseOberstes`: Es
-  gilt die Schließen-Logik, die das Fenster angemeldet hat. Welche Fenster ein Klick daneben bzw. auch Esc nicht
-  schließt, steht in `WEGKLICKBAR` (lib/fenster.ts). Beim Öffnen wandert der Fokus auf den Fenstertitel, beim Schließen zurück.
+  Fensterschicht über der abgedunkelten Bühne: zeigt das oberste Fenster des Stapels. Fenster darunter bleiben
+  verborgen stehen (`oberflaeche.aufgebaut`) und behalten Auswahl, Reiter und Bildlauf. Esc (App), ein Klick neben das Fenster
+  und das Schließkreuz (Fenster.svelte) gehen denselben Weg, `oberflaeche.schliesseOberstes`: Es gilt die Schließen-Logik, die das Fenster angemeldet hat. Welche Fenster ein Klick daneben bzw. auch Esc nicht
+  schließt, steht in `WEGKLICKBAR` (lib/fenster.ts). Beim Öffnen wandert der Fokus auf den Fenstertitel, beim Schließen zurück,
+  im Fenster darunter auf das Element, von dem es wegging.
   Füllt ein laufendes Minispiel den Bildschirm (`oberflaeche.buehneFuellt`), liegt die Schicht auch über der Leiste.
   Welche Komponente zu welcher Fensterart gehört, steht in fensterarten.ts.
 -->
@@ -19,8 +20,13 @@
 
   // Blättert ein Fenster weiter, baut es sich neu auf. Vorher gemerkt, welcher Knopf dabei den Fokus behält (`data-fokus-bleibt`)
   let bleibt: string | undefined;
+  /** Wo der Fokus im Fenster lag, als sich ein anderes darüberlegte. */
+  const verlassen = new WeakMap<HTMLElement, HTMLElement>();
   $effect.pre(() => {
     void f;
+    const aktiv = document.activeElement;
+    const schicht = aktiv?.closest<HTMLElement>('[data-fensterschicht]');
+    if (schicht && aktiv instanceof HTMLElement) verlassen.set(schicht, aktiv);
     bleibt = document.activeElement instanceof HTMLElement ? document.activeElement.dataset['fokusBleibt'] : undefined;
   });
 
@@ -32,7 +38,8 @@
       void tick().then(() => {
         const schicht = schichten[schluessel];
         const behalten = bleibt !== undefined ? schicht?.querySelector<HTMLElement>(`[data-fokus-bleibt="${bleibt}"]`) : null;
-        (behalten ?? schicht?.querySelector<HTMLElement>('[autofocus]') ?? schicht?.querySelector<HTMLElement>('[data-fenstertitel]'))?.focus({ preventScroll: true });
+        const zuletzt = schicht && verlassen.get(schicht);
+        (behalten ?? (zuletzt && schicht.contains(zuletzt) ? zuletzt : null) ?? schicht?.querySelector<HTMLElement>('[autofocus]') ?? schicht?.querySelector<HTMLElement>('[data-fenstertitel]'))?.focus({ preventScroll: true });
       });
     } else if (vorherFokus) {
       const ziel = vorherFokus;

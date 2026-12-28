@@ -51,7 +51,9 @@
     reiter = start;
   });
   $effect(() => {
-    oberflaeche.steckbriefReiter = reiter;
+    // Mehrere Steckbriefe können übereinander liegen; es zählt die Seite des obersten
+    const oben = oberflaeche.oben;
+    if (oben?.art === 'steckbrief' && oben.drachenId === drachenId) oberflaeche.steckbriefReiter = reiter;
   });
 
   const s = $derived(spiel.stand);

@@ -9,6 +9,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p packages/kern && tsc -p packages/darstellung && npm run -w packages/app check && tsc -p packages/app/pruefung",
+    "abenteuer:wege": "node werkzeuge/abenteuer/schreiben.ts wege",
+    "abenteuer:drehbuch": "node werkzeuge/abenteuer/schreiben.ts drehbuch",
     "pruefen:browser": "playwright test -c packages/app/playwright.config.ts",
     "pruefen:firefox": "BROWSER=firefox playwright test -c packages/app/playwright.config.ts"
   },

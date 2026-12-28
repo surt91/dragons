@@ -21,6 +21,10 @@ Regeln: [`AGENTS.md`](AGENTS.md). Jeder Unterordner hat eine eigene README mit s
 
 `werkzeuge/stimmen/stimmen.sh <auftrag.json> <zielordner>` entwirft Stimmen und spricht Texte mit Qwen3-TTS auf dem Rechenserver, ohne die Bilderzeugung zu stören. Verfahren und Fallen: [`stimmen/README.md`](stimmen/README.md), Ablauf: Skill `sprachaufnahmen`.
 
+## Abenteuer im Überblick (`abenteuer/`)
+
+`npm run abenteuer:wege` zeichnet das Diagramm der Abenteuer neu, `npm run abenteuer:drehbuch` schreibt alle Szenen zum Durchlesen. Verfahren: [`abenteuer/README.md`](abenteuer/README.md).
+
 ## Leistung messen (`leistung/`)
 
 `node werkzeuge/leistung/messen.mjs` fährt feste Szenen im Browser (CPU-Profil, Spur, Grafikspeicher, Netz), das Bundle und mit `--nur kern` die langsamsten Tests und die Langzeit-Probe unter `--cpu-prof`; Kennzahlen als JSON und Tabelle in `werkzeuge/leistung/ergebnis/`. Verfahren, Vorher/Nachher und Fallen: [`leistung/README.md`](leistung/README.md).

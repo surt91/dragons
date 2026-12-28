@@ -253,7 +253,7 @@ export const KATALOG = {
   // ------------------------------------------------------------ Gestüt und Geld
   gold: e('gestuet', 'Gold', 'Dein Geld liegt in der Truhe. Futter, Unterhalt und Personal kosten jede Woche.'),
   futterplan: e('gestuet', 'Futterplan', 'Legt fest, was ein Drache frisst. Jede Lebensphase hat einen Standardplan. Wer trainiert, braucht mehr Eiweiß und Fett.', ['versorgung']),
-  versorgung: e('gestuet', 'Versorgung', 'Wie gut das Futter den Bedarf deckt. Mangel im Wachstum kostet dauerhaft Größe.'),
+  versorgung: e('gestuet', 'Versorgung', 'Sie zählt Protein, Fett und Mineralien; Mangel im Wachstum kostet dauerhaft Größe. Fehlen Pigmente, glänzen die Schuppen weniger. Fehlt Elementarstoff, bleibt der Odem schwächer.'),
   ausbau: e('gestuet', 'Ausbau', 'Größere Gebäude haben mehr Boxen, Nester oder Stellplätze. Jede Stufe kostet Gold. Den Bauplan zeigt das Schild oben im Raum oder der Bautisch im Kontor.'),
   trophaeenzimmer: e('gestuet', 'Trophäenzimmer', 'Hier steht alles, was dein Gestüt gewonnen und gefunden hat. Klicke auf ein Stück für seine Geschichte oder nutze „Umräumen“ für neue Plätze. Mit jedem Ausbau des Kontors wird der Raum größer.', ['pokalschrank', 'vitrine', 'ehrenplatz', 'wandplatz', 'erinnerungswand']),
   pokalschrank: e('gestuet', 'Pokalschrank', 'Hier stellst du deine Trophäen auf. Das oberste Fach ist doppelt so hoch: Nur dort stehen große Stücke, auf zwei Plätzen. Räumst du nicht selbst ein, stehen dort und auf den Ehrenplätzen die wertvollsten.', ['grosseTrophaee', 'ehrenplatz', 'wandplatz']),

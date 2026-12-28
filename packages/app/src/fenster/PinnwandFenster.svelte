@@ -101,6 +101,11 @@
   .pinnwand-zeile:hover,
   .pinnwand-zeile:focus-visible {
     border-left-color: var(--rote-tinte);
+    background-image: linear-gradient(var(--wasch), var(--wasch));
+  }
+  .pinnwand-zeile:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
   .pinnwand-zeile.form-ausschnitt {
     border-left-style: double;

@@ -26,4 +26,4 @@
   const hybrid = $derived(hybridVon(artanteile) !== null);
 </script>
 
-<span data-art>{#if fett}<strong>{name}</strong>{:else}{name}{/if}{#if art && (selten || artInfo)}<Info von={ART_INFO[art]} />{:else if mischung}<Info von={hybrid ? 'hybrid' : 'mischling'} />{/if}{#if mischung}<span class="leise"> · {mischung}</span>{/if}{#if selten} <span class="abzeichen" data-selten>selten<Info von="selteneArt" /></span>{/if}</span>
+<span data-art>{#if fett}<strong>{name}</strong>{:else}{name}{/if}{#if art && (selten || artInfo)}<Info von={ART_INFO[art]} />{:else if mischung}<Info von={hybrid ? 'hybrid' : 'mischling'} />{/if}{#if mischung}<span class="leise">{` · ${mischung}`}</span>{/if}{#if selten} <span class="abzeichen" data-selten>selten<Info von="selteneArt" /></span>{/if}</span>

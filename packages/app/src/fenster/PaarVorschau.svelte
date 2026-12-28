@@ -1,5 +1,5 @@
 <!--
-  Verpaarungsvorschau eines Paares (Paarungsbuch, Deckkatalog): Verwandtschaft der Arten, Chance auf ein Gelege,
+  Verpaarungsvorschau eines Paares (Paarungsbuch, Deckkatalog): Nähe der Arten, Chance auf ein Gelege,
   Eier je Gelege, Inzucht der Jungen (in Zahl und Wort), Partner und Deckgebühr – aus `verpaarungsvorschau`; dazu die
   Art des Nachwuchses (Hybridname und Mischung, `ArtAngabe`), wenn er zu einer anderen Art gehört als die Mutter.
 -->
@@ -19,7 +19,7 @@
 </script>
 
 <dl class="vorschau">
-  <div><dt>Verwandtschaft<Info von="kreuzbarkeit" /></dt><dd>{KREUZUNG[vorschau.kreuzbarkeit.stufe] ?? vorschau.kreuzbarkeit.stufe}{vorschau.kreuzbarkeit.elementGegensatz ? ', gegensätzliche Elemente' : ''}</dd></div>
+  <div><dt>Arten<Info von="kreuzbarkeit" /></dt><dd>{KREUZUNG[vorschau.kreuzbarkeit.stufe] ?? vorschau.kreuzbarkeit.stufe}{vorschau.kreuzbarkeit.elementGegensatz ? ', gegensätzliche Elemente' : ''}</dd></div>
   <div><dt>Chance auf ein Gelege</dt><dd>{formatAnteil(vorschau.gelegeChance)}</dd></div>
   <div><dt>Eier je Gelege</dt><dd>{vorschau.eier.min === vorschau.eier.max ? vorschau.eier.min : `${vorschau.eier.min}–${vorschau.eier.max}`}</dd></div>
   <div class:warnung={iz.stufe === 'hoch' || iz.stufe === 'sehrHoch'}><dt>Inzucht der Jungen<Info von="inzucht" /></dt><dd>{formatAnteil(vorschau.inzucht)}, {iz.text}</dd></div>

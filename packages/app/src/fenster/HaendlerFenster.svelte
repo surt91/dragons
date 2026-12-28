@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import {
-    MARKT, angebotsInfo, belegteBoxen, kapazitaet, kaufeDrache, pruefeKauf, pruefeVerkauf, stallDrachen,
+    MARKT, angebotsInfo, belegteBoxen, kapazitaet, kaufeDrache, lebensphase, pruefeKauf, pruefeVerkauf, stallDrachen,
     standardArtVon, verkaufeDrache, verkaufspreis, verkaufsRuf,
     wunschzielStand,
   } from '@drachen/kern';
@@ -68,7 +68,9 @@
       {#each eigene as d (d.id)}
         <li class="angebot">
           <DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" groesse="mini" grund="keiner" />
-          <span><strong>{kurzname(d)}</strong></span>
+          <span><strong>{kurzname(d)}</strong><br />
+            <span class="klein"><ArtAngabe artanteile={d.artanteile} /> · {geschlechtZeichen(d.geschlecht)} {geschlechtText(d.geschlecht)} · {phaseName(lebensphase(d, s.woche))}, {alterText(s.woche - d.geschluepft)}</span>
+          </span>
           <span class="preis"><strong>{formatGold(verkaufspreis(s, d.id))}</strong>
             {#if verkaufFragen === d.id}
               <span class="reihe">

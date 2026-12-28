@@ -14,12 +14,13 @@ Quer hat ein Smartphone genug Breite, aber nur 330 bis 410 px Höhe. Leiste, Fen
 2. **Was übereinander lag, liegt nebeneinander.** Die Leiste wird zu zwei Spalten: links die Orte, rechts Stand und „Weiter“. Dazwischen hat die Bühne die volle Höhe.
 3. **Fenster decken Bühne und Orte ab**, die rechte Spalte bleibt frei. Kopf und Fuß sind je eine Zeile. Fußknöpfe, die nur schließen (`wie-kreuz`), entfallen: Das Kreuz tut dasselbe.
 4. **Minispiele:** Die Steuerung steht rechts neben dem Bild unter dem Daumen. Zu zweit hat jeder sein Steuerkreuz auf seiner Seite. „Aufgeben“ liegt nur noch im Kreuz, Pause und Spickzettel zeigen nur ihr Zeichen (der Name bleibt für Vorleser).
-5. **Schrift im gezeichneten Bild:** Kleine Schilder wachsen auf dem Telefon mit (`lesbareGroesse`, `minispiele/schrift.ts`).
-6. **Eine Abfrage:** `(hover: none) and (pointer: coarse) and (max-height: 500px)`. Gemeinsames steht in `stil/telefon.css`, was nur ein Fenster oder Spiel betrifft, am Ende seiner Stile. Für Maus und Tablet ändert sich nichts.
-7. **Vom Startbildschirm** startet das Spiel ohne Adressleiste und quer (`public/app.webmanifest`). iPhones beachten die Lage nicht.
+5. **Steuerknüppel unter dem Finger** (Auftraggeber 2026-12-28), auch auf Tablets: Wer im Rennen oder im K.-o.-Kampf den Finger ins Bild legt, bekommt dort einen durchscheinenden Umriss. Es zählt, wie weit der Finger geschoben wird, nicht wo er liegt; so verdeckt er wenig. Im Rennen steigt und sinkt der Drache damit stufenlos, im Kampf gibt jede der vier Richtungen einmal ihr Kommando, zu zweit jeder in seiner Bildhälfte. Vor dem Start steht der Umriss blass in der Ecke. Die Knöpfe bleiben. Die Maus zieht im Rennen weiter auf die Höhe des Zeigers.
+6. **Schrift im gezeichneten Bild:** Kleine Schilder wachsen auf dem Telefon mit (`lesbareGroesse`, `minispiele/schrift.ts`).
+7. **Eine Abfrage:** `(hover: none) and (pointer: coarse) and (max-height: 500px)`. Gemeinsames steht in `stil/telefon.css`, was nur ein Fenster oder Spiel betrifft, am Ende seiner Stile. Für die Maus ändert sich nichts, für Tablets nur der Steuerknüppel.
+8. **Vom Startbildschirm** startet das Spiel ohne Adressleiste und quer (`public/app.webmanifest`). iPhones beachten die Lage nicht.
 
 ## Folgen
 
-- Tests: `pruefung/oberflaeche-telefon.pw.ts` (Leiste in vier Größen, Fenster jeder Bauart, jedes Minispiel mit Leinwand, Lehrjahr, Manifest).
+- Tests: `pruefung/oberflaeche-telefon.pw.ts` (Leiste in vier Größen, Fenster jeder Bauart, jedes Minispiel mit Leinwand, Steuerknüppel, Lehrjahr, Manifest).
 - Ein neues Fenster braucht einen Blick bei 667 × 331. Ein Fußknopf, der nur schließt, bekommt `wie-kreuz`.
 - Angesehen wurden alle Fensterarten bei 667 × 331, nur in Chromium. Was ein echtes Gerät zeigen muss, steht in den [Beobachtungen](../beobachtungen/oberflaeche-und-texte.md#smartphone).

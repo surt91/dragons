@@ -22,6 +22,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { type InfoSchluessel, genZusatz } from '../lib/katalog.ts';
+  import { aufTelefon } from '../lib/geraet.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { gelegeVon, ohneZuchtzieleText, schaleText } from '../lib/zucht.ts';
@@ -44,7 +45,8 @@
   let nurUnterschiede = $state(anfang.length > 1);
 
   /** Höhe des Eibilds (px): oben groß, im stehenden Kopf klein. */
-  const BILD = mehrere ? 104 : 140;
+  /** Smartphone quer: Das Bild steht neben Name und Knöpfen, der Kopf wird niedriger (ADR 0066). */
+  const BILD = aufTelefon() ? 76 : mehrere ? 104 : 140;
   const BILD_KLEIN = 44;
   let kopf = $state<HTMLElement | null>(null);
   // Tastatur und Bild-ab: Nichts, was angesprungen wird, soll unter dem stehenden Kopf liegen
@@ -247,7 +249,7 @@
     {#if mehrere}
       <label class="schalter klein kopfzeile"><input type="checkbox" bind:checked={nurUnterschiede} /> <span>Nur Unterschiede zeigen</span></label>
     {/if}
-    <table class="vergleich" style:--spalten={anfang.length} style:--namensspalte={anfang.length > 2 ? '9.5rem' : '13rem'} style:--bild="{BILD}px" style:--bild-klein="{BILD_KLEIN}px">
+    <table class="vergleich" class:drei={anfang.length > 2} style:--spalten={anfang.length} style:--namensspalte={anfang.length > 2 ? '9.5rem' : '13rem'} style:--bild="{BILD}px" style:--bild-klein="{BILD_KLEIN}px">
       <thead data-ei-kopf bind:this={kopf}>
         <tr>
           <th scope="col" class="leer"><span class="unsichtbar">Merkmal</span></th>
@@ -424,5 +426,12 @@
     font-style: italic;
     font-size: 0.92em;
     border-bottom: 1px dashed rgb(110 80 40 / 0.3);
+  }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .vergleich:not(.drei) .ei-bild {
+      float: left;
+      margin-right: 0.5rem;
+    }
   }
 </style>

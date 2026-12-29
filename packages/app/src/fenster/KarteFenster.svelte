@@ -17,11 +17,14 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { aufTelefon } from '../lib/geraet.ts';
   import { KARTE_BILD, KARTEN_ANSICHT_TEXT, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../lib/karte.ts';
   import { bild, istPlatzhalter } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
+  /** Smartphone quer: Die Knöpfe stehen neben der Karte statt im Fuß, und die Karte bekommt dessen Höhe (ADR 0066). */
+  const wegeNebenKarte = aufTelefon();
 
   type KartenVorhaben =
     | { readonly schluessel: string; readonly art: 'geruecht'; readonly geruecht: GeruechtId; readonly titel: string; readonly grund: string | null }
@@ -91,6 +94,11 @@
     if (r) oberflaeche.ersetze({ art: 'ausflug', drachenId: dId });
   }
 </script>
+
+{#snippet wege()}
+  <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch{#if buchNeu > 0} <span class="abzeichen glut" data-neu>{buchNeu} neu</span>{/if}</button>
+  <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="stadttor" /> In die Stadt</button>
+{/snippet}
 
 <Fenster art="pergament" breite="breit" titel="Wandkarte" untertitel="Norden ist oben" onschliessen={schliessen}>
   <figure class="wandkarte" style:aspect-ratio="{b.breite} / {b.hoehe}" data-karte data-platzhalter={istPlatzhalter(KARTE_BILD) ? '' : undefined}>
@@ -170,9 +178,9 @@
     <span><span class="kreis" aria-hidden="true">○</span> {KARTEN_ANSICHT_TEXT.unbesucht}</span>
     <span>gestrichelt: nur gehört<Info von="wandkarte" /></span>
   </p>
+  {#if wegeNebenKarte}<div class="karten-wege">{@render wege()}</div>{/if}
   {#snippet fuss()}
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch{#if buchNeu > 0} <span class="abzeichen glut" data-neu>{buchNeu} neu</span>{/if}</button>
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="stadttor" /> In die Stadt</button>
+    {#if !wegeNebenKarte}{@render wege()}{/if}
     <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
@@ -304,7 +312,7 @@
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .wandkarte {
       float: left;
-      width: min(68%, calc((100svh - 8.2rem) * 4 / 3));
+      width: min(58%, calc((100svh - 4.9rem) * 4 / 3));
       margin-right: 0.9rem;
       border-width: 4px;
     }
@@ -315,7 +323,23 @@
     }
     .legende {
       display: grid;
+      justify-content: start;
       margin: 0;
+    }
+    .karten-wege {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
+      margin-top: 0.6rem;
+    }
+    /* Lange Beschriftungen brechen um, statt aus der Spalte zu ragen */
+    :is(.karten-wege, .karten-aktion) :global(.knopf) {
+      min-width: 0;
+      max-width: 100%;
+      padding-inline: 0.2rem;
+      font-size: 0.95rem;
+      line-height: 1.1;
+      white-space: normal;
     }
   }
 </style>

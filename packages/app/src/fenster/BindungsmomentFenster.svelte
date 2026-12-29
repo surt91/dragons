@@ -41,7 +41,7 @@
 </script>
 
 {#if info}
-  <Fenster art="pergament" titel={info.titel} aufnahmen={brief?.aufnahmen} onschliessen={schliessen}>
+  <Fenster art="pergament" klasse="szene-am-rand" titel={info.titel} aufnahmen={brief?.aufnahmen} onschliessen={schliessen}>
     {#if brief}<p class="kopf klein">{brief.absender} · {datumText(brief.woche)}</p>{/if}
     <div class="bild"><DrachenBild aussehen={info.aussehen} alt="{info.name}, {info.stufe === 'seelenband' ? 'im Seelenband' : 'verbunden'}" groesse="mittel" /></div>
     {#each absaetze as a, i (i)}
@@ -98,5 +98,16 @@
   }
   .moeglichkeit :global(svg) {
     color: var(--glut-tief);
+  }
+  /* Smartphone quer (ADR 0066): der Drache ganz neben dem Text (`.fenster.szene-am-rand`) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .bild {
+      position: absolute;
+      inset: 0 auto 0 0.2rem;
+      z-index: 3;
+      width: var(--szenenbild);
+      margin: 0;
+      align-items: center;
+    }
   }
 </style>

@@ -114,7 +114,7 @@
         </section>
       {/each}
     </div>
-    {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>{/snippet}
+    {#snippet fuss()}<button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Fertig</button>{/snippet}
   </Fenster>
 {:else}
   <Fenster titel="Technik üben" breite="schmal" onschliessen={schliessen}><p>Diesen Drachen gibt es nicht im Gestüt.</p></Fenster>

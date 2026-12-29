@@ -169,7 +169,7 @@
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einraeumen', moebel: 'pokalschrank' })}>Pokalschrank</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einraeumen', moebel: 'vitrine' })}>Vitrine</button>
-    <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 

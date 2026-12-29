@@ -36,6 +36,8 @@ export const NAMENSSCHILD_FLAECHE = [0.1, 0.25, 0.9, 0.85] as const;
 const WARNSCHILD_FLAECHE = [0.12, 0.35, 0.85, 0.84] as const;
 /** So weit (Bühnenpixel) über der Unterkante des Namensschilds setzen die Ketten des Hängeschilds an. */
 const HAENGESCHILD_ANSATZ = 3;
+/** So viel größer darf ein Namensschild werden, ohne an das der Nachbarbox zu stoßen (Türmitten ab 372 auseinander). */
+const SCHILD_WAECHST_BIS = 1.7;
 /** Höchstens so viele Rosetten passen auf eine Tür (weitere nennt die Statuszeile). */
 const ROSETTEN_JE_TUER = 3;
 
@@ -109,7 +111,7 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     if (gemaltesSchild) {
       objekte.push({
         art: 'bild', id: `schild-${n}`, anker: `schild-${n}`, bild: 'stall/namensschild', x: sa.x, y: sa.y, b: sa.b ?? STALL_MASSE.schild,
-        beschriftung: { flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur', zeilen: [{ text, gross: true, groesse: 1 }] }, hotspot,
+        beschriftung: { flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur', zeilen: [{ text, gross: true, groesse: 1 }], waechstBis: SCHILD_WAECHST_BIS }, hotspot,
       });
     } else {
       schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text, art, hotspot });
@@ -251,7 +253,7 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     text: `Plan der Jahreszeit: ${plan.vorhaben?.name ?? 'noch kein Vorhaben'} – öffnen`,
     aktion: fenster({ art: 'jahreszeit' }), zeiger: 'benutzen' as const,
   };
-  const kreide = [{ text: JAHRESZEIT_NAMEN[plan.jahreszeit] }, { text: plan.vorhaben ? '✓' : '?', gross: true, groesse: 1.9 }, { text: `Tage: ${tage.uebrig}` }];
+  const kreide = [{ text: JAHRESZEIT_NAMEN[plan.jahreszeit], kurz: '' }, { text: plan.vorhaben ? '✓' : '?', gross: true, groesse: 1.9 }, { text: `Tage: ${tage.uebrig}`, kurz: `${tage.uebrig}/${tage.gesamt}` }];
   if (gibtBild('stall/schiefertafel')) {
     objekte.push({
       art: 'bild', id: 'tafel', anker: 'tafel', bild: 'stall/schiefertafel', x: tafel.x, y: tafel.y, h: tafel.h ?? 170,

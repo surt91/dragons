@@ -3,7 +3,7 @@
  * Lage der Objekte und ein stabiler Zufallswert je Schlüssel.
  */
 import { bild } from './bilder.ts';
-import type { Beschriftung, DrachenObjekt, EiObjekt, Objekt, Polygon, Punkt } from './typen.ts';
+import type { Beschriftung, DrachenObjekt, EiObjekt, Objekt, Polygon, Punkt, Szene } from './typen.ts';
 import { BUEHNE } from './typen.ts';
 
 // ------------------------------------------------------------------ Skalierung
@@ -276,6 +276,13 @@ function verteilt(t: Beschriftung, fb: number, fh: number): Beschriftung {
   return beschriftungGroesse(zwei, fb, fh) > beschriftungGroesse(t, fb, fh) ? zwei : t;
 }
 
+/** Setzt die Kurzform ein, wo der volle Text an der Lesegrenze zu breit ist; eine leere Kurzform lässt die Zeile weg. */
+function mitKurzform(t: Beschriftung, fb: number, mindestens: number): Beschriftung {
+  if (t.zeilen.every((z) => z.kurz === undefined)) return t;
+  const zeichen = Math.floor(fb / (SCHRIFT_MASS[t.schrift].zeichen * mindestens));
+  return { ...t, zeilen: t.zeilen.map((z) => (z.kurz !== undefined && z.text.length > zeichen ? { ...z, text: z.kurz } : z)).filter((z) => z.text) };
+}
+
 /** Bis zu so vielen Zeichen samt „…“ sagt eine gekürzte Zeile nichts mehr („Tra…“). */
 const STUMMEL = 4;
 
@@ -287,7 +294,7 @@ const STUMMEL = 4;
  * `zierschrift` darf kleiner sein.
  */
 export function setzeBeschriftung(beschriftung: Beschriftung, fb: number, fh: number, mindestens: number): GesetzteZeile[] {
-  const t = verteilt(beschriftung, fb, fh);
+  const t = verteilt(mitKurzform(beschriftung, fb, mindestens), fb, fh);
   const mass = SCHRIFT_MASS[t.schrift];
   const g = beschriftungGroesse(t, fb, fh);
   const wunsch = t.zeilen.map((z) => ({ text: z.text, gross: z.gross === true, groesse: g * (z.groesse ?? (z.gross ? mass.gross : 1)) }));
@@ -307,6 +314,33 @@ export function setzeBeschriftung(beschriftung: Beschriftung, fb: number, fh: nu
   });
   const lesbar = gesetzt.filter((z) => !z.stummel);
   return (lesbar.length ? lesbar : gesetzt).flatMap((z) => z.teile);
+}
+
+/** Schrittweite, in der Träger wachsen. */
+const WACHSTUM = 0.05;
+
+/**
+ * Vergrößert die Träger mit `waechstBis` um den kleinsten gemeinsamen Faktor, bei dem an der Lesegrenze keine ihrer
+ * Beschriftungen gekürzt wird. Sie behalten ihren Fußpunkt. Reicht der Platz ohnehin, bleibt die Szene dieselbe.
+ */
+export function mitLesbarenTraegern(szene: Szene, mindestens: number): Szene {
+  let faktor = 1;
+  for (const o of szene.objekte) {
+    const t = o.art === 'bild' ? o.beschriftung : undefined;
+    const r = t?.waechstBis ? objektRahmen(o) : null;
+    if (!t?.waechstBis || !r) continue;
+    const [fb, fh] = [(t.flaeche[2] - t.flaeche[0]) * (r.x1 - r.x0), (t.flaeche[3] - t.flaeche[1]) * (r.y1 - r.y0)];
+    const ganz = t.zeilen.map((z) => z.text).join(' ');
+    while (faktor < t.waechstBis && setzeBeschriftung(t, fb * faktor, fh * faktor, mindestens).map((z) => z.text).join(' ') !== ganz) {
+      faktor = Math.min(t.waechstBis, faktor + WACHSTUM);
+    }
+  }
+  if (faktor === 1) return szene;
+  return {
+    ...szene,
+    objekte: szene.objekte.map((o) => (o.art !== 'bild' || !o.beschriftung?.waechstBis ? o
+      : { ...o, ...(o.b !== undefined ? { b: o.b * faktor } : {}), ...(o.h !== undefined ? { h: o.h * faktor } : {}) })),
+  };
 }
 
 /** Zeichenreihenfolge eines Objekts. */

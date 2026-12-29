@@ -239,8 +239,11 @@ export interface BildObjekt extends ObjektBasis {
  */
 export interface Beschriftung {
   readonly flaeche: readonly [number, number, number, number];
-  /** Zeilen; `gross` hebt hervor (Titel), `groesse` setzt die Schriftgröße relativ zur Grundgröße (Standard 1 bzw. 1,35). */
-  readonly zeilen: readonly { readonly text: string; readonly gross?: boolean; readonly groesse?: number }[];
+  /**
+   * Zeilen; `gross` hebt hervor (Titel), `groesse` setzt die Schriftgröße relativ zur Grundgröße (Standard 1 bzw. 1,35).
+   * `kurz` steht statt `text`, wenn dieser an der Lesegrenze nicht in die Breite passt; leer: Die Zeile entfällt.
+   */
+  readonly zeilen: readonly { readonly text: string; readonly kurz?: string; readonly gross?: boolean; readonly groesse?: number }[];
   readonly schrift: 'kreide' | 'tinte' | 'druck' | 'gravur';
   /** Drehung in Grad (leicht schräg angepinnt). */
   readonly drehung?: number;
@@ -249,6 +252,11 @@ export interface Beschriftung {
    * Träger zu klein ist. Was dort steht, sagt der Hinweistext des Hotspots.
    */
   readonly zierschrift?: true;
+  /**
+   * Bis zu so viel größer darf der Träger werden, damit an der Lesegrenze nichts gekürzt wird (Smartphone). Alle solchen
+   * Träger einer Szene wachsen gleich (`mitLesbarenTraegern`, geometrie.ts).
+   */
+  readonly waechstBis?: number;
 }
 
 /** Füllung: `bild` deckt sich mit dem Grundbild; sichtbar ist es von unten bis `anteil` zwischen v1 (leer) und v0 (voll). */

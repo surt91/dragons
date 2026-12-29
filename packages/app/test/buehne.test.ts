@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { stallDrachen } from '@drachen/kern';
 import {
   type Alphamaske, begrenzeBlick, blickFuer, buehnenPunkt, drachenRahmen, einpassen, imPolygon, maskenZ, maxBlick,
-  LESEGRENZE, objektRahmen, randRichtung, rechteck, setzeBeschriftung, stabilerWert, sucheTreffer, sucheTrefferFinger, trifftMaske, umbrochen,
+  LESEGRENZE, mitLesbarenTraegern, objektRahmen, randRichtung, rechteck, setzeBeschriftung, stabilerWert, sucheTreffer, sucheTrefferFinger, trifftMaske, umbrochen,
 } from '../src/raeume/geometrie.ts';
 import { ERSCHOEPFT_AB, waehlePose } from '../src/raeume/posen.ts';
 import { bild } from '../src/raeume/bilder.ts';
@@ -83,6 +83,29 @@ describe('Lesegrenze: Schrift auf der Bühne ist mindestens 12 CSS-Pixel hoch (A
     const blatt = { flaeche: [0, 0, 1, 1], schrift: 'druck', zeilen: [{ text: 'Woche', gross: true, groesse: 1 }, { text: '17', gross: true, groesse: 2.6 }, { text: 'Jahr 1' }] } as const;
     expect(setzeBeschriftung(blatt, 28, 60, mindestens).map((z) => z.text)).toEqual(['17']);
     expect(setzeBeschriftung({ ...blatt, zeilen: [{ text: 'Woche', gross: true }] }, 28, 60, mindestens)[0]!.text).toMatch(/…$/);
+  });
+
+  it('eine Kurzform steht nur, wo der volle Text zu breit ist; eine leere lässt die Zeile weg', () => {
+    const tafel = { flaeche: [0, 0, 1, 1], schrift: 'kreide', zeilen: [{ text: 'Herbst', kurz: '' }, { text: '✓', gross: true }, { text: 'Tage: 3', kurz: '3/3' }] } as const;
+    expect(setzeBeschriftung(tafel, 86, 108, 29.7).map((z) => z.text)).toEqual(['✓', '3/3']);
+    expect(setzeBeschriftung(tafel, 86, 108, mindestens).map((z) => z.text)).toEqual(['Herbst', '✓', 'Tage: 3']);
+  });
+
+  it('Namensschilder im Stall wachsen auf dem Smartphone gemeinsam, bis die Namen ganz daraufstehen, ohne sich zu berühren', () => {
+    const { stand } = DEMOS.ausgebaut();
+    for (const stall of [1, 2, 3]) {
+      const szene = szeneFuer('stall', { ...stand, gebaeude: { ...stand.gebaeude, stall } });
+      expect(mitLesbarenTraegern(szene, mindestens)).toBe(szene);
+      const rahmen = mitLesbarenTraegern(szene, 29.7).objekte.flatMap((o) => (o.art === 'bild' && o.id.startsWith('schild-') ? [{ r: objektRahmen(o)!, t: o.beschriftung! }] : []));
+      expect(rahmen.length).toBeGreaterThan(2);
+      expect(new Set(rahmen.map(({ r }) => Math.round(r.x1 - r.x0))).size).toBe(1);
+      rahmen.forEach(({ r, t }, i) => {
+        const [fb, fh] = [(t.flaeche[2] - t.flaeche[0]) * (r.x1 - r.x0), (t.flaeche[3] - t.flaeche[1]) * (r.y1 - r.y0)];
+        expect(setzeBeschriftung(t, fb, fh, 29.7).map((z) => z.text).join(' ')).toBe(t.zeilen[0]!.text);
+        if (i) expect(r.x0).toBeGreaterThan(rahmen[i - 1]!.r.x1);
+        expect(r.y0).toBeGreaterThanOrEqual(0);
+      });
+    }
   });
 
   it('umbrochen: an Leerzeichen, sonst gekürzt', () => {

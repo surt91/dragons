@@ -24,7 +24,7 @@
   import { bildMaske } from './masken.ts';
   import { bildUrl, scharfeBildUrl } from '../raeume/bildquellen.ts';
   import {
-    type Alphamaske, type Lage, type Rechteck, LESEGRENZE, figurRahmenGeschaetzt, objektRahmen, objektZ, setzeBeschriftung,
+    type Alphamaske, type Lage, type Rechteck, LESEGRENZE, figurRahmenGeschaetzt, mitLesbarenTraegern, objektRahmen, objektZ, setzeBeschriftung,
     polygonRahmen, sucheTreffer, sucheTrefferFinger,
   } from '../raeume/geometrie.ts';
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
@@ -56,13 +56,15 @@
     tutorialZiel?: (aktion: Aktion) => boolean;
   }
 
-  let { szene, parameter, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite, ruht = false, tutorialZiel }: Props = $props();
+  let { szene: aufgebaut, parameter, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite, ruht = false, tutorialZiel }: Props = $props();
 
+  /** Kleinste Schrift der Bühne in Bühnenpixeln (im Stil: `--schrift-mindestens`). */
+  const lesegrenze = $derived(LESEGRENZE / skala);
+  /** Die Szene, wie sie steht: Namensschilder größer, wo der Name sonst nicht ganz daraufpasst. Der Editor zeigt die Rohmaße. */
+  const szene = $derived(editor ? aufgebaut : mitLesbarenTraegern(aufgebaut, lesegrenze));
   /** Seitenreserve des Raumbilds (Bühnenpixel links und rechts über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
   const reserve = $derived(szene.variante.seitenreserve ?? 0);
   const reserveLinks = $derived(reserveSeiten(reserve).links);
-  /** Kleinste Schrift der Bühne in Bühnenpixeln (im Stil: `--schrift-mindestens`). */
-  const lesegrenze = $derived(LESEGRENZE / skala);
   // Nur Panoramen (Kern breiter als 1600) wandern; die Seitenreserve ist Zierde: Räume ohne Panorama stehen mittig,
   // ohne Schiebepfeile und ohne Scrollen, und zeigen von der Reserve so viel, wie das Format hergibt.
   const kernPanorama = $derived(szene.breite > BUEHNE.breite);

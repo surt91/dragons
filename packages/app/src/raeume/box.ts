@@ -21,7 +21,7 @@ import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } f
 const BOX_SCHILD_BREITE = 250;
 
 /** Von der Mitte des Namensschilds bis zur Mitte der Pfeile links und rechts davon (Bühnenpixel). */
-const PFEIL_ABSTAND = 175;
+const PFEIL_ABSTAND = 190;
 
 /** Pfeile zum vorigen und nächsten Drachen beiderseits des Namensschilds, auch an der leeren Box eines Drachen unterwegs. */
 function blaetterschilder(k: RaumKontext, v: Variante, drachenId: string): Schild[] {
@@ -165,7 +165,7 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     objekte.push({
       art: 'bild', id: 'namensschild', anker: 'schild', bild: 'stall/namensschild', x: sa.x, y: sa.y + (b * e.hoehe) / e.breite / 2, z: 4, b,
       beschriftung: {
-        flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur',
+        flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur', waechstBis: 1.2, // bis an die Pfeile (`PFEIL_ABSTAND`)
         zeilen: d.benannt ? [{ text: name, gross: true }, { text: info.bindung.name, groesse: 0.7 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.7 }],
       },
       hotspot: schildHotspot,

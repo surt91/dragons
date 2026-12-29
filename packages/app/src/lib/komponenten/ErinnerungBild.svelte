@@ -15,6 +15,7 @@
   import { drachenAussehen } from '../../raeume/hilfen.ts';
   import { spiel } from '../spiel.svelte.ts';
   import { drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
+  import { verfolgeGesehen } from '../gesehen.svelte.ts';
 
   interface Props {
     erinnerung: ErinnerungInfo;
@@ -33,6 +34,7 @@
   const drachenId = $derived(ansicht.art === 'bildnis' ? ansicht.drachenId : null);
   const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
   let url = $state<string | null>(null);
+  const gesehen = verfolgeGesehen();
 
   $effect(() => {
     if (!drachenId || !spiel.stand.drachen[drachenId]) {
@@ -49,6 +51,7 @@
     }
     let aktuell = true;
     url = null;
+    if (!gesehen.im) return;
     drachenRaumBild(aussehen, o).then((b) => {
       if (aktuell) url = b.url;
     }, () => {});
@@ -60,6 +63,7 @@
 
 <span
   class="erinnerung-bild"
+  use:gesehen.anker
   style:width="{breite}px"
   style:height="{hoehe}px"
   style:background-image={rahmen ? `url(${rahmen})` : undefined}

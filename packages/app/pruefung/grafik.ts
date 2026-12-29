@@ -55,9 +55,9 @@ export async function alleGemalt(page: Page): Promise<void> {
   expect(z.gemalt, 'jede Figur ist sichtbar gemalt, keine leer').toBe(z.figuren);
 }
 
-/** Bilder im obersten Fenster: Zustände der Haken `data-bild`. */
+/** Bilder im obersten Fenster: Zustände der Haken `data-bild`, ohne die noch nicht ins Blickfeld gerollten (`wartet`). */
 export const fensterBilder = (page: Page): Promise<string[]> =>
-  page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-fensterschicht] [data-bild]')].map((e) => e.dataset['bild'] ?? ''));
+  page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-fensterschicht] [data-bild]')].map((e) => e.dataset['bild'] ?? '').filter((b) => b !== 'wartet'));
 
 export async function zuchtbuchOeffnen(page: Page): Promise<void> {
   await page.keyboard.press('z');

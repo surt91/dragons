@@ -4,17 +4,21 @@
  * - Abonniert `grafik.versuch` (lib/grafik.ts), sodass „Erneut versuchen“ im Grafikhinweis jedes gescheiterte Bild
  *   automatisch neu anfragt.
  * - Prüft vorab den synchronen Cache (`sofort`), damit fertige Bilder ohne „laedt“-Zwischenschritt erscheinen.
+ * - Wartet auf Wunsch (`gesehen`, lib/gesehen.svelte.ts), bis das Bild ins Blickfeld kommt.
  * - Schützt mit `aktuell` vor verspäteten Antworten nach Parameterwechsel oder Aushängen.
  */
 import { grafik } from './grafik.ts';
 
-type BildStand = 'laedt' | 'fertig' | 'fehler';
+/** `wartet`: außerhalb des Blickfelds, noch nicht angefordert. */
+type BildStand = 'wartet' | 'laedt' | 'fertig' | 'fehler';
 
 export interface BildQuelle<T> {
   /** Synchroner Cache-Treffer, falls vorhanden. */
   readonly sofort?: () => T | null | undefined;
   /** Asynchroner Zeichenauftrag (läuft nur, wenn `sofort` nichts liefert). */
   readonly laden: () => Promise<T>;
+  /** Erst anfordern, wenn es im Blickfeld war; `null`: Die Lage ist noch nicht bekannt. Ohne Angabe sofort. */
+  readonly gesehen?: boolean | null;
 }
 
 export interface BildAuftrag<T> {
@@ -45,9 +49,10 @@ export function bildAuftrag<T>(quelle: () => BildQuelle<T>, optionen?: { readonl
       return;
     }
     let aktuell = true;
-    stand = 'laedt';
+    stand = q.gesehen === false ? 'wartet' : 'laedt';
     meldung = null;
     if (!behalten) wert = null;
+    if (q.gesehen === false || q.gesehen === null) return;
     q.laden().then(
       (ergebnis) => {
         if (!aktuell) return;

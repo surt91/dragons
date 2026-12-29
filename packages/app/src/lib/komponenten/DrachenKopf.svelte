@@ -7,6 +7,7 @@
   import type { Aussehen } from '@drachen/kern';
   import { bildAuftrag } from '../bild-auftrag.svelte.ts';
   import { type Teilesatz, drachenRaumBild, drachenRaumBildSofort, portraetOptionen } from '../drachenbilder.ts';
+  import { verfolgeGesehen } from '../gesehen.svelte.ts';
   import BildFehler from './BildFehler.svelte';
 
   interface Props {
@@ -23,16 +24,18 @@
 
   let { aussehen, alt = '', groesse = 72, gedaempft = false, teilesatz = 'lebend' }: Props = $props();
 
+  const gesehen = verfolgeGesehen();
   const auftrag = bildAuftrag(() => {
     const o = portraetOptionen(groesse, teilesatz);
     return {
       sofort: () => drachenRaumBildSofort(aussehen, o)?.url ?? null,
       laden: () => drachenRaumBild(aussehen, o).then((b) => b.url),
+      gesehen: gesehen.im,
     };
   });
 </script>
 
-<span class="kopf" data-bild={auftrag.stand} class:gedaempft style:--g="{groesse}px" role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'}>
+<span class="kopf" use:gesehen.anker data-bild={auftrag.stand} class:gedaempft style:--g="{groesse}px" role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'}>
   {#if auftrag.wert}<img src={auftrag.wert} alt="" draggable="false" />
   {:else if auftrag.stand === 'fehler'}<span class="platz-fehler"><BildFehler form="umriss" /></span>
   {:else}<span class="platz"></span>{/if}

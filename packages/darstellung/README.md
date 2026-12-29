@@ -4,7 +4,7 @@ Zeichnet Drachen und Eier als Papiertheater (ADR 0015): gemalte Teile, prozedura
 für die Teile (keine ganzen Drachen) und die Gliederfigur, die sich in 2D bewegt; feste Bilder sind Schnappschüsse der
 Figur (`src/figur/schnappschuss.ts`). Überblick über alle Exporte: Kopfkommentar in `src/index.ts`; Regeln: `AGENTS.md`.
 Vorschauseiten: `npx vite packages/darstellung` (Demo unter `/demo/`), Aufnahmen mit
-`node packages/app/werkzeuge/demo-aufnehmen.mjs`.
+`node packages/app/werkzeuge/demo-aufnehmen.mjs`, App-Symbol mit `symbol-aufnehmen.mjs` daneben.
 
 ## Bewegungen
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darstellung: App-Symbol</title>
+  <link rel="stylesheet" href="./stil.css">
+  <style>
+    .bogen { display: grid; gap: 6px; }
+    .feld { background: #efe6d2; border-radius: 8px; padding: 4px; }
+    .feld p { margin: 2px 4px; font-size: 13px; color: var(--leise); }
+    body.nackt header { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>App-Symbol</h1>
+    <p>Glutdrache vor Pergament, für den Startbildschirm und den Reiter des Browsers.</p>
+  </header>
+  <main id="inhalt"></main>
+  <script type="module" src="./symbol.ts"></script>
+</body>
+</html>

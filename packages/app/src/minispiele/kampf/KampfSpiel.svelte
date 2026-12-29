@@ -67,7 +67,7 @@
    * bis an den Rand, unten liegen die gefallenen Bänder im Sand. Auf 16:9 begrenzt ohnehin die Breite das Bild.
    */
   const BEDECKBAR = { oben: 0, unten: 0 } as const;
-  /** Ausstieg des Fensters; ohne Fenster (Entwicklerseite) füllt die Bühne nicht, dann bleibt die alte Aufteilung. */
+  /** Ausstieg des Fensters; ohne ihn (Entwicklerseite, außer auf dem Smartphone) füllt die Bühne nicht, dann bleibt die alte Aufteilung. */
   const aus = ausstieg();
   const voll = aus !== null;
 
@@ -893,14 +893,23 @@
     }
     .spalte .kampf-kommando:is(.knopf, .kampf-auge) {
       min-height: 0;
-      height: calc((100dvh - 8.4rem) / 5);
+      height: calc((100dvh - 6.2rem) / 5);
       border-width: 5px 8px;
       border-image-width: 8px;
       font-size: min(1rem, 4.8svh);
       line-height: 1.05;
     }
     :global([data-band='unten']) .kampf-bericht {
-      min-height: 2.4rem;
+      display: block;
+      min-height: 0;
+      font-size: 0.82rem;
+      line-height: 1.15;
+    }
+    /* Der Ausgang in einer Zeile, der Rest läuft darunter über die ganze Breite: So bleibt der Bericht unter den Füßen */
+    :global([data-band='unten']) .kampf-bericht > div,
+    :global([data-band='unten']) .kampf-bericht p.klein {
+      display: inline;
+      font-size: inherit;
     }
   }
 </style>

@@ -51,7 +51,7 @@
     abstand?: string;
     /** Logische Größe der Leinwand (Einheiten der Spielwelt); die Bühne zeigt sie in diesem Format, so groß es geht. */
     format: { readonly breite: number; readonly hoehe: number };
-    /** Die Bühne füllt im Lauf den ganzen Bildschirm. Ohne Fenster (Entwicklerseite) bleibt sie, wie sie ist. */
+    /** Die Bühne füllt im Lauf den ganzen Bildschirm. Ohne Ausstieg (Entwicklerseite, außer auf dem Smartphone) bleibt sie, wie sie ist. */
     fuellend?: Ueberlappung;
     /** Tasten außer der Pause; `gedrueckt` ist bei keyup falsch. */
     ontaste?: (e: KeyboardEvent, gedrueckt: boolean) => void;
@@ -492,16 +492,19 @@
     .fuellend .spielbuehne-mitte .spielbuehne-flaeche {
       min-height: 0;
     }
-    /* Kämpfe: Die Kommandos stehen neben dem Bild, der Bericht als Band darunter */
+    /* Kämpfe: Die Kommandos stehen neben dem Bild, der Bericht liegt auf seinem unteren Rand (Vordergrund, unter den Füßen) */
     .spielbuehne.fuellend:has(> .mit-neben) {
-      grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 13.5rem;
     }
     .fuellend > .mit-neben {
+      grid-area: 2 / 1 / auto / -1;
       flex-direction: row;
     }
     .fuellend > .mit-neben .spielbuehne-flaeche {
       flex: 1 1 0;
       height: auto;
+      /* oben bündig: Was an Höhe übrig ist, bekommt der Bericht */
+      place-items: start center;
     }
     .fuellend > .mit-neben .spielbuehne-neben {
       flex: 0 0 13.5rem;
@@ -509,9 +512,12 @@
       border-left: var(--rand);
     }
     .fuellend > .mit-neben + .band-unten {
+      grid-area: 2 / 1;
+      align-self: end;
       padding-block: 0.1rem;
       border-top: var(--rand);
       border-left: 0;
+      box-shadow: none;
     }
     /* Auch mit großer Schrift bleibt es bei einer Zeile Anzeigen */
     :global([data-schrift='gross']) .fuellend > .band-oben {

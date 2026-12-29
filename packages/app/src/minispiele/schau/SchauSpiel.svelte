@@ -10,6 +10,7 @@
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
   import { formatSekunden, stufe } from '../../lib/format.ts';
+  import { aufTelefon } from '../../lib/geraet.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
@@ -455,7 +456,7 @@
     <div class="kopfzeile">
       <div class="richter">
         {#if gremium.length > 1}
-          <strong>Richtergremium ({gremium.length})</strong>
+          <strong class="gremium-titel">Richtergremium ({gremium.length})</strong>
           <span class="vorlieben gremium-leiste">
             {#each gremium as r (r.name)}
               {@const v = vorliebenVon(r)}
@@ -496,15 +497,16 @@
         <ol class="ziffern">
           {#each finalRingStand as f, idx (f.name)}
             <li class:eigen={f.eigen}>
-              <span>{idx + 1}. {#if f.eigen}<EigenMarke />{/if}{f.name}</span>
-              <span>{ergebnisText('schau', f.punkte)}</span>
+              <span class="finalist">{idx + 1}. {#if f.eigen}<EigenMarke />{/if}{f.name}</span>
+              <span>{aufTelefon() ? punkteText(f.punkte) : ergebnisText('schau', f.punkte)}</span>
             </li>
           {/each}
         </ol>
       </div>
     {/if}
     <div class="richtertafeln" data-richterpunkte={gesamt} data-runde-punkte={rundenPunkte.at(-1) ?? null}>
-      {#if erscheinungVerkuendet}
+      <!-- Im Finalring stehen die eigenen Punkte schon in der Rangliste; auf dem Smartphone läge die Tafel über der Sprechblase -->
+      {#if erscheinungVerkuendet && !(imFinalring && aufTelefon())}
         <Tafel titel={stande.length === 0 ? 'Erscheinung' : 'Gesamt'} wert={ergebnisText('schau', gesamt)} haken="gesamt" />
       {/if}
     </div>
@@ -857,6 +859,37 @@
     }
     .stand {
       flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    /* Die drei Namen sagen es schon; so passen Phase, Treffer und Pause daneben */
+    .gremium-titel {
+      display: none;
+    }
+    .gremium-leiste {
+      font-size: 0.8rem;
+    }
+    /* Kleiner, damit sie rechts neben Pult und Sprechblase passt */
+    .richtertafeln {
+      --groesse-klein: 1.2rem;
+      zoom: 0.62;
+    }
+    /* Je Drache eine Zeile: So bleibt das Namensschild des Gegners am linken Bahnrand frei */
+    .finalring-stand {
+      min-width: 0;
+      max-width: 9rem;
+      padding: var(--a1) var(--a2);
+      gap: 0;
+      font-size: max(11px, 0.74rem);
+      line-height: 1.2;
+    }
+    .finalring-stand li {
+      flex-wrap: nowrap;
+      gap: var(--a2);
+    }
+    .finalist {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .steuerung {
       grid-template-columns: minmax(0, 1fr);

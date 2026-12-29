@@ -4,6 +4,7 @@
  */
 import type { SchauTeil } from '@drachen/kern';
 import { MERKMAL_INFO, type Programm, type RichterFigur, SCHAU, type SchauMerkmal, type Treffer, erscheinungsphase, wertungspause } from './logik.ts';
+import { aufTelefon } from '../../lib/geraet.ts';
 import type { BildId } from '../../raeume/typen.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import {
@@ -228,12 +229,21 @@ const SUMME = { breite: 132, hoehe: 90 };
 /** Einzeltafel je Richter im Gremium. */
 const EINZEL = { breite: 102, hoehe: 74 };
 /** Bewertete Teile steckt er links vor dem Pult in einer Reihe in den Boden. */
-const REIHE = { von: 72, abstand: 60, unten: 196, breite: 56, hoehe: 40, pflock: 16 };
+const REIHE = { von: 72, abstand: 60, unten: 196, breite: 56, hoehe: 40, pflock: 16, jeZeile: 4 };
+/** Auf dem Smartphone so groß, dass der Titel zu lesen ist; links vor dem Pult stehen sie dann in zwei Zeilen. */
+const REIHE_TELEFON = { ...REIHE, von: 90, abstand: 128, unten: 238, breite: 120, hoehe: 66, jeZeile: 2 };
 /** Das Pult des Gremiums reicht fast über die ganze Breite: Dort steckt die Reihe mittig vor dem Pult, nicht dahinter. */
-const REIHE_GREMIUM = { unten: 274 };
+const REIHE_GREMIUM = { unten: 274, jeZeile: 4 };
 
 function reiheFuer(gremium: boolean, n: number): typeof REIHE {
-  return gremium ? { ...REIHE, ...REIHE_GREMIUM, von: 480 - ((n - 1) * REIHE.abstand) / 2 } : REIHE;
+  const reihe = aufTelefon() ? REIHE_TELEFON : REIHE;
+  return gremium ? { ...reihe, ...REIHE_GREMIUM, von: BREITE / 2 - ((n - 1) * reihe.abstand) / 2 } : reihe;
+}
+
+/** Mitte (`x`) und Fuß (`unten`) der Tafel `i` von `n` in der Reihe; die letzte Zeile steht vorn. */
+function platzInReihe(r: typeof REIHE, i: number, n: number): { x: number; unten: number } {
+  const zeile = Math.floor(i / r.jeZeile), zeilen = Math.ceil(n / r.jeZeile);
+  return { x: r.von + (i % r.jeZeile) * r.abstand, unten: r.unten - (zeilen - 1 - zeile) * (r.hoehe + r.pflock) };
 }
 
 /** Eine Tafel mit Titel und Punkten. */
@@ -245,7 +255,7 @@ interface Schild extends Tafel {
 }
 
 /** Schriftgröße des Titels auf einem Schild dieser Höhe. */
-const titelGroesse = (hoehe: number): number => Math.round(hoehe * 0.21);
+const titelGroesse = (hoehe: number): number => lesbareGroesse(Math.round(hoehe * 0.21));
 
 function punktetafel(ctx: CanvasRenderingContext2D, s: Schild, bewegung: boolean, zeit: number): void {
   papptafel(ctx, s, bewegung, zeit, () => {
@@ -285,12 +295,12 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
       }
       // Vom Halten in die Reihe: Lage und Größe gleiten hinüber
       const u = uebergang(zeit, fertig, bewegung);
-      const zielX = reihe.von + i * reihe.abstand;
-      const zielY = reihe.unten - reihe.pflock - reihe.hoehe / 2;
+      const ziel = platzInReihe(reihe, i, n);
+      const zielY = ziel.unten - reihe.pflock - reihe.hoehe / 2;
       const mix = (a: number, z: number) => a + (z - a) * u;
       gesteckt.push({
-        x: mix(HALTEN.x, zielX), mitteY: mix(HALTEN.mitteY, zielY), breite: mix(HALTEN.breite, reihe.breite), hoehe: mix(HALTEN.hoehe, reihe.hoehe), kleinsteHoehe: reihe.hoehe,
-        stabBis: mix(HALTEN.hand, reihe.unten), titel, wert, deckkraft: 1 - weg, hervor: false,
+        x: mix(HALTEN.x, ziel.x), mitteY: mix(HALTEN.mitteY, zielY), breite: mix(HALTEN.breite, reihe.breite), hoehe: mix(HALTEN.hoehe, reihe.hoehe), kleinsteHoehe: reihe.hoehe,
+        stabBis: mix(HALTEN.hand, ziel.unten), titel, wert, deckkraft: 1 - weg, hervor: false,
       });
     }
     if (zeit >= summeAb) {

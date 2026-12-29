@@ -1,6 +1,6 @@
 # 0066 – Smartphones im Querformat
 
-- Status: vorgeschlagen (Zweig `post-1.0/telefon`, vom Auftraggeber abzunehmen)
+- Status: angenommen (Auftraggeber 2026-12-29, mit dem Merge; auf echten Geräten erst teilweise erprobt)
 - Datum: 2026-12-28
 - Betrifft: [Roadmap, nach 1.0](../roadmap.md#nach-10); baut auf [ADR 0064](0064-tablets-im-querformat.md) auf
 

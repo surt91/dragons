@@ -22,7 +22,8 @@
  * Liga zuerst): den noch nicht genannten Drachen mit der besten Einschätzung gegen den Gegner laut Plan. Ist einer dort
  * Favorit oder Podestkandidat, nennt er ihn vor den Starts im Feld (der Kampf ist ihm dann wichtiger); sonst nimmt er,
  * wer nach den Starts im Feld übrig ist – chancenlos nie, Außenseiter nur in der Dorfliga. Den ersten Ligakampf des
- * Festtags führt er selbst (zusätzlich zum selbst geführten Start im Feld), weitere das Personal.
+ * Festtags führt er selbst (neben einem Start im Feld), weitere das Personal. Mit `allesSelbst` führt er jeden Start
+ * selbst (ADR 0068 erlaubt es; die Voreinstellung bildet einen maßvollen Spieler ab).
  *
  * Trainingsplatz (ADR 0022): Der Spieler baut die Anlage der Disziplin, in der die meisten seiner Drachen starten, erst
  * Stufe 1, mit einem Coach dieser Disziplin auch Stufe 2. Dann lässt er den Coach dem besten Starter ohne die
@@ -50,7 +51,7 @@ import {
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
   FEST_ARTEN, FEST_STUFE, FEST_STUFEN, festRuf, festkosten, festtagDerWoche, moeglicheGaeste, pruefeEigenesFest, richteFestAus, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
   istZuchtreif, kalender, kapazitaet, kaufeDrache, kaufeGeraet, kinderstubenTiere, lebensphase, meldeFarbschlagAn,
-  nennungen, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeEintragung, pruefeFarbschlag,
+  belegtNennung, nennungen, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeEintragung, pruefeFarbschlag,
   istEhrengastBei, pruefeKauf, pruefeName, pruefeRuhestand, pruefeVorhaben, waehleVorhaben, type VorhabenId, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
@@ -70,6 +71,8 @@ export interface Spielerprofil {
    * und Start-Ei (Probe „Lindwurm-Gestüt“); der Spieler züchtet und kauft dann diese Art.
    */
   readonly zielart?: SpielArt;
+  /** Führt jeden Start selbst statt nur einen im Feld und einen Kampf je Festtag (ADR 0068). */
+  readonly allesSelbst?: boolean;
   /** Mittleres p im Minispiel des selbst geführten Starts. */
   readonly p: number;
   /** Ohne Coach (Vergleich: trägt sich ein Coach?). */
@@ -768,7 +771,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const aussicht = startaussicht(s, a.veranstaltung.id, a.drachenId);
       if (aussicht.grund !== null || aussicht.einschaetzung === 'chancenlos') continue;
       const v = a.veranstaltung;
-      const fuehrung = a === selbst && aussicht.selbstMoeglich ? 'selbst' as const : 'personal' as const;
+      const fuehrung = profil.allesSelbst || a === selbst ? 'selbst' as const : 'personal' as const;
       const r0 = bereiteStartVor(s, v.id, a.drachenId, { fuehrung });
       const p = Math.min(1, Math.max(0, profil.p + 0.15 * zufall.gauss()));
       const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, fuehrung === 'selbst' ? p : 'coach');
@@ -789,12 +792,13 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
 
   /**
    * Kampfliga: je Liga, die der Ruf öffnet (höchste zuerst), ein Kämpfer – der noch nicht genannte Drache mit der besten
-   * Einschätzung; chancenlos nie, Außenseiter nur in der Dorfliga. Den ersten Kampf führt er selbst.
+   * Einschätzung; chancenlos nie, Außenseiter nur in der Dorfliga. Den ersten Kampf führt er selbst (mit `allesSelbst` jeden).
    */
   function ligakampf(s0: Spielstand, tue: Tue, nurStarke: boolean): Spielstand {
     let s = s0;
     const f = festtagDerWoche(s, s.woche);
     if (!f) return s;
+    const schonGekaempft = (): boolean => nennungen(s, f.id).starts.some((x) => x.fuehrung === 'selbst' && !belegtNennung(x.modus));
     const mindestens = nurStarke ? EINSCHAETZUNG_RANG['podium']! : 0;
     for (const v of [...f.veranstaltungen].filter((x) => wertetAlsLiga(x.disziplin)).sort((a, b) => LIGA_RANG[b.liga] - LIGA_RANG[a.liga])) {
       if (v.liga !== 'dorf' && s.gestuet.geld < v.startgebuehr + 100) continue;
@@ -804,7 +808,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         .sort((a, b) => (EINSCHAETZUNG_RANG[b.einschaetzung] ?? 0) - (EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0));
       const a = kandidaten[0];
       if (!a) continue;
-      const fuehrung: 'selbst' | 'personal' = a.selbstMoeglich ? 'selbst' : 'personal';
+      const fuehrung: 'selbst' | 'personal' = profil.allesSelbst || !schonGekaempft() ? 'selbst' : 'personal';
       const r0 = bereiteStartVor(s, v.id, a.drachenId, { fuehrung });
       const p = Math.min(1, Math.max(0, profil.p + 0.15 * zufall.gauss()));
       const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, fuehrung === 'selbst' ? p : 'coach');

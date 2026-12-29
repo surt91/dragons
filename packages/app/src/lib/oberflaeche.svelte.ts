@@ -393,9 +393,9 @@ class Oberflaeche {
   }
 
   /**
-   * Starts eines Festtags austragen: zuerst der selbst geführte (Rennzeit, Punkte bzw. in der Schau p aus dem
-   * Minispiel, falls übergeben). Wartet danach noch ein selbst geführter Start – der Ligakampf, den man zusätzlich selbst
-   * kämpfen darf (ADR 0033) – oder ein Start des Personals zum Zuschauen, geht es dort weiter (`festtagWeiter`); sonst alle übrigen offenen Starts mit dem Personal. Danach das
+   * Starts eines Festtags austragen: zuerst der eben selbst geführte (Rennzeit, Punkte bzw. in der Schau p aus dem
+   * Minispiel, falls übergeben). Wartet danach noch ein selbst geführter Start oder ein Start des Personals zum
+   * Zuschauen, geht es dort weiter (`festtagWeiter`); sonst alle übrigen offenen Starts mit dem Personal. Danach das
    * Ergebnisfenster für alle Starts und darüber die Bindungsmomente, die dabei entstanden sind.
    */
   trageAus(festtagId: string, selbst?: { startId: string; ausfuehrung: Ausfuehrung }): void {

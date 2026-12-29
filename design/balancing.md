@@ -490,3 +490,18 @@ den neuen Stand (Training am Drachen, ab Werk aus, jede Disziplin erst mit ihrer
   trainierte schon vorher gezielt. Die Änderung trifft vor allem menschliche Spieler, die bisher am Trog nie einen
   Trainingsplan wählten.
 - Offen: Ob ein Spieler, der die Anlage später baut, im ersten Jahr spürbar zurückfällt, zeigt erst der Spieltest.
+
+## Jeden Start selbst führen (ADR 0068, 2026-12-29)
+
+`langzeit-probe.ts --alle --seeds 12 --jahre 15 --knapp`, ohne und mit `--alles-selbst`: ein maßvoller Spieler (je Festtag ein Start im Feld und ein Kampf selbst, wie vor ADR 0068) gegen einen, der jeden Start selbst führt. Je Zelle maßvoll → alles selbst.
+
+| Kennzahl | zucht 0,3 | zucht 0,55 | zucht 0,85 | bindung 0,3 | bindung 0,55 | bindung 0,85 |
+|---|---|---|---|---|---|---|
+| Minispiele je Jahr | 13 → 28 | 14 → 30 | 14 → 30 | 14 → 29 | 14 → 30 | 14 → 31 |
+| Preisgeld + Ehrung je Jahr (Jahre 3–15) | 5621 → 3968 | 7549 → 6698 | 8632 → 8348 | 4156 → 3502 | 5713 → 5354 | 6721 → 7135 |
+| erstes Seelenband eines Gründers (Woche) | 56 → 52 | 58 → 48 | 60 → 53 | 46 → 38 | 44 → 35 | 44 → 35 |
+
+- **Kein Zwang, alles selbst zu spielen:** Schwache und mittlere Spieler verdienen mit Personal mehr, geübte etwa gleich viel (−3 % und +6 %).
+- **Coaches:** Wer alles selbst führt, stellt in der Probe nie einen ein, denn der simulierte Spieler richtet sich nach seinen Personal-Starts. Ihm fehlen damit Lehraufträge und Anlagen der Stufe 2; ein Teil des Unterschieds im Preisgeld kommt daher.
+- **Bindung:** Das erste Seelenband kommt 4–10 Wochen früher, weil mehr Drachen je Festtag selbst geführt werden.
+- Offen für den Spieltest: ob bis zu 30 Minispiele im Jahr ermüden und ob sich ein Coach auch für Selbstführer lohnt.

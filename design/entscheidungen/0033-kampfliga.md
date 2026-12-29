@@ -2,7 +2,7 @@
 
 - Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Richtung vom Auftraggeber am 2026-11-17 entschieden; Punkte 2/1/0 mit Unentschieden, „nicht angetreten“ ohne Wertung und die Ehrung am Jahresende vom Auftraggeber am 2026-11-17 entschieden; die übrigen Wahlen unter „Vorläufig, abzunehmen“)
 - Datum: 2026-11-17
-- Geändert durch: [ADR 0034](0034-kampfturnier.md), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) – was dort entschieden ist, gilt vor diesem ADR
+- Geändert durch: [ADR 0034](0034-kampfturnier.md), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md), [ADR 0068](0068-jeden-start-selbst-fuehren.md) (jeder Start selbst führbar) – was dort entschieden ist, gilt vor diesem ADR
 - Ändert: [ADR 0028](0028-kampf-baenderkampf.md) (Wertung als eine Zahl im Feld von acht, Los, Kampf an allen acht Festtagen), [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (Ausnahme: der Ligakampf)
 - Ergänzt: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Festtage, Jahreswertung), [ADR 0021](0021-anschauliche-wertung.md), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (Ligapokal), [ADR 0027](0027-rivalen-mit-gesichtern.md)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena), [Balancing](../balancing.md#kampfliga-2026-11-17), [Beobachtungen](../beobachtungen/wettbewerbe.md)

@@ -11,7 +11,7 @@
     ARTEN, DISZIPLIN, DISZIPLIN_NAMEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, KAMPFART_REGEL, LIGA_REIHENFOLGE,
     LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht, type Veranstaltung, type Wertungstabelle, anschlagbrett,
     artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, eigeneZeile, festtagVorschau, jahreswertung, kalender,
-    ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeAntreten, pruefeFuehrung, rennGewichte, rennformatVon, schauformatVon, schiessformatVon, setzeFuehrung,
+    ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeAntreten, pruefeFuehrung, rennGewichte, rennformatVon, schauformatVon, schiessformatVon, setzeFuehrung, vorgeschlageneFuehrung,
     startaussicht, zielGewichte, aushaengeschilderImFeld, schonungsGrund, zuechter, zuechterName,
     belegtNennung, startAusgangText, zuschauStarts, type RivaleId, veranstaltungsGrund,
   } from '@drachen/kern';
@@ -51,6 +51,8 @@
   const haupthandlung = $derived(selbstOffen.length > 0 ? 'antreten' : brett.heute && offen.length > 0 ? 'austragen' : 'anmelden');
   /** Ein Start, bei dem man dem Personal zuschauen kann (ADR 0067). */
   const zuschauStart = $derived(zuschauStarts(s, f.id)[0]);
+  /** Welcher der beiden Knöpfe beim Anmelden hervorgehoben ist. */
+  const vorschlag = $derived(vorgeschlageneFuehrung(s, f.id));
   const belegt = $derived(n.starts.filter((x) => belegtNennung(x.modus)).length);
   const kampfModus = $derived(brett.eintraege.find((e) => e.kampf)?.kampf?.modus ?? null);
 
@@ -183,7 +185,7 @@
       <div class="regel">
         {#if meister}<span class="abzeichen glut meister" data-meisterschaft={f.meisterschaft}><span aria-hidden="true">★</span> {meister}<Info von="meisterschaft" /></span>{/if}
         {#if brett.heute}
-          <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />, einen davon selbst geführt<Info von="selbstFuehren" />{#if zusatz}; dazu {zusatz}{/if}.</span>
+          <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />{#if zusatz}, dazu {zusatz}{/if}. Du führst selbst oder dein Personal<Info von="selbstFuehren" />.</span>
         {:else}
           <span>Anmelden kannst du ab Woche {f.wocheImJahr}<Info von="festtag" />.</span>
         {/if}
@@ -346,10 +348,8 @@
                   <div class="anmelden" data-anmelden>
                     <span class="klein">Anmelden:</span>
                     <div class="anmelde-knoepfe">
-                      {#if a?.selbstMoeglich}
-                        <Aktionsknopf art={haupthandlung === 'anmelden' ? 'klein' : 'leise klein'} {grund} onclick={() => anmelden(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> {p.eintraege[0]!.kampf ? 'Selbst kämpfen' : 'Selbst führen'}</Aktionsknopf>
-                      {/if}
-                      <Aktionsknopf art={haupthandlung === 'anmelden' && !a?.selbstMoeglich ? 'klein' : 'leise klein'} {grund} onclick={() => anmelden(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
+                      <Aktionsknopf art={haupthandlung === 'anmelden' && vorschlag === 'selbst' ? 'klein' : 'leise klein'} {grund} onclick={() => anmelden(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> {p.eintraege[0]!.kampf ? 'Selbst kämpfen' : 'Selbst führen'}</Aktionsknopf>
+                      <Aktionsknopf art={haupthandlung === 'anmelden' && vorschlag === 'personal' ? 'klein' : 'leise klein'} {grund} onclick={() => anmelden(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
                     </div>
                   </div>
                 {/if}
@@ -400,11 +400,11 @@
                     {:else}<span class="abzeichen"><Piktogramm name="person" /> {v ? personalName(v) : 'Personal'} führt</span>{/if}
                     {#if e}<span class="abzeichen moos"><Piktogramm name="haken" /> {startAusgangText(e)}</span>{/if}
                   </span>
-                  {#if !x.gewertet && (x.fuehrung === 'selbst' || pruefeFuehrung(s, x.startId, 'selbst') === null)}
+                  {#if !x.gewertet && (x.fuehrung === 'selbst' || pruefeFuehrung(s, x.startId) === null)}
                     <span class="reihe">
                       {#if x.fuehrung === 'selbst'}
                         <button class="knopf klein" class:leise={x.startId !== selbstOffen[0]} type="button" onclick={() => oberflaeche.oeffne({ art: 'minispiel', startId: x.startId })}><Piktogramm name="start" /> {pruefeAntreten(s, x.startId) === null ? 'Antreten' : 'Lauf werten'}</button>
-                        {#if pruefeFuehrung(s, x.startId, 'personal') === null}<button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'personal'))}>Personal führt</button>{/if}
+                        {#if pruefeFuehrung(s, x.startId) === null}<button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'personal'))}>Personal führt</button>{/if}
                       {:else}
                         <button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'selbst'))}><span aria-hidden="true">★</span> Selbst führen</button>
                       {/if}

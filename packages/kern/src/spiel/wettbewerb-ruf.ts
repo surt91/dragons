@@ -8,7 +8,7 @@ import { type Phaenotyp } from '../genetik/phaenotyp.ts';
 import { RUF } from './daten/wirtschaft.ts';
 import {
   ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, type Jahreswertungsmodus, LIGA_REIHENFOLGE, LIGEN, RENNKLASSEN,
-  WETTBEWERBSMODUS, type Wettbewerbsmodus, type WettbewerbsmodusDef,
+  WETTBEWERBSMODUS, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { type Festtag, type Veranstaltung, festtag, ligaImDativ } from './festtage.ts';
@@ -21,7 +21,7 @@ import { ehrenplatz } from './wettbewerb-einheit.ts';
 
 /**
  * Belegt ein Start dieses Modus eine der Nennungen des Festtags? Ligakampf (ADR 0033) und Kampfturnier (ADR 0034) nicht:
- * Sie zählen nicht gegen das Nennungslimit und dürfen zusätzlich zum selbst geführten Start selbst ausgetragen werden.
+ * Sie zählen nicht gegen das Nennungslimit und stehen neben den Starts im Feld.
  */
 export function belegtNennung(modus: Wettbewerbsmodus): boolean {
   return WETTBEWERBSMODUS[modus].belegtNennung;
@@ -43,11 +43,6 @@ export function einerJeGestuetText(modus: Wettbewerbsmodus): string {
 /** Startet je Gestüt nur ein Drache in dieser Veranstaltung (`WETTBEWERBSMODUS[modus].einerJeGestuet`)? */
 export function einerJeGestuet(modus: Wettbewerbsmodus): boolean {
   return WETTBEWERBSMODUS[modus].einerJeGestuet;
-}
-
-/** Kontingent-Gruppe für `SELBST_GEFUEHRT_JE_FESTTAG` (`feld` oder `kampf`). */
-export function selbstGruppe(modus: Wettbewerbsmodus): WettbewerbsmodusDef['selbstGruppe'] {
-  return WETTBEWERBSMODUS[modus].selbstGruppe;
 }
 
 /**

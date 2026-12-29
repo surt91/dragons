@@ -7,8 +7,8 @@ import {
   REFERENZ_AUSSEHEN, RENNLAUF, SPIEL_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
   auspraegung, ausdruecken, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeGruender, erzeugeZufall, festtag,
   festtagInWoche, festtagVorschau, festtageImJahr, gegnerfeld, genotyp, gestundeteGebuehr, kalender, kalenderVorschau,
-  korridor, korridorEinfluesse, letzteBegegnung, naechsterAnlass, naechsterFesttag, nennungen, neuesSpiel, pokale, pruefeFuehrung,
-  pruefeSelbstFuehren, pruefeStart, rassestandard, rennwert, schauIdealwert, setzeAssistenzmodus, setzeFuehrung,
+  korridor, korridorEinfluesse, NENNUNGSLIMIT, letzteBegegnung, naechsterAnlass, naechsterFesttag, nennungen, neuesSpiel, offeneSelbstStarts, pokale, pruefeFuehrung,
+  pruefeStart, rassestandard, rennwert, schauIdealwert, setzeAssistenzmodus, setzeFuehrung, vorgeschlageneFuehrung,
   setzeGenotyp, stallDrachen, standardtreue, standardvergleich, startaussicht, startvorbereitung, veranstaltung,
   veranstaltungenInWoche, vergleicheAussehen, werteStartAus, veranstaltungFuer, phaenotypVon, type Leistungsattribut,
   type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke, rennformatVon, schauformatVon, schiessformatVon, meisterschaftsWoche, trophaeen,
@@ -205,7 +205,7 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(brett.eintraege.every((e) => e.rufHinweis === null)).toBe(true);
     expect(anschlagbrett({ ...s, gestuet: { ...s.gestuet, ruf: 30 } }).eintraege.find((e) => e.veranstaltung.liga === 'dorf')!.rufHinweis)
       .toMatch(/Dorfliga .*keinen Ruf mehr/);
-    expect(brett.nennungen).toMatchObject({ frei: 3, selbstGefuehrt: null });
+    expect(brett.nennungen).toMatchObject({ frei: 3 });
   });
 });
 
@@ -413,7 +413,7 @@ describe('Starts und Nennungen je Festtag', () => {
     // Am nächsten Festtag ist wieder alles frei.
     const naechster = rennen(wocheMit('rennen', s.woche + 1));
     expect(pruefeStart({ ...t, woche: naechster.woche }, naechster.id, ids[3]!)).toBeNull();
-    expect(nennungen(t, v.festtag)).toMatchObject({ frei: 0, selbstGefuehrt: ids[0] });
+    expect(nennungen(t, v.festtag)).toMatchObject({ frei: 0 });
   });
 
   it('nur Halbstarke und Ältere, keine Ruheständler, nur in der Woche der Veranstaltung, Liga nach Ruf', () => {
@@ -640,26 +640,30 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(werteStartAus(zweiter.stand, zweiter.vorbereitung.start.id, 'coach').ergebnis).toMatchObject({ quelleP: 'coach', fuehrung: 'personal' });
   });
 
-  it('ein selbst geführter Start je Festtag; wer selbst geführt wird, lässt sich umstellen', () => {
+  it('jeder Start darf selbst geführt werden; vorgeschlagen ist es nur beim ersten (ADR 0068)', () => {
     const { s, ids, v } = rennstall(12);
-    expect(pruefeSelbstFuehren(s, v.id)).toBeNull();
+    expect(vorgeschlageneFuehrung(s, v.festtag)).toBe('selbst');
     let t = bereiteStartVor(s, v.id, ids[0]!, { fuehrung: 'personal' }).stand;
-    expect(pruefeSelbstFuehren(t, v.id)).toBeNull();
-    t = bereiteStartVor(t, v.id, ids[1]!, { fuehrung: 'selbst' }).stand;
-    expect(pruefeSelbstFuehren(t, v.id)).toMatch(/schon .* selbst/);
-    expect(() => bereiteStartVor(t, v.id, ids[2]!, { fuehrung: 'selbst' })).toThrow(/selbst/);
-    expect(startaussicht(t, v.id, ids[2]!).selbstMoeglich).toBe(false);
-    const [personalStart, selbstStart] = t.wettbewerb.offeneStarts;
-    expect(pruefeFuehrung(t, personalStart!.id, 'selbst')).toMatch(/selbst/);
-    t = setzeFuehrung(t, selbstStart!.id, 'personal');
-    expect(pruefeFuehrung(t, personalStart!.id, 'selbst')).toBeNull();
-    t = setzeFuehrung(t, personalStart!.id, 'selbst');
-    expect(startvorbereitung(t, personalStart!.id).fuehrung).toBe('selbst');
-    expect(nennungen(t, v.festtag).selbstGefuehrt).toBe(ids[0]);
-    expect(() => setzeFuehrung(t, selbstStart!.id, 'selbst')).toThrow();
-    // Auch ein schon gewerteter selbst geführter Start zählt.
-    const gewertet = werteStartAus(t, personalStart!.id, 0.6).stand;
-    expect(pruefeFuehrung(gewertet, selbstStart!.id, 'selbst')).toMatch(/selbst/);
+    expect(vorgeschlageneFuehrung(t, v.festtag)).toBe('selbst');
+    t = bereiteStartVor(t, v.id, ids[1]!).stand;
+    expect(vorgeschlageneFuehrung(t, v.festtag)).toBe('personal');
+    t = bereiteStartVor(t, v.id, ids[2]!, { fuehrung: 'selbst' }).stand;
+    const [erster, zweiter, dritter] = t.wettbewerb.offeneStarts;
+    expect(offeneSelbstStarts(t, v.festtag)).toEqual([zweiter!.id, dritter!.id]);
+    expect(pruefeFuehrung(t, erster!.id)).toBeNull();
+    t = setzeFuehrung(t, erster!.id, 'selbst');
+    expect(offeneSelbstStarts(t, v.festtag)).toHaveLength(NENNUNGSLIMIT);
+    // Jeder selbst geführte Start zählt und stärkt die Bindung seines Drachen.
+    for (const start of [erster!, zweiter!, dritter!]) {
+      const vorher = t.drachen[start.drachenId]!.bindung;
+      const r = werteStartAus(t, start.id, 0.6);
+      expect(r.ergebnis.fuehrung).toBe('selbst');
+      t = r.stand;
+      expect(t.drachen[start.drachenId]!.bindung).toBeGreaterThan(vorher);
+      expect(pruefeFuehrung(t, start.id)).toMatch(/nicht mehr offen/);
+    }
+    // Auch ein gewerteter selbst geführter Start zählt für den Vorschlag.
+    expect(vorgeschlageneFuehrung(t, v.festtag)).toBe('personal');
   });
 
   it('offene Starts löst am Wochenende das Personal auf; das Gegnerfeld ist fest je Veranstaltung', () => {
@@ -865,7 +869,6 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     }
     expect(a.text).not.toMatch(/\d/);
     expect(a.teilnehmer).toBe(8);
-    expect(a.selbstMoeglich).toBe(true);
     expect(a.startgebuehr).toBe(v.startgebuehr);
   });
 

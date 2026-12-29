@@ -103,7 +103,7 @@ export const KATALOG = {
   // ------------------------------------------------------------ Festtage
   festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch einen Spieltag der Kampfliga. Du meldest bis zu drei Drachen an, jeden für einen Start. Der Ligakampf kommt dazu.', ['selbstFuehren', 'liga', 'kampfliga']),
   anmelden: e('festtage', 'Anmelden', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
-  selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel, den Ligakampf darfst du zusätzlich selbst kämpfen. Nur so stärkst du die Bindung. Die anderen Starts führt dein Personal.', ['assistenzmodus']),
+  selbstFuehren: e('festtage', 'Selbst führen', 'Bei jedem Start wählst du: Du führst deinen Drachen selbst im Minispiel, oder dein Personal führt ihn. Nur wenn du selbst führst, stärkt der Start die Bindung.', ['assistenzmodus']),
   abgebrochen: e('festtage', 'Abgebrochener Lauf', 'Ein begonnenes Minispiel zählt und lässt sich nicht wiederholen. Brichst du ab, gilt am Festtag ein schwacher Lauf ohne Bindung, und eine Probe scheitert. Pausieren geht jederzeit.', ['selbstFuehren']),
   schau: e('festtage', 'Schau', 'Alle Arten und Mischlinge treten gemeinsam an. Reinrassige werden an ihrem Artstandard gemessen, Mischlinge am passendsten Standard.', ['standard']),
   rennen: e('festtage', 'Rennen', 'Ein Wettlauf in der Luft oder am Boden. Je nach Strecke zählen andere Werte. Im Sommer startet das ganze Feld zugleich ohne Vorausflieger.', ['rennklasse', 'meisterschaft']),
@@ -156,7 +156,7 @@ export const KATALOG = {
   meisterschaft: e('festtage', 'Meisterschaft', 'Jede Jahreszeit hat eine Meisterschaft: Schau im Frühling, Rennen im Sommer, Schießen im Herbst und Kampf im Winter. Dort gibt es mehr Preisgeld. Der Sieger ist ein Jahr lang Meister.'),
   jahreswertung: e('festtage', 'Jahreswertung', 'Die Plätze 1 bis 4 bringen den Gestüten Punkte, im Kampf zählt die Tabelle der Kampfliga. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.', ['gastgestuet', 'kampfliga']),
   fuehrungsguete: e('festtage', 'Führungsgüte', 'Zeigt auf einer Skala von 0 bis 1, wie gut ein Start geführt war. Ein Wert nahe 0 heißt einfach durchgekommen, ein Wert nahe 1 heißt fast perfekt gespielt.', ['ausschlag']),
-  assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),
+  assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Jeder Start, den du selbst führst, zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),
   ringvorfuehrung: e('festtage', 'Ringvorführung', 'Drücke im Takt, wenn ein Krallenabdruck die Marke erreicht, doch ein unruhiger Drache läuft ungleichmäßiger. Viermal wählst du eine Übung. Gut ist, was dein Drache kann und was der Richter sehen will.'),
   flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore, denn jedes verpasste Tor kostet Strafzeit. Sprinten kostet Ausdauer, warmer Aufwind füllt sie wieder auf. Im Zeitrennen hilft dir der Windschatten des Vorausfliegers, im Feldrennen nicht.'),
   schiessstand: e('festtage', 'Schießstand', 'Das Fadenkreuz zeigt den genauen Einschlag, denn Wind und Entfernung sind schon eingerechnet. Halte zum Aufladen und lass los, wenn die Hand ruhig wird. Hältst du zu lang, verpufft der Schuss.', ['zielbahn']),

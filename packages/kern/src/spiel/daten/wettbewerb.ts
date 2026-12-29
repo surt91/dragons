@@ -1,6 +1,6 @@
 /**
  * Wettbewerbe: Schau, Rennen und Zielschießen mit Leistungskorridor (wettbewerbe.md, ADR 0002, 0018), drei Ligen
- * (ADR 0011), Festtage und Jahreswertung (ADR 0013), ein selbst geführter Start je Festtag (ADR 0014).
+ * (ADR 0011), Festtage und Jahreswertung (ADR 0013), selbst führen oder Personal (ADR 0014, 0068).
  */
 import { SPIEL_ARTEN, type SpielArt } from './arten.ts';
 import type { Bauplan } from '../../aussehen.ts';
@@ -48,8 +48,6 @@ export interface WettbewerbsmodusDef {
   readonly belegtNennung: boolean;
   /** Darf je Gestüt höchstens ein Drache starten? */
   readonly einerJeGestuet: boolean;
-  /** Kontingent-Gruppe für `SELBST_GEFUEHRT_JE_FESTTAG` (Auftraggeber 2026-11-24: Turnier zählt zu `kampf`). */
-  readonly selbstGruppe: 'feld' | 'kampf';
   /** Zählen Ergebnisse dieses Modus in der Ligatabelle der Kampfliga? */
   readonly inLigatabelle: boolean;
   /** Hat dieser Modus eine Tabelle in der Jahreswertung? */
@@ -61,9 +59,9 @@ export interface WettbewerbsmodusDef {
 }
 
 export const WETTBEWERBSMODUS = {
-  feld: { belegtNennung: true, einerJeGestuet: false, selbstGruppe: 'feld', inLigatabelle: false, inJahreswertung: true, tagessiegAusschnitt: true, ko: false },
-  liga: { belegtNennung: false, einerJeGestuet: true, selbstGruppe: 'kampf', inLigatabelle: true, inJahreswertung: true, tagessiegAusschnitt: false, ko: false },
-  turnier: { belegtNennung: false, einerJeGestuet: true, selbstGruppe: 'kampf', inLigatabelle: false, inJahreswertung: false, tagessiegAusschnitt: false, ko: true },
+  feld: { belegtNennung: true, einerJeGestuet: false, inLigatabelle: false, inJahreswertung: true, tagessiegAusschnitt: true, ko: false },
+  liga: { belegtNennung: false, einerJeGestuet: true, inLigatabelle: true, inJahreswertung: true, tagessiegAusschnitt: false, ko: false },
+  turnier: { belegtNennung: false, einerJeGestuet: true, inLigatabelle: false, inJahreswertung: false, tagessiegAusschnitt: false, ko: true },
 } as const satisfies Readonly<Record<Wettbewerbsmodus, WettbewerbsmodusDef>>;
 
 /**
@@ -644,13 +642,10 @@ export const TROPHAEEN = { regalPlaetze: 8 } as const;
 
 /**
  * Nennungen (ADR 0013, 0014): höchstens drei Starts je Festtag (über alle Ligen und Disziplinen), je Drache
- * ein Start. Einen davon führt der Züchter selbst (Minispiel oder Assistenzmodus), die übrigen das Personal.
- * Ausnahme Kampfliga (ADR 0033, vorläufig): Der Ligakampf ist ein fester Termin des Gestüts, belegt keine der drei
- * Nennungen und darf zusätzlich selbst geführt werden.
+ * ein Start. Ligakampf und Turnier sind feste Termine des Gestüts und belegen keine der drei Nennungen (ADR 0033,
+ * 0034). Selbst führen darf der Züchter jeden Start (ADR 0068).
  */
 export const NENNUNGSLIMIT = 3;
-/** Selbst geführte Starts je Festtag: einer im Feld, einer im Kampf (Ligakampf oder Turnier; ADR 0014, 0033, Auftraggeber 2026-11-24). */
-export const SELBST_GEFUEHRT_JE_FESTTAG = { feld: 1, kampf: 1 } as const satisfies Readonly<Record<WettbewerbsmodusDef['selbstGruppe'], number>>;
 
 /**
  * Archiv der Ergebnisse (Speicherplatz, Spielstand-Version 5): Ist ein Ergebnis mindestens `nachWochen` alt, behält

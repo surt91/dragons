@@ -13,6 +13,7 @@
  * - `--alle`: beide Haltungen mit p = 0,3 / 0,55 / 0,85 (sechs Profile), parallel in Kindprozessen, dazu eine
  *   Vergleichstabelle der Ziele.
  * - `--json`: Rohdaten (je Lauf und Jahr) in eine Datei.
+ * - `--alles-selbst`: Der Spieler führt jeden Start selbst (ADR 0068), statt nur einen im Feld und einen Kampf je Festtag.
  * - `--knapp`: nur Ziele und Vergleich, ohne die Jahrestabellen.
  * - `--ohne-trainingsplatz`: Der Spieler baut keine Anlagen und gibt keine Lehraufträge (Vergleich vor und nach ADR 0022).
  * - `--ohne-expeditionen`: Der Spieler lässt Werkbank und Expeditionen (Vergleich: kippt die Abwesenheit die Wettbewerbe?).
@@ -64,10 +65,12 @@ const OHNE_PLATZ = process.argv.includes('--ohne-trainingsplatz');
 const OHNE_EXPEDITIONEN = process.argv.includes('--ohne-expeditionen');
 /** Ohne Kampf: kein Start im Kampf, und die Ausgabe zeigt ihn nicht (Vergleich mit dem Stand vor dem Kampf, byte-gleich). */
 const OHNE_KAMPF = process.argv.includes('--ohne-kampf');
+/** Jeden Start selbst führen (ADR 0068) statt nur einen im Feld und einen Kampf je Festtag. */
+const ALLES_SELBST = process.argv.includes('--alles-selbst');
 /** Schalter, die jedes Profil bekommt (auch in den Kindprozessen von `--alle`). */
 const schalter = {
   ...(OHNE_COACH ? { ohneCoach: true } : {}), ...(OHNE_PLATZ ? { ohneTrainingsplatz: true } : {}), ...(OHNE_EXPEDITIONEN ? { ohneExpeditionen: true } : {}),
-  ...(OHNE_KAMPF ? { ohneKampf: true } : {}),
+  ...(OHNE_KAMPF ? { ohneKampf: true } : {}), ...(ALLES_SELBST ? { allesSelbst: true } : {}),
 };
 /** Disziplinen der Ausgabe. */
 const PROBE_DISZIPLINEN: readonly Disziplin[] = OHNE_KAMPF ? DISZIPLINEN.filter((d) => d !== 'kampf') : DISZIPLINEN;
@@ -809,7 +812,7 @@ async function alleProfile(): Promise<void> {
     for (let von = 0; von < SEEDS; von += groesse) aufgaben.push({ profil, von: SEED_START + von, anzahl: Math.min(groesse, SEEDS - von) });
   }
   const ergebnisse = await Promise.all(aufgaben.map((a) => kind([
-    ...(a.profil.ohneKampf ? ['--ohne-kampf'] : []), ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), ...(GRUENDUNG ? ['--gruendung', GRUENDUNG] : []), ...(FAKTOREN ? ['--faktoren', FAKTOREN] : []), ...(GRAD ? ['--grad', GRAD] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
+    ...(a.profil.allesSelbst ? ['--alles-selbst'] : []), ...(a.profil.ohneKampf ? ['--ohne-kampf'] : []), ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), ...(GRUENDUNG ? ['--gruendung', GRUENDUNG] : []), ...(FAKTOREN ? ['--faktoren', FAKTOREN] : []), ...(GRAD ? ['--grad', GRAD] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
   ])));
   const roh: Record<string, Lauf[]> = {};
   const zusammen: Zusammenfassung[] = [];

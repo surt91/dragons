@@ -1617,6 +1617,33 @@ test('Dem Coach zuschauen: Kampf ohne Kommandos bis zum Ergebnis, Turnier mit �
   await expect(ergebnis).toContainText('vom Personal geführt');
 });
 
+test('Mehrere Starts selbst führen: Vorschlag beim ersten, freie Wahl bei jedem, Antreten nacheinander (ADR 0068)', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=kampf&test=gut#/stadt?fenster=anschlagbrett');
+  await page.locator('[data-fensterschicht] [data-disziplin-reiter="schau"]').click();
+  const selbst = page.locator('[data-fensterschicht] [data-plakat] button', { hasText: 'Selbst führen' }).first();
+  const marken = page.locator('[data-nennung]', { hasText: 'selbst geführt' });
+  // Ein Kampf wartet schon selbst geführt; ein Start im Feld kommt dazu, vom Personal gemeldet und umgestellt
+  const vorher = await marken.count();
+  expect(vorher).toBeGreaterThan(0);
+  await selbst.click();
+  await expect(marken).toHaveCount(vorher + 1);
+  await page.locator('[data-fensterschicht] [data-plakat] [data-anmelden] button', { hasText: 'führt' }).first().click();
+  await page.locator('[data-nennung]').getByRole('button', { name: 'Selbst führen' }).click();
+  await expect(marken).toHaveCount(vorher + 2);
+  await s.foto('mehrere-selbst-gefuehrt');
+  // Zuerst die Starts im Feld, der Kampf zuletzt: Nach jedem gewerteten Lauf wartet gleich der nächste
+  await page.locator('[data-nennung]', { hasText: 'selbst geführt' }).filter({ hasNotText: 'kampf' }).getByRole('button', { name: 'Antreten' }).first().click();
+  for (let lauf = 0; lauf <= vorher + 1; lauf++) {
+    await expect(page.locator('[data-minispiel-start]')).toBeEnabled({ timeout: 30_000 });
+    await s.foto(`mehrere-selbst-lauf-${lauf + 1}`);
+    await page.locator('[data-minispiel-start]').click();
+    await page.locator('[data-ausstieg]').click();
+    await page.locator('[data-aufgeben]').click();
+  }
+  await expect(page.locator('[data-startergebnis]').filter({ hasText: 'selbst geführt' })).toHaveCount(vorher + 2, { timeout: 30_000 });
+});
+
 // Vorführstände mit einem Start der Disziplin, einmal als Meisterschaft (Zwischenwertung bzw. ganzes Feld im Bild)
 for (const [demo, disziplin] of [
   ['ausgebaut', 'schau'], ['schaumeisterschaft', 'schau'], ['zielschiessen', 'zielschiessen'], ['schiessmeisterschaft', 'zielschiessen'],

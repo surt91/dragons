@@ -8,11 +8,11 @@ import { describe, expect, it } from 'vitest';
 import {
   rivaleVon,
   CHAMPION_SIEGE, KAMPFLIGA, LIGEN, NENNUNGSLIMIT,
-  RIVALEN_MIT_GESICHT, SELBST_GEFUEHRT_JE_FESTTAG, SPIELTAG_WOCHEN, TURNIER_PAARUNGEN, TURNIERRUNDE, TURNIERRUNDEN,
+  RIVALEN_MIT_GESICHT, SPIELTAG_WOCHEN, TURNIER_PAARUNGEN, TURNIERRUNDE, TURNIERRUNDEN,
   type Spielstand, type TurnierErgebnis, WETTBEWERBSMODUS, anschlagbrett, belegtNennung, bereiteStartVor, deserialisiere,
   ehrentitel, einerJeGestuet, festtageImJahr, echtzeitkampf, koSiegerAus, ligatabelle, ligatabelleBisWoche, nennungen,
-  offeneSelbstStarts, pokale, preiseAmFesttag, pruefeSelbstFuehren, pruefeStart, rivaleBegegnet, schonungsGrund,
-  selbstGruppe, serialisiere, spielplan, startvorbereitung, trophaeen, trophaeenGroesse, turnierSetzliste,
+  offeneSelbstStarts, pokale, preiseAmFesttag, pruefeStart, rivaleBegegnet, schonungsGrund,
+  serialisiere, spielplan, startvorbereitung, trophaeen, trophaeenGroesse, turnierSetzliste,
   turnierStatusImJahr, turnierViertelfinalGegner, werteStartAus, werteTurnierRundeAus, zeitungsausschnitte, zuchtRufDeckel,
   type Veranstaltung,
 } from '../../src/index.ts';
@@ -66,16 +66,14 @@ describe('Wettbewerbsmodus und Turniertag', () => {
     expect(v.preisgeld.map((x) => Math.round(x))).toEqual(
       LIGEN.dorf.preisgeld.map((x) => Math.round(x * 1.5)),
     );
-    expect(WETTBEWERBSMODUS.turnier).toMatchObject({ inLigatabelle: false, belegtNennung: false, einerJeGestuet: true, selbstGruppe: 'kampf' });
+    expect(WETTBEWERBSMODUS.turnier).toMatchObject({ inLigatabelle: false, belegtNennung: false, einerJeGestuet: true });
   });
 
-  it('Nennung belegt keinen Festtagsplatz, erlaubt maximal 1 je Gestüt und Selbstführung zusätzlich zum Feldstart', () => {
+  it('Nennung belegt keinen Festtagsplatz, erlaubt maximal 1 je Gestüt und Selbstführung neben einem selbst geführten Feldstart', () => {
     const { s, ids } = mitKaempfern(12, 5);
     const f = turnierTag(1);
     expect(belegtNennung('turnier')).toBe(false);
     expect(einerJeGestuet('turnier')).toBe(true);
-    expect(selbstGruppe('turnier')).toBe('kampf');
-    expect(SELBST_GEFUEHRT_JE_FESTTAG).toEqual({ feld: 1, kampf: 1 });
 
     // Alle 3 Feldnennungen füllen (davon eine selbst geführt)
     const feld = f.veranstaltungen.filter((v) => v.liga === 'dorf' && v.modus === 'feld');
@@ -92,8 +90,7 @@ describe('Wettbewerbsmodus und Turniertag', () => {
     // Turniernennung mit 4. Drache geht trotzdem selbst geführt
     const tv = turnierVeranstaltung('dorf');
     expect(pruefeStart(t, tv.id, ids[3]!)).toBeNull();
-    expect(pruefeSelbstFuehren(t, tv.id)).toBeNull();
-    const r = bereiteStartVor(t, tv.id, ids[3]!);
+    const r = bereiteStartVor(t, tv.id, ids[3]!, { fuehrung: 'selbst' });
     expect(r.vorbereitung.fuehrung).toBe('selbst');
     expect(nennungen(r.stand, f.id).frei).toBe(0);
     expect(offeneSelbstStarts(r.stand, f.id)).toHaveLength(2);

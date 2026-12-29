@@ -10,6 +10,7 @@
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
   import { formatSekunden, stufe } from '../../lib/format.ts';
+  import { aufTelefon } from '../../lib/geraet.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
@@ -17,10 +18,9 @@
   import type { BildId } from '../../raeume/typen.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import {
-    MERKMAL_INFO,
     type Programm,
     type RichterFigur,
-    SCHAU,
+    SCHAU_ABLAUF,
     type SchauMerkmal,
     type Treffer,
     gremiumMomentQualitaet,
@@ -34,7 +34,12 @@
     werteSchauAus,
     erscheinungsphase,
     wertungspause,
+    coachEingaben,
+    imLaufabschnitt,
   } from './logik.ts';
+  import { MERKMAL_INFO } from './merkmale.ts';
+  import Coachbild from '../Coachbild.svelte';
+  import type { Coach } from '../coach.ts';
   import { type SchauTeil, SCHAUFORMAT, ergebnisText } from '@drachen/kern';
   import Tafel from '../Tafel.svelte';
   import { BREITE, ERSCHEINUNG_TEIL, HOEHE, type Sprite, punkteText, richterSatz, zeichneSchau } from './zeichnen.ts';
@@ -66,13 +71,15 @@
     punkteBei: (p: number) => number;
     /** Erscheinung in Teilen (`schauTeilpunkte`); der Richter zeigt sie vor der ersten Runde einzeln. */
     erscheinungTeile?: readonly { readonly teil: SchauTeil; readonly punkte: number }[];
+    /** Dem Personal zuschauen: Dann führt es, und Eingaben zählen nicht. */
+    coach: Coach | undefined;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
   let {
-    programm, kulisseBild, sprite, richterBild, richterBilder, schauGegner = [], dracheName = 'Dein Drache', seed, punkteBei, erscheinungTeile = [], testmodus, haltBei, onfertig,
+    programm, kulisseBild, sprite, richterBild, richterBilder, schauGegner = [], dracheName = 'Dein Drache', seed, punkteBei, erscheinungTeile = [], coach, testmodus, haltBei, onfertig,
   }: Props = $props();
 
   /** Himmel über Zylinder und Schildern des Richters, Sand unter der Taktleiste (zeichnen.ts). */
@@ -147,7 +154,7 @@
   };
   const { mag, magNicht } = vorliebenVon(richter);
 
-  const sim = untrack(() => (testmodus ? simuliereEingaben(programm, testmodus, seed) : null));
+  const sim = untrack(() => (coach ? coachEingaben(programm, coach.p, coach.seed) : testmodus ? simuliereEingaben(programm, testmodus, seed) : null));
   let simDruck = 0;
 
   const aus = ausstieg();
@@ -160,19 +167,15 @@
     aktuellerMoment !== undefined && wahlen[momentIndex] === undefined && zeit < aktuellerMoment.beginn + aktuellerMoment.dauer,
   );
   const restzeit = $derived(aktuellerMoment ? Math.max(0, aktuellerMoment.beginn + aktuellerMoment.dauer - zeit) : 0);
-  const abschnitt = $derived(Math.min(SCHAU.abschnitte, programm.abschnitte.filter((a) => zeit >= a.beginn - 0.01).length));
+  const abschnitt = $derived(Math.min(SCHAU_ABLAUF.abschnitte, programm.abschnitte.filter((a) => zeit >= a.beginn - 0.01).length));
   /** Pause nach einer Runde: Der Richter hält das Schild hoch; ganze Sekunden bis zum nächsten Takt. */
   const pause = $derived(wertungspause(programm, zeit));
   const countdown = $derived(pause ? Math.ceil(pause.rest - 1e-6) : null);
 
-  function imLaufabschnitt(t: number): boolean {
-    return programm.abschnitte.some((a) => t >= a.beginn - SCHAU.fenster && t <= a.ende + SCHAU.fenster);
-  }
-
   function takt(zeitstempel?: number): void {
-    if (schleife.beendet || schleife.pausiert) return;
+    if (coach || schleife.beendet || schleife.pausiert) return;
     const t = schleife.spielzeit(zeitstempel);
-    if (!imLaufabschnitt(t) || wahlOffen) return;
+    if (!imLaufabschnitt(programm, t) || wahlOffen) return;
     druecke.push(t);
     const vorher = treffer.size;
     const auswertung = werteRhythmusAus(programm.schlaege, druecke);
@@ -190,9 +193,10 @@
     }
   }
 
-  /** Wahl im aktuellen Moment; `spielzeit` direkt angeben (Testmodus) oder aus dem Zeitstempel. */
+  /** Wahl im aktuellen Moment; `spielzeit` direkt angeben (Zuschauen, Testmodus) oder aus dem Zeitstempel. */
   function waehlen(merkmal: SchauMerkmal, zeitstempel?: number, spielzeit?: number): void {
     const m = aktuellerMoment;
+    if (coach && spielzeit === undefined) return;
     if (!m || schleife.beendet || schleife.pausiert || wahlen[momentIndex] !== undefined) return;
     const t = spielzeit ?? schleife.spielzeit(zeitstempel);
     if (t > m.beginn + m.dauer) return;
@@ -269,11 +273,11 @@
   function bild(t: number): void {
     zeit = t;
 
-    // Testmodus: simulierte Eingaben einspielen
+    // Zuschauen und Testmodus: simulierte Eingaben einspielen
     if (sim) {
       while (simDruck < sim.druecke.length && sim.druecke[simDruck]! <= t) {
         const d = sim.druecke[simDruck++]!;
-        if (imLaufabschnitt(d)) druecke.push(d);
+        if (imLaufabschnitt(programm, d)) druecke.push(d);
       }
       const auswertung = werteRhythmusAus(programm.schlaege, druecke);
       treffer = new Map(auswertung.treffer.map((x) => [x.schlag, x]));
@@ -299,13 +303,13 @@
     }
 
     // Momente
-    const neuerMoment = programm.momente.findIndex((m) => t >= m.beginn && t < m.beginn + m.dauer + SCHAU.momentPause);
+    const neuerMoment = programm.momente.findIndex((m) => t >= m.beginn && t < m.beginn + m.dauer + SCHAU_ABLAUF.momentPause);
     if (neuerMoment !== momentIndex) {
       momentIndex = neuerMoment;
       if (neuerMoment >= 0) {
         wahlInfo = null;
         const m = programm.momente[neuerMoment]!;
-        ansage = `Präsentation ${neuerMoment + 1} von ${programm.momente.length}: ${programm.richter.name} achtet auf ${MERKMAL_INFO[m.blick].name}. Wähle mit 1 bis ${m.optionen.length}.`;
+        ansage = `Präsentation ${neuerMoment + 1} von ${programm.momente.length}: ${programm.richter.name} achtet auf ${MERKMAL_INFO[m.blick].name}.${coach ? '' : ` Wähle mit 1 bis ${m.optionen.length}.`}`;
         taktgeber.klick(0, 'moment');
       }
     }
@@ -323,7 +327,7 @@
 
     // Verpasste Schritte lassen den Drachen stolpern
     for (const [i, s] of programm.schlaege.entries()) {
-      const grenze = s + SCHAU.fenster;
+      const grenze = s + SCHAU_ABLAUF.fenster;
       if (grenze > geprueftBis && grenze <= t && !treffer.has(i)) stolpernSeit = grenze;
     }
     geprueftBis = t;
@@ -370,7 +374,7 @@
       const mRunde = programm.momente[r];
       const qs = mRunde ? richterQualitaeten(mRunde, wahlen[r] ?? null, programm.gremium, programm.staerken) : programm.gremium.map(() => 0.5);
       gremiumRundenPunkte = [...gremiumRundenPunkte, richterTafelPunkte(zuwachs, qs)];
-      const weiter = r + 1 < rundenZahl(programm) ? ` Weiter in ${Math.round(SCHAU.wertungPause)} Sekunden.` : '';
+      const weiter = r + 1 < rundenZahl(programm) ? ` Weiter in ${Math.round(SCHAU_ABLAUF.wertungPause)} Sekunden.` : '';
       const wer = programm.gremium.length > 1 ? 'Das Gremium' : programm.richter.name;
       ansage = `${wer}: Runde ${r + 1} bringt ${punkteText(zuwachs, true)} Punkte.${weiter}`;
     }
@@ -391,7 +395,7 @@
       cutOffen = true;
       schleife.pausieren();
       ansage = qualifiziert
-        ? `Vorrunde beendet: Platz ${platz}! Du ziehst in den Finalring der besten ${finalistenZahl} ein.`
+        ? `Vorrunde beendet: Platz ${platz}! ${coach ? `${dracheName} zieht` : 'Du ziehst'} in den Finalring der besten ${finalistenZahl} ein.`
         : `Vorrunde beendet: Platz ${platz}. Leider nicht unter den besten ${finalistenZahl}.`;
       if (testmodus && (haltBei === undefined || haltBei > cutZeit + 2)) {
         setTimeout(() => {
@@ -433,7 +437,9 @@
 <Spielbuehne
   {schleife}
   minispiel="schau"
-  beschreibung="Ringvorführung. Leertaste im Takt drücken, in Präsentationen 1 bis 3 wählen, Escape pausiert."
+  beschreibung={coach
+    ? `Ringvorführung: ${coach.name} führt ${dracheName}, du schaust zu. Escape pausiert.`
+    : 'Ringvorführung. Leertaste im Takt drücken, in Präsentationen 1 bis 3 wählen, Escape pausiert.'}
   bild="Schauring mit {programm.richter.name} am Pult; unten die Taktleiste mit herannahenden Krallenabdrücken."
   {ansage}
   bind:leinwand={canvas}
@@ -455,7 +461,7 @@
     <div class="kopfzeile">
       <div class="richter">
         {#if gremium.length > 1}
-          <strong>Richtergremium ({gremium.length})</strong>
+          <strong class="gremium-titel">Richtergremium ({gremium.length})</strong>
           <span class="vorlieben gremium-leiste">
             {#each gremium as r (r.name)}
               {@const v = vorliebenVon(r)}
@@ -477,10 +483,10 @@
       <div class="stand ziffern" aria-live="off">
         {#if istMeisterschaft}
           <span class="abzeichen" data-schau-phase={imFinalring ? 'finalring' : 'vorrunde'}>
-            {imFinalring ? `Finalring · Kür ${Math.max(1, abschnitt - programm.vorrunden)} von ${SCHAU.abschnitte - programm.vorrunden}` : `Vorrunde ${Math.max(1, abschnitt)} von ${programm.vorrunden}`}
+            {imFinalring ? `Finalring · Kür ${Math.max(1, abschnitt - programm.vorrunden)} von ${SCHAU_ABLAUF.abschnitte - programm.vorrunden}` : `Vorrunde ${Math.max(1, abschnitt)} von ${programm.vorrunden}`}
           </span>
         {:else}
-          <span class="abzeichen">Abschnitt {Math.max(1, abschnitt)} von {SCHAU.abschnitte}</span>
+          <span class="abzeichen">Abschnitt {Math.max(1, abschnitt)} von {SCHAU_ABLAUF.abschnitte}</span>
         {/if}
         <span class="abzeichen moos"><Piktogramm name="haken" /> {trefferAnzahl} / {programm.schlaege.length}</span>
         {#if fehltritte > 0}<span class="abzeichen glut"><Piktogramm name="kreuz" /> {fehltritte}</span>{/if}
@@ -496,15 +502,16 @@
         <ol class="ziffern">
           {#each finalRingStand as f, idx (f.name)}
             <li class:eigen={f.eigen}>
-              <span>{idx + 1}. {#if f.eigen}<EigenMarke />{/if}{f.name}</span>
-              <span>{ergebnisText('schau', f.punkte)}</span>
+              <span class="finalist">{idx + 1}. {#if f.eigen}<EigenMarke />{/if}{f.name}</span>
+              <span>{aufTelefon() ? punkteText(f.punkte) : ergebnisText('schau', f.punkte)}</span>
             </li>
           {/each}
         </ol>
       </div>
     {/if}
     <div class="richtertafeln" data-richterpunkte={gesamt} data-runde-punkte={rundenPunkte.at(-1) ?? null}>
-      {#if erscheinungVerkuendet}
+      <!-- Im Finalring stehen die eigenen Punkte schon in der Rangliste; auf dem Smartphone läge die Tafel über der Sprechblase -->
+      {#if erscheinungVerkuendet && !(imFinalring && aufTelefon())}
         <Tafel titel={stande.length === 0 ? 'Erscheinung' : 'Gesamt'} wert={ergebnisText('schau', gesamt)} haken="gesamt" />
       {/if}
     </div>
@@ -522,10 +529,10 @@
             {/each}
           </ol>
           {#if qualifiziert}
-            <p>Du stehst im <strong>Finalring</strong> gegen {finalGegnerListe.map((g) => g.name).join(' und ')}!</p>
+            <p>{coach ? `${dracheName} steht` : 'Du stehst'} im <strong>Finalring</strong> gegen {finalGegnerListe.map((g) => g.name).join(' und ')}!</p>
             <button type="button" class="knopf haupt" data-finalring-start bind:this={cutKnopf} onclick={inFinalring}>In den Finalring</button>
           {:else}
-            <p>Die besten {finalistenZahl} ziehen in den Finalring ein – deine Vorführung endet nach der Vorrunde.</p>
+            <p>Die besten {finalistenZahl} ziehen in den Finalring ein – {coach ? 'die' : 'deine'} Vorführung endet nach der Vorrunde.</p>
             <button type="button" class="knopf haupt" data-schau-beenden bind:this={cutKnopf} onclick={vorrundeBeenden}>Wertung abschließen</button>
           {/if}
         </div>
@@ -539,7 +546,7 @@
         <div class="praesentation" role="group" aria-labelledby="praes-titel">
           <div id="praes-titel" class="frage">
             <span class="frage-text">
-              <strong>Was zeigst du?</strong>
+              <strong>{coach ? `${coach.name} wählt` : 'Was zeigst du?'}</strong>
               <span>Achtet auf: <strong>{MERKMAL_INFO[aktuellerMoment.blick].name}</strong></span>
             </span>
             <span class="abzeichen ziffern" class:abgelaufen={!wahlOffen}><Piktogramm name="uhr" /> {formatSekunden(restzeit)}</span>
@@ -553,7 +560,7 @@
                 class="option"
                 data-option={option}
                 class:gewaehlt
-                disabled={!wahlOffen}
+                disabled={!wahlOffen || coach !== undefined}
                 aria-pressed={gewaehlt}
                 onclick={(e) => waehlen(option, e.timeStamp)}
               >
@@ -578,6 +585,8 @@
           <span>{programm.richter.name} zeigt die Punkte für Runde {pause.runde + 1}.</span>
           {#if pause.naechsterTakt}<strong class="ziffern">Weiter in {countdown}</strong>{/if}
         </div>
+      {:else if coach}
+        <Coachbild {coach} drache={dracheName} art="zeile" />
       {:else}
         <button
           type="button"
@@ -857,6 +866,37 @@
     }
     .stand {
       flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    /* Die drei Namen sagen es schon; so passen Phase, Treffer und Pause daneben */
+    .gremium-titel {
+      display: none;
+    }
+    .gremium-leiste {
+      font-size: 0.8rem;
+    }
+    /* Kleiner, damit sie rechts neben Pult und Sprechblase passt */
+    .richtertafeln {
+      --groesse-klein: 1.2rem;
+      zoom: 0.62;
+    }
+    /* Je Drache eine Zeile: So bleibt das Namensschild des Gegners am linken Bahnrand frei */
+    .finalring-stand {
+      min-width: 0;
+      max-width: 9rem;
+      padding: var(--a1) var(--a2);
+      gap: 0;
+      font-size: max(11px, 0.74rem);
+      line-height: 1.2;
+    }
+    .finalring-stand li {
+      flex-wrap: nowrap;
+      gap: var(--a2);
+    }
+    .finalist {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .steuerung {
       grid-template-columns: minmax(0, 1fr);

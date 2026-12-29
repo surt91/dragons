@@ -8,13 +8,16 @@
   import { untrack } from 'svelte';
   import {
     DISZIPLIN_NAMEN, type Platzierung, SCHIESSFORMAT, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE,
-    type ProbenMass, type SchiessGegner, besserAls, ergebnisText, platzUnter, schiessstand,
+    SCHIESS_CUTS, type ProbenMass, type SchiessGegner, besserAls, coachSchuetze, duellAusgang, duellant, ergebnisText, etappenGegner, platzUnter,
+    schiessstand, stechschuss,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import { bedientPerFinger } from '../../lib/geraet.ts';
   import { fuellstand } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
+  import Coachbild from '../Coachbild.svelte';
+  import type { Coach } from '../coach.ts';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
@@ -48,13 +51,15 @@
      * Schwelle. Danach richtet sich die Meldung am Ende; ohne Probe beides weg.
      */
     probe?: { readonly mass: ProbenMass; readonly schwelle: number };
+    /** Dem Personal zuschauen: Dann führt es, und Eingaben zählen nicht. */
+    coach: Coach | undefined;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
   let {
-    stand: basisStand, feld, figur, schiessGegner = [], dracheName = 'Dein Drache', seed, kulisseBild = null, ausstattung = STAND_AUSSTATTUNG, gestalt = 'bahn', probe, testmodus, haltBei, onfertig,
+    stand: basisStand, feld, figur, schiessGegner = [], dracheName = 'Dein Drache', seed, kulisseBild = null, ausstattung = STAND_AUSSTATTUNG, gestalt = 'bahn', probe, coach, testmodus, haltBei, onfertig,
   }: Props = $props();
   /** Woran gemessen wird: Punkte (Wettbewerb, Punkte-Probe) oder alle Ziele (ADR 0045). */
   const mass: ProbenMass = untrack(() => probe?.mass ?? 'ergebnis');
@@ -77,7 +82,9 @@
   let anzeige = $state.raw({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0, ziel: 0, offen: untrack(() => basisStand.lagen.length) });
 
   let z: schiessstand.Zustand = untrack(() => schiessstand.startZustand(basisStand));
-  let schuetze: schiessstand.Schuetze | null = untrack(() => (testmodus ? schiessstand.erzeugeSchuetze(testmodus, basisStand, seed) : null));
+  let schuetze: schiessstand.Schuetze | null = untrack(() => (coach
+    ? coachSchuetze(coach.p, basisStand, coach.seed)
+    : testmodus ? schiessstand.erzeugeSchuetze(testmodus, basisStand, seed) : null));
   const tasten = { links: false, rechts: false, hoch: false, runter: false, fein: false, laden: false };
   let knopfLaden = false;
   let zeigerLaden = false;
@@ -137,7 +144,7 @@
     // Ausgang erst beim Einschlag zeigen (der Feuerball fliegt noch), „Zeit um“ sofort
     const ausgang = z.phase === 'treffer' && vorher.phase === 'flug' ? z.schuesse.at(-1)! : neu?.art === 'zeit' ? neu : null;
     if (ausgang) {
-      const m = schussText(stand, ausgang, mass);
+      const m = schussText(stand, ausgang, mass, coach !== undefined);
       banner = { meldung: m, bis: spielzeit + SCHIESSSTAND.trefferZeit };
       ansage = `${k.ziel} ${ausgang.ziel + 1}: ${m.titel.replace(/[.!]$/, '')}.${m.grund ? ` ${m.grund}` : ''}`;
       if (imFinale && ausgang.ziel >= 4) {
@@ -209,7 +216,7 @@
       duellSpuren = [];
       gegnerSchussIndex = 0;
       // Finalgegner ist der stärkste Gegner nach Etappe 2
-      finalGegner = [...schiessGegner].sort((a, b) => b.etappe2 - a.etappe2)[0] ?? null;
+      finalGegner = duellant(schiessGegner);
       ansage = `Großes Scheibenduell gegen ${finalGegner?.name ?? 'den Gegner'}! Beide starten bei 0:0.`;
     }
     schleife.fortsetzen();
@@ -232,21 +239,10 @@
   function oeffneCut(etappe: 1 | 2): void {
     const eigenPkt = schiessstand.punkte(z);
     const grenze = SCHIESSFORMAT.meisterschaft.etappen[etappe - 1]!.weiter;
-    let zeilen: { readonly name: string; readonly gestuet: string; readonly punkte: number; readonly eigen: boolean }[];
-    if (etappe === 1) {
-      zeilen = [
-        { name: dracheName, gestuet: 'Dein Gestüt', punkte: eigenPkt, eigen: true },
-        ...schiessGegner.map((g) => ({ name: g.name, gestuet: g.gestuet, punkte: g.etappe1, eigen: false })),
-      ];
-    } else {
-      // Top 4 Gegner nach Etappe 1 + eigener Drache treten in Etappe 2 an
-      const top4 = [...schiessGegner].sort((a, b) => b.etappe1 - a.etappe1).slice(0, 4);
-      zeilen = [
-        { name: dracheName, gestuet: 'Dein Gestüt', punkte: eigenPkt, eigen: true },
-        ...top4.map((g) => ({ name: g.name, gestuet: g.gestuet, punkte: g.etappe2, eigen: false })),
-      ];
-    }
-    zeilen.sort((a, b) => b.punkte - a.punkte);
+    const zeilen = [
+      { name: dracheName, gestuet: 'Dein Gestüt', punkte: eigenPkt, eigen: true },
+      ...etappenGegner(schiessGegner, etappe).map(({ gegner: g, punkte }) => ({ name: g.name, gestuet: g.gestuet, punkte, eigen: false })),
+    ].sort((a, b) => b.punkte - a.punkte);
     cutZeilen = zeilen;
     cutGrenze = grenze;
     const platz = zeilen.findIndex((x) => x.eigen) + 1;
@@ -254,7 +250,7 @@
     cutEtappe = etappe;
     schleife.pausieren();
     ansage = cutWeiter
-      ? `Etappe ${etappe} geschafft: Platz ${platz}! Du kommst weiter.`
+      ? `Etappe ${etappe} geschafft: Platz ${platz}! ${coach ? `${dracheName} kommt` : 'Du kommst'} weiter.`
       : `Etappe ${etappe} beendet: Platz ${platz}. Leider ausgeschieden.`;
     if (testmodus && (haltBei === undefined || haltBei > z.t + 2)) {
       setTimeout(() => {
@@ -301,11 +297,11 @@
       melden(vorher, spielzeit);
       schritte++;
       // Ausscheidungs-Cuts nach Etappe 1 (nach Ziel 1 -> Ziel 2) und Etappe 2 (nach Ziel 3 -> Ziel 4)
-      if (istMeisterschaft && cutErledigt < 1 && z.ziel === 2 && vorher.ziel === 1) {
+      if (istMeisterschaft && cutErledigt < 1 && z.ziel === SCHIESS_CUTS[0] && vorher.ziel < z.ziel) {
         oeffneCut(1);
         break;
       }
-      if (istMeisterschaft && cutErledigt < 2 && z.ziel === 4 && vorher.ziel === 3) {
+      if (istMeisterschaft && cutErledigt < 2 && z.ziel === SCHIESS_CUTS[1] && vorher.ziel < z.ziel) {
         oeffneCut(2);
         break;
       }
@@ -313,30 +309,19 @@
     // Finalduell: nach Ziel 6 bei Gleichstand 1 Stechschuss auf dieselbe große Scheibe anhängen
     if (imFinale && finalGegner && z.phase === 'fertig' && !stechenAktiv && duellEigen === duellGegner) {
       stechenAktiv = true;
-      const erweitert = schiessstand.erzeugeStand({
-        ...stand.aufgabe,
-        ziele: [...stand.aufgabe.ziele, schiessstand.meisterScheibe()],
-      }, seed);
-      stand = erweitert;
-      if (testmodus) schuetze = schiessstand.erzeugeSchuetze(testmodus, erweitert, seed ^ 0x57ec);
-      z = { ...z, ziel: 7, phase: 'schwenk', phaseSeit: z.t, zielSeit: z.t, ladung: 0, vollSeit: null };
+      const s = stechschuss(stand, z, seed);
+      stand = s.stand;
+      z = s.z;
+      if (coach) schuetze = coachSchuetze(coach.p, s.stand, coach.seed, true);
+      else if (testmodus) schuetze = schiessstand.erzeugeSchuetze(testmodus, s.stand, seed ^ 0x57ec);
       banner = { meldung: { titel: `Gleichstand ${duellEigen} : ${duellGegner} – Stechschuss!`, grund: 'Wer näher an der Mitte liegt, gewinnt.' }, bis: spielzeit + 2.2 };
       ansage = `Gleichstand ${duellEigen} zu ${duellGegner}! Es folgt ein Stechschuss.`;
     }
     if (z.phase === 'fertig' && fertigSeit === null) {
       fertigSeit = spielzeit;
       if (imFinale && finalGegner) {
-        let gewonnen = duellEigen > duellGegner;
-        if (stechenAktiv) {
-          const eigenStechen = z.schuesse[7];
-          const gStechen = finalGegner.stechen;
-          const eWert = eigenStechen?.wert ?? 0;
-          if (eWert !== gStechen.wert) gewonnen = eWert > gStechen.wert;
-          else gewonnen = (eigenStechen?.abstand ?? Infinity) <= gStechen.abstand;
-        }
-        finaleErgebnis = gewonnen
-          ? Math.min(80, Math.max(40 + duellEigen, finalGegner.ergebnis + 1))
-          : Math.max(40, Math.min(40 + duellEigen, finalGegner.ergebnis - 1));
+        const { gewonnen, ergebnis } = duellAusgang(z, finalGegner);
+        finaleErgebnis = ergebnis;
         banner = {
           meldung: { titel: gewonnen ? `Duell gewonnen! ${duellEigen} : ${duellGegner}` : `Duell knapp verloren · ${duellEigen} : ${duellGegner}`, grund: stechenAktiv ? 'Im Stechschuss entschieden.' : null },
           bis: Infinity,
@@ -436,7 +421,9 @@
 <Spielbuehne
   {schleife}
   minispiel="zielschiessen"
-  beschreibung="{DISZIPLIN_NAMEN.zielschiessen}. Pfeiltasten zielen, Umschalt zielt fein, Leertaste halten lädt, loslassen schießt, Escape pausiert."
+  beschreibung={coach
+    ? `${DISZIPLIN_NAMEN.zielschiessen}: ${coach.name} führt ${dracheName}, du schaust zu. Escape pausiert.`
+    : `${DISZIPLIN_NAMEN.zielschiessen}. Pfeiltasten zielen, Umschalt zielt fein, Leertaste halten lädt, loslassen schießt, Escape pausiert.`}
   bild={k.bild}
   {ansage}
   bind:leinwand={canvas}
@@ -472,7 +459,7 @@
       {#if ausstattung.wind}<span class="abzeichen" data-wind><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>{/if}
       {#if imFinale && finalGegner}
         <span class="abzeichen glut ziffern" data-duell-stand="{duellEigen}:{duellGegner}">
-          {stechenAktiv ? 'Stechen' : `Finale ${Math.min(3, Math.max(1, anzeige.ziel - 3))}/3`} · Du {duellEigen} : {duellGegner} <span class="gegnername">{finalGegner.name}</span>
+          {stechenAktiv ? 'Stechen' : `Finale ${Math.min(3, Math.max(1, anzeige.ziel - 3))}/3`} · {coach ? dracheName : 'Du'} {duellEigen} : {duellGegner} <span class="gegnername">{finalGegner.name}</span>
         </span>
       {:else}
         {#if stehenText(anzeige.offen) !== null}
@@ -520,6 +507,7 @@
 
   {#snippet unten()}
     <div class="steuerung">
+      {#if coach}<Coachbild {coach} drache={dracheName} art="zeile" />{:else}
       <button
         type="button"
         class="knopf laden"
@@ -539,6 +527,7 @@
         <span class="nur-tasten">Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> zielen, <kbd>Umschalt</kbd> fein · <kbd>Leertaste</kbd> oder Maustaste halten, loslassen schießt</span>
         <span class="nur-finger">Im Bild ziehen zielt · loslassen schießt</span>
       </p>
+      {/if}
     </div>
   {/snippet}
 </Spielbuehne>

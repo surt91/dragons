@@ -77,6 +77,13 @@ const ergebnisTitel = (t: string | null): boolean => !!t && (t.startsWith('Siege
 /** Ein Bindungsmoment (der selbst geführte Start stärkt die Bindung) kann über dem Ergebnis liegen. */
 const moment = (t: string | null): boolean => !!t && / und du: (Verbunden|Seelenband)$/.test(t);
 
+/** Wartet auf die Ergebnisse (oder einen Bindungsmoment darüber); an einem Zuschaufenster dazwischen geht es mit „Zum Ergebnis“ vorbei. */
+async function bisErgebnis(s: Spieler, ms = NOTBREMSE_MS): Promise<string | null> {
+  await expect.poll(async () => (await s.zustand()).fenster, { timeout: ms }).toMatch(/^(zuschauen|ergebnis|bindungsmoment)/);
+  if ((await s.zustand()).fenster === 'zuschauen') await s.klickeSelektor('[data-fensterschicht] [data-zum-ergebnis]');
+  return s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), ms);
+}
+
 /** Zähler des Spieljahrs für die Abnahme am Ende. */
 type Zaehler = Record<'festtage' | 'selbst' | 'personal' | 'minispiel' | 'namen' | 'ausflug' | 'technik' | 'plan' | 'momente' | 'halte' | 'rueckfragen', number>;
 
@@ -227,14 +234,14 @@ class Jahr {
     await s.foto('32-anschlagbrett-genannt');
     if (mitMinispiel) await s.setzeHash('#/stadt?test=gut');
     // Wartet ein eigener Start, beginnt „Antreten“ den Festtag; sonst trägt das Personal alle aus
-    const los = (await s.fensterText()).includes('Starts austragen') ? 'Starts austragen' : 'Antreten';
+    const los = (await s.zaehle('[data-nennungen] [data-zum-ergebnis]')) > 0 ? 'Zum Ergebnis' : 'Antreten';
     pruefe(await s.klickeKnopf(los), los);
     // Das Minispiel läuft in Echtzeit (Spielzeit aus der Uhr); die Zeitgrenze ist nur eine Notbremse
-    let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), mitMinispiel ? 180000 : NOTBREMSE_MS);
+    let titel = await bisErgebnis(s, mitMinispiel ? 180000 : NOTBREMSE_MS);
     if (mitMinispiel) this.z.minispiel++;
     if (moment(titel)) {
       await this.bindungsmoment();
-      titel = await s.warteAufFenster(ergebnisTitel);
+      titel = await bisErgebnis(s);
     }
     pruefe(ergebnisTitel(titel), `Ergebnisfenster für alle Starts: „${titel}“`);
     if (!ergebnisTitel(titel)) console.log(`     (Zustand ${JSON.stringify(await s.zustand())}, Meldungen: ${(await s.meldungsText()).slice(-300)})`);
@@ -652,13 +659,14 @@ test('Kleine Wege: Codex im Regal, „Noch nicht“, übbare Techniken vorn, lee
   await s.gehe('/?demo=start#/bruthaus?fenster=kinderstube');
   await knopf('Paarungsbuch').click();
   await expect.poll(() => s.zustand()).toMatchObject({ fenster: 'paarung' });
-  // Mit offenem eigenen Start nur „Antreten“; übernimmt ihn das Personal, kommt „Starts austragen“
+  // Mit offenem eigenen Start nur „Antreten“; übernimmt ihn das Personal, kommen „Dem Personal zuschauen“ und „Zum Ergebnis“
   await s.gehe('/?demo=ausgebaut#/stadt?fenster=anschlagbrett');
   await expect(knopf('Antreten')).toHaveCount(1);
-  await expect(knopf('Starts austragen')).toHaveCount(0);
+  await expect(knopf('Zum Ergebnis')).toHaveCount(0);
   await knopf('Personal führt').click();
   await expect(knopf('Antreten')).toHaveCount(0);
-  await expect(knopf('Starts austragen')).toBeVisible();
+  await expect(knopf('Dem Personal zuschauen')).toBeVisible();
+  await expect(knopf('Zum Ergebnis')).toBeVisible();
 });
 
 test('Zurück im Browser: Das laufende Minispiel bleibt unberührt', async ({ page }) => {
@@ -1451,7 +1459,7 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }, info)
   pruefe(await s.klickeKnopf('Antreten'), 'Antreten (Zielschießen selbst geführt)');
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="zielschiessen"]') !== null`), 'Minispiel Zielschießen läuft');
   // Das Minispiel läuft in Echtzeit; die Zeitgrenze ist nur eine Notbremse
-  let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
+  let titel = await bisErgebnis(s, 180000);
   if (moment(titel)) {
     await j.bindungsmoment();
     titel = await s.warteAufFenster(ergebnisTitel);
@@ -1554,7 +1562,7 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t));
   if (moment(titel)) {
     await new Jahr(s).bindungsmoment();
-    titel = await s.warteAufFenster(ergebnisTitel);
+    titel = await bisErgebnis(s);
   }
   pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Kampf: „${titel}“`);
   pruefe((await s.zaehle('[data-fensterschicht] [data-zweikampf]')) > 0, 'das Ergebnis nennt den Gegner');
@@ -1635,6 +1643,35 @@ test('Mehrere Starts selbst führen: Vorschlag beim ersten, freie Wahl bei jedem
   }
   await expect(page.locator('[data-startergebnis]').filter({ hasText: 'selbst geführt' })).toHaveCount(vorher + 2, { timeout: 30_000 });
 });
+
+// Vorführstände mit einem Start der Disziplin, einmal als Meisterschaft (Zwischenwertung bzw. ganzes Feld im Bild)
+for (const [demo, disziplin] of [
+  ['ausgebaut', 'schau'], ['schaumeisterschaft', 'schau'], ['zielschiessen', 'zielschiessen'], ['schiessmeisterschaft', 'zielschiessen'],
+  ['lindwurm', 'rennen'], ['rennmeisterschaft', 'rennen'],
+] as const) {
+  test(`Dem Coach zuschauen (${demo}): Das gezeigte Ergebnis ist das gewertete`, async ({ page }) => {
+    test.slow();
+    const s = await neuerSpieler(page);
+    await s.gehe(`/?demo=${demo}#/stadt?fenster=anschlagbrett`);
+    await page.getByRole('button', { name: 'Personal führt', exact: true }).first().click();
+    await page.locator('[data-nennungen] [data-zuschauen]').click();
+    const spiel = page.locator(`[data-minispiel="${disziplin}"]`);
+    await page.locator('[data-minispiel-start]').click();
+    await expect(spiel.locator('[data-coach-fuehrt]')).toContainText('führt');
+    // Eingaben des Zuschauers ändern nichts
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowUp');
+    const weiter = page.locator('[data-finalring-start], [data-schau-beenden], [data-etappe-weiter], [data-schiess-beenden]');
+    const ende = page.locator('[data-endwert]');
+    await expect(async () => {
+      if (await weiter.isVisible()) await weiter.click();
+      expect(await ende.count()).toBe(1);
+    }).toPass({ timeout: 200_000 });
+    const gezeigt = (await ende.textContent())!.trim();
+    await expect(page.locator('[data-startergebnis]').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[data-fensterschicht]')).toContainText(gezeigt);
+  });
+}
 
 test('Kampfturnier: Anschlagbrett zur Kampfmeisterschaft, K.-o.-Baum über die Runden, Ergebnis und Spielplan', async ({ page }) => {
   // Kämpfe in Echtzeit dauern so lange, wie sie dauern
@@ -1760,10 +1797,10 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Dossier, B
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett')) === 'Anschlagbrett', 'zurück am Anschlagbrett');
   await s.setzeHash('#/stadt?test=gut');
   pruefe(await s.klickeKnopf('Antreten'), 'Antreten');
-  let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
+  let titel = await bisErgebnis(s, 180000);
   if (moment(titel)) {
     await new Jahr(s).bindungsmoment();
-    titel = await s.warteAufFenster(ergebnisTitel);
+    titel = await bisErgebnis(s);
   }
   pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Festtag: „${titel}“`);
   await s.setzeHash('#/stadt');
@@ -1856,10 +1893,10 @@ test('Himmelsdrache: kaufen, anmelden, ein Flugrennen fliegen', async ({ page },
   await s.setzeHash('#/stadt?test=gut');
   pruefe(await s.klickeKnopf('Antreten'), 'Antreten');
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="rennen"]') !== null`), 'Minispiel Rennen läuft');
-  let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
+  let titel = await bisErgebnis(s, 180000);
   if (moment(titel)) {
     await new Jahr(s).bindungsmoment();
-    titel = await s.warteAufFenster(ergebnisTitel);
+    titel = await bisErgebnis(s);
   }
   pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Flugrennen: „${titel}“`);
   await s.foto('h3-himmelsdrache-ergebnis');

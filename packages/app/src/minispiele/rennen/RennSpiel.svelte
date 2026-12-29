@@ -10,6 +10,8 @@
   import { bedientPerFinger } from '../../lib/geraet.ts';
   import { fuellstand, verschoben } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
+  import Coachbild from '../Coachbild.svelte';
+  import type { Coach } from '../coach.ts';
   import SteuerknueppelBild from '../Steuerknueppel.svelte';
   import { Steuerknueppel } from '../steuerknueppel.svelte.ts';
   import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
@@ -50,12 +52,15 @@
     ebenen: EbenenSatz;
     /** Stehende 16:9-Kulisse einer Renn-Probe ohne eigenen Ebenen-Satz (Übergang bis P8b). */
     kulisseBild?: BildId | null;
+    /** Dem Personal zuschauen: Dann führt es, und Eingaben zählen nicht. */
+    coach: Coach | undefined;
+    drache: string;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { strecke, fahrwerte, feld, gegnerFeld = [], gegnerbilder, sprite, rivale, seed, rennklasse, ebenen, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
+  let { strecke, fahrwerte, feld, gegnerFeld = [], gegnerbilder, sprite, rivale, seed, rennklasse, ebenen, kulisseBild = null, coach, drache, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(RENN_KULISSE[rennklasse]);
   /** Ohne Schrittmacher (Renn-Proben, Feldrennen) gibt es keinen Windschatten, also auch keine Anzeige dafür. */
   const mitSchrittmacher = $derived(SCHRITTMACHER[strecke.schrittmacher].windschatten);
@@ -96,7 +101,9 @@
       flug: { phase: (i * 0.27) % 1, gleiten: false } as FlugAnimation,
     })),
   );
-  const pilot: rennlauf.Pilot | null = untrack(() => (testmodus ? rennlauf.erzeugePilot(testmodus, strecke, fahrwerte, seed) : null));
+  const pilot: rennlauf.Pilot | null = untrack(() => (coach
+    ? rennlauf.erzeugeCoachPilot(coach.p, strecke, fahrwerte, coach.seed)
+    : testmodus ? rennlauf.erzeugePilot(testmodus, strecke, fahrwerte, seed) : null));
   const tasten = { hoch: false, runter: false, sprint: false };
   let knopfSprint = false;
   let zeigerY: number | null = null;
@@ -337,7 +344,9 @@
 <Spielbuehne
   {schleife}
   minispiel="rennen"
-  beschreibung="Rennen. Pfeiltasten hoch und runter steuern, Leertaste sprintet, Escape pausiert."
+  beschreibung={coach
+    ? `Rennen: ${coach.name} führt ${drache}, du schaust zu. Escape pausiert.`
+    : 'Rennen. Pfeiltasten hoch und runter steuern, Leertaste sprintet, Escape pausiert.'}
   bild={k.bild[strecke.schrittmacher][strecke.hilfen]}
   {ansage}
   bind:leinwand={canvas}
@@ -408,11 +417,12 @@
       {#if mitHilfen}{@render zustand('thermik', 'thermik', k.thermik)}{/if}
       {@render zustand('erschoepft', 'kreuz', 'Erschöpft')}
     </div>
-    <SteuerknueppelBild {knueppel} einladen={perFinger && !testmodus && anzeige.zeit <= 0} />
+    <SteuerknueppelBild {knueppel} einladen={perFinger && !pilot && anzeige.zeit <= 0} />
   {/snippet}
 
   {#snippet unten()}
     <div class="steuerung">
+      {#if coach}<Coachbild {coach} {drache} art="zeile" />{:else}
       <button type="button" class="knopf leise" tabindex="-1" {...halten((an) => (tasten.hoch = an))}>
         <Piktogramm name="pfeilHoch" /> {k.hoch}
       </button>
@@ -425,6 +435,7 @@
       <p class="klein leise tipp">
         <span class="nur-tasten"><kbd>↑</kbd> <kbd>↓</kbd> steuern · <kbd>Leertaste</kbd> {k.sprint} · oder im Bild ziehen</span><span class="nur-finger">oder Daumen ins Bild legen und schieben</span>
       </p>
+      {/if}
     </div>
   {/snippet}
 </Spielbuehne>

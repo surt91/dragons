@@ -4,7 +4,7 @@ import { REFERENZ_AUSSEHEN, type ArtId } from '@drachen/kern';
 import {
   type Moment,
   type Richter,
-  SCHAU,
+  SCHAU_ABLAUF,
   SCHAU_MERKMALE,
   type SchauMerkmal,
   type Staerken,
@@ -94,13 +94,13 @@ describe('Ringvorführung: Programm', () => {
     for (const art of ARTEN) {
       for (const g of [0, 50, 100]) {
         const p = programm(art, g, 3);
-        const spiel = p.ende - SCHAU.abschnitte * SCHAU.wertungPause;
+        const spiel = p.ende - SCHAU_ABLAUF.abschnitte * SCHAU_ABLAUF.wertungPause;
         expect(spiel).toBeGreaterThanOrEqual(30);
         expect(spiel).toBeLessThanOrEqual(60);
-        expect(p.schlaege).toHaveLength(SCHAU.abschnitte * SCHAU.schlaegeJeAbschnitt);
-        expect(p.momente).toHaveLength(SCHAU.abschnitte);
+        expect(p.schlaege).toHaveLength(SCHAU_ABLAUF.abschnitte * SCHAU_ABLAUF.schlaegeJeAbschnitt);
+        expect(p.momente).toHaveLength(SCHAU_ABLAUF.abschnitte);
         for (let i = 1; i < p.schlaege.length; i++) {
-          expect(p.schlaege[i]! - p.schlaege[i - 1]!).toBeGreaterThanOrEqual(SCHAU.kuerzesterTakt - 1e-9);
+          expect(p.schlaege[i]! - p.schlaege[i - 1]!).toBeGreaterThanOrEqual(SCHAU_ABLAUF.kuerzesterTakt - 1e-9);
         }
       }
     }
@@ -134,15 +134,15 @@ describe('Ringvorführung: Wertungspause (Spieltest 2, Nr. 28)', () => {
       for (let r = 0; r < p.momente.length; r++) {
         const von = rundenEnde(p, r);
         const bis = p.abschnitte[r + 1]?.beginn ?? p.ende;
-        expect(bis - von).toBeCloseTo(SCHAU.wertungPause, 9);
-        expect(p.schlaege.some((x) => x >= von - SCHAU.fenster && x < bis), `Runde ${r + 1}`).toBe(false);
+        expect(bis - von).toBeCloseTo(SCHAU_ABLAUF.wertungPause, 9);
+        expect(p.schlaege.some((x) => x >= von - SCHAU_ABLAUF.fenster && x < bis), `Runde ${r + 1}`).toBe(false);
         const mitte = wertungspause(p, (von + bis) / 2);
         expect(mitte?.runde).toBe(r);
         expect(mitte?.naechsterTakt).toBe(r + 1 < p.momente.length);
         expect(mitte!.rest).toBeCloseTo((bis - von) / 2, 9);
         if (r + 1 < p.momente.length) expect(p.schlaege.find((x) => x >= von)).toBeCloseTo(bis, 9);
       }
-      expect(wertungspause(p, SCHAU.vorlauf + 0.1)).toBeNull();
+      expect(wertungspause(p, SCHAU_ABLAUF.vorlauf + 0.1)).toBeNull();
       expect(wertungspause(p, p.momente[0]!.beginn + 0.5)).toBeNull();
     }
   });
@@ -180,7 +180,7 @@ describe('Ringvorführung: Rhythmus', () => {
     const a = werteRhythmusAus(schlaege, [1, 1.01, 2, 3, 4]);
     expect(a.treffer).toHaveLength(4);
     expect(a.fehltritte).toBe(1);
-    expect(a.qualitaet).toBeCloseTo((4 - SCHAU.fehltrittAbzug) / 4);
+    expect(a.qualitaet).toBeCloseTo((4 - SCHAU_ABLAUF.fehltrittAbzug) / 4);
   });
 
   it('Dauerdrücken lohnt sich nicht', () => {
@@ -353,18 +353,18 @@ describe('Ringvorführung: Erscheinung in Teilen', () => {
   it('ohne Teile keine Erscheinungsphase, der erste Takt kommt nach dem Vorlauf', () => {
     const p = mit(0);
     expect(p.erscheinung.teile).toBe(0);
-    expect(p.schlaege[0]).toBe(SCHAU.vorlauf);
+    expect(p.schlaege[0]).toBe(SCHAU_ABLAUF.vorlauf);
     expect(erscheinungsphase(p, 0.5)).toBeNull();
   });
 
   it('jeder Teil bekommt seine Zeit, dann die Summe; der Lauf beginnt erst danach', () => {
     const p = mit(5);
     const e = p.erscheinung;
-    expect(e.ende - e.beginn).toBeCloseTo(5 * SCHAU.erscheinungJeTeil + SCHAU.erscheinungSumme);
-    expect(p.schlaege[0]).toBeCloseTo(e.ende + SCHAU.vorlauf);
+    expect(e.ende - e.beginn).toBeCloseTo(5 * SCHAU_ABLAUF.erscheinungJeTeil + SCHAU_ABLAUF.erscheinungSumme);
+    expect(p.schlaege[0]).toBeCloseTo(e.ende + SCHAU_ABLAUF.vorlauf);
     expect(erscheinungsphase(p, e.beginn - 0.01)).toBeNull();
     for (let i = 0; i < 5; i++) {
-      expect(erscheinungsphase(p, e.beginn + (i + 0.5) * SCHAU.erscheinungJeTeil)?.schritt).toEqual({ art: 'teil', teil: i });
+      expect(erscheinungsphase(p, e.beginn + (i + 0.5) * SCHAU_ABLAUF.erscheinungJeTeil)?.schritt).toEqual({ art: 'teil', teil: i });
     }
     expect(erscheinungsphase(p, e.ende - 0.1)?.schritt).toEqual({ art: 'summe' });
     expect(erscheinungsphase(p, e.ende)).toBeNull();

@@ -32,7 +32,7 @@
   import Spickzettel from './kampf/Spickzettel.svelte';
   import { lageText } from './kampf/texte.ts';
   import { type Kampfpaar, ladeKampfpaar } from './kampf/figur.ts';
-  import type { Kampfcoach } from './kampf/coach.ts';
+  import type { Coach } from './coach.ts';
   import type { KampfGegner } from './kampf/gegner.ts';
   import { FIGUREN_PLATZ } from './kampf/zeichnen.ts';
   import type { RichterBild } from './richterpult.ts';
@@ -44,7 +44,7 @@
     /** Kennung der Veranstaltung (Hash von Festtag und Veranstaltung): bestimmt, wer richtet; ohne Angabe der Seed. */
     richterKennung?: number;
     /** Der Coach führt, der Spieler schaut zu. */
-    coach?: Kampfcoach;
+    coach?: Coach;
     /** Probe im Abenteuer: eigene Kulisse ohne Turnierrichter. */
     probe?: ProbenZiel;
   }

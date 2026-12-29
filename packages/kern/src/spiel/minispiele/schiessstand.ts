@@ -23,19 +23,19 @@
  *
  * **Die Punkte sind die Wertung** (ADR 0021): je Schuss der Ring (10 bis 1, `SCHUSS_PUNKTE`), beim Krug zersprungen oder
  * mit Sprung. Ziele und Wind sind für alle Starter einer Veranstaltung gleich; der Drache macht es leichter oder
- * schwerer (ruhige Hand, kräftiger Odem, Reichweite, Schwenk). Gegner, Personal und Assistenzmodus schießen nicht Bild
- * für Bild: Ihre Punkte liegen nach ihrer Führungsgüte zwischen zwei simulierten Schützen mit ihrem Drachen
+ * schwerer (ruhige Hand, kräftiger Odem, Reichweite, Schwenk). Personal und Assistenzmodus schießen jeden Schuss
+ * mit einem Schützen ihrer Güte (`erzeugeCoachSchuetze`, ADR 0067). Gegner schießen nicht Bild für Bild: Ihre Punkte liegen nach ihrer Führungsgüte zwischen zwei simulierten Schützen mit ihrem Drachen
  * (`bezugspunkte`): bestmöglich (rechnet Wind und Abfall ein, lässt im ruhigsten Moment los) und sauber (zielt mit der
  * Hand auf die Mitte, ohne dem Kreuz vorzuhalten, und lässt bei voller Ladung los).
  */
 import { erzeugeZufall } from '../../zufall.ts';
 import {
-  BAHN_REGEL, GEGNER_SCHUETZE, KRUG_BAUCH, KRUG_LADUNG, MEISTER_SCHEIBE, SCHIESSSTAND, SCHIESSSTAND_BREITE as BREITE, SCHIESSSTAND_HOEHE as HOEHE,
+  BAHN_REGEL, COACH_SCHUETZE, GEGNER_SCHUETZE, KRUG_BAUCH, KRUG_LADUNG, MEISTER_SCHEIBE, SCHIESSSTAND, SCHIESSSTAND_BREITE as BREITE, SCHIESSSTAND_HOEHE as HOEHE,
   SCHUETZEN, SCHUSS_PUNKTE, type SchuetzenArt, type SchuetzenProfil, type ZielAufstellung, type ZielForm,
 } from '../daten/minispiele.ts';
 import type { Zielbahn } from '../typen.ts';
 import type { Zielfuehrung, Zielschiessaufgabe, Zielscheibe, Zielwind } from '../zielschiessen.ts';
-import { auf01 } from './fuehrung.ts';
+import { P_SAUBER, auf01 } from './fuehrung.ts';
 
 const ZIELSCHIESSEN_SPIEL = SCHIESSSTAND;
 export { BAHN_REGEL, KRUG_BAUCH, KRUG_LADUNG };
@@ -762,6 +762,20 @@ export function erzeugeGegnerSchuetze(fuehrung: number, s: Stand, seed: number):
     bedenkzeit: g.bedenkzeit,
   };
   return schuetzeAusProfil(profil, s, seed);
+}
+
+/** Schütze der Führungsgüte `p` (Personal, Assistenzmodus; ADR 0067): deterministisch aus Güte und Seed. */
+export function erzeugeCoachSchuetze(p: number, s: Stand, seed: number): Schuetze {
+  const f = auf01(p);
+  const c = COACH_SCHUETZE;
+  return schuetzeAusProfil({
+    vorhalt: c.vorhalt.grund + c.vorhalt.je * f,
+    fehler: c.fehler.grund + c.fehler.je * f + c.schwach * auf01((P_SAUBER - f) / P_SAUBER),
+    loslassen: f >= c.besterAb ? 'bester' : f >= c.ruhigAb ? 'ruhig' : 'sofort',
+    schwelle: c.schwelle.grund + c.schwelle.je * f,
+    verzoegerung: c.verzoegerung.grund + c.verzoegerung.je * f,
+    bedenkzeit: c.bedenkzeit,
+  }, s, seed);
 }
 
 /** Worauf ein simulierter Schütze zielt: nacheinander das Ziel, das dran ist; stehend das erste offene von links. */

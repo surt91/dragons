@@ -3,10 +3,16 @@
 /** Ob der Finger der Hauptzeiger des Geräts ist (Tablet); dieselbe Abfrage wie in den Stilen (ADR 0064). */
 export const bedientPerFinger = (): boolean => matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-/** Ob auf einem Smartphone im Querformat gespielt wird; dieselbe Abfrage wie in `stil/telefon.css` (ADR 0066). */
+/** Smartphone im Querformat; dieselbe Abfrage wie in `stil/telefon.css` (ADR 0066). */
+export const TELEFON_QUER = '(hover: none) and (pointer: coarse) and (max-height: 500px)';
+
+/**
+ * Ob gerade auf einem Smartphone im Querformat gespielt wird. Was beim Drehen schon dasteht, erfährt davon nichts: Dort
+ * `MediaQuery` aus `svelte/reactivity` mit `TELEFON_QUER` nehmen.
+ */
 export function aufTelefon(): boolean {
   // einmal angelegt, weil die Zeichner der Minispiele in jedem Bild fragen
-  telefonQuer ??= matchMedia('(hover: none) and (pointer: coarse) and (max-height: 500px)');
+  telefonQuer ??= matchMedia(TELEFON_QUER);
   return telefonQuer.matches;
 }
 let telefonQuer: MediaQueryList | undefined;

@@ -394,7 +394,8 @@ class Oberflaeche {
 
   /**
    * Starts eines Festtags austragen: zuerst der eben selbst geführte (Rennzeit, Punkte bzw. in der Schau p aus dem
-   * Minispiel, falls übergeben). Wartet danach noch ein selbst geführter Start oder ein Kampf des Personals zum Zuschauen, geht es dort weiter (`festtagWeiter`); sonst alle übrigen offenen Starts mit dem Personal. Danach das
+   * Minispiel, falls übergeben). Wartet danach noch ein selbst geführter Start oder ein Start des Personals zum
+   * Zuschauen, geht es dort weiter (`festtagWeiter`); sonst alle übrigen offenen Starts mit dem Personal. Danach das
    * Ergebnisfenster für alle Starts und darüber die Bindungsmomente, die dabei entstanden sind.
    */
   trageAus(festtagId: string, selbst?: { startId: string; ausfuehrung: Ausfuehrung }): void {
@@ -413,11 +414,11 @@ class Oberflaeche {
 
   /**
    * Nach einem Start am Festtag: der nächste selbst geführte, dann einer, bei dem man dem Personal zuschauen kann (dort
-   * führt „Zum Ergebnis“ daran vorbei), sonst die Ergebnisse. `momente`: Bindungsmomente (Briefe) aus dem letzten Start.
+   * führt „Zum Ergebnis“ daran vorbei; ohne `mitZuschauen` gleich weiter), sonst die Ergebnisse. `momente`: Bindungsmomente (Briefe) aus dem letzten Start.
    */
-  festtagWeiter(festtagId: string, momente: readonly string[]): void {
+  festtagWeiter(festtagId: string, momente: readonly string[], mitZuschauen = true): void {
     const selbst = offenerSelbstStart(spiel.stand, festtagId);
-    const zuschauen = zuschauStarts(spiel.stand, festtagId)[0];
+    const zuschauen = mitZuschauen ? zuschauStarts(spiel.stand, festtagId)[0] : undefined;
     if (selbst) this.ersetzeOderOeffne({ art: 'minispiel', startId: selbst });
     else if (zuschauen) this.ersetzeOderOeffne({ art: 'zuschauen', startId: zuschauen });
     else {

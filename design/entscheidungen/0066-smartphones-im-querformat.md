@@ -26,11 +26,11 @@ Quer hat ein Smartphone genug Breite, aber nur 330 bis 410 px Höhe. Leiste, Fen
 13. **Im Browser läuft das Spiel im Vollbild**, ohne die Leisten von Browser und Gerät (`lib/vollbild.ts`; Auftraggeber 2026-12-28): ab dem ersten Tippen, weil Browser es nur auf eine Berührung hin erlauben. Schalter in den Einstellungen, an Handys und Tablets von selbst an, am Rechner aus. Wer das Vollbild selbst verlässt, behält die Leisten, bis er neu lädt oder den Schalter umlegt; nach einem App-Wechsel holt das nächste Tippen es zurück. iPhones bieten es nicht an, dort hilft nur der Start vom Startbildschirm.
 14. **Drachen im Raum zeichnen sparsam** (Auftraggeber 2026-12-28: Luft auch für schwächere Geräte). Gilt auf allen Geräten, außer wo genannt:
     - Hautstücke werden einmal ausgeschnitten und wiederverwendet statt in jedem Bild zugeschnitten (`figur/haut.ts`). Mit dem Hautbild als Füllmuster ginge es auch, aber Safari auf dem iPhone füllte dabei Flächen weiß. Vorgehalten wird je Maßstabsstufe von 5 % (`figur/massstab.ts`, 2026-12-29): Ein genauer Vergleich verwarf die Stücke bei jeder Neigung.
-    - Kein `shadowBlur` für Haut und feste Teile in der Bewegung: Teile haben ein fertiges Schattenbild, die Haut wirft eine verkleinerte Kopie (`figur/schatten.ts`).
-    - Der Rückenkamm liegt auf einem Blatt, die Kopfschichten entstehen mit den übrigen Ebenen auf denselben Atlasseiten (`figur/papierfigur.ts`).
+    - Kein `shadowBlur` für Haut und feste Teile in der Bewegung: Teile haben ein fertiges Schattenbild, von der Haut wird der Umriss gleich klein gemalt (`figur/schatten.ts`).
+    - Teile, Teilschatten und Hautstücke einer Figur liegen auf wenigen gemeinsamen Bögen (`figur/bogen.ts`, 2026-12-29), weil Chrome auf Android jede Leinwand, aus der gezeichnet wird, je Bild einzeln öffnet. Die Kopfschichten entstehen mit den übrigen Ebenen auf denselben Atlasseiten (`figur/papierfigur.ts`).
     - Auf dichten Bildschirmen bekommen Drachen höchstens zwei Pixel je CSS-Pixel (`buehne/dichte.ts`); außerhalb des Ausschnitts wird nicht gezeichnet.
     - Die Bühne erscheint erst, wenn ihre Fläche vermessen ist: Vorher entstand jeder Drache zweimal, zuerst in falscher Größe.
-15. **Das Bild geht vor** (Auftraggeber 2026-12-29): Im K.-o.-Kampf stehen die Namen neben den Balken. Im Bänderkampf liegt der Bericht auf dem unteren Bildrand, unter den Füßen der Drachen. Bindungsmoment, Bauplan und Ei zeigen das Bild neben dem Text, die Wandkarte ihre Fußknöpfe neben der Karte.
+15. **Das Bild geht vor** (Auftraggeber 2026-12-29): Im K.-o.-Kampf stehen die Namen neben den Balken, zu zweit die Kommandos je Seite untereinander. Im Bänderkampf liegt der Bericht auf dem unteren Bildrand, unter den Füßen der Drachen. Bindungsmoment, Bauplan und Ei zeigen das Bild neben dem Text, die Wandkarte ihre Fußknöpfe neben der Karte.
 16. **Die Entwicklerseite füllt auf dem Telefon wie das Spiel**, damit Fotos und Bildraten von dort gelten.
 
 ## Folgen

@@ -25,6 +25,7 @@
  * - `schiessmeisterschaft`: der Stand `zielschiessen` weiter bis zur Meisterschaft im Zielschießen (ADR 0043): Ein Drache
  *   ist in der Dorfliga genannt und tritt selbst an (Zwischenwertungen und Scheibenduell)
  * - `schaumeisterschaft`: ebenso der Stand `ausgebaut` weiter bis zur Schaumeisterschaft (Vorrunde und Finalring)
+ * - `rennmeisterschaft`: ebenso der Stand `lindwurm` weiter bis zur Rennmeisterschaft (ganzes Feld im Bild)
  * - `trainingsplatz`: der Stand `ausgebaut` mit Trainingsplatz (ADR 0022): Präsentationsring Stufe 1, Großer
  *   Flugparcours (Stufe 2), Schießstand nicht gebaut; Flugjockey Wendel hat einem Drachen eine Meistertechnik gelehrt
  *   (gelernt) und lehrt gerade einem zweiten die nächste (laufender Lehrauftrag)
@@ -104,7 +105,7 @@ import {
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
-  'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'schiessmeisterschaft', 'schaumeisterschaft', 'trainingsplatz', 'trophaeenzimmer',
+  'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'schiessmeisterschaft', 'schaumeisterschaft', 'rennmeisterschaft', 'trainingsplatz', 'trophaeenzimmer',
   'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchDorf', 'besuchMoment', 'kraemer', 'szenario', 'szenarioGeschafft', 'szenarioVerfehlt',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
@@ -1293,6 +1294,7 @@ function grauschwingeDemo(): Demo {
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht: zuchtVorfuehrung, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   schiessmeisterschaft: () => bisMeisterschaft(zielschiessen(), 'zielschiessen'), schaumeisterschaft: () => bisMeisterschaft(ausgebaut(), 'schau'),
+  rennmeisterschaft: () => bisMeisterschaft(lindwurm(), 'rennen'),
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
   expedition: expeditionDemo, wildfang: wildfangDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
   himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo, besuch: () => besuchDemo(false), besuchDorf: () => besuchDemo(true), besuchMoment: besuchMomentDemo, kraemer: kraemerDemo,

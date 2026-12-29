@@ -967,6 +967,9 @@ function npcZielwerte(n: Npc): Zielwerte {
 export type Minispielaufgabe =
   | {
     readonly disziplin: 'schau'; readonly schauformat: Schauformat;
+    /** Seed des Ablaufs (Takt, Präsentationen) und Kennung, aus der folgt, wer richtet. */
+    readonly seed: number;
+    readonly richterKennung: number;
     /** In der Schaumeisterschaft (C10): alle Gegner mit Vorrunden- und Endpunktzahl für Cut und Finalring. */
     readonly gegnerFeld?: readonly SchauGegner[];
   }
@@ -993,7 +996,7 @@ export type Minispielaufgabe =
 /**
  * Bedingungen eines eigenen Drachen in einer Veranstaltung: Basiswert, Korridor (nur Schau) und die Aufgabe des
  * Minispiels mit dem Bezug. `einfluesse` sind Bindung und Eigenheiten dieses Starts (`korridorEinfluesse` ohne den
- * Start selbst). `schuetze` legt das Wackeln der Hand im Zielschießen fest (Veranstaltung und Drache, damit Startaussicht,
+ * Start selbst). `schuetze` legt das Wackeln der Hand im Zielschießen und den Ablauf der Schau fest (Veranstaltung und Drache, damit Startaussicht,
  * Minispiel und Auswertung denselben Bezug haben). Gleich für Minispiel, Auswertung und Startaussicht.
  */
 export function startbedingungen(
@@ -1009,7 +1012,7 @@ export function startbedingungen(
       return {
         basis, korridor: korridorMitO(basis.basiswert, o),
         aufgabe: {
-          disziplin: 'schau', schauformat,
+          disziplin: 'schau', schauformat, seed: aufgabenSeed(seed, `schau:${schuetze}`), richterKennung: aufgabenSeed(seed, `richter:${v.id}`),
           ...(schauformat === 'meisterschaft' ? { gegnerFeld: schauMeisterschaftsGegner(seed, v, w) } : {}),
         },
       };

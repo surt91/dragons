@@ -632,7 +632,8 @@ describe('Starts und Nennungen je Festtag', () => {
     const assistiert = bereiteStartVor(setzeAssistenzmodus(s, true), v.id, ids[0]!);
     expect(assistiert.vorbereitung.assistenzmodus).toBe(true);
     const e = werteStartAus(assistiert.stand, assistiert.vorbereitung.start.id, 1).ergebnis;
-    expect(e).toMatchObject({ p: 0.5, quelleP: 'assistenz', fuehrung: 'selbst' });
+    expect(e).toMatchObject({ quelleP: 'assistenz', fuehrung: 'selbst' });
+    expect(Math.abs(e.p - 0.5)).toBeLessThan(0.15);
     const zweiter = bereiteStartVor(assistiert.stand, v.id, ids[1]!);
     expect(zweiter.vorbereitung).toMatchObject({ fuehrung: 'personal', assistenzmodus: false });
     expect(() => werteStartAus(zweiter.stand, zweiter.vorbereitung.start.id, 0.9)).toThrow(/Personal/);

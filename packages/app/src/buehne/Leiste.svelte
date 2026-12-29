@@ -13,11 +13,13 @@
   einen Hinweistext nicht heran); was stehen bleibt, endet mit „…“ und hat den vollen Text als Hinweistext.
 -->
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity';
   import { besondereTage, kalender } from '@drachen/kern';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { RAEUME, sichtbareNavigation } from '../raeume/index.ts';
   import type { Szene } from '../raeume/typen.ts';
   import type { FensterAuftrag, RaumId } from '../lib/fenster.ts';
+  import { TELEFON_QUER } from '../lib/geraet.ts';
   import { leistenAnlass, offenText, offeneHalte } from '../lib/halte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -32,6 +34,8 @@
   let { szene, zurueck }: Props = $props();
 
   const s = $derived(spiel.stand);
+  /** Läuft mit: Das Handy lädt das Spiel oft hochkant und wird erst dann gedreht. */
+  const telefon = new MediaQuery(TELEFON_QUER);
   const datum = $derived(kalender(s.woche));
   const tage = $derived(besondereTage(s));
   const offen = $derived(offeneHalte(s));
@@ -84,7 +88,7 @@
           title={oderSperre(RAEUME[n.raum].name, `${RAEUME[n.raum].name} (Taste ${n.taste})`)}
           onclick={() => geheZu(n.raum, RAEUME[n.raum].name)}
         >
-          <Piktogramm name={n.symbol} /><span class="leisten-name" data-ortsname>{RAEUME[n.raum].name}</span><span class="unsichtbar">, Taste {n.taste}</span>
+          <Piktogramm name={n.symbol} /><span class="leisten-name" data-ortsname>{(telefon.current && n.kurz) || RAEUME[n.raum].name}</span><span class="unsichtbar">, Taste {n.taste}</span>
         </button>
       {/each}
     </nav>

@@ -26,8 +26,8 @@
   import { Spielflaeche, Spielschleife } from '../../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../../typen.ts';
   import { TEST_P } from '../ablauf.ts';
-  import Coachbild from '../Coachbild.svelte';
-  import type { Kampfcoach } from '../coach.ts';
+  import Coachbild from '../../Coachbild.svelte';
+  import type { Coach } from '../../coach.ts';
   import type { Kampfpaar } from '../figur.ts';
   import type { KampfGegner } from '../gegner.ts';
   import { KAMPFAUSGANG, endTafel } from '../texte.ts';
@@ -43,7 +43,7 @@
     richter: { readonly name: string; readonly bild: RichterBild | null } | null;
     kulisseBild: BildId | null;
     /** Der Coach führt, der Spieler schaut zu: keine Kommandos. */
-    coach?: Kampfcoach | undefined;
+    coach: Coach | undefined;
     /** Ein Pilot kämpft statt der Spieler (Prüfungen, Bildschirmfotos). */
     testmodus?: Testmodus;
     haltBei?: number;
@@ -513,14 +513,15 @@
     letter-spacing: 0;
     white-space: nowrap;
   }
-  /* Smartphone quer (ADR 0066): Die Kommandos liegen als Viererblock unter dem rechten Daumen; zu zweit hat jeder seinen
-     Block auf seiner Seite des Bilds. Zum Gegner hin liegt weiter „vor“. */
+  /* Smartphone quer (ADR 0066): Die Kommandos liegen als Viererblock unter dem rechten Daumen; zu zweit hat jeder seine
+     auf seiner Seite des Bilds untereinander, damit das Bild dazwischen groß bleibt. Zum Gegner hin liegt weiter „vor“. */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     :global(.spielbuehne.fuellend:has([data-kreuz])) {
       --kreuz-breite: 12.2rem;
       grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--kreuz-breite);
     }
     :global(.spielbuehne.fuellend:has([data-kreuz='gegner'])) {
+      --kreuz-breite: 6.8rem;
       grid-template-columns: var(--kreuz-breite) minmax(0, 1fr) var(--kreuz-breite);
     }
     :global(.spielbuehne.fuellend:has([data-kreuz='gegner']) > .spielbuehne-mitte) {
@@ -558,9 +559,19 @@
       font-size: 0.84rem;
       letter-spacing: -0.01em;
     }
-    .zwei .kreuz {
-      padding: var(--a2);
+    .zwei .kreuz,
+    .zwei .kreuz.gespiegelt {
+      grid-template: 'odem' minmax(0, 1fr) 'vorstoss' minmax(0, 1fr) 'ausweichen' minmax(0, 1fr) 'abwehr' minmax(0, 1fr) / minmax(0, 1fr);
+      padding: var(--a1);
       background: var(--papier-hell);
+    }
+    .zwei .kreuz button strong {
+      font-size: 0.77rem;
+    }
+    .zwei .kreuz .klein {
+      font-size: max(11px, 0.78rem);
+      line-height: 1.1;
+      white-space: nowrap;
     }
     .zwei [data-kreuz='eigen'] {
       grid-area: 2 / 1;

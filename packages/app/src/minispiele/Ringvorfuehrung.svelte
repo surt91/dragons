@@ -22,6 +22,7 @@
   import { type MinispielProps, assistenzErgebnis } from './typen.ts';
   import { type Richter, type RichterFigur, type Staerken, erzeugeProgramm } from './schau/logik.ts';
   import type { RichterBild } from './richterpult.ts';
+  import type { Coach } from './coach.ts';
   import type { Sprite } from './schau/zeichnen.ts';
   import { festkulisse } from './festkulisse.ts';
   import { ladeKulisse } from './kulissenbild.ts';
@@ -42,6 +43,8 @@
     schauGegner?: readonly RingvorfuehrungGegner[];
     /** Stärken des Drachen (0–1); ohne Angabe vorläufig aus dem Aussehen geschätzt. */
     staerken?: Staerken;
+    /** Dem Personal zuschauen statt selbst zu führen. */
+    coach?: Coach;
     /**
      * Korridor, Basiswert, Rauschen und Teilwerte des Starts (Startvorbereitung); ohne Angabe (Entwicklerseite) ein
      * Beispiel. Aus den Teilwerten zeigt der Richter die Erscheinung in Teilen (`schauTeilpunkte`).
@@ -50,7 +53,7 @@
   }
 
   let {
-    aussehen, werte, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, richterKennung, schauformat = 'einzel', schauGegner = [], staerken, wertung, feld = [], drache, gestuet,
+    aussehen, werte, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, richterKennung, schauformat = 'einzel', schauGegner = [], staerken, wertung, coach, feld = [], drache, gestuet,
   }: Props = $props();
 
   const kulisseBild = $derived(festkulisse('schau', jahreszeit));
@@ -179,7 +182,7 @@
   {feld}
   {drache}
   info="ringvorfuehrung"
-  startText="Vorführung beginnen"
+  startText={coach ? 'Zuschauen' : 'Vorführung beginnen'}
   assistenz={assistenz ? assistenzErgebnis() : null}
   automatisch={testmodus !== undefined}
   bereit={(sprite !== null || spriteFehler) && richterFertig}
@@ -190,10 +193,13 @@
     <DrachenBild {aussehen} alt="Dein Drache vor der Vorführung" groesse="mittel" />
   {/snippet}
   {#snippet anleitung()}
+    {#if coach}<p data-zuschauen><strong>{coach.name}</strong> führt {drache}, du schaust zu.</p>{/if}
     <ul>
+      {#if !coach}
       <li><span class="nur-tasten"><kbd>Leertaste</kbd></span><span class="nur-finger">Knopf „Takt“</span>: im Takt laufen</li>
       <li><span class="nur-tasten"><kbd>1</kbd> bis <kbd>3</kbd></span><span class="nur-finger">Antippen</span>: wählen, was du zeigst</li>
-      <li>Dein Drache: <strong>{unruheText}</strong></li>
+      {/if}
+      <li>{coach ? drache : 'Dein Drache'}: <strong>{unruheText}</strong></li>
       {#if programm.gremium.length > 1}
         <li>Richtergremium: {programm.gremium.map((r) => r.name).join(', ')}</li>
         <li>Ablauf: 2 Vorrunden (Top 3 weiter) + 2 Kür-Runden im Finalring</li>
@@ -208,7 +214,7 @@
     </div>
   {/snippet}
   {#snippet spiel(beenden)}
-    <SchauSpiel {programm} {kulisseBild} {sprite} {richterBild} {richterBilder} schauGegner={schauSpielGegner} dracheName={drache} {seed} {punkteBei} {erscheinungTeile} {testmodus} {haltBei} onfertig={beenden} />
+    <SchauSpiel {programm} {kulisseBild} {sprite} {richterBild} {richterBilder} schauGegner={schauSpielGegner} dracheName={drache} {seed} {punkteBei} {erscheinungTeile} {coach} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

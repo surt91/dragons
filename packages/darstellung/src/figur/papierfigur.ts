@@ -321,7 +321,7 @@ const kieferSchluessel = (name: string): string => `kopf:kiefer:${name}`;
 /**
  * Kopf mit geschlossenen Augen und Schichten des Kiefergelenks, alle im Fenster des Kopfteils. Sie entstehen mit den
  * Ebenen auf denselben Atlasseiten: Als einzelne Bilder waren sie neun von zehn Kopien aus der WebGL-Leinwand und
- * auf Handys der größte Posten beim Laden (ADR 0065).
+ * auf Handys der größte Posten beim Laden (ADR 0066).
  */
 function kopfAuftraege(g: Gliederfigur, f: Fenster, was: { augenZu: boolean; kiefer: boolean }): Ebenenauftrag[] {
   const aus: Ebenenauftrag[] = was.augenZu ? [{ schluessel: KOPF_ZU, befehle: g.kopfZu, f }] : [];
@@ -564,7 +564,7 @@ const kammblaetter = new WeakMap<Papierfigur, { bild: HTMLCanvasElement; plaetze
 
 /**
  * Alle Bilder des Rückenkamms auf einem Blatt, einmal je Figur: Aus rund vierzig einzelnen Leinwänden je Drache und Bild
- * gezeichnet, brachten sie Chrome auf einem Handy allein über sein Budget (ADR 0065).
+ * gezeichnet, brachten sie Chrome auf einem Handy allein über sein Budget (ADR 0066).
  */
 function kammblatt(figur: Papierfigur): { bild: HTMLCanvasElement; plaetze: Map<number, Blattplatz> } {
   const alt = kammblaetter.get(figur);

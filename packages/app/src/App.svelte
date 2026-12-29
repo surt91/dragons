@@ -73,7 +73,7 @@
   const passung = $derived(buehnePassen(flaecheB, flaecheH, weltBreite(szene?.breite ?? 1600, szene?.variante.seitenreserve)));
 
   /** Darunter fehlt Platz: mit der Maus geprüft ab 1280 × 720, auf Tablets im Querformat ab 1024 × 680 (ADR 0064). Smartphones im
-      Querformat haben einen eigenen Aufbau (ADR 0065). */
+      Querformat haben einen eigenen Aufbau (ADR 0066). */
   const KLEINES_FENSTER = { breite: 1000, hoehe: 600 } as const;
 
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
@@ -93,7 +93,7 @@
       else if (spiel.gruendungAnbieten && !spiel.demo) oberflaeche.oeffne({ art: 'gruenden' });
       else if (spiel.einstieg && !spiel.demo) oberflaeche.oeffne({ art: 'einstieg' });
       if ('hotspots' in abfrage) oberflaeche.hotspotsZeigen = true;
-      // Das Smartphone hat quer einen eigenen Aufbau und hochkant den DrehHinweis (ADR 0065)
+      // Das Smartphone hat quer einen eigenen Aufbau und hochkant den DrehHinweis (ADR 0066)
       if (!spiel.demo && !aufTelefon() && !matchMedia(TELEFON_HOCHKANT).matches && (innerWidth < KLEINES_FENSTER.breite || innerHeight < KLEINES_FENSTER.hoehe)) {
         // Tablet hochkant (ADR 0064)
         spiel.melde(bedientPerFinger() && innerWidth < innerHeight

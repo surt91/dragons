@@ -1,5 +1,5 @@
 /**
- * Schatten bewegter Papierteile ohne Weichzeichner in jedem Bild (ADR 0065): `shadowBlur` rechnet den Schatten bei jedem
+ * Schatten bewegter Papierteile ohne Weichzeichner in jedem Bild (ADR 0066): `shadowBlur` rechnet den Schatten bei jedem
  * Setzen neu und kostete in Firefox auf einem Handy mehr als alles übrige Zeichnen. Starre Teile bekommen ihren
  * Schatten einmal vorab (`mitTeilschatten`), die Häute, die in jedem Bild anders aussehen, aus einer verkleinerten
  * Kopie (`Hautschatten`).

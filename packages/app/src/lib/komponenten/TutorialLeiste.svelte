@@ -144,7 +144,7 @@
     gap: 0.4rem;
     margin-top: 0.1rem;
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .tutorial-karte {
       top: 0.4rem;

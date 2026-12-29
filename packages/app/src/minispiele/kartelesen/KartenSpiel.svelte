@@ -380,7 +380,7 @@
   .karte-tasten {
     margin: 0;
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .kartelesen {
       --feld: clamp(2rem, calc((100dvh - 7.4rem) / 5.4), 3.4rem);

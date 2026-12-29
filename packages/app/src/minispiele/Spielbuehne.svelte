@@ -463,7 +463,7 @@
   .fuellend :is(canvas, .spielbuehne-pause) {
     border-radius: 0;
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     /* Das Bild bekommt die ganze Höhe unter den Anzeigen; die Steuerung steht rechts daneben, unter dem Daumen */
     .spielbuehne.fuellend {

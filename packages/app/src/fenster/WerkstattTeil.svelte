@@ -324,7 +324,7 @@
     font-variant-numeric: var(--schrift-ziffern);
   }
 
-  /* Smartphone quer (ADR 0065): beide Gründer nebeneinander; sie bleiben stehen, während rechts die Gene rollen */
+  /* Smartphone quer (ADR 0066): beide Gründer nebeneinander; sie bleiben stehen, während rechts die Gene rollen */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .werkstatt {
       grid-template-columns: minmax(0, min(17rem, 40%)) minmax(0, 1fr);

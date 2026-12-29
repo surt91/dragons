@@ -1,5 +1,5 @@
 <!--
-  Smartphone hochkant (ADR 0065): bittet darum, es zu drehen, und ein Drache des Gestüts macht es mit einem Purzelbaum vor.
+  Smartphone hochkant (ADR 0066): bittet darum, es zu drehen, und ein Drache des Gestüts macht es mit einem Purzelbaum vor.
   Liegt über allem, auch über Fenstern; darunter bleibt alles stehen, laufende Minispiele pausieren (Spielbuehne).
   Haken: `data-dreh-hinweis`.
 -->

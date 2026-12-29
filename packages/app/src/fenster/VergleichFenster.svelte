@@ -252,7 +252,7 @@
   .besser .ziffern {
     font-weight: 700;
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .vg-koepfe {
       grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1fr);

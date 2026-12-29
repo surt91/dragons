@@ -502,7 +502,7 @@
     letter-spacing: 0;
     white-space: nowrap;
   }
-  /* Smartphone quer (ADR 0065): Die Kommandos liegen als Viererblock unter dem rechten Daumen; zu zweit hat jeder seinen
+  /* Smartphone quer (ADR 0066): Die Kommandos liegen als Viererblock unter dem rechten Daumen; zu zweit hat jeder seinen
      Block auf seiner Seite des Bilds. Zum Gegner hin liegt weiter „vor“. */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     :global(.spielbuehne.fuellend:has([data-kreuz])) {

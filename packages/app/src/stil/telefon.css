@@ -1,4 +1,4 @@
-/* Smartphones im Querformat (ADR 0065): Finger als Zeiger und wenig Höhe. Dieselbe Oberfläche, nur anders verteilt: Höhe
+/* Smartphones im Querformat (ADR 0066): Finger als Zeiger und wenig Höhe. Dieselbe Oberfläche, nur anders verteilt: Höhe
    ist knapp, Breite nicht. Die Leiste steht deshalb als zwei Spalten neben der Bühne (links die Orte, rechts Gold, Datum
    und „Weiter“), und ein Fenster nutzt die ganze Höhe. Die Abfrage steht gleichlautend in den Bauteilen, die eigene
    Regeln brauchen, und in `aufTelefon` (lib/geraet.ts). Lädt nach spiel.css. */

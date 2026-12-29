@@ -844,7 +844,7 @@
   .cut-liste li.raus {
     opacity: 0.68;
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .kopfzeile {
       flex-wrap: nowrap;

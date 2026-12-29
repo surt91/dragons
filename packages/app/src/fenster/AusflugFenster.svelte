@@ -336,7 +336,7 @@
     color: var(--see);
   }
 
-  /* Smartphone quer (ADR 0065): Das Szenenbild steht ganz und ungeschnitten neben Kopf, Text und Fuß (`.fenster.szene-am-rand`) */
+  /* Smartphone quer (ADR 0066): Das Szenenbild steht ganz und ungeschnitten neben Kopf, Text und Fuß (`.fenster.szene-am-rand`) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .aufbau.mit-szene {
       display: block;

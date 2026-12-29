@@ -1,5 +1,5 @@
 /**
- * Smartphones im Querformat (ADR 0065; läuft mit der Oberflächenprüfung). Größen: sichtbare Fläche im Browser, vom
+ * Smartphones im Querformat (ADR 0066; läuft mit der Oberflächenprüfung). Größen: sichtbare Fläche im Browser, vom
  * kleinsten geprüften Gerät bis zu einem großen. Geprüft wird, was dort knapp ist: Die Leiste passt neben die Bühne,
  * Fenster lassen Platz zum Lesen und ragen nirgends hinaus, Minispiele haben Bild und Steuerung zugleich im Blick.
  */

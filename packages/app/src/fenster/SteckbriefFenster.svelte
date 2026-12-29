@@ -558,7 +558,7 @@
     cursor: var(--zeiger-hand);
     font: inherit;
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .wertraster {
       grid-template-columns: max-content minmax(2.5rem, 1fr) max-content;

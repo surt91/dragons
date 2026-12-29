@@ -547,7 +547,7 @@
   .wann {
     color: var(--tinte-leise);
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .seiten {
       column-gap: calc(2 * var(--steg));

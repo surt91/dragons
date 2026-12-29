@@ -1,4 +1,4 @@
-# 0065 – Smartphones im Querformat
+# 0066 – Smartphones im Querformat
 
 - Status: vorgeschlagen (Zweig `post-1.0/telefon`, vom Auftraggeber abzunehmen)
 - Datum: 2026-12-28

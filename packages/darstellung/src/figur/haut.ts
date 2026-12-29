@@ -342,7 +342,7 @@ const STUECKSEITE = 512;
 /**
  * Ausgeschnittene Stücke einer Haut für einen Maßstab. In der Bewegung ändert sich nur, wohin ein Stück kommt, nicht
  * sein Ausschnitt im Hautbild: Einmal im Hautbild zugeschnitten, ist es danach ein fertiges Bild. Der Zuschnitt je Stück
- * und Bild (über hundert je Drache) bremste Safari und Firefox auf Handys auf die halbe Bildrate (ADR 0065).
+ * und Bild (über hundert je Drache) bremste Safari und Firefox auf Handys auf die halbe Bildrate (ADR 0066).
  */
 class Stuecke {
   private readonly bild: HTMLCanvasElement;

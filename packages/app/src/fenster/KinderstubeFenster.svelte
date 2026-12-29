@@ -274,7 +274,7 @@
     display: grid;
     gap: 0.2rem;
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .oben {
       grid-template-columns: minmax(0, 1fr);

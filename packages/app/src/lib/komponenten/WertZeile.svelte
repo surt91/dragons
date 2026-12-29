@@ -51,7 +51,7 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums lining-nums;
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .zeile {
       grid-template-columns: minmax(6rem, auto) minmax(3rem, 1fr) minmax(2rem, auto);

@@ -96,7 +96,7 @@
   const tasten = { hoch: false, runter: false, sprint: false };
   let knopfSprint = false;
   let zeigerY: number | null = null;
-  /** Finger im Bild: Es zählt, wie weit er geschoben wird, nicht wo er liegt (ADR 0065). */
+  /** Finger im Bild: Es zählt, wie weit er geschoben wird, nicht wo er liegt (ADR 0066). */
   const knueppel = new Steuerknueppel('senkrecht');
   const perFinger = bedientPerFinger();
   let fertigSeit: number | null = null;
@@ -589,7 +589,7 @@
   .tipp {
     margin: 0;
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .anzeigen,
     .werte {

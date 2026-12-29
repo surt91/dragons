@@ -174,7 +174,7 @@
     box-shadow: inset 0 0 0 1.5px var(--rote-tinte);
     color: var(--rote-tinte);
   }
-  /* Smartphone quer (ADR 0065) */
+  /* Smartphone quer (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .meldungen {
       --meldung-rand: calc(var(--spalte-stand) + 0.4rem);

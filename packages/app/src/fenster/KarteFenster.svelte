@@ -300,7 +300,7 @@
       min-height: 2.5rem;
     }
   }
-  /* Smartphone quer: Karte links in voller Höhe, Auswahl und Legende daneben (ADR 0065) */
+  /* Smartphone quer: Karte links in voller Höhe, Auswahl und Legende daneben (ADR 0066) */
   @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
     .wandkarte {
       float: left;

@@ -1,5 +1,5 @@
 /**
- * Rechnung des Steuerknüppels unter dem Finger (ADR 0065), ohne Oberfläche: Der Knüppel steht, wo der Finger aufsetzt;
+ * Rechnung des Steuerknüppels unter dem Finger (ADR 0066), ohne Oberfläche: Der Knüppel steht, wo der Finger aufsetzt;
  * danach zählt nur, wie weit er von dort weggeschoben wird. Alle Maße in Bildschirmpunkten, denn sie gelten dem Daumen.
  */
 

@@ -22,6 +22,7 @@
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { ZUCHTBUCH_KOPF } from '../lib/portraetvorrat.svelte.ts';
   import type { ZuchtbuchReiter } from '../lib/fenster.ts';
   import { drachenAussehen } from '../raeume/hilfen.ts';
   import {
@@ -115,7 +116,7 @@
   {@const o = ortText(e)}
   {@const iz = inzuchtStufe(e.inzucht)}
   <button type="button" class="karte" data-karte={e.id} data-verwandt={v.wort !== null ? '' : undefined} class:gewaehlt={e.id === wahl} class:verwandt={v.wort !== null} class:fort={!e.lebt} aria-pressed={e.id === wahl} onclick={() => waehle(e.id)}>
-    <DrachenKopf aussehen={e.aussehen} groesse={54} gedaempft={!e.lebt} />
+    <DrachenKopf aussehen={e.aussehen} groesse={ZUCHTBUCH_KOPF} gedaempft={!e.lebt} />
     <span class="karte-text">
       <strong>{e.rufname}</strong>
       <span class="zeile"><span aria-label={geschlechtText(e.geschlecht)}>{geschlechtZeichen(e.geschlecht)}</span> · <Piktogramm name={o.zeichen} groesse="0.95em" /> {o.kurz}</span>

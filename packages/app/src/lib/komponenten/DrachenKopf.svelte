@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Aussehen } from '@drachen/kern';
   import { bildAuftrag } from '../bild-auftrag.svelte.ts';
-  import { type Teilesatz, drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
+  import { type Teilesatz, drachenRaumBild, drachenRaumBildSofort, portraetOptionen } from '../drachenbilder.ts';
   import BildFehler from './BildFehler.svelte';
 
   interface Props {
@@ -22,10 +22,9 @@
   }
 
   let { aussehen, alt = '', groesse = 72, gedaempft = false, teilesatz = 'lebend' }: Props = $props();
-  const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
 
   const auftrag = bildAuftrag(() => {
-    const o = { massstab: 1, dichte, portraet: { breite: groesse, hoehe: groesse }, teilesatz };
+    const o = portraetOptionen(groesse, teilesatz);
     return {
       sofort: () => drachenRaumBildSofort(aussehen, o)?.url ?? null,
       laden: () => drachenRaumBild(aussehen, o).then((b) => b.url),

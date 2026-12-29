@@ -173,6 +173,12 @@ function bewegungsArt(o: RaumBildOptionen): 'kauen' | 'bewegung' | null {
   return o.boxtuer ? 'kauen' : raumFigur(o) ? 'bewegung' : null;
 }
 
+/** Optionen eines Porträts (Kopf im Medaillon): eine Stelle für Anzeige und Vorrat, damit beide dasselbe Bild meinen. */
+export function portraetOptionen(groesse: number, teilesatz: Teilesatz = 'lebend'): RaumBildOptionen {
+  const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
+  return { massstab: 1, dichte, portraet: { breite: groesse, hoehe: groesse }, teilesatz };
+}
+
 /** Renderer-Aufträge, über die `erstelleRaumBitmaps` den gemeinsamen WebGL-Planer anspricht. */
 export interface RaumRenderDienst {
   /** `aufloesung`: Stufe der Teile aus `figurAufloesung`. */
@@ -193,7 +199,8 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
   });
   const raumBewegungen = new BildCache<RaumBewegung | null>(64);
 
-  function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen): Promise<RaumBitmap> {
+  /** `portraetVorrang`: `hinten` nur für Porträts, die im Leerlauf auf Vorrat entstehen. */
+  function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen, portraetVorrang: Vorrang = 'vorn'): Promise<RaumBitmap> {
     const kopie = datenKopie(aussehen);
     const pf = raumFigur(o);
     return raumBilder.holen(raumSchluessel('drache', kopie, o), async () => {
@@ -202,7 +209,7 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
         return alsRaumBitmap(figurBild(figur, loese(figur.glieder, standStellung(figur.glieder, pf)), { massstab: o.massstab, dichte: o.dichte }));
       }
       // Porträts stehen in Fenstern (Kopf im Steckbrief, in Listen) und vorn im Raum: Vorrang; die Boxtür gehört zum Raum
-      if (o.portraet) return alsRaumBitmap(await dienst.schnappschuss(kopie, { ausschnitt: 'portraet', passend: o.portraet, dichte: o.dichte }, 'vorn', o.teilesatz));
+      if (o.portraet) return alsRaumBitmap(await dienst.schnappschuss(kopie, { ausschnitt: 'portraet', passend: o.portraet, dichte: o.dichte }, portraetVorrang, o.teilesatz));
       // sonst die Boxtür (auch `pose: 'boxtuer'` ohne Variante: wach)
       const variante = o.boxtuer ?? 'wach';
       const bild = await dienst.boxtuer(kopie, boxtuerOptionen({ ...o, boxtuer: variante }, 0, KOPF_MASKE[variante]), 'hinten', o.teilesatz);

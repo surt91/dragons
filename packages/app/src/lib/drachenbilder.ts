@@ -18,11 +18,11 @@ import { BildCache, alsBlobUrl, bildAbbildung, datenKopie, stabilerSchluessel } 
 import { mitGrafik } from './grafik.ts';
 import { MUSTER_VORRAT, musterLeerlauf, musterVorab, musterVorrat } from './muster-pool.ts';
 import {
-  type RaumBewegung, type RaumBildOptionen, type RaumBitmap, type Teilesatz, erstelleRaumBitmaps, istSkelett,
+  type RaumBewegung, type RaumBildOptionen, type RaumBitmap, type Teilesatz, erstelleRaumBitmaps, istSkelett, portraetOptionen,
 } from './raum-bitmaps.ts';
 import { type Schritte, type Vorrang, Zeitplaner, einSchritt } from './zeitplan.ts';
 
-export { musterLeerlauf, musterVorrat, stabilerSchluessel };
+export { musterLeerlauf, musterVorrat, portraetOptionen, stabilerSchluessel };
 export type { RaumBewegung, RaumBildOptionen, RaumBitmap, Teilesatz };
 
 export interface BildOptionen {

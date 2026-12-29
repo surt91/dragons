@@ -5,7 +5,7 @@
  */
 import {
   type Ausfuehrung, type Brief, type Halt, type RivaleId, type RivalenErstbegegnung, laufenderAusflug, offenerSelbstStart, preiseAmFesttag,
-  pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus, werteTurnierRundeAus,
+  pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus, werteTurnierRundeAus, zuschauStarts,
 } from '@drachen/kern';
 import { type Aktion, type FensterAuftrag, type RaumId, type SteckbriefReiter, bleibtVerdecktStehen, danebenSchliesst, fensterSchluessel, haeltAuf, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
@@ -23,6 +23,12 @@ interface Entwurf {
   readonly geaendert: () => boolean;
   /** Was mit dem Verwerfen geschieht, ein Satz für die Rückfrage. */
   readonly folge: () => string;
+}
+
+/** Was ein vom Personal geführter Start ergab: im Turnier vielleicht die nächste Runde, dazu Bindungsmomente (Briefe). */
+export interface Personalausgang {
+  readonly weiter: boolean;
+  readonly momente: readonly string[];
 }
 
 class Oberflaeche {
@@ -389,7 +395,7 @@ class Oberflaeche {
   /**
    * Starts eines Festtags austragen: zuerst der selbst geführte (Rennzeit, Punkte bzw. in der Schau p aus dem
    * Minispiel, falls übergeben). Wartet danach noch ein selbst geführter Start – der Ligakampf, den man zusätzlich selbst
-   * kämpfen darf (ADR 0033) –, kommt sein Minispiel; sonst alle übrigen offenen Starts mit dem Personal. Danach das
+   * kämpfen darf (ADR 0033) – oder ein Kampf des Personals zum Zuschauen, geht es dort weiter (`festtagWeiter`); sonst alle übrigen offenen Starts mit dem Personal. Danach das
    * Ergebnisfenster für alle Starts und darüber die Bindungsmomente, die dabei entstanden sind.
    */
   trageAus(festtagId: string, selbst?: { startId: string; ausfuehrung: Ausfuehrung }): void {
@@ -400,14 +406,36 @@ class Oberflaeche {
         momente.push(...r.bindungsmomente.map((b) => b.id));
         this.merkeVorstellungen(r.neueRivalen);
       }
-      const naechster = offenerSelbstStart(spiel.stand, festtagId);
-      if (naechster) {
-        this.ersetzeOderOeffne({ art: 'minispiel', startId: naechster });
-        for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
-        return;
-      }
+      this.festtagWeiter(festtagId, momente);
+      return;
     }
     this.schliesseFesttagAb(festtagId, momente);
+  }
+
+  /**
+   * Nach einem Start am Festtag: der nächste selbst geführte, dann einer, bei dem man dem Personal zuschauen kann (dort
+   * führt „Zum Ergebnis“ daran vorbei), sonst die Ergebnisse. `momente`: Bindungsmomente (Briefe) aus dem letzten Start.
+   */
+  festtagWeiter(festtagId: string, momente: readonly string[]): void {
+    const selbst = offenerSelbstStart(spiel.stand, festtagId);
+    const zuschauen = zuschauStarts(spiel.stand, festtagId)[0];
+    if (selbst) this.ersetzeOderOeffne({ art: 'minispiel', startId: selbst });
+    else if (zuschauen) this.ersetzeOderOeffne({ art: 'zuschauen', startId: zuschauen });
+    else {
+      this.schliesseFesttagAb(festtagId, momente);
+      return;
+    }
+    for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
+  }
+
+  /** Wertet einen Start (im Turnier: seine laufende Runde), den das Personal führt und dem der Spieler zuschaut. */
+  wertePersonalstart(startId: string): Personalausgang | null {
+    const turnier = spiel.stand.wettbewerb.offeneStarts.find((x) => x.id === startId)?.turnier !== undefined;
+    const r = spiel.tueMit((st) => (turnier ? werteTurnierRundeAus(st, startId, 'coach') : { weiter: false as const, ...werteStartAus(st, startId, 'coach') }));
+    if (!r) return null;
+    if (r.weiter) return { weiter: true, momente: [] };
+    this.merkeVorstellungen(r.neueRivalen);
+    return { weiter: false, momente: r.bindungsmomente.map((b) => b.id) };
   }
 
   /** Wertet eine einzelne Turnierrunde aus; liefert `true`, wenn der Drache weiterkommt und das nächste Match ansteht. */
@@ -417,13 +445,7 @@ class Oberflaeche {
     if (r.weiter) return true;
     const momente = r.bindungsmomente.map((b) => b.id);
     this.merkeVorstellungen(r.neueRivalen);
-    const naechster = offenerSelbstStart(spiel.stand, festtagId);
-    if (naechster) {
-      this.ersetzeOderOeffne({ art: 'minispiel', startId: naechster });
-      for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
-      return false;
-    }
-    this.schliesseFesttagAb(festtagId, momente);
+    this.festtagWeiter(festtagId, momente);
     return false;
   }
 

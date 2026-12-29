@@ -26,6 +26,8 @@
   import { Spielflaeche, Spielschleife } from '../../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../../typen.ts';
   import { TEST_P } from '../ablauf.ts';
+  import Coachbild from '../Coachbild.svelte';
+  import type { Kampfcoach } from '../coach.ts';
   import type { Kampfpaar } from '../figur.ts';
   import type { KampfGegner } from '../gegner.ts';
   import { KAMPFAUSGANG, endTafel } from '../texte.ts';
@@ -40,13 +42,15 @@
     /** Richter im Turnier (`null` bei einer Abenteuer-Probe). */
     richter: { readonly name: string; readonly bild: RichterBild | null } | null;
     kulisseBild: BildId | null;
+    /** Der Coach führt, der Spieler schaut zu: keine Kommandos. */
+    coach?: Kampfcoach | undefined;
     /** Ein Pilot kämpft statt der Spieler (Prüfungen, Bildschirmfotos). */
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { aufgabe, drache, gegner, paar, richter, kulisseBild, testmodus, haltBei, onfertig }: Props = $props();
+  let { aufgabe, drache, gegner, paar, richter, kulisseBild, coach, testmodus, haltBei, onfertig }: Props = $props();
 
   const HZ = KAMPF_ECHTZEIT.schritteJeSekunde;
   const zweispieler = untrack(() => !!aufgabe.zweispieler);
@@ -87,8 +91,9 @@
   const fuehrung = untrack((): Fuehrung => {
     // Im Zweispieler-Kampf gibt es nur Eingaben, wie sie ein Mensch hat: Der Prüflauf fintet dort nicht
     const pilot = (): ek.Echtzeitpilot => ek.gegnerPilot(zweispieler ? { ...aufgabe, gegner: { ...aufgabe.gegner, finte: 0 } } : aufgabe);
+    const p = coach ? coach.p : testmodus ? TEST_P[testmodus] : null;
     return {
-      eigen: testmodus ? ek.erzeugeEchtzeitpilot(aufgabe, 'eigen', TEST_P[testmodus], aufgabe.seed) : null,
+      eigen: p !== null ? ek.erzeugeEchtzeitpilot(aufgabe, 'eigen', p, aufgabe.seed) : null,
       gegner: zweispieler && !testmodus ? null : pilot(),
     };
   });
@@ -103,12 +108,13 @@
   const bericht = $derived.by((): string => {
     if (phase === 'ende') return schluss;
     if (phase === 'vorlauf') {
+      if (coach) return `Gleich beginnt der Kampf gegen ${gegner.name}.`;
       return zweispieler
         ? `${drache} kämpft mit W, A, S und D, ${gegner.name} mit den Pfeiltasten.`
         : 'Schau auf den Gegner: Duckt er sich, weich aus. Holt er Luft, wehr ab.';
     }
-    if (getaeuscht(ab, 'gegner')) return `${gegner.name} ist auf ${zweispieler ? 'die' : 'deine'} Finte hereingefallen: Jetzt angreifen!`;
-    if (getaeuscht(ab, 'eigen')) return `${drache} ist auf die Finte hereingefallen: Jetzt angreifen!`;
+    if (getaeuscht(ab, 'gegner')) return `${gegner.name} ist auf ${zweispieler || coach ? 'die' : 'deine'} Finte hereingefallen${coach ? '.' : ': Jetzt angreifen!'}`;
+    if (getaeuscht(ab, 'eigen')) return `${drache} ist auf die Finte hereingefallen${coach ? '.' : ': Jetzt angreifen!'}`;
     const t = ab.letzter;
     if (!t) return 'Der Kampf läuft.';
     const wer = t.angreifer === 'eigen' ? drache : gegner.name;
@@ -280,7 +286,9 @@
 <Spielbuehne
   {schleife}
   minispiel="kampf"
-  beschreibung={zweispieler
+  beschreibung={coach
+    ? `Kampf bis zum K. o. gegen ${gegner.name}: ${coach.name} führt ${drache}, du schaust zu. Escape pausiert.`
+    : zweispieler
     ? `Kampf bis zum K. o. für zwei: ${drache} mit W Odem, A Ausweichen, S Abwehr, D Vorstoß; ${gegner.name} mit Pfeil hoch Odem, rechts Ausweichen, runter Abwehr, links Vorstoß. Eine Abwehr früh im eigenen Angriff macht daraus eine Finte. Escape pausiert.`
     : `Kampf bis zum K. o. gegen ${gegner.name}. Pfeil rechts oder D Vorstoß, Pfeil hoch oder W Odem, Pfeil links oder A Ausweichen, Pfeil runter oder S Abwehr. Eine Abwehr früh im eigenen Angriff macht daraus eine Finte.${mitAuge ? ' Leertaste Ruhiges Auge.' : ''} Escape pausiert.`}
   bild="{richter ? 'Kampfring' : 'Kampfplatz'}: links {drache}, rechts {gegner.name}{richter ? '; hinten der Richter am Pult' : ''}."
@@ -311,7 +319,7 @@
   {/snippet}
 
   {#snippet ueberlagerung()}
-    {#each knueppel as k (k.seite)}
+    {#each coach ? [] : knueppel as k (k.seite)}
       <SteuerknueppelBild knueppel={k.stand} namen={k.namen} ecke={k.seite === 'eigen' ? 'links' : 'rechts'} einladen={perFinger && !testmodus && phase === 'vorlauf'} />
     {/each}
     {#if phase === 'vorlauf'}<p class="countdown ziffern" aria-hidden="true">{countdown}</p>{/if}
@@ -323,7 +331,7 @@
 
   {#snippet unten()}
     <div class="steuerung" class:voll class:zwei={zweispieler}>
-      {#each KREUZE as k (k.seite)}{@render steuerkreuz(k)}{/each}
+      {#if coach}<Coachbild {coach} {drache} />{:else}{#each KREUZE as k (k.seite)}{@render steuerkreuz(k)}{/each}{/if}
       <p class="bericht" data-bericht>{bericht}</p>
     </div>
   {/snippet}

@@ -39,6 +39,8 @@ export const KAMPF_TEMPO = {
   hinweis: 15,
   /** Testmodus: so lange „überlegt“ der simulierte Spieler. */
   testBedenkzeit: 0.5,
+  /** Beim Zuschauen „überlegt“ der Coach so lange: Zeit, die Ansage selbst zu deuten. */
+  coachBedenkzeit: 1.2,
 } as const;
 
 type Phase = 'ansage' | 'wahl' | 'ausfuehrung' | 'treffer' | 'ende';
@@ -207,7 +209,12 @@ export const TEST_P = { gut: 1, mittel: P_SAUBER, schwach: 0.25 } as const satis
  * er es einsetzt. Das Spiel führt sie wie Eingaben aus.
  */
 export function testZuege(a: Kampfaufgabe, staerke: Spielstaerke, seed: number): KampfZug[] {
-  const pilot = kampf.erzeugePilot(TEST_P[staerke], seed);
+  return pilotZuege(a, TEST_P[staerke], seed);
+}
+
+/** Die Züge eines Piloten der Führungsgüte p. Mit dem Seed der Aufgabe sind es die, nach denen der Kern das Personal wertet. */
+export function pilotZuege(a: Kampfaufgabe, p: number, seed: number): KampfZug[] {
+  const pilot = kampf.erzeugePilot(p, seed);
   if (a.zweispieler) {
     const zustand = kampf.simuliereKampf({ ...a, zweispieler: undefined, eigen: { ...a.eigen, auge: 0 } }, pilot);
     return zustand.gaenge.map((g) => ({ kommando: g.kommando, gegnerKommando: g.gegnerKommando }));

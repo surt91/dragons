@@ -126,6 +126,8 @@ export type FensterAuftrag =
   | { art: 'kraemer' }
   | { art: 'anschlagbrett' }
   | { art: 'minispiel'; startId: string }
+  /** Dem Personal bei einem Start zuschauen (ADR 0067). */
+  | { art: 'zuschauen'; startId: string }
   /** Eine Anlage des Trainingsplatzes: Übungslauf wählen, Coaches und ihre Lehraufträge (ADR 0022). */
   | { art: 'anlage'; anlage: AnlageId }
   /** Lehrauftrag eines Coaches: Meistertechnik und Drache wählen bzw. den laufenden Auftrag ansehen oder abbrechen. */
@@ -207,6 +209,8 @@ export type AuftragVon<A extends FensterArt> = Extract<FensterAuftrag, { art: A 
  */
 const WEGKLICKBAR: { readonly [A in FensterArt]: boolean | 'nurEsc' } = {
   minispiel: false,
+  // endet nur über „Zum Ergebnis“ und das Schließkreuz: Das Ergebnis ersetzt es
+  zuschauen: false,
   // die Probe hat Folgen (ihr Ergebnis entscheidet die Wahl); ein begonnener Lauf zählt
   probe: false,
   abenteuerbuch: true, karte: true, werkbank: true, expedition: true,
@@ -252,6 +256,7 @@ const HAELT_AUF: { readonly [A in FensterArt]: string | null } = {
   einstieg: 'Begrüßung noch offen.',
   tag: 'Besonderer Tag noch offen.',
   minispiel: 'Minispiel läuft noch.',
+  zuschauen: 'Festtag noch nicht zu Ende.',
   probe: 'Probe läuft noch.',
   abenteuerbuch: null, karte: null, werkbank: null, expedition: null, ausbau: null, bauplaene: null, steckbrief: null, vergleich: null,
   zuwendung: null, name: null, futterplan: null, plaene: null, jahreszeit: null, halt: null, weiterFragen: null, ausflug: null, technik: null,
@@ -384,6 +389,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
     const start = st.wettbewerb.offeneStarts.find((x) => x.fuehrung === 'selbst') ?? st.wettbewerb.offeneStarts[0];
     return start ? { art: 'minispiel', startId: start.id } : null;
   },
+  zuschauen: (wert) => (wert ? { art: 'zuschauen', startId: wert } : null),
   anlage: (wert) => (istAnlage(wert) ? { art: 'anlage', anlage: wert } : null),
   lehrauftrag: (wert) => (wert ? { art: 'lehrauftrag', coachId: wert } : null),
   uebungslauf: (wert, zusatz) => {

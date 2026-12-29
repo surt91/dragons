@@ -4,8 +4,9 @@
  * macht die Oberflächenprüfung mit Playwright (`pruefung/oberflaeche.pw.ts`).
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bereiteStartVor, festtagInWoche, neuesSpiel, veranstaltungFuer } from '@drachen/kern';
+import { bereiteStartVor, festtagInWoche, neuesSpiel, setzeFuehrung, veranstaltungFuer } from '@drachen/kern';
 import { Browserverlauf } from './browserverlauf.ts';
+import { DEMOS } from '../src/lib/demo.ts';
 import type { FensterAuftrag } from '../src/lib/fenster.ts';
 import { kapitaelchenErlaubt, kapKlasse } from '../src/lib/komponenten/kapitaelchen.ts';
 
@@ -416,6 +417,23 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     oberflaeche.trageAus(f.id);
     expect(oberflaeche.fenster[0]).toEqual({ art: 'anschlagbrett' });
     expect(oberflaeche.oben).toEqual({ art: 'ergebnis', festtagId: f.id });
+  });
+
+  it('Wartet nach dem eigenen Start ein Kampf des Personals, kommt erst das Zuschauen; gewertet wird er nur einmal', () => {
+    const { stand } = DEMOS.kampf();
+    const start = stand.wettbewerb.offeneStarts.find((x) => x.fuehrung === 'selbst')!;
+    spiel.stand = setzeFuehrung(stand, start.id, 'personal');
+    oberflaeche.schliesseAlle();
+    oberflaeche.festtagWeiter(start.festtag, []);
+    expect(oberflaeche.oben).toEqual({ art: 'zuschauen', startId: start.id });
+    const vorher = spiel.stand.wettbewerb.ergebnisse.length;
+    const ausgang = oberflaeche.wertePersonalstart(start.id)!;
+    expect(ausgang.weiter).toBe(false);
+    oberflaeche.festtagWeiter(start.festtag, ausgang.momente);
+    expect(spiel.stand.wettbewerb.ergebnisse.length).toBe(vorher + 1);
+    expect(oberflaeche.fenster.some((x) => x.art === 'zuschauen')).toBe(false);
+    expect(oberflaeche.fenster).toContainEqual({ art: 'ergebnis', festtagId: start.festtag });
+    oberflaeche.schliesseAlle();
   });
 
   it('nach einem Festtag führt kein Raumwechsel an Ergebnis und Szenen vorbei, beim Nachschlagen schon', () => {

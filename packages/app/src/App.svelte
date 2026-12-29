@@ -116,7 +116,7 @@
   });
 
   $effect(() => {
-    const imMinispiel = oberflaeche.oben?.art === 'minispiel';
+    const imMinispiel = oberflaeche.oben?.art === 'minispiel' || oberflaeche.oben?.art === 'zuschauen';
     klang.setzeRaum(raum, Boolean(szene?.winter), einstellungen.raumklang && !imMinispiel && !oberflaeche.editor);
   });
 

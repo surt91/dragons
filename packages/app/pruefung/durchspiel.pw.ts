@@ -1580,6 +1580,35 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   await s.schliesseAlles();
 });
 
+test('Dem Coach zuschauen: Kampf ohne Kommandos bis zum Ergebnis, Turnier mit „Zum Ergebnis“', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const personalFuehrt = async (demo: string): Promise<void> => {
+    await s.gehe(`/?demo=${demo}#/stadt?fenster=anschlagbrett`);
+    await page.getByRole('button', { name: 'Personal führt', exact: true }).click();
+    await page.locator('[data-nennungen] [data-zuschauen]').click();
+    await expect.poll(() => s.zustand()).toMatchObject({ fenster: 'zuschauen' });
+  };
+  await personalFuehrt('kampf');
+  await page.locator('[data-minispiel-start]').click();
+  const spiel = page.locator('[data-minispiel="kampf"]');
+  await expect(spiel.locator('[data-coach-fuehrt]')).toContainText('führt');
+  await expect(spiel.locator('[data-kommando]')).toHaveCount(0);
+  await expect(page.locator('[data-startergebnis]')).toContainText('vom Personal geführt', { timeout: 60_000 });
+
+  await personalFuehrt('turnier');
+  await page.locator('[data-turnier-weiter]').click();
+  await page.locator('[data-minispiel-start]').click();
+  await expect(spiel.locator('[data-coach-fuehrt]')).toBeVisible();
+  await expect(spiel.locator('[data-kommando]')).toHaveCount(0);
+  await spiel.locator('[data-ausstieg]').click();
+  // Je nach Ausgang der Runde: Ergebnisse oder der Baum der nächsten, auch dort geht es gleich zum Ergebnis
+  const ergebnis = page.locator('[data-startergebnis]');
+  const baum = page.locator('[data-turnier-ansicht]');
+  await expect(ergebnis.or(baum)).toBeVisible();
+  if (await baum.isVisible()) await page.locator('[data-zum-ergebnis]').click();
+  await expect(ergebnis).toContainText('vom Personal geführt');
+});
+
 test('Kampfturnier: Anschlagbrett zur Kampfmeisterschaft, K.-o.-Baum über die Runden, Ergebnis und Spielplan', async ({ page }) => {
   // Kämpfe in Echtzeit dauern so lange, wie sie dauern
   test.slow();

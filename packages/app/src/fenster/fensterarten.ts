@@ -55,6 +55,7 @@ import KraemerFenster from './KraemerFenster.svelte';
 import LehrauftragFenster from './LehrauftragFenster.svelte';
 import MenueFenster from './MenueFenster.svelte';
 import MinispielFenster from './MinispielFenster.svelte';
+import ZuschauFenster from './ZuschauFenster.svelte';
 import NameFenster from './NameFenster.svelte';
 import NotizbuchFenster from './NotizbuchFenster.svelte';
 import PaarungFenster from './PaarungFenster.svelte';
@@ -165,6 +166,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   kraemer: (_, schliessen) => zeige(KraemerFenster, { schliessen }),
   anschlagbrett: (_, schliessen) => zeige(AnschlagbrettFenster, { schliessen }),
   minispiel: (f, schliessen) => zeige(MinispielFenster, { startId: f.startId, schliessen }),
+  zuschauen: (f, schliessen) => zeige(ZuschauFenster, { startId: f.startId, schliessen }),
   anlage: (f, schliessen) => zeige(AnlageFenster, { anlage: f.anlage, schliessen }),
   lehrauftrag: (f, schliessen) => zeige(LehrauftragFenster, { coachId: f.coachId, schliessen }),
   uebungslauf: (f, schliessen) => zeige(UebungslaufFenster, { drachenId: f.drachenId, ziel: f.ziel, schliessen }),

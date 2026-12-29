@@ -153,7 +153,7 @@ export const NICHT_IM_MENUE: { readonly [A in FensterArt]: string | null } = {
   // Abschnitt „Drachen“ (`drachenZiel`)
   steckbrief: null,
   vergleich: AM_DRACHEN, zuwendung: AM_DRACHEN, name: AM_DRACHEN, futterplan: AM_DRACHEN, foto: AM_DRACHEN, technik: 'gehört zu einem Drachen: Sattel in der Box oder Plan der Jahreszeit',
-  weiterFragen: FOLGT, probe: FOLGT, tag: FOLGT, bindungsmoment: FOLGT, abschied: FOLGT, minispiel: FOLGT, ergebnis: FOLGT,
+  weiterFragen: FOLGT, probe: FOLGT, tag: FOLGT, bindungsmoment: FOLGT, abschied: FOLGT, minispiel: FOLGT, zuschauen: FOLGT, ergebnis: FOLGT,
   preisverleihung: FOLGT, rivalenVorstellung: FOLGT,
   spielstaende: SPIELSTAND, gestuete: SPIELSTAND, gruenden: SPIELSTAND, einstieg: SPIELSTAND,
   menue: 'ist das Menü selbst',

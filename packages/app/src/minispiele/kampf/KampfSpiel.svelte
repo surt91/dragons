@@ -29,9 +29,11 @@
   import Spielbuehne from '../Spielbuehne.svelte';
   import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
+  import Coachbild from './Coachbild.svelte';
+  import type { Kampfcoach } from './coach.ts';
   import Spickzettel from './Spickzettel.svelte';
   import {
-    type Ablauf, KAMPF_TEMPO, PHASE, beginne, berichtGang, gangNummer, kannSchauen, kannWaehlen, laufenderGang, schaue, sichtbareAnsage,
+    type Ablauf, KAMPF_TEMPO, PHASE, beginne, berichtGang, gangNummer, kannSchauen, kannWaehlen, laufenderGang, pilotZuege, schaue, sichtbareAnsage,
     sichtbareSeiten, testZuege, ueberspringe, waehle, weiter, zurueckZumErsten,
   } from './ablauf.ts';
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
@@ -55,12 +57,14 @@
     /** Gemalte 16:9-Kulisse: Kampfring der Jahreszeit bzw. Ort der Abenteuer-Probe (`null`: gezeichneter Kampfring). */
     kulisseBild: BildId | null;
     seed: number;
+    /** Der Coach führt, der Spieler schaut zu: keine Kommandos. */
+    coach?: Kampfcoach | undefined;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { aufgabe, drache, gegner, paar, richter, kulisseBild, seed, testmodus, haltBei, onfertig }: Props = $props();
+  let { aufgabe, drache, gegner, paar, richter, kulisseBild, seed, coach, testmodus, haltBei, onfertig }: Props = $props();
 
   /**
    * Was die Bänder der füllenden Bühne vom Bild bedecken dürfen (`Spielbuehne`): nichts. Oben reicht der Hut des Richters
@@ -79,8 +83,10 @@
   let ansage = $state('');
   let spickzettel = $derived(einstellungen.kampfSpickzettel);
   const zweispieler = untrack(() => !!aufgabe.zweispieler);
-  const eigenName = $derived(zweispieler ? drache : undefined);
-  const testListe = untrack(() => (testmodus ? testZuege(aufgabe, testmodus, seed) : null));
+  const eigenName = $derived(zweispieler || coach ? drache : undefined);
+  /** Züge, die von selbst kommen: im Testmodus und wenn der Coach führt. */
+  const zugListe = untrack(() => (coach ? pilotZuege(aufgabe, coach.p, aufgabe.seed) : testmodus ? testZuege(aufgabe, testmodus, seed) : null));
+  const bedenkzeitListe = untrack(() => (coach ? KAMPF_TEMPO.coachBedenkzeit : KAMPF_TEMPO.testBedenkzeit));
   const schleife = new Spielschleife(bild, { haltBei: untrack(() => haltBei) });
   const flaeche = new Spielflaeche(KAMPF_BREITE);
   const auge = untrack(() => !aufgabe.zweispieler && aufgabe.eigen.auge > 0);
@@ -162,9 +168,9 @@
   function bild(spielzeit: number): void {
     jetzt = spielzeit;
     let neu = weiter(ab, spielzeit);
-    // Testmodus: Der simulierte Spieler „überlegt“ kurz und gibt dann seinen Zug.
-    if (testListe && neu.phase === 'wahl' && spielzeit - neu.seit >= KAMPF_TEMPO.testBedenkzeit) {
-      const zug = testListe[neu.zuege.length];
+    // Testmodus und Coach: Der Pilot „überlegt“ kurz und gibt dann seinen Zug.
+    if (zugListe && neu.phase === 'wahl' && spielzeit - neu.seit >= bedenkzeitListe) {
+      const zug = zugListe[neu.zuege.length];
       if (zug?.auge && !neu.blick) neu = schaue(aufgabe, neu, spielzeit);
       else if (zug) {
         const k = zweispieler && neu.amZug === 'gegner' ? zug.gegnerKommando! : zug.kommando;
@@ -257,17 +263,17 @@
   }
 
   function befehl(k: Kommando): void {
-    if (schleife.pausiert || testListe) return;
+    if (schleife.pausiert || zugListe) return;
     setze(waehle(aufgabe, ab, k, schleife.spielzeit()));
   }
 
   function auge_(): void {
-    if (schleife.pausiert || testListe) return;
+    if (schleife.pausiert || zugListe) return;
     setze(schaue(aufgabe, ab, schleife.spielzeit()));
   }
 
   function zurueck(): void {
-    if (schleife.pausiert || testListe) return;
+    if (schleife.pausiert || zugListe) return;
     setze(zurueckZumErsten(ab, schleife.spielzeit()));
   }
 
@@ -330,7 +336,7 @@
     {#if ab.phase === 'wahl'}
       <span>Am Zug: <strong>{aktiverName}</strong> <span class="klein leise">{aktiverSeite === 'eigen' ? '(verdeckte Wahl)' : `${voll ? '' : '· '}${drache} hat gewählt`}</span></span>
       {#if aktiverSeite === 'gegner'}
-        <button type="button" class="knopf leise klein" onclick={zurueck} disabled={!!testListe} data-zug-zurueck>{voll ? 'Wahl' : `Wahl von ${drache}`} ändern</button>
+        <button type="button" class="knopf leise klein" onclick={zurueck} disabled={!!zugListe} data-zug-zurueck>{voll ? 'Wahl' : `Wahl von ${drache}`} ändern</button>
       {/if}
     {:else}
       <span class="klein leise">{drache} gegen {gegner.name}</span>
@@ -344,7 +350,7 @@
       {@const finte = finteText(bericht, gegner.name)}
       <div>
         <p><strong>Gang {bericht.nr + 1}: {ausgangText(bericht, gegner.name, berichtVorher, eigenName)}</strong></p>
-        <p class="klein">{zweispieler ? drache : 'Du'}: {KOMMANDO[bericht.kommando].name} · {gegner.name}: {KOMMANDO[bericht.gegnerKommando].name}. {bericht.satz}</p>
+        <p class="klein">{eigenName ?? 'Du'}: {KOMMANDO[bericht.kommando].name} · {gegner.name}: {KOMMANDO[bericht.gegnerKommando].name}. {bericht.satz}</p>
       </div>
       <div class="klein">
         <p class="leise">{werteText(bericht, gegner.name, eigenName)}</p>
@@ -352,6 +358,8 @@
       </div>
     {:else if zweispieler}
       <p class="klein leise">Zweispieler-Kampf: Zuerst wählt {drache} verdeckt, danach {gegner.name}.</p>
+    {:else if coach}
+      <p class="klein leise">Schau, wie {gegner.name} ansetzt.<Info von="kampfAnsage" /></p>
     {:else}
       <p class="klein leise">Schau, wie {gegner.name} ansetzt, und wähle dann, ohne Eile.<Info von="kampfAnsage" /></p>
     {/if}
@@ -375,7 +383,9 @@
 <Spielbuehne
   {schleife}
   minispiel="kampf"
-  beschreibung={zweispieler
+  beschreibung={coach
+    ? `${DISZIPLIN_NAMEN.kampf} gegen ${gegner.name}: ${coach.name} führt ${drache}, du schaust zu. Leertaste überspringt, H öffnet den Spickzettel, Escape pausiert.`
+    : zweispieler
     ? `Zweispieler-${DISZIPLIN_NAMEN.kampf}: ${drache} gegen ${gegner.name}. Erst wählt ${drache} verdeckt, dann ${gegner.name} (Tasten 1 bis 4, Pfeile und Eingabe oder Klick). Leertaste überspringt, Escape pausiert.`
     : `${DISZIPLIN_NAMEN.kampf} gegen ${gegner.name}. Tasten 1 bis 4 wählen ein Kommando${auge ? ', 5 das Ruhige Auge' : ''}, Pfeile und Eingabe ebenso; Leertaste überspringt, H öffnet den Spickzettel, Escape pausiert.`}
   bild={richter
@@ -455,6 +465,7 @@
   {#snippet neben()}
     <div class="kampf-seite" class:spalte={voll}>
       {#if voll && zweispieler}{@render amZug()}{/if}
+      {#if coach}<Coachbild {coach} {drache} spalte />{:else}
       <div class="kampf-kommandos" role="group" aria-label="Kommandos">
         {#each KOMMANDOS as k, i (k)}
           {@const kosten = aktiverKaempfer.kosten[k]}
@@ -463,7 +474,7 @@
           <div class="kampf-kommando-zeile">
             <button
               type="button" class="knopf kampf-kommando" class:markiert={markiert === i} class:matt
-              data-kommando={k} disabled={!kannWaehlen(ab) || !!testListe}
+              data-kommando={k} disabled={!kannWaehlen(ab) || !!zugListe}
               onclick={() => { markiert = i; befehl(k); }}
             >
               <span class="kampf-kommando-kopf">
@@ -478,7 +489,7 @@
         {/each}
         {#if auge}
           <div class="kampf-kommando-zeile">
-            <button type="button" class="knopf kampf-kommando kampf-auge" data-ruhiges-auge disabled={!kannSchauen(ab) || !!testListe} onclick={auge_}>
+            <button type="button" class="knopf kampf-kommando kampf-auge" data-ruhiges-auge disabled={!kannSchauen(ab) || !!zugListe} onclick={auge_}>
               <span class="kampf-kommando-kopf">
                 <span class="kampf-taste nur-tasten" aria-hidden="true">{KOMMANDOS.length + 1}</span> <strong>Ruhiges Auge</strong>
                 <span class="klein kampf-kosten">{ab.zustand.augeUebrig > 0 && !ab.blick ? 'einmal je Kampf' : 'eingesetzt'}</span>
@@ -488,6 +499,7 @@
           </div>
         {/if}
       </div>
+      {/if}
       {#if voll}
         {@render spickzettelBeimDeuten('spalte')}
         {@render tastenhinweis()}

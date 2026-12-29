@@ -13,7 +13,7 @@
     artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, eigeneZeile, festtagVorschau, jahreswertung, kalender,
     ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeAntreten, pruefeFuehrung, rennGewichte, rennformatVon, schauformatVon, schiessformatVon, setzeFuehrung,
     startaussicht, zielGewichte, aushaengeschilderImFeld, schonungsGrund, zuechter, zuechterName,
-    belegtNennung, startAusgangText, type RivaleId, veranstaltungsGrund,
+    belegtNennung, startAusgangText, zuschauStarts, type RivaleId, veranstaltungsGrund,
   } from '@drachen/kern';
   import KampfligaTeil from './KampfligaTeil.svelte';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
@@ -49,6 +49,8 @@
    * „Antreten“ trägt das Spiel die übrigen Starts von selbst aus (`oberflaeche.trageAus`).
    */
   const haupthandlung = $derived(selbstOffen.length > 0 ? 'antreten' : brett.heute && offen.length > 0 ? 'austragen' : 'anmelden');
+  /** Ein Start, bei dem man dem Personal zuschauen kann (ADR 0067). */
+  const zuschauStart = $derived(zuschauStarts(s, f.id)[0]);
   const belegt = $derived(n.starts.filter((x) => belegtNennung(x.modus)).length);
   const kampfModus = $derived(brett.eintraege.find((e) => e.kampf)?.kampf?.modus ?? null);
 
@@ -414,7 +416,12 @@
           </ul>
           {#if haupthandlung === 'austragen'}
             <p class="austragen">
-              <button class="knopf" type="button" onclick={() => oberflaeche.trageAus(f.id)}><Piktogramm name="start" /> Starts austragen</button>
+              {#if zuschauStart}
+                <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuschauen', startId: zuschauStart })} data-zuschauen><Piktogramm name="auge" /> Beim Kampf zuschauen</button>
+                <button class="knopf leise" type="button" onclick={() => oberflaeche.trageAus(f.id)} data-zum-ergebnis>Zum Ergebnis</button>
+              {:else}
+                <button class="knopf" type="button" onclick={() => oberflaeche.trageAus(f.id)}><Piktogramm name="start" /> Starts austragen</button>
+              {/if}
               <span class="klein">Das Personal führt alle Starts.</span>
             </p>
           {:else if offen.length === 0 && n.starts.length > 0}

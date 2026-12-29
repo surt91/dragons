@@ -273,7 +273,7 @@ export const KATALOG = {
   arenameister: e('gestuet', 'Arenameister', 'Der Coach für den Kampf. Er führt deine Kämpfe, trainiert deine Drachen und lehrt am Kampfring das Ruhige Auge.', ['coach', 'kampf', 'ruhigesAuge']),
   uebungskampf: e('gestuet', 'Übungskampf', 'Am Kampfring treten zwei deiner Drachen gegeneinander an, so oft du willst. Den Gegner führt das Spiel oder jemand neben dir am selben Rechner. Es gibt keinen Lohn und keine Blessur.', ['uebungslauf', 'kampf']),
   training: e('drachen', 'Training', 'Dein Personal trainiert einen Drachen jede Woche in der Disziplin, die du am Trainingsplatz wählst. Dafür muss ihre Anlage stehen. Coach und Ausbau machen es schneller, vor großer Erschöpfung ruht er eine Woche.', ['futterplan', 'coach', 'anlage', 'erschoepfung']),
-  coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert deine Drachen. Durch Starts, Lehraufträge und Fortbildung steigt sein Können.'),
+  coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert deine Drachen. Beim Kampf kannst du ihm zuschauen. Durch Starts, Lehraufträge und Fortbildung steigt sein Können.'),
   fortbildung: e('gestuet', 'Fortbildung', 'Schickt eine angestellte Person gegen Gold zur Fortbildung. Sie fehlt einige Wochen und kehrt eine Stufe besser zurück.', ['coach', 'wissenschaftler']),
   verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis, kurz nach dem Kauf aber höchstens deinen Kaufpreis. Schwache Tiere kosten dich Ruf, sehr gute bringen welchen. Vom Tier hörst du nichts mehr.', ['ruf']),
 

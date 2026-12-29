@@ -32,6 +32,7 @@
   import Spickzettel from './kampf/Spickzettel.svelte';
   import { lageText } from './kampf/texte.ts';
   import { type Kampfpaar, ladeKampfpaar } from './kampf/figur.ts';
+  import type { Kampfcoach } from './kampf/coach.ts';
   import type { KampfGegner } from './kampf/gegner.ts';
   import { FIGUREN_PLATZ } from './kampf/zeichnen.ts';
   import type { RichterBild } from './richterpult.ts';
@@ -42,11 +43,13 @@
     gegner: KampfGegner;
     /** Kennung der Veranstaltung (Hash von Festtag und Veranstaltung): bestimmt, wer richtet; ohne Angabe der Seed. */
     richterKennung?: number;
+    /** Der Coach führt, der Spieler schaut zu. */
+    coach?: Kampfcoach;
     /** Probe im Abenteuer: eigene Kulisse ohne Turnierrichter. */
     probe?: ProbenZiel;
   }
 
-  let { aussehen, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, gegner, richterKennung, feld = [], drache = 'Dein Drache', gestuet, probe }: Props = $props();
+  let { aussehen, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, gegner, richterKennung, coach, feld = [], drache = 'Dein Drache', gestuet, probe }: Props = $props();
 
   const kulisseBild = $derived(probe ? PROBEN_ANSICHT[probe.kulisse].bild : festkulisse('kampf', jahreszeit));
   $effect(() => { if (!assistenz) ladeKulisse(kulisseBild); });
@@ -115,6 +118,8 @@
   }
 
   const zweispieler = $derived(!!aufgabe.zweispieler);
+  /** Wie der eigene Drache heißt, wenn nicht (nur) der Spieler ihn führt; sonst „du“. */
+  const eigenName = $derived(zweispieler || coach ? drache : 'du');
 
   function zweispielerWort(a: Ligaausgang): string {
     switch (a) {
@@ -146,7 +151,7 @@
 </script>
 
 <Minispielrahmen
-  titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : artRegel.name} disziplin="kampf" {feld} {drache} {gestuet} info={probe ? 'probe' : 'kampf'} startText="Kampf beginnen"
+  titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : artRegel.name} disziplin="kampf" {feld} {drache} {gestuet} info={probe ? 'probe' : 'kampf'} startText={coach ? 'Zuschauen' : 'Kampf beginnen'}
   ergebnisWort={(e) => {
     const a = ausgangVon(e);
     if (zweispieler) return zweispielerWort(a);
@@ -172,12 +177,12 @@
       <DrachenBild aussehen={gegner.aussehen} teilesatz={gegner.teilesatz} alt="{gegner.name}, {ARTEN[gegner.art].name}" groesse="klein" class="kampf-gespiegelt" />
     </div>
     <table class="klein kampf-lagetafel" data-lagetafel>
-      <caption>Lage<Info von="kampfLage" />: {zweispieler ? drache : 'du'} gegen {gegner.name}</caption>
+      <caption>Lage<Info von="kampfLage" />: {eigenName} gegen {gegner.name}</caption>
       <tbody>
         {#each KOMMANDOS as k (k)}
           <tr data-lage={lage[k].ueberlegen}>
             <th scope="row">{KOMMANDO[k].name}</th>
-            <td class="kampf-lage-{lage[k].ueberlegen}">{lageText(lage[k], gegner.name)} <span class="leise">({zweispieler ? drache : 'du'} {lage[k].eigen}, {gegner.name} {lage[k].gegner})</span></td>
+            <td class="kampf-lage-{lage[k].ueberlegen}">{lageText(lage[k], gegner.name)} <span class="leise">({eigenName} {lage[k].eigen}, {gegner.name} {lage[k].gegner})</span></td>
           </tr>
         {/each}
       </tbody>
@@ -189,7 +194,10 @@
       <span class="leise">{ARTEN[gegner.art].name} · {gegner.gestuet}</span>
     </p>
     <p class="klein" data-kampfart={kampfart}><strong>{artRegel.name}</strong>{#if !probe}<Info von={infoThema} />{/if}: {artRegel.kurz}</p>
-    {#if aufgabe.art === 'baender'}
+    {#if coach}
+      <p data-zuschauen><strong>{coach.name}</strong> führt {drache}, du schaust zu.</p>
+      {#if aufgabe.art === 'ko'}<Kampftempowahl />{/if}
+    {:else if aufgabe.art === 'baender'}
       <ul class="klein">
         {#if zweispieler}
           <li>Zweispieler-Übungskampf: Erst wählt <strong>{drache}</strong> verdeckt, danach <strong>{gegner.name}</strong> <span class="nur-tasten">(mit <kbd>1</kbd>–<kbd>4</kbd>, Pfeilen + Eingabe oder Klick)</span>.</li>
@@ -231,9 +239,9 @@
   {#snippet spiel(beenden)}
     {@const pult = probe ? null : { name: richter.name, bild: richterBild }}
     {#if aufgabe.art === 'baender'}
-      <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={pult} {kulisseBild} {seed} {testmodus} {haltBei} onfertig={beenden} />
+      <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={pult} {kulisseBild} {seed} {coach} {testmodus} {haltBei} onfertig={beenden} />
     {:else}
-      <EchtzeitSpiel {aufgabe} {drache} {gegner} {paar} richter={pult} {kulisseBild} {testmodus} {haltBei} onfertig={beenden} />
+      <EchtzeitSpiel {aufgabe} {drache} {gegner} {paar} richter={pult} {kulisseBild} {coach} {testmodus} {haltBei} onfertig={beenden} />
     {/if}
   {/snippet}
   {#snippet zusatz(e)}
@@ -252,10 +260,10 @@
       {:else}
         <dt>{zweispieler ? `Angriffe von ${gegner.name}` : 'Angriffe des Gegners'}</dt>
         <dd>{n('gekontert')} gekontert, {n('falsch')} falsch abgewehrt, {n('offen')} voll getroffen</dd>
-        <dt>{zweispieler ? `Angriffe von ${drache}` : 'Deine Angriffe'}</dt>
+        <dt>{zweispieler || coach ? `Angriffe von ${drache}` : 'Deine Angriffe'}</dt>
         <dd>{n('eigeneAngriffe')}, davon {n('durchgekommen')} durchgekommen</dd>
         {#if n('finten') > 0 && !zweispieler}<dt>Finten des Gegners</dt><dd>{n('finten')}, darauf hereingefallen {n('hereingefallen')}</dd>{/if}
-        {#if n('eigeneFinten') > 0}<dt>{zweispieler ? `Finten von ${drache}` : 'Deine Finten'}</dt><dd>{n('eigeneFinten')}, davon {n('gelungen')} gelungen</dd>{/if}
+        {#if n('eigeneFinten') > 0}<dt>{zweispieler || coach ? `Finten von ${drache}` : 'Deine Finten'}</dt><dd>{n('eigeneFinten')}, davon {n('gelungen')} gelungen</dd>{/if}
       {/if}
     </dl>
   {/snippet}

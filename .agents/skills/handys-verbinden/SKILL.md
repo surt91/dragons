@@ -37,6 +37,13 @@ Einmalig: am iPhone „Diesem Computer vertrauen“ und Einstellungen → Apps �
 
 Liefert `js` ein Versprechen, wartet das Skript auf das Ergebnis (auf Android ebenso, höchstens 60 s). Messungen über eine Minute im Tab starten, das Ergebnis dort ablegen (`sessionStorage`, übersteht ein Neuladen) und mit einem zweiten Aufruf holen; `iphone.py` bricht nach 100 s ab.
 
+Stolpersteine:
+
+- Meldet Safari „Load failed“ oder lädt nichts, hängt das iPhone oft im Gast-WLAN: Es muss im selben Netz sein wie der Rechner.
+- Lädt `url=` nicht, hilft `"js=(()=>{setTimeout(()=>location.assign('<Adresse>'),50);return 'lädt'})()"`, jedes Mal mit neuer Nummer (`&l=…`).
+- Das WLAN stockt manchmal mehrere Sekunden, die Seite bleibt so lange weiß. Vor dem Foto auf den Zustand warten (`[data-buehne][data-bereit=ja]`), nicht auf feste Zeiten.
+- Ins Querformat dreht nur der Auftraggeber.
+
 ## 3. Android (Chrome und Firefox)
 
 Einmalig: Entwickleroptionen → „USB-Debugging“ an und die Frage am Handy bestätigen; in Firefox zusätzlich Einstellungen → „Remote-Debugging via USB“.

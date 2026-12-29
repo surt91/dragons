@@ -8,7 +8,7 @@ export {
   PERSONAL_KANDIDATEN, PERSONAL_HOECHSTSTUFE, PERSONAL_ENTWICKLUNG, FORTBILDUNG, COACH, MARKT, TRAININGSANLAGE, ANLAGE_DER_DISZIPLIN, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 export {
-  KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
+  KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
   RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
   NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALE_SCHWERPUNKT, GAST_GESTUETE, BODENLAEUFER,
   RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
@@ -309,9 +309,9 @@ export {
 export { archiviereDrachen, verdichteLebensbuch } from './archiv.ts';
 export { titelName, hatTitel, gleicherTitel, goldenerTitel } from './titel.ts';
 export {
-  besterCoach, pruefeStart, bereiteStartVor, pruefeAntreten, treteAn, startvorbereitung, werteStartAus, werteTurnierRundeAus, personalLauf, zuschauStarts, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
-  pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, offeneSelbstStarts, belegtNennung, einerJeGestuet,
-  einerJeGestuetText, selbstGruppe, festtagErledigt, ligaRuf, rufDeckelText,
+  besterCoach, pruefeStart, bereiteStartVor, pruefeAntreten, treteAn, startvorbereitung, werteStartAus, werteTurnierRundeAus, personalLauf, zuschauStarts, gestundeteGebuehr, nennungen,
+  vorgeschlageneFuehrung, pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, offeneSelbstStarts, belegtNennung, einerJeGestuet,
+  einerJeGestuetText, festtagErledigt, ligaRuf, rufDeckelText,
   RUF_JE_FESTTAG_TEXT, veranstaltungFuer, veranstaltungenFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,
   begegnungsText, meistertitel, zielschiessAufgabe, feldVor, type Ausfuehrung, CHAMPION_SIEGE, istChampion, istMeistersieg, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
   type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung, type StartAusgang, type TurnierRundenAusgang, EINER_JE_GESTUET_TEXT,

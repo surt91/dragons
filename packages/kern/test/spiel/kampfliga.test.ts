@@ -1,12 +1,12 @@
 /**
- * Kampfliga (ADR 0033): Spielplan, Tabelle, Nennung zusätzlich zum selbst geführten Start, Ligapokal und die Regel,
+ * Kampfliga (ADR 0033): Spielplan, Tabelle, Nennung neben den Starts im Feld, Ligapokal und die Regel,
  * dass ein einzelner Ligakampf nichts bekommt, was an Plätzen hängt.
  */
 import { describe, expect, it } from 'vitest';
 import {
   type Ehrung, KAMPF, KAMPFLIGA, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, RIVALEN, RIVALEN_IDS, SPIELTAG_WOCHEN, type Spielstand, type StartErgebnis,
   ZUECHTER, aushaengeschild, bereiteStartVor, championtitel, ehreGestuete, eigeneZeile, festtageImJahr, hatEhrentitel,
-  jahreswertung, ligaMitglieder, ligaPaarungen, ligaausgangAus, ligatabelle, nennungen, offeneSelbstStarts, pokale, pruefeSelbstFuehren,
+  jahreswertung, ligaMitglieder, ligaPaarungen, ligaausgangAus, ligatabelle, nennungen, offeneSelbstStarts, pokale,
   pruefeStart, rivalenBilanz, spielplan, stammkaempfer, startaussicht, trophaeen, trophaeenGroesse, werteStartAus, zuchtRufDeckel,
   type Veranstaltung, absoluteWoche,
 } from '../../src/index.ts';
@@ -133,7 +133,7 @@ describe('Tabelle', () => {
 });
 
 describe('Nennung', () => {
-  it('der Ligakampf belegt keine Nennung und darf zusätzlich zum selbst geführten Start selbst gekämpft werden', () => {
+  it('der Ligakampf belegt keine Nennung und darf neben einem selbst geführten Start im Feld selbst gekämpft werden', () => {
     const { s, ids } = mitDrache();
     const f = festtageImJahr(1)[0]!;
     const feld = f.veranstaltungen.filter((v) => v.liga === 'dorf' && v.disziplin !== 'kampf');
@@ -148,9 +148,7 @@ describe('Nennung', () => {
     expect(nennungen(t, f.id).frei).toBe(0);
     const kampf = spieltag(1, 'dorf', 0);
     expect(pruefeStart(t, kampf.id, ids[NENNUNGSLIMIT]!)).toBeNull();
-    expect(pruefeSelbstFuehren(t, kampf.id)).toBeNull();
-    expect(startaussicht(t, kampf.id, ids[NENNUNGSLIMIT]!).selbstMoeglich).toBe(true);
-    const r = bereiteStartVor(t, kampf.id, ids[NENNUNGSLIMIT]!);
+    const r = bereiteStartVor(t, kampf.id, ids[NENNUNGSLIMIT]!, { fuehrung: 'selbst' });
     expect(r.vorbereitung.fuehrung).toBe('selbst');
     expect(nennungen(r.stand, f.id).frei).toBe(0);
     // Zwei Minispiele warten: zuerst der Start im Feld, dann der Ligakampf.

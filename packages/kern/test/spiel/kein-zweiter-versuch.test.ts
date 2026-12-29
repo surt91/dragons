@@ -28,7 +28,7 @@ describe('Ein angetretenes Minispiel lässt sich nicht wiederholen', () => {
     const t = deserialisiere(serialisiere(treteAn(s, startId)));
     expect(startvorbereitung(t, startId).start.angetreten).toBe(true);
     expect(pruefeAntreten(t, startId)).toMatch(/schon angetreten/);
-    expect(pruefeFuehrung(t, startId, 'personal')).toMatch(/schon angetreten/);
+    expect(pruefeFuehrung(t, startId)).toMatch(/schon angetreten/);
     expect(() => treteAn(t, startId)).toThrow(/schon angetreten/);
     expect(() => werteStartAus(t, startId, 'coach')).toThrow(/schon angetreten/);
     // Zu Ende gespielt zählt der Lauf wie immer

@@ -7,10 +7,9 @@
  *   1. `anschlagbrett(stand)` bzw. `festtagInWoche(stand.woche)` – was steht an, wer ist schon genannt?
  *      `startaussicht(stand, veranstaltungId, drachenId)` – Einschätzung und Gegner vor der Nennung
  *   2. `bereiteStartVor(stand, veranstaltungId, drachenId, { fuehrung })` – Nennung, Startgebühr, alles fürs Minispiel.
- *      Je Festtag führt der Züchter höchstens einen Start selbst, alle übrigen das Personal. Ausnahme Kampfliga
- *      (ADR 0033, vorläufig): Der Ligakampf belegt keine Nennung und darf zusätzlich selbst geführt werden.
+ *      Jeden Start führt der Züchter selbst oder überlässt ihn dem Personal (ADR 0068).
  *   3. `treteAn(stand, startId)` – das Minispiel beginnt; ab jetzt zählt der Lauf (kein zweiter Versuch)
- *   4. `werteStartAus(stand, startId, p)` – p aus dem Minispiel (0–1, nur der selbst geführte Start) oder `'coach'`
+ *   4. `werteStartAus(stand, startId, p)` – p aus dem Minispiel (0–1, nur ein selbst geführter Start) oder `'coach'`
  * Nicht ausgewertete Starts löst am Wochenende das Personal auf (der beste Coach, mindestens der Stallbursche).
  */
 import { type Aussehen } from '../aussehen.ts';
@@ -20,7 +19,7 @@ import { BINDUNG, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { PERSONAL_ENTWICKLUNG } from './daten/wirtschaft.ts';
 import {
   ANTRETEN_TEXTE, ASSISTENZ_P, AUFGEGEBEN_P, DISZIPLIN, ERGEBNIS_ARCHIV, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, MITTLERE_FUEHRUNG,
-  NENNUNGSLIMIT, type RivaleId, SELBST_GEFUEHRT_JE_FESTTAG, type Wettbewerbsmodus,
+  NENNUNGSLIMIT, type RivaleId, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 import { type Zufall } from '../zufall.ts';
 import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsStufe, erfahrungsZuwachs, mitBindung, mitErfahrung, mitLebensbuch } from './drachenleben.ts';
@@ -61,7 +60,7 @@ import { ligaGegner } from './kampfliga.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import {
   EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr, istMeistersieg,
-  klassenGrund, ligaRuf, meistertitel, mitChampiontitel, mitTitel, rufDeckelFolge, selbstGruppe,
+  klassenGrund, ligaRuf, meistertitel, mitChampiontitel, mitTitel, rufDeckelFolge,
 } from './wettbewerb-ruf.ts';
 import { ligaGrund, platzRuf } from './ehrengast.ts';
 import {
@@ -73,7 +72,7 @@ import { anwesendeTieraerztin, blessurText, mitBlessur, ziehBlessur, ziehKoBless
 
 export {
   CHAMPION_SIEGE, EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, championName, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr,
-  istChampion, istMeistersieg, klassenGrund, ligaRuf, meistertitel, mitChampiontitel, rufDeckelFolge, rufDeckelText, selbstGruppe,
+  istChampion, istMeistersieg, klassenGrund, ligaRuf, meistertitel, mitChampiontitel, rufDeckelFolge, rufDeckelText,
   veranstaltungFuer, veranstaltungenFuer, zuchtRuf, zuchtRufDeckel, zuchtRufText, zugangsGrund,
 } from './wettbewerb-ruf.ts';
 
@@ -164,8 +163,6 @@ export interface Nennungen {
   readonly starts: readonly Nennung[];
   /** Noch freie Nennungen an diesem Festtag (Ligakämpfe zählen nicht, ADR 0033). */
   readonly frei: number;
-  /** Drache, den der Züchter an diesem Festtag in einem Wettbewerb mit Feld selbst führt (oder `null`). */
-  readonly selbstGefuehrt: string | null;
 }
 
 /** Modus einer gespeicherten Veranstaltung (unbekannte, etwa entfallene Veranstaltungen nutzen den Modus der Disziplin). */
@@ -192,10 +189,7 @@ export function nennungen(stand: Spielstand, festtagId: string): Nennungen {
       })),
   ];
   const imFeld = starts.filter((x) => belegtNennung(x.modus));
-  return {
-    festtag: festtagId, starts, frei: Math.max(0, NENNUNGSLIMIT - imFeld.length),
-    selbstGefuehrt: imFeld.find((s) => s.fuehrung === 'selbst')?.drachenId ?? null,
-  };
+  return { festtag: festtagId, starts, frei: Math.max(0, NENNUNGSLIMIT - imFeld.length) };
 }
 
 /**
@@ -214,8 +208,8 @@ export function festtagNennbar(stand: Spielstand, festtagId: string): boolean {
 }
 
 /**
- * Selbst geführter Start dieses Festtags, der noch auf das Minispiel wartet (Start-ID), sonst `null`. Mit Ligakampf kann
- * es zwei geben (ADR 0033): zuerst der Start im Feld, dann der Ligakampf.
+ * Der nächste selbst geführte Start dieses Festtags, der noch auf das Minispiel wartet (Start-ID), sonst `null`.
+ * Reihenfolge wie `offeneSelbstStarts`.
  */
 export function offenerSelbstStart(stand: Spielstand, festtagId: string): string | null {
   return offeneSelbstStarts(stand, festtagId)[0] ?? null;
@@ -248,29 +242,12 @@ export function festtagErledigt(stand: Spielstand, festtagId: string): boolean {
 }
 
 /**
- * Kann der Züchter in dieser Veranstaltung (noch) selbst führen? Grund oder `null`. Je Festtag ein selbst geführter
- * Start im Feld und einer in der Kampfliga (`SELBST_GEFUEHRT_JE_FESTTAG`, ADR 0014, 0033). `ausser`: Start-ID, die nicht zählt.
+ * Vorauswahl bei der Nennung: der erste Start des Festtags selbst, jeder weitere mit dem Personal. Nur ein Vorschlag –
+ * selbst führen darf der Züchter jeden Start (ADR 0068).
  */
-export function pruefeSelbstFuehren(stand: Spielstand, veranstaltungId: string, ausser?: string): string | null {
-  let v: Veranstaltung;
-  try {
-    v = veranstaltung(veranstaltungId);
-  } catch (e) {
-    return (e as Error).message;
-  }
-  const gruppe = selbstGruppe(v.modus);
-  const selbst = nennungen(stand, v.festtag).starts.filter(
-    (s) => s.fuehrung === 'selbst' && s.startId !== ausser && selbstGruppe(s.modus) === gruppe,
-  );
-  if (selbst.length < SELBST_GEFUEHRT_JE_FESTTAG[gruppe]) return null;
-  const name = stand.drachen[selbst[0]!.drachenId]?.rufname ?? selbst[0]!.drachenId;
-  return SELBST_TEXT[gruppe](name);
+export function vorgeschlageneFuehrung(stand: Spielstand, festtagId: string): Fuehrung {
+  return nennungen(stand, festtagId).starts.some((s) => s.fuehrung === 'selbst') ? 'personal' : 'selbst';
 }
-
-const SELBST_TEXT = {
-  feld: (name: string) => `Du führst heute schon ${name} selbst.`,
-  kampf: (name: string) => `Du kämpfst heute schon mit ${name} selbst.`,
-} as const satisfies Readonly<Record<keyof typeof SELBST_GEFUEHRT_JE_FESTTAG, (name: string) => string>>;
 
 // ---------------------------------------------------------------- Starts
 
@@ -359,8 +336,7 @@ function vorbereitungsDrache(d: Drache, woche: number, disziplin: Disziplin, ph:
 
 export interface NennungsOptionen {
   /**
-   * Wer führt: `'selbst'` (höchstens ein Start je Festtag) oder `'personal'`. Standard: selbst, solange an diesem
-   * Festtag noch kein Start selbst geführt wird, sonst das Personal.
+   * Wer führt: `'selbst'` oder `'personal'`. Standard: `vorgeschlageneFuehrung`.
    */
   readonly fuehrung?: Fuehrung;
 }
@@ -372,9 +348,7 @@ export function bereiteStartVor(
   const grund = pruefeStart(stand, veranstaltungId, drachenId);
   if (grund) throw new Spielfehler('startNichtMoeglich', grund);
   const v = veranstaltung(veranstaltungId);
-  const selbstGrund = pruefeSelbstFuehren(stand, v.id);
-  const fuehrung: Fuehrung = optionen.fuehrung ?? (selbstGrund ? 'personal' : 'selbst');
-  if (fuehrung === 'selbst' && selbstGrund) throw new Spielfehler('selbstGefuehrtVergeben', selbstGrund);
+  const fuehrung: Fuehrung = optionen.fuehrung ?? vorgeschlageneFuehrung(stand, v.festtag);
   const d = eigenerDrache(stand, drachenId);
   const ph = phaenotypVon(d);
   const einfluesse = korridorEinfluesse(stand, d, v);
@@ -426,13 +400,11 @@ function gegnerSicht(stand: Spielstand, v: Veranstaltung, turnier?: TurnierStand
   return { gegner, kampfgegner: los === null ? null : gegner[los] ?? null };
 }
 
-/** Prüft, ob ein offener Start auf `fuehrung` umgestellt werden kann; Grund oder `null`. */
-export function pruefeFuehrung(stand: Spielstand, startId: string, fuehrung: Fuehrung): string | null {
+/** Prüft, ob sich noch umstellen lässt, wer diesen Start führt; Grund oder `null`. */
+export function pruefeFuehrung(stand: Spielstand, startId: string): string | null {
   const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
   if (!start) return 'Dieser Start ist nicht mehr offen.';
-  if (start.angetreten) return ANTRETEN_TEXTE.schonAngetreten;
-  if (fuehrung === 'selbst') return pruefeSelbstFuehren(stand, start.veranstaltungId, startId);
-  return null;
+  return start.angetreten ? ANTRETEN_TEXTE.schonAngetreten : null;
 }
 
 /** Prüft, ob der Züchter zu einem offenen Start im Minispiel antreten kann; Grund oder `null`. */
@@ -456,9 +428,9 @@ export function treteAn(stand: Spielstand, startId: string): Spielstand {
   };
 }
 
-/** Stellt um, wer einen offenen Start führt (z. B. einen anderen Drachen selbst führen). */
+/** Stellt um, wer einen offenen Start führt. */
 export function setzeFuehrung(stand: Spielstand, startId: string, fuehrung: Fuehrung): Spielstand {
-  const grund = pruefeFuehrung(stand, startId, fuehrung);
+  const grund = pruefeFuehrung(stand, startId);
   if (grund) throw new Spielfehler('fuehrungNichtMoeglich', grund);
   return {
     ...stand,

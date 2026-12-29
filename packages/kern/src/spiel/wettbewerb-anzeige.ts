@@ -19,7 +19,7 @@ import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import { veranstaltungsGrund } from './ehrengast.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import {
-  type GegnerAnzeige, type Nennung, type Nennungen, gegnerAnzeigen, gestundeteGebuehr, nennungen, personalFuer, pruefeSelbstFuehren,
+  type GegnerAnzeige, type Nennung, type Nennungen, gegnerAnzeigen, gestundeteGebuehr, nennungen, personalFuer,
   pruefeStart, rufDeckelText, startzahlenSichtbar,
 } from './wettbewerb.ts';
 
@@ -80,8 +80,6 @@ export interface Startaussicht {
   readonly startgebuehr: number;
   /** Teil der Startgebühr, der angeschrieben würde (Dorfliga bei leerer Truhe). */
   readonly gestundet: number;
-  /** Ob dieser Start selbst geführt werden könnte (an diesem Festtag ist noch keiner selbst geführt). */
-  readonly selbstMoeglich: boolean;
   /** Nur für den selbst geführten Start. */
   readonly assistenzmodus: boolean;
   readonly einschaetzung: Einschaetzung;
@@ -186,7 +184,7 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
       personal: personal ? stufe(personal.erwartungP, personal.name) : null,
     } : null,
     einfluesse: korridorEinfluesse(stand, d, v), gegner: anzeigen, kampfgegner: kampfgegnerAnzeige, teilnehmer,
-    startgebuehr: v.startgebuehr, gestundet: gestundeteGebuehr(stand, v), selbstMoeglich: pruefeSelbstFuehren(stand, v.id) === null,
+    startgebuehr: v.startgebuehr, gestundet: gestundeteGebuehr(stand, v),
     assistenzmodus: stand.einstellungen.assistenzmodus, einschaetzung, text,
     zuSchlagen: bestenZuerst.length > 0 ? { sieg: bestenZuerst[0]!, podest: bestenZuerst[2] ?? null } : null,
   };

@@ -217,11 +217,28 @@ export const GEGNER_PILOT = {
   vorschau: 0.3, sprintBudget: 18, sprintAb: 0.14,
   /**
    * Startaufstellung im Feldrennen: Die Gegner starten abwechselnd über und unter dem eigenen Drachen (der auf der
-   * Starthöhe bleibt), je Paar um `startStaffel` (px) weiter außen. Ihren Versatz bauen sie über `startAufloesung`
-   * (s Reiseflug, vor dem ersten Tor) gleichmäßig ab und fliegen danach die Linie.
+   * Starthöhe bleibt), je Paar um `startStaffel` (px) weiter außen. Von dort gehen sie über `startAufloesung`
+   * (s Reiseflug, vor dem ersten Tor) gleichmäßig in ihre Bahn über.
    */
   startStaffel: 60,
   startAufloesung: 2.5,
+  /**
+   * Eigene Bahn neben der Ideallinie, von −1 (oben außen) bis 1 (unten außen): Wer außen startet, bleibt außen
+   * (`aussen` ist der Startversatz der äußersten Bahn, px). Um `pendeln` schwankt die Bahn über `pendelDauer`
+   * (s Reiseflug), so wechseln Nachbarn auch einmal die Plätze.
+   */
+  bahn: { aussen: 240, pendeln: 0.22, pendelDauer: [7, 13] as readonly [number, number] },
+  /**
+   * Abstand der äußersten Bahn zur Ideallinie (px): `eng` im Tor bzw. in der brockenfreien Gasse, `weit` dazwischen,
+   * `thermik` von der Mitte einer Thermik bzw. eines Sonnensteins. `reserve` (s): So viel früher als nötig steuert ein
+   * Gegner das nächste Tor an; `umsicht` (s Reiseflug): So weit voraus muss der Hang für die weite Bahn frei sein.
+   */
+  abstand: { eng: 55, weit: 170, thermik: 65, reserve: 0.2, umsicht: 1.3 },
+  /**
+   * Krafteinteilung: Der erste Sprint endet bei einem Energieanteil aus `ersterBis`, der zweite beginnt nach einem
+   * Streckenanteil aus `zweiterAb` (oder sobald die Energie wieder voll ist). So überholen sich die Gegner unterwegs.
+   */
+  einteilung: { ersterBis: [0.15, 0.95] as readonly [number, number], zweiterAb: [0.3, 0.7] as readonly [number, number] },
 } as const;
 
 // ---------------------------------------------------------------- Schau

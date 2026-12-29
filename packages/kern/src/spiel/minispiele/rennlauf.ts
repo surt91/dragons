@@ -562,29 +562,94 @@ export function erzeugePilot(art: PilotArt, s: Strecke, fw: Fahrwerte, seed = 1)
 }
 
 /**
- * Simulierter Gegner-Pilot für das Feldrennen (C8, ADR 0042): steuert einen Gegner deterministisch aus seiner
- * Führungsgüte `fuehrung` (0–1) und seinem Seed. Höhere Führung fliegt sauberer, nimmt Thermik und teilt Sprints
- * besser ein; niedrige Führung wackelt stärker und verpasst gelegentlich ein Tor. Im Feldrennen gilt ohnehin
- * `schrittmacher: 'ohne'` (kein Windschatten). Von seiner Starthöhe `startY` (`gegnerStartY`) findet er bis
- * kurz vor dem ersten Tor allmählich zur Linie, damit das Feld am Start über die Höhe verteilt bleibt.
+ * Breite des Feldes um die Ideallinie an der Stelle `x` (px, Abstand der äußersten Bahn): eng an den Wegpunkten,
+ * dazwischen und nach dem letzten weit.
  */
-export function erzeugeGegnerPilot(s: Strecke, fw: Fahrwerte, fuehrung: number, _seed: number, startY: number): Pilot {
-  const p = auf01(fuehrung);
+function feldbreite(s: Pick<Strecke, 'linie'>, x: number): number {
+  const { eng, weit } = GEGNER_PILOT.abstand;
+  let vorX = 0;
+  for (const p of s.linie) {
+    if (x <= p.x) return eng + (weit - eng) * Math.sin(Math.PI * auf01((x - vorX) / Math.max(1, p.x - vorX))) ** 2;
+    vorX = p.x;
+  }
+  return eng + (weit - eng) * auf01((x - vorX) / RENNLAUF.bezugsTempo);
+}
+
+/**
+ * Ist der Hang von `x` bis `bisX` frei von Brocken und Geröll? Geprüft wird an jedem Hindernis die Spanne der Höhen,
+ * die `spanne` dort nennt (samt Körper des Drachen).
+ */
+function hangFrei(s: Strecke, x: number, bisX: number, spanne: (x: number) => readonly [number, number]): boolean {
+  const trifft = (mitteX: number, y0: number, y1: number): boolean => {
+    const [a, b] = spanne(mitteX);
+    return y1 > Math.min(a, b) - BODENLAUF.koerper && y0 < Math.max(a, b) + BODENLAUF.koerper;
+  };
+  for (let i = ersterBrockenAb(s.brocken, x - BODENLAUF.brockenRadius[1] - BODENLAUF.koerper); i < s.brocken.length; i++) {
+    const b = s.brocken[i]!;
+    if (b.x - b.r - BODENLAUF.koerper > bisX) break;
+    if (b.x + b.r + BODENLAUF.koerper > x && trifft(b.x, b.y - b.r, b.y + b.r)) return false;
+  }
+  return !s.geroell.some((f) => f.x1 > x && f.x0 < bisX && trifft((f.x0 + f.x1) / 2, f.y0, f.y1));
+}
+
+/**
+ * Simulierter Gegner-Pilot für das Feldrennen (C8, ADR 0042): steuert einen Gegner deterministisch aus seiner
+ * Führungsgüte `fuehrung` (0–1), seinem Seed und seiner Starthöhe `startY` (`gegnerStartY`). Höhere Führung hat mehr
+ * Sprintzeit. Damit das Feld nicht übereinander liegt, hält jeder eine eigene Bahn neben der Ideallinie (nach der
+ * Starthöhe, leicht pendelnd) und teilt seine Kraft anders ein (`GEGNER_PILOT`). Tore und die brockenfreie Gasse gehen
+ * vor. Im Feldrennen gilt ohnehin `schrittmacher: 'ohne'` (kein Windschatten).
+ */
+export function erzeugeGegnerPilot(s: Strecke, fw: Fahrwerte, fuehrung: number, seed: number, startY: number): Pilot {
+  const { bahn, abstand, einteilung } = GEGNER_PILOT;
+  const zufall = erzeugeZufall(seed ^ 0x6e61);
   const startVersatz = startY - s.startY;
-  const aufloesung = fw.reise * GEGNER_PILOT.startAufloesung;
-  // Monotones Sprint-Budget: höhere Führung setzt mehr Sprintzeit ein; alle Tore sauber angeflogen, damit die
-  // Rennzeit streng monoton mit der Führungsgüte sinkt (Stellwert `gegnerFuehrung`).
-  const sprintBudget = p * GEGNER_PILOT.sprintBudget;
+  // Auch schnelle Drachen sind am ersten Wegpunkt in ihrer Bahn
+  const aufloesung = Math.min(fw.reise * GEGNER_PILOT.startAufloesung, s.linie[0]?.x ?? Infinity);
+  const mitte = begrenze(startVersatz / bahn.aussen, -1, 1) * (1 - bahn.pendeln);
+  const phase = zufall.zahl() * 2 * Math.PI;
+  const welle = (2 * Math.PI) / (RENNLAUF.bezugsTempo * zwischen(zufall, bahn.pendelDauer[0], bahn.pendelDauer[1]));
+  // Sprintzeit nur aus der Führung: Bei gleichem Seed sinkt die Rennzeit mit der Führungsgüte (`gegnerFuehrung`).
+  const sprintBudget = auf01(fuehrung) * GEGNER_PILOT.sprintBudget;
+  const ersterBis = zwischen(zufall, einteilung.ersterBis[0], einteilung.ersterBis[1]);
+  const zweiterAb = s.laenge * zwischen(zufall, einteilung.zweiterAb[0], einteilung.zweiterAb[1]);
+  let darfSprinten = true;
+
+  /** Höhe der eigenen Bahn `lage` (−1 … 1) an der Stelle `x`, wenn das Feld dort `breite` hat; bleibt im Bild. */
+  const bahnHoehe = (x: number, lage: number, breite: number): number => {
+    const linie = linienHoehe(s, x);
+    const platz = lage < 0 ? linie - RENNLAUF.decke : RENNLAUF.boden - linie;
+    return linie + lage * Math.min(breite, platz);
+  };
 
   return (zustand) => {
-    let zielY = linienHoehe(s, zustand.x + fw.reise * GEGNER_PILOT.vorschau) + startVersatz * Math.max(0, 1 - zustand.x / aufloesung);
+    const x = zustand.x + fw.reise * GEGNER_PILOT.vorschau;
+    const lage = mitte + bahn.pendeln * Math.sin(phase + x * welle);
+    // Am Boden darf zwischen Gasse und äußerster Lage (weite Bahn bzw. Startplatz) nichts liegen, sonst geht er in die Gasse
+    const start = Math.max(0, 1 - zustand.x / aufloesung);
+    const aussen = Math.max(abstand.weit, start > 0 ? bahn.aussen : 0);
+    const frei = hangFrei(s, zustand.x, zustand.x + fw.reise * abstand.umsicht, (hx) => [bahnHoehe(hx, lage, abstand.eng), bahnHoehe(hx, lage, aussen)]);
+    let zielY = bahnHoehe(x, lage, frei ? feldbreite(s, x) : abstand.eng);
+    const tor = naechsterWegpunkt(s, zustand.x);
     if (zustand.energie < fw.energieMax * 0.6) {
       const th = s.thermiken.find((t) => zustand.x >= t.x0 - fw.reise * 0.9 && zustand.x <= t.x1 - fw.reise * 0.2);
-      const tor = naechsterWegpunkt(s, zustand.x);
-      if (th && (!tor || (tor.x - th.x1) / fw.reise > Math.abs(th.mitte - tor.mitte) / fw.steig + 0.5)) zielY = th.mitte;
+      if (th && (!tor || (tor.x - th.x1) / fw.reise > Math.abs(th.mitte - tor.mitte) / fw.steig + 0.5)) zielY = th.mitte + lage * abstand.thermik;
     }
+    // Vom Startplatz allmählich in die eigene Bahn
+    if (frei) zielY += (s.startY + startVersatz - zielY) * start;
+    // Das nächste Tor geht vor: rechtzeitig aus der weiten Bahn zurück
+    const naechstes = s.tore[zustand.naechstesTor];
+    if (naechstes) {
+      const durchY = naechstes.mitte + lage * abstand.eng;
+      const weg = durchY - zustand.y;
+      const umsteuern = Math.abs(Math.sign(weg) * fw.steig - zustand.vy) / fw.beschl;
+      if ((naechstes.x - zustand.x) / fw.sprint < Math.abs(weg) / fw.steig + umsteuern + abstand.reserve) zielY = durchY;
+    }
+    // Erst bis zur eigenen Reserve sprinten, im zweiten Teil der Strecke mit dem Rest der Kraft
     const anteil = zustand.energie / fw.energieMax;
-    const sprint = !zustand.erschoepft && zustand.zeitSprint < sprintBudget && anteil > GEGNER_PILOT.sprintAb;
+    if (anteil <= ersterBis) darfSprinten = false;
+    if (zustand.x >= zweiterAb || anteil >= 1) darfSprinten = true;
+    const untergrenze = zustand.x >= zweiterAb ? GEGNER_PILOT.sprintAb : ersterBis;
+    const sprint = !zustand.erschoepft && darfSprinten && zustand.zeitSprint < sprintBudget && anteil > untergrenze;
     return { hoch: false, runter: false, sprint, zielY: begrenze(zielY, RENNLAUF.decke, RENNLAUF.boden) };
   };
 }

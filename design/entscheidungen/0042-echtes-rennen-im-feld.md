@@ -54,3 +54,14 @@ Feld.
   still und wiegen sich nur leicht; der weiche Übergang zwischen Schlag und Gleiten entfällt bei ihnen.
 - **Auflösung nach Bedarf:** Ruckelt das Rennen trotzdem, sinkt die Auflösung der Rennfläche (`minispiele/zeichendichte.ts`),
   ebenso in Kampf, Schau und Zielschießen.
+
+## Nachtrag 2026-12-29: Jeder Gegner mit eigener Bahn und Krafteinteilung
+
+- **Anlass (Auftraggeber 2026-12-29):** Nach dem Start flogen und liefen alle Gegner genau dieselbe Linie und sprinteten
+  nach demselben Muster; sie lagen praktisch übereinander.
+- **Eigene Bahn:** Jeder Gegner hält eine Bahn neben der Ideallinie, nach seinem Startplatz und leicht pendelnd: eng in
+  Toren und in der brockenfreien Gasse, dazwischen weit. Tore, Brocken und Geröll gehen vor.
+- **Eigene Krafteinteilung:** Der erste Sprint endet je Gegner bei einer anderen Reserve, der zweite beginnt an einer
+  anderen Stelle der Strecke. So überholen sie sich unterwegs.
+- **Wertung:** Beides steckt im Gegner-Piloten des Kerns (`erzeugeGegnerPilot`, Stellwerte `GEGNER_PILOT`), also gilt
+  weiter „was man sieht, wird gewertet“. Die Rennzeiten bleiben im Mittel auf etwa 0,25 s gleich.

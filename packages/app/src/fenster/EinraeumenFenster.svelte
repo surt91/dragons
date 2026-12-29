@@ -324,7 +324,7 @@
       {/if}
     {/if}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'truhe' })}>Truhe</button>
-    <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 

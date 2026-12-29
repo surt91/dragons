@@ -157,7 +157,7 @@
     {#snippet fuss()}
       <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Alle Drachen</button>
       {#if bau.naechsteStufe}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'ausbau', gebaeude: anlage })}>Ausbau ansehen</button>{/if}
-      <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
+      <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Fertig</button>
     {/snippet}
   </Fenster>
 {:else}

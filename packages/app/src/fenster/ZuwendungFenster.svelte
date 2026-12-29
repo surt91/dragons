@@ -82,7 +82,7 @@
   </ul>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
-    <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 

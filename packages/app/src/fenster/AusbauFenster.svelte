@@ -37,7 +37,7 @@
 </script>
 
 <Fenster titel="Bauplan: {info.name}" untertitel="Stufe {info.stufe} von {info.hoechsteStufe}" onschliessen={schliessen}>
-  <div class="stufen">
+  <div class="stufen" class:fertig={!info.naechsteStufe}>
     <div class="stufe">
       {#if gibtBild(bildJetzt)}<img src={bildUrl(bildJetzt)} alt="" />{/if}
       <h3>Jetzt: {info.stufenName}</h3>
@@ -103,5 +103,24 @@
     border-radius: 2px;
     background: rgb(255 250 238 / 0.5);
     border: 1px solid rgb(110 80 40 / 0.3);
+  }
+  /* Smartphone quer (ADR 0066): das Bild neben dem Text */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .stufen {
+      gap: 0.5rem;
+    }
+    .stufen.fertig {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stufe {
+      display: flow-root;
+    }
+    .stufe img {
+      float: left;
+      width: 38%;
+      height: auto;
+      max-height: 11rem;
+      margin: 0 0.8rem 0 0;
+    }
   }
 </style>

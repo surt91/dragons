@@ -72,7 +72,7 @@
       <p class="klein leise">Gilt für Eier, die ab jetzt ins Nest kommen.<Info von="bruttemperatur" /></p>
     </div>
   </div>
-  {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>{/snippet}
+  {#snippet fuss()}<button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Fertig</button>{/snippet}
 </Fenster>
 
 <style>

@@ -112,7 +112,7 @@
     </div>
   {/if}
   {#snippet fuss()}
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.schliesseOberstes()}>Fertig</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={() => oberflaeche.schliesseOberstes()}>Fertig</button>
   {/snippet}
 </Fenster>
 

@@ -225,7 +225,7 @@
   {@const max = aufgabe[seite].werte}
   {@const mut = Math.round(100 * (ek.aufbaeumen(aufgabe[seite], s.lp) - 1))}
   <div class="partei {seite}">
-    <strong>{name}</strong>
+    <strong title={name}>{name}</strong>
     <span class="balken lp" role="progressbar" aria-label="{name}: Lebenspunkte" aria-valuenow={s.lp} aria-valuemin={0} aria-valuemax={max.lp}>
       <span class:niedrig={s.lp <= 0.3 * max.lp} style:transform={fuellstand(s.lp / max.lp)}></span>
     </span>
@@ -544,6 +544,11 @@
       padding: 0;
       font-size: 0.93rem;
     }
+    /* „Ausweichen“ bleibt innerhalb des Rahmens */
+    .kreuz button strong {
+      font-size: 0.84rem;
+      letter-spacing: -0.01em;
+    }
     .zwei .kreuz {
       padding: var(--a2);
       background: var(--papier-hell);
@@ -554,8 +559,32 @@
     .zwei [data-kreuz='gegner'] {
       grid-area: 2 / 3;
     }
+    /* Der Name steht außen neben seinen Balken statt darüber: zwei Zeilen weniger Kopf sind mehr Bild */
     .kopf {
-      gap: var(--a3);
+      gap: var(--a2);
+    }
+    .partei {
+      grid-template: 'name lp zahl' auto 'name kraft kraft' auto / 5.6rem minmax(0, 1fr) auto;
+      gap: 0 var(--a2);
+      line-height: 1.15;
+    }
+    .partei.gegner {
+      grid-template: 'lp zahl name' auto 'kraft kraft name' auto / minmax(0, 1fr) auto 5.6rem;
+    }
+    .partei strong {
+      grid-area: name;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .balken.lp {
+      grid-area: lp;
+    }
+    .partei > .ziffern {
+      grid-area: zahl;
+    }
+    .kraftzeile {
+      grid-area: kraft;
     }
   }
 </style>

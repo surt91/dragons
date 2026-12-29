@@ -92,7 +92,7 @@
           <Aktionsknopf art="leise" grund={pruefeLehrauftragAbbruch(s, coachId)} onclick={() => (abbrechenFragen = true)}>Abbrechen …</Aktionsknopf>
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: coachId })}>Gespräch</button>
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'steckbrief', drachenId: auftrag.drachenId })}>Steckbrief</button>
-          <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
+          <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Fertig</button>
         {/if}
       {:else}
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: coachId })}>Gespräch</button>

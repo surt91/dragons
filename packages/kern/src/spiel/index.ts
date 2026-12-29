@@ -309,7 +309,7 @@ export {
 export { archiviereDrachen, verdichteLebensbuch } from './archiv.ts';
 export { titelName, hatTitel, gleicherTitel, goldenerTitel } from './titel.ts';
 export {
-  besterCoach, pruefeStart, bereiteStartVor, pruefeAntreten, treteAn, startvorbereitung, werteStartAus, werteTurnierRundeAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
+  besterCoach, pruefeStart, bereiteStartVor, pruefeAntreten, treteAn, startvorbereitung, werteStartAus, werteTurnierRundeAus, personalLauf, zuschauStarts, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
   pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, offeneSelbstStarts, belegtNennung, einerJeGestuet,
   einerJeGestuetText, selbstGruppe, festtagErledigt, ligaRuf, rufDeckelText,
   RUF_JE_FESTTAG_TEXT, veranstaltungFuer, veranstaltungenFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,

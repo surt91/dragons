@@ -228,6 +228,16 @@ export function offeneSelbstStarts(stand: Spielstand, festtagId: string): string
   return [...offen.filter(imFeld), ...offen.filter((x) => !imFeld(x))].map((x) => x.id);
 }
 
+/** Lässt sich dem Personal in dieser Disziplin beim Führen zuschauen? Nur dort, wo der Kern seinen Lauf Schritt für Schritt rechnet. */
+const PERSONAL_ZUSCHAUEN = { schau: false, rennen: false, zielschiessen: false, kampf: true } as const satisfies Readonly<Record<Disziplin, boolean>>;
+
+/** Offene Starts eines Festtags, bei denen der Züchter dem Personal zuschauen kann (`personalLauf`). */
+export function zuschauStarts(stand: Spielstand, festtagId: string): string[] {
+  return stand.wettbewerb.offeneStarts
+    .filter((x) => x.festtag === festtagId && x.fuehrung === 'personal' && PERSONAL_ZUSCHAUEN[veranstaltung(x.veranstaltungId).disziplin])
+    .map((x) => x.id);
+}
+
 /**
  * Ist am Festtag alles entschieden? Ja, wenn kein weiterer eigener Drache mehr nennbar ist (oder alle Nennungen
  * vergeben sind) und kein selbst geführter Start mehr auf das Minispiel wartet. Starts, die das Personal führt, trägt
@@ -602,6 +612,16 @@ function loeseFuehrung(stand: Spielstand, startId: string, ausfuehrung: Ausfuehr
     quelleP = 'spieler';
   }
   return { stand: s, zufall, start, v, pWert, quelleP, gefuehrtVon, fuehrung: quelleP === 'coach' ? 'personal' : 'selbst' };
+}
+
+/**
+ * Wer vom Personal den Start führt und mit welcher Führungsgüte: dieselbe, mit der `werteStartAus` bzw.
+ * `werteTurnierRundeAus` ihn von diesem Stand aus mit `'coach'` wertet. Mit ihr zeigt die App den gewerteten Lauf.
+ * (Abfrage; ändert den Spielstand nicht.)
+ */
+export function personalLauf(stand: Spielstand, startId: string): { readonly personal: Personal; readonly p: number } {
+  const f = loeseFuehrung(stand, startId, 'coach');
+  return { personal: f.gefuehrtVon!, p: f.pWert! };
 }
 
 /**

@@ -58,6 +58,7 @@ Zuerst `lsusb`: Steht es dort nicht (Android meist als „Google“, `18d1`), li
 
 ## Was prüfen
 
+- **Vor Messungen** die eigenen alten Spiel-Tabs schließen, danach das Foto ansehen: Nach einem Absturz des Grafikprozesses fehlen die Drachen, und die Messwerte sehen zu gut aus.
 - **Darstellung:** Stall, Händlerhof, Feldrennen (`#/minispiele?spiel=rennen&test=gut&feld=8&seed=3`), Schau, Kampf. Fotos ansehen: fehlende oder versetzte Stücke, Nähte, weiße Flächen, harte Schatten. Bewegte Szenen mehrmals aufnehmen. Minispiele je Spiel mit eigener Adresse neu laden (`?demo=ausgebaut&l=1#/minispiele?…`, Zahl hochzählen): Wechselt nur der Teil nach `#`, läuft das alte Spiel weiter. Im Smartphone-Querformat füllt das laufende Spiel dort den Bildschirm wie im Spiel. Auf einem Tablet danach `document.querySelector('canvas').scrollIntoView({block:'center'})`, sonst liegt die Leinwand unter dem Bildrand, und die Bildrate ist geschönt.
 - **Tempo:** Bilder je Sekunde über `requestAnimationFrame` zählen, mehrere Läufe. Für einen Vergleich beide Builds nacheinander unter derselben Adresse ausliefern und die Reihenfolge der Szenen umkehren. Warme Geräte drosseln auf den halben Takt (Android: `adb shell dumpsys thermalservice`, „Thermal Status“ über 0); Gerät und Zustand dazuschreiben.
 - Befunde mit Gerät, Browser und Datum in die [Beobachtungen, Smartphone](../../../design/beobachtungen/oberflaeche-und-texte.md#smartphone).

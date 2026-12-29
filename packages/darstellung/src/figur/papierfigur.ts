@@ -450,7 +450,7 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, ganz: Papierfigur, l
   const mitte: Punkt = [(bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2];
   // Bänder und gesträubte Schuppen liegen auf dem Leib, unter den nahen Beinen, dem Kopf und dem nahen Flügel
   const letzterLeib = g.leib[g.leib.length - 1]!;
-  // Der Rückenkamm liegt mit Haut auf ihrer Ebene (ein Schatten für beide)
+  // Der Rückenkamm liegt mit der Haut auf einer Ebene (ein Schatten für beide)
   const kamm = new Set(figur.haut ? g.anhang.map((x) => x.teil) : []);
   const ohneBild = hautTeile(figur);
   const hautAn = hautStellen(ctx, figur, loesung, V, schatten);

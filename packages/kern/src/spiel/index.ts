@@ -398,7 +398,7 @@ export {
 } from './pinnwand.ts';
 export { naechstesZiel, type NaechstesZiel } from './naechstes-ziel.ts';
 export {
-  jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, ehrenSiege, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
+  jahreswertung, jahreswertungVorrechnen, wertungsRangliste, wertungsTitel, ehreGestuete, ehrenSiege, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';
 export {
   angebotsInfo, kaufeDrache, pruefeKauf, pruefeVerkauf, verkaufeDrache, verkaufspreis, verkaufsRuf, marktwert, qualitaet, moeglicheZertifikate,

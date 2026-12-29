@@ -14,6 +14,7 @@ import {
 } from '@drachen/kern';
 import { spielschleifen } from '../minispiele/spielschleife.svelte.ts';
 import { musterLeerlauf, musterVorrat } from './drachenbilder.ts';
+import { imLeerlauf } from './leerlauf.ts';
 import { oberflaeche } from './oberflaeche.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
 import { partnerListe, seltenZuerst } from './zucht.ts';
@@ -32,18 +33,13 @@ function* baldGesehen(): Generator<Aussehen> {
   for (const e of linie) if (!e.lebt) yield e.aussehen;
 }
 
-const leerlauf = (f: () => void): void => {
-  if ('requestIdleCallback' in globalThis) requestIdleCallback(f, { timeout: 5000 });
-  else setTimeout(f, 500);
-};
-
 /** Nach dem Start (Stufe 2 des Vorladens) einmal aufrufen; folgt danach jedem neuen Stand. */
 export function starteMustervorrat(): void {
   $effect.root(() => {
     $effect(() => {
       void spiel.stand;
       // die Liste selbst kostet einige Millisekunden: erst, wenn der Hauptthread ruht
-      leerlauf(() => musterVorrat(baldGesehen()));
+      imLeerlauf(() => musterVorrat(baldGesehen()));
     });
     $effect(() => {
       musterLeerlauf(!oberflaeche.beschaeftigt && spielschleifen.laufend === 0);

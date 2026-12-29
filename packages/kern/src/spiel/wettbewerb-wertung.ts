@@ -45,7 +45,7 @@ import {
 } from './wettbewerb-leistung.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
 import {
-  altersfaktor, aussehenVon, auspraegung, festerZufall, glanzAuspraegung, hauptart, kalender, phaenotypVon, symmetrieAuspraegung, zufallsname,
+  altersfaktor, aussehenVon, auspraegung, begrenzteMap, festerZufall, glanzAuspraegung, hauptart, kalender, phaenotypVon, symmetrieAuspraegung, zufallsname,
 } from './grundlagen.ts';
 import { technikWirkung } from './besondere-tage.ts';
 import { idealPhaenotyp, standardtreue } from './standard.ts';
@@ -460,8 +460,11 @@ function gemischt<T>(liste: readonly T[], zufall: Zufall): T[] {
  * Das Feld wird je Spiel, Veranstaltung und Grad zwischengespeichert (die Bezugsläufe sind Simulationen).
  */
 export function gegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner[] {
-  return FELDER(`${seed}|${v.id}|${STELLGROESSEN.map((x) => w[x]).join(',')}`, () => rechneGegnerfeld(seed, v, w));
+  return FELDER(feldSchluessel(seed, v, w), () => rechneGegnerfeld(seed, v, w));
 }
+
+/** Woran ein Gegnerfeld hängt: Spiel (Seed), Veranstaltung und Grad. */
+const feldSchluessel = (seed: number, v: Veranstaltung, w: Stellwerte): string => `${seed}|${v.id}|${STELLGROESSEN.map((x) => w[x]).join(',')}`;
 
 const FELDER = (() => {
   const m = new Map<string, Gegner[]>();
@@ -825,8 +828,17 @@ export interface SchiessGegner {
   readonly ergebnis: number;
 }
 
-/** Simuliert alle 7 Gegner der Zielschieß-Meisterschaft deterministisch über alle 3 Etappen + Stechen (C10, ADR 0043). */
+/**
+ * Alle 7 Gegner der Zielschieß-Meisterschaft, deterministisch über alle 3 Etappen + Stechen (C10, ADR 0043). Die
+ * Wertung fragt je Gegner nach dem ganzen Feld (Cut und Finale hängen an allen), darum zwischengespeichert.
+ */
 export function schiessMeisterschaftsGegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly SchiessGegner[] {
+  return SCHIESSMEISTERSCHAFTEN.hole(feldSchluessel(seed, v, w), () => simuliereSchiessMeisterschaft(seed, v, w));
+}
+
+const SCHIESSMEISTERSCHAFTEN = begrenzteMap<string, readonly SchiessGegner[]>(16);
+
+function simuliereSchiessMeisterschaft(seed: number, v: Veranstaltung, w: Stellwerte): readonly SchiessGegner[] {
   const zuege = npcZuege(seed, v);
   const npcs = zuege.map((z) => npcDatenAusZug(v, w, z));
   const roh = zuege.map((z, i) => {

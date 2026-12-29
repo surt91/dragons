@@ -14,7 +14,7 @@
 import {
   ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN, type RivaleId, WETTBEWERBSMODUS,
 } from './daten/wettbewerb.ts';
-import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
+import { type Festtag, type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
 import { absoluteWoche, kalender, mitDrache } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { aufnahmen } from './sprechen.ts';
@@ -71,6 +71,27 @@ export function wertungsRangliste(stand: Spielstand, v: Veranstaltung): Platzier
   ].sort(ordnung(v.disziplin));
 }
 
+/** Die Veranstaltungen eines Festtags, die in den Tabellen der Klasse „Feld“ Punkte bringen und schon gewertet sind. */
+function gewerteteFelder(stand: Spielstand, f: Festtag): Veranstaltung[] {
+  // Die Kampfliga zählt in ihrer eigenen Tabelle (`ligatabelle`), das Kampfturnier gar nicht in der Jahreswertung.
+  return f.veranstaltungen.filter((v) => veranstaltungGewertet(stand, v) && WETTBEWERBSMODUS[v.modus].inJahreswertung && !wertetAlsLiga(v.disziplin));
+}
+
+/**
+ * Rechnet die Gegnerfelder, die `jahreswertung` für dieses Jahr braucht, einzeln vor (je Schritt eine Veranstaltung).
+ * Die Felder sind Simulationen und werden zwischengespeichert (`gegnerfeld`); nach dem Laden eines Stands kosteten sie
+ * sonst alle auf einmal beim ersten Blick auf die Wertung.
+ */
+export function* jahreswertungVorrechnen(stand: Spielstand, jahr: number): Generator<void, void, void> {
+  const w = stellwerte(stand);
+  for (const f of festtageImJahr(jahr)) {
+    for (const v of gewerteteFelder(stand, f)) {
+      gegnerfeld(stand.zufall.seed, v, w);
+      yield;
+    }
+  }
+}
+
 /** Jahreswertung eines Jahres (Standard: das laufende), Stand nach den vergangenen Wochen. */
 export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.woche).jahr): Jahreswertung {
   const tage = festtageImJahr(jahr);
@@ -88,10 +109,7 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
   for (const f of gewertet) {
     // Bester Platz je Gestüt, Liga und Disziplin an diesem Festtag (mehrere Klassen zählen einmal).
     const beste = new Map<string, { readonly liga: Liga; readonly disziplin: Disziplin; readonly gestuet: RivaleId | 'eigen'; platz: number }>();
-    for (const v of f.veranstaltungen) {
-      if (!veranstaltungGewertet(stand, v)) continue;
-      // Die Kampfliga zählt in ihrer eigenen Tabelle (`ligatabelle`), das Kampfturnier gar nicht in der Jahreswertung.
-      if (!WETTBEWERBSMODUS[v.modus].inJahreswertung || wertetAlsLiga(v.disziplin)) continue;
+    for (const v of gewerteteFelder(stand, f)) {
       // Gleichstand teilt sich den Platz und bekommt dessen Punkte (wie Preisgeld und Ruf, `platzUnter`).
       const liste = wertungsRangliste(stand, v);
       for (const x of liste) {

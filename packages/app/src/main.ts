@@ -13,6 +13,7 @@ import { einstellungenVerbinden } from './lib/einstellungen.svelte.ts';
 import { atelier } from './lib/atelier.svelte.ts';
 import { atelierDeko } from './lib/atelier-deko.svelte.ts';
 import { starteMustervorrat } from './lib/mustervorrat.svelte.ts';
+import { starteWertungsvorrat } from './lib/wertungsvorrat.svelte.ts';
 import { navigation, pfadZuHashUmleiten } from './lib/navigation.svelte.ts';
 import { ueberwacheStart, zeigeNotfall } from './lib/notfall.ts';
 import { spiel } from './lib/spiel.svelte.ts';
@@ -45,10 +46,12 @@ async function starte(): Promise<ReturnType<typeof mount> | undefined> {
       startUeberwachungBeenden();
       if (!ziel.querySelector('.raumbuehne, main')) zeigeNotfall(new Error('Die Oberfläche wurde nicht aufgebaut.'));
     }, 3000);
-    // nach Stufe 2 folgt der Bildvorrat dem Spielstand, und der Leerlauf rechnet Schuppenmuster für Zuchtbuch und Paarungsbuch vor
+    // nach Stufe 2 folgt der Bildvorrat dem Spielstand, und der Leerlauf rechnet Schuppenmuster
+    // für Zuchtbuch und Paarungsbuch sowie die Gegnerfelder der Jahreswertung vor
     void nachDemStart(plan.stufe2).then(() => {
       starteBildvorrat();
       starteMustervorrat();
+      starteWertungsvorrat();
     });
     return app;
   } catch (fehler) {

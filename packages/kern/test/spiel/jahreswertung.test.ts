@@ -3,7 +3,7 @@ import {
   gestuetsName,
   RIVALEN,
   DISZIPLINEN, JAHRESWERTUNG, KAMPFLIGA, type Spielstand, type StartErgebnis, beendeWoche, bereiteStartVor, festtageImJahr,
-  jahreswertung, setzeGenotyp, werteStartAus, wertungsRangliste, wertungsTitel,
+  jahreswertung, jahreswertungVorrechnen, setzeGenotyp, werteStartAus, wertungsRangliste, wertungsTitel,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
@@ -18,6 +18,16 @@ function ergebnis(veranstaltungId: string, woche: number, wert: number, drachenI
 }
 
 describe('Jahreswertung der Gestüte (ADR 0013)', () => {
+  it('Vorrechnen: ein Schritt je gewerteter Veranstaltung im Feld, die Wertung bleibt dieselbe', () => {
+    const frisch = (woche: number): Spielstand => ({ ...leeresGestuet(77), woche });
+    expect([...jahreswertungVorrechnen(frisch(1), 1)]).toHaveLength(0);
+    const ohne = jahreswertung(frisch(12), 1);
+    const schritte = [...jahreswertungVorrechnen(frisch(12), 1)].length;
+    const erwartet = festtageImJahr(1).flatMap((f) => f.veranstaltungen).filter((v) => v.woche < 12 && v.modus === 'feld').length;
+    expect(schritte).toBe(erwartet);
+    expect(jahreswertung(frisch(12), 1)).toEqual(ohne);
+  });
+
   it('je Liga und Disziplin eine Tabelle mit dem eigenen und den acht Rivalen-Gestüten; 5 / 3 / 2 / 1 Punkte je Veranstaltung', () => {
     const s: Spielstand = { ...leeresGestuet(4), woche: 24 };
     const w = jahreswertung(s, 1);

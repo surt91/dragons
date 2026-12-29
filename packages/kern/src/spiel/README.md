@@ -612,6 +612,7 @@ Je Liga und Disziplin bekommen das eigene Gestüt und die Rivalen bei jeder Vera
 | Funktion | Zweck |
 |---|---|
 | `jahreswertung(stand, jahr?)` | `{ jahr, gewertet, ausstehend, tabellen }`, je Tabelle (Liga × Disziplin) die `rangliste` aller Gestüte `{ gestuet, eigen, punkte, plaetze, rang }`; gewertet sind Festtage vergangener Wochen |
+| `jahreswertungVorrechnen(stand, jahr)` | Generator: rechnet die Gegnerfelder der Wertung einzeln in den Zwischenspeicher, für den Leerlauf der App |
 | `wertungsRangliste(stand, veranstaltung)` | vollständige Rangliste einer Veranstaltung (Gegner mit Tagesform, eigene Starts) |
 | `wertungsTitel(liga, disziplin)` | „Gestüt des Jahres – Dorfliga Schau“ |
 

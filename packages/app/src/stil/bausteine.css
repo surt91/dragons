@@ -227,6 +227,16 @@
 .ziffern {
   font-variant-numeric: tabular-nums lining-nums;
 }
+/* Zahl, die sich im Spiel in jedem Bild ändert (Uhr): Ihr fester Kasten ist nach außen abgeschottet. Sonst ordnet Safari
+   bei jeder Änderung die ganze Spielfläche neu an, und das Spiel fällt auf die halbe Bildrate (gemessen 2026-12-29).
+   `--platz`: Breite für den längsten Text; was darüber hinausgeht, wird abgeschnitten. */
+.laufzahl {
+  display: inline-block;
+  contain: strict;
+  width: var(--platz);
+  height: 1.2em;
+  line-height: 1.2;
+}
 
 /* ------------------------------------------------------------------ Formulare */
 

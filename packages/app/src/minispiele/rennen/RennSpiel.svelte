@@ -368,8 +368,8 @@
         <span class="ziffern wert">{prozent(anzeige.energie)}</span>
       </div>
       <div class="werte ziffern">
-        <span class="abzeichen uhr" data-uhr><Piktogramm name="uhr" /> {ergebnisText('rennen', anzeige.uhr)}</span>
-        <span class="abzeichen tempo" title="Tempo">{Math.round(anzeige.tempo * KMH_JE_PX)} km/h</span>
+        <span class="abzeichen uhr" data-uhr><Piktogramm name="uhr" /> <span class="laufzahl">{ergebnisText('rennen', anzeige.uhr)}</span></span>
+        <span class="abzeichen tempo" title="Tempo"><span class="laufzahl">{Math.round(anzeige.tempo * KMH_JE_PX)} km/h</span></span>
         {#if istFeldrennen}
           {#if anzeige.feldPlatz !== null}<span class="abzeichen see" data-kurs>Platz {anzeige.feldPlatz} / {gegnerFeld.length + 1}</span>{/if}
         {:else if feld.length > 0}
@@ -477,12 +477,12 @@
     flex-wrap: wrap;
     white-space: nowrap;
   }
-  /* Platz für die längste Zahl, damit die Abzeichen daneben stehen bleiben */
+  /* Platz für die längste Zahl (dreistellig), damit die Abzeichen daneben stehen bleiben */
   .uhr {
-    min-width: 6.4rem;
+    --platz: 3.8em;
   }
   .tempo {
-    min-width: 5.9rem;
+    --platz: 4.4em;
   }
   .kurs.offen {
     visibility: hidden;

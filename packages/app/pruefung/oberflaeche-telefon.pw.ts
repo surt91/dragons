@@ -162,6 +162,36 @@ test('Rennen: Der Steuerknüppel zählt den Weg des Daumens, nicht seinen Ort', 
   await expect(spiel.locator('[data-knueppel]')).toHaveCount(0);
 });
 
+test('Zielschießen: Der Steuerknüppel schiebt das Kreuz, der andere Daumen lädt', async ({ page }) => {
+  const s = new Spieler(page);
+  await s.gehe('/?demo=zielschiessen#/stadt?fenster=minispiel:erster');
+  await page.locator('[data-minispiel-start]').first().tap();
+  const spiel = page.locator('[data-minispiel="zielschiessen"]');
+  await expect(spiel).toHaveAttribute('data-phase', 'zielen', { timeout: s.ms(20_000) });
+  await expect(spiel.locator('[data-knueppel="frei"]'), 'lädt ein').toBeVisible();
+  const kreuz = async () => (await spiel.getAttribute('data-kreuz'))!.split(' ').map(Number) as [number, number];
+  const k = (await spiel.locator('canvas').boundingBox())!;
+  const l = (await spiel.getByRole('button', { name: 'Halten zum Laden' }).boundingBox())!;
+  const cdp = await page.context().newCDPSession(page);
+  // Der Daumen liegt links unten: Nach seinem Ort müsste das Kreuz dorthin springen
+  const [x, y] = [k.x + k.width * 0.15, k.y + k.height * 0.8];
+  const vorher = await kreuz();
+  await finger(cdp, 'touchStart', [x, y]);
+  await expect(spiel.locator('[data-knueppel="liegt"]')).toBeVisible();
+  expect(await kreuz(), 'Aufsetzen allein bewegt nichts').toEqual(vorher);
+  await finger(cdp, 'touchMove', [x + 40, y]);
+  await expect(spiel.locator('[data-knueppel]')).toHaveAttribute('data-richtung', 'rechts');
+  await expect.poll(async () => (await kreuz())[0], { message: 'nach rechts', timeout: s.ms(15_000) }).toBeGreaterThan(vorher[0] + 20);
+  // Zurück in die Mitte, dann mit dem zweiten Finger laden: Beides geht zugleich
+  await finger(cdp, 'touchMove', [x, y]);
+  await finger(cdp, 'touchStart', [x, y], [l.x + l.width / 2, l.y + l.height / 2]);
+  await expect(spiel).toHaveAttribute('data-phase', 'laden', { timeout: s.ms(15_000) });
+  await expect(spiel.locator('[data-knueppel="liegt"]')).toBeVisible();
+  await finger(cdp, 'touchEnd');
+  await expect(spiel, 'loslassen schießt').not.toHaveAttribute('data-phase', 'laden');
+  await expect(spiel.locator('[data-knueppel]')).toHaveCount(0);
+});
+
 test('K.-o.-Kampf: Schieben gibt das Kommando der Richtung, zu zweit jeder in seiner Bildhälfte', async ({ page }) => {
   const s = new Spieler(page);
   await s.gehe('/?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-ko~D4~selbst');

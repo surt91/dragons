@@ -1,7 +1,7 @@
 <!--
   Laufendes Zielschießen: feste Simulationsschritte (`schiessstand` im Kern), Zeichnen per Canvas 2D (zeichnen.ts), Eingaben über
   Tastatur (Pfeile zielen, Umschalt fein, Leertaste halten zum Laden), Maus (zeigen zielt, gedrückt halten lädt),
-  Finger (ziehen zielt) und einen Knopf zum Laden. Escape pausiert.
+  Finger (Steuerknüppel im Bild zielt, ADR 0066) und einen Knopf zum Laden. Escape pausiert.
 -->
 <script lang="ts">
   import EigenMarke from '../../lib/komponenten/EigenMarke.svelte';
@@ -17,6 +17,8 @@
   import { fuellstand } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import Coachbild from '../Coachbild.svelte';
+  import SteuerknueppelBild from '../Steuerknueppel.svelte';
+  import { Steuerknueppel } from '../steuerknueppel.svelte.ts';
   import type { Coach } from '../coach.ts';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
@@ -79,7 +81,7 @@
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ansage = $state('');
-  let anzeige = $state.raw({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0, ziel: 0, offen: untrack(() => basisStand.lagen.length) });
+  let anzeige = $state.raw({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0, ziel: 0, offen: untrack(() => basisStand.lagen.length), kreuz: '' });
 
   let z: schiessstand.Zustand = untrack(() => schiessstand.startZustand(basisStand));
   let schuetze: schiessstand.Schuetze | null = untrack(() => (coach
@@ -89,7 +91,11 @@
   let knopfLaden = false;
   let zeigerLaden = false;
   /** Womit zuletzt im Bild gezielt wurde; bis dahin gilt, was das Gerät hat. */
-  let finger = bedientPerFinger();
+  let finger = $state(bedientPerFinger());
+  /** Finger im Bild: Er schiebt das Kreuz, statt es zu verdecken. */
+  const knueppel = new Steuerknueppel('frei');
+  /** Der Umriss lädt ein, bis der Knüppel das erste Mal benutzt ist. */
+  let knueppelBenutzt = $state(false);
   let zeiger: [number, number] | null = null;
   let banner: { meldung: Meldung; bis: number } | null = null;
   let fertigSeit: number | null = null;
@@ -117,10 +123,13 @@
 
   function eingabe(): schiessstand.Eingabe {
     if (schuetze) return schuetze(z);
+    const laden = tasten.laden || knopfLaden || zeigerLaden;
+    const hub = knueppel.schub;
+    if (hub) return { zeigerX: null, zeigerY: null, dx: hub.x, dy: hub.y, fein: false, laden };
     return {
       zeigerX: zeiger?.[0] ?? null, zeigerY: zeiger?.[1] ?? null,
       dx: (tasten.rechts ? 1 : 0) - (tasten.links ? 1 : 0), dy: (tasten.runter ? 1 : 0) - (tasten.hoch ? 1 : 0),
-      fein: tasten.fein, laden: tasten.laden || knopfLaden || zeigerLaden,
+      fein: tasten.fein, laden,
     };
   }
 
@@ -340,6 +349,7 @@
       punkte: schiessstand.punkte({ schuesse: eingeschlagen() }),
       ziel: z.ziel,
       offen: schiessstand.offeneZiele(stand, { schuesse: eingeschlagen() }).length,
+      kreuz: `${Math.round(z.x)} ${Math.round(z.y)}`,
     };
     if (banner && spielzeit > banner.bis) banner = null;
     if (canvas) {
@@ -412,6 +422,12 @@
   function loesen(): void {
     tasten.links = tasten.rechts = tasten.hoch = tasten.runter = tasten.fein = tasten.laden = false;
     knopfLaden = zeigerLaden = false;
+    knueppel.loslassen();
+  }
+
+  function zeigerWeg(e: PointerEvent): void {
+    if (e.pointerType === 'touch') knueppel.loslassen(e);
+    else zeigerLaden = false;
   }
 
 </script>
@@ -433,22 +449,30 @@
   zeiger={{
     onpointermove: (e) => {
       finger = e.pointerType === 'touch';
-      zeiger = weltPunkt(e);
+      if (finger) knueppel.bewegen(e);
+      else zeiger = weltPunkt(e);
     },
     onpointerdown: (e) => {
+      // Ein Finger zielt nur: Er kann nicht schweben, lüde also schon beim Zielen. Geladen wird am Knopf.
+      finger = e.pointerType === 'touch';
+      if (finger) {
+        zeiger = null;
+        knueppelBenutzt = true;
+        knueppel.aufsetzen(e);
+        return;
+      }
       e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
       zeiger = weltPunkt(e);
-      // Ein Finger zielt nur: Er kann nicht schweben, lüde also schon beim Zielen, und deckt das Ziel zu. Geladen wird am Knopf.
-      finger = e.pointerType === 'touch';
-      zeigerLaden = !finger;
+      zeigerLaden = true;
     },
-    onpointerup: () => (zeigerLaden = false),
-    onpointercancel: () => (zeigerLaden = false),
+    onpointerup: zeigerWeg,
+    onpointercancel: zeigerWeg,
   }}
   ontaste={taste}
   onloesen={loesen}
   data-phase={anzeige.phase}
+  data-kreuz={anzeige.kreuz}
 >
   {#snippet oben(pause)}
     <div class="anzeigen">
@@ -480,6 +504,7 @@
   {/snippet}
 
   {#snippet ueberlagerung()}
+    <SteuerknueppelBild {knueppel} einladen={finger && !coach && !testmodus && !knueppelBenutzt && cutEtappe === 0} />
     {#if cutEtappe > 0 && !aus?.fragt}
       <div class="schiess-cut-schicht" data-schiess-cut={cutEtappe}>
         <div class="schiess-cut-karte">
@@ -525,7 +550,7 @@
       </button>
       <p class="klein leise tipp">
         <span class="nur-tasten">Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> zielen, <kbd>Umschalt</kbd> fein · <kbd>Leertaste</kbd> oder Maustaste halten, loslassen schießt</span>
-        <span class="nur-finger">Im Bild ziehen zielt · loslassen schießt</span>
+        <span class="nur-finger">Finger im Bild schieben zielt · loslassen schießt</span>
       </p>
       {/if}
     </div>

@@ -226,6 +226,6 @@ test.describe('Mit der Maus', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('16px');
     await s.gehe('/?demo=zielschiessen#/stadt?fenster=minispiel:erster');
     await expect(page.locator('[data-fensterschicht] kbd:visible').first()).toBeVisible();
-    await expect(page.locator('[data-fensterschicht]').getByText('Zum Zielen im Bild ziehen')).toBeHidden();
+    await expect(page.locator('[data-fensterschicht]').getByText('Zum Zielen den Finger ins Bild legen')).toBeHidden();
   });
 });

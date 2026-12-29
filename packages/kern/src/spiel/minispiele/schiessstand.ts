@@ -305,7 +305,7 @@ export interface Eingabe {
   /** Zeigerposition (logische Pixel); hat Vorrang vor den Tasten. */
   readonly zeigerX: number | null;
   readonly zeigerY: number | null;
-  /** Tasten: Richtung −1, 0, 1. */
+  /** Schub je Achse, −1 bis 1: Tasten geben volle Werte, der Steuerknüppel auch Zwischenwerte. */
   readonly dx: number;
   readonly dy: number;
   readonly fein: boolean;

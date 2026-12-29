@@ -59,7 +59,7 @@ export interface ZielBild {
   zeit: number;
   figur: Schuetzenfigur | null;
   bewegung: boolean;
-  /** Gezielt wird mit dem Finger: Der Hinweis nennt den Knopf und steht über dem Kreuz statt unter der Hand. */
+  /** Gezielt wird mit dem Finger: Der Hinweis nennt den Knopf. */
   finger: boolean;
   meldung: Meldung | null;
   /** Optionale gemalte 16:9-Kulisse (z. B. Ranken-Probe). */
@@ -556,11 +556,10 @@ function auftakt(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   const [x, y] = schiessstand.einschlag(b.stand, z);
   ctx.font = schriftImBild('schild', 16);
   const w = ctx.measureText(text).width + 20;
-  // unter dem Kreuz (dort steht kein Ziel: das Kreuz liegt beim Zielen auf ihm), über dem Kreuz, wenn unten kein Platz ist
-  // oder dort die Hand liegt
+  // über dem Kreuz: Gegen den Abfall hält die Hand über das Ziel, darunter läge der Zettel auf der Scheibe
   const px = Math.max(8, Math.min(SCHIESSSTAND_BREITE - 8 - w, x - w / 2));
   const oben = y - 44 - 30, unten = y + 44;
-  const py = b.finger ? (oben < 8 ? unten : oben) : unten + 30 > SCHIESSSTAND_HOEHE - 8 ? oben : unten;
+  const py = oben < 8 ? unten : oben;
   const p = new Path2D();
   p.rect(px, py, w, 30);
   papier(ctx, p, '#f8f0da', 1.2);

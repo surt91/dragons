@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
-  import { KNUEPPEL, RICHTUNGEN, type Richtung } from './knueppel.ts';
+  import { KNUEPPEL, type KnueppelArt, RICHTUNGEN, type Richtung, hauptrichtung } from './knueppel.ts';
   import type { Steuerknueppel } from './steuerknueppel.svelte.ts';
 
   interface Props {
@@ -19,8 +19,16 @@
   let { knueppel, einladen, ecke = 'links', namen }: Props = $props();
 
   const PFEIL = { hoch: 'pfeilHoch', rechts: 'pfeilRechts', runter: 'pfeilRunter', links: 'pfeilLinks' } as const satisfies Record<Richtung, string>;
-  const pfeile = $derived<readonly Richtung[]>(knueppel.art === 'kreuz' ? RICHTUNGEN : ['hoch', 'runter']);
-  const gewaehlt = $derived<Richtung | null>(knueppel.art === 'kreuz' ? knueppel.richtung : !knueppel.ausschlag ? null : knueppel.ausschlag > 0 ? 'runter' : 'hoch');
+  const PFEILE = { kreuz: RICHTUNGEN, frei: RICHTUNGEN, senkrecht: ['hoch', 'runter'] } as const satisfies Record<KnueppelArt, readonly Richtung[]>;
+  const pfeile = $derived<readonly Richtung[]>(PFEILE[knueppel.art]);
+  const gewaehlt = $derived.by<Richtung | null>(() => {
+    switch (knueppel.art) {
+      case 'kreuz': return knueppel.richtung;
+      case 'senkrecht': return !knueppel.ausschlag ? null : knueppel.ausschlag > 0 ? 'runter' : 'hoch';
+      case 'frei': return knueppel.schub && hauptrichtung(knueppel.schub);
+      default: return knueppel.art satisfies never;
+    }
+  });
 </script>
 
 {#if knueppel.mitte || einladen}

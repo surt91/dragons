@@ -1,5 +1,5 @@
 /** Zustand eines Steuerknüppels: verfolgt genau einen Finger auf der Leinwand (Rechnung: `knueppel.ts`, Bild: `Steuerknueppel.svelte`). */
-import { type KnueppelArt, type Punkt, type Richtung, ausschlag, auslenken, richtungAus } from './knueppel.ts';
+import { type KnueppelArt, type Punkt, type Richtung, ausschlag, auslenken, richtungAus, schub } from './knueppel.ts';
 
 export class Steuerknueppel {
   readonly art: KnueppelArt;
@@ -19,6 +19,11 @@ export class Steuerknueppel {
   /** Ausschlag nach unten (+1) oder oben (−1); `null`, solange kein Finger liegt. */
   get ausschlag(): number | null {
     return this.mitte ? ausschlag(this.weg) : null;
+  }
+
+  /** Schub in jede Richtung (Länge 0 bis 1); `null`, solange kein Finger liegt. */
+  get schub(): Punkt | null {
+    return this.mitte ? schub(this.weg) : null;
   }
 
   aufsetzen(e: PointerEvent & { currentTarget: Element }): void {

@@ -179,7 +179,7 @@
   {#snippet anleitung()}
     {#if coach}<p data-zuschauen><strong>{coach.name}</strong> führt {drache}, du schaust zu.</p>{:else}
     <ul>
-      <li><span class="nur-tasten">Zielen mit Maus oder Pfeiltasten.</span><span class="nur-finger">Zum Zielen im Bild ziehen.</span></li>
+      <li><span class="nur-tasten">Zielen mit Maus oder Pfeiltasten.</span><span class="nur-finger">Zum Zielen den Finger ins Bild legen und schieben.</span></li>
       <li><span class="nur-tasten">Maustaste oder <kbd>Leertaste</kbd> halten</span><span class="nur-finger">Roten Knopf halten</span> lädt, loslassen schießt.</li>
     </ul>
     {/if}

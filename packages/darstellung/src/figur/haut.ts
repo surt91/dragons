@@ -362,13 +362,18 @@ class Stuecke {
     this.sk = sk;
   }
 
-  /** Zeichnet das Stück `kennung`; `ctx` behält danach dessen Abbildung. */
-  zeichnen(ctx: CanvasRenderingContext2D, kennung: number, s: Stueck): void {
-    let f = this.fertig.get(kennung);
-    if (f === undefined) this.fertig.set(kennung, (f = this.schneiden(s)));
-    if (!f) return;
-    ctx.setTransform(s.M[0], s.M[1], s.M[2], s.M[3], s.M[4], s.M[5]);
-    ctx.drawImage(f.seite, f.sx, f.sy, f.b, f.h, f.x, f.y, f.b, f.h);
+  /**
+   * Zeichnet Stücke in ihrer Reihenfolge; `ctx` behält danach die Abbildung des letzten. Erst werden alle fehlenden
+   * geschnitten, dann wird gemalt: Im Wechsel kopierte der Browser bei jedem Stück die ganze Seite (ADR 0066).
+   */
+  zeichnen(ctx: CanvasRenderingContext2D, liste: readonly { readonly kennung: number; readonly s: Stueck }[]): void {
+    for (const { kennung, s } of liste) if (!this.fertig.has(kennung)) this.fertig.set(kennung, this.schneiden(s));
+    for (const { kennung, s } of liste) {
+      const f = this.fertig.get(kennung);
+      if (!f) continue;
+      ctx.setTransform(s.M[0], s.M[1], s.M[2], s.M[3], s.M[4], s.M[5]);
+      ctx.drawImage(f.seite, f.sx, f.sy, f.b, f.h, f.x, f.y, f.b, f.h);
+    }
   }
 
   private schneiden(s: Stueck): Schnittbild | null {
@@ -515,7 +520,8 @@ const FORMEN = 3, KENNUNGEN = 3 * FORMEN;
  */
 function hautZeichnen(ctx: CanvasRenderingContext2D, lage: Hautlage, versatz: Punkt, bewegt: boolean): void {
   const { Q, haut, stuecke } = lage;
-  const male: Stueckmaler = bewegt ? (kennung, s) => stuecke.zeichnen(ctx, kennung, s) : (_, s) => stueckZeichnen(ctx, haut.bild, s);
+  const liste: { kennung: number; s: Stueck }[] = [];
+  const male: Stueckmaler = bewegt ? (kennung, s) => liste.push({ kennung, s }) : (_, s) => stueckZeichnen(ctx, haut.bild, s);
   const Z = lage.Z.map(([o, u]): Grenze => [[o[0] - versatz[0], o[1] - versatz[1]], [u[0] - versatz[0], u[1] - versatz[1]]]);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -529,6 +535,7 @@ function hautZeichnen(ctx: CanvasRenderingContext2D, lage: Hautlage, versatz: Pu
     scheibeZeichnen(male, k * KENNUNGEN + FORMEN, Q[k]!, m.q, Z[k]!, m.z, vorn, true);
     scheibeZeichnen(male, k * KENNUNGEN + 2 * FORMEN, m.q, Q[k + 1]!, m.z, Z[k + 1]!, true, hinten);
   }
+  if (bewegt) stuecke.zeichnen(ctx, liste);
   ctx.restore();
 }
 

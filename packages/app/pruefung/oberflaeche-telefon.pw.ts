@@ -8,7 +8,7 @@ import { expect, test } from './fixtures.ts';
 import { Spieler } from './spieler.ts';
 import { BROWSER } from './umgebung.ts';
 
-const FORMATE = [[667, 331], [734, 340], [803, 319], [844, 390], [915, 412]] as const;
+const FORMATE = [[667, 331], [734, 340], [803, 319], [844, 390], [850, 411], [915, 412]] as const;
 const KLEINSTES = { width: 667, height: 331 };
 
 test.use({ hasTouch: true, viewport: KLEINSTES, konsoleIgnorieren: /Download the Svelte|GPU stall|WebGL/, trace: 'off' });
@@ -31,10 +31,17 @@ for (const [breite, hoehe] of FORMATE) {
         aufDerBuehne: knoepfe.filter((k) => k.right > buehne.left + 1 && k.left < buehne.right - 1).length,
         kleinster: Math.min(...knoepfe.map((k) => Math.min(k.width, k.height))),
         buehnenhoehe: buehne.height,
+        // Der Rahmen eines Knopfs ist 5 px breit; bis dahin darf der Name reichen
+        ueberDenRahmen: [...document.querySelectorAll('[data-leiste] [data-ortsname]')].filter((e) => {
+          const text = document.createRange();
+          text.selectNodeContents(e);
+          const [n, k] = [text.getBoundingClientRect(), e.closest('button')!.getBoundingClientRect()];
+          return n.left < k.left + 4 || n.right > k.right - 4;
+        }).map((e) => e.textContent),
       };
     });
     expect(lage.anzahl).toBeGreaterThan(10);
-    expect(lage).toMatchObject({ draussen: 0, aufDerBuehne: 0, buehnenhoehe: hoehe });
+    expect(lage).toMatchObject({ draussen: 0, aufDerBuehne: 0, buehnenhoehe: hoehe, ueberDenRahmen: [] });
     expect(lage.kleinster).toBeGreaterThanOrEqual(30);
   });
 }
@@ -81,6 +88,7 @@ for (const [name, adresse] of FENSTER) {
 
 const MINISPIELE = [
   ['Schau', '/?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=18'],
+  ['Schaumeisterschaft', '/?demo=schaumeisterschaft#/stadt?fenster=minispiel:erster&test=gut&halt=18'],
   ['Rennen', '/?demo=lindwurm#/stadt?fenster=minispiel:erster&test=gut&halt=12'],
   ['Rennen auf der Entwicklerseite', '/?demo=ausgebaut#/minispiele?spiel=rennen&test=gut&feld=8&seed=3&halt=6'],
   ['Zielschießen', '/?demo=zielschiessen#/stadt?fenster=minispiel:erster&test=gut&halt=8'],
@@ -105,7 +113,7 @@ for (const [name, adresse] of MINISPIELE) {
       };
     });
     expect(lage).toMatchObject({ draussen: 0, unterDemKreuz: 0 });
-    expect(lage.anteil).toBeGreaterThan(name.endsWith('zu zweit') ? 0.45 : 0.65);
+    expect(lage.anteil).toBeGreaterThan(0.65);
   });
 }
 

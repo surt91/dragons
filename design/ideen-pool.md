@@ -95,7 +95,7 @@ Vorschläge des Agenten, nach Nutzen geordnet:
 
 ## Vom Auftraggeber (2026-12-27)
 
-- **Dem Coach beim Führen zuschauen:** Lässt man einen Coach führen, gibt es zwei Schaltflächen: eine zum Zuschauen und eine, die gleich das Ergebnis zeigt. Das gilt für alle Wettbewerbe (Schau, Rennen, Zielschießen, Kampf). Es muss auch optisch klar sein, dass man zuschaut und nicht selbst führt. → in der [Roadmap](roadmap.md), nach 1.0.
+- **Dem Coach beim Führen zuschauen:** Lässt man einen Coach führen, gibt es zwei Schaltflächen: eine zum Zuschauen und eine, die gleich das Ergebnis zeigt. Das gilt für alle Wettbewerbe (Schau, Rennen, Zielschießen, Kampf). Es muss auch optisch klar sein, dass man zuschaut und nicht selbst führt. → Kämpfe gebaut nach [ADR 0067](entscheidungen/0067-dem-coach-zuschauen.md), der Rest in der [Roadmap](roadmap.md), nach 1.0.
   - *Aus dem Code:* Der K.-o.-Kampf rechnet schon jeden Schritt des Coaches (`echtzeitEingaben` liefert seine Eingaben), der Bänderkampf Gang für Gang. In Schau, Rennen und Zielschießen steht das Ergebnis nach der Führungsgüte des Coaches fest; dort bräuchte es einen Lauf, der zu diesem Ergebnis passt. Der Testmodus der Minispiele kann als Grundlage dienen.
   - *Aussehen (Auftraggeber 2026-12-27 einverstanden):* ohne Kommandoknöpfe, mit dem Coach im Bild und einer Zeile „Bruno führt“, dazu ein Knopf „Zum Ergebnis“.
 

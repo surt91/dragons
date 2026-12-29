@@ -16,8 +16,9 @@ Stand: 2026-12-29. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Liegt beim Auftraggeber
 
-- **Gerätetest im Querformat:** Räume, Rennen, Zielschießen und Echtzeit-Kampf auf einem echten Tablet ([Beobachtungen](beobachtungen/oberflaeche-und-texte.md#tablet)), Safari und ein ganzer Spieltag auf dem [Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone).
-- **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (die vorgezogenen Features, Block G; der frühere Spieltest ist abgenommen). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
+- **Gerätetest im Querformat:** Räume, Rennen (volles Feld, auch Firefox), Zielschießen und Echtzeit-Kampf auf einem echten Tablet ([Beobachtungen](beobachtungen/oberflaeche-und-texte.md#tablet)), Safari und ein ganzer Spieltag auf dem [Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone).
+- **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (die vorgezogenen Features, Block G; der frühere Spieltest ist abgenommen).
+- **Schau ansehen** (2026-12-29): Drachen laufen in fester Ebene.
 - **13 neue Briefstimmen anhören** (2026-12-28): Lieferaufträge und Deckanfragen, nach Messwerten gewählt.
 - **Neue Sprüche anhören** (2026-12-28): je Figur der vierte und fünfte Satz in [`sprueche.ts`](../packages/app/src/lib/sprueche.ts); bisher nur gemessen, nicht gehört.
 - **Zwei Wege zu Odila** (2026-12-28, [ADR 0065](entscheidungen/0065-erzaehlwissen-und-graph.md)): Texte und Aufnahmen der neuen Szenen abnehmen, dazu die Grenze „frühere Jahreszeit“ ([ADR 0032](entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), letzter Nachtrag).

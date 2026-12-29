@@ -683,6 +683,8 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
  */
 function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   const { pos } = schrittPosition(b.programm.schlaege, b.zeit);
+  const groesseSchrift = lesbareGroesse(12);
+  const schilder: (Namensschild & { readonly name: string })[] = [];
   EBENEN_GEGNER.forEach((ebene, idx) => {
     const g = b.finalGegner?.[idx];
     if (!g) return;
@@ -712,21 +714,56 @@ function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild): void {
       }
       ctx.restore();
     }
-    // Kompaktes Namensfähnchen über dem Finalgegner
-    ctx.font = schriftImBild('schild', lesbareGroesse(12));
-    const tw = Math.min(130, ctx.measureText(g.name).width + 16);
+    ctx.restore();
+    ctx.font = schriftImBild('schild', groesseSchrift);
+    schilder.push({ name: g.name, x: p.x, unten: ebene.y - kopfHoehe, b: Math.min(130, ctx.measureText(g.name).width + 16) });
+  });
+  // erst alle Drachen, dann die Schilder: Kein Gegner läuft vor dem Namen des anderen
+  zeichneNamensschilder(ctx, schilder, groesseSchrift);
+}
+
+/** Namensschild über einem Drachen: Mitte `x`, Unterkante `unten`, Breite `b`. */
+export interface Namensschild { readonly x: number; readonly unten: number; readonly b: number }
+
+/** Abstand zweier Namensschilder übereinander und der Weg, über den das obere vor der Begegnung aufsteigt. */
+const SCHILD_ABSTAND = 4, SCHILD_ANLAUF = 60;
+
+/**
+ * Unterkanten der Schilder (Höhe `h`), sodass sich keine überdecken: Das untere bleibt, das obere steigt, je näher sie
+ * sich kommen. Der Übergang ist weich, damit beim Vorbeilaufen nichts springt.
+ */
+export function versetzteSchilder(schilder: readonly Namensschild[], h: number): number[] {
+  const unten = schilder.map((s) => s.unten);
+  const vonUnten = schilder.map((_, k) => k).sort((a, b) => schilder[b]!.unten - schilder[a]!.unten);
+  vonUnten.forEach((k, rang) => {
+    for (const v of vonUnten.slice(0, rang)) {
+      const luecke = Math.abs(schilder[k]!.x - schilder[v]!.x) - (schilder[k]!.b + schilder[v]!.b) / 2;
+      const naehe = Math.min(1, Math.max(0, 1 - luecke / SCHILD_ANLAUF));
+      const frei = unten[v]! - h - SCHILD_ABSTAND;
+      if (unten[k]! > frei) unten[k] = unten[k]! + (frei - unten[k]!) * naehe * naehe * (3 - 2 * naehe);
+    }
+  });
+  return unten;
+}
+
+function zeichneNamensschilder(ctx: CanvasRenderingContext2D, schilder: readonly (Namensschild & { readonly name: string })[], groesseSchrift: number): void {
+  const h = Math.max(22, groesseSchrift * 1.5);
+  const unten = versetzteSchilder(schilder, h);
+  ctx.save();
+  ctx.font = schriftImBild('schild', groesseSchrift);
+  ctx.lineWidth = 1.2;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  schilder.forEach((s, k) => {
     ctx.fillStyle = 'rgba(251, 246, 234, 0.9)';
     ctx.strokeStyle = 'rgba(74, 50, 28, 0.6)';
-    ctx.lineWidth = 1.2;
-    abgerundet(ctx, -tw / 2, -kopfHoehe - 22, tw, 22, 6);
+    abgerundet(ctx, s.x - s.b / 2, unten[k]! - h, s.b, h, 6);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#2a1f16';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(g.name, 0, -kopfHoehe - 11, tw - 10);
-    ctx.restore();
+    ctx.fillText(s.name, s.x, unten[k]! - h / 2, s.b - 10);
   });
+  ctx.restore();
 }
 
 // ------------------------------------------------------------------ Gesamtbild

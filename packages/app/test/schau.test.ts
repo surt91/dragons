@@ -311,6 +311,25 @@ describe('Ringvorführung – Gang der Papierfigur', () => {
     expect(jeSchritt).toBeLessThan(2.5);
   });
 
+  it('Namensschilder der Finalgegner überdecken sich nie und springen beim Vorbeilaufen nicht', async () => {
+    const { versetzteSchilder } = await import('../src/minispiele/schau/zeichnen.ts');
+    const h = 22;
+    fc.assert(fc.property(
+      fc.integer({ min: 200, max: 330 }), fc.integer({ min: 200, max: 330 }), fc.integer({ min: 40, max: 130 }), fc.integer({ min: 40, max: 130 }),
+      (untenA, untenB, bA, bB) => {
+        let vorher: number[] | null = null;
+        for (let x = -300; x <= 300; x++) {
+          const a = { x: 0, unten: untenA, b: bA }, b = { x, unten: untenB, b: bB };
+          const u = versetzteSchilder([a, b], h);
+          if (Math.abs(x) < (bA + bB) / 2) expect(Math.abs(u[0]! - u[1]!)).toBeGreaterThanOrEqual(h);
+          if (Math.abs(x) > (bA + bB) / 2 + 60) expect(u).toEqual([untenA, untenB]);
+          if (vorher) u.forEach((y, k) => expect(Math.abs(y - vorher![k]!)).toBeLessThan(1.5));
+          vorher = u;
+        }
+      },
+    ), { numRuns: 60 });
+  });
+
   it('der Drache läuft in seiner Bahn hin und her und dreht nur an den Enden um', async () => {
     const { bahnOrt, BREITE } = await import('../src/minispiele/schau/zeichnen.ts');
     let vorher = bahnOrt(0), wechsel = 0;

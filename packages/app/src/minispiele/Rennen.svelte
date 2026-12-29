@@ -192,7 +192,7 @@
   {/snippet}
   {#snippet anleitung()}
     <ul>
-      <li><span class="nur-tasten"><kbd>↑</kbd> <kbd>↓</kbd> oder ziehen</span><span class="nur-finger">Im Bild ziehen</span>: {kulisse.hoch.toLowerCase()} und {kulisse.runter.toLowerCase()}</li>
+      <li><span class="nur-tasten"><kbd>↑</kbd> <kbd>↓</kbd> oder ziehen</span><span class="nur-finger">Daumen ins Bild legen, nach oben oder unten schieben</span>: {kulisse.hoch.toLowerCase()} und {kulisse.runter.toLowerCase()}</li>
       <li><span class="nur-tasten"><kbd>Leertaste</kbd> halten</span><span class="nur-finger">Roten Knopf halten</span>: {kulisse.sprint}</li>
       <li>{hindernisHinweis.text}{#if hindernisHinweis.info}<Info von={hindernisHinweis.info} />{/if}</li>
       {#if istFeldrennen}<li>Feldrennen: Alle {gegnerFeld.length + 1} Starter laufen zugleich – kein Schrittmacher, kein Windschatten.</li>{/if}

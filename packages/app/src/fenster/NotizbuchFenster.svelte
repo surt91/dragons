@@ -157,4 +157,11 @@
   .ahne.gold {
     box-shadow: 0 0 0 5px #e2b23c, 0 0 0 7px #6a4a10;
   }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    /* zwei Zeilen je Eintrag: Drache und Gen, darunter Genotyp und Sicherheit */
+    .notiz-zeile {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+  }
 </style>

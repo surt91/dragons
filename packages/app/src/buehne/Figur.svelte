@@ -12,32 +12,26 @@
   Grafik, lib/grafik.ts), steht ein gestrichelter Platzhalter im geschätzten Rahmen; er ist als Rechteck anklickbar.
 -->
 <script module lang="ts">
-  /**
-   * Die Bühne schafft die Bewegung nicht (etwa ohne Grafikbeschleunigung): Liegt der mittlere Bildabstand drei Sekunden
-   * hintereinander über 50 ms, bleiben ab dann alle Drachen bei ihren Standbildern – sonst hinge die Oberfläche.
-   */
-  const LANGSAM_MS = 50;
-  let fenster = { seit: 0, bilder: 0, zuletzt: 0 };
-  let langsameSekunden = 0;
-  let zuLangsam = $state(false);
-  /** Je Bild einmal aufrufen (alle Figuren eines Bildes teilen den Zeitstempel von requestAnimationFrame). */
-  function bildGezeigt(jetzt: number): void {
-    if (jetzt === fenster.zuletzt) return;
-    fenster.zuletzt = jetzt;
-    if (fenster.seit === 0) {
-      fenster.seit = jetzt;
-      return;
+  import { Bewegungstempo, STUFEN } from '../lib/bewegungstempo.ts';
+  import { drachenbilderInArbeit } from '../lib/drachenbilder.ts';
+
+  /** Alle Drachen teilen ein Tempo: Schafft das Gerät die Bilder nicht, werden sie seltener (lib/bewegungstempo.ts). */
+  const tempo = new Bewegungstempo();
+  let takt = $state(tempo.takt);
+  function taktNachziehen(): void {
+    if (takt === tempo.takt) return;
+    takt = tempo.takt;
+    if (takt === 0) {
+      setTimeout(() => {
+        tempo.wiederVersuchen();
+        taktNachziehen();
+      }, tempo.pause);
     }
-    fenster.bilder++;
-    const dauer = jetzt - fenster.seit;
-    if (dauer < 1000) return;
-    langsameSekunden = dauer / fenster.bilder > LANGSAM_MS ? langsameSekunden + 1 : 0;
-    if (langsameSekunden >= 3) zuLangsam = true;
-    fenster = { seit: jetzt, bilder: 0, zuletzt: jetzt };
   }
-  /** Die Bewegung ruht (Fenster offen): Die Pause zählt nicht als langsames Bild, die Messung beginnt danach neu. */
-  function messungNeu(): void {
-    fenster = { seit: 0, bilder: 0, zuletzt: 0 };
+  /** Je Bild aufrufen (alle Figuren eines Bildes teilen den Zeitstempel von requestAnimationFrame). */
+  function bildGezeigt(jetzt: number): void {
+    tempo.bild(jetzt, drachenbilderInArbeit());
+    taktNachziehen();
   }
 </script>
 
@@ -106,7 +100,7 @@
 
   // Laufende Bewegung der Papierfigur bzw. Kauen an der Boxtür (nicht beim Porträt, nicht bei reduzierter Bewegung oder
   // zu langsamem Zeichnen)
-  const bewegt = $derived(o.art === 'drache' && !o.portraet && !bewegungReduziert() && !zuLangsam);
+  const bewegt = $derived(o.art === 'drache' && !o.portraet && !bewegungReduziert() && takt > 0);
   $effect(() => {
     void grafik.versuch;
     const obj = o;
@@ -121,7 +115,7 @@
     let aktuell = true;
     drachenBewegung(obj.aussehen, opt).then((b) => {
       if (aktuell) bewegung = b;
-    }, () => {});
+    }, (fehler) => console.warn('Drache bleibt beim Standbild:', fehler));
     return () => {
       aktuell = false;
     };
@@ -130,8 +124,6 @@
   /** Millisekunden, in denen die Bewegung beim Rückweg ins Standbild ausblendet. */
   const AUSBLENDEN_MS = 250;
 
-  /** Bilder je Sekunde: Papierteile ruckeln nicht sichtbar, und acht Drachen bleiben leicht. */
-  const TAKT = 30;
   /**
    * Uhr der Bewegung: die Zeit der Seite ohne die Pausen. So läuft die Bewegung nach einem Fenster dort weiter, wo sie
    * stand, statt auf die Stellung der Uhr zu springen.
@@ -158,7 +150,7 @@
     };
     if (still) {
       angehaltenSeit ??= performance.now();
-      messungNeu();
+      tempo.neuMessen();
       // ein Bild, falls die Leinwand neu ist (sonst bliebe sie leer); sonst steht das zuletzt gezeichnete
       zeichne(bewegungsZeit(angehaltenSeit));
       return;
@@ -167,17 +159,27 @@
       pausiertMs += performance.now() - angehaltenSeit;
       angehaltenSeit = null;
     }
-    let naechstes = 0, rahmen = 0;
+    // jeder Drache zeichnet zu seiner Zeit, damit nicht alle dasselbe Bild des Browsers belegen
+    let naechstes = performance.now() + (stabilerWert(o.id) * 1000) / STUFEN[0], rahmen = 0;
+    // auf schmalen Bildschirmen stehen viele Drachen außerhalb des Ausschnitts: Sie kosten dann nichts
+    let imAusschnitt = true;
+    const beobachter = new IntersectionObserver((e) => { imAusschnitt = e[e.length - 1]!.isIntersecting; }, { rootMargin: '5%' });
+    beobachter.observe(c);
     const bild = (jetzt: number): void => {
       rahmen = requestAnimationFrame(bild);
       bildGezeigt(jetzt);
-      if (jetzt < naechstes) return;
-      naechstes = jetzt + 1000 / TAKT - 2;
+      if (!imAusschnitt || jetzt < naechstes) return;
+      naechstes = jetzt + 1000 / Math.max(1, takt) - 2;
       zeichne(bewegungsZeit(jetzt));
     };
     zeichne(bewegungsZeit(performance.now()));
     rahmen = requestAnimationFrame(bild);
-    return () => cancelAnimationFrame(rahmen);
+    return () => {
+      cancelAnimationFrame(rahmen);
+      beobachter.disconnect();
+      // bis zur nächsten bewegten Figur kann Zeit vergehen (Raumwechsel)
+      tempo.neuMessen();
+    };
   });
 
   const spiegeln = $derived(o.spiegeln === true);

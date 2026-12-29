@@ -24,7 +24,7 @@
   {#if aussteller}<p class="aussteller">{aussteller}</p>{/if}
   <div class="schmuck" aria-hidden="true">❦</div>
   <div class="inhalt">{@render children()}</div>
-  <div class="siegelplatz">{#if siegel}{@render siegel('4.6rem')}{:else if farbe === 'hof'}<GestuetSiegel wappen={HOF_SIEGEL} groesse="4.6rem" />{:else}<Siegel {farbe} groesse="4.6rem" />{/if}</div>
+  <div class="siegelplatz" data-siegel>{#if siegel}{@render siegel('4.6rem')}{:else if farbe === 'hof'}<GestuetSiegel wappen={HOF_SIEGEL} groesse="4.6rem" />{:else}<Siegel {farbe} groesse="4.6rem" />{/if}</div>
 </div>
 
 <style>
@@ -83,5 +83,21 @@
     right: 1.2rem;
     bottom: -0.7rem;
     transform: rotate(6deg);
+  }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .urkunde {
+      padding: 0.8rem 1rem 0.9rem;
+    }
+    /* Unter dem Text statt auf der Ecke: In der schmalen Urkunde läge es auf den letzten Zeilen */
+    .siegelplatz {
+      position: static;
+      width: fit-content;
+      margin: 0.4rem auto 0;
+    }
+    .ueberschrift {
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+    }
   }
 </style>

@@ -3,7 +3,10 @@
  * Der spielrelevante Assistenzmodus liegt im Spielstand (`setzeAssistenzmodus`).
  */
 
+import { lasseBildschirmAn } from './bildschirm.ts';
+import { bedientPerFinger } from './geraet.ts';
 import { type Kampftempo, istKampftempo } from './kampftempo.ts';
+import { haltImVollbild } from './vollbild.ts';
 
 export interface Einstellungen {
   /** Klänge, Klickgeräusche und Taktgeräusche in Minispielen. */
@@ -16,6 +19,10 @@ export interface Einstellungen {
   grosseSchrift: boolean;
   /** Dekorative Bewegungen reduzieren (zusätzlich zur Systemvorgabe). */
   wenigBewegung: boolean;
+  /** Bildschirm geht nicht aus, solange das Spiel zu sehen ist; ohne Wahl an Handys und Tablets an, am Rechner aus. */
+  bildschirmAn: boolean;
+  /** Spiel im Vollbild, ohne die Leisten von Browser und Gerät; ohne Wahl an Handys und Tablets an, am Rechner aus. */
+  vollbild: boolean;
   /** Kampf: die Ansage des Gegners auch als Text zeigen (die Beobachtung, nicht die Deutung). */
   kampfZeichenAnsagen: boolean;
   /** Kampf: Spickzettel aufgeklappt (zu Beginn zu: Die Zeichen stehen hinter den Info-Zeichen der Kommandos; Taste H). */
@@ -26,12 +33,16 @@ export interface Einstellungen {
 
 const SCHLUESSEL = 'drachengestuet.einstellungen.v1';
 
+const PER_FINGER = typeof matchMedia === 'function' && bedientPerFinger();
+
 const STANDARD: Einstellungen = {
   ton: true,
   raumklang: false,
   stimmen: true,
   grosseSchrift: false,
   wenigBewegung: false,
+  bildschirmAn: PER_FINGER,
+  vollbild: PER_FINGER,
   kampfZeichenAnsagen: false,
   kampfSpickzettel: false,
   kampftempo: 'normal',
@@ -48,6 +59,8 @@ function laden(): Einstellungen {
       stimmen: gelesen.stimmen !== false,
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,
+      bildschirmAn: typeof gelesen.bildschirmAn === 'boolean' ? gelesen.bildschirmAn : STANDARD.bildschirmAn,
+      vollbild: typeof gelesen.vollbild === 'boolean' ? gelesen.vollbild : STANDARD.vollbild,
       kampfZeichenAnsagen: gelesen.kampfZeichenAnsagen === true,
       kampfSpickzettel: gelesen.kampfSpickzettel === true,
       kampftempo: istKampftempo(gelesen.kampftempo) ? gelesen.kampftempo : STANDARD.kampftempo,
@@ -73,6 +86,8 @@ export function einstellungenVerbinden(): () => void {
       html.dataset.schrift = wert.grosseSchrift ? 'gross' : 'normal';
       html.dataset.bewegung = wert.wenigBewegung ? 'wenig' : 'normal';
     });
+    $effect(() => (einstellungen.bildschirmAn ? lasseBildschirmAn() : undefined));
+    $effect(() => (einstellungen.vollbild ? haltImVollbild() : undefined));
   });
 }
 
@@ -83,6 +98,3 @@ export function bewegungReduziert(): boolean {
   return einstellungen.wenigBewegung || systemReduziert.matches;
 }
 let systemReduziert: MediaQueryList | undefined;
-
-/** Ob der Finger der Hauptzeiger des Geräts ist (Tablet); dieselbe Abfrage wie in den Stilen (ADR 0064). */
-export const bedientPerFinger = (): boolean => matchMedia('(hover: none) and (pointer: coarse)').matches;

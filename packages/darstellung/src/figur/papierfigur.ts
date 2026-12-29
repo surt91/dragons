@@ -25,6 +25,7 @@ import { type Form, type GliederOptionen, type Gliederfigur, type Gruppe, type K
 import { type Hautauftrag, type Hautbild, type Unterlage, hautebeneSetzen, hautebenenVorbereiten, hautGrenzen, hautnetz, zeichneHautOhneSchatten } from './haut.ts';
 import { BILD_UEBERABTASTUNG, RASTER_GRENZE, aufloesungsStufe, begrenzteStufe, mipStufe } from './stufen.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
+import { type Papierschatten, mitTeilschatten } from './schatten.ts';
 import type { Loesung } from './stellung.ts';
 
 /** Bild eines Teils; (x, y) ist die linke obere Ecke im Raster der Figur (Pixel ab `rahmen.minX`, `rahmen.maxY`). */
@@ -98,6 +99,21 @@ const leeresBild = (): HTMLCanvasElement => {
   return c;
 };
 
+/** Weltrechteck → Fenster im Raster der Figur mit Rand (Pixel); null, wenn es außerhalb liegt. */
+type Fensterung = (w: Rechteck, rand: number) => Fenster | null;
+
+/** Ausschnitt eines Teils im Raster: das Fenster seiner Ebene, bei Schnittformen auf diese verkleinert; null, wenn leer. */
+function teilFenster(ebene: Fenster, formen: readonly Form[] | null | undefined, fenster: Fensterung): Fenster | null {
+  if (!formen) return ebene;
+  const w = formen.map(formGrenzen).reduce((a, b) => ({
+    minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
+  }));
+  const m = fenster(w, 2);
+  if (!m) return null;
+  const f = { x0: Math.max(m.x0, ebene.x0), y0: Math.max(m.y0, ebene.y0), x1: Math.min(m.x1, ebene.x1), y1: Math.min(m.y1, ebene.y1) };
+  return f.x1 > f.x0 && f.y1 > f.y0 ? f : null;
+}
+
 /** Eine gezeichnete Ebene im Raster der Figur: ihr Bild im Fenster `f` (Raster). */
 interface Ebenenbild {
   /** Atlasseite, auf der die Ebene liegt, und ihre linke obere Ecke darin. */
@@ -114,19 +130,10 @@ interface Ebenenbild {
  * Umriss der Figur misst der Schnappschuss mit einer Probe).
  */
 function teilbildAus(
-  eb: Ebenenbild | null, formen: readonly Form[] | null | undefined, fenster: (w: Rechteck, rand: number) => Fenster | null,
-  px: (p: Punkt) => [number, number], s: number,
+  eb: Ebenenbild | null, formen: readonly Form[] | null | undefined, fenster: Fensterung, px: (p: Punkt) => [number, number], s: number,
 ): Teilbild {
-  if (!eb) return { bild: leeresBild(), x: 0, y: 0 };
-  let f: Fenster | null = eb.f;
-  if (formen) {
-    const w = formen.map(formGrenzen).reduce((a, b) => ({
-      minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
-    }));
-    const m = fenster(w, 2);
-    f = m && { x0: Math.max(m.x0, f.x0), y0: Math.max(m.y0, f.y0), x1: Math.min(m.x1, f.x1), y1: Math.min(m.y1, f.y1) };
-    if (!f || f.x1 <= f.x0 || f.y1 <= f.y0) return { bild: leeresBild(), x: 0, y: 0 };
-  }
+  const f = eb && teilFenster(eb.f, formen, fenster);
+  if (!eb || !f) return { bild: leeresBild(), x: 0, y: 0 };
   const bild = document.createElement('canvas');
   bild.width = f.x1 - f.x0;
   bild.height = f.y1 - f.y0;
@@ -227,13 +234,6 @@ export function* papierfigurSchritte(
     return f.x1 > f.x0 && f.y1 > f.y0 ? f : null;
   };
 
-  /** Ebene in ein eng gefasstes Bild zeichnen (deckungsgleich mit dem Raster). */
-  const zeichneEbene = (befehle: Befehl[], f: Fenster): HTMLCanvasElement => {
-    const b = f.x1 - f.x0, h = f.y1 - f.y0;
-    return renderer.zeichnePlan({ ...g.plan, befehle }, {
-      breite: b, hoehe: h, massstab: s, mitte: [r.minX + (f.x0 + b / 2) / s, r.maxY - (f.y0 + h / 2) / s], bodenschatten: false, rand: 0,
-    });
-  };
   const weg = new Set(optionen.ohneGruppen ?? []);
   const ohneFerne = optionen.standbild?.ohneFerne ?? false;
   /** Bleibt das Teil leer (Gruppe weggelassen oder fernes Glied im Porträt)? */
@@ -243,7 +243,16 @@ export function* papierfigurSchritte(
   const beinHaut = g.beine.map((b) => b.haut !== null && !leer(g.teile[b.oben]!));
   const fluegelHaut = g.fluegel.map((r) => r.haut !== null && !leer(g.teile[r.innen]!));
   const ohneBild = hautTeile({ glieder: g, haut: mitHaut, beinhaut: beinHaut, fluegelhaut: fluegelHaut });
-  const ebenen = ebenenZeichnen(renderer, g, benoetigteEbenen(g, { mitHaut, beinHaut, fluegelHaut, ohneBild, leer }), fenster, s);
+  const auftraege: Ebenenauftrag[] = [];
+  for (const k of benoetigteEbenen(g, { mitHaut, beinHaut, fluegelHaut, ohneBild, leer })) {
+    const befehle = g.ebenen[k] ?? [], grenzen = befehlsGrenzen(befehle), f = grenzen && fenster(grenzen, 2);
+    if (f) auftraege.push({ schluessel: k, befehle, f });
+  }
+  const kopfTeil = g.teile[g.kopf]!, sb = optionen.standbild;
+  const kopfEbene = auftraege.find((a) => a.schluessel === kopfTeil.ebene);
+  const kf = kopfEbene && !leer(kopfTeil) ? teilFenster(kopfEbene.f, kopfTeil.formen, fenster) : null;
+  if (kf) auftraege.push(...kopfAuftraege(g, kf, { augenZu: !sb || sb.augenZu === true, kiefer: !sb }));
+  const ebenen = ebenenZeichnen(renderer, g, auftraege, s);
   yield;
 
   const teilbild = (teil: Pick<Gliederfigur['teile'][number], 'ebene' | 'formen'>): Teilbild =>
@@ -273,8 +282,15 @@ export function* papierfigurSchritte(
     bilder.push(ohne ? { bild: leeresBild(), x: 0, y: 0 } : teilbild(teil));
     if (!ohne) yield;
   }
-  const kt = bilder[g.kopf]!, sb = optionen.standbild;
-  const { kopfZu, kiefer } = sb ? { kopfZu: sb.augenZu ? kopfZuBild(g, kt, zeichneEbene) : kt.bild, kiefer: null } : yield* kopfBewegt(g, kt, zeichneEbene, px, s);
+  const kt = bilder[g.kopf]!;
+  /** Eine der Schichten aus `kopfAuftraege`, deckungsgleich mit dem Kopfteil. */
+  const schicht = (schluessel: string): HTMLCanvasElement => {
+    const eb = ebenen.get(schluessel);
+    return eb ? teilbildAus(eb, null, fenster, px, s).bild : leinwand(kt.bild.width, kt.bild.height);
+  };
+  const kopfZu = !sb || sb.augenZu ? schicht(KOPF_ZU) : kt.bild;
+  yield;
+  const kiefer = sb ? null : kieferBilder(g, kt, schicht, px, s);
 
   return {
     glieder: g, aufloesung: s, bilder, haut, beinhaut, fluegelhaut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
@@ -295,69 +311,50 @@ function benoetigteEbenen(g: Gliederfigur, w: {
   return aus;
 }
 
+/** Eine zu zeichnende Ebene: ihre Befehle und ihr Fenster im Raster. */
+interface Ebenenauftrag { schluessel: string; befehle: Befehl[]; f: Fenster }
+
+/** Schlüssel der Kopfschichten neben den Ebenen der Figur (`Gliederfigur.ebenen`). */
+const KOPF_ZU = 'kopf:zu';
+const kieferSchluessel = (name: string): string => `kopf:kiefer:${name}`;
+
+/**
+ * Kopf mit geschlossenen Augen und Schichten des Kiefergelenks, alle im Fenster des Kopfteils. Sie entstehen mit den
+ * Ebenen auf denselben Atlasseiten: Als einzelne Bilder waren sie neun von zehn Kopien aus der WebGL-Leinwand und
+ * auf Handys der größte Posten beim Laden (ADR 0066).
+ */
+function kopfAuftraege(g: Gliederfigur, f: Fenster, was: { augenZu: boolean; kiefer: boolean }): Ebenenauftrag[] {
+  const aus: Ebenenauftrag[] = was.augenZu ? [{ schluessel: KOPF_ZU, befehle: g.kopfZu, f }] : [];
+  if (was.kiefer && g.kiefer) for (const [name, befehle] of Object.entries(g.kiefer.schichten)) aus.push({ schluessel: kieferSchluessel(name), befehle, f });
+  return aus.filter((a) => a.befehle.length > 0);
+}
+
 /**
  * Zeichnet die Ebenen in einem Durchgang auf Atlasseiten (F8: statt je Ebene eine eigene Leinwand und Kopie), jede eng
- * gefasst und deckungsgleich mit dem Raster. Leere Ebenen fehlen.
+ * gefasst und deckungsgleich mit dem Raster.
  */
-function ebenenZeichnen(
-  renderer: DrachenRenderer, g: Gliederfigur, schluessel: ReadonlySet<string>, fenster: (w: Rechteck, rand: number) => Fenster | null, s: number,
-): Map<string, Ebenenbild> {
+function ebenenZeichnen(renderer: DrachenRenderer, g: Gliederfigur, auftraege: readonly Ebenenauftrag[], s: number): Map<string, Ebenenbild> {
   const r = g.rahmen;
-  const liste: { schluessel: string; befehle: Befehl[]; f: Fenster }[] = [];
-  for (const k of schluessel) {
-    const befehle = g.ebenen[k] ?? [];
-    const grenzen = befehlsGrenzen(befehle);
-    const f = grenzen ? fenster(grenzen, 2) : null;
-    if (f) liste.push({ schluessel: k, befehle, f });
-  }
-  const orte = renderer.zeichneAtlas(liste.map(({ befehle, f }) => {
+  const orte = renderer.zeichneAtlas(auftraege.map(({ befehle, f }) => {
     const b = f.x1 - f.x0, h = f.y1 - f.y0;
     return { plan: { ...g.plan, befehle }, breite: b, hoehe: h, massstab: s, mitte: [r.minX + (f.x0 + b / 2) / s, r.maxY - (f.y0 + h / 2) / s] as Punkt };
   }));
-  return new Map(liste.map((e, i) => [e.schluessel, { bild: orte[i]!.bild, qx: orte[i]!.x, qy: orte[i]!.y, f: e.f }]));
+  return new Map(auftraege.map((e, i) => [e.schluessel, { bild: orte[i]!.bild, qx: orte[i]!.x, qy: orte[i]!.y, f: e.f }]));
 }
 
-/** Kopf mit geschlossenen Augen: gleiches Raster, gleicher Zuschnitt wie das Kopfteil `kt`. */
-function kopfZuBild(g: Gliederfigur, kt: Teilbild, zeichneEbene: (befehle: Befehl[], f: Fenster) => HTMLCanvasElement): HTMLCanvasElement {
-  const kopfZu = document.createElement('canvas');
-  kopfZu.width = kt.bild.width;
-  kopfZu.height = kt.bild.height;
-  const kf: Fenster = { x0: kt.x, y0: kt.y, x1: kt.x + kt.bild.width, y1: kt.y + kt.bild.height };
-  kopfZu.getContext('2d')!.drawImage(zeichneEbene(g.kopfZu, kf), 0, 0);
-  return kopfZu;
-}
-
-/**
- * Was nur die bewegte Figur braucht: Kopf mit geschlossenen Augen (gleiches Raster, gleicher Zuschnitt wie das Kopfteil)
- * und die Schichten des Kiefergelenks.
- */
-function* kopfBewegt(
-  g: Gliederfigur, kt: Teilbild, zeichneEbene: (befehle: Befehl[], f: Fenster) => HTMLCanvasElement, px: (p: Punkt) => [number, number], s: number,
-): Generator<void, { kopfZu: HTMLCanvasElement; kiefer: KieferBilder | null }, void> {
-  const kopfZu = kopfZuBild(g, kt, zeichneEbene);
-  const kf: Fenster = { x0: kt.x, y0: kt.y, x1: kt.x + kt.bild.width, y1: kt.y + kt.bild.height };
-
-  // Kiefergelenk: jede Schicht des Kopfes im selben Fenster
-  let kiefer: KieferBilder | null = null;
-  if (g.kiefer) {
-    const schichten = {} as Record<KopfSchicht, HTMLCanvasElement>;
-    for (const [name, befehle] of Object.entries(g.kiefer.schichten) as [KopfSchicht, Befehl[]][]) {
-      const c = document.createElement('canvas');
-      c.width = kt.bild.width;
-      c.height = kt.bild.height;
-      if (befehle.length > 0) c.getContext('2d')!.drawImage(zeichneEbene(befehle, kf), 0, 0);
-      schichten[name] = c;
-      yield;
-    }
-    const lokal = (p: Punkt): [number, number] => { const q = px(p); return [q[0] - kt.x, q[1] - kt.y]; };
-    const l = g.kiefer.lage;
-    kiefer = {
-      schichten, drehpunkt: lokal(l.drehpunkt), maullinie: l.maullinie.map(lokal), hinterkante: l.hinterkante.map(lokal),
-      falteBreite: falteBreite(l.maullinie) * s,
-    };
-  }
-
-  return { kopfZu, kiefer };
+/** Schichten des Kiefergelenks und seine Maße im Kopfteil `kt`; null ohne Kiefer. */
+function kieferBilder(
+  g: Gliederfigur, kt: Teilbild, schicht: (schluessel: string) => HTMLCanvasElement, px: (p: Punkt) => [number, number], s: number,
+): KieferBilder | null {
+  if (!g.kiefer) return null;
+  const schichten = {} as Record<KopfSchicht, HTMLCanvasElement>;
+  for (const name of Object.keys(g.kiefer.schichten) as KopfSchicht[]) schichten[name] = schicht(kieferSchluessel(name));
+  const lokal = (p: Punkt): [number, number] => { const q = px(p); return [q[0] - kt.x, q[1] - kt.y]; };
+  const l = g.kiefer.lage;
+  return {
+    schichten, drehpunkt: lokal(l.drehpunkt), maullinie: l.maullinie.map(lokal), hinterkante: l.hinterkante.map(lokal),
+    falteBreite: falteBreite(l.maullinie) * s,
+  };
 }
 
 /** Papierfigur mit dem gemeinsamen Renderer; lädt vorher die Teile des Drachen. */
@@ -369,13 +366,7 @@ export async function renderePapierfigur(aussehen: Aussehen | Gliederfigur, opti
 
 // ------------------------------------------------------------------ Zeichnen in 2D
 
-/** Schatten, den jedes Papierteil auf die Teile darunter wirft (Zielpixel des Kontexts). */
-export interface Papierschatten {
-  farbe: string;
-  weich: number;
-  dx: number;
-  dy: number;
-}
+export type { Papierschatten };
 /** Der gewählte leichte Schatten (ADR 0015), für ein Bild in CSS-Pixeln; bei höherer Pixeldichte mit `skaliert` anpassen. */
 export const SCHATTEN_LEICHT: Papierschatten = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 };
 export const SCHATTEN_DEUTLICH: Papierschatten = { farbe: 'rgba(50, 32, 10, 0.5)', weich: 9, dx: 3, dy: 5 };
@@ -485,7 +476,7 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, ganz: Papierfigur, l
     }
     const hautHier = hautAn.get(i);
     if (hautHier) hautHier();
-    else if (!kamm.has(i) && !ohneBild.has(i)) teilZeichnen(ctx, figur, i, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
+    else if (!kamm.has(i) && !ohneBild.has(i)) teilZeichnen(ctx, figur, i, V, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
     if (teil.klammer > 0 && (optionen.klammern || optionen.gelenke)) {
       const q = auf(mal(V, G), teil.gelenk);
       if (optionen.klammern) offen.push({ x: q[0], y: q[1], r: Math.max(1.6, teil.klammer * massstab) });
@@ -557,7 +548,7 @@ function hautStellen(
     for (const { teil, auftrag } of auftraege) stellen.set(teil, () => zeichneHautOhneSchatten(ctx, auftrag, loesung, V, figur.weltZuRaster));
     return stellen;
   }
-  const ebenen = hautebenenVorbereiten(ctx, figur, auftraege.map((a) => a.auftrag), loesung, V, figur.weltZuRaster);
+  const ebenen = hautebenenVorbereiten(ctx, figur, auftraege.map((a) => a.auftrag), loesung, V, figur.weltZuRaster, schatten);
   auftraege.forEach(({ teil }, k) => {
     const e = ebenen[k];
     stellen.set(teil, () => { if (e) hautebeneSetzen(ctx, e, schatten); });
@@ -565,24 +556,69 @@ function hautStellen(
   return stellen;
 }
 
+/** Platz eines Bildes auf einem gemeinsamen Blatt. */
+interface Blattplatz { sx: number; sy: number; b: number; h: number }
+/** Breite des Kammblatts (Pixel), solange kein Bild breiter ist, und Abstand der Bilder darauf. */
+const KAMMBLATT_BREITE = 512, KAMMBLATT_FUGE = 2;
+const kammblaetter = new WeakMap<Papierfigur, { bild: HTMLCanvasElement; plaetze: Map<number, Blattplatz> }>();
+
+/**
+ * Alle Bilder des Rückenkamms auf einem Blatt, einmal je Figur: Aus rund vierzig einzelnen Leinwänden je Drache und Bild
+ * gezeichnet, brachten sie Chrome auf einem Handy allein über sein Budget (ADR 0066).
+ */
+function kammblatt(figur: Papierfigur): { bild: HTMLCanvasElement; plaetze: Map<number, Blattplatz> } {
+  const alt = kammblaetter.get(figur);
+  if (alt) return alt;
+  const teile = figur.glieder.anhang.map(({ teil }) => ({ teil, bild: figur.bilder[teil]!.bild }));
+  const breite = Math.max(KAMMBLATT_BREITE, ...teile.map((t) => t.bild.width));
+  const plaetze = new Map<number, Blattplatz>();
+  let x = 0, y = 0, reihe = 0;
+  for (const { teil, bild } of teile) {
+    if (x + bild.width > breite) { x = 0; y += reihe + KAMMBLATT_FUGE; reihe = 0; }
+    plaetze.set(teil, { sx: x, sy: y, b: bild.width, h: bild.height });
+    x += bild.width + KAMMBLATT_FUGE;
+    reihe = Math.max(reihe, bild.height);
+  }
+  const blatt = leinwand(breite, Math.max(1, y + reihe)), ctx = blatt.getContext('2d');
+  if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
+  for (const { teil, bild } of teile) {
+    const p = plaetze.get(teil)!;
+    if (p.b > 0 && p.h > 0) ctx.drawImage(bild, p.sx, p.sy);
+  }
+  const neu = { bild: blatt, plaetze };
+  kammblaetter.set(figur, neu);
+  return neu;
+}
+
 /** Rückenkamm als Unterlage der Haut: je Teil sein Bild und die Abbildung Bildpixel → Welt in der Stellung. */
 function kammUnterlagen(figur: Papierfigur, loesung: Loesung): Unterlage[] {
+  if (figur.glieder.anhang.length === 0) return [];
+  const { bild, plaetze } = kammblatt(figur);
   return figur.glieder.anhang.map(({ teil }) => {
     const tb = figur.bilder[teil]!;
-    return { bild: tb.bild, M: mal(loesung.zeichnen[teil]!, mal(figur.rasterZuWelt, schiebe(tb.x, tb.y))) };
+    return { bild, ...plaetze.get(teil)!, M: mal(loesung.zeichnen[teil]!, mal(figur.rasterZuWelt, schiebe(tb.x, tb.y))) };
   });
 }
 
-/** Ein starres Teil mit der Abbildung `C` (Raster → Kontext) und seinem Schatten. */
+/** Ein starres Teil mit der Abbildung `C` (Raster → Kontext, `V`: Welt → Kontext) und seinem Schatten. */
 function teilZeichnen(
-  ctx: CanvasRenderingContext2D, figur: Papierfigur, i: number, C: Mat, loesung: Loesung, schatten: Papierschatten | null,
+  ctx: CanvasRenderingContext2D, figur: Papierfigur, i: number, V: Mat, C: Mat, loesung: Loesung, schatten: Papierschatten | null,
   ersatz: ZeichenOptionen['teilbild'],
 ): void {
   const g = figur.glieder, tb = figur.bilder[i]!;
   const augenZu = i === g.kopf && loesung.augenZu;
   const geoeffnet = i === g.kopf && loesung.kiefer > KIEFER_ZU ? kopfMitKiefer(figur, loesung.kiefer, augenZu) : null;
-  const quelle = ersatz?.(i, augenZu) ?? geoeffnet ?? { bild: augenZu ? figur.kopfZu : tb.bild, versatz: 0 };
+  const wechselnd = ersatz?.(i, augenZu) ?? geoeffnet;
+  const fest = augenZu ? figur.kopfZu : tb.bild;
+  const quelle = wechselnd ?? { bild: fest, versatz: 0 };
   ctx.save();
+  if (schatten && !wechselnd) {
+    const sk = zielAufloesung(ctx, mal(V, figur.rasterZuWelt));
+    ctx.transform(C[0], C[1], C[2], C[3], C[4], C[5]);
+    mitTeilschatten(ctx, fest, tb.x, tb.y, schatten, sk);
+    ctx.restore();
+    return;
+  }
   ctx.transform(C[0], C[1], C[2], C[3], C[4], C[5]);
   if (schatten) {
     ctx.shadowColor = schatten.farbe;
@@ -828,11 +864,20 @@ function gedeckt(s: Papierschatten, a: number): Papierschatten {
   return { ...s, farbe: `rgba(${m[1]}, ${Number(m[2]) * a})` };
 }
 
+/** Zwischenbild je Ziel: Beim Einblenden wird es in jedem Bild gebraucht, eine neue Leinwand je Bild wäre teuer. */
+const SCHATTEN_LEINWAND = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+
 /** Zeichnet die Figur ohne Schatten je Teil auf eine eigene Leinwand und setzt sie mit einem Schatten des ganzen Umrisses. */
 function mitGesamtschatten(ctx: CanvasRenderingContext2D, schatten: Papierschatten, zeichne: (z: CanvasRenderingContext2D) => void): void {
-  const ohne = leinwand(ctx.canvas.width, ctx.canvas.height);
+  const { width: b, height: h } = ctx.canvas;
+  let ohne = SCHATTEN_LEINWAND.get(ctx.canvas);
+  if (!ohne || ohne.width !== b || ohne.height !== h) {
+    ohne = leinwand(b, h);
+    SCHATTEN_LEINWAND.set(ctx.canvas, ohne);
+  }
   const z = ohne.getContext('2d');
   if (!z) throw new Error('2D-Kontext nicht verfügbar');
+  z.clearRect(0, 0, b, h);
   zeichne(z);
   ctx.save();
   ctx.shadowColor = schatten.farbe;

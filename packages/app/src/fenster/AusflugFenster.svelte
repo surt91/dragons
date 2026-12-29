@@ -126,7 +126,7 @@
   <Fenster
     art="pergament"
     breite="breit"
-    klasse={szenenbild ? 'szene' : ''}
+    klasse={szenenbild ? 'szene szene-am-rand' : ''}
     titel={szene ? szene.titel : `Ausflug mit ${kurzname(d)}`}
     untertitel={szene ? `${szene.name} · ${szene.ziel.name}${szene.ziel.reiten ? ' (im Flug)' : ''}` : `Reisekarte · noch ${anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig`}
     aufnahmen={szene?.aufnahmen}
@@ -226,7 +226,7 @@
     {#snippet fuss()}
       {#if szene}
         <span class="klein">Bis zu deiner Wahl steht die Zeit still.</span>
-        <button class="knopf leise" type="button" onclick={schliessen}>Später entscheiden</button>
+        <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Später entscheiden</button>
       {:else}
         <button class="knopf leise" type="button" onclick={schliessen}>Doch nicht</button>
       {/if}
@@ -336,5 +336,35 @@
   }
   .symbol {
     color: var(--see);
+  }
+
+  /* Smartphone quer (ADR 0066): Das Szenenbild steht ganz und ungeschnitten neben Kopf, Text und Fuß (`.fenster.szene-am-rand`) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .aufbau.mit-szene {
+      display: block;
+    }
+    .szenen-spalte {
+      position: absolute;
+      inset: 0 auto 0 0.2rem;
+      z-index: 3;
+      width: var(--szenenbild);
+      align-content: center;
+    }
+    /* Wer einem begegnet, steht oben im Bild: Dort ist Himmel oder Wand, der Drache steht unten */
+    .begegnung-portraet {
+      position: absolute;
+      top: 1.3rem;
+      left: 0.5rem;
+      padding: 0.2rem 0.5rem 0.2rem 0.2rem;
+      border-radius: var(--rund-klein);
+      background: var(--pergament);
+    }
+    .begegnung-portraet :global(.portraet) {
+      gap: 0.4rem;
+    }
+    .begegnung-portraet :global(.portraet-rahmen) {
+      width: 2.9rem;
+      height: 3.5rem;
+    }
   }
 </style>

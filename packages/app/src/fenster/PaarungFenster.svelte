@@ -116,7 +116,7 @@
   {#snippet fuss()}
     <Aktionsknopf art="gross" grund={!vorschau ? 'Kein Paar gewählt.' : vorschau.grund} onclick={verpaaren}><Piktogramm name="herz" /> Verpaaren</Aktionsknopf>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'deckkatalog', ...(mutterId ? { mutter: mutterId } : {}) })}><Piktogramm name="buch" /> Deckkatalog</button>
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

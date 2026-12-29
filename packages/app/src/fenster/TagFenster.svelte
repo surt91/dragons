@@ -97,7 +97,7 @@
     {:else if fortsetzung}
       <button class="knopf" type="button" onclick={weiter} data-folgeszene>Weiter</button>
     {:else}
-      <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+      <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
     {/if}
   {/snippet}
 </Fenster>

@@ -380,4 +380,37 @@
   .karte-tasten {
     margin: 0;
   }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .kartelesen {
+      --feld: clamp(2rem, calc((100dvh - 7.4rem) / 5.4), 3.4rem);
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--a3);
+      padding: 0.3rem;
+    }
+    /* Auch wer in den Hinweisen blättert, behält die Karte im Blick */
+    .karte-spalte {
+      position: sticky;
+      top: 0;
+    }
+    .karte-raster {
+      padding: 0.15rem;
+    }
+    .karte-zeile {
+      grid-template-columns: 1.2rem repeat(var(--spalten), var(--feld));
+    }
+    .karte-seite {
+      gap: 0.3rem;
+      line-height: 1.25;
+    }
+    /* Das gewählte Feld und was sich dort tun lässt zuerst, dann die Hinweise */
+    .karte-wahl,
+    .karte-seite .reihe {
+      order: -1;
+      margin: 0;
+    }
+    .karte-seite .reihe {
+      gap: 0.25rem;
+    }
+  }
 </style>

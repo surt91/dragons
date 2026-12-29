@@ -79,6 +79,12 @@ describe('Lesegrenze: Schrift auf der Bühne ist mindestens 12 CSS-Pixel hoch (A
     expect(setzeBeschriftung(tafel, 80, 40, mindestens).map((z) => z.text)).toEqual(['Herbst', '5/5']);
   });
 
+  it('bliebe nur ein Stummel, entfällt die Zeile, solange eine andere steht', () => {
+    const blatt = { flaeche: [0, 0, 1, 1], schrift: 'druck', zeilen: [{ text: 'Woche', gross: true, groesse: 1 }, { text: '17', gross: true, groesse: 2.6 }, { text: 'Jahr 1' }] } as const;
+    expect(setzeBeschriftung(blatt, 28, 60, mindestens).map((z) => z.text)).toEqual(['17']);
+    expect(setzeBeschriftung({ ...blatt, zeilen: [{ text: 'Woche', gross: true }] }, 28, 60, mindestens)[0]!.text).toMatch(/…$/);
+  });
+
   it('umbrochen: an Leerzeichen, sonst gekürzt', () => {
     expect(umbrochen('eins zwei drei', 9, 2)).toEqual(['eins zwei', 'drei']);
     expect(umbrochen('eins zwei drei', 9, 1)).toEqual(['eins zwe…']);

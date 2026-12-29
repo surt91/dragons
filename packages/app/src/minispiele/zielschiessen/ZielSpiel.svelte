@@ -11,7 +11,8 @@
     type ProbenMass, type SchiessGegner, besserAls, ergebnisText, platzUnter, schiessstand,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
-  import { bedientPerFinger, bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
+  import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
+  import { bedientPerFinger } from '../../lib/geraet.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
@@ -653,5 +654,24 @@
   }
   .cut-liste li.raus {
     opacity: 0.68;
+  }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .anzeigen {
+      flex-wrap: nowrap;
+    }
+    .sand {
+      width: 4rem;
+    }
+    .punkte {
+      min-width: 6rem;
+    }
+    .steuerung {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .laden {
+      height: 7rem;
+    }
   }
 </style>

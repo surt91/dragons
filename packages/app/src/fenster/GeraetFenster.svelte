@@ -175,7 +175,7 @@
     {#if !vorhanden}
       <Aktionsknopf grund={pruefeGeraetekauf(s, geraet)} onclick={() => spiel.tue((st) => kaufeGeraet(st, geraet), `${def.name} ist aufgestellt.`)}>Kaufen · {formatGold(geraetPreis(s, geraet))}</Aktionsknopf>
     {/if}
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 

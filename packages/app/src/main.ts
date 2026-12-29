@@ -4,6 +4,7 @@
 import './stil/grundlagen.css';
 import './stil/bausteine.css';
 import './stil/spiel.css';
+import './stil/telefon.css';
 import './stil/ladebildschirm.css';
 import { mount } from 'svelte';
 import App from './App.svelte';

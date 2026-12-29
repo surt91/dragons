@@ -30,6 +30,7 @@
 {#if tutorial.aktiv && oberflaeche.oben?.art !== 'menue' && !oberflaeche.buehneFuellt}
   <aside
     class="tutorial-karte"
+    class:ueber-fenster={ueberFenster}
     class:lesezeichen={ueberFenster && !ausgeklappt}
     data-tutorial={schritt?.id ?? 'fertig'}
     data-tutorial-schritt={tutorial.nummer}
@@ -142,5 +143,33 @@
     flex-wrap: wrap;
     gap: 0.4rem;
     margin-top: 0.1rem;
+  }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .tutorial-karte {
+      top: 0.4rem;
+      left: calc(var(--spalte-orte) + 0.4rem);
+      max-width: 17rem;
+      padding: 0.35rem 0.6rem;
+      gap: 0.2rem;
+    }
+    /* Vor dem Fenster, das bis an den linken Rand reicht */
+    .tutorial-karte.ueber-fenster {
+      position: fixed;
+      left: 0.4rem;
+      z-index: 35;
+    }
+    /* Das Lesezeichen liegt waagrecht im Fensterkopf links vom Schließkreuz (Platz dafür: telefon.css) */
+    .tutorial-karte.lesezeichen {
+      top: 0.2rem;
+      right: calc(var(--spalte-stand) + 3.4rem);
+      left: auto;
+      border: var(--rand);
+    }
+    .ausklappen {
+      padding: 0.3rem 0.5rem;
+      writing-mode: horizontal-tb;
+      transform: none;
+    }
   }
 </style>

@@ -128,7 +128,7 @@
       {:else}
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch', ziel: x.region })}><Piktogramm name="buch" /> Abenteuerbuch</button>
         <Aktionsknopf {grund} onclick={() => (frage = true)}><Piktogramm name="karte" /> Aufbrechen …</Aktionsknopf>
-        <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+        <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
       {/if}
     {/snippet}
   </Fenster>

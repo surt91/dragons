@@ -97,7 +97,7 @@
       {:else}
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: coachId })}>Gespräch</button>
         {#if anlage}<Aktionsknopf {grund} onclick={beginnen}>Lehrauftrag geben</Aktionsknopf>{/if}
-        <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+        <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
       {/if}
     {/snippet}
   </Fenster>

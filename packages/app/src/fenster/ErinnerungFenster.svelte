@@ -73,7 +73,7 @@
     </div>
     {#snippet fuss()}
       <Aktionsknopf art="leise" grund={pruefeAbnehmen(s, platz)} onclick={abnehmen}>Abnehmen</Aktionsknopf>
-      <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+      <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>
 {:else}
@@ -81,7 +81,7 @@
     <p>In diesem Rahmen hängt nichts.</p>
     {#snippet fuss()}
       <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'schubladenschrank', platz })}>Etwas aufhängen</button>
-      <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+      <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>
 {/if}

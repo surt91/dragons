@@ -211,12 +211,14 @@
         {#if zweispieler}
           <li class="nur-tasten"><strong>{drache}</strong>: <kbd>D</kbd> Vorstoß, <kbd>W</kbd> Odem, <kbd>A</kbd> Ausweichen, <kbd>S</kbd> Abwehr.</li>
           <li class="nur-finger">Jede Seite hat ihr eigenes Knopfkreuz: links {drache}, rechts {gegner.name}.</li>
+          <li class="nur-finger">Oder den Daumen in die eigene Bildhälfte legen und in Pfeilrichtung schieben.</li>
           <li class="nur-tasten"><strong>{gegner.name}</strong>: <kbd>←</kbd> Vorstoß, <kbd>↑</kbd> Odem, <kbd>→</kbd> Ausweichen, <kbd>↓</kbd> Abwehr.</li>
           <li>Gegen einen Vorstoß hilft Ausweichen, gegen Odem Abwehr.</li>
         {:else}
           <li><strong>Er duckt sich</strong> zum Vorstoß: Weich aus<span class="nur-tasten"> mit <kbd>←</kbd> oder <kbd>A</kbd></span>.</li>
           <li><strong>Er holt Luft</strong> für Odem: Wehr ab<span class="nur-tasten"> mit <kbd>↓</kbd> oder <kbd>S</kbd></span>.</li>
           <li><strong>Greif an</strong> mit <span class="nur-tasten"><kbd>→</kbd> oder <kbd>D</kbd> (Vorstoß), <kbd>↑</kbd> oder <kbd>W</kbd> (Odem)</span><span class="nur-finger">Vorstoß oder Odem</span>.</li>
+          <li class="nur-finger">Knöpfe antippen oder den Daumen ins Bild legen und in Pfeilrichtung schieben.</li>
         {/if}
         <li>Nach einem Konter ist der Angreifer kurz offen.</li>
         <li><strong>Finte</strong><Info von="kampfTaeuschung" />: Drück früh im eigenen Angriff <span class="nur-tasten">eine Abwehrtaste</span><span class="nur-finger">Abwehr oder Ausweichen</span>.</li>

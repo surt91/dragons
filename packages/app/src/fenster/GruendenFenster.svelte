@@ -344,4 +344,19 @@
     border-color: var(--rote-tinte);
     background: var(--wasch);
   }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .gruenden-urkunde {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--a3);
+      font-size: 0.93rem;
+    }
+    .gruenden-formular {
+      grid-template-columns: minmax(0, 1fr) 5rem;
+    }
+    .gruenden-urkunde :global(input[type='text']) {
+      min-width: 0;
+      width: 100%;
+    }
+  }
 </style>

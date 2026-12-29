@@ -19,6 +19,6 @@
   <p>{text}</p>
   {#snippet fuss()}
     {#if ziel}<button class="knopf" type="button" onclick={() => oberflaeche.betrete(ziel)}>{zielText ?? 'Hingehen'}</button>{/if}
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>

@@ -46,7 +46,7 @@
   const kurzStatus = $derived(oberflaeche.abweisung ?? oberflaeche.status);
   const status = $derived(kurzStatus ?? (weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : szene?.meldung ?? null));
   const anlass = $derived(status === null ? leistenAnlass(s) : null);
-  const SYMBOL = { fruehling: '❀', sommer: '☀', herbst: '❦', winter: '❄' } as const;
+  const SYMBOL = { fruehling: '❀', sommer: '☀\uFE0E', herbst: '❦', winter: '❄\uFE0E' } as const;
   const gold = (n: number) => Math.round(n).toLocaleString('de-DE');
   const tageText = $derived(`Besondere Tage: noch ${tage.uebrig}, bis Woche ${kalender(tage.letzteWoche).wocheImJahr}`);
   const rauten = $derived(Array.from({ length: tage.gesamt }, (_, i) => i));

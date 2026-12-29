@@ -243,7 +243,7 @@
       </div>
       <div>
         {#if album(s).length > 0}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'album' })}>Album ({album(s).length} von {ALBUM.plaetze})</button>{/if}
-        <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+        <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
       </div>
     </div>
   {/snippet}

@@ -81,7 +81,7 @@
       <span class="klein leise">{haus.freieNester} von {haus.nester} Nestern frei</span>
       <button class="knopf leise" type="button" onclick={schliessen}>Abbrechen</button>
       <Aktionsknopf {grund} onclick={tauschen}><Piktogramm name="haken" /> Eier tauschen</Aktionsknopf>
-    {:else}<button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>{/if}
+    {:else}<button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>{/if}
   {/snippet}
 </Fenster>
 

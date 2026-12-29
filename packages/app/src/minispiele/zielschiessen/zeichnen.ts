@@ -20,7 +20,7 @@ import { zeichneLaterne } from './laternen.ts';
 import { zeichneRanke } from './ranken.ts';
 import { AUFTAKT, brettZeichen } from './texte.ts';
 import { kulissenBild } from '../kulissenbild.ts';
-import { schriftImBild } from '../schrift.ts';
+import { lesbareGroesse, schriftImBild } from '../schrift.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 const TUSCHE = 'rgba(62, 40, 18, 0.9)';
@@ -804,7 +804,7 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
     ctx.restore();
     // Namensschild über dem Gegner rechts
     ctx.save();
-    ctx.font = schriftImBild('schild', 13);
+    ctx.font = schriftImBild('schild', lesbareGroesse(13));
     const tw = Math.min(180, ctx.measureText(b.duell.gegnerName).width + 20);
     ctx.fillStyle = 'rgba(251, 246, 234, 0.92)';
     ctx.strokeStyle = '#2a5ca8';

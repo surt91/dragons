@@ -558,4 +558,26 @@
     cursor: var(--zeiger-hand);
     font: inherit;
   }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .wertraster {
+      grid-template-columns: max-content minmax(2.5rem, 1fr) max-content;
+    }
+    .stammbaum {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: 0.25rem;
+    }
+    .knoten {
+      padding: 0.2rem;
+      font-size: 0.78rem;
+      hyphens: auto;
+      line-height: 1.2;
+    }
+    .tabelle {
+      font-size: 0.78rem;
+    }
+    .tabelle :is(th, td) {
+      padding-inline: 0.1rem;
+    }
+  }
 </style>

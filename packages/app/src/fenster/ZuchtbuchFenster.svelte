@@ -299,7 +299,7 @@
       {/if}
     </section>
   </div>
-  {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Zuklappen</button>{/snippet}
+  {#snippet fuss()}<button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Zuklappen</button>{/snippet}
 </Fenster>
 
 <style>
@@ -546,5 +546,22 @@
   }
   .wann {
     color: var(--tinte-leise);
+  }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .seiten {
+      column-gap: calc(2 * var(--steg));
+    }
+    .kopf {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+    .stammbaum {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 0.25rem;
+    }
+    .knoten {
+      padding: 0.3rem;
+      overflow-wrap: anywhere;
+    }
   }
 </style>

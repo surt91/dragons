@@ -110,7 +110,7 @@
     </div>
     <div>
       {#if imGestuet}<button class="knopf leise" type="button" data-abgeben onclick={() => (schritt = 'auswahl')}>Abgeben …</button>{/if}
-      <button class="knopf leise" type="button" onclick={() => oberflaeche.schliesseOberstes()}>Schließen</button>
+      <button class="knopf leise wie-kreuz" type="button" onclick={() => oberflaeche.schliesseOberstes()}>Schließen</button>
     </div>
   {:else if schritt === 'auswahl'}
     <div>

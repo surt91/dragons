@@ -276,11 +276,15 @@ function verteilt(t: Beschriftung, fb: number, fh: number): Beschriftung {
   return beschriftungGroesse(zwei, fb, fh) > beschriftungGroesse(t, fb, fh) ? zwei : t;
 }
 
+/** Bis zu so vielen Zeichen samt „…“ sagt eine gekürzte Zeile nichts mehr („Tra…“). */
+const STUMMEL = 4;
+
 /**
  * Setzt eine Beschriftung in eine Fläche `fb` × `fh` (Bühnenpixel): so groß wie möglich (`beschriftungGroesse`), aber
  * keine Zeile unter `mindestens`. Reicht der Platz dafür nicht, werden erst die größeren Zeilen kleiner, dann entfallen
- * Zeilen vom Ende her; eine zu lange Zeile wird umbrochen, solange die Höhe reicht, sonst gekürzt. Den vollen Text nennt
- * der Hinweistext des Hotspots. Nur `zierschrift` darf kleiner sein.
+ * Zeilen vom Ende her; eine zu lange Zeile wird umbrochen, solange die Höhe reicht, sonst gekürzt. Bliebe von ihr nur ein
+ * Stummel („Wo…“), entfällt sie, solange eine andere Zeile steht. Den vollen Text nennt der Hinweistext des Hotspots. Nur
+ * `zierschrift` darf kleiner sein.
  */
 export function setzeBeschriftung(beschriftung: Beschriftung, fb: number, fh: number, mindestens: number): GesetzteZeile[] {
   const t = verteilt(beschriftung, fb, fh);
@@ -294,12 +298,15 @@ export function setzeBeschriftung(beschriftung: Beschriftung, fb: number, fh: nu
   const ueber = summe - zeilen.length * mindestens;
   const anteil = summe > platz && ueber > 0 ? Math.max(0, (platz - zeilen.length * mindestens) / ueber) : 1;
   let frei = Math.max(0, platz - zeilen.length * mindestens - ueber * anteil);
-  return zeilen.flatMap((z) => {
+  const gesetzt = zeilen.map((z) => {
     const groesse = mindestens + (z.groesse - mindestens) * anteil;
     const teile = umbrochen(z.text, Math.floor(fb / (mass.zeichen * groesse)), 1 + Math.floor(frei / groesse));
     frei -= (teile.length - 1) * groesse;
-    return teile.map((text) => ({ text, gross: z.gross, groesse }));
+    const stummel = teile.some((text) => text.length <= STUMMEL && text.endsWith('…') && !z.text.endsWith('…'));
+    return { stummel, teile: teile.map((text) => ({ text, gross: z.gross, groesse })) };
   });
+  const lesbar = gesetzt.filter((z) => !z.stummel);
+  return (lesbar.length ? lesbar : gesetzt).flatMap((z) => z.teile);
 }
 
 /** Zeichenreihenfolge eines Objekts. */

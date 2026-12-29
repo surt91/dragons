@@ -121,7 +121,7 @@ test('Rennen: im Bild ziehen steuert, der Knopf hält den Sprint', async ({ page
   const hoehe = async () => Number(await spiel.getAttribute('data-hoehe'));
   const [x, oben, unten] = [k.x + k.width / 2, k.y + k.height * 0.2, k.y + k.height * 0.8];
   await ziehe(cdp, [x, unten], [x, oben], async () => {
-    await expect.poll(hoehe, { message: 'der Drache folgt dem Finger nach oben', timeout: s.ms(15_000) }).toBeLessThan(160);
+    await expect.poll(hoehe, { message: 'nach oben geschoben steigt der Drache', timeout: s.ms(15_000) }).toBeLessThan(160);
   });
   await ziehe(cdp, [x, oben], [x, unten], async () => {
     await expect.poll(hoehe, { message: 'und nach unten', timeout: s.ms(15_000) }).toBeGreaterThan(280);

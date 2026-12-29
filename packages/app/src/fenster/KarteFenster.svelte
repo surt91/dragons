@@ -173,7 +173,7 @@
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch{#if buchNeu > 0} <span class="abzeichen glut" data-neu>{buchNeu} neu</span>{/if}</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="stadttor" /> In die Stadt</button>
-    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 
@@ -298,6 +298,24 @@
   @media (hover: none) and (pointer: coarse) {
     button.ort {
       min-height: 2.5rem;
+    }
+  }
+  /* Smartphone quer: Karte links in voller Höhe, Auswahl und Legende daneben (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .wandkarte {
+      float: left;
+      width: min(68%, calc((100svh - 8.2rem) * 4 / 3));
+      margin-right: 0.9rem;
+      border-width: 4px;
+    }
+    .karten-aktion {
+      position: static;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .legende {
+      display: grid;
+      margin: 0;
     }
   }
 </style>

@@ -323,4 +323,37 @@
     text-align: right;
     font-variant-numeric: var(--schrift-ziffern);
   }
+
+  /* Smartphone quer (ADR 0066): beide Gründer nebeneinander; sie bleiben stehen, während rechts die Gene rollen */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .werkstatt {
+      grid-template-columns: minmax(0, min(17rem, 40%)) minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .werkstatt-links {
+      position: sticky;
+      top: 0;
+      gap: 0.3rem;
+    }
+    .werkstatt-paar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.2rem;
+    }
+    .werkstatt-bild {
+      padding-top: 1.3rem;
+    }
+    .werkstatt-bild :global(.drachenbild) {
+      width: 100%;
+    }
+    .werkstatt-geschlecht {
+      top: 0;
+      left: 0.3rem;
+    }
+    .werkstatt-kopf {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .werkstatt-name {
+      overflow-wrap: anywhere;
+    }
+  }
 </style>

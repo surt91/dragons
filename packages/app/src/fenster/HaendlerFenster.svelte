@@ -88,7 +88,7 @@
   {:else}
     {reiter satisfies never}
   {/if}
-  {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Auf Wiedersehen</button>{/snippet}
+  {#snippet fuss()}<button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Auf Wiedersehen</button>{/snippet}
 </Fenster>
 
 <style>

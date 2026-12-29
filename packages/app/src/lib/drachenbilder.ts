@@ -100,6 +100,9 @@ function drachenVorbereitet(a: Aussehen, vorrang: Vorrang, teilesatz: Teilesatz)
 /** Alle Aufträge an den gemeinsamen Renderer; Zeitscheiben von höchstens 12 ms. */
 const planer = new Zeitplaner<DrachenRenderer>({ kontext: standardRenderer, scheibeMs: 12 });
 
+/** Ob gerade Drachenbilder entstehen oder darauf warten. */
+export const drachenbilderInArbeit = (): boolean => planer.offen > 0;
+
 /**
  * Auftrag für einen Drachen: Sein Muster wird vorher im Worker gerechnet (der Auftrag bleibt kurz), seine Teile geladen.
  * Geht der Kontext unterwegs verloren, beginnt alles nach seiner Rückkehr von vorn.

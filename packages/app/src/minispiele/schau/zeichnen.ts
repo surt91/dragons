@@ -9,7 +9,7 @@ import { kulissenBild } from '../kulissenbild.ts';
 import {
   GREMIUM_X, HALTEN, HEBEN, RICHTER_X, type RichterBild, type Tafel, hochgehalten, papptafel, uebergang, zeichnePult, zeichneRichterfigur,
 } from '../richterpult.ts';
-import { schriftImBild } from '../schrift.ts';
+import { lesbareGroesse, schriftImBild } from '../schrift.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
@@ -606,7 +606,7 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.fillStyle = '#5b4936';
-  ctx.font = schriftImBild('schild', 12);
+  ctx.font = schriftImBild('schild', lesbareGroesse(12));
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.fillText('Takt', L.ziel - 32, mitteY);
@@ -718,7 +718,7 @@ function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild, vorn: b
       ctx.restore();
     }
     // Kompaktes Namensfähnchen über dem Finalgegner
-    ctx.font = schriftImBild('schild', 12);
+    ctx.font = schriftImBild('schild', lesbareGroesse(12));
     const tw = Math.min(130, ctx.measureText(g.name).width + 16);
     ctx.fillStyle = 'rgba(251, 246, 234, 0.9)';
     ctx.strokeStyle = 'rgba(74, 50, 28, 0.6)';

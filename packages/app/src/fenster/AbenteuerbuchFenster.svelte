@@ -259,7 +259,7 @@
   {/if}
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'karte' })}><Piktogramm name="karte" /> Wandkarte</button>
-    <button class="knopf leise" type="button" onclick={schliessen}>Zuklappen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Zuklappen</button>
   {/snippet}
 </Fenster>
 

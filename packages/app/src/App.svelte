@@ -20,6 +20,7 @@
   import Buehne from './buehne/Buehne.svelte';
   import Leiste from './buehne/Leiste.svelte';
   import FensterSchicht from './fenster/FensterSchicht.svelte';
+  import DrehHinweis from './lib/komponenten/DrehHinweis.svelte';
   import Meldungen from './lib/komponenten/Meldungen.svelte';
   import TabHinweis from './lib/komponenten/TabHinweis.svelte';
   import TutorialLeiste from './lib/komponenten/TutorialLeiste.svelte';
@@ -32,6 +33,7 @@
   import { ENTWICKLERHILFEN, entwicklerteile } from './lib/entwicklerhilfen.ts';
   import { spiel } from './lib/spiel.svelte.ts';
   import { einstellungen } from './lib/einstellungen.svelte.ts';
+  import { TELEFON_HOCHKANT, aufTelefon, bedientPerFinger } from './lib/geraet.ts';
   import { klang } from './lib/klang.ts';
   import { istTutorialZiel } from './lib/tutorial.ts';
   import { tutorial } from './lib/tutorial.svelte.ts';
@@ -60,9 +62,18 @@
   // (Panorama, Seitenreserve des Raumbilds); der Rest der Fläche trägt die gezeichnete Füllung (--buehnenfuellung).
   let flaecheB = $state(0);
   let flaecheH = $state(0);
+  /**
+   * Erst wenn die Fläche vermessen ist, kommt die Bühne: Mit einem vorläufigen Maßstab forderte sie alle Drachen zuerst
+   * in einer falschen Größe an, und auf Handys entstand jeder zweimal.
+   */
+  let vermessen = $state(false);
+  $effect(() => {
+    if (flaecheB > 0 && flaecheH > 0) vermessen = true;
+  });
   const passung = $derived(buehnePassen(flaecheB, flaecheH, weltBreite(szene?.breite ?? 1600, szene?.variante.seitenreserve)));
 
-  /** Darunter fehlt Platz: mit der Maus geprüft ab 1280 × 720, auf Tablets im Querformat ab 1024 × 680 (ADR 0064). */
+  /** Darunter fehlt Platz: mit der Maus geprüft ab 1280 × 720, auf Tablets im Querformat ab 1024 × 680 (ADR 0064). Smartphones im
+      Querformat haben einen eigenen Aufbau (ADR 0066). */
   const KLEINES_FENSTER = { breite: 1000, hoehe: 600 } as const;
 
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
@@ -82,8 +93,12 @@
       else if (spiel.gruendungAnbieten && !spiel.demo) oberflaeche.oeffne({ art: 'gruenden' });
       else if (spiel.einstieg && !spiel.demo) oberflaeche.oeffne({ art: 'einstieg' });
       if ('hotspots' in abfrage) oberflaeche.hotspotsZeigen = true;
-      if (!spiel.demo && (innerWidth < KLEINES_FENSTER.breite || innerHeight < KLEINES_FENSTER.hoehe)) {
-        spiel.melde('Dieses Fenster ist recht klein. Am besten spielt es sich ab etwa 1280 × 720.');
+      // Das Smartphone hat quer einen eigenen Aufbau und hochkant den DrehHinweis (ADR 0066)
+      if (!spiel.demo && !aufTelefon() && !matchMedia(TELEFON_HOCHKANT).matches && (innerWidth < KLEINES_FENSTER.breite || innerHeight < KLEINES_FENSTER.hoehe)) {
+        // Tablet hochkant (ADR 0064)
+        spiel.melde(bedientPerFinger() && innerWidth < innerHeight
+          ? 'Dreh das Gerät ins Querformat. Hochkant ist zu wenig Platz.'
+          : 'Dieses Fenster ist recht klein. Am besten spielt es sich ab etwa 1280 × 720.');
       }
     });
   });
@@ -187,18 +202,20 @@
         style:width="{passung.sicht}px"
         style:transform="translate({passung.links}px, {passung.oben}px) scale({passung.skala})"
       >
-        <Buehne
-          {szene}
-          parameter={route.parameter}
-          skala={passung.skala}
-          onaktion={(a) => oberflaeche.fuehreAus(a)}
-          editor={oberflaeche.editor}
-          oneditor={(v) => (editorVarianten = { ...editorVarianten, [v.id]: v })}
-          startBlick={abfrage['blick'] !== undefined ? Number(abfrage['blick']) || 0 : undefined}
-          sicht={passung.sicht}
-          ruht={oberflaeche.fenster.length > 0}
-          {tutorialZiel}
-        />
+        {#if vermessen}
+          <Buehne
+            {szene}
+            parameter={route.parameter}
+            skala={passung.skala}
+            onaktion={(a) => oberflaeche.fuehreAus(a)}
+            editor={oberflaeche.editor}
+            oneditor={(v) => (editorVarianten = { ...editorVarianten, [v.id]: v })}
+            startBlick={abfrage['blick'] !== undefined ? Number(abfrage['blick']) || 0 : undefined}
+            sicht={passung.sicht}
+            ruht={oberflaeche.fenster.length > 0}
+            {tutorialZiel}
+          />
+        {/if}
       </div>
       {#if !spiel.demo && !oberflaeche.editor}<TutorialLeiste />{/if}
       <FensterSchicht />
@@ -214,6 +231,7 @@
 {/if}
 
 <Meldungen />
+{#if raum}<DrehHinweis stand={spiel.stand} />{/if}
 {#if spiel.verdraengt}<TabHinweis />{/if}
 
 <style>

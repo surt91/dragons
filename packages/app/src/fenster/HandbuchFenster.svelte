@@ -82,7 +82,7 @@
       {/if}
     </section>
   </div>
-  {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Zuklappen</button>{/snippet}
+  {#snippet fuss()}<button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Zuklappen</button>{/snippet}
 </Fenster>
 
 <style>

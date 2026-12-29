@@ -132,7 +132,7 @@
   {/if}
   {#snippet fuss()}
     {#if jahr !== null}{@const j = jahr}<button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'jahreswertung', jahr: j })}><Piktogramm name="pokal" /> Jahreswertung</button>{/if}
-    <button class="knopf leise" type="button" onclick={schliessen}>Zuklappen</button>
+    <button class="knopf leise wie-kreuz" type="button" onclick={schliessen}>Zuklappen</button>
   {/snippet}
 </Fenster>
 

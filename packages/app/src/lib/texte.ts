@@ -71,7 +71,8 @@ export function alterText(wochen: number): string {
 }
 
 export const geschlechtText = (g: Drache['geschlecht']): string => (g === 'weiblich' ? 'Weibchen' : 'Männchen');
-export const geschlechtZeichen = (g: Drache['geschlecht']): string => (g === 'weiblich' ? '♀' : '♂');
+/** Hinter Zeichen, die auch Emojis sind, steht U+FE0E („als Text“): Safari malt sie sonst bunt. */
+export const geschlechtZeichen = (g: Drache['geschlecht']): string => (g === 'weiblich' ? '♀\uFE0E' : '♂\uFE0E');
 
 /** Größe relativ zum ausgewachsenen Tier (wie `aussehenVon` im Kern skaliert). */
 export function groessenFaktor(d: Drache, woche: number): number {

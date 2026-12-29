@@ -1,13 +1,16 @@
 <!--
   Laufendes Rennen: feste Simulationsschritte (`rennlauf` im Kern), Zeichnen per Canvas 2D,
-  Eingaben über Tastatur, Maus/Touch (Höhe ziehen) und Knöpfe.
+  Eingaben über Tastatur, Maus (Höhe ziehen), Steuerknüppel unter dem Finger und Knöpfe.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import { formatSekunden } from '../../lib/format.ts';
+  import { bedientPerFinger } from '../../lib/geraet.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
+  import SteuerknueppelBild from '../Steuerknueppel.svelte';
+  import { Steuerknueppel } from '../steuerknueppel.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { type Platzierung, RENNLAUF, type Rennklasse, SCHRITTMACHER, STRECKENHILFEN, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
@@ -93,6 +96,9 @@
   const tasten = { hoch: false, runter: false, sprint: false };
   let knopfSprint = false;
   let zeigerY: number | null = null;
+  /** Finger im Bild: Es zählt, wie weit er geschoben wird, nicht wo er liegt (ADR 0066). */
+  const knueppel = new Steuerknueppel('senkrecht');
+  const perFinger = bedientPerFinger();
   let fertigSeit: number | null = null;
   /** Bis zu welcher Spielzeit jeder Zustand angezeigt wird. */
   const zustandBis = { sprint: 0, windschatten: 0, thermik: 0, erschoepft: 0 };
@@ -104,7 +110,8 @@
 
   function eingabe(): rennlauf.RennEingabe {
     if (pilot) return pilot(z);
-    return { hoch: tasten.hoch, runter: tasten.runter, sprint: tasten.sprint || knopfSprint, zielY: zeigerY };
+    const hub = knueppel.ausschlag;
+    return { hoch: tasten.hoch, runter: tasten.runter, sprint: tasten.sprint || knopfSprint, zielY: hub === null ? zeigerY : rennlauf.hoehenziel(z, fahrwerte, hub) };
   }
 
   function bild(spielzeit: number): void {
@@ -274,10 +281,16 @@
     return ((e.clientY - r.top) / r.height) * (HOEHE / WELT_MASSSTAB);
   }
 
+  function zeigerWeg(e: PointerEvent): void {
+    if (e.pointerType === 'touch') knueppel.loslassen(e);
+    else zeigerY = null;
+  }
+
   /** Tasten lösen, wenn der Fokus das Spiel verlässt (sonst „klemmt“ z. B. der Sprint). */
   function loesen(): void {
     tasten.hoch = tasten.runter = tasten.sprint = false;
     knopfSprint = false;
+    knueppel.loslassen();
   }
 
   /**
@@ -328,15 +341,18 @@
   fuellend={BEDECKBAR}
   zeiger={{
     onpointerdown: (e) => {
+      if (e.pointerType === 'touch') return knueppel.aufsetzen(e);
       e.preventDefault();
       e.currentTarget.setPointerCapture(e.pointerId);
       zeigerY = weltY(e);
     },
     onpointermove: (e) => {
-      if (zeigerY !== null) zeigerY = weltY(e);
+      if (e.pointerType === 'touch') knueppel.bewegen(e);
+      else if (zeigerY !== null) zeigerY = weltY(e);
     },
-    onpointerup: () => (zeigerY = null),
-    onpointercancel: () => (zeigerY = null),
+    onpointerup: zeigerWeg,
+    onpointercancel: zeigerWeg,
+    onlostpointercapture: zeigerWeg,
   }}
   ontaste={taste}
   data-hoehe={Math.round(anzeige.hoehe)}
@@ -382,6 +398,7 @@
       {#if mitHilfen}{@render zustand('thermik', 'thermik', k.thermik)}{/if}
       {@render zustand('erschoepft', 'kreuz', 'Erschöpft')}
     </div>
+    <SteuerknueppelBild {knueppel} einladen={perFinger && !testmodus && anzeige.zeit <= 0} />
   {/snippet}
 
   {#snippet unten()}
@@ -396,7 +413,7 @@
         <Piktogramm name="blitz" /> {k.sprint} halten
       </button>
       <p class="klein leise tipp">
-        <span class="nur-tasten"><kbd>↑</kbd> <kbd>↓</kbd> steuern · <kbd>Leertaste</kbd> {k.sprint} · oder im Bild ziehen</span><span class="nur-finger">oder im Bild ziehen</span>
+        <span class="nur-tasten"><kbd>↑</kbd> <kbd>↓</kbd> steuern · <kbd>Leertaste</kbd> {k.sprint} · oder im Bild ziehen</span><span class="nur-finger">oder Daumen ins Bild legen und schieben</span>
       </p>
     </div>
   {/snippet}
@@ -571,5 +588,32 @@
   }
   .tipp {
     margin: 0;
+  }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .anzeigen,
+    .werte {
+      flex-wrap: nowrap;
+      gap: var(--a2);
+    }
+    .energiebalken {
+      width: 3.5rem;
+    }
+    .anzeigename {
+      font-size: 0;
+    }
+    .anzeigename :global(svg) {
+      font-size: 1rem;
+    }
+    .uhr {
+      min-width: 5.6rem;
+    }
+    .steuerung {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steuerung .knopf {
+      min-height: 4rem;
+    }
   }
 </style>

@@ -411,7 +411,7 @@
       <span class="kampf-knoepfe">
         {#if !zweispieler}
           <button class="knopf leise klein" type="button" onclick={spickzettelUmschalten} aria-expanded={spickzettel} data-spickzettel-knopf>
-            <Piktogramm name="buch" /> Spickzettel
+            <Piktogramm name="buch" /> <span class="nur-zeichen-am-telefon">Spickzettel</span>
           </button>
         {/if}
         {@render pause()}
@@ -875,5 +875,30 @@
   }
   :global([data-band='unten']) .kampf-bericht > div:last-child p {
     display: inline;
+  }
+  /* Smartphone quer (ADR 0066) */
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+    .eine-zeile {
+      flex-wrap: nowrap;
+    }
+    .eine-zeile .kampf-kraftleiste {
+      display: none;
+    }
+    /* fünf Kommandos untereinander ohne Bildlauf */
+    .spalte .kampf-kommandos {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.1rem;
+    }
+    .spalte .kampf-kommando:is(.knopf, .kampf-auge) {
+      min-height: 0;
+      height: calc((100dvh - 8.4rem) / 5);
+      border-width: 5px 8px;
+      border-image-width: 8px;
+      font-size: min(1rem, 4.8svh);
+      line-height: 1.05;
+    }
+    :global([data-band='unten']) .kampf-bericht {
+      min-height: 2.4rem;
+    }
   }
 </style>

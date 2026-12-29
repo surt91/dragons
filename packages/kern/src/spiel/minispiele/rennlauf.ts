@@ -353,6 +353,12 @@ export interface RennEingabe {
   zielY: number | null;
 }
 
+/** Wie schnell der Drache auf eine Zielhöhe einschwenkt: Steigrate je Einheit Abstand. */
+const HOEHENREGLER = 5;
+
+/** Zielhöhe, bei der er mit diesem Anteil seiner Steigrate sinkt (+1) oder steigt (−1): für stufenlose Steuerung. */
+export const hoehenziel = (z: RennZustand, fw: Fahrwerte, anteil: number): number => z.y + (anteil * fw.steig) / HOEHENREGLER;
+
 export const KEINE_EINGABE: RennEingabe = { hoch: false, runter: false, sprint: false, zielY: null };
 
 /**
@@ -416,7 +422,7 @@ export function schritt(z: RennZustand, e: RennEingabe, s: Strecke, fw: Fahrwert
   // Höhe
   const sollVy =
     e.zielY !== null
-      ? begrenze((e.zielY - z.y) * 5, -fw.steig, fw.steig)
+      ? begrenze((e.zielY - z.y) * HOEHENREGLER, -fw.steig, fw.steig)
       : ((e.runter ? 1 : 0) - (e.hoch ? 1 : 0)) * fw.steig;
   const maxDv = fw.beschl * dt;
   let vy = z.vy + begrenze(sollVy - z.vy, -maxDv, maxDv);

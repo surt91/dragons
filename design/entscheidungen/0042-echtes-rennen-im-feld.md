@@ -52,4 +52,5 @@ Feld.
   bzw. Gang entstehen je Gestalt einmal als Folge von Bildern, schon während die Anleitung zu sehen ist
   (`rennen/gegnerbilder.ts`). Der eigene Drache bleibt eine Papierfigur Bild für Bild. Gleitende Gegner halten die Flügel
   still und wiegen sich nur leicht; der weiche Übergang zwischen Schlag und Gleiten entfällt bei ihnen.
-- **Auflösung nach Bedarf:** Ruckelt das Rennen trotzdem, sinkt die Auflösung der Rennfläche (`minispiele/zeichendichte.ts`).
+- **Auflösung nach Bedarf:** Ruckelt das Rennen trotzdem, sinkt die Auflösung der Rennfläche (`minispiele/zeichendichte.ts`),
+  ebenso in Kampf, Schau und Zielschießen.

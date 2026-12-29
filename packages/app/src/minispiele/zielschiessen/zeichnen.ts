@@ -61,6 +61,8 @@ export interface ZielBild {
   bewegung: boolean;
   /** Gezielt wird mit dem Finger: Der Hinweis nennt den Knopf. */
   finger: boolean;
+  /** Das Personal führt, der Spieler schaut zu: Hinweise zur Bedienung entfallen. */
+  zuschauen: boolean;
   meldung: Meldung | null;
   /** Optionale gemalte 16:9-Kulisse (z. B. Ranken-Probe). */
   kulisseBild?: BildId | null;
@@ -548,9 +550,10 @@ function kreuz(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   ctx.restore();
 }
 
-/** Hinweis beim ruhigen Auftakt (erstes Ziel), als Zettel neben dem Fadenkreuz. */
+/** Hinweis beim ruhigen Auftakt (erstes Ziel), als Zettel neben dem Fadenkreuz; nur für den, der selbst schießt. */
 function auftakt(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   const z = b.zustand;
+  if (b.zuschauen) return;
   if (!schiessstand.istAuftakt(b.stand, z) || (z.phase !== 'zielen' && z.phase !== 'laden')) return;
   const text = z.phase === 'zielen' ? (b.finger ? AUFTAKT.zielenFinger : AUFTAKT.zielen) : z.vollSeit !== null ? AUFTAKT.voll : AUFTAKT.laden;
   const [x, y] = schiessstand.einschlag(b.stand, z);

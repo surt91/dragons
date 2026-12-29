@@ -108,11 +108,16 @@ export function brettZeichen(s: Pick<schiessstand.Schuss, 'wert'>): string {
   return String(s.wert);
 }
 
-/** Meldungen außerhalb eines Schusses. */
-export const MELDUNG = {
-  bereit: { titel: 'Bereit …', grund: null },
-  verpufft: { titel: 'Verpufft!', grund: 'Loslassen, neu laden – früher schießen.' },
-} as const;
+/** Meldung vor dem ersten Ziel. */
+export const BEREIT = { titel: 'Bereit …', grund: null } as const;
+
+/** Meldung und Ansage, wenn die Ladung verpufft. Wer dem Personal zuschaut, liest keinen Rat. */
+export function verpufftText(zuschauen: boolean): { meldung: { titel: string; grund: string | null }; ansage: string } {
+  return {
+    meldung: { titel: 'Verpufft!', grund: zuschauen ? null : 'Loslassen, neu laden – früher schießen.' },
+    ansage: `Die Ladung ist verpufft.${zuschauen ? '' : ' Loslassen und neu laden.'}`,
+  };
+}
 
 // ---------------------------------------------------------------- Proben „alle Ziele“ (ADR 0045)
 

@@ -25,7 +25,7 @@
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt, zielBenennung } from './kulisse.ts';
   import { type DuellBild, type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
-  import { MELDUNG, schussText, windText, zieleAusgang, zieleStehen } from './texte.ts';
+  import { BEREIT, schussText, verpufftText, windText, zieleAusgang, zieleStehen } from './texte.ts';
   import type { BildId } from '../../raeume/typen.ts';
 
   export interface ZielSpielGegner extends SchiessGegner {
@@ -146,8 +146,9 @@
   /** Ansage und Banner nach einem Ereignis (neuer Schuss, Verpuffen). */
   function melden(vorher: schiessstand.Zustand, spielzeit: number): void {
     if (z.verpufft > vorher.verpufft) {
-      banner = { meldung: MELDUNG.verpufft, bis: spielzeit + 1.6 };
-      ansage = 'Die Ladung ist verpufft. Loslassen und neu laden.';
+      const v = verpufftText(coach !== undefined);
+      banner = { meldung: v.meldung, bis: spielzeit + 1.6 };
+      ansage = v.ansage;
     }
     const neu = z.schuesse.length > vorher.schuesse.length ? z.schuesse.at(-1)! : null;
     // Ausgang erst beim Einschlag zeigen (der Feuerball fliegt noch), „Zeit um“ sofort
@@ -366,7 +367,7 @@
           }
           : null;
         zeichneZielschiessen(ctx, flaeche.massstab(canvas, zeit > 0 && !schleife.pausiert), {
-          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), finger, meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ausstattung, gestalt, duell,
+          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), finger, zuschauen: coach !== undefined, meldung: zeit < 0 ? BEREIT : (banner?.meldung ?? null), kulisseBild, ausstattung, gestalt, duell,
         });
       }
     }

@@ -8,7 +8,7 @@ import {
 const zielP = (pkt: number, ref: Pick<schiessstand.Bezugspunkte, 'ideal' | 'sauber'>): number => pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', { null: 0, ...ref }), pkt);
 const referenz = schiessstand.bezugspunkte;
 const werteAus = (_s: schiessstand.Stand, z: schiessstand.Zustand, ref: schiessstand.Bezugspunkte) => ({ p: zielP(schiessstand.punkte(z), ref) });
-import { fuehrungText, schussText, windText, zieleAuftrag, zieleAusgang, zieleStehen } from '../src/minispiele/zielschiessen/texte.ts';
+import { fuehrungText, schussText, verpufftText, windText, zieleAuftrag, zieleAusgang, zieleStehen } from '../src/minispiele/zielschiessen/texte.ts';
 
 const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odemKraft: w, odemReichweite: w, wendigkeit: w, ausdauer: w });
 
@@ -146,6 +146,10 @@ describe('Zielschießen: Texte', () => {
     expect(windText({ staerke: 0.7, richtung: -1, boeen: 0.2 })).toBe('stürmischer Wind von rechts');
     expect(fuehrungText(zielfuehrung(gleich(100))).map((x) => x.wert)).toEqual(['ruhig', 'rasch', 'weit']);
     expect(fuehrungText(zielfuehrung(gleich(0))).map((x) => x.wert)).toEqual(['unruhig', 'langsam', 'kurz']);
+  });
+  it('Verpufft: Rat nur für den, der selbst schießt', () => {
+    expect(verpufftText(false).meldung.grund).toContain('Loslassen');
+    expect(verpufftText(true)).toEqual({ meldung: { titel: 'Verpufft!', grund: null }, ansage: 'Die Ladung ist verpufft.' });
   });
   it('Proben „alle Ziele“ (ADR 0045): Auftrag, Stand und Ausgang; ein zu schwacher Treffer heißt so und zählt keine Punkte', () => {
     const a = { ...aufgabe('weite', 3, gleich(40)), aufstellung: 'stehend' as const, schuesse: 4, mindestRing: 6 };

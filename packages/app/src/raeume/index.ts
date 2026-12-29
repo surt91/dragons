@@ -41,6 +41,8 @@ export interface NavigationsEintrag {
   readonly raum: RaumId;
   readonly symbol: string;
   readonly taste: string;
+  /** Name in der schmalen Leiste des Smartphones, wenn der des Raums dort nicht passt. */
+  readonly kurz?: string;
   readonly sichtbar?: (stand: Spielstand) => boolean;
 }
 
@@ -51,7 +53,7 @@ export const NAVIGATION: readonly NavigationsEintrag[] = [
   { raum: 'labor', symbol: 'kolben', taste: '4', sichtbar: (s) => gebaeudeStufe(s, 'labor') > 0 },
   { raum: 'kontor', symbol: 'buch', taste: '5' },
   { raum: 'stadt', symbol: 'stadttor', taste: '6' },
-  { raum: 'trainingsplatz', symbol: 'zielscheibe', taste: '7', sichtbar: (s) => trainingsplatz(s).sichtbar },
+  { raum: 'trainingsplatz', symbol: 'zielscheibe', taste: '7', kurz: 'Training', sichtbar: (s) => trainingsplatz(s).sichtbar },
 ];
 
 /** Ob es den Raum in diesem Spielstand gibt (Räume ohne Eintrag in der Schnellnavigation gibt es immer). */

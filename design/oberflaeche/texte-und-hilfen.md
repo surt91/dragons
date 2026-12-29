@@ -110,7 +110,7 @@ Ein Wort je Sache. Die Spalte „Erklärung“ ist zugleich der Ausgangstext fü
 | Besonderer Tag | Ein einzelner Tag für einen Ausflug oder eine Kampftechnik. Du hast drei je Jahreszeit; ungenutzte verfallen. |
 | Festtag | Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch die Kampfliga. Du meldest bis zu drei Drachen an; der Ligakampf kommt dazu. |
 | Anmelden | Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei. Nicht „nennen“ (Spieltest 2, Nr. 17). |
-| Selbst führen | Einen Start je Festtag führst du selbst im Minispiel, den Ligakampf zusätzlich. Nur so stärkst du die Bindung. Die anderen führt dein Personal. |
+| Selbst führen | Bei jedem Start wählst du: Du führst deinen Drachen selbst im Minispiel, oder dein Personal führt ihn. Nur wenn du selbst führst, stärkt der Start die Bindung. |
 | Einschätzung | Sagt, was dein Drache erwarten kann: Favorit, Podestkandidat, Außenseiter oder chancenlos. Zahlen dazu zeigt der Messstand. |
 | Schau | Alle Arten und Mischlinge treten gemeinsam an. Reinrassige werden an ihrem Artstandard gemessen, Mischlinge am passendsten Standard. |
 | Liga | Dorf, Regional und Königlich. Höhere Ligen brauchen mehr Ruf und stärkere Drachen. |

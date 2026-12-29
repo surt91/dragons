@@ -85,16 +85,14 @@ So zahlt niemand blind Startgebühren für aussichtslose Starts. Die Einschätzu
 
 ## Selbst führen oder Personal
 
-Entschieden in [ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md); sie ersetzt „jeder Start ein Minispiel“ aus [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md). Der Leistungskorridor und seine Garantie gelten unverändert.
+Entschieden in [ADR 0068](../entscheidungen/0068-jeden-start-selbst-fuehren.md), aufbauend auf [ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md). Der Leistungskorridor aus [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) und seine Garantie gelten unverändert. Bei jedem Start wählt der Spieler:
 
 | Start | Ablauf |
 |---|---|
-| **selbst geführt** (höchstens einer je Festtag; dazu der Ligakampf, [ADR 0033](../entscheidungen/0033-kampfliga.md), vorläufig) | Der Spieler spielt das Minispiel oder nutzt den Assistenzmodus. Nur so ein Start stärkt die Bindung. Ein begonnener Lauf zählt; wer abbricht, hat aufgegeben ([ADR 0046](../entscheidungen/0046-kein-zweiter-versuch.md)). |
-| **alle weiteren gemeldeten Drachen** | Das Personal führt sie: der Coach der Disziplin, sonst der Stallbursche (automatische Auflösung). |
+| **selbst geführt** | Der Spieler spielt das Minispiel oder nutzt den Assistenzmodus. Nur so ein Start stärkt die Bindung. Ein begonnener Lauf zählt; wer abbricht, hat aufgegeben ([ADR 0046](../entscheidungen/0046-kein-zweiter-versuch.md)). |
+| **vom Personal geführt** | Der Coach der Disziplin führt, sonst der Stallbursche. Der Spieler kann zuschauen ([ADR 0067](../entscheidungen/0067-dem-coach-zuschauen.md)) oder gleich das Ergebnis ansehen. |
 
-- „Wen führe ich heute selbst?“ ist bei jedem Festtag eine kleine Entscheidung über Bindung und Ertrag.
-- Mit dem [Saisonkalender](#festtage-und-meisterschaft) bleiben etwa 8–10 Minispiele je Spieljahr. Jedes soll ein Höhepunkt sein, keine Fließbandarbeit. Mit dem Ligakampf zusätzlich werden es bis zu 15 (Nachtrag in ADR 0014, bewusste Folge des Wunsches des Auftraggebers vom 2026-11-17).
-- Falls Spieler, die die Minispiele lieben, im Spieltest zu wenige davon haben, kann eine Hausregel „alle Starts selbst führen“ in den Einstellungen folgen. Sie ist bewusst nicht der Standard.
+- Vorgeschlagen ist Selbstführen nur beim ersten Start des Festtags, danach das Personal. So bleibt es für alle, die nichts umstellen, bei wenigen Minispielen am Stück.
 
 ### Gegen Minispiel-Ermüdung
 
@@ -102,7 +100,7 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
 
 - **Stallbursche ab Spielbeginn**: Ein günstiger Einsteiger-Coach (Skill 0, Startwert `p̄ ≈ 0,40`) ist von Anfang an im Gestüt und kann alle Disziplinen automatisch auflösen. So gilt [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) weiter (automatisch nur mit Personal). Echte Coaches heben den Erwartungswert.
 - **Nennungslimit**: höchstens drei Starts je Festtag und Gestüt, je Drache ein Start. Das hält die Saison überschaubar und zwingt zur Auswahl der besten Drachen. Der Ligakampf belegt keine der drei Nennungen ([ADR 0033](../entscheidungen/0033-kampfliga.md), vorläufig).
-- **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` auf einen festen Wert setzen (`ASSISTENZ_P`), ohne Coach-Kosten. Er ersetzt das Minispiel des selbst geführten Starts und behält dessen Bindungszuwachs, damit niemand wegen einer Einschränkung schlechter gestellt ist. Weil er nur für diesen einen Start gilt, verdrängt er das Personal nicht. Er ist neutral fürs Balancing, weil er dem durchschnittlichen Spieler entspricht, und hilft bei Rhythmus- oder Feinmotorik-Hürden.
+- **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` auf einen festen Wert setzen (`ASSISTENZ_P`), ohne Coach-Kosten. Er ersetzt das Minispiel jedes selbst geführten Starts und behält dessen Bindungszuwachs, damit niemand wegen einer Einschränkung schlechter gestellt ist. Ein geübter Coach führt besser, der Stallbursche schlechter. Er ist neutral fürs Balancing, weil er dem durchschnittlichen Spieler entspricht, und hilft bei Rhythmus- oder Feinmotorik-Hürden.
 
 ### Coaches
 

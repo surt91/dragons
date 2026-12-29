@@ -26,6 +26,7 @@ Je Punkt: Verständlich? Texte gut? Zahlen (Kosten, Fristen, Belohnung) stimmig?
 - [x] **G10 Vorhaben der Jahreszeit** ([ADR 0062](entscheidungen/0062-vorhaben-der-jahreszeit.md)) → [Wahl im Frühling](http://localhost:5180/?demo=start#/stall?fenster=jahreszeit), [Winter mit Rückblick](http://localhost:5180/?demo=abenteuer#/stall?fenster=jahreszeit), [Bürste und Ball](http://localhost:5180/?demo=start#/box/D1): Fällt die Wahl schwer genug? Vermisst du Pflegen und Spielen? Ist „Zeit für die Jungen“ (statt „Kinderstube“) gut?
 - [x] **G11 Fotomodus und Album** ([ADR 0063](entscheidungen/0063-fotomodus-und-album.md)) → [Funkel fotografieren](http://localhost:5180/?demo=ausgebaut#/box/D3?fenster=foto:D3), Knopf „Foto“ im Steckbrief, „Fotoalbum“ im Menü: Macht das Ziehen am Drachen Spaß? Fehlt eine Pose oder ein Ort? Soll der Fotomodus frei von Spielregeln bleiben? Gefällt der Jubel mit tieferen Flügeln?
 - [ ] **G12 Dem Coach zuschauen** ([ADR 0067](entscheidungen/0067-dem-coach-zuschauen.md)) → [Ligakampf](http://localhost:5180/?demo=kampf#/stadt?fenster=anschlagbrett), [Turnier](http://localhost:5180/?demo=turnier#/stadt?fenster=anschlagbrett): je „Personal führt“, dann „Beim Kampf zuschauen“. Ist klar, dass Bruno führt? Stimmt das Tempo?
+- [ ] **G13 Jeden Start selbst führen** ([ADR 0068](entscheidungen/0068-jeden-start-selbst-fuehren.md)) → [Festtag](http://localhost:5180/?demo=kampf#/stadt?fenster=anschlagbrett): mehrere Drachen anmelden und selbst führen. Passt es, dass ab dem zweiten Start das Personal vorgeschlagen ist?
 
 ---
 

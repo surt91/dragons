@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { REFERENZ_AUSSEHEN, type ArtId } from '@drachen/kern';
+import { REFERENZ_AUSSEHEN, SCHAU_TEILE, type ArtId } from '@drachen/kern';
 import {
   type Moment,
   type Richter,
@@ -328,6 +328,22 @@ describe('Ringvorführung – Gang der Papierfigur', () => {
         }
       },
     ), { numRuns: 60 });
+  });
+
+  it('gesteckte Wertungstafeln: jede Zahl passt ins Bild, am Rechner in eine Reihe, ohne Überdeckung', async () => {
+    const { BREITE, gesteckteReihe } = await import('../src/minispiele/schau/zeichnen.ts');
+    for (const telefon of [false, true]) for (const gremium of [false, true]) for (let n = 1; n <= SCHAU_TEILE.length; n++) {
+      const r = gesteckteReihe(n, gremium, telefon);
+      expect(r.plaetze).toHaveLength(n);
+      if (!telefon) expect(new Set(r.plaetze.map((p) => p.unten)).size).toBe(1);
+      r.plaetze.forEach((p, i) => {
+        // oben liegt am Smartphone die Kopfzeile auf dem Bild; einzeln bleibt die Tafel in der Hand des Richters frei
+        expect(p.unten - r.pflock - r.hoehe).toBeGreaterThan(telefon ? 60 : 0);
+        expect(p.x - r.breite / 2).toBeGreaterThan(0);
+        expect(p.x + r.breite / 2).toBeLessThan(gremium ? BREITE : telefon ? 346 : 440);
+        for (const q of r.plaetze.slice(0, i)) expect(Math.abs(p.x - q.x) >= r.breite || Math.abs(p.unten - q.unten) >= r.hoehe).toBe(true);
+      });
+    }
   });
 
   it('der Drache läuft in seiner Bahn hin und her und dreht nur an den Enden um', async () => {

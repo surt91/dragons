@@ -229,22 +229,23 @@ function zeichneRichter(ctx: CanvasRenderingContext2D, b: SchauBild): void {
 const SUMME = { breite: 132, hoehe: 90 };
 /** Einzeltafel je Richter im Gremium. */
 const EINZEL = { breite: 102, hoehe: 74 };
-/** Bewertete Teile steckt er links vor dem Pult in einer Reihe in den Boden. */
-const REIHE = { von: 72, abstand: 60, unten: 196, breite: 56, hoehe: 40, pflock: 16, jeZeile: 4 };
+/** Bewertete Teile steckt er links vor dem Pult in einer Reihe in den Boden (`von`: Mitte der ersten Tafel). */
+const REIHE = { von: 72, abstand: 60, unten: 196, breite: 56, hoehe: 40, pflock: 16 };
 /** Auf dem Smartphone so groß, dass der Titel zu lesen ist; links vor dem Pult stehen sie dann in zwei Zeilen. */
-const REIHE_TELEFON = { ...REIHE, von: 90, abstand: 128, unten: 238, breite: 120, hoehe: 66, jeZeile: 2 };
+const REIHE_TELEFON = { ...REIHE, von: 64, abstand: 108, unten: 238, breite: 104, hoehe: 62 };
 /** Das Pult des Gremiums reicht fast über die ganze Breite: Dort steckt die Reihe mittig vor dem Pult, nicht dahinter. */
-const REIHE_GREMIUM = { unten: 274, jeZeile: 4 };
+const REIHE_GREMIUM = { unten: 274 };
 
-function reiheFuer(gremium: boolean, n: number): typeof REIHE {
-  const reihe = aufTelefon() ? REIHE_TELEFON : REIHE;
-  return gremium ? { ...reihe, ...REIHE_GREMIUM, von: BREITE / 2 - ((n - 1) * reihe.abstand) / 2 } : reihe;
-}
-
-/** Mitte (`x`) und Fuß (`unten`) der Tafel `i` von `n` in der Reihe; die letzte Zeile steht vorn. */
-function platzInReihe(r: typeof REIHE, i: number, n: number): { x: number; unten: number } {
-  const zeile = Math.floor(i / r.jeZeile), zeilen = Math.ceil(n / r.jeZeile);
-  return { x: r.von + (i % r.jeZeile) * r.abstand, unten: r.unten - (zeilen - 1 - zeile) * (r.hoehe + r.pflock) };
+/** Maße der gesteckten Tafeln und je Tafel Mitte (`x`) und Fuß (`unten`); die letzte Zeile steht vorn. */
+export function gesteckteReihe(n: number, gremium: boolean, telefon: boolean): typeof REIHE & { readonly plaetze: readonly { x: number; unten: number }[] } {
+  const grund = telefon ? REIHE_TELEFON : REIHE;
+  const reihe = gremium ? { ...grund, ...REIHE_GREMIUM, von: BREITE / 2 - ((n - 1) * grund.abstand) / 2 } : grund;
+  const jeZeile = telefon && !gremium ? Math.ceil(n / 2) : n;
+  const plaetze = Array.from({ length: n }, (_, i) => {
+    const zeilenDavor = Math.ceil(n / jeZeile) - 1 - Math.floor(i / jeZeile);
+    return { x: reihe.von + (i % jeZeile) * reihe.abstand, unten: reihe.unten - zeilenDavor * (reihe.hoehe + reihe.pflock) };
+  });
+  return { ...reihe, plaetze };
 }
 
 /** Eine Tafel mit Titel und Punkten. */
@@ -274,7 +275,7 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
   const { programm, zeit, bewegung, erscheinung } = b;
   const e = programm.erscheinung;
   const n = Math.min(e.teile, erscheinung.teile.length);
-  const reihe = reiheFuer(programm.gremium.length > 1, n);
+  const reihe = gesteckteReihe(n, programm.gremium.length > 1, aufTelefon());
   const gehalten: Schild[] = [];
   const gesteckt: Schild[] = [];
 
@@ -296,7 +297,7 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
       }
       // Vom Halten in die Reihe: Lage und Größe gleiten hinüber
       const u = uebergang(zeit, fertig, bewegung);
-      const ziel = platzInReihe(reihe, i, n);
+      const ziel = reihe.plaetze[i]!;
       const zielY = ziel.unten - reihe.pflock - reihe.hoehe / 2;
       const mix = (a: number, z: number) => a + (z - a) * u;
       gesteckt.push({

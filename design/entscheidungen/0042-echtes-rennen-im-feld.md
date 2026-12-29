@@ -30,7 +30,7 @@ Feld.
    Personal und Assistenzmodus nutzen wie bisher die Bezugsläufe (ebenfalls ohne Windschatten).
 4. **Darstellung (App):** Alle Starter fliegen bzw. laufen gleichzeitig als animierte Papierfiguren (Rivalen-Aushängeschilder
    mit ihrem echten Aussehen, übrige Starter im Referenzaussehen ihrer Art), gestaffelt in mehreren Tiefenebenen hinter
-   und vor dem eigenen Drachen mit kompaktem Namensfähnchen. Die Streckenleiste zeigt die Live-Positionen und den
+   und vor dem eigenen Drachen (ohne Namensfähnchen, siehe Nachtrag). Die Streckenleiste zeigt die Live-Positionen und den
    aktuellen Platz statt der Podest-Marken.
 5. **Eigener Rennpokal je Liga (Auftraggeber 2026-12-03):** Neue Trophäen-Art `'rennpokal'` in `TROPHAEEN_ARTEN`
    (`grossAb: 'regional'`, analog `turnierpokal`). Ein Sieg im Feldrennen der Rennmeisterschaft bringt den Rennpokal
@@ -44,3 +44,12 @@ Feld.
   zwischen Animation und Rangliste.
 - Im Feldrennen werden bis zu acht animierte Papierfiguren gleichzeitig auf dem Canvas gezeichnet (Leistung bei
   1280×720 und in Firefox im Prüflauf kontrollieren).
+
+## Nachtrag 2026-12-29: Gegner als Bilderfolge, ohne Namensfähnchen
+
+- **Keine Namensfähnchen (Auftraggeber 2026-12-29):** Fliegt das Feld dicht beieinander, lagen sie unlesbar übereinander.
+- **Gegner als Bilderfolge:** Acht Papierfiguren, die in jedem Bild neu entstehen, schafft ein Smartphone nicht. Flügelschlag
+  bzw. Gang entstehen je Gestalt einmal als Folge von Bildern, schon während die Anleitung zu sehen ist
+  (`rennen/gegnerbilder.ts`). Der eigene Drache bleibt eine Papierfigur Bild für Bild. Gleitende Gegner halten die Flügel
+  still und wiegen sich nur leicht; der weiche Übergang zwischen Schlag und Gleiten entfällt bei ihnen.
+- **Auflösung nach Bedarf:** Ruckelt das Rennen trotzdem, sinkt die Auflösung der Rennfläche (`minispiele/zeichendichte.ts`).

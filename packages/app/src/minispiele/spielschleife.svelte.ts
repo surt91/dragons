@@ -105,12 +105,14 @@ export class Spielschleife {
   };
 }
 
+/** Pixeldichte, mit der Spielflächen gezeichnet werden: die des Geräts, höchstens 2. */
+export const spielflaechenDichte = (): number => Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
+
 /**
  * Passt die Pixelgröße eines Canvas an seine angezeigte Größe an und liefert den Maßstab
  * von logischen Koordinaten auf Pixel.
  */
-export function canvasAnpassen(canvas: HTMLCanvasElement, logischeBreite: number): number {
-  const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
+export function canvasAnpassen(canvas: HTMLCanvasElement, logischeBreite: number, dichte = spielflaechenDichte()): number {
   const breite = Math.max(1, Math.round(canvas.clientWidth * dichte));
   const hoehe = Math.max(1, Math.round(canvas.clientHeight * dichte));
   if (canvas.width !== breite || canvas.height !== hoehe) {

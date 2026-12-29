@@ -12,7 +12,8 @@
   import Spielbuehne from '../Spielbuehne.svelte';
   import SteuerknueppelBild from '../Steuerknueppel.svelte';
   import { Steuerknueppel } from '../steuerknueppel.svelte.ts';
-  import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
+  import { Spielschleife, canvasAnpassen, spielflaechenDichte } from '../spielschleife.svelte.ts';
+  import { Zeichendichte } from '../zeichendichte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { type Platzierung, RENNLAUF, type Rennklasse, SCHRITTMACHER, STRECKENHILFEN, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
   import { BREITE, type FeldgegnerBild, HOEHE, KMH_JE_PX, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
@@ -20,6 +21,7 @@
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
   import type { BildId } from '../../raeume/typen.ts';
   import type { EbenenSatz } from './ebenen.ts';
+  import type { Gegnerbilder } from './gegnerbilder.ts';
 
   export interface FeldGegnerStart {
     readonly name: string;
@@ -38,6 +40,8 @@
     feld: readonly Platzierung[];
     /** Im Feldrennen (C8): alle Gegner mit Fahrwerten, Führung, Seed und Sprite für den Live-Flug. */
     gegnerFeld?: readonly FeldGegnerStart[];
+    /** Bilderfolgen der Gegner, vor dem Start begonnen. */
+    gegnerbilder: Gegnerbilder;
     sprite: Sprite | null;
     rivale: Sprite | null;
     seed: number;
@@ -52,7 +56,7 @@
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { strecke, fahrwerte, feld, gegnerFeld = [], sprite, rivale, seed, rennklasse, ebenen, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
+  let { strecke, fahrwerte, feld, gegnerFeld = [], gegnerbilder, sprite, rivale, seed, rennklasse, ebenen, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(RENN_KULISSE[rennklasse]);
   /** Ohne Schrittmacher (Renn-Proben, Feldrennen) gibt es keinen Windschatten, also auch keine Anzeige dafür. */
   const mitSchrittmacher = $derived(SCHRITTMACHER[strecke.schrittmacher].windschatten);
@@ -106,6 +110,7 @@
   // Flügelschlag (nur Darstellung): Phase je Drache, mit der Bildzeit weitergeführt
   let flugEigen: FlugAnimation = FLUG_START;
   let flugRivale: FlugAnimation = { phase: 0.5, gleiten: false };
+  const zeichendichte = new Zeichendichte(spielflaechenDichte());
   let letzteSpielzeit: number | null = null;
   const schleife = new Spielschleife(bild, { vorlauf: COUNTDOWN, haltBei: untrack(() => haltBei) });
 
@@ -161,7 +166,7 @@
         ? schlagTakt({ vy: g.zustand.vy, sprintet: g.zustand.sprintet, erschoepft: g.zustand.erschoepft, thermik: g.zustand.thermik, windschatten: false }, g.fahrwerte)
         : { frequenz: 1.6, gleiten: false };
       g.flug = flugSchritt(g.flug, takt, dt, g.sprite?.figur?.gleitet === true);
-      return { name: g.name, zustand: g.zustand, sprite: g.sprite, flug: g.flug, tiefe: g.tiefe };
+      return { zustand: g.zustand, sprite: g.sprite, flug: g.flug, tiefe: g.tiefe };
     });
 
     // Live-Platzierung im Feldrennen (C8)
@@ -210,7 +215,8 @@
     if (canvas) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        zeichneRennen(ctx, canvasAnpassen(canvas, BREITE), {
+        zeichendichte.bild(performance.now(), imRennen && gegnerbilder.fertig);
+        zeichneRennen(ctx, canvasAnpassen(canvas, BREITE, zeichendichte.dichte), {
           zeit: rennzeit,
           zustand: z,
           strecke,
@@ -223,6 +229,7 @@
           banner: z.fertig ? `Ziel! ${ergebnisText('rennen', rennlauf.rennzeit(z))}` : null,
           flug: { eigen: flugEigen, rivale: flugRivale },
           ...(feldgegner.length > 0 ? { feldgegner } : {}),
+          gegnerbilder,
         });
       }
     }

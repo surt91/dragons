@@ -17,12 +17,15 @@
   import Info from '../lib/komponenten/Info.svelte';
   import { GANGDAUER, flugZyklus, mische, weich } from '@drachen/darstellung';
   import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
+  import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
   import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
   import { type MinispielProps, type ProbenZiel, assistenzErgebnis, wert } from './typen.ts';
   import { PROBEN_ANSICHT, rennHintergrund } from './proben.ts';
   import { attributName } from '../lib/texte.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
-  import { DRACHE_ANZEIGE, type Sprite, ladeRennbilder } from './rennen/zeichnen.ts';
+  import { DRACHE_ANZEIGE, type Sprite, gegnerbilderVorab, ladeRennbilder } from './rennen/zeichnen.ts';
+  import { Gegnerbilder } from './rennen/gegnerbilder.ts';
+  import { spielflaechenDichte } from './spielschleife.svelte.ts';
   import { RENN_KULISSE, type RennHindernis } from './rennen/kulisse.ts';
   import type { InfoSchluessel } from '../lib/katalog.ts';
 
@@ -90,10 +93,16 @@
   const GANG = { passend: { breite: 300, hoehe: 180 }, anzeige: DRACHE_ANZEIGE, teilesatz: 'lebend' } as const;
   /** Übergang zwischen Schlag und Gleiten (Sekunden). */
   const BLENDE = 0.3;
+  /**
+   * Bilder je Flügelschlag bzw. Gangzyklus der Gegner im Feldrennen: bei Reisetempo knapp 30 bzw. gut 20 je Sekunde.
+   * Die Gangfolge ist doppelt so lang (s. u.) und soll trotzdem früh im Rennen fertig sein.
+   */
+  const BILDER_JE_ZYKLUS = { flug: 16, gang: 12 } as const;
   let sprite = $state<Sprite | null>(null);
   let rivale = $state<Sprite | null>(null);
   let feldStarts = $state<FeldGegnerStart[]>([]);
   let geladen = $state(false);
+  const gegnerbilder = new Gegnerbilder();
 
   /**
    * Papierfigur als Sprite: Die Flugphase des Rennens treibt den Flügelschlag (eine Phase = ein Schlag bzw. ohne Flügel
@@ -125,6 +134,11 @@
           const p = u >= 0 && u < 1 ? mische(inBewegung(!gleitet), inBewegung(gleitet), weich(u)) : inBewegung(gleitet);
           sf.zeichne(ctx, p);
         },
+        folge: {
+          gestalt: sf, zyklen: 1, bilderJeZyklus: BILDER_JE_ZYKLUS.flug,
+          male: (ctx, n) => sf.zeichne(ctx, sf.stellung('fliegen', n * zyklus)),
+          maleGleiten: fluegel ? (ctx) => sf.zeichne(ctx, sf.stellung('gleiten', 0)) : null,
+        },
       },
     };
   }
@@ -145,6 +159,12 @@
         zeichne(ctx, flug) {
           uhr = flugUhrStellen(uhr, flug.phase);
           sf.zeichne(ctx, sf.stellung('gehen', flugZeit(uhr, GANGDAUER)));
+        },
+        // Der Leib schlängelt halb so schnell, wie die Beine gehen: erst nach zwei Zyklen schließt sich die Folge
+        folge: {
+          gestalt: sf, zyklen: 2, bilderJeZyklus: BILDER_JE_ZYKLUS.gang,
+          male: (ctx, n) => sf.zeichne(ctx, sf.stellung('gehen', n * GANGDAUER)),
+          maleGleiten: null,
         },
       },
     };
@@ -176,9 +196,11 @@
         sprite: alleGegner[i]?.status === 'fulfilled' ? alleGegner[i].value : null,
       }));
       geladen = true;
+      if (!bewegungReduziert()) gegnerbilderVorab(gegnerbilder, feldStarts.map((g) => g.sprite), spielflaechenDichte());
     });
     return () => {
       aktuell = false;
+      gegnerbilder.leeren();
     };
   });
 
@@ -205,7 +227,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <RennSpiel {strecke} {fahrwerte} {feld} gegnerFeld={feldStarts} {sprite} {rivale} {seed} {rennklasse} ebenen={hintergrund.ebenen} kulisseBild={hintergrund.bild} {testmodus} {haltBei} onfertig={beenden} />
+    <RennSpiel {strecke} {fahrwerte} {feld} gegnerFeld={feldStarts} {gegnerbilder} {sprite} {rivale} {seed} {rennklasse} ebenen={hintergrund.ebenen} kulisseBild={hintergrund.bild} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

@@ -10,7 +10,7 @@ Stand: 2026-12-29. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Hier weitermachen
 
-1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: G5 Besuch, G8 Spieltest Spätspiel) aufnehmen und umsetzen.
+1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: G8 Spieltest Spätspiel) aufnehmen und umsetzen.
 2. **Offene Bilder** (Pflicht vor 1.0, [Roadmap](roadmap.md)): [Liste mit Prompts](grafik/bilder-offen.md), noch 10 Bilder (Winterfassungen der Ausflüge), über Nano Banana (Kontingent laut Dienst ab 2026-12-31, etwa 14:35 Uhr) oder von Hand durch den Auftraggeber.
 3. **Abschluss:** Offen nach den Punkten oben: Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
 
@@ -19,7 +19,6 @@ Stand: 2026-12-29. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 - **Gerätetest im Querformat:** Räume, Rennen (volles Feld, auch Firefox), Zielschießen und Echtzeit-Kampf auf einem echten Tablet ([Beobachtungen](beobachtungen/oberflaeche-und-texte.md#tablet)), Safari und ein ganzer Spieltag auf dem [Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone).
 - **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (die vorgezogenen Features, Block G; der frühere Spieltest ist abgenommen).
 - **Schau ansehen** (2026-12-29): Drachen laufen in fester Ebene.
-- **13 neue Briefstimmen anhören** (2026-12-28): Lieferaufträge und Deckanfragen, nach Messwerten gewählt.
 - **Neue Sprüche anhören** (2026-12-28): je Figur der vierte und fünfte Satz in [`sprueche.ts`](../packages/app/src/lib/sprueche.ts); bisher nur gemessen, nicht gehört.
 - **Zwei Wege zu Odila** (2026-12-28, [ADR 0065](entscheidungen/0065-erzaehlwissen-und-graph.md)): Texte und Aufnahmen der neuen Szenen abnehmen, dazu die Grenze „frühere Jahreszeit“ ([ADR 0032](entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), letzter Nachtrag).
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).

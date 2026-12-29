@@ -1,6 +1,6 @@
 /**
  * Besuch auf dem Gestüt (ADR 0054): wie oft jemand kommt, wer kommt, was er sehen möchte und was daraus folgt. Die
- * Regeln stehen in `besuch.ts`. Alle Zahlen und Texte sind vorläufig und vom Auftraggeber abzunehmen.
+ * Regeln stehen in `besuch.ts`. Zahlen und Texte sind abgenommen (2026-12-29).
  */
 import type { AussehensWunsch, Lebensphase } from '../typen.ts';
 import type { SpielArt } from './arten.ts';

@@ -1,6 +1,6 @@
 # 0054 – Besuch auf dem Gestüt: Gäste wollen einen bestimmten Drachen sehen
 
-- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); die Einzelheiten sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24, ursprünglich nach 1.0, am 2026-12-27 vorgezogen); Einzelheiten abgenommen am 2026-12-29
 - Datum: 2026-12-24
 - Betrifft: [Drachenleben](../systeme/drachenleben.md), [Wirtschaft](../systeme/wirtschaft-und-progression.md); ergänzt 0027 (Rivalen mit Gesichtern), 0030 (Pinnwand) und 0049 (Verhältnis)
 
@@ -15,7 +15,7 @@ Vom Auftraggeber (2026-12-24, Ideen-Pool):
 1. **Ab und zu besucht jemand das Gestüt und möchte einen bestimmten Drachen sehen.** Es kommen Rivalen, darunter die Gräfin, oder Kinder aus dem Dorf.
 2. **Es ist ein warmer Moment, kein Auftrag.** Er stärkt Bindung oder Verhältnis und steht danach im Lebensbuch. Es gibt kein Gold, und Absagen oder Verpassen kostet nichts.
 
-Festgelegt beim Bau, **abzunehmen** (Zahlen und Texte in `daten/besuch.ts`):
+Festgelegt beim Bau, abgenommen am 2026-12-29 (Zahlen und Texte in `daten/besuch.ts`):
 
 3. **Häufigkeit:** frühestens ab Woche 12, danach mindestens 14 Wochen Abstand, dann jede Woche eine Chance von einem Fünftel. Das sind ein bis zwei Besuche im Spieljahr. Es gibt nie zwei zugleich, und in einer Festwoche kündigt sich keiner an.
 4. **Keine Unterbrechung:** Der Besuch hält „Weiter“ nicht an. Er kommt als Brief und hängt vier Wochen an der Pinnwand.

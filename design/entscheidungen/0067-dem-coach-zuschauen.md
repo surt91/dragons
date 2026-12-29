@@ -1,6 +1,6 @@
 # 0067 – Dem Coach beim Führen zuschauen; das Personal führt einen simulierten Lauf
 
-- Status: angenommen, gebaut (vorgezogen vom Auftraggeber 2026-12-29; Umsetzung abzunehmen)
+- Status: angenommen, gebaut (vorgezogen vom Auftraggeber 2026-12-29; Umsetzung abgenommen am 2026-12-29)
 - Datum: 2026-12-29
 - Betrifft: [Roadmap, nach 1.0](../roadmap.md#nach-10); ändert [ADR 0021](0021-anschauliche-wertung.md) (Ergebnis des Personals); ergänzt [ADR 0002](0002-minispiele-leistungskorridor-und-coaches.md), [0033](0033-kampfliga.md) und [0061](0061-echtzeit-kampf.md)
 

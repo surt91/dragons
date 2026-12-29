@@ -1,6 +1,6 @@
 # 0068 – Jeden Start selbst führen dürfen
 
-- Status: angenommen (Auftraggeber 2026-12-29: „Grenze streichen“; Vorauswahl abzunehmen)
+- Status: angenommen (Auftraggeber 2026-12-29: „Grenze streichen“; Vorauswahl abgenommen am 2026-12-29)
 - Datum: 2026-12-29
 - Ändert: [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (Punkt 1: ein selbst geführter Start je Festtag), [ADR 0033](0033-kampfliga.md) und [ADR 0034](0034-kampfturnier.md) (Ausnahme für Ligakampf und Turnier)
 

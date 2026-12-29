@@ -46,6 +46,11 @@ const APP = join(WURZEL, 'packages/app');
 // ------------------------------------------------------------------ Schalter
 
 const argv = process.argv.slice(2);
+if (argv.includes('--help')) {
+  // ohne diese Abfrage liefe eine volle Messung an und überschriebe den Build `stand`
+  console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0]);
+  process.exit(0);
+}
 const wert = (name, standard) => {
   const i = argv.indexOf(`--${name}`);
   return i >= 0 ? argv[i + 1] : standard;

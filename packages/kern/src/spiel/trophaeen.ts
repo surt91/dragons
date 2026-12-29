@@ -70,6 +70,22 @@ function istSchuetzenpokal(p: Pick<Pokal, 'disziplin' | 'meisterschaft' | 'platz
   return p.disziplin === 'zielschiessen' && p.meisterschaft && p.platz === 1;
 }
 
+/** Eigene Stücke für den Sieg in einer Meisterschaft. */
+type Meisterstueck = Extract<TrophaeenArt, 'turnierpokal' | 'rennpokal' | 'ehrenrosette' | 'schuetzenpokal'>;
+
+/** Name des Meisterstücks in der Liga. */
+const MEISTERSTUECK_NAME = {
+  turnierpokal: 'kampfturnier', rennpokal: 'rennpokal', ehrenrosette: 'ehrenrosette', schuetzenpokal: 'schuetzenpokal',
+} as const satisfies Record<Meisterstueck, keyof (typeof LIGEN)[Liga]>;
+
+/** Das eigene Stück, das dieser Sieg bringt; `null`: Er zählt im Stapel. */
+function meisterstueck(p: Pick<Pokal, 'disziplin' | 'meisterschaft' | 'platz' | 'turnier'>): Meisterstueck | null {
+  if (p.turnier && p.platz === 1) return 'turnierpokal';
+  if (istRennpokal(p)) return 'rennpokal';
+  if (istEhrenrosette(p)) return 'ehrenrosette';
+  return istSchuetzenpokal(p) ? 'schuetzenpokal' : null;
+}
+
 /** Wertvollere zuerst: Einzelstücke, dann Königlich vor Regional vor Dorf, Platz 1 vor 2 vor 3, dann das jüngere. */
 function vergleiche(a: Trophaee, b: Trophaee): number {
   return Number(b.einzelstueck) - Number(a.einzelstueck)
@@ -83,32 +99,16 @@ function vergleiche(a: Trophaee, b: Trophaee): number {
 /** Alle Trophäen des Gestüts, Stapel zusammengefasst, die wertvollsten zuerst. */
 export function trophaeen(stand: Spielstand): Trophaee[] {
   const stuecke: Trophaee[] = [];
+  const einzeln = new Map<string, Trophaee>();
   const stapel = new Map<string, { t: Trophaee; drachen: { name: string; woche: number }[] }>();
   for (const p of pokale(stand)) {
-    if (p.turnier && p.platz === 1) {
-      stuecke.push({
-        schluessel: pokalSchluessel(p), art: 'turnierpokal', name: `${LIGEN[p.liga].kampfturnier}, Jahr ${kalender(p.woche).jahr}`,
-        liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
-      });
-      continue;
-    }
-    if (istRennpokal(p)) {
-      stuecke.push({
-        schluessel: pokalSchluessel(p), art: 'rennpokal', name: `${LIGEN[p.liga].rennpokal}, Jahr ${kalender(p.woche).jahr}`,
-        liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
-      });
-      continue;
-    }
-    if (istEhrenrosette(p)) {
-      stuecke.push({
-        schluessel: pokalSchluessel(p), art: 'ehrenrosette', name: `${LIGEN[p.liga].ehrenrosette}, Jahr ${kalender(p.woche).jahr}`,
-        liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
-      });
-      continue;
-    }
-    if (istSchuetzenpokal(p)) {
-      stuecke.push({
-        schluessel: pokalSchluessel(p), art: 'schuetzenpokal', name: `${LIGEN[p.liga].schuetzenpokal}, Jahr ${kalender(p.woche).jahr}`,
+    const meister = meisterstueck(p);
+    if (meister) {
+      const schluessel = pokalSchluessel(p);
+      const da = einzeln.get(schluessel);
+      // Mehrere eigene Drachen können dieselbe Meisterschaft gewinnen: ein Stück, das alle nennt
+      einzeln.set(schluessel, da ? { ...da, drachen: [...new Set([...da.drachen, p.drache])] } : {
+        schluessel, art: meister, name: `${LIGEN[p.liga][MEISTERSTUECK_NAME[meister]]}, Jahr ${kalender(p.woche).jahr}`,
         liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
       });
       continue;
@@ -128,6 +128,7 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
       });
     }
   }
+  stuecke.push(...einzeln.values());
   for (const { t, drachen } of stapel.values()) {
     const namen = [...drachen].sort((a, b) => b.woche - a.woche).map((d) => d.name);
     stuecke.push({ ...t, drachen: [...new Set(namen)] });

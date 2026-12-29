@@ -56,6 +56,17 @@ describe('Trophäen: Stapel und Auswahl', () => {
     expect(t.some((x) => x.schluessel === 'stapel:dorf:rennen:1')).toBe(false);
   });
 
+  it('gewinnen mehrere eigene Drachen dieselbe Meisterschaft, ist es ein Stück, das alle nennt', () => {
+    for (const disziplin of ['rennen', 'schau', 'zielschiessen'] as const) {
+      const a = ergebnis('dorf', disziplin, 1, 10, 'D1', true);
+      const t = trophaeen(mitErgebnissen(a, { ...a, startId: `${a.startId}b`, drachenId: 'D2' }));
+      expect(new Set(t.map((x) => x.schluessel)).size).toBe(t.length);
+      const einzeln = t.filter((x) => x.einzelstueck);
+      expect(einzeln, disziplin).toHaveLength(1);
+      expect(einzeln[0]!.drachen, disziplin).toHaveLength(2);
+    }
+  });
+
   it('die wertvollsten zuerst: Königlich vor Regional vor Dorf, Platz 1 vor 2 vor 3', () => {
     const s = mitErgebnissen(
       ergebnis('dorf', 'schau', 1, 1), ergebnis('dorf', 'schau', 2, 1), ergebnis('dorf', 'schau', 3, 1), ergebnis('dorf', 'rennen', 1, 1),

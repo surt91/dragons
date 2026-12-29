@@ -442,7 +442,14 @@ function vorhandeneErinnerungen(stand: Spielstand): Omit<ErinnerungInfo, 'platz'
             });
           }
         }
-        for (const m of momente.sort((a, b) => a.woche - b.woche)) dazu(m.e, { titel: m.titel, text: m.text, woche: m.woche, drachenId: m.drachenId });
+        // Derselbe Drache kann in einer Woche zweimal losziehen und dieselbe Szene erleben: eine Erinnerung
+        const gesehen = new Set<string>();
+        for (const m of momente.sort((a, b) => a.woche - b.woche)) {
+          const schluessel = erinnerungsSchluessel(m.e);
+          if (gesehen.has(schluessel)) continue;
+          gesehen.add(schluessel);
+          dazu(m.e, { titel: m.titel, text: m.text, woche: m.woche, drachenId: m.drachenId });
+        }
         break;
       }
       case 'schleife':

@@ -296,6 +296,14 @@ describe('Erinnerungswand und Schubladenschrank', () => {
     return { ...s, woche: 30 };
   }
 
+  it('erlebt ein Drache dieselbe Szene zweimal in einer Woche, ist es eine Erinnerung', () => {
+    const s = mitErinnerungen();
+    const buch = s.drachen['T1']!.lebensbuch;
+    const schluessel = erinnerungen(aendereDrache(s, 'T1', { lebensbuch: [...buch, ...buch] })).map((e) => e.schluessel);
+    expect(new Set(schluessel).size).toBe(schluessel.length);
+    expect(schluessel).toContain('moment:ausflug:T1:14:bergsee-kristall');
+  });
+
   it('alle sechs Arten liegen im Schubladenschrank, bis der Spieler aufhängt; das Spiel hängt nichts von selbst auf', () => {
     const s = mitErinnerungen();
     const liste = erinnerungen(s);

@@ -38,6 +38,7 @@
   .spielleiste .leiste-gruppe {
     pointer-events: auto;
     display: grid;
+    align-items: stretch;
     gap: 1px;
     padding: 0 2px;
     background: #6b5a44 var(--papier-marmor) 0 0 / 320px;
@@ -50,7 +51,6 @@
     grid-area: 2 / 1;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
     min-height: 0;
     padding-block: 1px 2px;
   }

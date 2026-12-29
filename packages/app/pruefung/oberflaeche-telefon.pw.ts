@@ -44,7 +44,7 @@ for (const [breite, hoehe] of FORMATE) {
     });
     expect(lage.anzahl).toBeGreaterThan(10);
     expect(lage).toMatchObject({ draussen: 0, aufDerBuehne: 0, buehnenhoehe: hoehe, ueberDenRahmen: [] });
-    expect(lage.kleinster).toBeGreaterThanOrEqual(30);
+    expect(lage.kleinster).toBeGreaterThanOrEqual(36);
   });
 }
 

@@ -300,7 +300,9 @@ async function lauf(app, basis, szeneName, grafik, drossel, { profil }) {
     stufe = 2;
     await page.waitForFunction(() => ['fertig', 'fehler'].includes(document.documentElement.dataset.vorladen), null, { timeout: grenzeMs * 2 });
     const tFertig = Date.now() - t0;
-    const start = await ruhig(page, grenzeMs, await page.evaluate(() => performance.now()));
+    // Ein laufendes Spiel wird gedrosselt nie still und wäre nach der vollen Wartezeit vorbei
+    const startGrenzeMs = szene.schritte[0]?.warteAuf === 'canvas' ? 5_000 : grenzeMs;
+    const start = await ruhig(page, startGrenzeMs, await page.evaluate(() => performance.now()));
     if (szene.kalt) {
       ergebnis.schritte.start = { bereitMs: tBereit, fertigMs: tFertig, stillMs: start.stillMs === null ? null : tFertig + start.stillMs };
       const summe = (f) => netz.filter(f).reduce((a, n) => a + n.bytes, 0);

@@ -140,6 +140,10 @@ export const SZENEN = {
   feldrennen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=rennen&test=gut&feld=8&seed=3', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   bodenrennen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=bodenrennen&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   kampf: { adresse: '/?demo=ausgebaut#/minispiele?spiel=kampf&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
+  // Echtzeit-Kampf (K. o.), ADR 0061
+  'kampf-ko': { adresse: '/?demo=ausgebaut#/minispiele?spiel=kampf-ko&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
+  // Händlerhof: mehrere bewegte Drachen im Raum
+  'ruhe-haendlerhof': { adresse: '/?demo=ausgebaut#/haendlerhof', schritte: [{ name: 'ruhe', dauerMs: 10_000 }] },
   // volle Räume: Stall auf Stufe 3, Trophäenzimmer mit mehr Stücken, als ins Regal passen
   'ruhe-stall-3': { adresse: '/?demo=ausgebaut&stufen=stall:3#/stall', schritte: [{ name: 'ruhe', dauerMs: 10_000 }] },
   trophaeenzimmer: { adresse: '/?demo=trophaeenzimmer&trophaeen=viele#/kontor', schritte: [{ name: 'betreten', tun: hash('#/trophaeenzimmer') }, { name: 'ruhe', dauerMs: 5_000 }] },

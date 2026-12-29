@@ -46,6 +46,7 @@ const AUFBAU = () => {
 
 const VARIANTEN = {
   'chromium-gpu': { typ: chromium, args: ['--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist'] },
+  'chromium-gpu-x4': { typ: chromium, args: ['--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist'], drossel: 4 },
   'chromium-ohne-gpu': { typ: chromium, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-rasterization'] },
   'chromium-ohne-gpu-x4': { typ: chromium, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-rasterization'], drossel: 4 },
   'chromium-gl': { typ: chromium, args: ['--enable-gpu', '--ignore-gpu-blocklist'] },

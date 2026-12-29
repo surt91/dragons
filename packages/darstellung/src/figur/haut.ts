@@ -12,6 +12,7 @@
  * Pixel (die freien Außenränder bleiben). Stark gekrümmte lange Scheiben werden in der Mitte quer geteilt (F2).
  */
 import { bogenlaengen } from '../geometrie/kurven.ts';
+import { leereGrenzen, umfasse } from '../geometrie/rechteck.ts';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { Gliederfigur, Leibhaut } from './gliederung.ts';
@@ -242,9 +243,10 @@ export function hautInStellung(netz: readonly NetzEcke[], l: Loesung): [Punkt, P
 
 /** Grenzen der Haut in einer Stellung (Welt). */
 export function hautGrenzen(netz: readonly NetzEcke[], l: Loesung): Rechteck {
-  const r = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-  for (const p of hautInStellung(netz, l).flat()) {
-    r.minX = Math.min(r.minX, p[0]); r.maxX = Math.max(r.maxX, p[0]); r.minY = Math.min(r.minY, p[1]); r.maxY = Math.max(r.maxY, p[1]);
+  const r = leereGrenzen();
+  for (const e of netz) {
+    umfasse(r, eckeInStellung(l, e, e.oben));
+    umfasse(r, eckeInStellung(l, e, e.unten));
   }
   return r;
 }

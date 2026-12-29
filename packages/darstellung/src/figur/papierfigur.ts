@@ -9,6 +9,7 @@
  * es nicht, und Musterklammern an den Gelenken sind abgeschaltet, aber als Option vorhanden (ADR 0015).
  */
 import type { Aussehen } from '@drachen/kern';
+import { leereGrenzen, umfasse } from '../geometrie/rechteck.ts';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { RaumBild } from '../webgl/bild.ts';
@@ -754,31 +755,31 @@ function kopfMitKiefer(figur: Papierfigur, winkel: number, augenZu: boolean): { 
 
 // ------------------------------------------------------------------ Standbild für Räume
 
-const vereinigt = (a: Rechteck, b: Rechteck): Rechteck => ({
-  minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
-});
-
 /** Grenzen der Figur in der Welt über eine oder mehrere gelöste Stellungen (z. B. alle Bilder einer Bewegung). */
 export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]): Rechteck {
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const r = leereGrenzen();
   const ohneBild = hautTeile(figur);
   const haeute = [figur.haut, ...figur.beinhaut, ...figur.fluegelhaut].filter((h) => h !== null);
+  // Größen der Leinwände einmal lesen: Für eine Bewegung sind es Hunderte Stellungen (`bewegungsGrenzen`)
+  const rahmen = figur.bilder.flatMap((tb, i) => (ohneBild.has(i) ? [] : [{ i, x0: tb.x, y0: tb.y, x1: tb.x + tb.bild.width, y1: tb.y + tb.bild.height }]));
   for (const l of loesungen) {
-    for (const h of haeute) ({ minX, minY, maxX, maxY } = vereinigt({ minX, minY, maxX, maxY }, hautGrenzen(h.netz, l)));
-    figur.bilder.forEach((tb, i) => {
-      if (ohneBild.has(i)) return;
-      const M = mal(l.zeichnen[i]!, figur.rasterZuWelt);
-      for (const ecke of [[tb.x, tb.y], [tb.x + tb.bild.width, tb.y], [tb.x, tb.y + tb.bild.height], [tb.x + tb.bild.width, tb.y + tb.bild.height]] as Punkt[]) {
-        const p = auf(M, ecke);
-        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
-      }
-    });
-    const zusatz = [...flammenUmrisse(figur.glieder, l).flat(), ...bandUmrisse(figur.glieder, l).flatMap((b) => b.punkte), ...kampfzeichenPunkte(figur.glieder, l)];
-    for (const p of zusatz) {
-      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    for (const h of haeute) {
+      const g = hautGrenzen(h.netz, l);
+      umfasse(r, [g.minX, g.minY]);
+      umfasse(r, [g.maxX, g.maxY]);
     }
+    for (const { i, x0, y0, x1, y1 } of rahmen) {
+      const M = mal(l.zeichnen[i]!, figur.rasterZuWelt);
+      umfasse(r, auf(M, [x0, y0]));
+      umfasse(r, auf(M, [x1, y0]));
+      umfasse(r, auf(M, [x0, y1]));
+      umfasse(r, auf(M, [x1, y1]));
+    }
+    for (const umriss of flammenUmrisse(figur.glieder, l)) for (const p of umriss) umfasse(r, p);
+    for (const b of bandUmrisse(figur.glieder, l)) for (const p of b.punkte) umfasse(r, p);
+    for (const p of kampfzeichenPunkte(figur.glieder, l)) umfasse(r, p);
   }
-  return { minX, minY, maxX, maxY };
+  return r;
 }
 
 export interface FigurBildOptionen extends Pick<ZeichenOptionen, 'klammern' | 'ohne' | 'kante'> {

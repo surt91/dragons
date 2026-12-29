@@ -182,6 +182,7 @@
 }
 /* Bewusst ohne Etikett-Textur: Sie fehlt womöglich gerade */
 .ladebildschirm-fehler button {
+  margin: 0 var(--a1);
   padding: var(--a2) var(--a4);
   border: var(--rand-kraeftig);
   border-radius: var(--rund);

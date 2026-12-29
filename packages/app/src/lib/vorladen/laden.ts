@@ -18,7 +18,8 @@ import { scharfeBildUrl } from '../../raeume/bildquellen.ts';
 import type { BildId } from '../../raeume/typen.ts';
 import type { Route } from '../routen.ts';
 import { raumDerRoute } from '../routen.ts';
-import { beendeLadebildschirm, zeigeFehler, zeigeFortschritt } from './ladebildschirm.ts';
+import { uebernimmNeueFassung } from '../offline/dienst.ts';
+import { type Fehlerwahl, beendeLadebildschirm, zeigeFehler, zeigeFortschritt } from './ladebildschirm.ts';
 import { type Ladeart, type Ladefehler, type Posten, type Vorladeplan, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from './plan.ts';
 import { bedarfsPosten, bildPosten, vorladeEingabe } from './quellen.ts';
 
@@ -119,7 +120,7 @@ export function vorladeplan(stand: Spielstand, route: Route): Vorladeplan {
 
 /**
  * Stufe 1 mit Ladebalken; endet erst, wenn alles da ist. Scheitert etwas, bleibt die Meldung mit „Erneut versuchen“
- * stehen (Fehler zusätzlich in der Konsole), und der nächste Versuch lädt nur, was fehlte.
+ * stehen (Fehler zusätzlich in der Konsole), und der nächste Versuch lädt nur, was fehlte. „Trotzdem spielen“ geht ohne den Rest weiter.
  */
 export async function ladeErsteStufe(posten: readonly Posten[]): Promise<void> {
   melde('laeuft');
@@ -134,8 +135,11 @@ export async function ladeErsteStufe(posten: readonly Posten[]): Promise<void> {
     if (fehler.length === 0) break;
     for (const f of fehler) console.error(`Vorladen: ${f.posten.art} ${f.posten.schluessel}`, f.grund);
     melde('fehler');
-    await new Promise<void>((ok) => zeigeFehler(ok));
+    const wahl = await new Promise<Fehlerwahl>((ok) => zeigeFehler(ok));
+    // Nach einer Veröffentlichung gibt es geänderte Bilder der alten Fassung auf dem Server nicht mehr
+    await uebernimmNeueFassung();
     melde('laeuft');
+    if (wahl === 'trotzdem') break;
   }
   await ladeStufe(posten.filter((p) => p.art === 'renderer'), (p) => ladePosten(p, false), ablauf);
 }

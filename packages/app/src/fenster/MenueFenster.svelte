@@ -1,7 +1,7 @@
 <!--
   Menü (Zahnrad in der Leiste, Taste M): „Häufig“, die eigenen Drachen und alle Funktionen mit ihrem Ort (Einträge in
   lib/menue.ts; jeder wechselt den Raum und öffnet dort sein Fenster), Einstellungen (Assistenzmodus, Ton, große
-  Schrift, Bewegung reduzieren), Spielstand speichern, laden, exportieren, vorbereitete Spielstände für den Spieltest,
+  Schrift, Bewegung reduzieren, Herunterladen für unterwegs), Spielstand speichern, laden, exportieren, vorbereitete Spielstände für den Spieltest,
   eigene Gestüte, Tastaturhilfe; unten die Version des Spiels (ADR 0057).
 -->
 <script lang="ts">
@@ -12,6 +12,7 @@
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import { weiteresGestuetGrund } from '../lib/gestuete.ts';
   import Fenster from './Fenster.svelte';
+  import OfflineTeil from './OfflineTeil.svelte';
   import SicherungenTeil from './SicherungenTeil.svelte';
   import SpielstandImportTeil from './SpielstandImportTeil.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -178,6 +179,7 @@
         {/if}
       </span>
     </div>
+    <OfflineTeil />
   {:else if reiter === 'spielstand'}
     {#if spiel.demo}<p><strong>Vorführstand: wird nicht gespeichert.</strong></p>
     {:else}<p>Automatisch gespeichert{spiel.gesichert ? ` um ${zeit.format(spiel.gesichert)} Uhr` : ''}.</p>{/if}

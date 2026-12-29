@@ -20,6 +20,8 @@
  * `manifestOhneHerkunft`: `quelle` und `hinweis` im Manifest der Raumbilder (Skript, Seed, Notizen) liest nur die
  * Bildpipeline; der Build lässt sie weg.
  *
+ * `offlinePlugin` (werkzeuge/offline-plugin.ts): Service Worker und Dateiliste für das Spiel ohne Netz (ADR 0069).
+ *
  * `VITE_SPIELVERSION`: die Versionsnummer aus package.json, ihrer einzigen Stelle (ADR 0057); das Menü zeigt sie.
  */
 import { existsSync, readFileSync, rmSync } from 'node:fs';
@@ -27,6 +29,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { type Plugin, defineConfig } from 'vite';
+import { offlinePlugin } from './werkzeuge/offline-plugin.ts';
 
 const pfad = (p: string): string => fileURLToPath(new URL(p, import.meta.url));
 
@@ -95,7 +98,7 @@ export default defineConfig({
   root: pfad('.'),
   base: './',
   define: { 'import.meta.env.VITE_SPIELVERSION': JSON.stringify(version) },
-  plugins: [svelte(), manifestOhneHerkunft(), dateigroessen(), ohneEntwicklerhilfen()],
+  plugins: [svelte(), manifestOhneHerkunft(), dateigroessen(), ohneEntwicklerhilfen(), offlinePlugin()],
   build: {
     outDir: pfad('dist'),
     emptyOutDir: true,

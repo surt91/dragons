@@ -305,6 +305,8 @@ export const KATALOG = {
   automatischeSicherung: e('bedienung', 'Automatische Sicherung', 'Das Spiel speichert selbst im Browser: zu jedem Jahresbeginn, vor dem Laden eines Stands und vor einer neuen Spielversion. Je Anlass bleiben die fünf letzten Stände erhalten. Atelier-Bilder stecken nur in der Speicherdatei.', ['spielstandSicherung', 'mehrereGestuete']),
   spielstandSicherung: e('bedienung', 'Spielstand sichern', '„Als Datei speichern“ sichert dein Gestüt samt Wappen, Porträts und gemalten Räumen in einer Datei. Beim Laden siehst du erst eine Vorschau. Deinen laufenden Stand kannst du vorher sichern.'),
   mehrereGestuete: e('bedienung', 'Mehrere Gestüte', 'Du kannst mehrere Gestüte nebeneinander führen. Jedes hat eigene Drachen, Bilder und Sicherungen, aber die Einstellungen im Menü gelten für alle. Ein eigener Name ändert nur die Liste, nicht das Gestüt.', ['spielstandSicherung', 'automatischeSicherung']),
+  ohneNetz: e('bedienung', 'Spielen ohne Netz', 'Was du schon gesehen hast, bleibt auf dem Gerät. Lade Bilder und Stimmen herunter, dann fehlt unterwegs nichts. Nach einer neuen Spielversion fehlen nur die geänderten Dateien.', ['startbildschirm']),
+  startbildschirm: e('bedienung', 'Vom Startbildschirm', 'Wähle in Safari „Teilen“ und dann „Zum Home-Bildschirm“. Das Spiel hat dort einen eigenen Speicher und beginnt neu. Nimm dein Gestüt als Datei mit und lade sie dort im Menü.', ['ohneNetz', 'spielstandSicherung']),
 } as const satisfies Record<string, Eintrag>;
 
 export type InfoSchluessel = keyof typeof KATALOG;

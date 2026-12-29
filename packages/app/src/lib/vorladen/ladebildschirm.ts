@@ -1,6 +1,6 @@
 /**
  * Ladebildschirm (DOM, ohne Svelte – er steht schon in index.html, bevor die App da ist): Fortschritt zeigen, Fehler
- * mit „Erneut versuchen“ melden und am Ende ausblenden. Aussehen: stil/ladebildschirm.css.
+ * mit „Erneut versuchen“ und „Trotzdem spielen“ melden und am Ende ausblenden. Aussehen: stil/ladebildschirm.css.
  *
  * Kein Aufblitzen: Das Stilblatt blendet ihn erst nach einer Verzögerung ein (Verzögerung und Dauer liest
  * `beendeLadebildschirm` dort ab). Am Ende verschwindet er sofort, blendet aus dem Einblenden heraus gleich wieder
@@ -31,22 +31,27 @@ export function zeigeFortschritt(anteil: number): void {
   if (text) text.textContent = `${ZEILE} – ${p} %`;
 }
 
-/** Zeigt die Fehlermeldung; der Knopf ruft `nochmal` und blendet sie dabei wieder aus. */
-export function zeigeFehler(nochmal: () => void): void {
+/** Antwort des Spielers auf einen Ladefehler. „Trotzdem“ hilft unterwegs: Es fehlen dann nur Bilder (ADR 0069). */
+export type Fehlerwahl = 'nochmal' | 'trotzdem';
+
+/** Zeigt die Fehlermeldung; jeder Knopf (`data-wahl`) blendet sie wieder aus und meldet die Wahl. */
+export function zeigeFehler(gewaehlt: (wahl: Fehlerwahl) => void): void {
   const fehler = element()?.querySelector<HTMLElement>('.ladebildschirm-fehler');
   if (!fehler) return;
   // Ein Fehler soll sofort sichtbar sein, auch vor dem Ende der Verzögerung
   for (const a of element()?.getAnimations() ?? []) a.finish();
   fehler.hidden = false;
   element()?.classList.add('gestoert');
-  const knopf = fehler.querySelector('button');
-  if (!knopf) return;
-  knopf.focus();
-  knopf.onclick = () => {
-    fehler.hidden = true;
-    element()?.classList.remove('gestoert');
-    nochmal();
-  };
+  for (const wahl of ['trotzdem', 'nochmal'] as const) {
+    const knopf = fehler.querySelector<HTMLButtonElement>(`[data-wahl="${wahl}"]`);
+    if (!knopf) continue;
+    knopf.focus();
+    knopf.onclick = () => {
+      fehler.hidden = true;
+      element()?.classList.remove('gestoert');
+      gewaehlt(wahl);
+    };
+  }
 }
 
 /** Wie weit der Ladebildschirm erschienen ist: Zeit seit Beginn des Einblendens und dessen Dauer (0: noch gar nicht). */

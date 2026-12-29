@@ -13,10 +13,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 /**
- * Dateiarten, die das Spiel lädt, dazu Manifest und Symbole für den Startbildschirm; alles andere (Spielstände,
+ * Dateiarten, die das Spiel lädt, dazu Manifest und Symbole für den Startbildschirm, Service Worker und Dateiliste (ADR 0069); alles andere (Spielstände,
  * Source-Maps, Herkunftsdateien) ist ein Versehen.
  */
-const ERLAUBT = /^(index\.html|app\.webmanifest|symbol-\d+\.png|assets\/[^/]+\.(js|css|webp|png|woff2|opus))$/;
+const ERLAUBT = /^(index\.html|app\.webmanifest|symbol-\d+\.png|sw\.js|dateien\.json|assets\/[^/]+\.(js|css|webp|png|woff2|opus))$/;
 
 /** Was in Skripten, Stilblättern und index.html nichts verloren hat. */
 const VERBOTEN = [
@@ -53,6 +53,14 @@ export function pruefe(dateien) {
   const alles = [...texte.values()].join('\n');
   for (const n of namen) {
     if (n !== 'index.html' && ERLAUBT.test(n) && !alles.includes(n.replace('assets/', ''))) fehler.push(`${n}: nichts verweist darauf.`);
+  }
+
+  // Was in der Dateiliste fehlt, fehlt dem Spieler ohne Netz
+  if (!dateien.has('sw.js') || !dateien.has('dateien.json')) fehler.push('Service Worker oder Dateiliste fehlt (offline-plugin.ts).');
+  else {
+    const gelistet = new Set(Object.values(JSON.parse(dateien.get('dateien.json').toString('utf8'))).flat().map(([n]) => n));
+    for (const n of namen) if (n.startsWith('assets/') && !gelistet.has(n)) fehler.push(`${n}: fehlt in dateien.json.`);
+    for (const n of gelistet) if (!dateien.has(n)) fehler.push(`dateien.json nennt ${n}, die Datei gibt es nicht.`);
   }
 
   const start = namen.filter((n) => /\.(js|css)$/.test(n) && texte.get('index.html').includes(n));

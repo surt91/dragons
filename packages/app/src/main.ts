@@ -15,6 +15,7 @@ import { atelierDeko } from './lib/atelier-deko.svelte.ts';
 import { starteMustervorrat } from './lib/mustervorrat.svelte.ts';
 import { startePortraetvorrat } from './lib/portraetvorrat.svelte.ts';
 import { starteWertungsvorrat } from './lib/wertungsvorrat.svelte.ts';
+import { meldeDienstAn, merkeGeladenes, uebernimmNeueFassung } from './lib/offline/dienst.ts';
 import { navigation, pfadZuHashUmleiten } from './lib/navigation.svelte.ts';
 import { ueberwacheStart, zeigeNotfall } from './lib/notfall.ts';
 import { spiel } from './lib/spiel.svelte.ts';
@@ -29,6 +30,9 @@ if (new URLSearchParams(location.search).has('grafikprobe')) void entwicklerteil
 
 async function starte(): Promise<ReturnType<typeof mount> | undefined> {
   try {
+    // Wartet eine neue Fassung, lädt die Seite hier neu, bevor sie einen Spielstand anfasst
+    await uebernimmNeueFassung();
+    merkeGeladenes();
     pfadZuHashUmleiten();
     einstellungenVerbinden();
     void atelierDeko.lade();
@@ -54,6 +58,7 @@ async function starte(): Promise<ReturnType<typeof mount> | undefined> {
       starteMustervorrat();
       startePortraetvorrat();
       starteWertungsvorrat();
+      void meldeDienstAn();
     });
     return app;
   } catch (fehler) {

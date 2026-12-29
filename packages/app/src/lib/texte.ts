@@ -25,6 +25,9 @@ export const verkauftText = (name: string, r: { readonly erloes: number; readonl
 export const formatEins = (x: number): string => eins.format(x);
 export const formatAnteil = (x: number): string => `${ganz.format(Math.round(x * 100))} %`;
 
+/** Dateigröße für den Spieler: „34 MB“, nie „0 MB“, solange etwas fehlt. */
+export const megabyte = (bytes: number): string => `${ganz.format(Math.max(1, Math.round(bytes / 1e6)))} MB`;
+
 /** „1 Ei“, „2 Eier“ … */
 export function anzahl(n: number, einzahl: string, mehrzahl: string): string {
   return `${n.toLocaleString('de-DE')} ${n === 1 ? einzahl : mehrzahl}`;

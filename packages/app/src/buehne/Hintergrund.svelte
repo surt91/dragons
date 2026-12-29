@@ -21,6 +21,8 @@
 
   let { bild, onbereit }: Props = $props();
   const bilder = $state<(HTMLImageElement | null)[]>([]);
+  /** Nicht geladene Bilder (unterwegs ohne Netz, ADR 0069): Dort steht leeres Papier, auf dem Figuren und Dinge lesbar bleiben. */
+  let gescheitert = $state.raw<readonly string[]>([]);
   const UEBERLAPPUNG = 2;
   const lagen = $derived(
     kachelLagen(bild).map((k0, i, alle) => {
@@ -40,8 +42,9 @@
 </script>
 
 {#each lagen as k, i (i)}
-  <div class="kachel" data-kachel={i} style:left="{k.x}px" style:width="{k.breite}px" style:height="{k.hoehe}px">
-    <img bind:this={bilder[i]} onload={pruefe} onerror={pruefe} src={k.url} alt="" draggable="false" style:width="{k.b}px" style:height="{k.h}px" style:left="{k.links}px" style:top="{k.oben}px" style:filter={k.filter} />
+  {@const fehlt = gescheitert.includes(k.url)}
+  <div class="kachel" class:leer={fehlt && onbereit} data-kachel={i} style:left="{k.x}px" style:width="{k.breite}px" style:height="{k.hoehe}px">
+    <img bind:this={bilder[i]} onload={pruefe} onerror={() => { gescheitert = [...gescheitert, k.url]; pruefe(); }} hidden={fehlt} src={k.url} alt="" draggable="false" style:width="{k.b}px" style:height="{k.h}px" style:left="{k.links}px" style:top="{k.oben}px" style:filter={k.filter} />
   </div>
 {/each}
 
@@ -51,9 +54,15 @@
     top: 0;
     overflow: hidden;
   }
+  .leer {
+    background: var(--papier);
+  }
   img {
     position: absolute;
     max-width: none;
     user-select: none;
+  }
+  img[hidden] {
+    display: none;
   }
 </style>

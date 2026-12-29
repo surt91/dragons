@@ -3,11 +3,19 @@
  * `packages/kern/werkzeuge/node.d.ts`).
  */
 declare module 'node:fs' {
+  export function readFileSync(pfad: string): Uint8Array;
   export function readFileSync(pfad: string, kodierung: 'utf8'): string;
   export function readFileSync(pfad: string, kodierung: 'base64'): string;
   export function writeFileSync(pfad: string, inhalt: string): void;
   export function mkdirSync(pfad: string, optionen?: { readonly recursive?: boolean }): void;
   export function rmSync(pfad: string, optionen?: { recursive?: boolean; force?: boolean }): void;
+}
+
+declare module 'node:http' {
+  interface Anfrage { readonly url?: string; readonly socket: { destroy(): void } }
+  interface Antwort { writeHead(status: number, kopf?: Record<string, string>): void; end(inhalt?: string | Uint8Array): void }
+  interface Server { listen(port: number, host: string, bereit: () => void): void; address(): { port: number }; close(): void }
+  export function createServer(f: (anfrage: Anfrage, antwort: Antwort) => void): Server;
 }
 
 declare module 'node:path' {

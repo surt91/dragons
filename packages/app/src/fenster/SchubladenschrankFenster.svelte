@@ -44,6 +44,9 @@
    */
   const vorAufhaengen = (st: Spielstand): Spielstand => (pruefeAbnehmen(st, rahmen) === null ? nimmAb(st, rahmen) : st);
 
+  /** Der Stand, an dem jede Zeile das Aufhängen prüft: einmal für alle. */
+  const zumAufhaengen = $derived(vorAufhaengen(s));
+
   function aufhaengen(e: ErinnerungInfo): void {
     if (spiel.tue((st) => haengeAuf(vorAufhaengen(st), e.erinnerung, rahmen))) wahl = null;
   }
@@ -106,7 +109,7 @@
                   {#if e.woche !== null}<br /><span class="klein leise">{datumText(e.woche)}</span>{/if}
                 </span>
                 <span class="schrank-knoepfe">
-                  <Aktionsknopf art="leise klein" grund={pruefeAufhaengen(vorAufhaengen(s), e.erinnerung, rahmen)} onclick={() => aufhaengen(e)}>In Rahmen {rahmen + 1}</Aktionsknopf>
+                  <Aktionsknopf art="leise klein" grund={pruefeAufhaengen(zumAufhaengen, e.erinnerung, rahmen)} onclick={() => aufhaengen(e)}>In Rahmen {rahmen + 1}</Aktionsknopf>
                   {#if brief && briefe.has(brief)}
                     <Aktionsknopf art="leise klein" grund={pruefeBriefFreigabe(s, brief)} onclick={() => spiel.tue((st) => gibBriefFrei(st, brief))}>Freigeben</Aktionsknopf>
                     <Info von="aufbewahrterBrief" />

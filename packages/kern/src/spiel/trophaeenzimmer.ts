@@ -504,15 +504,22 @@ function geleseneRahmen(stand: Spielstand, vorhanden: ReadonlySet<string>): Map<
   return rahmen;
 }
 
+const ERINNERUNGEN = new WeakMap<Spielstand, readonly ErinnerungInfo[]>();
+
 /**
  * Alle Erinnerungen des Gestüts mit ihrem Ort (`platz`: Rahmen, `null`: Schubladenschrank). Das ist kein Vorschlag:
- * Das Spiel hängt nichts von selbst auf (entschieden 2026-11-15).
+ * Das Spiel hängt nichts von selbst auf (entschieden 2026-11-15). Je Stand einmal gerechnet: Der Schubladenschrank prüft
+ * damit jede seiner oft mehreren hundert Zeilen.
  */
-export function erinnerungen(stand: Spielstand): ErinnerungInfo[] {
+export function erinnerungen(stand: Spielstand): readonly ErinnerungInfo[] {
+  const da = ERINNERUNGEN.get(stand);
+  if (da) return da;
   const liste = vorhandeneErinnerungen(stand);
   const rahmen = geleseneRahmen(stand, new Set(liste.map((e) => e.schluessel)));
   const gemalt = new Set(zimmerVon(stand).gemalt.map(erinnerungsSchluessel));
-  return liste.map((e) => ({ ...e, gemalt: ERINNERUNGSART[e.art].malbar && gemalt.has(e.schluessel), platz: rahmen.get(e.schluessel) ?? null }));
+  const fertig = liste.map((e) => ({ ...e, gemalt: ERINNERUNGSART[e.art].malbar && gemalt.has(e.schluessel), platz: rahmen.get(e.schluessel) ?? null }));
+  ERINNERUNGEN.set(stand, fertig);
+  return fertig;
 }
 
 /** Die größten Erfolge zuerst: Meisterschaften vor anderen Festtagen, höhere Liga zuerst, dann der jüngste Sieg. */

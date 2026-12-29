@@ -70,7 +70,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0064](0064-tablets-im-querformat.md) | Tablets im Querformat ab 1024 × 680: Antippen und Wischen, einzeilige Leiste, Hinweise für den Finger | angenommen | 2026-12-28 |
 | [0065](0065-erzaehlwissen-und-graph.md) | Erzählwissen und Graph der Abenteuer: Kein Text nennt, was der Spieler noch nicht wissen kann; zwei Wege zu Odila, Wegweiser | angenommen | 2026-12-28 |
 | [0066](0066-smartphones-im-querformat.md) | Smartphones im Querformat ab 667 × 331: Leiste als zwei Spalten, Fenster über die volle Höhe, Steuerung neben dem Minispielbild | angenommen | 2026-12-28 |
-| [0067](0067-dem-coach-zuschauen.md) | Dem Coach beim Führen zuschauen: gezeigt wird der gewertete Kampf, „Zum Ergebnis“ kürzt ab; erste Stufe Bänderkampf und Turnier | angenommen (Umsetzung abzunehmen) | 2026-12-29 |
+| [0067](0067-dem-coach-zuschauen.md) | Dem Coach beim Führen zuschauen: Das Personal führt in jeder Disziplin einen simulierten Lauf, der gewertet und gezeigt wird; „Zum Ergebnis“ kürzt ab | angenommen (Umsetzung abzunehmen) | 2026-12-29 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

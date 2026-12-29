@@ -28,6 +28,5 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 - Idee des Auftraggebers (2026-11-17): epische Abenteuer, etwa ein langer Weg gegen einen Skelettdrachen mit sieben Phylakterien und einem Weisen, der es erklärt; als Belohnung ein neuer Abschnitt des Trophäenzimmers ([Abenteuer](systeme/abenteuer.md#ideen-für-später), [Trophäenzimmer](systeme/trophaeenzimmer.md#ideen-für-später); der Raum ist dafür schon aus Abschnitten gebaut, [ADR 0026](entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.md))
 - weitere Aufträge an den Künstler (Siegerbild, Familienbild, Rassetafel, Postkarten, Drachenkurier …)
 - Geldsenken des Spätspiels (Habitate, weitere Künstleraufträge); *Auftraggeber 2026-12-10: keine Senke vor 1.0*
-- **Dem Coach beim Führen zuschauen, zweite Stufe** (Auftraggeber 2026-12-27): Schau, Rennen und Zielschießen; sie brauchen einen Lauf, der zum Ergebnis des Coaches passt. Die Kämpfe sind seit 2026-12-29 gebaut ([ADR 0067](entscheidungen/0067-dem-coach-zuschauen.md))
 - Schnee- und Regenpartikel, Postbote als Figur (*Auftraggeber 2026-12-10: nach 1.0*)
 - New Game+ und weitere Ideen aus dem [Ideen-Pool](ideen-pool.md)

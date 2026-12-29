@@ -19,8 +19,10 @@ const buehneBereit = (page: Page) => expect(page.locator('[data-buehne][data-ber
 for (const [breite, hoehe] of FORMATE) {
   test(`Leiste bei ${breite} × ${hoehe}: neben der Bühne, ganz zu sehen und groß genug für den Finger`, async ({ page }) => {
     const s = new Spieler(page);
-    await page.setViewportSize({ width: breite, height: hoehe });
+    // Wie am Handy: hochkant geladen, dann gedreht
+    await page.setViewportSize({ width: hoehe, height: breite });
     await s.gehe('/?demo=ausgebaut&stufen=schiessstand:1#/stall');
+    await page.setViewportSize({ width: breite, height: hoehe });
     await buehneBereit(page);
     const lage = await page.evaluate(() => {
       const buehne = document.querySelector('[data-buehnenflaeche]')!.getBoundingClientRect();

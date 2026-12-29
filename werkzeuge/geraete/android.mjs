@@ -66,7 +66,9 @@ async function ueberFirefox(code) {
   try {
     await auf((m) => m.applicationType);
     sende({ to: 'root', type: 'listTabs' });
-    const seite = (await auf((m) => m.tabs)).tabs.find((t) => (t.url ?? '').includes(tab));
+    // Firefox nennt die Tabs in der Reihenfolge ihres Öffnens: Gemeint ist der vordere, sonst der zuletzt geöffnete
+    const passend = (await auf((m) => m.tabs)).tabs.filter((t) => (t.url ?? '').includes(tab));
+    const seite = passend.find((t) => t.selected) ?? passend.at(-1);
     if (!seite) throw new Error(`kein Firefox-Tab mit „${tab}“`);
     sende({ to: seite.actor, type: 'getTarget' });
     const ziel = await auf((m) => m.frame || m.error);

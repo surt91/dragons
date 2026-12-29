@@ -3,7 +3,7 @@
  *
  * Ausstieg aus einem Minispiel („Später antreten“, „Aufgeben“). Das Minispielfenster stellt ihn bereit; solange ein Spiel läuft,
  * zeigt ihn die Spielbühne neben der Pause, und das Fenster lässt seinen Fuß weg. So bekommt die Bühne dessen Höhe.
- * Ohne Ausstieg (Entwicklerseite) zeigt die Bühne keinen Knopf.
+ * Ohne Ausstieg (Entwicklerseite, außer auf dem Smartphone) zeigt die Bühne keinen Knopf.
  *
  * Füllende Bühne (ADR 0058): Verlangt das laufende Spiel es (`fuellend` der Spielbühne), füllt es mit dem Fenster den ganzen
  * Bildschirm; das Fenster gibt `fuellt` an `Fenster.svelte` weiter.

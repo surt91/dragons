@@ -14,6 +14,7 @@
   - assistenz=1 – Assistenzmodus (sofort p = 0,5)
   - test=gut|mittel|schwach – simulierte Eingaben, startet sofort
   - halt=<Sekunden> – im Testmodus bei dieser Spielzeit anhalten (Bildschirmfotos)
+  Auf dem Smartphone füllt ein laufendes Spiel den Bildschirm wie im Fenster des Spiels, damit Fotos und Bildraten dort dasselbe zeigen.
   - feld=<2–8> – Flug- und Bodenrennen als Feldrennen mit so vielen Startern (Referenzdrachen; Leistungsmessung)
 -->
 <script lang="ts">
@@ -25,12 +26,14 @@
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Minispiel from '../minispiele/Minispiel.svelte';
+  import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
   import type { Einsatz, SpielId } from '../minispiele/laden.ts';
   import { feldName } from '../minispiele/kartelesen/ansicht.ts';
   import { kampfGegner } from '../minispiele/kampf/gegner.ts';
   import { spiel as spielstand } from '../lib/spiel.svelte.ts';
   import { attributName } from '../lib/texte.ts';
   import { formatP } from '../lib/format.ts';
+  import { aufTelefon } from '../lib/geraet.ts';
   import { type Grabungsstelle, type MinispielErgebnis, type Testmodus, istTestmodus } from '../minispiele/typen.ts';
 
   interface Props {
@@ -231,9 +234,14 @@
   let drachenId = $state(start.drache);
   let seed = $state(start.seed);
   let assistenzLokal = $state<boolean | undefined>(start.assistenz);
-  const testmodus: Testmodus | undefined = start.test;
+  let testmodus = $state<Testmodus | undefined>(start.test);
   const haltBei: number | undefined = start.halt;
   let neuladen = $state(0);
+  /** Smartphone: Mit einem Ausstieg füllt die Bühne den Bildschirm wie im Spiel. Er führt zur Einführung zurück, auch aus dem Testmodus. */
+  const aus = aufTelefon() ? ausstiegBereitstellen(new Ausstieg('Aufhören', () => {
+    testmodus = undefined;
+    neuladen++;
+  })) : null;
   let nurSichere = $state(start.nurSichere);
   let spuernase = $state(start.spuernase);
   let gegnerart = $state<SpielArt>(start.gegnerart);
@@ -371,10 +379,15 @@
     </section>
   </aside>
 
-  <div class="spielflaeche">
+  <!-- Füllt das Spiel, gelten die Stile des füllenden Fensters (spiel.css) -->
+  <div class={['spielflaeche', aus?.fuellt && 'fensterschicht fuellend']}>
+    <div class={{ fenster: aus?.fuellt }}>
+    {#if aus?.fuellt}<button type="button" class="schliessen tippflaeche" aria-label="Schließen" onclick={() => aus.verlassen()}><span aria-hidden="true">×</span></button>{/if}
     {#key schluessel}
       <Minispiel einsatz={einsatz(SPIELE[spiel].art, seed, werte)} jahreszeit={kalender(spielstand.stand.woche).jahreszeit} aussehen={drache.aussehen} {werte} {assistenz} {testmodus} {haltBei} wiederholbar />
     {/key}
+    {#if aus?.start}<div class="reihe">{@render aus.start()}</div>{/if}
+    </div>
   </div>
 </div>
 

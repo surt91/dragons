@@ -82,6 +82,7 @@ for (const [name, adresse] of FENSTER) {
 const MINISPIELE = [
   ['Schau', '/?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=18'],
   ['Rennen', '/?demo=lindwurm#/stadt?fenster=minispiel:erster&test=gut&halt=12'],
+  ['Rennen auf der Entwicklerseite', '/?demo=ausgebaut#/minispiele?spiel=rennen&test=gut&feld=8&seed=3&halt=6'],
   ['Zielschießen', '/?demo=zielschiessen#/stadt?fenster=minispiel:erster&test=gut&halt=8'],
   ['Bänderkampf', '/?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7'],
   ['K.-o.-Kampf', '/?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-ko~D4&test=mittel&halt=6'],
@@ -96,7 +97,7 @@ for (const [name, adresse] of MINISPIELE) {
     const lage = await page.locator('[data-minispiel]').evaluate((spiel) => {
       const bild = spiel.querySelector('canvas')!.getBoundingClientRect();
       const knoepfe = [...spiel.querySelectorAll('button')].map((e) => e.getBoundingClientRect()).filter((k) => k.width > 0);
-      const kreuz = document.querySelector('[data-fensterart] [aria-label^="Schließen"]')?.getBoundingClientRect();
+      const kreuz = document.querySelector('[data-minispiel]')!.closest('.fenster')?.querySelector('[aria-label^="Schließen"]')?.getBoundingClientRect();
       return {
         anteil: bild.width / innerWidth,
         draussen: knoepfe.filter((k) => k.left < -1 || k.top < -1 || k.right > innerWidth + 1 || k.bottom > innerHeight + 1).length,

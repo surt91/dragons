@@ -14,6 +14,13 @@ const build = (mehr = {}) => new Map(Object.entries({
 
 test('ein sauberer Build besteht', () => assert.deepEqual(pruefe(build()), []));
 
+test('Manifest und Symbole für den Startbildschirm gehören dazu, solange etwas auf sie verweist', () => {
+  const html = `<link rel="manifest" href="./app.webmanifest">${build().get('index.html')}`;
+  const start = { 'index.html': html, 'app.webmanifest': '{"icons":[{"src":"./symbol-192.png"}]}', 'symbol-192.png': 'x' };
+  assert.deepEqual(pruefe(build(start)), []);
+  assert.match(pruefe(build({ ...start, 'symbol-64.png': 'x' })).join(), /symbol-64\.png: nichts verweist/);
+});
+
 test('fremde Dateien, Herkunftsangaben und Unbenutztes fallen auf', () => {
   assert.match(pruefe(build({ 'spielstaende/index.json': '[]' })).join(), /gehört nicht/);
   assert.match(pruefe(build({ 'assets/index-1.js.map': '{}' })).join(), /gehört nicht/);

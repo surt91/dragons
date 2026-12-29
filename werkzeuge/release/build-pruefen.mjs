@@ -12,8 +12,11 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-/** Dateiarten, die das Spiel lädt; alles andere (Spielstände, Source-Maps, Herkunftsdateien) ist ein Versehen. */
-const ERLAUBT = /^(index\.html|assets\/[^/]+\.(js|css|webp|png|woff2|opus))$/;
+/**
+ * Dateiarten, die das Spiel lädt, dazu Manifest und Symbole für den Startbildschirm; alles andere (Spielstände,
+ * Source-Maps, Herkunftsdateien) ist ein Versehen.
+ */
+const ERLAUBT = /^(index\.html|app\.webmanifest|symbol-\d+\.png|assets\/[^/]+\.(js|css|webp|png|woff2|opus))$/;
 
 /** Was in Skripten, Stilblättern und index.html nichts verloren hat. */
 const VERBOTEN = [
@@ -38,7 +41,7 @@ export function pruefe(dateien) {
   if (!html) return [...fehler, 'index.html fehlt.'];
   // Die Größenliste für den Ladebalken nennt jede Datei und zählt deshalb nicht als Verweis
   const texte = new Map([['index.html', html.replace(/<script[^>]*id="dateigroessen"[^>]*>.*?<\/script>/s, '')]]);
-  for (const n of namen) if (/\.(js|css)$/.test(n)) texte.set(n, dateien.get(n).toString('utf8'));
+  for (const n of namen) if (/\.(js|css|webmanifest)$/.test(n)) texte.set(n, dateien.get(n).toString('utf8'));
 
   for (const [n, text] of texte) {
     for (const [was, muster] of VERBOTEN) {
@@ -49,7 +52,7 @@ export function pruefe(dateien) {
 
   const alles = [...texte.values()].join('\n');
   for (const n of namen) {
-    if (n.startsWith('assets/') && !alles.includes(n.slice('assets/'.length))) fehler.push(`${n}: nichts verweist darauf.`);
+    if (n !== 'index.html' && ERLAUBT.test(n) && !alles.includes(n.replace('assets/', ''))) fehler.push(`${n}: nichts verweist darauf.`);
   }
 
   const start = namen.filter((n) => /\.(js|css)$/.test(n) && texte.get('index.html').includes(n));

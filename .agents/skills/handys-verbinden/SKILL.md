@@ -33,9 +33,11 @@ Einmalig: am iPhone „Diesem Computer vertrauen“ und Einstellungen → Apps �
 ~/.local/share/pymobiledevice3-venv/bin/python werkzeuge/geraete/iphone.py "url=<Adresse>/?demo=ausgebaut#/stall" warte=8 "js=JSON.stringify([innerWidth,innerHeight])" foto=/tmp/stall.png
 ```
 
-Warten auf ein Versprechen geht in `js` mit `await (…)()` am Anfang.
+Liefert `js` ein Versprechen, wartet das Skript auf das Ergebnis (auf Android ebenso).
 
 ## 3. Android (Chrome und Firefox)
+
+Die Schritte sind am Pixel 7 Pro erprobt (2026-12-28); das daraus zusammengefasste Skript `android.mjs` lief noch an keinem Gerät. Nach dem ersten Lauf diesen Satz streichen.
 
 Einmalig: Entwickleroptionen → „USB-Debugging“ an und die Frage am Handy bestätigen; in Firefox zusätzlich Einstellungen → „Remote-Debugging via USB“.
 
@@ -54,6 +56,6 @@ Zuerst `lsusb`: Steht es dort nicht (Android meist als „Google“, `18d1`), li
 
 ## Was prüfen
 
-- **Darstellung:** Stall, Händlerhof, Feldrennen (`#/minispiele?spiel=rennen&test=gut&feld=8&seed=3`), Schau, Kampf. Fotos ansehen: fehlende oder versetzte Stücke, Nähte, weiße Flächen, harte Schatten. Bewegte Szenen mehrmals aufnehmen.
-- **Tempo:** Bilder je Sekunde über `requestAnimationFrame` zählen, mehrere Läufe. Warme Geräte drosseln auf den halben Takt; Gerät und Zustand dazuschreiben.
+- **Darstellung:** Stall, Händlerhof, Feldrennen (`#/minispiele?spiel=rennen&test=gut&feld=8&seed=3`), Schau, Kampf. Fotos ansehen: fehlende oder versetzte Stücke, Nähte, weiße Flächen, harte Schatten. Bewegte Szenen mehrmals aufnehmen. Minispiele je Spiel mit eigener Adresse neu laden (`?demo=ausgebaut&l=1#/minispiele?…`, Zahl hochzählen): Wechselt nur der Teil nach `#`, läuft das alte Spiel weiter. Danach `document.querySelector('canvas').scrollIntoView({block:'center'})`, sonst liegt die Leinwand unter dem Bildrand, und die Bildrate ist geschönt.
+- **Tempo:** Bilder je Sekunde über `requestAnimationFrame` zählen, mehrere Läufe. Für einen Vergleich beide Builds nacheinander unter derselben Adresse ausliefern und die Reihenfolge der Szenen umkehren. Warme Geräte drosseln auf den halben Takt; Gerät und Zustand dazuschreiben.
 - Befunde mit Gerät, Browser und Datum in die [Beobachtungen, Smartphone](../../../design/beobachtungen/oberflaeche-und-texte.md#smartphone).

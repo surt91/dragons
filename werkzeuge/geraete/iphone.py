@@ -44,7 +44,9 @@ async def main(tab, befehle):
         elif name == 'warte':
             await asyncio.sleep(float(wert))
         elif name == 'js':
-            print(await auswerten(open(wert).read() if os.path.isfile(wert) else wert), flush=True)
+            code = open(wert).read() if os.path.isfile(wert) else wert
+            # Ein Versprechen wird abgewartet. „await (…)“ läse Safari als Aufruf einer Funktion namens await, daher Promise.resolve
+            print(await auswerten(f'await Promise.resolve((0, eval)({json.dumps(code)}))'), flush=True)
         elif name == 'foto':
             breite, hoehe = json.loads(await auswerten('JSON.stringify([innerWidth,innerHeight])'))
             antwort = await sitzung.send_command('Page.snapshotRect', x=0, y=0, width=breite, height=hoehe, coordinateSystem='Viewport')

@@ -8,7 +8,7 @@
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import { formatSekunden } from '../../lib/format.ts';
   import { bedientPerFinger } from '../../lib/geraet.ts';
-  import { fuellstand, rechteKante, verschoben } from '../balken.ts';
+  import { fuellstand, verschoben } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import SteuerknueppelBild from '../Steuerknueppel.svelte';
   import { Steuerknueppel } from '../steuerknueppel.svelte.ts';
@@ -386,7 +386,10 @@
 
   {#snippet ueberlagerung()}
     <div class="strecke" title="Strecke" aria-hidden="true" data-strecke>
-      <span class="weg"><span class="geschafft" style:transform={rechteKante(anzeige.fortschritt)}></span></span>
+      <span class="weg">
+        <span class="geschafft" style:transform={fuellstand(anzeige.fortschritt)}></span>
+        <span class="kantenlage" style:transform={verschoben(anzeige.fortschritt)}><span class="kante"></span></span>
+      </span>
       {#each streckenmarken as m (m.name)}
         <span class="markenlage" style:transform={verschoben(m.anteil)}>
           <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
@@ -502,6 +505,7 @@
     pointer-events: none;
   }
   .weg {
+    position: relative;
     display: block;
     height: 100%;
     overflow: hidden;
@@ -510,7 +514,18 @@
     display: block;
     height: 100%;
     background: var(--moos);
-    border-right: 3px solid var(--tinte);
+    transform-origin: left;
+  }
+  /* Der Strich am Ende des Wegs wird verschoben statt mit der Füllung gestaucht */
+  .kantenlage {
+    position: absolute;
+    inset: 0;
+  }
+  .kante {
+    position: absolute;
+    inset: 0 auto 0 -3px;
+    width: 3px;
+    background: var(--tinte);
   }
   /* So breit wie die Leiste und darauf verschoben: Ihr linker Rand ist der Ort der Marke */
   .markenlage {

@@ -9,6 +9,3 @@ export const fuellstand = (x: number): string => `scaleX(${auf01(x).toFixed(3)})
 
 /** `transform` von etwas, das so breit ist wie seine Leiste: um den Anteil `x` (0–1) der Leiste nach rechts. */
 export const verschoben = (x: number): string => `translateX(${(auf01(x) * 100).toFixed(1)}%)`;
-
-/** Wie `verschoben`, aber die rechte Kante liegt beim Anteil `x`: eine Füllung mit gezeichnetem Ende, das nicht gestaucht wird. */
-export const rechteKante = (x: number): string => `translateX(${((auf01(x) - 1) * 100).toFixed(1)}%)`;

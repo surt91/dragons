@@ -16,7 +16,7 @@ Für die Hauptsitzung. Unteragenten mergen nicht, fahren keine volle Abschlusspr
 
 ## 2. Prüfen
 
-1. `npm test 2>&1 | tail -20` und `npm run typecheck 2>&1 | tail -5` an `main`.
+1. `npm test 2>&1 | tail -20` und `npm run typecheck 2>&1 | tail -5` an `main`. Dazu die veröffentlichte Fassung: `npm run -w packages/app build:release 2>&1 | tail -20` muss „Release-Prüfung: in Ordnung“ melden (sonst fällt es erst in der CI auf, etwa bei neuen Dateien in `packages/app/public`). Eine neue Datei nur dann in `werkzeuge/release/build-pruefen.mjs` erlauben, wenn das Spiel sie wirklich braucht.
 2. Sichtbares gezielt am Bildschirmfoto ansehen (Regel 5), nicht nur erzeugen.
 3. **Abschlussprüfung genau einmal je Abschnitt**, an `main` nach dem Zusammenführen aller Zweige der Runde ([App-Regel 11](../../../packages/app/AGENTS.md)): `./werkzeuge/abschluss.sh` (ohne `--lokal`; nimmt den Commit, nicht den Arbeitsbaum). Der Lauf dauert Minuten: im Hintergrund starten; er meldet sein Ende selbst. Bis dahin anderes tun, nicht nachsehen oder warten. Das Protokoll einmal am Ende gekürzt lesen. Eine eigene Überwachung nur für Läufe, die die Umgebung nicht selbst verfolgt (etwa abgekoppelt auf dem Rechenserver). Ist der Bildserver untätig, entlädt das Skript sein Modell und nimmt den Rechenserver ([Skill `rechenserver`](../rechenserver/SKILL.md)).
 4. Gewollte Abweichungen stehen in `ERWARTET` (`packages/app/pruefung/oberflaeche/fenster.ts`) und machen nicht rot; Rot heißt etwas Neues. Rotes gezielt wiederholen (`--nur …`), keine Warteschleifen; echte Fehler beheben, committen, nur das Betroffene erneut prüfen. Meldet die Prüfung einen erwarteten Befund als verschwunden, den Eintrag löschen.
@@ -24,7 +24,7 @@ Für die Hauptsitzung. Unteragenten mergen nicht, fahren keine volle Abschlusspr
 
 ## 3. Pushen und aufräumen
 
-1. Pushen (`git push origin main`), wenn Tests, Typprüfung und Abschlussprüfung grün und gefundene Probleme behoben sind. Halbfertiges wird nicht gepusht.
+1. Pushen (`git push origin main`), wenn Tests, Typprüfung, Release-Build und Abschlussprüfung grün und gefundene Probleme behoben sind. Halbfertiges wird nicht gepusht.
 2. Worktrees und Zweige der Agenten entfernen: `git worktree remove <pfad>`, `git branch -d <zweig>`.
 3. Auf dem Rechenserver unter `/tmp/drachen/` nichts liegen lassen, was nicht mehr gebraucht wird.
 

@@ -913,6 +913,7 @@
     .option {
       flex-wrap: wrap;
       gap: 0 var(--a2);
+      padding-block: 2px 5px;
       line-height: 1.1;
     }
     .option .option-text > .leise {

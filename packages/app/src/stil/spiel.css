@@ -544,7 +544,8 @@ body.spiel-aktiv {
   align-content: center;
   width: 192px;
   min-height: 84px;
-  padding: 22px 12px 7px;
+  /* Das Bild wird mit dem Text höher, sein Rand wächst mit: deshalb auch an der Lesegrenze gemessen */
+  padding: max(22px, var(--schrift-mindestens, 0px)) 12px max(7px, calc(var(--schrift-mindestens, 0px) * 0.55));
   border: 0;
   background: var(--haengeschild) center / 100% 100% no-repeat;
   white-space: normal;

@@ -43,7 +43,7 @@ function lage(page: Page) {
 const rahmenSteht = async (page: Page, wann: string): Promise<void> => {
   await expect(page.locator('[data-leiste]'), `${wann}: Leiste`).toBeVisible();
   await expect(page.locator('[data-band]'), `${wann}: keine Bänder`).toHaveCount(0);
-  expect((await page.locator('[data-fenstertitel]').boundingBox())!.height, `${wann}: Fenstertitel`).toBeGreaterThan(10);
+  await expect.poll(async () => (await page.locator('[data-fenstertitel]').boundingBox())?.height ?? 0, { message: `${wann}: Fenstertitel` }).toBeGreaterThan(10);
 };
 
 test('Ringvorführung: Die Bühne füllt den Bildschirm', async ({ page }) => {

@@ -19,14 +19,15 @@ import type { Befehl } from '../webgl/plan.ts';
 import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
 import { bandUmrisse, zeichneBaender } from './baender.ts';
 import { zeichneBodenschatten } from './bodenschatten.ts';
+import { aufBoegen } from './bogen.ts';
 import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
 import type { BandSeite } from './kampf-namen.ts';
 import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
 import { type Form, type GliederOptionen, type Gliederfigur, type Gruppe, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
-import { type Hautauftrag, type Hautbild, type Unterlage, hautebeneSetzen, hautebenenVorbereiten, hautGrenzen, hautnetz, zeichneHautOhneSchatten } from './haut.ts';
+import { type Hautauftrag, type Hautbild, type Unterlage, haeuteMitSchatten, hautGrenzen, hautnetz, zeichneHautOhneSchatten } from './haut.ts';
 import { BILD_UEBERABTASTUNG, RASTER_GRENZE, aufloesungsStufe, begrenzteStufe, mipStufe } from './stufen.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
-import { type Papierschatten, mitTeilschatten } from './schatten.ts';
+import { type Papierschatten, type Teilebogen, mitTeilschatten } from './schatten.ts';
 import type { Loesung } from './stellung.ts';
 
 /** Bild eines Teils; (x, y) ist die linke obere Ecke im Raster der Figur (Pixel ab `rahmen.minX`, `rahmen.maxY`). */
@@ -506,8 +507,8 @@ function zielAufloesung(ctx: CanvasRenderingContext2D, V: Mat): number {
 
 /**
  * Häute der Figur, je an der Stelle ihres Teils in der Zeichenreihenfolge: der Leib an der des ersten Leibglieds (die
- * Leibglieder folgen aufeinander), jede Beinhaut an der des Oberschenkels. Mit Schatten entstehen alle vorab auf einer
- * gemeinsamen Leinwand der Figur und werden dann einzeln mit ihrem Schatten gesetzt.
+ * Leibglieder folgen aufeinander), jede Beinhaut an der des Oberschenkels. Ihre Schatten entstehen
+ * vorab in einem Zug.
  */
 /**
  * Zeichnung mit Schnittkante: erst alle Teile außer den freien, beschnitten auf den Bereich über der Kante und rechts
@@ -549,55 +550,35 @@ function hautStellen(
     for (const { teil, auftrag } of auftraege) stellen.set(teil, () => zeichneHautOhneSchatten(ctx, auftrag, loesung, V, figur.weltZuRaster));
     return stellen;
   }
-  const ebenen = hautebenenVorbereiten(ctx, figur, auftraege.map((a) => a.auftrag), loesung, V, figur.weltZuRaster, schatten);
-  auftraege.forEach(({ teil }, k) => {
-    const e = ebenen[k];
-    stellen.set(teil, () => { if (e) hautebeneSetzen(ctx, e, schatten); });
-  });
+  const malen = haeuteMitSchatten(ctx, figur, auftraege.map((a) => a.auftrag), loesung, V, figur.weltZuRaster, schatten);
+  auftraege.forEach(({ teil }, k) => stellen.set(teil, malen[k]!));
   return stellen;
 }
 
-/** Platz eines Bildes auf einem gemeinsamen Blatt. */
-interface Blattplatz { sx: number; sy: number; b: number; h: number }
-/** Breite des Kammblatts (Pixel), solange kein Bild breiter ist, und Abstand der Bilder darauf. */
-const KAMMBLATT_BREITE = 512, KAMMBLATT_FUGE = 2;
-const kammblaetter = new WeakMap<Papierfigur, { bild: HTMLCanvasElement; plaetze: Map<number, Blattplatz> }>();
+const teileboegen = new WeakMap<Papierfigur, Teilebogen>();
 
 /**
- * Alle Bilder des Rückenkamms auf einem Blatt, einmal je Figur: Aus rund vierzig einzelnen Leinwänden je Drache und Bild
- * gezeichnet, brachten sie Chrome auf einem Handy allein über sein Budget (ADR 0066).
+ * Alle starren Teile einer Figur (auch der Rückenkamm und der Kopf mit geschlossenen Augen) auf gemeinsamen Bögen, einmal
+ * je Figur: Einzeln gezeichnet, brachten allein die rund vierzig Kammbilder Chrome auf einem Handy über sein Budget
+ * (ADR 0066).
  */
-function kammblatt(figur: Papierfigur): { bild: HTMLCanvasElement; plaetze: Map<number, Blattplatz> } {
-  const alt = kammblaetter.get(figur);
-  if (alt) return alt;
-  const teile = figur.glieder.anhang.map(({ teil }) => ({ teil, bild: figur.bilder[teil]!.bild }));
-  const breite = Math.max(KAMMBLATT_BREITE, ...teile.map((t) => t.bild.width));
-  const plaetze = new Map<number, Blattplatz>();
-  let x = 0, y = 0, reihe = 0;
-  for (const { teil, bild } of teile) {
-    if (x + bild.width > breite) { x = 0; y += reihe + KAMMBLATT_FUGE; reihe = 0; }
-    plaetze.set(teil, { sx: x, sy: y, b: bild.width, h: bild.height });
-    x += bild.width + KAMMBLATT_FUGE;
-    reihe = Math.max(reihe, bild.height);
+function teilebogen(figur: Papierfigur): Teilebogen {
+  let boegen = teileboegen.get(figur);
+  if (!boegen) {
+    const ohne = hautTeile(figur);
+    const bilder = figur.bilder.filter((_, i) => !ohne.has(i)).map((t) => t.bild);
+    teileboegen.set(figur, (boegen = aufBoegen([...bilder, figur.kopfZu].map((c) => [c, c] as const))));
   }
-  const blatt = leinwand(breite, Math.max(1, y + reihe)), ctx = blatt.getContext('2d');
-  if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
-  for (const { teil, bild } of teile) {
-    const p = plaetze.get(teil)!;
-    if (p.b > 0 && p.h > 0) ctx.drawImage(bild, p.sx, p.sy);
-  }
-  const neu = { bild: blatt, plaetze };
-  kammblaetter.set(figur, neu);
-  return neu;
+  return boegen;
 }
 
 /** Rückenkamm als Unterlage der Haut: je Teil sein Bild und die Abbildung Bildpixel → Welt in der Stellung. */
 function kammUnterlagen(figur: Papierfigur, loesung: Loesung): Unterlage[] {
   if (figur.glieder.anhang.length === 0) return [];
-  const { bild, plaetze } = kammblatt(figur);
-  return figur.glieder.anhang.map(({ teil }) => {
-    const tb = figur.bilder[teil]!;
-    return { bild, ...plaetze.get(teil)!, M: mal(loesung.zeichnen[teil]!, mal(figur.rasterZuWelt, schiebe(tb.x, tb.y))) };
+  const boegen = teilebogen(figur);
+  return figur.glieder.anhang.flatMap(({ teil }) => {
+    const tb = figur.bilder[teil]!, platz = boegen.get(tb.bild);
+    return !platz ? [] : { ...platz, M: mal(loesung.zeichnen[teil]!, mal(figur.rasterZuWelt, schiebe(tb.x, tb.y))) };
   });
 }
 
@@ -616,7 +597,7 @@ function teilZeichnen(
   if (schatten && !wechselnd) {
     const sk = zielAufloesung(ctx, mal(V, figur.rasterZuWelt));
     ctx.transform(C[0], C[1], C[2], C[3], C[4], C[5]);
-    mitTeilschatten(ctx, fest, tb.x, tb.y, schatten, sk);
+    mitTeilschatten(ctx, teilebogen(figur), fest, tb.x, tb.y, schatten, sk);
     ctx.restore();
     return;
   }

@@ -66,7 +66,7 @@ export function begrenzteStufe(stufe: number, rahmen: Rechteck): number {
  * Ende ein halbes Pixel leer (aufgerundete Größe). Gezeichnet wird in natürlicher Größe ab `x / 2`, so entsteht kein
  * Versatz.
  */
-function halbiert(c: HTMLCanvasElement): HTMLCanvasElement {
+export function halbiert(c: HTMLCanvasElement): HTMLCanvasElement {
   const n = document.createElement('canvas');
   n.width = Math.max(1, Math.ceil(c.width / 2));
   n.height = Math.max(1, Math.ceil(c.height / 2));

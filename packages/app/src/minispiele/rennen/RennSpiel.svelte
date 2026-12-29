@@ -8,6 +8,7 @@
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import { formatSekunden } from '../../lib/format.ts';
   import { bedientPerFinger } from '../../lib/geraet.ts';
+  import { fuellstand, rechteKante, verschoben } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import SteuerknueppelBild from '../Steuerknueppel.svelte';
   import { Steuerknueppel } from '../steuerknueppel.svelte.ts';
@@ -74,7 +75,7 @@
   let ansage = $state('');
 
   // Anzeige (reaktiv, aus dem Simulationszustand abgeleitet)
-  let anzeige = $state({
+  let anzeige = $state.raw({
     zeit: 0, uhr: 0, energie: 1, hoehe: 0, tempo: 0, fortschritt: 0, tore: 0, verpasst: 0, gestreift: 0,
     zustaende: { sprint: false, windschatten: false, thermik: false, erschoepft: false },
     feldPlatz: null as number | null,
@@ -310,7 +311,6 @@
   /** Anzeige „93 %“ */
   const prozent = (x: number): string => `${Math.round(x * 100)} %`;
   /** CSS-Breite „93%“ */
-  const breite = (x: number): string => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(1)}%`;
   const halten = (setzen: (an: boolean) => void) => ({
     onpointerdown: (e: PointerEvent) => {
       e.preventDefault();
@@ -363,7 +363,7 @@
       <div class="energie">
         <span class="anzeigename"><Piktogramm name="blitz" /> Ausdauer</span>
         <span class="energiebalken" class:niedrig={anzeige.energie < 0.2}>
-          <span class="fuellung" style:width={breite(anzeige.energie)}></span>
+          <span class="fuellung" style:transform={fuellstand(anzeige.energie)}></span>
         </span>
         <span class="ziffern wert">{prozent(anzeige.energie)}</span>
       </div>
@@ -386,9 +386,11 @@
 
   {#snippet ueberlagerung()}
     <div class="strecke" title="Strecke" aria-hidden="true" data-strecke>
-      <span class="geschafft" style:width={breite(anzeige.fortschritt)}></span>
+      <span class="weg"><span class="geschafft" style:transform={rechteKante(anzeige.fortschritt)}></span></span>
       {#each streckenmarken as m (m.name)}
-        <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} style:left={breite(m.anteil)} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
+        <span class="markenlage" style:transform={verschoben(m.anteil)}>
+          <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
+        </span>
       {/each}
     </div>
     <!-- Hinter dem eigenen Drachen, wo nichts mehr kommt. Jeder Zustand hat seine feste Zeile. -->
@@ -453,9 +455,10 @@
   }
   .fuellung {
     position: absolute;
-    inset: 0 auto 0 0;
+    inset: 0;
     background: linear-gradient(90deg, var(--gold), var(--glut));
-    transition: width 0.1s linear;
+    transform-origin: left;
+    transition: transform 0.1s linear;
   }
   .energiebalken.niedrig {
     border-color: var(--fehler);
@@ -498,16 +501,28 @@
     border-bottom: 1px solid var(--holz-tief);
     pointer-events: none;
   }
+  .weg {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+  }
   .geschafft {
     display: block;
     height: 100%;
     background: var(--moos);
     border-right: 3px solid var(--tinte);
   }
+  /* So breit wie die Leiste und darauf verschoben: Ihr linker Rand ist der Ort der Marke */
+  .markenlage {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.1s linear;
+  }
   /* Marke eines Gegners: kleiner Papierwimpel mit seinem Platz in der Rangliste */
   .marke {
     position: absolute;
     top: 0.3rem;
+    left: 0;
     transform: translateX(-50%);
     min-width: 1.15rem;
     padding: 1px 0.2rem 2px;
@@ -519,7 +534,6 @@
     /* Rand als Wimpel in Holzfarbe unter dem Papier: Ein `border` fehlte an den schrägen Kanten */
     background: var(--holz-tief);
     clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
-    transition: left 0.1s linear;
     pointer-events: auto;
   }
   .marke::before {

@@ -13,6 +13,7 @@
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import { bedientPerFinger } from '../../lib/geraet.ts';
+  import { fuellstand } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
@@ -73,7 +74,7 @@
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ansage = $state('');
-  let anzeige = $state({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0, ziel: 0, offen: untrack(() => basisStand.lagen.length) });
+  let anzeige = $state.raw({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0, ziel: 0, offen: untrack(() => basisStand.lagen.length) });
 
   let z: schiessstand.Zustand = untrack(() => schiessstand.startZustand(basisStand));
   let schuetze: schiessstand.Schuetze | null = untrack(() => (testmodus ? schiessstand.erzeugeSchuetze(testmodus, basisStand, seed) : null));
@@ -427,7 +428,6 @@
     knopfLaden = zeigerLaden = false;
   }
 
-  const breite = (x: number): string => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(1)}%`;
 </script>
 
 <!-- Über der Leinwand kein Mauszeiger: Das Fadenkreuz zeigt den Einschlag, ein zweiter Zeiger daneben verwirrt nur. -->
@@ -466,7 +466,7 @@
     <div class="anzeigen">
       <span class="uhr" data-uhr>
         <Piktogramm name="uhr" titel={UHR_TITEL[schiessstand.zeitrahmen(stand.aufgabe.aufstellung)]} />
-        <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:width={breite(anzeige.rest)}></span></span>
+        <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:transform={fuellstand(anzeige.rest)}></span></span>
       </span>
       {#if ausstattung.wind}<span class="abzeichen" data-wind><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>{/if}
       {#if imFinale && finalGegner}
@@ -571,6 +571,7 @@
     display: block;
     height: 100%;
     background: var(--moos);
+    transform-origin: left;
   }
   .sand.knapp span {
     background: var(--fehler);

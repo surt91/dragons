@@ -19,6 +19,7 @@
   import type { RichterBild } from '../../richterpult.ts';
   import { bedientPerFinger } from '../../../lib/geraet.ts';
   import { RICHTUNGEN, type Richtung } from '../../knueppel.ts';
+  import { fuellstand } from '../../balken.ts';
   import Spielbuehne from '../../Spielbuehne.svelte';
   import SteuerknueppelBild from '../../Steuerknueppel.svelte';
   import { Steuerknueppel } from '../../steuerknueppel.svelte.ts';
@@ -226,14 +227,14 @@
   <div class="partei {seite}">
     <strong>{name}</strong>
     <span class="balken lp" role="progressbar" aria-label="{name}: Lebenspunkte" aria-valuenow={s.lp} aria-valuemin={0} aria-valuemax={max.lp}>
-      <span class:niedrig={s.lp <= 0.3 * max.lp} style:width="{100 * s.lp / max.lp}%"></span>
+      <span class:niedrig={s.lp <= 0.3 * max.lp} style:transform={fuellstand(s.lp / max.lp)}></span>
     </span>
     <span class="ziffern klein">{s.lp} / {max.lp} LP</span>
     <span class="kraftzeile" title="Kraft">
       <Piktogramm name="blitz" />
       <!-- Der Strich zeigt, ab wann ein Angriff geht -->
       <span class="balken kraft" class:knapp={s.kraft < aufgabe[seite].kosten.vorstoss}>
-        <span style:width="{100 * s.kraft / max.kraft}%"></span>
+        <span style:transform={fuellstand(s.kraft / max.kraft)}></span>
         <i style:left="{100 * aufgabe[seite].kosten.vorstoss / max.kraft}%"></i>
       </span>
       {#if mut !== 0 && s.lp > 0}
@@ -360,9 +361,10 @@
     display: block;
     height: 100%;
     background: var(--rote-tinte);
+    transform-origin: left;
   }
   .balken.lp > span {
-    transition: width 0.2s ease-out;
+    transition: transform 0.2s ease-out;
   }
   .balken > span.niedrig {
     background: var(--fehler);

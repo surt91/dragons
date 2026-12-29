@@ -25,6 +25,7 @@
   import Info from '../../lib/komponenten/Info.svelte';
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
   import { ausstieg } from '../ausstieg.svelte.ts';
+  import { fuellstand } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
@@ -318,7 +319,7 @@
 {#snippet kraft(x: number, max: number, wer: string)}
   <span class="kampf-kraft" title="Kraft" aria-label="{wer}: Kraft {kraftPunkte(x)} von {kraftPunkte(max)}">
     <Piktogramm name="blitz" />
-    <span class="kampf-kraftleiste"><span style:width="{Math.max(0, Math.min(1, x / Math.max(1, max))) * 100}%"></span></span>
+    <span class="kampf-kraftleiste"><span style:transform={fuellstand(x / Math.max(1, max))}></span></span>
     <span class="ziffern kampf-kraftzahl">{kraftPunkte(x)}</span>
   </span>
 {/snippet}
@@ -556,6 +557,7 @@
     display: block;
     height: 100%;
     background: var(--moos);
+    transform-origin: left;
   }
   /* Kommandos, Bericht und Tasten stehen neben der Bühne (Spielbuehne `neben`), nie über den Figuren; der Spickzettel
      klappt unter der Bühne auf */

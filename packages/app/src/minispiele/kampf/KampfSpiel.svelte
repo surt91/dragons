@@ -27,7 +27,7 @@
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { fuellstand } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
-  import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
+  import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import Spickzettel from './Spickzettel.svelte';
   import {
@@ -82,6 +82,7 @@
   const eigenName = $derived(zweispieler ? drache : undefined);
   const testListe = untrack(() => (testmodus ? testZuege(aufgabe, testmodus, seed) : null));
   const schleife = new Spielschleife(bild, { haltBei: untrack(() => haltBei) });
+  const flaeche = new Spielflaeche(KAMPF_BREITE);
   const auge = untrack(() => !aufgabe.zweispieler && aufgabe.eigen.auge > 0);
 
   const seiten = $derived(sichtbareSeiten(ab));
@@ -174,7 +175,7 @@
     if (ab.phase === 'ende' && spielzeit - ab.seit >= KAMPF_TEMPO.ende && !schleife.beendet) ende(spielzeit);
     if (canvas) {
       const ctx = canvas.getContext('2d');
-      if (ctx) zeichneKampf(ctx, canvasAnpassen(canvas, KAMPF_BREITE), bildDaten(spielzeit));
+      if (ctx) zeichneKampf(ctx, flaeche.massstab(canvas, spielzeit > 1 && !schleife.pausiert), bildDaten(spielzeit));
     }
   }
 

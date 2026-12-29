@@ -12,7 +12,7 @@
   import { formatSekunden, stufe } from '../../lib/format.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
-  import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
+  import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
   import { Taktgeber } from '../ton.ts';
   import type { BildId } from '../../raeume/typen.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
@@ -152,6 +152,7 @@
 
   const aus = ausstieg();
   const schleife = new Spielschleife(bild, { haltBei: untrack(() => haltBei) });
+  const flaeche = new Spielflaeche(BREITE);
   let taktgeber: Taktgeber;
 
   const aktuellerMoment = $derived(momentIndex >= 0 ? programm.momente[momentIndex] : undefined);
@@ -338,7 +339,7 @@
     if (canvas) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        zeichneSchau(ctx, canvasAnpassen(canvas, BREITE), {
+        zeichneSchau(ctx, flaeche.massstab(canvas, t > 1 && !schleife.pausiert), {
           zeit: t,
           programm,
           kulisseBild,

@@ -12,8 +12,7 @@
   import Spielbuehne from '../Spielbuehne.svelte';
   import SteuerknueppelBild from '../Steuerknueppel.svelte';
   import { Steuerknueppel } from '../steuerknueppel.svelte.ts';
-  import { Spielschleife, canvasAnpassen, spielflaechenDichte } from '../spielschleife.svelte.ts';
-  import { Zeichendichte } from '../zeichendichte.ts';
+  import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { type Platzierung, RENNLAUF, type Rennklasse, SCHRITTMACHER, STRECKENHILFEN, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
   import { BREITE, type FeldgegnerBild, HOEHE, KMH_JE_PX, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
@@ -110,7 +109,7 @@
   // Flügelschlag (nur Darstellung): Phase je Drache, mit der Bildzeit weitergeführt
   let flugEigen: FlugAnimation = FLUG_START;
   let flugRivale: FlugAnimation = { phase: 0.5, gleiten: false };
-  const zeichendichte = new Zeichendichte(spielflaechenDichte());
+  const flaeche = new Spielflaeche(BREITE);
   let letzteSpielzeit: number | null = null;
   const schleife = new Spielschleife(bild, { vorlauf: COUNTDOWN, haltBei: untrack(() => haltBei) });
 
@@ -215,8 +214,7 @@
     if (canvas) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        zeichendichte.bild(performance.now(), imRennen && gegnerbilder.fertig);
-        zeichneRennen(ctx, canvasAnpassen(canvas, BREITE, zeichendichte.dichte), {
+        zeichneRennen(ctx, flaeche.massstab(canvas, imRennen && !schleife.pausiert && gegnerbilder.fertig), {
           zeit: rennzeit,
           zustand: z,
           strecke,

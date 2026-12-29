@@ -16,7 +16,7 @@
   import { fuellstand } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
-  import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
+  import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt, zielBenennung } from './kulisse.ts';
   import { type DuellBild, type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
@@ -106,6 +106,7 @@
   let finaleErgebnis: number | null = null;
 
   const schleife = new Spielschleife(bild, { vorlauf: COUNTDOWN, haltBei: untrack(() => haltBei) });
+  const flaeche = new Spielflaeche(SCHIESSSTAND_BREITE);
 
   function eingabe(): schiessstand.Eingabe {
     if (schuetze) return schuetze(z);
@@ -369,7 +370,7 @@
               : null,
           }
           : null;
-        zeichneZielschiessen(ctx, canvasAnpassen(canvas, SCHIESSSTAND_BREITE), {
+        zeichneZielschiessen(ctx, flaeche.massstab(canvas, zeit > 0 && !schleife.pausiert), {
           stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), finger, meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ausstattung, gestalt, duell,
         });
       }

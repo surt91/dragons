@@ -23,7 +23,7 @@
   import Spielbuehne from '../../Spielbuehne.svelte';
   import SteuerknueppelBild from '../../Steuerknueppel.svelte';
   import { Steuerknueppel } from '../../steuerknueppel.svelte.ts';
-  import { Spielschleife, canvasAnpassen } from '../../spielschleife.svelte.ts';
+  import { Spielflaeche, Spielschleife } from '../../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../../typen.ts';
   import { TEST_P } from '../ablauf.ts';
   import type { Kampfpaar } from '../figur.ts';
@@ -93,6 +93,7 @@
     };
   });
   const schleife = new Spielschleife(bild, { haltBei: untrack(() => haltBei) });
+  const flaeche = new Spielflaeche(KAMPF_BREITE);
 
   const schluss = $derived.by((): string => {
     const s = ab.zustand.sieger;
@@ -149,7 +150,7 @@
       }
     } else if (spielzeit - endeAb >= ECHTZEIT_BILD.ende && !schleife.beendet) fertig();
     const ctx = canvas?.getContext('2d');
-    if (canvas && ctx) zeichne(ctx, canvasAnpassen(canvas, KAMPF_BREITE), spielzeit);
+    if (canvas && ctx) zeichne(ctx, flaeche.massstab(canvas, phase === 'kampf' && !schleife.pausiert), spielzeit);
   }
 
   function zeichne(ctx: CanvasRenderingContext2D, massstab: number, spielzeit: number): void {

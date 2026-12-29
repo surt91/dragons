@@ -21,6 +21,9 @@ describe('Zeichendichte der Spielfläche', () => {
     const z = new Zeichendichte(2);
     laufe(z, 10, (d) => 16 * d);
     expect(z.dichte).toBe(1.5);
+    const maessig = new Zeichendichte(2);
+    laufe(maessig, 10, (d) => 20 * d); // 30 ms bei 1,5: noch kein Grund für die gröbste Stufe
+    expect(maessig.dichte).toBe(1.5);
     const langsamer = new Zeichendichte(2);
     laufe(langsamer, 10, (d) => 30 * d);
     expect(langsamer.dichte).toBe(1);

@@ -3,6 +3,8 @@
  * Anhalten bei einer festen Spielzeit (Testmodus, Bildschirmfotos). `pausiert` und `angehalten` sind reaktiv; die
  * gemeinsame Hülle (`Spielbuehne.svelte`) zeigt damit die Pause und setzt den Haken `data-angehalten`.
  */
+import { Zeichendichte } from './zeichendichte.ts';
+
 export interface SchleifenOptionen {
   /** Vorlauf (Countdown) in s; die Spielzeit zählt ab seinem Beginn. */
   readonly vorlauf?: number;
@@ -109,15 +111,30 @@ export class Spielschleife {
 export const spielflaechenDichte = (): number => Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
 
 /**
- * Passt die Pixelgröße eines Canvas an seine angezeigte Größe an und liefert den Maßstab
- * von logischen Koordinaten auf Pixel.
+ * Pixelgröße der Leinwand eines Spiels: folgt der angezeigten Größe in der Dichte des Geräts und geht mit der Dichte
+ * herunter, wenn das Spiel ruckelt (`Zeichendichte`).
  */
-export function canvasAnpassen(canvas: HTMLCanvasElement, logischeBreite: number, dichte = spielflaechenDichte()): number {
-  const breite = Math.max(1, Math.round(canvas.clientWidth * dichte));
-  const hoehe = Math.max(1, Math.round(canvas.clientHeight * dichte));
-  if (canvas.width !== breite || canvas.height !== hoehe) {
-    canvas.width = breite;
-    canvas.height = hoehe;
+export class Spielflaeche {
+  private readonly dichte = new Zeichendichte(spielflaechenDichte());
+  private readonly logischeBreite: number;
+
+  constructor(logischeBreite: number) {
+    this.logischeBreite = logischeBreite;
   }
-  return breite / logischeBreite;
+
+  /**
+   * Einmal je Bild vor dem Zeichnen: passt die Leinwand an und liefert den Maßstab von logischen Koordinaten auf Pixel.
+   * `zaehlt`: falsch, solange das Tempo nichts über das Spiel sagt (Start, Pause, Vorzeichnen).
+   */
+  massstab(canvas: HTMLCanvasElement, zaehlt: boolean): number {
+    this.dichte.bild(performance.now(), zaehlt);
+    const { dichte } = this.dichte;
+    const breite = Math.max(1, Math.round(canvas.clientWidth * dichte));
+    const hoehe = Math.max(1, Math.round(canvas.clientHeight * dichte));
+    if (canvas.width !== breite || canvas.height !== hoehe) {
+      canvas.width = breite;
+      canvas.height = hoehe;
+    }
+    return breite / this.logischeBreite;
+  }
 }

@@ -7,10 +7,12 @@
  * Kennt weder DOM noch Uhr und ist ohne Browser prüfbar.
  */
 
-/** Anteile der vollen Dichte; unter ein Pixel je CSS-Pixel geht es nie. */
-const STUFEN = [1, 0.75, 0.5] as const;
-/** Mittlerer Bildabstand (ms), ab dem eine Sekunde als langsam gilt (40 Bilder je Sekunde). */
-const LANGSAM_MS = 25;
+/**
+ * Anteile der vollen Dichte (unter ein Pixel je CSS-Pixel geht es nie) und der mittlere Bildabstand (ms), ab dem es von
+ * dort weiter hinuntergeht: unter 40 Bildern je Sekunde ein wenig gröber, auf die gröbste Stufe erst unter gut 30, denn
+ * dort wird Schrift im Bild weich.
+ */
+const STUFEN = [{ anteil: 1, langsamAb: 25 }, { anteil: 0.75, langsamAb: 32 }, { anteil: 0.5, langsamAb: Infinity }] as const;
 /** So viel kürzer muss der Bildabstand nach dem Senken sein, damit es sich gelohnt hat. */
 const GEWINN = 0.9;
 /** Eine einzelne Messung kann täuschen (die Szene wurde gerade voller): So oft wird das Senken versucht. */
@@ -26,7 +28,7 @@ export class Zeichendichte {
 
   /** `voll`: Dichte, mit der auf diesem Gerät gezeichnet werden soll. */
   constructor(voll: number) {
-    this.dichten = [...new Set(STUFEN.map((s) => Math.max(1, voll * s)))];
+    this.dichten = [...new Set(STUFEN.map((s) => Math.max(1, voll * s.anteil)))];
   }
 
   get dichte(): number {
@@ -56,7 +58,7 @@ export class Zeichendichte {
       return;
     }
     this.vorher = null;
-    if (abstand <= LANGSAM_MS || this.stufe === this.dichten.length - 1) return;
+    if (abstand <= STUFEN[this.stufe]!.langsamAb || this.stufe === this.dichten.length - 1) return;
     this.vorher = abstand;
     this.stufe++;
   }

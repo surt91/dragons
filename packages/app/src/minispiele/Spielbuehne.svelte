@@ -337,7 +337,7 @@
     }
   }
   /* Das Bild so groß, wie die Bühne es im Format der Spielwelt erlaubt; die Spiele rechnen in ihren eigenen Einheiten
-     und zeichnen mit dem Maßstab der Leinwand (canvasAnpassen). Das Format gilt für die Zeichenfläche innerhalb des
+     und zeichnen mit dem Maßstab der Leinwand (`Spielflaeche`). Das Format gilt für die Zeichenfläche innerhalb des
      Rands (content-box), sonst wäre sie um den Rand zu hoch und Zeichnen und Zeiger lägen unten daneben. */
   .spielbuehne-bild {
     --leinwand-randbreite: 2px;

@@ -339,8 +339,13 @@ function stueckZeichnen(ctx: CanvasRenderingContext2D, bild: HTMLCanvasElement, 
 /** Fertig ausgeschnittenes Stück: Platz auf seiner Seite (`sx`, `sy`) und im Hautbild (`x`, `y`). */
 interface Schnittbild { seite: HTMLCanvasElement; sx: number; sy: number; x: number; y: number; b: number; h: number }
 
-/** Kantenlänge (Pixel) einer Seite mit ausgeschnittenen Stücken; größere Stücke bekommen eine eigene. */
+/**
+ * Größte Kantenlänge (Pixel) einer Seite mit ausgeschnittenen Stücken; größere Stücke bekommen eine eigene. Kleine Häute
+ * bekommen kleinere Seiten: Ein Drache hat etwa zehn Häute, und volle Seiten kosteten ihn 10 MB.
+ */
 const STUECKSEITE = 512;
+/** Platz auf den Seiten im Verhältnis zur Fläche der Haut: Die Rechtecke der Stücke überlappen sich. */
+const STUECKPLATZ = 2;
 
 /**
  * Ausgeschnittene Stücke einer Haut für einen Maßstab. In der Bewegung ändert sich nur, wohin ein Stück kommt, nicht
@@ -351,6 +356,8 @@ class Stuecke {
   private readonly bild: HTMLCanvasElement;
   /** Zielpixel je Bildpixel. */
   private readonly sk: number;
+  /** Kantenlänge der Seiten dieser Haut. */
+  private readonly kante: number;
   private readonly fertig = new Map<number, Schnittbild | null>();
   private seite: CanvasRenderingContext2D | null = null;
   private x = 0;
@@ -360,6 +367,7 @@ class Stuecke {
   constructor(bild: HTMLCanvasElement, sk: number) {
     this.bild = bild;
     this.sk = sk;
+    this.kante = Math.min(STUECKSEITE, Math.ceil(Math.sqrt(STUECKPLATZ * bild.width * bild.height)));
   }
 
   /**
@@ -395,8 +403,8 @@ class Stuecke {
     if (this.x + b > (this.seite?.canvas.width ?? 0)) { this.x = 0; this.y += this.reihe; this.reihe = 0; }
     if (!this.seite || this.x + b > this.seite.canvas.width || this.y + h > this.seite.canvas.height) {
       const c = document.createElement('canvas');
-      c.width = Math.max(STUECKSEITE, b);
-      c.height = Math.max(STUECKSEITE, h);
+      c.width = Math.max(this.kante, b);
+      c.height = Math.max(this.kante, h);
       const ctx = c.getContext('2d');
       if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
       this.seite = ctx;

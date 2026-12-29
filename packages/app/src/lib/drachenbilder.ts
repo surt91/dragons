@@ -157,7 +157,8 @@ export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promi
 
 // ------------------------------------------------------------------ Papierfiguren & Minispiele
 
-const figuren = new BildCache<Papierfigur>(48);
+/** Klein, weil jede Figur mehrere MB Leinwand hält (lange Sitzungen auf Handys). */
+const figuren = new BildCache<Papierfigur>(24);
 
 /** Was eine Gliederfigur bestimmt (außer dem Aussehen): Sie ist rein geometrisch und hängt nicht an der Auflösung. */
 type GliederWahl = Required<Pick<GliederOptionen, 'haltung' | 'skelett'>>;

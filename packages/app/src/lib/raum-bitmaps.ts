@@ -197,7 +197,9 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
     URL.revokeObjectURL(b.url);
     if (b.kopf) URL.revokeObjectURL(b.kopf);
   });
-  const raumBewegungen = new BildCache<RaumBewegung | null>(64);
+  // Jede hält ihre Figur samt Hautstücken (5–10 MB Leinwand). Angezeigte Drachen halten ihre Bewegung selbst; der Vorrat
+  // dient nur dem Wiederkommen in einen Raum. Safari auf Handys begrenzt den Speicher aller Leinwände.
+  const raumBewegungen = new BildCache<RaumBewegung | null>(16);
 
   /** `portraetVorrang`: `hinten` nur für Porträts, die im Leerlauf auf Vorrat entstehen. */
   function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen, portraetVorrang: Vorrang = 'vorn'): Promise<RaumBitmap> {

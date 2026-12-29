@@ -72,6 +72,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0066](0066-smartphones-im-querformat.md) | Smartphones im Querformat ab 667 × 331: Leiste als zwei Spalten, Fenster über die volle Höhe, Steuerung neben dem Minispielbild | angenommen | 2026-12-28 |
 | [0067](0067-dem-coach-zuschauen.md) | Dem Coach beim Führen zuschauen: Das Personal führt in jeder Disziplin einen simulierten Lauf, der gewertet und gezeigt wird; „Zum Ergebnis“ kürzt ab | angenommen (Umsetzung abzunehmen) | 2026-12-29 |
 | [0068](0068-jeden-start-selbst-fuehren.md) | Jeden Start selbst führen dürfen; Vorschlag nur beim ersten je Festtag (ändert 0014, 0033, 0034) | angenommen (Vorauswahl abzunehmen) | 2026-12-29 |
+| [0069](0069-spielen-ohne-netz.md) | Spielen ohne Netz: Service Worker, Herunterladen für unterwegs, neue Fassung erst beim nächsten Start (ergänzt 0057, 0066) | angenommen (auf Handys zu erproben) | 2026-12-29 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

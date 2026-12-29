@@ -23,6 +23,15 @@ const regex = (text: string): RegExp => new RegExp(text.replace(/[.*+?^${}()|[\]
 
 export type Zustand = { raum: string | undefined; fenster: string | undefined; woche: number; beschaeftigt: boolean };
 
+/**
+ * Eine Zeitgrenze für alles, worauf die Tests warten (mit Software-Rendering länger, siehe `langsam`). Sie ist nur eine
+ * Notbremse: Erfolg hängt am Zustand, nie an der Dauer. Unter Last steht die Seite auch einmal 25 s still (gemessen mit
+ * SwiftShader, drei Browser auf einem Kern), deshalb keine knapperen Grenzen je Aufruf.
+ */
+export const NOTBREMSE_MS = 30_000;
+
+const FENSTERKNOPF = '[data-fensterschicht] button';
+
 export class Spieler {
   readonly page: Page;
   private readonly gemacht = new Set<string>();
@@ -58,7 +67,7 @@ export class Spieler {
   }
 
   /** Wartet, bis ein Ausdruck in der Seite wahr ist; `false` nach der Zeitgrenze. */
-  async warteAuf(ausdruck: string, ms = 8000): Promise<boolean> {
+  async warteAuf(ausdruck: string, ms = NOTBREMSE_MS): Promise<boolean> {
     try {
       await this.page.waitForFunction(ausdruck, null, { timeout: this.ms(ms) });
       return true;
@@ -126,7 +135,7 @@ export class Spieler {
   }
 
   /** Wartet, bis das oberste Fenster einen Titel hat, der `bedingung` erfüllt; liefert den letzten Titel. */
-  async warteAufFenster(bedingung: (titel: string | null) => boolean, ms = 8000): Promise<string | null> {
+  async warteAufFenster(bedingung: (titel: string | null) => boolean, ms = NOTBREMSE_MS): Promise<string | null> {
     let titel: string | null = null;
     // nach der Zeitgrenze: den vorgefundenen Titel melden
     await abfragen(async () => bedingung((titel = await this.fensterTitel())), this.ms(ms));
@@ -134,7 +143,7 @@ export class Spieler {
   }
 
   /** Wartet, bis der Text des Fensters `teil` enthält. */
-  warteAufText(teil: string, ms = 8000): Promise<boolean> {
+  warteAufText(teil: string, ms = NOTBREMSE_MS): Promise<boolean> {
     return this.warteAuf(`(document.querySelector('[data-fensterschicht]')?.textContent ?? '').includes(${JSON.stringify(teil)})`, ms);
   }
 
@@ -143,50 +152,57 @@ export class Spieler {
     return this.auswerten(`(window.__meldungen ?? []).join(' | ')`);
   }
 
-  async warteAufMeldung(teil: string, ms = 8000): Promise<string> {
+  async warteAufMeldung(teil: string, ms = NOTBREMSE_MS): Promise<string> {
     await this.warteAuf(`(window.__meldungen ?? []).some((m) => m.includes(${JSON.stringify(teil)}))`, ms);
     return this.meldungsText();
   }
 
   /** Wartet, bis alle Drachen- und Eierbilder im Fenster gemalt sind (Haken `data-bild`); `false` nach der Zeitgrenze. */
-  bilderFertig(ms = 15000): Promise<boolean> {
+  bilderFertig(ms = NOTBREMSE_MS): Promise<boolean> {
     return this.warteAuf(`!document.querySelector('[data-fensterschicht] [data-bild="laedt"]')`, ms);
   }
 
-  /** Sichtbares, benutzbares Element (CSS-Selektor, optional mit Text); erscheint es nicht innerhalb `ms`, `null`. */
-  private async finde(selektor: string, text: string | null, ms: number): Promise<Locator | null> {
-    let l = this.page.locator(`${selektor}:not(:disabled, [aria-disabled='true'])`).filter({ visible: true });
-    if (text !== null) l = l.filter({ hasText: regex(text) });
-    try {
-      await l.first().waitFor({ state: 'visible', timeout: this.ms(ms) });
-      return l.first();
-    } catch {
-      return null;
-    }
+  /** Sichtbare, benutzbare Elemente (CSS-Selektor, optional mit Text). */
+  private benutzbar(selektor: string, text: string | null): Locator {
+    const l = this.page.locator(`${selektor}:not(:disabled, [aria-disabled='true'])`).filter({ visible: true });
+    return text === null ? l : l.filter({ hasText: regex(text) });
   }
 
   /**
    * Klickt ein Element erst, wenn die Bilder im Fenster gemalt sind (spät fertige Drachenbilder schieben sonst Knöpfe
-   * weg). Playwright wartet vor dem Klick, bis das Element sichtbar, ruhig und nicht verdeckt ist.
+   * weg). Playwright wartet vor dem Klick, bis das Element da, sichtbar, ruhig und nicht verdeckt ist. Kommt es nicht,
+   * bricht der Test hier ab: Ein verlorener Klick fiele sonst erst Schritte später als rätselhafter Befund auf.
    */
-  private async klickeElement(l: Locator | null): Promise<boolean> {
-    if (!l) return false;
-    await l.click();
+  private async klickeElement(l: Locator): Promise<true> {
+    await this.bilderFertig();
+    await l.first().click({ timeout: this.ms(NOTBREMSE_MS) });
     await this.ruhe();
     return true;
   }
 
-  /** Knopf mit Text (zuerst im Fenster, dann überall) per echtem Klick; `false`, wenn es ihn nicht gibt. */
-  async klickeKnopf(text: string, selektor = '[data-fensterschicht] button', ms = 4000): Promise<boolean> {
-    await this.bilderFertig(20000);
-    let l = await this.finde(selektor, text, ms);
-    if (!l && selektor === '[data-fensterschicht] button') l = await this.finde('button', text, 500);
-    return this.klickeElement(l);
+  /** Wie `klickeElement`, wartet aber nicht auf das Element: `false`, wenn die ruhende Seite es nicht anbietet. */
+  private async klickeElementFallsDa(l: Locator): Promise<boolean> {
+    await this.bilderFertig();
+    await this.ruhe();
+    return (await l.count()) > 0 && this.klickeElement(l);
   }
 
-  async klickeSelektor(selektor: string, ms = 4000): Promise<boolean> {
-    await this.bilderFertig(20000);
-    return this.klickeElement(await this.finde(selektor, null, ms));
+  /** Knopf mit Text im Fenster (oder nach `selektor`) per echtem Klick; fehlt er, scheitert der Test. */
+  klickeKnopf(text: string, selektor = FENSTERKNOPF): Promise<true> {
+    return this.klickeElement(this.benutzbar(selektor, text));
+  }
+
+  klickeSelektor(selektor: string): Promise<true> {
+    return this.klickeElement(this.benutzbar(selektor, null));
+  }
+
+  /** Für Knöpfe, die es je nach Spielstand nicht gibt: `false` statt eines Fehlers. */
+  klickeKnopfFallsDa(text: string, selektor = FENSTERKNOPF): Promise<boolean> {
+    return this.klickeElementFallsDa(this.benutzbar(selektor, text));
+  }
+
+  klickeSelektorFallsDa(selektor: string): Promise<boolean> {
+    return this.klickeElementFallsDa(this.benutzbar(selektor, null));
   }
 
   /** Bühnenpunkt (Bühnenpixel 1600 × 900) → Bildschirmpunkt. */
@@ -207,7 +223,7 @@ export class Spieler {
   }
 
   /** Wartet, bis die App den Raum der Adresse zeigt und alle Hotspots treffbar sind (Masken geladen, Figuren gezeichnet). */
-  async raumBereit(ms = 30000): Promise<boolean> {
+  async raumBereit(ms = NOTBREMSE_MS): Promise<boolean> {
     return this.warteAuf(`(() => { const s = document.querySelector('[data-raum]'); const bu = document.querySelector('[data-bereit]');
       return !!s && s.dataset.raum === ${RAUM_DER_ADRESSE} && bu?.dataset.bereit === 'ja'; })()`, ms);
   }
@@ -235,10 +251,12 @@ export class Spieler {
   }
 
   /** Hotspot über die Liste für Tastatur und Bildschirmleser auslösen (Fokus + Aktivieren wie mit Enter). */
-  async hotspot(text: string): Promise<boolean> {
-    const ok = await this.auswerten<boolean>(`(() => { const k = [...document.querySelectorAll('nav[aria-label^="Dinge im Raum"] button')].find((x) => x.textContent.includes(${JSON.stringify(text)})); if (!k) return false; k.focus(); k.click(); return true; })()`);
+  async hotspot(text: string): Promise<true> {
+    const knopf = `[...document.querySelectorAll('nav[aria-label^="Dinge im Raum"] button')].find((x) => x.textContent.includes(${JSON.stringify(text)}))`;
+    if (!(await this.warteAuf(`!!${knopf}`))) throw new Error(`Hotspot „${text}“ fehlt im Raum ${await this.hash()}`);
+    await this.auswerten(`(() => { const k = ${knopf}; k.focus(); k.click(); })()`);
     await this.ruhe();
-    return ok;
+    return true;
   }
 
   /** Erste Figur einer Art (`drache`, `ei`) auf der Bühne. */
@@ -285,6 +303,7 @@ export class Spieler {
       const titel = await this.fensterTitel();
       if (titel === null || titel.includes('Weiter')) break;
       await this.taste('Escape');
+      // Kurze Grenze mit Absicht: Unter dem geschlossenen kann ein Fenster mit demselben Titel liegen
       await this.warteAufFenster((t) => t !== titel, 2000);
     }
   }

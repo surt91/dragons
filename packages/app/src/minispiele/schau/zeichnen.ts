@@ -15,17 +15,24 @@ export const BREITE = 960;
 export const HOEHE = 540;
 
 const RING = { x: 480, y: 336, rx: 384, ry: 100 };
-/** Laufbahn der Drachen auf dem gemalten Sand: zwischen Zaun und Taktleiste, damit niemand hinter dem Zaun läuft. */
-const BAHN = { x: 480, y: 418, rx: 330, ry: 46 };
+/** Der Weg der Drachen: hin und her um die Mitte, `weite` nach jeder Seite. */
+const BAHN = { x: 480, weite: 330 };
+/** Feste Ebene eines Drachen auf dem gemalten Sand: Höhe seiner Füße und Größe. */
+interface Ebene { y: number; groesse: number }
+/**
+ * Jeder Drache bleibt in seiner Ebene und wird unterwegs weder kleiner noch größer: vorn auf dem Sand, damit niemand
+ * über Zaun und Tribüne läuft (Auftraggeber 2026-12-29). Die Finalgegner laufen hinter dem eigenen, der fernste zuerst.
+ */
+const EBENE_EIGEN: Ebene = { y: 446, groesse: 1 };
+const EBENEN_GEGNER: readonly [Ebene, Ebene] = [{ y: 406, groesse: 0.86 }, { y: 426, groesse: 0.93 }];
 const LEISTE = { x: 40, y: 470, b: 880, h: 54, ziel: 168, pxProS: 300 };
 /**
- * Schritte je Runde: so viele, dass ein Drache im Takt (ein Schritt je Schlag) etwa einen bis zwei Gangzyklen je Schritt
+ * Schritte je Weg hin und zurück: so viele, dass ein Drache im Takt (ein Schritt je Schlag) etwa einen bis zwei Gangzyklen je Schritt
  * geht, ohne dass seine Füße rutschen (vorher 16: Der Drache glitt mehr, als er ging).
  */
-const SCHRITTE_JE_RUNDE = 64;
-/** Größe des Drachen auf dem Ring (Anteil der Sprite-Größe) und Tiefe am Ort des Rings. */
+const SCHRITTE_HIN_UND_HER = 64;
+/** Größe des Drachen in der vordersten Ebene (Anteil der Sprite-Größe). */
 const DRACHE_GROESSE = 0.78;
-const tiefeBei = (winkel: number): number => 0.62 + 0.38 * ((Math.sin(winkel) + 1) / 2);
 
 export interface Sprite {
   /** Ruhendes Bild (bei der Papierfigur ihr Standbild im Rahmen der ganzen Bewegung). */
@@ -113,27 +120,26 @@ function abgerundet(ctx: CanvasRenderingContext2D, x: number, y: number, b: numb
   ctx.roundRect(x, y, b, h, r);
 }
 
-/** Position auf dem Ring zu einer (gleitenden) Schrittzahl. */
 /**
- * Gangzyklen, die ein Drache bis zur Schrittposition `pos` auf dem Ring geht: waagrechter Weg (die Seitenansicht zeigt
- * nur ihn) geteilt durch die Strecke je Zyklus in Bühnenpixeln, die mit der Tiefe kleiner wird. Rein, ohne Zustand.
+ * Gangzyklen, die ein Drache bis zur Schrittposition `pos` geht: sein Weg geteilt durch die Strecke je Zyklus in
+ * Bühnenpixeln. Rein, ohne Zustand.
  */
 export function gangZyklen(pos: number, gangWeite: number, groesse = DRACHE_GROESSE): number {
   if (!(gangWeite > 0) || !(pos > 0)) return 0;
   const n = Math.max(1, Math.ceil(pos * 8)), d = pos / n;
-  let zyklen = 0, vorher = ringPunkt(0);
+  let weg = 0, vorher = bahnOrt(0).x;
   for (let i = 1; i <= n; i++) {
-    const p = ringPunkt(i * d);
-    const k = gangWeite * groesse * tiefeBei((p.winkel + vorher.winkel) / 2);
-    zyklen += Math.abs(p.x - vorher.x) / k;
-    vorher = p;
+    const { x } = bahnOrt(i * d);
+    weg += Math.abs(x - vorher);
+    vorher = x;
   }
-  return zyklen;
+  return weg / (gangWeite * groesse);
 }
 
-function ringPunkt(schritte: number): { x: number; y: number; winkel: number } {
-  const winkel = Math.PI * 0.62 - (schritte / SCHRITTE_JE_RUNDE) * Math.PI * 2;
-  return { x: BAHN.x + BAHN.rx * Math.cos(winkel), y: BAHN.y + BAHN.ry * Math.sin(winkel), winkel };
+/** Ort auf der Bahn zu einer (gleitenden) Schrittzahl; vor dem Umkehren wird der Drache langsamer. */
+export function bahnOrt(schritte: number): { x: number; nachRechts: boolean } {
+  const winkel = Math.PI * 0.62 - (schritte / SCHRITTE_HIN_UND_HER) * Math.PI * 2;
+  return { x: BAHN.x + BAHN.weite * Math.cos(winkel), nachRechts: Math.sin(winkel) > 0 };
 }
 
 /** Gleitende Schrittzahl zur Zeit t: Schritt i ist bei Schlag i erreicht, dazwischen weich. */
@@ -375,11 +381,11 @@ function zeichneRing(ctx: CanvasRenderingContext2D): void {
 
 // ------------------------------------------------------------------ Drache
 
-/** Wo der eigene Drache gerade steht: auf dem Ring oder (im Moment und in der Erscheinung) in der Ringmitte. */
+/** Wo der eigene Drache gerade steht: auf seiner Bahn oder (im Moment und in der Erscheinung) in der Ringmitte. */
 function drachenOrt(b: SchauBild) {
   const { programm, zeit } = b;
   const { pos, phase } = schrittPosition(programm.schlaege, zeit);
-  const ring = ringPunkt(pos);
+  const bahn = bahnOrt(pos);
 
   // Im Moment: in die Ringmitte, Richtung Richter
   const m = programm.momente[b.moment] ?? programm.momente.find((x) => zeit >= x.beginn - 0.1 && zeit <= x.beginn + x.dauer + SCHAU.momentPause);
@@ -396,21 +402,18 @@ function drachenOrt(b: SchauBild) {
   const zeigt = teil ? ERSCHEINUNG_TEIL[teil] : null;
   const zeigtSeit = ersch?.seit ?? 0;
   if (e.teile > 0 && zeit < e.ende + 0.8) mitteAnteil = Math.max(mitteAnteil, glatt((e.ende + 0.8 - zeit) / 0.8));
-  const ziel = { x: RING.x, y: RING.y + 60 };
-  const x = ring.x + (ziel.x - ring.x) * mitteAnteil;
-  const y = ring.y + (ziel.y - ring.y) * mitteAnteil;
-  return { pos, phase, ring, mitteAnteil, x, y, ersch, zeigt, zeigtSeit };
+  const x = bahn.x + (BAHN.x - bahn.x) * mitteAnteil;
+  return { pos, phase, bahn, mitteAnteil, x, y: EBENE_EIGEN.y, ersch, zeigt, zeigtSeit };
 }
 
 function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   const { programm, zeit, sprite } = b;
   if (!sprite) return;
-  const { pos, phase, ring, mitteAnteil, x, y, ersch, zeigt, zeigtSeit } = drachenOrt(b);
+  const { pos, phase, bahn, mitteAnteil, x, y, ersch, zeigt, zeigtSeit } = drachenOrt(b);
   // Standard: einmal umdrehen, um sich von beiden Seiten zu zeigen
   const umgedreht = b.bewegung && zeigt?.drehen === true && zeigtSeit > 0.35 && zeigtSeit < 1.15;
-  const nachRechts = (mitteAnteil > 0.5 || Math.sin(ring.winkel) > 0) !== umgedreht;
-  const tiefe = tiefeBei(ring.winkel);
-  const massstab = tiefe + (1.05 - tiefe) * mitteAnteil;
+  const nachRechts = (mitteAnteil > 0.5 || bahn.nachRechts) !== umgedreht;
+  const massstab = EBENE_EIGEN.groesse;
 
   // Schritt-Wippen (die Papierfigur wippt im Gang selbst), Stolpern, Unruhe
   const wippen = b.bewegung && !sprite.figur ? -Math.abs(Math.sin(Math.PI * phase)) * 5 * (1 - mitteAnteil) : 0;
@@ -673,45 +676,37 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   }
 }
 
-/** Zeichnet die beiden Finalgegner im gemeinsamen Finalring „Best in Show“ links und rechts im Hintergrund (C10, ADR 0043). */
 /**
- * Die Finalgegner laufen auf derselben Ringbahn im Takt mit, um je ein Drittel der Runde versetzt; in den Momenten
- * bleiben sie stehen, während der eigene Drache in der Mitte zeigt. `vorn`: nur die, die vor dem eigenen Drachen
- * laufen (näher am Betrachter), sonst nur die dahinter.
+ * Die beiden Gegner im gemeinsamen Finalring „Best in Show“ (C10, ADR 0043): Sie laufen im Takt mit, jeder in seiner
+ * Ebene hinter dem eigenen Drachen und um je ein Drittel des Wegs versetzt. In den Momenten bleiben sie stehen, während
+ * der eigene Drache in der Mitte zeigt.
  */
-function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild, vorn: boolean): void {
-  const gegner = b.finalGegner;
-  if (!gegner || gegner.length === 0) return;
+function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   const { pos } = schrittPosition(b.programm.schlaege, b.zeit);
-  const eigen = drachenOrt(b);
-  const eigenY = eigen.y;
-  gegner.slice(0, 2).forEach((g, idx) => {
-    const gpos = pos + ((idx + 1) * SCHRITTE_JE_RUNDE) / 3;
-    const p = ringPunkt(gpos);
-    if (p.y > eigenY !== vorn) return;
-    const tiefe = tiefeBei(p.winkel);
-    const richtung = Math.sin(p.winkel) > 0 ? 1 : -1;
+  EBENEN_GEGNER.forEach((ebene, idx) => {
+    const g = b.finalGegner?.[idx];
+    if (!g) return;
+    const gpos = pos + ((idx + 1) * SCHRITTE_HIN_UND_HER) / 3;
+    const p = bahnOrt(gpos), groesse = DRACHE_GROESSE * ebene.groesse;
     ctx.save();
-    // Zeigt der eigene Drache in der Mitte, treten Gegner davor zurück, damit sie ihn nicht verdecken
-    if (vorn) ctx.globalAlpha = 1 - 0.65 * eigen.mitteAnteil;
-    ctx.translate(p.x, p.y);
+    ctx.translate(p.x, ebene.y);
     // Schatten auf dem Sand
     ctx.fillStyle = 'rgba(74, 48, 20, 0.22)';
     ctx.beginPath();
-    ctx.ellipse(0, 4, 62 * tiefe, 14 * tiefe, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 4, 62 * ebene.groesse, 14 * ebene.groesse, 0, 0, Math.PI * 2);
     ctx.fill();
-    let kopfHoehe = 104 * tiefe;
+    let kopfHoehe = 104 * ebene.groesse;
     if (g.sprite) {
-      const sb = g.sprite.breite * DRACHE_GROESSE * tiefe;
-      const sh = g.sprite.hoehe * DRACHE_GROESSE * tiefe;
+      const sb = g.sprite.breite * groesse;
+      const sh = g.sprite.hoehe * groesse;
       kopfHoehe = sh * 0.95;
       ctx.save();
-      ctx.scale(richtung, 1);
+      ctx.scale(p.nachRechts ? 1 : -1, 1);
       if (g.sprite.figur && b.bewegung) {
         const boden = g.sprite.figur.boden;
         ctx.translate(-sb * boden[0], -sh * boden[1]);
         ctx.scale(sb / g.sprite.breite, sh / g.sprite.hoehe);
-        g.sprite.figur.zeichne(ctx, gangZyklen(gpos, g.sprite.figur.gangWeite), 0, b.zeit + idx * 1.3);
+        g.sprite.figur.zeichne(ctx, gangZyklen(gpos, g.sprite.figur.gangWeite, groesse), 0, b.zeit + idx * 1.3);
       } else {
         ctx.drawImage(g.sprite.bild, -sb / 2, -sh * 0.85, sb, sh);
       }
@@ -750,9 +745,8 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
     zeichneRichter(ctx, b);
     zeichneRing(ctx);
   }
-  zeichneFinalGegner(ctx, b, false);
+  zeichneFinalGegner(ctx, b);
   zeichneDrache(ctx, b);
-  zeichneFinalGegner(ctx, b, true);
   zeichneLeiste(ctx, b);
 
   const { zeit, programm } = b;

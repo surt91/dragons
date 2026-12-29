@@ -293,7 +293,7 @@ describe('Ringvorführung: Gesamtwertung', () => {
 });
 
 describe('Ringvorführung – Gang der Papierfigur', () => {
-  it('die Gangzyklen wachsen mit dem Weg auf dem Ring und fallen mit der Schrittweite', async () => {
+  it('die Gangzyklen wachsen mit dem Weg und fallen mit der Schrittweite', async () => {
     const { gangZyklen } = await import('../src/minispiele/schau/zeichnen.ts');
     expect(gangZyklen(0, 30)).toBe(0);
     expect(gangZyklen(5, 0)).toBe(0);
@@ -309,6 +309,22 @@ describe('Ringvorführung – Gang der Papierfigur', () => {
     const jeSchritt = gangZyklen(32, 30) / 32;
     expect(jeSchritt).toBeGreaterThan(0.5);
     expect(jeSchritt).toBeLessThan(2.5);
+  });
+
+  it('der Drache läuft in seiner Bahn hin und her und dreht nur an den Enden um', async () => {
+    const { bahnOrt, BREITE } = await import('../src/minispiele/schau/zeichnen.ts');
+    let vorher = bahnOrt(0), wechsel = 0;
+    for (let pos = 0.25; pos <= 128; pos += 0.25) {
+      const ort = bahnOrt(pos);
+      // er bleibt samt halber Leibeslänge im Bild und läuft nie rückwärts
+      expect(ort.x).toBeGreaterThan(120);
+      expect(ort.x).toBeLessThan(BREITE - 120);
+      if (ort.nachRechts === vorher.nachRechts) expect(ort.nachRechts ? ort.x >= vorher.x : ort.x <= vorher.x).toBe(true);
+      else wechsel++;
+      vorher = ort;
+    }
+    // zwei Wege hin und zurück
+    expect(wechsel).toBe(4);
   });
 });
 

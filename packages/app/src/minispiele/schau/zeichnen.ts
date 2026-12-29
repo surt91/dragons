@@ -9,7 +9,7 @@ import { aufTelefon } from '../../lib/geraet.ts';
 import type { BildId } from '../../raeume/typen.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import {
-  GREMIUM_X, HALTEN, HEBEN, RICHTER_X, type RichterBild, type Tafel, hochgehalten, papptafel, uebergang, zeichnePult, zeichneRichterfigur,
+  GREMIUM_PULT_UNTEN, GREMIUM_X, HALTEN, HEBEN, RICHTER_X, type RichterBild, type Tafel, hochgehalten, papptafel, uebergang, zeichnePult, zeichneRichterfigur,
 } from '../richterpult.ts';
 import { lesbareGroesse, schriftImBild } from '../schrift.ts';
 
@@ -233,13 +233,14 @@ const EINZEL = { breite: 102, hoehe: 74 };
 const REIHE = { von: 72, abstand: 60, unten: 196, breite: 56, hoehe: 40, pflock: 16 };
 /** Auf dem Smartphone so groß, dass der Titel zu lesen ist; links vor dem Pult stehen sie dann in zwei Zeilen. */
 const REIHE_TELEFON = { ...REIHE, von: 64, abstand: 108, unten: 238, breite: 104, hoehe: 62 };
-/** Das Pult des Gremiums reicht fast über die ganze Breite: Dort steckt die Reihe mittig vor dem Pult, nicht dahinter. */
-const REIHE_GREMIUM = { unten: 274 };
+/** Die Pulte des Gremiums reichen fast über die ganze Breite: Dort steckt die Reihe mittig davor, so weit unter ihrer Unterkante, dass sie nichts verdecken. */
+const REIHE_GREMIUM = { abstandPult: 12 };
 
 /** Maße der gesteckten Tafeln und je Tafel Mitte (`x`) und Fuß (`unten`); die letzte Zeile steht vorn. */
 export function gesteckteReihe(n: number, gremium: boolean, telefon: boolean): typeof REIHE & { readonly plaetze: readonly { x: number; unten: number }[] } {
   const grund = telefon ? REIHE_TELEFON : REIHE;
-  const reihe = gremium ? { ...grund, ...REIHE_GREMIUM, von: BREITE / 2 - ((n - 1) * grund.abstand) / 2 } : grund;
+  const unten = GREMIUM_PULT_UNTEN + REIHE_GREMIUM.abstandPult + grund.hoehe + grund.pflock;
+  const reihe = gremium ? { ...grund, unten, von: BREITE / 2 - ((n - 1) * grund.abstand) / 2 } : grund;
   const jeZeile = telefon && !gremium ? Math.ceil(n / 2) : n;
   const plaetze = Array.from({ length: n }, (_, i) => {
     const zeilenDavor = Math.ceil(n / jeZeile) - 1 - Math.floor(i / jeZeile);
@@ -529,9 +530,13 @@ function funkeln(ctx: CanvasRenderingContext2D, x: number, y: number, r: number,
 
 // ------------------------------------------------------------------ Sprechblase
 
-function sprechblase(ctx: CanvasRenderingContext2D, x: number, y: number, text: string): void {
+/** Linker Rand und Mitte der Sprechblase: neben der einen Richterin bzw. rechts neben dem dritten des Gremiums, über dem Pult. */
+const SPRECHBLASE = { allein: { x: 530, y: 78 }, gremium: { x: 706, y: 122 } } as const;
+
+function sprechblase(ctx: CanvasRenderingContext2D, gremium: boolean, text: string): void {
+  const { x, y } = gremium ? SPRECHBLASE.gremium : SPRECHBLASE.allein;
   ctx.font = schriftImBild('schild', 17);
-  const b = Math.min(360, ctx.measureText(text).width + 28);
+  const b = Math.min(360, BREITE - 6 - x, ctx.measureText(text).width + 28);
   const h = 38;
   ctx.fillStyle = 'rgba(251, 246, 234, 0.97)';
   ctx.strokeStyle = 'rgba(74, 50, 28, 0.6)';
@@ -801,13 +806,14 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
   const { zeit, programm } = b;
   // Sprechblase des Richters: in der Erscheinung, was er gerade bewertet; in Momenten, worauf er achtet
   const m = programm.momente[b.moment];
+  const gremium = programm.gremium.length > 1;
   const ersch = erscheinungsphase(programm, zeit);
   if (ersch) {
     const teil = ersch.schritt.art === 'teil' ? b.erscheinung.teile[ersch.schritt.teil] : undefined;
-    sprechblase(ctx, 530, 78, teil ? ERSCHEINUNG_TEIL[teil.teil].satz : `Erscheinung: ${punkteText(b.erscheinung.summe)} Punkte.`);
+    sprechblase(ctx, gremium, teil ? ERSCHEINUNG_TEIL[teil.teil].satz : `Erscheinung: ${punkteText(b.erscheinung.summe)} Punkte.`);
   } else if (m) {
     const text = b.wahl ? richterSatz(b.wahl.qualitaet) : `Ich achte auf: ${MERKMAL_INFO[m.blick].name}`;
-    sprechblase(ctx, 530, 78, text);
+    sprechblase(ctx, gremium, text);
   }
 
   // Countdown: im Vorlauf (nach der Erscheinung) und in der Wertungspause bis zum nächsten Takt

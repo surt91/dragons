@@ -32,6 +32,8 @@ export const PULT_RAND = { links: RICHTER_X - MASSE.allein.pult / 2, rechts: RIC
 
 /** Waagrechte Lagen der drei Richter im Meisterschafts-Gremium (C10, ADR 0043). */
 export const GREMIUM_X = [RICHTER_X - MASSE.gremium.pult, RICHTER_X, RICHTER_X + MASSE.gremium.pult] as const;
+/** Unterkante der Pulte im Gremium (das Bild ist 520 × 176). */
+export const GREMIUM_PULT_UNTEN = PULT.oben + (MASSE.gremium.pult * 176) / 520;
 
 /** Die Figur hinter dem Pult: Hutkrone unter dem oberen Rand, das Pult verdeckt Hüfte und Beine. */
 export function zeichneRichterfigur(

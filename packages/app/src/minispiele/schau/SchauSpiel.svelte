@@ -775,6 +775,7 @@
     font-size: var(--groesse-klein);
     pointer-events: none;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
     /* Links neben dem Schild des ersten Richters im Gremium (`GREMIUM_X`); lange Namen schieben die Punkte in eine zweite Zeile */
     min-width: 10rem;
@@ -785,6 +786,7 @@
     margin: 0;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.15rem;
   }
   .finalring-stand li {

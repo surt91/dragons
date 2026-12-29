@@ -332,6 +332,7 @@ describe('Ringvorführung – Gang der Papierfigur', () => {
 
   it('gesteckte Wertungstafeln: jede Zahl passt ins Bild, am Rechner in eine Reihe, ohne Überdeckung', async () => {
     const { BREITE, gesteckteReihe } = await import('../src/minispiele/schau/zeichnen.ts');
+    const { GREMIUM_PULT_UNTEN } = await import('../src/minispiele/richterpult.ts');
     for (const telefon of [false, true]) for (const gremium of [false, true]) for (let n = 1; n <= SCHAU_TEILE.length; n++) {
       const r = gesteckteReihe(n, gremium, telefon);
       expect(r.plaetze).toHaveLength(n);
@@ -339,6 +340,8 @@ describe('Ringvorführung – Gang der Papierfigur', () => {
       r.plaetze.forEach((p, i) => {
         // oben liegt am Smartphone die Kopfzeile auf dem Bild; einzeln bleibt die Tafel in der Hand des Richters frei
         expect(p.unten - r.pflock - r.hoehe).toBeGreaterThan(telefon ? 60 : 0);
+        // die Pulte des Gremiums werden darüber gezeichnet, die leichte Neigung der Tafeln eingerechnet
+        if (gremium) expect(p.unten - r.pflock - r.hoehe).toBeGreaterThan(GREMIUM_PULT_UNTEN + 5);
         expect(p.x - r.breite / 2).toBeGreaterThan(0);
         expect(p.x + r.breite / 2).toBeLessThan(gremium ? BREITE : telefon ? 346 : 440);
         for (const q of r.plaetze.slice(0, i)) expect(Math.abs(p.x - q.x) >= r.breite || Math.abs(p.unten - q.unten) >= r.hoehe).toBe(true);

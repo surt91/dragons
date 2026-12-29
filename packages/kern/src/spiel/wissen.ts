@@ -175,20 +175,39 @@ export function direktBekannt(
   return ergebnis;
 }
 
+type Zuchtnotizbuch = Readonly<Record<string, Readonly<Record<LocusId, BekannterGenotyp>>>>;
+
+/** Je Genom die sichtbaren Allele der Notizbuch-Gene; ein Genom wird nie verändert, nur ersetzt (wie `phaenotypVon`). */
+const SICHTBARE_ALLELE = new WeakMap<Genom, Readonly<Record<LocusId, readonly string[]>>>();
+
+function sichtbareAllele(genom: Genom): Readonly<Record<LocusId, readonly string[]>> {
+  let da = SICHTBARE_ALLELE.get(genom);
+  if (!da) {
+    const ausdruck = werteLociAus(genom);
+    da = Object.fromEntries(NOTIZBUCH_LOCI.map((l) => [l, ausgepraegteIds(ausdruck[l]!).sort()]));
+    SICHTBARE_ALLELE.set(genom, da);
+  }
+  return da;
+}
+
+const NOTIZBUECHER = new WeakMap<Spielstand, Zuchtnotizbuch>();
+
 /**
- * Zuchtnotizbuch: erschließt Mendel-Genotypen (vereinfacht, aber schlüssig):
+ * Zuchtnotizbuch (je Stand einmal gerechnet): erschließt Mendel-Genotypen (vereinfacht, aber schlüssig):
  * 1. Rezessives Merkmal sichtbar → reinerbig; zwei kodominante Allele sichtbar → genau diese.
  * 2. Ein Nachkomme zeigt das rezessive Merkmal → beide Eltern tragen das rezessive Allel.
  * 3. Testverpaarung mit einem bekannt reinerbig-rezessiven Partner: Die Merkmale der Kinder
  *    zeigen die weitergegebenen Allele. Ohne Gegenbeweis ab 3 Kindern „wahrscheinlich reinerbig“.
  */
-export function zuchtnotizbuch(stand: Spielstand): Readonly<Record<string, Readonly<Record<LocusId, BekannterGenotyp>>>> {
+export function zuchtnotizbuch(stand: Spielstand): Zuchtnotizbuch {
+  let da = NOTIZBUECHER.get(stand);
+  if (!da) NOTIZBUECHER.set(stand, (da = erschliesse(stand)));
+  return da;
+}
+
+function erschliesse(stand: Spielstand): Zuchtnotizbuch {
   const tiere = Object.values(stand.drachen);
-  const sichtbar = new Map<string, Record<LocusId, string[]>>();
-  for (const t of tiere) {
-    const ausdruck = werteLociAus(t.genom);
-    sichtbar.set(t.id, Object.fromEntries(NOTIZBUCH_LOCI.map((l) => [l, ausgepraegteIds(ausdruck[l]!).sort()])));
-  }
+  const sichtbar = new Map(tiere.map((t) => [t.id, sichtbareAllele(t.genom)]));
   const kinder = new Map<string, Drache[]>();
   for (const t of tiere) {
     for (const e of [t.mutter, t.vater]) if (e) kinder.set(e, [...(kinder.get(e) ?? []), t]);

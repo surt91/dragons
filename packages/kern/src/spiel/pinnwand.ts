@@ -408,7 +408,9 @@ export function zeitungsausschnitte(stand: Spielstand): Zeitungsausschnitt[] {
         const l = [...LIGA_REIHENFOLGE].reverse().find((x) => ligatabelle(stand, x, j).zeilen.some((z) => z.rang === 1 && z.team === id));
         if (l) liste.push(ausschnitt('ligapokal', id, nachLiga, schild, { liga: LIGEN[l].bezeichnung, jahr: String(j) }));
       }
-      const turnierLiga = [...LIGA_REIHENFOLGE].reverse().find((x) => {
+      // erst fragen, ob gerade einer hängen kann: Der Turnierstand spielt das Turnier sonst umsonst durch
+      const turnierHaengt = festtage.some((f) => haengt(f.woche + 1) && f.veranstaltungen.some((v) => v.modus === 'turnier'));
+      const turnierLiga = turnierHaengt && [...LIGA_REIHENFOLGE].reverse().find((x) => {
         const st = turnierStatusImJahr(stand, x, j);
         return st !== null && haengt(st.v.woche + 1) && rivaleVon(st.sieger) === id;
       });

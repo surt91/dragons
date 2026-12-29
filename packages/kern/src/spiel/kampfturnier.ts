@@ -342,12 +342,24 @@ export function schliesseTurnierRunde(
   };
 }
 
-/** Simuliert das Turnier rein mit NPCs (+ Gastkämpfer auf Setzplatz 8), wenn das eigene Gestüt im Turnier nicht gestartet ist. */
+/** Simulierte Turniere je Stellwerte; der Schlüssel nennt alles Übrige, wovon der Ausgang abhängt. */
+const SIMULIERT = new WeakMap<Stellwerte, Map<string, TurnierErgebnis>>();
+const SIMULIERT_HOECHSTENS = 30;
+
+/**
+ * Simuliert das Turnier rein mit NPCs (+ Gastkämpfer auf Setzplatz 8), wenn das eigene Gestüt im Turnier nicht gestartet
+ * ist. Sieben ganze Kämpfe: Dasselbe Turnier wird nur einmal gespielt (die Pinnwand fragt jede Woche danach).
+ */
 export function turnierSimuliereOhneUns(
   stand: Spielstand, v: Veranstaltung, w: Stellwerte = stellwerte(stand),
 ): TurnierErgebnis {
   const seed = stand.zufall.seed;
   const ohneEigen = turnierSetzliste(stand, v.liga, v.woche).filter((e) => e.team !== 'eigen');
+  let je = SIMULIERT.get(w);
+  if (!je) SIMULIERT.set(w, (je = new Map()));
+  const schluessel = [seed, v.id, ...ohneEigen.map((e) => e.team)].join('|');
+  const da = je.get(schluessel);
+  if (da) return da;
   const gast = npcFuerTeilnehmer(seed, v, w, { setzplatz: 8, name: 'Gastkämpfer', gestuetName: 'Gastgestüt', art: 'wyvern' });
   const teilnehmer: TurnierTeilnehmer[] = [
     ...ohneEigen.map((e, i) => rivaleAlsTeilnehmer(seed, v, w, i + 1, e.team as RivaleId)),
@@ -363,7 +375,10 @@ export function turnierSimuliereOhneUns(
     );
     spiele = [...spiele, ...folge];
   }
-  return { teilnehmer, spiele };
+  const ergebnis: TurnierErgebnis = { teilnehmer, spiele };
+  if (je.size >= SIMULIERT_HOECHSTENS) je.delete(je.keys().next().value!);
+  je.set(schluessel, ergebnis);
+  return ergebnis;
 }
 
 /** Zustand und Ergebnis des Kampfturniers eines Jahres und einer Liga (eigener Baum falls gestartet, sonst NPC-Simulation nach dem Turniertag). */

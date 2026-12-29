@@ -30,6 +30,8 @@ Quer hat ein Smartphone genug Breite, aber nur 330 bis 410 px Höhe. Leiste, Fen
     - Der Rückenkamm liegt auf einem Blatt, die Kopfschichten entstehen mit den übrigen Ebenen auf denselben Atlasseiten (`figur/papierfigur.ts`).
     - Auf dichten Bildschirmen bekommen Drachen höchstens zwei Pixel je CSS-Pixel (`buehne/dichte.ts`); außerhalb des Ausschnitts wird nicht gezeichnet.
     - Die Bühne erscheint erst, wenn ihre Fläche vermessen ist: Vorher entstand jeder Drache zweimal, zuerst in falscher Größe.
+15. **Das Bild geht vor** (Auftraggeber 2026-12-29): Im K.-o.-Kampf stehen die Namen neben den Balken. Im Bänderkampf liegt der Bericht auf dem unteren Bildrand, unter den Füßen der Drachen. Bindungsmoment, Bauplan und Ei zeigen das Bild neben dem Text, die Wandkarte ihre Fußknöpfe neben der Karte.
+16. **Die Entwicklerseite füllt auf dem Telefon wie das Spiel**, damit Fotos und Bildraten von dort gelten.
 
 ## Folgen
 

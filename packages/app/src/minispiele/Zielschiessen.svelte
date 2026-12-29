@@ -12,7 +12,7 @@
   Die Punkte sind die Wertung (ADR 0021): Jeder Schuss zählt seinen Ring, die anderen Starter stehen mit ihren Punkten fest.
 -->
 <script lang="ts">
-  import { type Aussehen, BAHN_REGEL, PROBEN_KULISSEN, type SchiessGegner, type Schiessformat, type Zielschiessaufgabe, schiessstand } from '@drachen/kern';
+  import { type Aussehen, BAHN_REGEL, PROBEN_KULISSEN, type SchiessGegner, type Schiessformat, type Zielschiessaufgabe, duellant, schiessstand } from '@drachen/kern';
   import { mische } from '@drachen/darstellung';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import ZielSpiel, { type ZielSpielGegner } from './zielschiessen/ZielSpiel.svelte';
@@ -20,6 +20,7 @@
   import { type SpielFigur, drachenSpielFigur } from '../lib/drachenbilder.ts';
   import Info from '../lib/komponenten/Info.svelte';
   import { type MinispielErgebnis, type MinispielProps, type ZielProbe, assistenzErgebnis } from './typen.ts';
+  import type { Coach } from './coach.ts';
   import { PROBEN_ANSICHT } from './proben.ts';
   import { festkulisse } from './festkulisse.ts';
   import { ladeKulisse } from './kulissenbild.ts';
@@ -41,10 +42,12 @@
     schiessGegner?: readonly ZielschiessenGegner[];
     /** Probe im Abenteuer: eigener Titel und die Schwelle bzw. (ADR 0045) alle Ziele statt eines Gegnerfelds. */
     probe?: ZielProbe;
+    /** Dem Personal zuschauen statt selbst zu führen. */
+    coach?: Coach;
   }
 
   let {
-    aussehen, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, schiessformat = 'einzelbahn', schiessGegner = [], feld = [], drache, gestuet, probe,
+    aussehen, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, schiessformat = 'einzelbahn', schiessGegner = [], feld = [], drache, gestuet, probe, coach,
   }: Props = $props();
 
   const kulisse = $derived(ZIEL_KULISSE[aufgabe.bahn]);
@@ -153,7 +156,7 @@
       return;
     }
     let aktuell = true;
-    const finalist = [...schiessGegner].sort((a, b) => b.etappe2 - a.etappe2)[0];
+    const finalist = duellant(schiessGegner);
     spielGegner = schiessGegner.map((g) => ({ ...g, figur: null }));
     if (finalist) {
       drachenSpielFigur(finalist.aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: FIGUR_MALGROESSE, dichte: 2, teilesatz: 'lebend' })
@@ -169,15 +172,17 @@
   });
 </script>
 
-<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : schiessformat === 'meisterschaft' ? 'Schießmeisterschaft · Ausscheidung & Duell' : kulisse.titel} disziplin="zielschiessen" {feld} schwelle={zuSchlagen} {ergebnisWort} {drache} {gestuet} info={probe ? 'probe' : 'schiessstand'} startText="Schießen beginnen" assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : schiessformat === 'meisterschaft' ? 'Schießmeisterschaft · Ausscheidung & Duell' : kulisse.titel} disziplin="zielschiessen" {feld} schwelle={zuSchlagen} {ergebnisWort} {drache} {gestuet} info={probe ? 'probe' : 'schiessstand'} startText={coach ? 'Zuschauen' : 'Schießen beginnen'} assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Schießstand" groesse="mittel" />
   {/snippet}
   {#snippet anleitung()}
+    {#if coach}<p data-zuschauen><strong>{coach.name}</strong> führt {drache}, du schaust zu.</p>{:else}
     <ul>
       <li><span class="nur-tasten">Zielen mit Maus oder Pfeiltasten.</span><span class="nur-finger">Zum Zielen im Bild ziehen.</span></li>
       <li><span class="nur-tasten">Maustaste oder <kbd>Leertaste</kbd> halten</span><span class="nur-finger">Roten Knopf halten</span> lädt, loslassen schießt.</li>
     </ul>
+    {/if}
     {#if schiessformat === 'meisterschaft'}
       <p><strong>2 Weitziele (8→5), 2 Tonkrüge (5→2), dann Finalduell auf die große Scheibe.</strong></p>
       <p class="klein leise" data-bahn="meisterschaft">7 Schüsse in 3 Etappen · {windText(aufgabe.wind)}</p>
@@ -199,7 +204,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <ZielSpiel {stand} {feld} {figur} schiessGegner={spielGegner} dracheName={drache} {seed} {gestalt} {probe} {kulisseBild} {ausstattung} {testmodus} {haltBei} onfertig={beenden} />
+    <ZielSpiel {coach} {stand} {feld} {figur} schiessGegner={spielGegner} dracheName={drache} {seed} {gestalt} {probe} {kulisseBild} {ausstattung} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

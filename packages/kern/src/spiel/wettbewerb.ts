@@ -58,7 +58,8 @@ import {
 } from './wettbewerb-einheit.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import { ligaGegner } from './kampfliga.ts';
-import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
+import { alsLeistung, aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
+import { rennLauf, schauLauf, schauProgramm, schiessLauf } from './wettbewerb-lauf.ts';
 import {
   EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr, istMeistersieg,
   klassenGrund, ligaRuf, meistertitel, mitChampiontitel, mitTitel, rufDeckelFolge, selbstGruppe,
@@ -228,13 +229,10 @@ export function offeneSelbstStarts(stand: Spielstand, festtagId: string): string
   return [...offen.filter(imFeld), ...offen.filter((x) => !imFeld(x))].map((x) => x.id);
 }
 
-/** Lässt sich dem Personal in dieser Disziplin beim Führen zuschauen? Nur dort, wo der Kern seinen Lauf Schritt für Schritt rechnet. */
-const PERSONAL_ZUSCHAUEN = { schau: false, rennen: false, zielschiessen: false, kampf: true } as const satisfies Readonly<Record<Disziplin, boolean>>;
-
 /** Offene Starts eines Festtags, bei denen der Züchter dem Personal zuschauen kann (`personalLauf`). */
 export function zuschauStarts(stand: Spielstand, festtagId: string): string[] {
   return stand.wettbewerb.offeneStarts
-    .filter((x) => x.festtag === festtagId && x.fuehrung === 'personal' && PERSONAL_ZUSCHAUEN[veranstaltung(x.veranstaltungId).disziplin])
+    .filter((x) => x.festtag === festtagId && x.fuehrung === 'personal')
     .map((x) => x.id);
 }
 
@@ -615,14 +613,16 @@ function loeseFuehrung(stand: Spielstand, startId: string, ausfuehrung: Ausfuehr
 }
 
 /**
- * Wer vom Personal den Start führt und mit welcher Führungsgüte: dieselbe, mit der `werteStartAus` bzw.
- * `werteTurnierRundeAus` ihn von diesem Stand aus mit `'coach'` wertet. Mit ihr zeigt die App den gewerteten Lauf.
+ * Der Lauf, mit dem `werteStartAus` bzw. `werteTurnierRundeAus` diesen Start von diesem Stand aus mit `'coach'` wertet:
+ * wer vom Personal führt, mit welcher Führungsgüte und welchem Seed. Damit zeigt die App den gewerteten Lauf.
  * (Abfrage; ändert den Spielstand nicht.)
  */
-export function personalLauf(stand: Spielstand, startId: string): { readonly personal: Personal; readonly p: number } {
+export function personalLauf(stand: Spielstand, startId: string): { readonly personal: Personal; readonly p: number; readonly seed: number } {
   const f = loeseFuehrung(stand, startId, 'coach');
-  return { personal: f.gefuehrtVon!, p: f.pWert! };
+  return { personal: f.gefuehrtVon!, p: f.pWert!, seed: laufSeed(stand, startId) };
 }
+
+const laufSeed = (stand: Spielstand, startId: string): number => aufgabenSeed(stand.zufall.seed, `lauf:${startId}`);
 
 /**
  * Wertet eine einzelne Runde des K.-o.-Kampfturniers zur Kampfmeisterschaft aus (Viertelfinale → Halbfinale → Finale).
@@ -643,7 +643,7 @@ export function werteTurnierRundeAus(
   const akt = aktuellesTurnierMatch(turnier);
   if (!akt) throw new Spielfehler('keinKampf', `Kein offenes Turniermatch für ${startId}.`);
   const bed = bedingungenDesStarts(s, { ...start, turnier });
-  const aus = startErgebnis(v, start, bed, pWert, pWert === null ? ausfuehrung : null, zufall);
+  const aus = startErgebnis(s, start, bed, pWert, quelleP, ausfuehrung);
   const gegner = aus.gegner!;
   if (gegner.ende.art !== 'ko') throw new Error(`Turnierkampf ${startId} ohne Lebenspunkte.`);
   const sieger = koSiegerAus(gegner.sieger, { eigen: aus.ergebnis, gegner: gegner.ergebnis }, akt.eigenHoeherGesetzt);
@@ -685,8 +685,8 @@ export function werteTurnierRundeAus(
 /**
  * Wertet einen vorbereiteten Start aus. Selbst geführt liefert das Minispiel die Rennzeit, die Punkte bzw. in der
  * Schau p; mit `'coach'` führt das Personal (der beste Coach der Disziplin, sonst der Stallbursche). Im Assistenzmodus
- * gilt beim selbst geführten Start p = 0,5. Gegner, Personal und Assistenzmodus bekommen ihr Ergebnis in Rennen und
- * Zielschießen aus den Bezugsläufen ihres Drachen (`ergebnisBeiP`). Nur der selbst geführte Start stärkt die Bindung.
+ * gilt beim selbst geführten Start p = 0,5. Personal, Assistenzmodus und aufgegebene Läufe bekommen ihr Ergebnis aus einem
+ * simulierten Lauf ihrer Führungsgüte (`wettbewerb-lauf.ts`, im Kampf `kampfBeiP`; ADR 0067). Nur der selbst geführte Start stärkt die Bindung.
  */
 export function werteStartAus(stand: Spielstand, startId: string, ausfuehrung: Ausfuehrung): StartAusgang {
   const offen = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
@@ -706,7 +706,7 @@ export function werteStartAus(stand: Spielstand, startId: string, ausfuehrung: A
   const { zufall, start, v, pWert, quelleP, gefuehrtVon, fuehrung } = f;
   const d = s.drachen[start.drachenId]!;
   const bed = bedingungenDesStarts(s, start);
-  const aus = startErgebnis(v, start, bed, pWert, pWert === null ? ausfuehrung : null, zufall);
+  const aus = startErgebnis(s, start, bed, pWert, quelleP, ausfuehrung);
   const wert = aus.ergebnis;
   let w: Wertung;
   switch (v.modus) {
@@ -1017,14 +1017,18 @@ export function archiviereWettbewerb(stand: Spielstand): Spielstand {
 
 // ---------------------------------------------------------------- Ergebnis eines Starts
 
+/** Wird der Start simuliert (`wettbewerb-lauf.ts`)? Nur, was der Spieler selbst geführt hat, bringt sein Ergebnis mit. */
+const SIMULIERT = { spieler: false, coach: true, assistenz: true, aufgegeben: true } as const satisfies Readonly<Record<StartErgebnis['quelleP'], boolean>>;
+
 /**
  * Ergebnis eines Starts in der Einheit der Disziplin, seine Führungsgüte p und das Ergebnis bei mittlerer Führung
- * (für die Worte zum Drachen im Feld). `p` ist bekannt (Personal, Assistenzmodus, Schau, simulierte Spieler) oder
- * `ausfuehrung` bringt das Ergebnis des Minispiels (Rennzeit, Punkte), das der Kern prüft.
+ * (für die Worte zum Drachen im Feld). Führt nicht der Spieler, entsteht es aus einem simulierten Lauf der Güte `p`, und
+ * p ist danach, was dieser Lauf erreicht hat (im Kampf bleibt es die Güte des Piloten). Vom Spieler kommt p (Schau,
+ * simulierte Spieler) oder mit `ausfuehrung` das Ergebnis des Minispiels, das der Kern prüft.
  */
 function startErgebnis(
-  v: Veranstaltung, start: Start, bed: ReturnType<typeof bedingungenDesStarts>, p: number | null, ausfuehrung: Ausfuehrung | null,
-  zufall: Zufall,
+  s: Spielstand, start: Start, bed: ReturnType<typeof bedingungenDesStarts>, p: number | null, quelle: StartErgebnis['quelleP'],
+  ausfuehrung: Ausfuehrung,
 ): {
   readonly ergebnis: number; readonly p: number; readonly mittel: number;
   /** Nur im Kampf: Ergebnis des Losgegners (aus diesem Kampf und bei mittlerer Führung), Sieger und Ende. */
@@ -1033,16 +1037,21 @@ function startErgebnis(
   };
 } {
   const a = bed.aufgabe;
+  const lauf = p !== null && SIMULIERT[quelle] ? { p, seed: laufSeed(s, start.id) } : null;
   switch (a.disziplin) {
     case 'schau': {
       if (p === null) throw new Spielfehler('falscheWertung', 'Die Schau wertet die Vorführung, keine Zeit und keine Punkte.');
       if (!start.schau) throw new Spielfehler('falscheWertung', `Start ${start.id} ist ohne Schau-Nennung gespeichert.`);
       const { korridor: k, basiswert: b, rauschen } = start.schau;
-      return { ergebnis: schauErgebnis(k, b, rauschen, p), p, mittel: runde(imKorridor(k, MITTLERE_FUEHRUNG)) };
+      const mittel = runde(imKorridor(k, MITTLERE_FUEHRUNG));
+      if (!lauf) return { ergebnis: schauErgebnis(k, b, rauschen, p), p, mittel };
+      const programm = schauProgramm(a, aussehenVon(bed.d, start.woche, phaenotypVon(bed.d)), bed.basis.werte, start.schau);
+      return { ...schauLauf(a, programm, start.schau, lauf.p, lauf.seed), mittel };
     }
     case 'rennen': {
       const bezug = alsLeistung('rennen', a.bezug);
       const mittel = ergebnisBeiP('rennen', bezug, MITTLERE_FUEHRUNG);
+      if (lauf) return { ...rennLauf(a, lauf.p, lauf.seed), mittel };
       if (p !== null) return { ergebnis: ergebnisBeiP('rennen', bezug, p), p, mittel };
       const r = direktesErgebnis(a, ausfuehrung);
       return { ergebnis: r.ergebnis, p: r.p, mittel };
@@ -1050,6 +1059,7 @@ function startErgebnis(
     case 'zielschiessen': {
       const bezug = alsLeistung('zielschiessen', a.bezug);
       const mittel = ergebnisBeiP('zielschiessen', bezug, MITTLERE_FUEHRUNG);
+      if (lauf) return { ...schiessLauf(a, lauf.p, lauf.seed), mittel };
       if (p !== null) return { ergebnis: ergebnisBeiP('zielschiessen', bezug, p), p, mittel };
       const r = direktesErgebnis(a, ausfuehrung);
       return { ergebnis: r.ergebnis, p: r.p, mittel };

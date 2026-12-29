@@ -8,17 +8,15 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ARTEN, ATTRIBUTE, type AttributId, REFERENZ_AUSSEHEN, type Startvorbereitung, TURNIERRUNDE,
-    aushaengeschilderImFeld, gestuetsName, kalender, pruefeAntreten, rennart, startvorbereitung, treteAn, type Ausfuehrung,
+    ARTEN, type Startvorbereitung, TURNIERRUNDE, kalender, pruefeAntreten, startvorbereitung, treteAn, type Ausfuehrung,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import { startEinsatz, startWerte } from './start-einsatz.ts';
   import Info from '../lib/komponenten/Info.svelte';
   import TurnierBaumTeil from '../lib/komponenten/TurnierBaumTeil.svelte';
   import Minispiel from '../minispiele/Minispiel.svelte';
-  import type { Einsatz } from '../minispiele/laden.ts';
-  import { type Leistungswerte, type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
+  import { type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
   import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
-  import { kampfGegner } from '../minispiele/kampf/gegner.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { navigation } from '../lib/navigation.svelte.ts';
@@ -53,8 +51,6 @@
   const abfrage = untrack(() => navigation.route.abfrage);
   const testmodus = istTestmodus(abfrage['test']) ? abfrage['test'] : undefined;
   const haltBei = abfrage['halt'] ? Number(abfrage['halt']) : undefined;
-  const ATTRIBUT_IDS = new Set<string>(ATTRIBUTE.map((a) => a.id));
-  const werte = (v: Startvorbereitung): Leistungswerte => Object.fromEntries(Object.entries(v.werte).filter(([k]) => ATTRIBUT_IDS.has(k))) as Partial<Record<AttributId, number>>;
 
   $effect(() => {
     if (!fest?.start.turnier || turnierKampf || testmodus === undefined) return;
@@ -65,70 +61,6 @@
     const timer = setTimeout(() => { turnierKampf = true; }, 150);
     return () => clearTimeout(timer);
   });
-
-  function seedFuer(id: string): number {
-    let h = spiel.stand.zufall.seed >>> 0;
-    for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
-    return h;
-  }
-
-  /** Was das Minispiel aus der Aufgabe des Starts bekommt. */
-  function einsatz(v: Startvorbereitung): Einsatz {
-    const a = v.aufgabe;
-    const onergebnis = fertig;
-    const rundenSuffix = v.start.turnier ? `|${v.start.turnier.runde}` : '';
-    switch (a.disziplin) {
-      case 'schau': {
-        const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
-        const schauGegner = a.gegnerFeld?.map((g) => {
-          const schild = schilder.find((s) => s.gestuet === g.gestuet);
-          const platz = v.feld.find((f) => gestuetsName(f) === g.gestuet);
-          return {
-            ...g,
-            name: platz?.name ?? g.name,
-            aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art],
-          };
-        });
-        return {
-          spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`),
-          schauformat: a.schauformat,
-          ...(schauGegner ? { schauGegner } : {}),
-          wertung: v.schau ? { ...v.schau, werte: v.werte } : undefined, onergebnis,
-        };
-      }
-      case 'rennen': {
-        const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
-        const gegnerFeld = a.gegnerFeld?.map((g) => {
-          const schild = schilder.find((s) => s.gestuet === g.gestuet);
-          const platz = v.feld.find((f) => gestuetsName(f) === g.gestuet);
-          return {
-            ...g,
-            name: platz?.name ?? g.name,
-            aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art],
-          };
-        });
-        return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, ...(gegnerFeld ? { gegnerFeld } : {}), onergebnis };
-      }
-      case 'zielschiessen': {
-        const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
-        const schiessGegner = a.gegnerFeld?.map((g) => {
-          const schild = schilder.find((s) => s.gestuet === g.gestuet);
-          const platz = v.feld.find((f) => gestuetsName(f) === g.gestuet);
-          return {
-            ...g,
-            name: platz?.name ?? g.name,
-            aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art],
-          };
-        });
-        return {
-          spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, schiessformat: a.schiessformat,
-          ...(schiessGegner ? { schiessGegner } : {}), onergebnis,
-        };
-      }
-      case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner, v.kampfgegner), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}${rundenSuffix}`), onergebnis };
-      default: return a satisfies never;
-    }
-  }
 
   function fertig(e: MinispielErgebnis): void {
     const v = fest;
@@ -185,7 +117,7 @@
   {:else}
     <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
       {#key fest.start.turnier?.runde ?? 'einzel'}
-        <Minispiel einsatz={einsatz(fest)} jahreszeit={kalender(fest.veranstaltung.woche).jahreszeit} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
+        <Minispiel einsatz={startEinsatz(fest, spiel.stand.zufall.seed, fertig)} jahreszeit={kalender(fest.veranstaltung.woche).jahreszeit} aussehen={fest.drache.aussehen} werte={startWerte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
       {/key}
     </Fenster>
   {/if}

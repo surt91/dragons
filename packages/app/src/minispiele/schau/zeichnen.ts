@@ -3,7 +3,8 @@
  * Bühne wie ein Bilderbuch: Zeltwand mit Wimpeln, Richterpult, Sandring, Taktleiste.
  */
 import type { SchauTeil } from '@drachen/kern';
-import { MERKMAL_INFO, type Programm, type RichterFigur, SCHAU, type SchauMerkmal, type Treffer, erscheinungsphase, wertungspause } from './logik.ts';
+import { MERKMAL_INFO } from './merkmale.ts';
+import { type Programm, type RichterFigur, SCHAU_ABLAUF, type SchauMerkmal, type Treffer, erscheinungsphase, wertungspause } from './logik.ts';
 import { aufTelefon } from '../../lib/geraet.ts';
 import type { BildId } from '../../raeume/typen.ts';
 import { kulissenBild } from '../kulissenbild.ts';
@@ -152,7 +153,7 @@ function schrittPosition(schlaege: readonly number[], t: number): { pos: number;
   const b = schlaege[i + 1];
   if (b === undefined || b - a > 1.2) {
     // nach dem letzten Schritt eines Abschnitts: ausrollen
-    const u = Math.min(1, (t - a) / SCHAU.grundtakt);
+    const u = Math.min(1, (t - a) / SCHAU_ABLAUF.grundtakt);
     return { pos: i + glatt(u) * 0.6, phase: Math.min(1, u) };
   }
   const u = (t - a) / (b - a);
@@ -279,12 +280,12 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
 
   // Erscheinung: je Teil ein Schild hochhalten, dann in die Reihe stecken; zuletzt die Summe hochhalten
   if (n > 0 && zeit >= e.beginn && zeit < e.ende + HEBEN) {
-    const summeAb = e.beginn + n * SCHAU.erscheinungJeTeil;
+    const summeAb = e.beginn + n * SCHAU_ABLAUF.erscheinungJeTeil;
     const weg = uebergang(zeit, e.ende, bewegung);
     for (let i = 0; i < n; i++) {
       const t = erscheinung.teile[i]!;
-      const ab = e.beginn + i * SCHAU.erscheinungJeTeil;
-      const fertig = ab + SCHAU.erscheinungJeTeil - HEBEN;
+      const ab = e.beginn + i * SCHAU_ABLAUF.erscheinungJeTeil;
+      const fertig = ab + SCHAU_ABLAUF.erscheinungJeTeil - HEBEN;
       const titel = ERSCHEINUNG_TEIL[t.teil].name;
       const wert = punkteText(t.punkte);
       if (zeit < ab) continue;
@@ -332,7 +333,7 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
 /** Beginn der Wertungspause nach Runde r (Ende der Runde). */
 function rundenBeginnDerPause(programm: Programm, r: number): number {
   const m = programm.momente[r]!;
-  return m.beginn + m.dauer + SCHAU.momentPause;
+  return m.beginn + m.dauer + SCHAU_ABLAUF.momentPause;
 }
 
 function zeichneRing(ctx: CanvasRenderingContext2D): void {
@@ -398,11 +399,11 @@ function drachenOrt(b: SchauBild) {
   const bahn = bahnOrt(pos);
 
   // Im Moment: in die Ringmitte, Richtung Richter
-  const m = programm.momente[b.moment] ?? programm.momente.find((x) => zeit >= x.beginn - 0.1 && zeit <= x.beginn + x.dauer + SCHAU.momentPause);
+  const m = programm.momente[b.moment] ?? programm.momente.find((x) => zeit >= x.beginn - 0.1 && zeit <= x.beginn + x.dauer + SCHAU_ABLAUF.momentPause);
   let mitteAnteil = 0;
   if (m) {
     const rein = glatt((zeit - m.beginn) / 0.6);
-    const raus = glatt((m.beginn + m.dauer + SCHAU.momentPause - zeit) / 0.6);
+    const raus = glatt((m.beginn + m.dauer + SCHAU_ABLAUF.momentPause - zeit) / 0.6);
     mitteAnteil = Math.min(rein, raus);
   }
   // In der Erscheinung steht der Drache in der Ringmitte und zeigt, was der Richter gerade bewertet
@@ -455,7 +456,7 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   ctx.rotate(drehung);
   if (!nachRechts) ctx.scale(-1, 1);
   const posiert = b.wahl && mitteAnteil > 0.5 ? glatt((zeit - b.wahl.zeit) / 0.4) : 0;
-  const strecken = zeigt?.strecken && b.bewegung ? 0.05 * Math.sin(Math.PI * Math.min(1, zeigtSeit / SCHAU.erscheinungJeTeil)) : 0;
+  const strecken = zeigt?.strecken && b.bewegung ? 0.05 * Math.sin(Math.PI * Math.min(1, zeigtSeit / SCHAU_ABLAUF.erscheinungJeTeil)) : 0;
   const haltung = (b.wahl?.merkmal === 'haltung' ? 1 + 0.06 * posiert : 1) + strecken;
   ctx.scale(haltung, haltung);
   // Bezugspunkt des Bildes auf (x, y): bei der Papierfigur ihr Bodenpunkt, sonst unten in der Mitte
@@ -632,7 +633,7 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
     const x = L.ziel + (s - zeit) * L.pxProS;
     if (x < L.x - 30 || x > L.x + L.b + 30) return;
     const treffer = b.treffer.get(i);
-    const vorbei = zeit > s + SCHAU.fenster;
+    const vorbei = zeit > s + SCHAU_ABLAUF.fenster;
     if (treffer) {
       // getroffen: Haken, verblasst
       const alter = Math.max(0, zeit - s);

@@ -19,7 +19,8 @@
  * statt Thermik wärmen Sonnensteine (ohne Auftrieb). Statt Windschatten hilft die Spur des Schrittmachers. Kulisse und
  * Benennung wechselt die App.
  *
- * Gegner, Personal und Assistenzmodus fliegen nicht Bild für Bild: Ihre Zeit liegt nach ihrer Führungsgüte zwischen
+ * Personal und Assistenzmodus fliegen den ganzen Lauf mit einem Piloten ihrer Güte (`erzeugeCoachPilot`, ADR 0067).
+ * Gegner fliegen nicht Bild für Bild: Ihre Zeit liegt nach ihrer Führungsgüte zwischen
  * zwei simulierten Bezugsläufen ihres Drachen auf derselben Strecke (`bezugszeiten`): sauber ohne Taktik und
  * bestmöglich.
  *
@@ -29,10 +30,10 @@
 import { erzeugeZufall, type Zufall } from '../../zufall.ts';
 import type { AttributId } from '../../genetik/typen.ts';
 import {
-  BODENLAUF, BODENSTRECKEN, type BodenstreckeDef, FAHRWERTE, GEGNER_PILOT, type Handhabung, KEINE_HANDHABUNG, type PilotArt, RENNLAUF, RENN_PILOTEN, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, STRECKENHILFEN, type Schrittmacher, type Streckenhilfen,
+  BODENLAUF, BODENSTRECKEN, type BodenstreckeDef, COACH_PILOT, FAHRWERTE, GEGNER_PILOT, type Handhabung, KEINE_HANDHABUNG, type PilotArt, type PilotProfil, RENNLAUF, RENN_PILOTEN, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, STRECKENHILFEN, type Schrittmacher, type Streckenhilfen,
 } from '../daten/minispiele.ts';
 import type { Rennklasse, Streckenprofil } from '../typen.ts';
-import { type Leistungswerte, auf01, wert } from './fuehrung.ts';
+import { type Leistungswerte, P_SAUBER, auf01, wert } from './fuehrung.ts';
 
 // ------------------------------------------------------------------ Fahrwerte
 
@@ -521,8 +522,10 @@ export type { PilotArt };
  * - `dauersprint`: sprintet immer (läuft in die Erschöpfung).
  */
 export function erzeugePilot(art: PilotArt, s: Strecke, fw: Fahrwerte, seed = 1): Pilot {
-  const z = erzeugeZufall(seed ^ 0x9117);
-  const profil = RENN_PILOTEN[art];
+  return pilotAusProfil(RENN_PILOTEN[art], s, fw, erzeugeZufall(seed ^ 0x9117));
+}
+
+function pilotAusProfil(profil: PilotProfil, s: Strecke, fw: Fahrwerte, z: Zufall): Pilot {
   let sprintModus = false;
   let versatz = 0;
 
@@ -558,6 +561,29 @@ export function erzeugePilot(art: PilotArt, s: Strecke, fw: Fahrwerte, seed = 1)
       if (zustand.energie >= (rest / fw.sprint) * fw.sprintKosten) sprint = true;
     }
     return { hoch: false, runter: false, sprint, zielY: begrenze(zielY, RENNLAUF.decke, RENNLAUF.boden) };
+  };
+}
+
+/**
+ * Pilot der Führungsgüte `p` (Personal, Assistenzmodus; ADR 0067): deterministisch aus Güte und Seed. Je besser
+ * geführt, desto mehr von der Sprintzeit des besten Laufs nutzt er (`COACH_PILOT`).
+ */
+export function erzeugeCoachPilot(p: number, s: Strecke, fw: Fahrwerte, seed: number): Pilot {
+  const c = COACH_PILOT;
+  const taktik = auf01((p - P_SAUBER) / (1 - P_SAUBER));
+  const schwaeche = auf01((P_SAUBER - p) / P_SAUBER);
+  const profil: PilotProfil = {
+    ...RENN_PILOTEN.ideal, vorschau: c.vorschau * (1 - schwaeche), rauschen: c.rauschen * (1 - taktik) + c.schwach * schwaeche,
+    thermik: taktik >= c.thermikAb,
+  };
+  const steuern = pilotAusProfil(profil, s, fw, erzeugeZufall(seed ^ 0xc0ac));
+  if (taktik >= 1) return steuern;
+  const { vorlauf, sprint } = c.einteilung[s.schrittmacher];
+  const sprintzeit = taktik > 0 ? taktik ** sprint * simuliere(s, fw, erzeugePilot('ideal', s, fw)).zeitSprint : 0;
+  return (z) => {
+    const e = steuern(z);
+    const frei = z.zeitSprint < sprintzeit * Math.min(1, z.x / s.laenge + vorlauf);
+    return frei ? e : { ...e, sprint: false };
   };
 }
 

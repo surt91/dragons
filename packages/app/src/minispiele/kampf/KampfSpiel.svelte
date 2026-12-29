@@ -29,8 +29,8 @@
   import Spielbuehne from '../Spielbuehne.svelte';
   import { Spielflaeche, Spielschleife } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
-  import Coachbild from './Coachbild.svelte';
-  import type { Kampfcoach } from './coach.ts';
+  import Coachbild from '../Coachbild.svelte';
+  import type { Coach } from '../coach.ts';
   import Spickzettel from './Spickzettel.svelte';
   import {
     type Ablauf, KAMPF_TEMPO, PHASE, beginne, berichtGang, gangNummer, kannSchauen, kannWaehlen, laufenderGang, pilotZuege, schaue, sichtbareAnsage,
@@ -58,7 +58,7 @@
     kulisseBild: BildId | null;
     seed: number;
     /** Der Coach führt, der Spieler schaut zu: keine Kommandos. */
-    coach?: Kampfcoach | undefined;
+    coach: Coach | undefined;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
@@ -465,7 +465,7 @@
   {#snippet neben()}
     <div class="kampf-seite" class:spalte={voll}>
       {#if voll && zweispieler}{@render amZug()}{/if}
-      {#if coach}<Coachbild {coach} {drache} spalte />{:else}
+      {#if coach}<Coachbild {coach} {drache} art="spalte" />{:else}
       <div class="kampf-kommandos" role="group" aria-label="Kommandos">
         {#each KOMMANDOS as k, i (k)}
           {@const kosten = aktiverKaempfer.kosten[k]}

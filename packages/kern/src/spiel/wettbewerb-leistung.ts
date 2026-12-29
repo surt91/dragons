@@ -1,7 +1,7 @@
 /**
  * Direkte Wertung von Rennen und Zielschießen (ADR 0021): Das Ergebnis des Minispiels ist die Wertung, in der Einheit
- * der Disziplin (`WERTUNG`). Wer das Minispiel nicht Bild für Bild spielt – Gegner, Personal, Assistenzmodus, der
- * simulierte Spieler der Proben –, bekommt sein Ergebnis aus denselben Regeln: Seine Führungsgüte p legt es zwischen
+ * der Disziplin (`WERTUNG`). Wer das Minispiel nicht Bild für Bild spielt – Gegner, der simulierte Spieler der
+ * Proben, der Erwartungswert der Startaussicht (Personal und Assistenzmodus: `wettbewerb-lauf.ts`) –, bekommt sein Ergebnis aus denselben Regeln: Seine Führungsgüte p legt es zwischen
  * zwei simulierte Bezugsläufe seines Drachen auf derselben Aufgabe (`ergebnisBeiP`). Umgekehrt misst der Kern am selben
  * Bezug, wie gut ein selbst geführter Start war (`pAusErgebnis`).
  *

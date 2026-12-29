@@ -27,6 +27,7 @@
   import { Gegnerbilder } from './rennen/gegnerbilder.ts';
   import { spielflaechenDichte } from './spielschleife.svelte.ts';
   import { RENN_KULISSE, type RennHindernis } from './rennen/kulisse.ts';
+  import type { Coach } from './coach.ts';
   import type { InfoSchluessel } from '../lib/katalog.ts';
 
   interface Props extends MinispielProps {
@@ -41,11 +42,13 @@
     gegnerFeld?: readonly (FeldRenngegner & { readonly aussehen: Aussehen })[];
     /** Probe im Abenteuer: eigener Titel und die Schwelle statt eines Gegnerfelds. */
     probe?: ProbenZiel;
+    /** Dem Personal zuschauen statt selbst zu führen. */
+    coach?: Coach;
   }
 
   let {
     aussehen, werte, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse,
-    strecke, fahrwerte, gegnerFeld = [], feld = [], drache, gestuet, probe,
+    strecke, fahrwerte, gegnerFeld = [], feld = [], drache = 'Dein Drache', gestuet, probe, coach,
   }: Props = $props();
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
@@ -208,26 +211,29 @@
   const eigenschaften = $derived(rennlauf.RENN_EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
 </script>
 
-<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : kulisse.titel} disziplin="rennen" {feld} schwelle={probe?.schwelle} {drache} {gestuet} info={probe ? 'probe' : kulisse.info} startText={probe ? kulisse.los : 'Rennen starten'} assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : kulisse.titel} disziplin="rennen" {feld} schwelle={probe?.schwelle} {drache} {gestuet} info={probe ? 'probe' : kulisse.info} startText={coach ? 'Zuschauen' : probe ? kulisse.los : 'Rennen starten'} assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Start" groesse="mittel" />
   {/snippet}
   {#snippet anleitung()}
+    {#if coach}<p data-zuschauen><strong>{coach.name}</strong> führt {drache}, du schaust zu.</p>{/if}
     <ul>
+      {#if !coach}
       <li><span class="nur-tasten"><kbd>↑</kbd> <kbd>↓</kbd> oder ziehen</span><span class="nur-finger">Daumen ins Bild legen, nach oben oder unten schieben</span>: {kulisse.hoch.toLowerCase()} und {kulisse.runter.toLowerCase()}</li>
       <li><span class="nur-tasten"><kbd>Leertaste</kbd> halten</span><span class="nur-finger">Roten Knopf halten</span>: {kulisse.sprint}</li>
+      {/if}
       <li>{hindernisHinweis.text}{#if hindernisHinweis.info}<Info von={hindernisHinweis.info} />{/if}</li>
       {#if istFeldrennen}<li>Feldrennen: Alle {gegnerFeld.length + 1} Starter laufen zugleich – kein Schrittmacher, kein Windschatten.</li>{/if}
     </ul>
     <p class="klein leise">
-      Dein Drache:
+      {drache}:
       {#each eigenschaften as e, i (e.name)}{i > 0 ? ' · ' : ''}{e.name} {stufe(e.wert).name}{/each}
     </p>
     <p class="klein" data-reisezeit>Im Reisetempo braucht er {formatSekunden(strecke.laenge / fahrwerte.reise)}<Info von="rennzeit" />.</p>
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <RennSpiel {strecke} {fahrwerte} {feld} gegnerFeld={feldStarts} {gegnerbilder} {sprite} {rivale} {seed} {rennklasse} ebenen={hintergrund.ebenen} kulisseBild={hintergrund.bild} {testmodus} {haltBei} onfertig={beenden} />
+    <RennSpiel {strecke} {fahrwerte} {feld} gegnerFeld={feldStarts} {gegnerbilder} {sprite} {rivale} {seed} {coach} {drache} {rennklasse} ebenen={hintergrund.ebenen} kulisseBild={hintergrund.bild} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

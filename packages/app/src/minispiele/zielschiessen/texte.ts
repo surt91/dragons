@@ -38,16 +38,18 @@ function lage(dx: number, dy: number): string {
 
 /**
  * Rückmeldung zu einem Schuss: kurzer Ausgang fürs Banner und ein Satz, warum (`null` bei einem sauberen Treffer). In
- * einer Probe „alle Ziele“ (ADR 0045) zählen keine Punkte; ein Treffer unter dem Mindest-Ring ist „zu schwach“.
+ * einer Probe „alle Ziele“ (ADR 0045) zählen keine Punkte; ein Treffer unter dem Mindest-Ring ist „zu schwach“. Wer dem
+ * Personal zuschaut (`zuschauen`), liest nur die Ursache, keinen Rat.
  */
-export function schussText(st: schiessstand.Stand, s: schiessstand.Schuss, mass: ProbenMass = 'ergebnis'): { titel: string; grund: string | null } {
+export function schussText(st: schiessstand.Stand, s: schiessstand.Schuss, mass: ProbenMass = 'ergebnis', zuschauen = false): { titel: string; grund: string | null } {
   const wertung = schiessstand.wertungVon(st.aufgabe.ziele[s.ziel]?.bahn ?? st.aufgabe.bahn);
   const l = st.lagen[s.ziel]!;
   const dx = s.x - l.x, dy = s.y - l.y;
+  const mitRat = (ursache: string, rat: string): string => (zuschauen ? `${ursache}.` : `${ursache} – ${rat}.`);
   let titel: string;
   switch (s.art) {
     case 'zeit':
-      return { titel: 'Zeit um', grund: 'Schneller schießen.' };
+      return { titel: 'Zeit um', grund: zuschauen ? null : 'Schneller schießen.' };
     case 'daneben':
       titel = 'Daneben';
       break;
@@ -85,17 +87,17 @@ export function schussText(st: schiessstand.Stand, s: schiessstand.Schuss, mass:
   const grund = s.grund;
   switch (grund) {
     case 'wind':
-      return { titel, grund: `Vom Wind verweht – ${gegenrichtung(st.aufgabe.wind.richtung)} halten.` };
+      return { titel, grund: mitRat('Vom Wind verweht', `${gegenrichtung(st.aufgabe.wind.richtung)} halten`) };
     case 'kurz':
-      return { titel, grund: 'Zu kurz – höher zielen.' };
+      return { titel, grund: mitRat('Zu kurz', 'höher zielen') };
     case 'frueh':
-      return { titel, grund: 'Zu früh losgelassen – voll laden.' };
+      return { titel, grund: mitRat('Zu früh losgelassen', 'voll laden') };
     case 'wackeln':
-      return { titel, grund: 'Verwackelt – im ruhigen Moment loslassen.' };
+      return { titel, grund: mitRat('Verwackelt', 'im ruhigen Moment loslassen') };
     case 'gezielt':
       return { titel, grund: `${lage(dx, dy)} gezielt.` };
     case 'rand':
-      return { titel, grund: 'Nicht mittig – in den Bauch zielen.' };
+      return { titel, grund: mitRat('Nicht mittig', 'in den Bauch zielen') };
     default:
       return grund satisfies never;
   }

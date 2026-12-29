@@ -1,7 +1,7 @@
 /**
  * Stellwerte der Minispiele Rennen und Zielschießen (ADR 0018, 0021). Seit ADR 0021 ist das Ergebnis des Minispiels
  * die Wertung: die Rennzeit bzw. die Punkte. Gegner, Personal und Assistenzmodus bekommen ihr Ergebnis aus denselben
- * Regeln (simulierte Läufe in `minispiele/rennlauf.ts` und `minispiele/schiessstand.ts`). Deshalb stehen die Stellwerte
+ * Regeln: Personal und Assistenzmodus aus einem simulierten Lauf (ADR 0067), Gegner zwischen zwei Bezugsläufen (beide in `minispiele/rennlauf.ts` und `minispiele/schiessstand.ts`). Deshalb stehen die Stellwerte
  * im Kern und nicht in der App.
  */
 import type { Kampfart, Rennklasse, Streckenprofil, Zielbahn } from '../id-typen.ts';
@@ -210,6 +210,17 @@ export const RENN_PILOTEN = {
 } as const satisfies Readonly<Record<PilotArt, PilotProfil>>;
 
 /**
+ * Pilot von Personal und Assistenzmodus (ADR 0067), aus der Führungsgüte p. Über `P_SAUBER` fliegt er die Taktik des
+ * besten Laufs, sprintet aber nur mit einem Teil von dessen Sprintzeit (Anteil der Taktik hoch `sprint`), über die
+ * Strecke verteilt (`vorlauf`: Anteil, den er vorziehen darf; mit Schrittmacher mehr, um ihn einzuholen), und zittert (`rauschen` px). Darunter sprintet er nicht, schaut weniger
+ * voraus und steuert ungenauer (`schwach` px). Ab `thermikAb` (Anteil der Taktik) fliegt er Thermiken an.
+ */
+export const COACH_PILOT = {
+  vorschau: 0.3, rauschen: 12, schwach: 220, thermikAb: 0.4,
+  einteilung: { mit: { vorlauf: 0.45, sprint: 0.9 }, ohne: { vorlauf: 0.08, sprint: 1 } } satisfies Readonly<Record<Schrittmacher, unknown>>,
+} as const;
+
+/**
  * Gegner-Pilot im Feldrennen (C8, ADR 0042): Sprintzeit `sprintBudget · Führung` (s), Sprint nur über dem
  * Energieanteil `sprintAb`, Zielhöhe `vorschau` Sekunden Reiseflug voraus.
  */
@@ -264,6 +275,69 @@ export const SCHAUFORMAT = {
   einzel: { name: 'Ringvorführung', richter: 1, vorrunden: 4, finalrunden: 0, finalisten: 0 },
   meisterschaft: { name: 'Große Kür mit Finalring', richter: 3, vorrunden: 2, finalrunden: 2, finalisten: 3 },
 } as const satisfies Readonly<Record<Schauformat, SchauformatDef>>;
+
+/** Ablauf und Wertung der Ringvorführung (Balancing). */
+export const SCHAU_ABLAUF = {
+  /** Kurzer Halt, bevor der Richter das erste Schild hebt (s). */
+  erscheinungVorlauf: 0.6,
+  /** So lange spricht der Richter über einen Teil der Erscheinung und hält sein Schild hoch (s). */
+  erscheinungJeTeil: 1.6,
+  /** So lange zeigt er danach die Summe (s). */
+  erscheinungSumme: 2.4,
+  vorlauf: 3,
+  abschnitte: 4,
+  schlaegeJeAbschnitt: 8,
+  /** Abstand zweier Schritte bei ruhigem Drachen in s. */
+  grundtakt: 0.66,
+  kuerzesterTakt: 0.42,
+  momentDauer: 4,
+  /** Reaktion des Richters nach dem Moment. */
+  momentPause: 1,
+  /**
+   * Danach hält der Richter das Schild mit den Punkten der Runde hoch, und ein Countdown zählt bis zum nächsten Takt
+   * (Spieltest 2, Nr. 28: Die Punkte waren kaum zu lesen, während man schon den Takt treffen musste). Ändert nur den
+   * Ablauf, nicht die Wertung: In der Pause liegt kein Schritt, ein Druck zählt dort nicht.
+   */
+  wertungPause: 3,
+  /** Ein Druck zählt nur innerhalb dieses Abstands zu einem Schritt (s). */
+  fenster: 0.22,
+  /** Trefferstufen: höchste Abweichung (s) → Punkte. */
+  stufen: [
+    { bis: 0.045, punkte: 1, name: 'Perfekt' },
+    { bis: 0.09, punkte: 0.75, name: 'Gut' },
+    { bis: 0.15, punkte: 0.4, name: 'Knapp' },
+    { bis: 0.22, punkte: 0.15, name: 'Ungenau' },
+  ],
+  /** Abzug je Druck ohne Schritt (verhindert Dauerdrücken). */
+  fehltrittAbzug: 0.5,
+  gewichtRhythmus: 0.55,
+  /**
+   * Kalibrierkurve p = q^k: Ziel laut wettbewerbe.md – durchschnittlicher Spieler ≈ 0,5,
+   * geübter ≈ 0,8. Mit den simulierten Profilen ergibt k = 1,3 etwa 0,9 / 0,55 / 0,3.
+   * Feinabstimmung nach Spieltests.
+   */
+  kalibrierung: 1.3,
+  /** Wert einer Wahl: Stärke × (Grund + Vorliebe + Blickbonus). */
+  wahlGrund: 0.3,
+  blickBonus: 0.6,
+} as const;
+
+/** Profile des simulierten Spielers (Kalibrierung: „mittel“ ≈ durchschnittlicher Spieler). */
+export const SCHAU_SPIELER: Readonly<Record<Spielstaerke, { streuung: number; auslassen: number; richtig: number; extra: number }>> = {
+  gut: { streuung: 0.035, auslassen: 0.02, richtig: 0.95, extra: 0 },
+  mittel: { streuung: 0.08, auslassen: 0.1, richtig: 0.5, extra: 0.04 },
+  schwach: { streuung: 0.13, auslassen: 0.25, richtig: 0.2, extra: 0.1 },
+};
+
+/**
+ * Vorführung von Personal und Assistenzmodus (ADR 0067): Streuung des Takts (s) und Anteil ausgelassener Schritte
+ * linear aus dem Können (0–1, die Führungsgüte vor der Kalibrierkurve) als `grund + je · Können`; `bedenkzeit` (s) bis zur Wahl.
+ */
+export const COACH_SCHAU = {
+  streuung: { grund: 0.2, je: -0.18 },
+  auslassen: { grund: 0.3, je: -0.35 },
+  bedenkzeit: [0.8, 2.3] as readonly [number, number],
+} as const;
 
 // ---------------------------------------------------------------- Zielschießen
 
@@ -439,6 +513,22 @@ export const GEGNER_SCHUETZE = {
   schwelle: { grund: 0.65, je: -0.35 },
   verzoegerung: { grund: 0.22, je: -0.16 },
   ruhigAb: 0.65,
+  bedenkzeit: 0.9,
+} as const;
+
+/**
+ * Schütze von Personal und Assistenzmodus (ADR 0067): Profilwerte linear aus der Führungsgüte p als `grund + je · p`;
+ * unter `P_SAUBER` kommt bis zu `schwach` Zielfehler dazu. Ab `ruhigAb` lässt er im ruhigen Moment los, ab `besterAb`
+ * im ruhigsten, darunter sofort.
+ */
+export const COACH_SCHUETZE = {
+  vorhalt: { grund: 0.33, je: 0.67 },
+  fehler: { grund: 0.42, je: -0.37 },
+  schwelle: { grund: 0.6, je: -0.4 },
+  verzoegerung: { grund: 0.2, je: -0.2 },
+  schwach: 0.6,
+  ruhigAb: 0.45,
+  besterAb: 0.95,
   bedenkzeit: 0.9,
 } as const;
 
@@ -789,8 +879,9 @@ export const KAMPF_TECHNIK = { vorstossKosten: -0.5, odemKosten: -0.5, ausweiche
 // ---------------------------------------------------------------- Gegner und Personal
 
 /**
- * Wie Gegner, Personal und Assistenzmodus ein Minispiel bestreiten (ADR 0021): Ihre Führungsgüte p (0–1, aus dem
- * Coach-Skill bzw. 0,5 im Assistenzmodus) legt ihr Ergebnis zwischen die simulierten Bezugsläufe ihres Drachen:
+ * Wie gut Gegner, Personal und Assistenzmodus ein Minispiel bestreiten (ADR 0021): Ihre Führungsgüte p (0–1, aus dem
+ * Coach-Skill bzw. 0,5 im Assistenzmodus) ordnet sie zwischen die simulierten Bezugsläufe ihres Drachen ein
+ * (Personal und Assistenzmodus im Mittel, ihr Lauf wird ganz simuliert, ADR 0067):
  * p = 0 → `null`, p = `P_SAUBER` → sauberer Lauf ohne Taktik, p = 1 → bestmöglicher Lauf.
  * Gegner bleiben unter `gegnerHoechstens`: Auch Spitzengegner lassen Punkte liegen, die Höchstpunktzahl bleibt dem
  * Spieler vorbehalten.

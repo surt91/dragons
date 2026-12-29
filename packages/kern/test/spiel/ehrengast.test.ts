@@ -55,7 +55,7 @@ describe('Ehrengast der Königlichen Liga (ADR 0047)', () => {
 
   it('bringt in der oberen Hälfte Ruf, darunter keinen; andere Drachen nur nach der Tabelle der Liga', () => {
     let gesehen = 0;
-    for (let seed = 1; seed <= 25; seed++) {
+    for (let seed = 1; seed <= 80; seed++) {
       for (const gast of [true, false]) {
         const { s: s0, id } = eingeladen(seed);
         const { ehrengast: _, ...ohne } = s0.drachen[id]!;

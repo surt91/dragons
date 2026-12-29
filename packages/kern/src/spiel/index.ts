@@ -19,7 +19,7 @@ export {
 } from './daten/wettbewerb.ts';
 export {
   RENNLAUF, RENNSTRECKEN, BODENLAUF, BODENSTRECKEN, type BodenstreckeDef, RENN_WELT_HOEHE, SCHRITTMACHER, type Schrittmacher, STRECKENHILFEN, type Streckenhilfen, RENN_FORMATE, RENNFORMAT, type Rennformat,
-  SCHAU_FORMATE, SCHAUFORMAT, type Schauformat, type SchauformatDef,
+  SCHAU_ABLAUF, SCHAU_FORMATE, SCHAUFORMAT, type Schauformat, type SchauformatDef,
   SCHIESS_FORMATE, SCHIESSFORMAT, type Schiessformat, type SchiessEtappeDef, MEISTER_SCHEIBE,
   type ZielAufstellung, type ZielStellung, STEHENDE_ZIELE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
@@ -29,6 +29,10 @@ export {
   type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type KampfAttribut,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
+export {
+  SCHIESS_CUTS, coachSchuetze, cutPlatz, duellAusgang, duellant, etappenGegner, imFinalring, schauProgramm, stechschuss,
+} from './wettbewerb-lauf.ts';
+export * as ringvorfuehrung from './minispiele/ringvorfuehrung.ts';
 export * as rennlauf from './minispiele/rennlauf.ts';
 export * as schiessstand from './minispiele/schiessstand.ts';
 /** „Karte lesen“, das Minispiel der Schatzsuchen: Karte, Hinweise, Zeiger, Grabung (ohne DOM). */

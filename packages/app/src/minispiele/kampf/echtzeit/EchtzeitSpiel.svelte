@@ -26,8 +26,8 @@
   import { Spielflaeche, Spielschleife } from '../../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../../typen.ts';
   import { TEST_P } from '../ablauf.ts';
-  import Coachbild from '../Coachbild.svelte';
-  import type { Kampfcoach } from '../coach.ts';
+  import Coachbild from '../../Coachbild.svelte';
+  import type { Coach } from '../../coach.ts';
   import type { Kampfpaar } from '../figur.ts';
   import type { KampfGegner } from '../gegner.ts';
   import { KAMPFAUSGANG, endTafel } from '../texte.ts';
@@ -43,7 +43,7 @@
     richter: { readonly name: string; readonly bild: RichterBild | null } | null;
     kulisseBild: BildId | null;
     /** Der Coach führt, der Spieler schaut zu: keine Kommandos. */
-    coach?: Kampfcoach | undefined;
+    coach: Coach | undefined;
     /** Ein Pilot kämpft statt der Spieler (Prüfungen, Bildschirmfotos). */
     testmodus?: Testmodus;
     haltBei?: number;

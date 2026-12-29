@@ -45,7 +45,7 @@
   const selbstOffen = $derived(offeneSelbstStarts(s, f.id));
   /**
    * Die eine Haupthandlung (roter Knopf): erst der nächste eigene Start, dann das Austragen, sonst das Anmelden. Die
-   * übrigen Knöpfe bleiben schlicht. „Starts austragen“ steht nur da, wenn kein eigener Start wartet: Nach dem
+   * übrigen Knöpfe bleiben schlicht. „Dem Personal zuschauen“ und „Zum Ergebnis“ stehen nur da, wenn kein eigener Start wartet: Nach dem
    * „Antreten“ trägt das Spiel die übrigen Starts von selbst aus (`oberflaeche.trageAus`).
    */
   const haupthandlung = $derived(selbstOffen.length > 0 ? 'antreten' : brett.heute && offen.length > 0 ? 'austragen' : 'anmelden');
@@ -416,12 +416,8 @@
           </ul>
           {#if haupthandlung === 'austragen'}
             <p class="austragen">
-              {#if zuschauStart}
-                <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuschauen', startId: zuschauStart })} data-zuschauen><Piktogramm name="auge" /> Beim Kampf zuschauen</button>
-                <button class="knopf leise" type="button" onclick={() => oberflaeche.trageAus(f.id)} data-zum-ergebnis>Zum Ergebnis</button>
-              {:else}
-                <button class="knopf" type="button" onclick={() => oberflaeche.trageAus(f.id)}><Piktogramm name="start" /> Starts austragen</button>
-              {/if}
+              {#if zuschauStart}<button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuschauen', startId: zuschauStart })} data-zuschauen><Piktogramm name="auge" /> Dem Personal zuschauen</button>{/if}
+              <button class="knopf leise" type="button" onclick={() => oberflaeche.trageAus(f.id)} data-zum-ergebnis>Zum Ergebnis</button>
               <span class="klein">Das Personal führt alle Starts.</span>
             </p>
           {:else if offen.length === 0 && n.starts.length > 0}

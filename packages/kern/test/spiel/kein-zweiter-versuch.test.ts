@@ -42,7 +42,8 @@ describe('Ein angetretenes Minispiel lässt sich nicht wiederholen', () => {
       const drache = startvorbereitung(t, startId).start.drachenId;
       const r = werteStartAus(t, startId, 'aufgegeben');
       expect(r.ergebnis).toMatchObject({ quelleP: 'aufgegeben', fuehrung: 'selbst' });
-      expect(r.ergebnis.p).toBeCloseTo(0.3, 6);
+      // Ein simulierter Lauf dieser Güte (ADR 0067), nicht genau 0,3
+      expect(Math.abs(r.ergebnis.p - 0.3)).toBeLessThan(0.15);
       expect(r.stand.drachen[drache]!.bindung).toBe(t.drachen[drache]!.bindung);
       expect(r.stand.wettbewerb.offeneStarts).toHaveLength(0);
       const w = beendeWoche(t).stand;

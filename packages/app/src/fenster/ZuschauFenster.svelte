@@ -1,19 +1,19 @@
 <!--
-  Dem Personal beim Führen zuschauen (ADR 0067): ein vom Personal geführter Start eines Festtags, bisher im Kampf (Bänderkampf und
-  K.-o.-Turnier). Gezeigt wird genau der Kampf, den der Kern wertet (`personalLauf`). Gewertet wird er, sobald die Bühne erscheint:
+  Dem Personal beim Führen zuschauen (ADR 0067): ein vom Personal geführter Start eines Festtags.
+  Gezeigt wird genau der Lauf, den der Kern wertet (`personalLauf`). Gewertet wird er, sobald die Bühne erscheint:
   Wer abbricht oder neu lädt, ändert daran nichts. „Zum Ergebnis“ kürzt jederzeit ab.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { type Personal, type Startvorbereitung, ARTEN, TURNIERRUNDE, kalender, personalLauf, startvorbereitung } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import { startEinsatz, startWerte } from './start-einsatz.ts';
   import { personBild } from './hilfen.ts';
   import Info from '../lib/komponenten/Info.svelte';
   import TurnierBaumTeil from '../lib/komponenten/TurnierBaumTeil.svelte';
   import Minispiel from '../minispiele/Minispiel.svelte';
   import type { Einsatz } from '../minispiele/laden.ts';
   import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
-  import { kampfGegner } from '../minispiele/kampf/gegner.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { type Personalausgang, oberflaeche } from '../lib/oberflaeche.svelte.ts';
 
@@ -28,6 +28,7 @@
     readonly v: Startvorbereitung;
     readonly personal: Personal;
     readonly p: number;
+    readonly seed: number;
   }
   const lade = (): Auftritt | null => {
     try {
@@ -39,15 +40,22 @@
   // Beim Öffnen festhalten: Nach dem Werten ist der Start nicht mehr offen
   let fest = $state.raw<Auftritt | null>(untrack(lade));
   let baum = $state(untrack(() => fest?.v.start.turnier !== undefined));
-  /** Was die Wertung ergab; `null`, solange der Kampf nicht begonnen hat. */
+  /** Was die Wertung ergab; `null`, solange der Lauf nicht begonnen hat. */
   let ausgang = $state.raw<Personalausgang | null>(null);
   let wartet: ReturnType<typeof setTimeout> | undefined;
-  const aus = ausstiegBereitstellen(new Ausstieg('Zum Ergebnis', weiter));
+  const aus = ausstiegBereitstellen(new Ausstieg('Zum Ergebnis', abkuerzen));
 
   $effect(() => {
     if (aus.laeuft) untrack(() => { ausgang ??= oberflaeche.wertePersonalstart(startId); });
   });
   $effect(() => () => clearTimeout(wartet));
+
+  /** „Zum Ergebnis“: im Turnier zur nächsten Runde, sonst ohne weiteres Zuschauen zu den Ergebnissen des Festtags. */
+  function abkuerzen(): void {
+    if (!fest || !ausgang || ausgang.weiter) return weiter();
+    clearTimeout(wartet);
+    oberflaeche.festtagWeiter(fest.v.start.festtag, ausgang.momente, false);
+  }
 
   /** Zur nächsten Turnierrunde, zum nächsten Start oder zu den Ergebnissen. */
   function weiter(): void {
@@ -63,21 +71,9 @@
     } else oberflaeche.festtagWeiter(v.start.festtag, ausgang.momente);
   }
 
-  function einsatz({ v, personal, p }: Auftritt): Einsatz | null {
-    const a = v.aufgabe;
-    switch (a.disziplin) {
-      case 'kampf':
-        return {
-          spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner, v.kampfgegner),
-          coach: { name: personal.name, bild: personBild(personal), p }, onergebnis: () => { wartet = setTimeout(weiter, 1800); },
-        };
-      // Hier rechnet der Kern keinen Lauf des Personals, den man zeigen könnte (`zuschauStarts`)
-      case 'schau':
-      case 'rennen':
-      case 'zielschiessen': return null;
-      default: return a satisfies never;
-    }
-  }
+  const einsatz = ({ v, personal, p, seed }: Auftritt): Einsatz => startEinsatz(
+    v, spiel.stand.zufall.seed, () => { wartet = setTimeout(weiter, 1800); }, { name: personal.name, bild: personBild(personal), p, seed },
+  );
 </script>
 
 {#snippet fuss()}
@@ -103,10 +99,10 @@
         <button class="knopf" type="button" data-turnier-weiter onclick={() => { baum = false; }}>{TURNIERRUNDE[t.runde].name} ansehen</button>
       {/snippet}
     </Fenster>
-  {:else if e}
+  {:else}
     <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} titel={v.veranstaltung.name} untertitel="{personal.name} führt {v.drache.name}" fuss={aus.laeuft || ausgang ? undefined : fuss} onschliessen={() => (ausgang ? weiter() : schliessen())}>
       {#key t?.runde}
-        <Minispiel einsatz={e} jahreszeit={kalender(v.veranstaltung.woche).jahreszeit} aussehen={v.drache.aussehen} werte={{}} drache={v.drache.name} gestuet={spiel.stand.gestuet.name} />
+        <Minispiel einsatz={e} jahreszeit={kalender(v.veranstaltung.woche).jahreszeit} aussehen={v.drache.aussehen} werte={startWerte(v)} feld={v.feld} drache={v.drache.name} gestuet={spiel.stand.gestuet.name} />
       {/key}
     </Fenster>
   {/if}

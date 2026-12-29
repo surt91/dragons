@@ -1,8 +1,9 @@
 /**
  * Führungsgüte p (0–1): wie gut ein Start geführt wurde, gemessen an zwei simulierten Bezugsläufen desselben Drachen
  * auf derselben Aufgabe (ADR 0021). Für den selbst geführten Start leitet der Kern p aus dem Ergebnis des Minispiels ab
- * (Worte „Führung hervorragend/gut …“); für Gegner, Personal und Assistenzmodus ist es umgekehrt: Ihr p legt ihr
- * Ergebnis zwischen die Bezugsläufe (`leistungBeiP`).
+ * (Worte „Führung hervorragend/gut …“); für Gegner ist es umgekehrt: Ihr p legt ihr Ergebnis zwischen die
+ * Bezugsläufe (`leistungBeiP`). Personal und Assistenzmodus führen einen simulierten Lauf ihrer Güte (ADR 0067), dessen
+ * Ergebnis wieder ein p ergibt.
  */
 import type { AttributId } from '../../genetik/typen.ts';
 

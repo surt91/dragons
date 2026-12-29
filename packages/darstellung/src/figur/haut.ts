@@ -15,6 +15,7 @@ import { bogenlaengen } from '../geometrie/kurven.ts';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { Gliederfigur, Leibhaut } from './gliederung.ts';
+import { Massstabsvorrat } from './massstab.ts';
 import { type Mat, auf, dreheUm, mal } from './matrix.ts';
 import { Hautschatten, type Papierschatten, schattenRand } from './schatten.ts';
 import type { Loesung } from './stellung.ts';
@@ -433,20 +434,18 @@ export function ausgeduennt(Q: readonly (readonly [Punkt, Punkt])[], sk: number)
 type Grenze = readonly [Punkt, Punkt];
 
 /** Bleibende Ecken einer Haut im Hautbild für einen Maßstab: hängen nur von Netz und Maßstab ab, nicht von der Stellung. */
-interface Auswahl { sk: number; netz: NetzEcke[]; Q: Grenze[]; stuecke: Stuecke }
-const auswahlen = new WeakMap<Hautbild, Auswahl>();
+interface Auswahl { netz: NetzEcke[]; Q: Grenze[]; stuecke: Stuecke }
+const auswahlen = new Massstabsvorrat<Hautbild, Auswahl>();
 
-function auswahl(haut: Hautbild, weltZuBild: Mat, sk: number): Auswahl {
-  const alt = auswahlen.get(haut);
-  if (alt && alt.sk === sk) return alt;
-  const alle = haut.netz.map((e): Grenze => {
-    const o = auf(weltZuBild, e.oben), u = auf(weltZuBild, e.unten);
-    return [[o[0] - haut.x, o[1] - haut.y], [u[0] - haut.x, u[1] - haut.y]];
+function auswahl(haut: Hautbild, weltZuBild: Mat, massstab: number): Auswahl {
+  return auswahlen.hole(haut, massstab, (sk) => {
+    const alle = haut.netz.map((e): Grenze => {
+      const o = auf(weltZuBild, e.oben), u = auf(weltZuBild, e.unten);
+      return [[o[0] - haut.x, o[1] - haut.y], [u[0] - haut.x, u[1] - haut.y]];
+    });
+    const bleibt = ausgeduennt(alle, sk);
+    return { netz: bleibt.map((k) => haut.netz[k]!), Q: bleibt.map((k) => alle[k]!), stuecke: new Stuecke(haut.bild, sk) };
   });
-  const bleibt = ausgeduennt(alle, sk);
-  const neu = { sk, netz: bleibt.map((k) => haut.netz[k]!), Q: bleibt.map((k) => alle[k]!), stuecke: new Stuecke(haut.bild, sk) };
-  auswahlen.set(haut, neu);
-  return neu;
 }
 
 /** Eine Haut in einer Stellung: bleibende Ecken im Hautbild (`Q`) und in Zielpixeln des Kontexts (`Z`, ohne Versatz). */

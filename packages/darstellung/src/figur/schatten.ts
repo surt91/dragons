@@ -5,6 +5,8 @@
  * Kopie (`Hautschatten`).
  */
 
+import { Massstabsvorrat, massstabStufe } from './massstab.ts';
+
 /** Leichter Schatten eines Papierteils; Maße in Pixeln des Kontexts (wie `shadowBlur`, `shadowOffsetX/Y`). */
 export interface Papierschatten {
   farbe: string;
@@ -23,29 +25,29 @@ function neueLeinwand(b: number, h: number): CanvasRenderingContext2D {
 }
 
 /** Schattenbild eines starren Teils: `k` Schattenpixel je Bildpixel, `rand` Schattenpixel um das Bild. */
-interface Teilschatten { farbe: string; weich: number; sk: number; k: number; rand: number; bild: HTMLCanvasElement }
-const teilschatten = new WeakMap<HTMLCanvasElement, Teilschatten>();
+interface Teilschatten { farbe: string; weich: number; k: number; rand: number; bild: HTMLCanvasElement }
+const teilschatten = new Massstabsvorrat<HTMLCanvasElement, Teilschatten>();
 
 /** Weichzeichnung im Schattenbild (Pixel): Weicheres wird kleiner gezeichnet statt weiter gerechnet. */
 const WEICH_IM_BILD = 2.5;
-/** So weit (Anteil) darf der Maßstab abweichen, bevor das Schattenbild neu entsteht. */
-const MASSSTAB_SPIEL = 0.05;
 
 function teilschattenHolen(bild: HTMLCanvasElement, s: Papierschatten, sk: number): Teilschatten {
-  const alt = teilschatten.get(bild);
-  if (alt && alt.farbe === s.farbe && alt.weich === s.weich && Math.abs(alt.sk / sk - 1) < MASSSTAB_SPIEL) return alt;
-  const k = Math.min(1, (sk * WEICH_IM_BILD) / s.weich), weich = (s.weich * k) / sk;
-  const rand = Math.ceil(weich * 1.5) + 1;
+  // auch die Weichheit stammt aus der Abbildung des Kontexts (`skaliert`) und schwankt mit der Neigung in den letzten Stellen
+  const weich = massstabStufe(s.weich);
+  return teilschatten.hole(bild, sk, (stufe) => teilschattenZeichnen(bild, s.farbe, weich, stufe), (t) => t.farbe === s.farbe && t.weich === weich);
+}
+
+function teilschattenZeichnen(bild: HTMLCanvasElement, farbe: string, weich: number, sk: number): Teilschatten {
+  const k = Math.min(1, (sk * WEICH_IM_BILD) / weich), imBild = (weich * k) / sk;
+  const rand = Math.ceil(imBild * 1.5) + 1;
   const b = Math.ceil(bild.width * k) + 2 * rand, h = Math.ceil(bild.height * k) + 2 * rand;
   const ctx = neueLeinwand(b, h);
-  ctx.shadowColor = s.farbe;
-  ctx.shadowBlur = weich;
+  ctx.shadowColor = farbe;
+  ctx.shadowBlur = imBild;
   // nur der Schatten: Das Bild selbst liegt links neben der Leinwand
   ctx.shadowOffsetX = b;
   ctx.drawImage(bild, rand - b, rand, bild.width * k, bild.height * k);
-  const neu = { farbe: s.farbe, weich: s.weich, sk, k, rand, bild: ctx.canvas };
-  teilschatten.set(bild, neu);
-  return neu;
+  return { farbe, weich, k, rand, bild: ctx.canvas };
 }
 
 /**

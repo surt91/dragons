@@ -11,6 +11,9 @@
  * füllt das Laden nach der Migration mit dem heutigen Code auf (`ergaenzeAufzaehlungen`): Eine neue Disziplin oder ein
  * neues Gebäude braucht so keinen Versionssprung.
  *
+ * **Gestalt (`spielstand-form.ts`):** Nach den Migrationen muss der Stand alle Felder des Typs `Spielstand` in der
+ * richtigen Art haben. Fehlt etwas, lädt er nicht, und die Meldung nennt die Stelle.
+ *
  * **Unbekanntes beim Laden (ADR 0038):** Unbekannte Genome, Wappen, Schwierigkeitsgrade und Startwege sind ein Fehler
  * (der Stand lädt nicht). IDs, die nur Erinnerung sind (erlebte Szenen, Gerüchte, Gegenstände, Fundstücke), entfernt
  * `ohneUnbekannteIds` still.
@@ -21,6 +24,8 @@
  */
 import { pruefeGenom } from '../genetik/genom.ts';
 import { genschema, leseGenschema, mitAusfuehrlichenGenomen, mitKompaktenGenomen } from './speicherform.ts';
+import { formMangel } from './spielstand-form.ts';
+import { mangelText } from './form.ts';
 import { jeDisziplin } from './grundlagen.ts';
 import { GEBAEUDE } from './daten/wirtschaft.ts';
 import { GEGENSTAENDE, GERUECHTE } from './daten/abenteuer.ts';
@@ -108,7 +113,10 @@ export function leseSpielstand(text: string, migrationen: Readonly<Record<number
   }
   if (huelle.genschema === undefined) throw new Spielfehler('ungueltigerSpielstand', 'Dem Spielstand fehlt das Genschema.');
   const ausfuehrlich = mitAusfuehrlichenGenomen(huelle.stand, leseGenschema(huelle.genschema)) as Roh;
-  let stand = migriere(ausfuehrlich, migrationen) as unknown as Spielstand;
+  const roh = migriere(ausfuehrlich, migrationen);
+  const mangel = formMangel(roh);
+  if (mangel) throw new Spielfehler('ungueltigerSpielstand', `Der Spielstand ist beschädigt (${mangelText(mangel)}).`);
+  let stand = roh as unknown as Spielstand;
   stand = ohneUnbekannteIds(ergaenzeAufzaehlungen(stand));
   // „Schwer“ ist gestrichen (ADR 0031, Nachtrag 2026-12-07): Solche Stände spielen still als Normal weiter.
   if ((stand.schwierigkeit as string) === 'schwer') stand = { ...stand, schwierigkeit: 'ausgewogen' };
@@ -116,7 +124,7 @@ export function leseSpielstand(text: string, migrationen: Readonly<Record<number
   if (!Object.hasOwn(SCHWIERIGKEITEN, stand.schwierigkeit)) {
     throw new Spielfehler('ungueltigerSpielstand', `Unbekannter Schwierigkeitsgrad „${String(stand.schwierigkeit)}“.`);
   }
-  // Ebenso Startweg und Wappen der Gründung (ADR 0031): Fehlen sie, gelten die Vorgaben; Unbekanntes lädt nicht.
+  // Ebenso Startweg und Wappen der Gründung (ADR 0031).
   if (!Object.hasOwn(GRUENDUNGSWEG_NAME, stand.gruendung.weg)) {
     throw new Spielfehler('ungueltigerSpielstand', `Unbekannter Startweg „${String(stand.gruendung.weg)}“.`);
   }
@@ -135,9 +143,10 @@ export function leseSpielstand(text: string, migrationen: Readonly<Record<number
     const fehler = pruefeGenom(genom as Drache['genom']);
     if (fehler.length > 0) throw new Spielfehler('ungueltigerSpielstand', `Genom von ${label} fehlerhaft: ${fehler[0]}`);
   };
-  for (const d of Object.values(stand.drachen ?? {})) pruefeGenomEintrag(d.id, d.genom);
-  for (const e of Object.values(stand.eier ?? {})) pruefeGenomEintrag(`Ei ${e.id}`, e.genom);
-  for (const a of stand.markt?.angebot ?? []) pruefeGenomEintrag(`Angebot ${a.drache.id}`, a.drache.genom);
+  for (const d of Object.values(stand.drachen)) pruefeGenomEintrag(d.id, d.genom);
+  for (const e of Object.values(stand.eier)) pruefeGenomEintrag(`Ei ${e.id}`, e.genom);
+  for (const a of stand.markt.angebot) pruefeGenomEintrag(`Angebot ${a.drache.id}`, a.drache.genom);
+  for (const h of stand.zucht.halterEier) pruefeGenomEintrag(`Ei ${h.ei.id}`, h.ei.genom);
   return { stand, vonVersion: version };
 }
 

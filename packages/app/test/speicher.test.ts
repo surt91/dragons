@@ -1,28 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Spielfehler, beendeWoche, neuesSpiel, serialisiere, setzeAssistenzmodus } from '@drachen/kern';
-import {
-  SPEICHER_GRENZE, SPEICHER_WARNSCHWELLE, type Speicher, dateiname, fehlerText, ladeSpielstand,
-  speicherAuslastung, spielstandAusDatei,
-} from '../src/lib/speicher.ts';
+import { dateiname, fehlerText, ladeSpielstand, spielstandAusDatei } from '../src/lib/speicher.ts';
 import {
   PAKET_FORMAT, PAKET_VERSION, blobZuDataUrl, dataUrlZuBlob, erzeugeSpielstandPaket, leseSpielstandPaket, paketVorschau,
 } from '../src/lib/spielstand-paket.ts';
 import type { BildDekoDatensatz } from '../src/lib/atelier-speicher.ts';
-import { ERSTER_PLATZ, platzSchluessel } from '../src/lib/platz-schluessel.ts';
-
-/** Speicher im Arbeitsspeicher; optional mit Kapazitätsgrenze wie ein voller localStorage. */
-function speicher(grenze = Infinity): Speicher & { daten: Map<string, string> } {
-  const daten = new Map<string, string>();
-  return {
-    daten,
-    getItem: (k) => daten.get(k) ?? null,
-    setItem: (k, v) => {
-      if (v.length > grenze) throw Object.assign(new Error('Speicher voll'), { name: 'QuotaExceededError' });
-      daten.set(k, v);
-    },
-    removeItem: (k) => void daten.delete(k),
-  };
-}
 
 describe('Spielstand im Browser', () => {
   it('leerer Speicher → leer; gespeichert → derselbe Stand (inkl. Assistenzmodus)', () => {
@@ -60,64 +42,6 @@ describe('Spielstand im Browser', () => {
     expect(fehlerText(new Spielfehler('zuWenigGeld', 'Für X fehlen 3 Gold.'))).toBe('Für X fehlen 3 Gold.');
     expect(fehlerText(new Error('kaputt'))).toBe('Unerwarteter Fehler: kaputt');
     expect(fehlerText('?')).toBe('Unerwarteter Fehler.');
-  });
-});
-
-describe('Speicher-Füllstandswarnung (speicherAuslastung)', () => {
-  /** Storage-Attrappe mit `length` und `key(i)` wie im Browser. */
-  function vollerSpeicher(): Speicher & { daten: Map<string, string> } {
-    const daten = new Map<string, string>();
-    return {
-      daten,
-      get length() { return daten.size; },
-      key: (i) => [...daten.keys()][i] ?? null,
-      getItem: (k) => daten.get(k) ?? null,
-      setItem: (k, v) => void daten.set(k, v),
-      removeItem: (k) => void daten.delete(k),
-    };
-  }
-
-  it('leerer oder fehlender Speicher liefert 0 Bytes und keine Warnung', () => {
-    expect(speicherAuslastung(null)).toEqual({ bytes: 0, grenze: SPEICHER_GRENZE, anteil: 0, warnung: false });
-    expect(speicherAuslastung(speicher())).toEqual({ bytes: 0, grenze: SPEICHER_GRENZE, anteil: 0, warnung: false });
-  });
-
-  it('misst normalen Spielstand ohne Warnung (weit unter 70 % von 5 MB)', () => {
-    const sp = speicher();
-    sp.setItem(platzSchluessel('spielstand', ERSTER_PLATZ), serialisiere(neuesSpiel(11)));
-    const a = speicherAuslastung(sp);
-    expect(a.grenze).toBe(5 * 1024 * 1024);
-    expect(a.bytes).toBeGreaterThan(1000);
-    expect(a.anteil).toBeCloseTo(a.bytes / a.grenze, 8);
-    expect(a.warnung).toBe(false);
-  });
-
-  it('warnt genau ab 70 % der 5-MB-Grenze', () => {
-    const knappUnter = Math.floor(SPEICHER_GRENZE * SPEICHER_WARNSCHWELLE) - 1;
-    const genauAb = Math.ceil(SPEICHER_GRENZE * SPEICHER_WARNSCHWELLE);
-
-    const sp1 = speicher();
-    sp1.setItem(platzSchluessel('spielstand', ERSTER_PLATZ), 'a'.repeat(knappUnter));
-    const a1 = speicherAuslastung(sp1);
-    expect(a1.bytes).toBe(knappUnter);
-    expect(a1.warnung).toBe(false);
-
-    const sp2 = speicher();
-    sp2.setItem(platzSchluessel('spielstand', ERSTER_PLATZ), 'a'.repeat(genauAb));
-    const a2 = speicherAuslastung(sp2);
-    expect(a2.bytes).toBe(genauAb);
-    expect(a2.anteil).toBeGreaterThanOrEqual(0.7);
-    expect(a2.warnung).toBe(true);
-  });
-
-  it('summiert bei vollständigem Storage alle Schlüssel und zählt UTF-8-Bytes', () => {
-    const sp = vollerSpeicher();
-    sp.setItem(platzSchluessel('spielstand', ERSTER_PLATZ), 'äöüß'); // 8 UTF-8-Bytes
-    sp.setItem('anderer.schluessel', '1234567890'); // 10 UTF-8-Bytes
-    const a = speicherAuslastung(sp, 20);
-    expect(a.bytes).toBe(18);
-    expect(a.anteil).toBeCloseTo(0.9, 6);
-    expect(a.warnung).toBe(true);
   });
 });
 

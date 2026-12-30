@@ -3,15 +3,10 @@
  * Das Format selbst (Version, Migrationen, Prüfung) liefert der Kern: `serialisiere`/`deserialisiere`.
  */
 import { SPIELSTAND_VERSION, type Spielstand, Spielfehler, kalender, leseSpielstand } from '@drachen/kern';
-import { ERSTER_PLATZ, platzSchluessel } from './platz-schluessel.ts';
 import { leseSpielstandPaket } from './spielstand-paket.ts';
 
 /** Hier lag vor ADR 0050 der Rohtext eines Stands, der sich nicht laden ließ; das Menü bietet ihn weiter als Datei an. */
 export const BESCHAEDIGT_SCHLUESSEL = 'drachengestuet.spielstand.beschaedigt';
-/** Angenommene Obergrenze des Browserspeichers (5 MB). */
-export const SPEICHER_GRENZE = 5 * 1024 * 1024;
-/** Ab diesem Füllgrad (70 %) warnt die App, den Spielstand zusätzlich als Datei zu sichern. */
-export const SPEICHER_WARNSCHWELLE = 0.7;
 
 /** Teil der Web-Storage-Schnittstelle, den wir brauchen (in Tests ersetzbar). */
 export interface Speicher {
@@ -20,57 +15,6 @@ export interface Speicher {
   removeItem(schluessel: string): void;
   readonly length?: number;
   key?(index: number): string | null;
-}
-
-export interface SpeicherAuslastung {
-  /** Genutzte Bytes im Speicher. */
-  readonly bytes: number;
-  /** Angenommene Obergrenze in Bytes (Standard: 5 MB). */
-  readonly grenze: number;
-  /** Anteil an der Grenze (`bytes / grenze`). */
-  readonly anteil: number;
-  /** `true` ab `SPEICHER_WARNSCHWELLE` (70 % der Grenze). */
-  readonly warnung: boolean;
-}
-
-const utf8Encoder = new TextEncoder();
-
-function byteLaenge(text: string): number {
-  return utf8Encoder.encode(text).byteLength;
-}
-
-/**
- * Misst die genutzten Bytes des Browserspeichers (`localStorage` bzw. übergebener `Speicher`).
- * Liefert `{ bytes, grenze, anteil, warnung }`, wobei `warnung` ab 70 % von 5 MB gesetzt ist.
- */
-export function speicherAuslastung(storage?: Speicher | null, grenze = SPEICHER_GRENZE): SpeicherAuslastung {
-  let quelle: Speicher | null = storage ?? null;
-  if (storage === undefined) {
-    try {
-      quelle = globalThis.localStorage ?? null;
-    } catch {
-      quelle = null;
-    }
-  }
-  if (!quelle) return { bytes: 0, grenze, anteil: 0, warnung: false };
-  let bytes = 0;
-  try {
-    if (typeof quelle.length === 'number' && typeof quelle.key === 'function') {
-      for (let i = 0; i < quelle.length; i++) {
-        const k = quelle.key(i);
-        if (k === null) continue;
-        const v = quelle.getItem(k);
-        if (v !== null) bytes += byteLaenge(v);
-      }
-    } else {
-      const roh = quelle.getItem(platzSchluessel('spielstand', ERSTER_PLATZ));
-      if (roh !== null) bytes = byteLaenge(roh);
-    }
-  } catch {
-    return { bytes: 0, grenze, anteil: 0, warnung: false };
-  }
-  const anteil = grenze > 0 ? bytes / grenze : 1;
-  return { bytes, grenze, anteil, warnung: anteil >= SPEICHER_WARNSCHWELLE };
 }
 
 export type Ladeergebnis =

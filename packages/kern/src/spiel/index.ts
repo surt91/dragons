@@ -30,7 +30,7 @@ export {
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
 export {
-  SCHIESS_CUTS, coachSchuetze, cutPlatz, duellAusgang, duellant, etappenGegner, imFinalring, schauProgramm, stechschuss,
+  SCHIESS_CUTS, coachSchuetze, cutPlatz, duellAusgang, duellant, etappenGegner, schauProgramm, stechschuss,
 } from './wettbewerb-lauf.ts';
 export * as ringvorfuehrung from './minispiele/ringvorfuehrung.ts';
 export * as rennlauf from './minispiele/rennlauf.ts';

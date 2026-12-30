@@ -53,7 +53,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0047](0047-ehrengast-der-koeniglichen-liga.md) | Ehrengast: Einladung in die Königliche Liga für einen Drachen mit Seelenband, Hortstücken, langer Laufbahn und Erfolgen ab der Regionalliga (ergänzt 0011) | angenommen | 2026-12-24 |
 | [0048](0048-eigene-zuchtziele.md) | Eigene Zuchtziele: je Merkmal ein Wunsch, das Spiel zeigt passende Drachen und Eier (am Ei nur, was die Geräte zeigen) | angenommen | 2026-12-24 |
 | [0049](0049-eigener-festtag.md) | Eigener Festtag: einmal im Jahr lädt das Gestüt Rivalen zum Hoffest; Gold wird zu Ruf und Verhältnis (ergänzt 0013 und 0027) | angenommen; Einzelheiten abgenommen 2026-12-28 | 2026-12-24 |
-| [0050](0050-mehrere-gestuete.md) | Mehrere Gestüte nebeneinander: Plätze in der App, das offene Gestüt im `localStorage`, ruhende in IndexedDB; „Neues Spiel“ überschreibt nichts mehr (ergänzt 0031) | angenommen | 2026-12-24 |
+| [0050](0050-mehrere-gestuete.md) | Mehrere Gestüte nebeneinander: Plätze in der App, Wechseln und Rettung; „Neues Spiel“ überschreibt nichts mehr (ergänzt 0031) | angenommen; Speicherort geändert durch 0070 | 2026-12-24 |
 | [0051](0051-wiederholbare-wildfang-reisen.md) | Wiederholbare Wildfang-Reisen: je Art eine Region, teuer, mit Pause und trainiertem Begleiter; Höchsterlös statt Gewinn (ergänzt 0025) | angenommen (Regionen, Zahlen und Texte abgenommen 2026-12-28) | 2026-12-24 |
 | [0052](0052-gestuetschronik.md) | Gestütschronik: je Jahr eine Doppelseite, berechnet; festgehalten werden nur wenige Zahlen je Jahr, schon ab 1.0 | angenommen (Auswahl, Ort und Texte abgenommen 2026-12-28) | 2026-12-24 |
 | [0053](0053-zuchttausch-mit-rivalen.md) | Zuchttausch mit Rivalen: ein Ei gegen ein Ei aus der Linie eines Züchters, je nach Verhältnis (ergänzt 0027, baut auf 0049 auf) | angenommen; Einzelheiten abgenommen 2026-12-28 | 2026-12-24 |
@@ -73,6 +73,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0067](0067-dem-coach-zuschauen.md) | Dem Coach beim Führen zuschauen: Das Personal führt in jeder Disziplin einen simulierten Lauf, der gewertet und gezeigt wird; „Zum Ergebnis“ kürzt ab | angenommen (Umsetzung abgenommen 2026-12-29) | 2026-12-29 |
 | [0068](0068-jeden-start-selbst-fuehren.md) | Jeden Start selbst führen dürfen; Vorschlag nur beim ersten je Festtag (ändert 0014, 0033, 0034) | angenommen (Vorauswahl abgenommen 2026-12-29) | 2026-12-29 |
 | [0069](0069-spielen-ohne-netz.md) | Spielen ohne Netz: Service Worker, Herunterladen für unterwegs, neue Fassung erst beim nächsten Start (ergänzt 0057, 0066) | angenommen (auf Handys zu erproben) | 2026-12-29 |
+| [0070](0070-stand-in-der-datenbank.md) | Spielstand und Porträts in IndexedDB, der `localStorage` nur als Nachtrag beim Schließen und als Ersatz (ändert 0050) | angenommen | 2026-12-30 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

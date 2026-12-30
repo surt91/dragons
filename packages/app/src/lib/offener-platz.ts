@@ -1,10 +1,12 @@
 /**
- * Welches Gestüt diese Seite zeigt (ADR 0050). Steht beim ersten Zugriff fest und bleibt bis zum Neuladen gleich: Alles,
+ * Welches Gestüt diese Seite zeigt (ADR 0050). Steht mit `ladeStart` fest und bleibt bis zum Neuladen gleich: Alles,
  * was die Seite schreibt, gehört diesem Platz, auch wenn inzwischen umgeschaltet wurde.
  */
-import { type Ladeergebnis, type Speicher, ladeSpielstand } from './speicher.ts';
+import { type Ladeergebnis, type Speicher, fehlerText, ladeSpielstand } from './speicher.ts';
 import { type Umgebung, leseVerzeichnis, oeffneGestuet, schalteUm, verzeichnisJetzt } from './plaetze.ts';
-import { ERSTER_PLATZ, type PlatzId, neuePlatzId } from './platz-schluessel.ts';
+import { mitFrist } from './idb.ts';
+import { browserAblage } from './platz-ablage.ts';
+import { ERSTER_PLATZ, type PlatzId, neuePlatzId, platzSchluessel } from './platz-schluessel.ts';
 
 export interface Start {
   readonly platz: PlatzId;
@@ -12,26 +14,56 @@ export interface Start {
   /** Der Stand des gewählten Gestüts ließ sich nicht laden. Er bleibt liegen, `platz` ist ein neuer, leerer. */
   readonly unlesbar: string | null;
   /**
-   * Im `Speicher` liegt kein Stand, obwohl dort einer war oder das Verzeichnis fehlt: Vielleicht ruht er noch in der
-   * Ablage. `'irgendeiner'`: Das Verzeichnis fehlt, jedes ruhende Gestüt kommt infrage.
+   * Zum offenen Gestüt gibt es keinen Stand, obwohl dort einer war, oder das Verzeichnis fehlt. `'irgendeiner'`: Das Verzeichnis fehlt, jedes ruhende Gestüt kommt infrage.
    */
   readonly vermisst: PlatzId | 'irgendeiner' | null;
 }
 
-/** Liest nur. `neueId` liefert die Kennung für einen Ersatzplatz. */
-export function bestimmeStart(speicher: Speicher | null, neueId: () => PlatzId = neuePlatzId): Start {
-  if (!speicher) return { platz: ERSTER_PLATZ, geladen: { art: 'leer' }, unlesbar: null, vermisst: null };
+/** So lange wartet der Start auf die Ablage, wenn nur vielleicht etwas darin liegt. */
+const ABLAGE_WARTEN_MS = 3000;
+/** So lange wartet er auf ein Gestüt, das es geben muss. Danach geht es nicht weiter: Ein neues Spiel wäre das falsche. */
+const STAND_WARTEN_MS = 10_000;
+
+async function textAusAblage(ablage: Umgebung['ablage'], id: PlatzId, wartenMs: number): Promise<string | null> {
+  const antwort = await mitFrist(ablage.hole(id).then((buendel) => ({ buendel })), wartenMs);
+  if (!antwort) throw new Error('Die Datenbank des Browsers antwortet nicht.');
+  return antwort.buendel?.daten.spielstand ?? null;
+}
+
+/**
+ * Liest nur. `neueId` liefert die Kennung für einen Ersatzplatz. Wirft, wenn es ein Gestüt gibt und die Ablage es nicht
+ * herausgibt: Dann hilft Neuladen, ein neues Spiel nicht.
+ */
+export async function bestimmeStart(
+  u: Pick<Umgebung, 'speicher' | 'ablage'> | null, neueId: () => PlatzId = neuePlatzId, wartenMs = STAND_WARTEN_MS,
+): Promise<Start> {
+  if (!u) return { platz: ERSTER_PLATZ, geladen: { art: 'leer' }, unlesbar: null, vermisst: null };
+  const { speicher } = u;
   const { aktiv, plaetze } = verzeichnisJetzt(speicher);
-  const geladen = ladeSpielstand(speicher, aktiv);
+  const verzeichnet = leseVerzeichnis(speicher) !== null;
+  // Schon einmal gespeichert?
+  const warDa = plaetze.find((p) => p.id === aktiv)?.aufschrift != null;
+  const ausAblage = async (): Promise<string | null> => {
+    // Ohne Verzeichnis ist nicht sicher, dass dieses Gestüt offen war: Das klärt die Suche (`sucheVermisstes`)
+    if (!verzeichnet) return null;
+    try {
+      // Zu einem noch nie gespeicherten Gestüt liegt dort wohl nichts: nicht lange warten
+      return await textAusAblage(u.ablage, aktiv, warDa ? wartenMs : Math.min(wartenMs, ABLAGE_WARTEN_MS));
+    } catch (e) {
+      if (warDa) throw e;
+      console.warn('Ablage der Gestüte nicht lesbar:', fehlerText(e));
+      return null;
+    }
+  };
+  // Der Nachtrag im `Speicher` ist nie älter als der Stand in der Ablage (`stand-schreiber.ts`)
+  const geladen = ladeSpielstand(speicher.getItem(platzSchluessel('spielstand', aktiv)) || (await ausAblage()));
   switch (geladen.art) {
     case 'geladen': return { platz: aktiv, geladen, unlesbar: null, vermisst: null };
     case 'fehler': return { platz: neueId(), geladen: { art: 'leer' }, unlesbar: geladen.fehler, vermisst: null };
-    case 'leer': {
-      if (!leseVerzeichnis(speicher)) return { platz: aktiv, geladen, unlesbar: null, vermisst: 'irgendeiner' };
-      // Schon einmal gespeichert, jetzt weg: nicht unter derselben Kennung neu beginnen, dort könnte noch etwas ruhen
-      const warDa = plaetze.find((p) => p.id === aktiv)?.aufschrift != null;
+    case 'leer':
+      if (!verzeichnet) return { platz: aktiv, geladen, unlesbar: null, vermisst: 'irgendeiner' };
+      // Schon einmal gespeichert, jetzt weg: nicht unter derselben Kennung neu beginnen
       return { platz: warDa ? neueId() : aktiv, geladen, unlesbar: null, vermisst: warDa ? aktiv : null };
-    }
     default: return geladen satisfies never;
   }
 }
@@ -44,9 +76,6 @@ export interface Suchergebnis {
   readonly neuLaden: 'gestuet' | 'neuesSpiel' | null;
   readonly hinweis: string | null;
 }
-
-/** So lange wartet der Start auf die Ablage. */
-const ABLAGE_WARTEN_MS = 3000;
 
 /**
  * Sucht vor dem ersten Speichern in der Ablage nach dem vermissten Gestüt und öffnet es. Geht das nicht, beginnt das neue
@@ -96,10 +125,17 @@ export function browserSpeicher(): Speicher | null {
 
 let start: Start | null = null;
 
-export function platzStart(): Start {
-  return (start ??= bestimmeStart(browserSpeicher()));
+/** Liest das offene Gestüt ein (einmal je Seite). */
+export async function ladeStart(): Promise<Start> {
+  if (!start) {
+    const speicher = browserSpeicher();
+    start = await bestimmeStart(speicher && { speicher, ablage: browserAblage });
+  }
+  return start;
 }
 
+/** Vor `ladeStart` und im Vorführstand der Platz aus dem Verzeichnis. */
 export function offenerPlatz(): PlatzId {
-  return platzStart().platz;
+  const speicher = browserSpeicher();
+  return start?.platz ?? (speicher ? verzeichnisJetzt(speicher).aktiv : ERSTER_PLATZ);
 }

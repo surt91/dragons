@@ -19,7 +19,7 @@
   import Kampftempowahl from '../lib/komponenten/Kampftempowahl.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
-  import { ladePortraets } from '../lib/bildserver.ts';
+  import { ladePortraets } from '../lib/portraetspeicher.ts';
   import { kannBildschirmAnlassen } from '../lib/bildschirm.ts';
   import { kannVollbild } from '../lib/vollbild.ts';
   import { einstellungen } from '../lib/einstellungen.svelte.ts';

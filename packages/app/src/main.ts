@@ -14,6 +14,8 @@ import { atelier } from './lib/atelier.svelte.ts';
 import { atelierDeko } from './lib/atelier-deko.svelte.ts';
 import { starteMustervorrat } from './lib/mustervorrat.svelte.ts';
 import { startePortraetvorrat } from './lib/portraetvorrat.svelte.ts';
+import { verbindePortraets } from './lib/portraetspeicher.ts';
+import { tutorial } from './lib/tutorial.svelte.ts';
 import { starteWertungsvorrat } from './lib/wertungsvorrat.svelte.ts';
 import { meldeDienstAn, merkeGeladenes, uebernimmNeueFassung } from './lib/offline/dienst.ts';
 import { navigation, pfadZuHashUmleiten } from './lib/navigation.svelte.ts';
@@ -35,8 +37,11 @@ async function starte(): Promise<ReturnType<typeof mount> | undefined> {
     merkeGeladenes();
     pfadZuHashUmleiten();
     einstellungenVerbinden();
-    void atelierDeko.lade();
     await spiel.vorbereiten();
+    // Ab hier steht fest, welches Gestüt offen ist
+    tutorial.lade();
+    void atelierDeko.lade();
+    await verbindePortraets();
     spiel.autospeichernVerbinden();
     atelier.verbinde();
     // Schriften, Texturen, erste Szene, Teile und Renderer hinter dem Ladebildschirm; der Rest danach (lib/vorladen/)

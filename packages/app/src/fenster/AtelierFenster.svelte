@@ -27,7 +27,8 @@
   import { atelier } from '../lib/atelier.svelte.ts';
   import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
   import type { WartenderEntwurf } from '../lib/atelier-speicher.ts';
-  import { PORTRAET_VERHAELTNIS, entfernePortraet, ladePortraets, pruefeBildserver } from '../lib/bildserver.ts';
+  import { PORTRAET_VERHAELTNIS, pruefeBildserver } from '../lib/bildserver.ts';
+  import { entfernePortraet, ladePortraets } from '../lib/portraetspeicher.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { stadtspruch } from '../lib/spruchwahl.ts';
   import { formatGold } from '../lib/texte.ts';
@@ -198,7 +199,7 @@
   }
 
   function loeschePortraet(drachenId: string): void {
-    entfernePortraet(drachenId);
+    void entfernePortraet(drachenId);
     const kopie = { ...portraets };
     delete kopie[drachenId];
     portraets = kopie;

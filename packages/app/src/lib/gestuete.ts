@@ -4,7 +4,6 @@
  */
 import { type NeuesSpielOptionen, type Spielstand, neuesSpiel, serialisiere } from '@drachen/kern';
 import { ersetzeAlleDekos, ladeAlleDekos, loescheAtelier } from './atelier-speicher.ts';
-import { lesePortraets } from './bildserver.ts';
 import { aufschriftVon, geschafftesSzenario } from './aufschrift.ts';
 import { ladeHerunter } from './datei.ts';
 import { browserSpeicher, offenerPlatz } from './offener-platz.ts';
@@ -13,6 +12,7 @@ import {
 } from './plaetze.ts';
 import { type PlatzDaten, browserAblage } from './platz-ablage.ts';
 import { type PlatzId, neuePlatzId } from './platz-schluessel.ts';
+import { type Portraets, legePortraetsAn, lesePortraets, loeschePortraets, portraetsVon } from './portraetspeicher.ts';
 import { alsSicherung, loescheSicherungen, sichere } from './sicherungen.ts';
 import { dateiname, fehlerMelden, spielstandAusDatei } from './speicher.ts';
 import { spiel, standFehler } from './spiel.svelte.ts';
@@ -79,13 +79,22 @@ export function oeffne(id: PlatzId): Promise<boolean> {
   return spiel.wechsle((u) => oeffneGestuet(u, id, standFehler));
 }
 
-async function legeAn(stand: Spielstand, weitere: Omit<PlatzDaten, 'spielstand'>, dekos: Parameters<typeof ersetzeAlleDekos>[0] = []): Promise<boolean> {
+async function legeAtelierAn(id: PlatzId, { portraets, dekos }: { portraets: Portraets; dekos: Parameters<typeof ersetzeAlleDekos>[0] }): Promise<boolean> {
+  return (Object.keys(portraets).length === 0 || (await legePortraetsAn(id, portraets))) && (dekos.length === 0 || (await ersetzeAlleDekos(dekos, id)));
+}
+
+async function loescheBilder(id: PlatzId): Promise<void> {
+  loescheAtelier(id);
+  await loeschePortraets(id);
+}
+
+async function legeAn(stand: Spielstand, weitere: Omit<PlatzDaten, 'spielstand'>, atelier: GelesenesPaket['atelier'] = null): Promise<boolean> {
   const id = neuePlatzId();
   const gelungen = await spiel.wechsle(async (u) => {
-    if (dekos.length > 0 && !(await ersetzeAlleDekos(dekos, id))) return 'Die Atelier-Bilder passen nicht in den Browserspeicher.';
+    if (atelier && !(await legeAtelierAn(id, atelier))) return 'Die Atelier-Bilder passen nicht in den Browserspeicher.';
     return legeGestuetAn(u, id, { ...weitere, spielstand: serialisiere(stand) }, aufschriftVon(stand, Date.now()));
   });
-  if (!gelungen && dekos.length > 0) loescheAtelier(id);
+  if (!gelungen && atelier) await loescheBilder(id);
   return gelungen;
 }
 
@@ -103,8 +112,7 @@ export async function gruendeWeiteres(seed: number, optionen: NeuesSpielOptionen
 
 /** Legt einen geprüften Stand aus einer Datei oder Sicherung als weiteres Gestüt an, samt Atelier-Bildern. */
 export function uebernimmAlsWeiteres({ stand, atelier }: GelesenesPaket): Promise<boolean> {
-  const portraets = atelier && Object.keys(atelier.portraets).length > 0 ? { portraets: JSON.stringify(atelier.portraets) } : {};
-  return legeAn(stand, { einstieg: '1', ...portraets }, atelier?.dekos);
+  return legeAn(stand, { einstieg: '1' }, atelier);
 }
 
 export function benenne(id: PlatzId, name: string): Promise<boolean> {
@@ -120,7 +128,7 @@ export async function alsDatei(e: GestuetEintrag): Promise<boolean> {
       return true;
     }
     const stand = spielstandAusDatei(daten.spielstand);
-    const paket = await erzeugeSpielstandPaket(stand, { portraets: lesePortraets(daten.portraets), dekos: await ladeAlleDekos(e.id) });
+    const paket = await erzeugeSpielstandPaket(stand, { portraets: { ...lesePortraets(daten.portraets), ...(await portraetsVon(e.id)) }, dekos: await ladeAlleDekos(e.id) });
     ladeHerunter(dateiname(stand), paket);
     return true;
   } catch (fehler) {
@@ -144,7 +152,7 @@ export function loesche(e: GestuetEintrag, alsDateiGesichert: boolean): Promise<
     }
     const fehler = await loescheGestuet(u, e.id);
     if (fehler === null) {
-      loescheAtelier(e.id);
+      await loescheBilder(e.id);
       await loescheSicherungen(e.id);
     }
     return fehler;

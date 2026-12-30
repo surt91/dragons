@@ -2,8 +2,8 @@
  * Mehrere Gestüte nebeneinander (ADR 0050): Verzeichnis, Wechseln, Anlegen, Umbenennen, Löschen.
  *
  * Regeln, an denen kein Weg vorbeiführen darf:
- * - Das offene Gestüt liegt im `Speicher` (`localStorage`), ruhende in der `Ablage` (IndexedDB). Liegt ein Stand an beiden
- *   Orten, gilt der im `Speicher`; er ist nie älter.
+ * - Alle Stände liegen in der `Ablage` (IndexedDB), das Beiwerk des offenen Gestüts im `Speicher` (`localStorage`). Liegt ein
+ *   Stand auch im `Speicher`, gilt dieser; er ist nie älter (`stand-schreiber.ts`, ADR 0070).
  * - Erst schreiben, zurücklesen, dann umschalten, dann aufräumen. Ein Abbruch dazwischen lässt jeden Stand lesbar.
  * - Das Verzeichnis ist nur ein Register. Was als Stand vorliegt, aber nicht darin steht, gehört trotzdem dazu.
  *
@@ -162,28 +162,40 @@ export function neuesGestuetGrund(v: Verzeichnis): string | null {
 
 // ---------------------------------------------------------------- Daten eines Platzes
 
-function datenImSpeicher(speicher: Speicher, id: PlatzId): PlatzDaten | null {
-  const daten: Partial<Record<PlatzDatum, string>> = {};
+type Teildaten = Partial<Record<PlatzDatum, string>>;
+
+function datenImSpeicher(speicher: Speicher, id: PlatzId): Teildaten {
+  const daten: Teildaten = {};
   for (const was of PLATZ_DATEN) {
     const wert = speicher.getItem(platzSchluessel(was, id));
     if (wert !== null) daten[was] = wert;
   }
-  return daten.spielstand ? (daten as PlatzDaten) : null;
+  return daten;
 }
 
-/**
- * Alles zu einem Gestüt, wo immer es liegt. Bei gleichem Stand an beiden Orten gilt das Bündel der Ablage: Ein
- * abgebrochenes Auslagern kann im `Speicher` schon einen Teil weggeräumt haben.
- */
+/** Was außer dem Stand zu einem Gestüt im `Speicher` liegt. */
+export function beiwerkIm(speicher: Speicher, id: PlatzId): Omit<Teildaten, 'spielstand'> {
+  const { spielstand: _stand, ...beiwerk } = datenImSpeicher(speicher, id);
+  return beiwerk;
+}
+
+const gleicheDaten = (a: Teildaten | undefined, b: Teildaten | undefined): boolean => PLATZ_DATEN.every((was) => a?.[was] === b?.[was]);
+
+/** Was im `Speicher` liegt, ist nie älter; was dort fehlt, kommt aus der Ablage. Ohne Stand `null`. */
+function zusammen(dort: Teildaten | undefined, hier: Teildaten): PlatzDaten | null {
+  const spielstand = hier.spielstand ?? dort?.spielstand;
+  return spielstand ? { ...dort, ...hier, spielstand } : null;
+}
+
+/** Alles zu einem Gestüt, wo immer es liegt. */
 export async function datenVon(speicher: Speicher, ablage: Ablage, id: PlatzId): Promise<PlatzDaten | null> {
   const hier = datenImSpeicher(speicher, id);
-  let ruhend: Buendel | null = null;
   try {
-    ruhend = await ablage.hole(id);
+    return zusammen((await ablage.hole(id))?.daten, hier);
   } catch (e) {
-    if (!hier) throw e;
+    if (!hier.spielstand) throw e;
+    return zusammen(undefined, hier);
   }
-  return hier && hier.spielstand !== ruhend?.daten.spielstand ? hier : (ruhend?.daten ?? null);
 }
 
 /** Entfernt die Daten eines Platzes aus dem `Speicher`; der Stand geht zuletzt. */
@@ -191,8 +203,8 @@ function raeumeSpeicher(speicher: Speicher, id: PlatzId): void {
   for (const was of PLATZ_DATEN) speicher.removeItem(platzSchluessel(was, id));
 }
 
-/** Schreibt alle Daten eines Platzes, der Stand zuletzt; bei einem Fehler ist alles wieder wie vorher. */
-function schreibeDaten(speicher: Speicher, id: PlatzId, daten: PlatzDaten): { fehler: string | null; zurueck: () => void } {
+/** Der Platz hat danach genau diese Daten im `Speicher`, der Stand zuletzt; bei einem Fehler ist alles wieder wie vorher. */
+function schreibeDaten(speicher: Speicher, id: PlatzId, daten: Teildaten): { fehler: string | null; zurueck: () => void } {
   const vorher = PLATZ_DATEN.map((was) => [platzSchluessel(was, id), speicher.getItem(platzSchluessel(was, id))] as const);
   const zurueck = (): void => {
     // Erst alles weg, dann das Alte: So ist für die alten Werte sicher wieder Platz
@@ -216,20 +228,38 @@ function schreibeDaten(speicher: Speicher, id: PlatzId, daten: PlatzDaten): { fe
 
 // ---------------------------------------------------------------- Wechseln, Anlegen, Löschen
 
+/** Legt ein Gestüt in die Ablage und liest es zurück. `false`: Es steht dort nicht. */
+async function legeGeprueft({ ablage, darfSchreiben }: Umgebung, id: PlatzId, daten: PlatzDaten): Promise<boolean> {
+  try {
+    if (gleicheDaten((await ablage.hole(id))?.daten, daten)) return true;
+    await ablage.lege({ id, daten }, darfSchreiben);
+    return gleicheDaten((await ablage.hole(id))?.daten, daten);
+  } catch (e) {
+    console.warn('Gestüt bleibt im Browserspeicher', e);
+    return false;
+  }
+}
+
+/** Plätze, zu denen irgendetwas im `Speicher` liegt. */
+function plaetzeMitDaten(speicher: Speicher): PlatzId[] {
+  const ids = verzeichnisJetzt(speicher).plaetze.map((p) => p.id);
+  return ids.filter((id) => PLATZ_DATEN.some((was) => speicher.getItem(platzSchluessel(was, id)) !== null));
+}
+
 /**
- * Bringt alle Gestüte außer dem offenen aus dem `Speicher` in die Ablage. Weggeräumt wird erst, was dort nachweislich
- * steht. Gelingt das nicht, bleibt das Gestüt, wo es ist.
+ * Räumt alle Gestüte außer dem offenen aus dem `Speicher`. Weggeräumt wird erst, was nachweislich in der Ablage steht.
+ * Gelingt das nicht, bleibt das Gestüt, wo es ist.
  */
-export async function lagereAus({ speicher, ablage, darfSchreiben }: Umgebung): Promise<void> {
-  for (const id of plaetzeImSpeicher(speicher)) {
+export async function lagereAus(u: Umgebung): Promise<void> {
+  const { speicher, ablage, darfSchreiben } = u;
+  for (const id of plaetzeMitDaten(speicher)) {
     try {
-      const daten = datenImSpeicher(speicher, id);
-      if (!daten || id === verzeichnisJetzt(speicher).aktiv) continue;
-      await ablage.lege({ id, daten });
-      const dort = (await ablage.hole(id))?.daten;
-      const jetzt = datenImSpeicher(speicher, id);
-      const gleich = PLATZ_DATEN.every((was) => dort?.[was] === daten[was] && jetzt?.[was] === daten[was]);
-      if (gleich && darfSchreiben() && id !== verzeichnisJetzt(speicher).aktiv) raeumeSpeicher(speicher, id);
+      const hier = datenImSpeicher(speicher, id);
+      if (id === verzeichnisJetzt(speicher).aktiv) continue;
+      const daten = await datenVon(speicher, ablage, id);
+      if (!daten || !(await legeGeprueft(u, id, daten))) continue;
+      const unveraendert = gleicheDaten(hier, datenImSpeicher(speicher, id));
+      if (unveraendert && darfSchreiben() && id !== verzeichnisJetzt(speicher).aktiv) raeumeSpeicher(speicher, id);
     } catch (e) {
       console.warn('Gestüt bleibt im Browserspeicher', e);
     }
@@ -239,7 +269,11 @@ export async function lagereAus({ speicher, ablage, darfSchreiben }: Umgebung): 
 async function oeffne(u: Umgebung, id: PlatzId, daten: PlatzDaten, neu: Partial<Omit<Platz, 'id'>>): Promise<string | null> {
   const { speicher, darfSchreiben } = u;
   if (!darfSchreiben()) return FREMDER_TAB;
-  const { fehler, zurueck } = schreibeDaten(speicher, id, daten);
+  const { spielstand, ...beiwerk } = daten;
+  // Ohne Ablage kommt auch der Stand in den `Speicher`
+  const abgelegt = await legeGeprueft(u, id, daten);
+  if (!darfSchreiben()) return FREMDER_TAB;
+  const { fehler, zurueck } = schreibeDaten(speicher, id, abgelegt ? beiwerk : { ...beiwerk, spielstand });
   if (fehler) return fehler;
   const umschalten = aendereVerzeichnis(speicher, (v) => ({ ...mitPlatz(v, id, neu), aktiv: id }));
   if (umschalten) {
@@ -264,7 +298,12 @@ export async function oeffneGestuet(u: Umgebung, id: PlatzId, pruefe: (stand: st
 export async function legeGestuetAn(u: Umgebung, id: PlatzId, daten: PlatzDaten, aufschrift: Aufschrift): Promise<string | null> {
   const v = await alleGestuete(u.speicher, u.ablage);
   if (v.plaetze.some((p) => p.id === id)) throw new Error(`Platz ${id} ist schon vergeben`);
-  return neuesGestuetGrund(v) ?? oeffne(u, id, daten, { aufschrift });
+  const grund = neuesGestuetGrund(v);
+  if (grund) return grund;
+  const fehler = await oeffne(u, id, daten, { aufschrift });
+  // Nicht angelegt: Dann darf es auch nicht in der Liste auftauchen
+  if (fehler) await u.ablage.loesche(id).catch(() => undefined);
+  return fehler;
 }
 
 /** Löscht ein ruhendes Gestüt endgültig. Das offene bleibt. */
@@ -275,7 +314,7 @@ export async function loescheGestuet({ speicher, ablage, darfSchreiben }: Umgebu
     await ablage.loesche(id);
   } catch (e) {
     // Ohne IndexedDB liegt dort auch nichts; der Stand im Speicher lässt sich trotzdem löschen
-    if (!datenImSpeicher(speicher, id)) throw e;
+    if (!datenImSpeicher(speicher, id).spielstand) throw e;
   }
   // Während des Wartens kann ein anderer Tab übernommen und genau dieses Gestüt geöffnet haben
   if (!darfSchreiben()) return FREMDER_TAB;

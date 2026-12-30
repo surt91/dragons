@@ -10,6 +10,7 @@ import { untrack } from 'svelte';
 import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
 import { atelierDeko } from './atelier-deko.svelte.ts';
 import { type BildserverKonfig, bauePortraetPrompt, ladeBildserver, maleDrachenPortraet, speichereBildserver } from './bildserver.ts';
+import { speicherePortraet } from './portraetspeicher.ts';
 import { oberflaeche } from './oberflaeche.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
 import { formatGold } from './texte.ts';
@@ -117,7 +118,8 @@ class Atelier {
     this.portraetVon = drachenId;
     try {
       const info = sichtbareInfo(spiel.stand, drachenId);
-      await maleDrachenPortraet(this.konfig, drachenId, bauePortraetPrompt(kurzname(d), info.art, drachenAussehen(spiel.stand, drachenId)));
+      const bild = await maleDrachenPortraet(this.konfig, drachenId, bauePortraetPrompt(kurzname(d), info.art, drachenAussehen(spiel.stand, drachenId)));
+      if (!(await speicherePortraet(drachenId, bild))) spiel.melde('Das Porträt ließ sich nicht speichern. Nach dem Neuladen ist es weg.', 'fehler');
       const text = `Das Porträt von ${kurzname(d)} ist fertig.`;
       // Inzwischen kann ein anderer Stand geladen sein
       if (this.spielerIstDa || !spiel.stand.drachen[drachenId]) spiel.melde(text, 'erfolg');

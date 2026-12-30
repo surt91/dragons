@@ -1,6 +1,6 @@
 # App – Regeln
 
-1. **Regeln rechnet der Kern.** Sperrgründe, Sichtbarkeit und Preise kommen aus Kern-Abfragen (`pruefe…`, `sichtbareInfo`). Komponenten rechnen nichts nach.
+1. **Regeln rechnet der Kern.** Sperrgründe, Sichtbarkeit und Preise kommen aus Kern-Abfragen (`pruefe…`, `sichtbareInfo`). Komponenten rechnen nichts nach. Der Ablauf eines Minispiels (Runden, Zwischenwertung, Finale) steht als reine Funktion neben der Komponente (`ablauf.ts`) und wird gegen die Wertung des Kerns getestet.
 2. **Der Spielstand ändert sich nur über eine Kern-Aktion**, die der Store ausführt. Nie direkt.
 3. **Fehler bleiben sichtbar.** Ein `Spielfehler` wird dem Spieler gemeldet; jeder andere Fehler landet zusätzlich in der Konsole.
 4. **Räume sind Daten plus eine reine Funktion** vom Stand zur Szene. Was nur einen Raum betrifft, steht in seiner Definition, nicht in `App.svelte` oder der Bühne.

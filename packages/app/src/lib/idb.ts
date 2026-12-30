@@ -22,6 +22,14 @@ function oeffneDb(fach: Fach): Promise<IDBDatabase> {
   });
 }
 
+/** Wartet höchstens `ms` auf eine Antwort; `null`: Es kam keine. Der Auftrag selbst läuft weiter. */
+export function mitFrist<T>(auftrag: Promise<T>, ms: number): Promise<T | null> {
+  return new Promise((ok, fehler) => {
+    const uhr = setTimeout(() => ok(null), ms);
+    auftrag.then(ok, fehler).finally(() => clearTimeout(uhr));
+  });
+}
+
 /** Führt `arbeit` in einer Transaktion aus und wartet, bis sie abgeschlossen (beim Schreiben: auf der Platte) ist. */
 export async function mitFach<T>(fach: Fach, modus: IDBTransactionMode, arbeit: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await oeffneDb(fach);

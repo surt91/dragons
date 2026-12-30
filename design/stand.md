@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten nach den Regeln für Arbeitsdokumente in [AGENTS.md](../AGENTS.md#aufbau).
 
-Stand: 2026-12-29. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
+Stand: 2026-12-30. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
 
 ## Gerade in Arbeit
 
@@ -16,7 +16,7 @@ Stand: 2026-12-29. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Liegt beim Auftraggeber
 
-- **Gerätetest im Querformat:** Räume, Rennen (volles Feld, auch Firefox), Zielschießen und Echtzeit-Kampf auf einem echten Tablet ([Beobachtungen](beobachtungen/oberflaeche-und-texte.md#tablet)), Steuerknüppel beim Zielschießen und Spielen ohne Netz auf dem [Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone) ([0069](entscheidungen/0069-spielen-ohne-netz.md)).
+- **Gerätetest im Querformat:** Räume, Rennen (volles Feld, auch Firefox), Zielschießen und Echtzeit-Kampf auf einem echten Tablet ([Beobachtungen](beobachtungen/oberflaeche-und-texte.md#tablet)), Steuerknüppel beim Zielschießen, Spielen ohne Netz und Speichern beim Wegwischen ([Technik](beobachtungen/technik-und-pflege.md)) auf dem [Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone) ([0069](entscheidungen/0069-spielen-ohne-netz.md)).
 - **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (die vorgezogenen Features, Block G; der frühere Spieltest ist abgenommen).
 - **Schau ansehen** (2026-12-29): Drachen laufen in fester Ebene.
 - **Neue Sprüche anhören** (2026-12-28): je Figur der vierte und fünfte Satz in [`sprueche.ts`](../packages/app/src/lib/sprueche.ts); bisher nur gemessen, nicht gehört.

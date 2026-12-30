@@ -4,15 +4,31 @@
  * Bewusst ohne Svelte, damit sie auch dann funktioniert, wenn die Oberfläche nicht aufgebaut werden kann.
  */
 
-import { type Umgebung, alleGestuete, oeffneGestuet, schalteUm, verzeichnisJetzt } from './plaetze.ts';
+import { type Umgebung, alleGestuete, datenVon, oeffneGestuet, schalteUm, verzeichnisJetzt } from './plaetze.ts';
 import { browserAblage } from './platz-ablage.ts';
-import { neuePlatzId, platzSchluessel } from './platz-schluessel.ts';
+import { neuePlatzId } from './platz-schluessel.ts';
 
 let angezeigt = false;
 
 function fehlerText(fehler: unknown): string {
   if (fehler instanceof Error) return `${fehler.name}: ${fehler.message}\n\n${fehler.stack ?? ''}`.trim();
   return String(fehler);
+}
+
+/** Bietet den Stand des offenen Gestüts so an, wie er gespeichert ist; liefert die Meldung, wenn es nicht geht. */
+async function ladeStandHerunter(): Promise<string | null> {
+  try {
+    const daten = await datenVon(localStorage, browserAblage, verzeichnisJetzt(localStorage).aktiv);
+    if (!daten) return 'Zu diesem Gestüt gibt es keinen Spielstand.';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([daten.spielstand], { type: 'application/json' }));
+    a.download = 'drachengestuet-spielstand.json';
+    a.click();
+    return null;
+  } catch (e) {
+    console.error(e);
+    return fehlerText(e);
+  }
 }
 
 /** Zeigt die Notfallanzeige (höchstens einmal). */
@@ -34,7 +50,7 @@ export function zeigeNotfall(fehler: unknown): void {
   titel.style.cssText = 'margin:0 0 .5rem;font-size:1.4rem';
   const erklaerung = document.createElement('p');
   erklaerung.textContent =
-    'Beim Start ist ein Fehler aufgetreten. Häufig liegt es an einem Spielstand aus einer älteren Entwicklungsversion. ' +
+    'Beim Start ist ein Fehler aufgetreten. Häufig liegt es an einem Spielstand aus einer älteren Entwicklungsversion oder an der Datenbank des Browsers. ' +
     'Du kannst neu laden, den Spielstand herunterladen, ein anderes Gestüt öffnen oder ein neues beginnen. Der Spielstand bleibt dabei erhalten.';
   const details = document.createElement('pre');
   details.textContent = fehlerText(fehler);
@@ -64,14 +80,9 @@ export function zeigeNotfall(fehler: unknown): void {
   };
   knoepfe.append(
     knopf('Neu laden', () => location.reload()),
-    knopf('Spielstand herunterladen', () => {
-      const roh = localStorage.getItem(platzSchluessel('spielstand', verzeichnisJetzt(localStorage).aktiv));
-      if (!roh) return;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([roh], { type: 'application/json' }));
-      a.download = 'drachengestuet-spielstand.json';
-      a.click();
-    }),
+    knopf('Spielstand herunterladen', () => void ladeStandHerunter().then((meldung) => {
+      if (meldung !== null) details.textContent = meldung;
+    })),
     knopf('Neues Gestüt beginnen', () => void wechsle((u) => schalteUm(u.speicher, neuePlatzId()))),
   );
   void alleGestuete(localStorage, browserAblage).then(({ aktiv, plaetze }) => {

@@ -57,6 +57,10 @@
  */
 import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
+import {
+  gespeichertePortraets, gespeicherterStand, loeschePortraets, offenesGestuet, standSchluessel, stelleAltenEinzelstandHer, warteAufGestuet,
+  wechsleGestuet,
+} from './ablage.ts';
 import { expect, test } from './fixtures.ts';
 import { NOTBREMSE_MS, RAUM_DER_ADRESSE, Spieler } from './spieler.ts';
 
@@ -2672,7 +2676,7 @@ test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsab
   await s.foto('spielstand-einstieg');
   await s.schliesseAlles();
 
-  // Ein Atelier-Porträt (localStorage) und eine Raum-Dekoration (IndexedDB) anlegen
+  // Ein Atelier-Porträt (im localStorage wie vor ADR 0070) und eine Raum-Dekoration (IndexedDB) anlegen
   const bildDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   await page.evaluate(async (url) => {
     localStorage.setItem('drachen:atelier-portraets-v1', JSON.stringify({ D1: url }));
@@ -2697,6 +2701,11 @@ test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsab
     });
     db.close();
   }, bildDataUrl);
+  await page.reload();
+  await page.locator('.raumbuehne').waitFor();
+  await s.schliesseAlles();
+  pruefe((await gespeichertePortraets(page, 'erster')).length === 1, 'Das alte Porträt ist in die Datenbank umgezogen');
+  pruefe(await page.evaluate(() => localStorage.getItem('drachen:atelier-portraets-v1') === null), 'und liegt nicht mehr im Browserspeicher');
 
   // Menü → Spielstand: als Vollpaket exportieren
   await s.taste('m');
@@ -2715,8 +2724,8 @@ test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsab
   pruefe(exportObj.atelier.dekos.length === 1, 'Atelier-Raumdeko im Vollpaket enthalten');
 
   // Lokale Atelier-Daten leeren und ein anderes Gestüt gründen
+  await loeschePortraets(page, 'erster');
   await page.evaluate(async () => {
-    localStorage.removeItem('drachen:atelier-portraets-v1');
     const req = indexedDB.open('drachen-atelier-v1', 1);
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       req.onsuccess = () => resolve(req.result);
@@ -2759,10 +2768,10 @@ test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsab
   await page.locator('[data-import-bestaetigen]').click();
   pruefe((await s.warteAufMeldung('geladen')).includes('Atelier-Bildern geladen'), 'Import-Meldung bestätigt Atelier-Bilder');
 
-  const wieder = await page.evaluate(async () => {
-    // „Anderes Gestüt“ ist ein eigener Platz (ADR 0050): Seine Bilder liegen neben denen des ersten
-    const { aktiv } = JSON.parse(localStorage.getItem('drachengestuet.plaetze.v1') ?? '{}') as { aktiv: string };
-    const portraets = JSON.parse(localStorage.getItem(`drachen:atelier-portraets-v1@${aktiv}`) ?? '{}') as Record<string, string>;
+  // „Anderes Gestüt“ ist ein eigener Platz (ADR 0050): Seine Bilder liegen neben denen des ersten
+  const anderes = (await offenesGestuet(page))!;
+  const portraets = (await gespeichertePortraets(page, anderes)).length;
+  const dekos = await page.evaluate(async (aktiv) => {
     const req = indexedDB.open(`drachen-atelier-v1@${aktiv}`, 1);
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       req.onsuccess = () => resolve(req.result);
@@ -2775,9 +2784,9 @@ test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsab
       r.onerror = () => reject(r.error);
     });
     db.close();
-    return { portraets: Object.keys(portraets).length, dekos: alle.length };
-  });
-  pruefe(wieder.portraets === 1 && wieder.dekos === 1, `Atelier-Bilder wiederhergestellt (${JSON.stringify(wieder)})`);
+    return alle.length;
+  }, anderes);
+  pruefe(portraets === 1 && dekos === 1, `Atelier-Bilder wiederhergestellt (${portraets} Porträts, ${dekos} Räume)`);
 });
 
 test('Atelier: Die Malerin malt weiter, wenn man geht, und schreibt, sobald die Entwürfe fertig sind', async ({ page }) => {
@@ -2874,16 +2883,11 @@ test('Atelier: Die Malerin malt weiter, wenn man geht, und schreibt, sobald die 
 
 test('Mehrere Gestüte: alten Einzelstand übernehmen, zweites gründen, wechseln, umbenennen, löschen', async ({ page }) => {
   const s = await neuerSpieler(page);
-  const ALT = 'drachengestuet.spielstand.v1';
   await s.gehe(`/?seed=${SEED}#/hof`);
   await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'));
   await s.schliesseAlles();
-  pruefe(await s.warteAuf(`!!localStorage.getItem('${ALT}')`), 'Stand gespeichert');
-  // Zustand wie vor ADR 0050: nur der Einzelstand, kein Verzeichnis
-  const alt = await page.evaluate((k) => {
-    localStorage.removeItem('drachengestuet.plaetze.v1');
-    return localStorage.getItem(k);
-  }, ALT);
+  await warteAufGestuet(page, (id) => id === 'erster');
+  const alt = await stelleAltenEinzelstandHer(page);
   await s.gehe('/#/hof');
   await page.reload();
   const liste = async (): Promise<void> => {
@@ -2903,7 +2907,8 @@ test('Mehrere Gestüte: alten Einzelstand übernehmen, zweites gründen, wechsel
   await page.getByText('Willkommen im Gestüt Zweitgestüt').first().waitFor();
   pruefe((await s.warteAufFenster((t) => !!t?.includes('Zweitgestüt')))?.includes('Zweitgestüt'), 'Zweites Gestüt mit Einstieg offen');
   await s.schliesseAlles();
-  pruefe(await s.warteAuf(`localStorage.getItem('${ALT}') === null`), 'Das erste Gestüt ruht nicht mehr im Browserspeicher');
+  await warteAufGestuet(page, (id) => id !== 'erster');
+  pruefe(await s.warteAuf(`localStorage.getItem('${standSchluessel('erster')}') === null`), 'Das erste Gestüt liegt nicht mehr im Browserspeicher');
   await page.reload();
   await page.locator('.raumbuehne').waitFor();
   await liste();
@@ -2915,10 +2920,9 @@ test('Mehrere Gestüte: alten Einzelstand übernehmen, zweites gründen, wechsel
   await page.locator('[data-gestuet-name]').fill('Mein Erstes');
   await page.keyboard.press('Enter');
   await erstes.getByText('Mein Erstes', { exact: true }).waitFor();
-  await erstes.locator('[data-gestuet-oeffnen]').click();
-  await page.waitForFunction((k) => localStorage.getItem(k) !== null, ALT);
+  await wechsleGestuet(page, () => erstes.locator('[data-gestuet-oeffnen]').click(), (id) => id === 'erster');
   await page.locator('.raumbuehne').waitFor();
-  pruefe((await page.evaluate((k) => localStorage.getItem(k), ALT)) === alt, 'Das erste Gestüt ist unverändert zurück');
+  pruefe((await gespeicherterStand(page, 'erster')) === alt, 'Das erste Gestüt ist unverändert zurück');
   await liste();
   pruefe((await s.zaehle('[data-gestuet="erster"][data-offen="true"]')) === 1, 'Das erste Gestüt ist offen');
 
@@ -2984,13 +2988,11 @@ test('Mehrere Gestüte: Import als weiteres, zwei Tabs, geleerter Browserspeiche
   paket.atelier.portraets = { D1: bild };
   paket.atelier.dekos = [{ bildId: 'kontor/kontor-1', aktivId: 'f1', fassungen: [{ id: 'f1', bildId: 'kontor/kontor-1', raum: 'kontor', beschreibung: 'Test', seed: 1, erstelltAm: 1, dataUrl: bild }] }];
   await page.locator('[data-fensterschicht] input[type="file"]').setInputFiles({ name: 'paket.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(paket)) });
-  await page.locator('[data-import-weiteres] button').click();
-  await page.waitForFunction(() => localStorage.getItem('drachengestuet.spielstand.v1') === null);
+  await wechsleGestuet(page, () => page.locator('[data-import-weiteres] button').click(), (id) => id !== 'erster');
   await spielstandReiter();
   pruefe((await s.fensterText()).includes('1 Atelier-Porträt, 1 umdekorierter Raum'), 'Atelier-Bilder kamen mit dem weiteren Gestüt');
   await page.locator('[data-gestuete-oeffnen]').click();
-  await page.locator('[data-gestuet="erster"] [data-gestuet-oeffnen]').click();
-  await page.waitForFunction(() => localStorage.getItem('drachengestuet.spielstand.v1') !== null);
+  await wechsleGestuet(page, () => page.locator('[data-gestuet="erster"] [data-gestuet-oeffnen]').click(), (id) => id === 'erster');
   await spielstandReiter();
   pruefe(!(await s.fensterText()).includes('Atelier-Porträt'), 'Das erste Gestüt hat keine Atelier-Bilder');
 
@@ -3016,11 +3018,8 @@ test('Mehrere Gestüte: Import als weiteres, zwei Tabs, geleerter Browserspeiche
   await page.locator('[data-gestuete="2"]').waitFor();
 
   // Unlesbarer Stand: bleibt liegen und steht als solcher in der Liste
-  const kaputt = await page.evaluate(() => {
-    const k = Object.keys(localStorage).find((x) => x.startsWith('drachengestuet.spielstand.v1'))!;
-    sessionStorage.setItem('kaputt', k);
-    return k;
-  });
+  const kaputt = standSchluessel((await offenesGestuet(page))!);
+  await page.evaluate((k) => sessionStorage.setItem('kaputt', k), kaputt);
   await page.addInitScript(() => {
     const k = sessionStorage.getItem('kaputt');
     if (k) localStorage.setItem(k, 'kaputt');
@@ -3033,6 +3032,7 @@ test('Mehrere Gestüte: Import als weiteres, zwei Tabs, geleerter Browserspeiche
   pruefe((await page.evaluate((k) => localStorage.getItem(k), kaputt)) === 'kaputt', 'Der unlesbare Stand liegt unverändert da');
 
   // Startet die App nicht, führt die Notfallanzeige in ein anderes Gestüt
+  pruefe(!konsole.some((z) => z.includes('Start der App gescheitert')), 'Bis hierher ist die App immer gestartet');
   await page.route('**/*', async (route) => {
     if (route.request().resourceType() !== 'document') return route.fallback();
     const antwort = await route.fetch();
@@ -3042,13 +3042,40 @@ test('Mehrere Gestüte: Import als weiteres, zwei Tabs, geleerter Browserspeiche
   const vorher = await page.evaluate(() => localStorage.getItem('drachengestuet.plaetze.v1'));
   const oeffnen = page.getByRole('alert').getByRole('button', { name: /öffnen$/ }).first();
   await oeffnen.waitFor();
+  await page.getByRole('alert').getByText('Element #app fehlt').first().waitFor();
   await s.foto('gestuete-notfall');
-  // Dieser eine Fehler ist hier gewollt
-  konsole.splice(0, konsole.length, ...konsole.filter((z) => !z.includes('Element #app fehlt')));
+  // Dieser eine Fehler ist hier gewollt. Firefox nennt in der Konsole nur „Error“, deshalb steht der Grund oben geprüft
+  const gewollt = konsole.filter((z) => z.includes('Start der App gescheitert') || z.includes('Element #app fehlt'));
+  pruefe(gewollt.length <= 1, `Nur dieser eine Start ist gescheitert: ${gewollt.join(' | ')}`);
+  konsole.splice(0, konsole.length, ...konsole.filter((z) => !gewollt.includes(z)));
   await page.unroute('**/*');
   await oeffnen.click();
   await page.waitForFunction((v) => localStorage.getItem('drachengestuet.plaetze.v1') !== v, vorher);
   await buehne.waitFor();
+});
+
+test('Sofort nach einer Änderung neu laden: Nichts geht verloren, und der Stand liegt danach in der Datenbank', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe(`/?seed=${SEED}#/hof`);
+  await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'));
+  await s.schliesseAlles();
+  await warteAufGestuet(page, (id) => id === 'erster');
+  const woche = async (): Promise<number> => (JSON.parse((await gespeicherterStand(page, 'erster'))!) as { stand: { woche: number } }).stand.woche;
+  pruefe((await woche()) === 0, 'Woche 0 ist gespeichert');
+  // Schneller als der Takt des automatischen Speicherns: Weiterspielen und Neuladen im selben Atemzug
+  const neuGeladen = page.waitForEvent('load');
+  await page.evaluate(() => {
+    const buehne = document.querySelector<HTMLElement>('[data-raum][data-woche]')!;
+    new MutationObserver(() => location.reload()).observe(buehne, { attributeFilter: ['data-woche'] });
+  });
+  await page.locator('[data-weiter="eine-woche"]').click();
+  await page.getByRole('button', { name: 'Trotzdem weiter' }).click();
+  await neuGeladen;
+  await page.locator('.raumbuehne').waitFor();
+  await s.schliesseAlles();
+  pruefe((await woche()) === 1, 'Die neue Woche ist da');
+  pruefe(await s.warteAuf(`localStorage.getItem('${standSchluessel('erster')}') === null`), 'Der Nachtrag ist weggeräumt');
+  pruefe((await woche()) === 1, 'und der Stand steht in der Datenbank');
 });
 
 test('Fotomodus: Pose am Drachen ziehen, ins Album kleben, herunterladen, herausnehmen', async ({ page }) => {
@@ -3056,7 +3083,8 @@ test('Fotomodus: Pose am Drachen ziehen, ins Album kleben, herunterladen, heraus
   await s.gehe(`/?seed=${SEED}#/hof`);
   await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'));
   await s.schliesseAlles();
-  const id = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('drachengestuet.spielstand.v1'))!)!).stand.drachen)[0]!);
+  await warteAufGestuet(page, (x) => x === 'erster');
+  const id = Object.keys((JSON.parse((await gespeicherterStand(page, 'erster'))!) as { stand: { drachen: object } }).stand.drachen)[0]!;
   await s.gehe(`/#/box/${id}?fenster=steckbrief:${id}`);
   await page.locator('[data-fotografieren]').click();
   const gemalt = async (nach: number): Promise<number> => {

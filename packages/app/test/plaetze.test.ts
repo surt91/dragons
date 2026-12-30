@@ -7,7 +7,8 @@ import {
 } from '../src/lib/plaetze.ts';
 import type { Ablage, Buendel, PlatzDaten } from '../src/lib/platz-ablage.ts';
 import { ERSTER_PLATZ, PLATZ_DATEN, platzSchluessel, platzZumStand } from '../src/lib/platz-schluessel.ts';
-import { type Speicher, speichereSpielstand } from '../src/lib/speicher.ts';
+import type { Speicher } from '../src/lib/speicher.ts';
+import { StandSchreiber } from '../src/lib/stand-schreiber.ts';
 
 const stand = (seed: number): string => serialisiere(neuesSpiel(seed));
 const A = stand(1);
@@ -57,13 +58,17 @@ class Browser {
     return {
       liste: async () => { geht(); return [...this.idb.keys()]; },
       hole: async (id) => { geht(); return this.idb.get(id) ?? null; },
-      lege: async (b) => { geht(); this.schreibzugriff(); this.idb.set(b.id, structuredClone(b)); },
+      lege: async (b, darf = () => true) => { geht(); if (!darf()) throw new Error('fremd'); this.schreibzugriff(); this.idb.set(b.id, structuredClone(b)); },
       loesche: async (id) => { geht(); this.schreibzugriff(); this.idb.delete(id); },
     };
   }
 
   get u(): Umgebung {
     return { speicher: this.speicher, ablage: this.ablage, darfSchreiben: () => !this.fremderTab };
+  }
+
+  speichere(id: string, text: string): Promise<string | null> {
+    return new StandSchreiber(this.u, id, 20).schreibe(text);
   }
 
   daten(id: string): Promise<PlatzDaten | null> {
@@ -105,10 +110,10 @@ beforeEach(() => void vi.spyOn(console, 'warn').mockImplementation(() => undefin
 afterEach(() => vi.restoreAllMocks());
 
 describe('Übernahme des alten Einzelstands', () => {
-  it('wird ohne Schreibzugriff zum ersten Platz und kann deshalb nicht abbrechen', () => {
+  it('wird ohne Schreibzugriff zum ersten Platz und kann deshalb nicht abbrechen', async () => {
     const b = alterEinzelstand();
     b.stirbNach = 0;
-    const s = bestimmeStart(b.speicher);
+    const s = await bestimmeStart(b.u);
     expect(s).toMatchObject({ platz: ERSTER_PLATZ, unlesbar: null, geladen: { art: 'geladen' } });
     expect(verzeichnisJetzt(b.speicher).plaetze.map((p) => p.id)).toEqual([ERSTER_PLATZ]);
   });
@@ -116,31 +121,33 @@ describe('Übernahme des alten Einzelstands', () => {
   it('kaputtes Verzeichnis: alle Gestüte sind wieder da, auch die ruhenden', async () => {
     const b = await zweiGestuete();
     b.ls.set(VERZEICHNIS_SCHLUESSEL, '{kaputt');
-    expect(bestimmeStart(b.speicher)).toMatchObject({ platz: 'b', geladen: { art: 'geladen' } });
+    expect(await bestimmeStart(b.u)).toMatchObject({ geladen: { art: 'leer' }, vermisst: 'irgendeiner' });
+    b.ls.set(platzSchluessel('spielstand', 'b'), B);
+    expect(await bestimmeStart(b.u)).toMatchObject({ platz: 'b', geladen: { art: 'geladen' } });
     expect(await b.staende()).toEqual([A, B].sort());
   });
 
   it('nicht lesbarer Stand bleibt unverändert liegen, das Spiel beginnt an einem neuen Platz', async () => {
     const b = alterEinzelstand();
     b.ls.set(platzSchluessel('spielstand', ERSTER_PLATZ), 'kaputt');
-    const s = bestimmeStart(b.speicher, () => 'neu');
+    const s = await bestimmeStart(b.u, () => 'neu');
     expect(s).toMatchObject({ platz: 'neu', geladen: { art: 'leer' } });
     expect(s.unlesbar).not.toBeNull();
     expect(schalteUm(b.speicher, 'neu')).toBeNull();
-    expect(speichereSpielstand(b.speicher, 'neu', neuesSpiel(4))).toBeNull();
+    expect(await b.speichere('neu', stand(4))).toBeNull();
     expect((await b.daten(ERSTER_PLATZ))?.spielstand).toBe('kaputt');
-    expect(bestimmeStart(b.speicher)).toMatchObject({ platz: 'neu', unlesbar: null });
+    expect(await bestimmeStart(b.u)).toMatchObject({ platz: 'neu', unlesbar: null });
   });
 
   it('leerer Browserspeicher bei ruhenden Gestüten: der Start sucht dort und beginnt nicht über ihnen neu', async () => {
     const b = await zweiGestuete();
     vermerkeAufschrift(b.speicher, 'b', auf('B'));
-    b.ls.delete(platzSchluessel('spielstand', 'b'));
-    expect(bestimmeStart(b.speicher, () => 'neu')).toMatchObject({ platz: 'neu', vermisst: 'b' });
+    b.idb.delete('b');
+    expect(await bestimmeStart(b.u, () => 'neu')).toMatchObject({ platz: 'neu', vermisst: 'b' });
     b.ls.clear();
-    expect(bestimmeStart(b.speicher)).toMatchObject({ vermisst: 'irgendeiner' });
+    expect(await bestimmeStart(b.u)).toMatchObject({ vermisst: 'irgendeiner' });
     expect(await oeffneGestuet(b.u, ERSTER_PLATZ)).toBeNull();
-    expect(bestimmeStart(b.speicher)).toMatchObject({ platz: ERSTER_PLATZ, geladen: { art: 'geladen' } });
+    expect(await bestimmeStart(b.u)).toMatchObject({ platz: ERSTER_PLATZ, geladen: { art: 'geladen' } });
   });
 });
 
@@ -150,13 +157,13 @@ describe('Suche nach dem vermissten Gestüt', () => {
     b.idb.set(ERSTER_PLATZ, { id: ERSTER_PLATZ, daten: { spielstand } });
     return b;
   };
-  const suche = (b: Browser, u: Umgebung = b.u) =>
-    sucheVermisstes(u, bestimmeStart(b.speicher, () => 'neu'), (t) => (t === 'kaputt' ? 'Unlesbar.' : null), () => 'neu', 5);
+  const suche = async (b: Browser, u: Umgebung = b.u) =>
+    sucheVermisstes(u, await bestimmeStart(b.u, () => 'neu'), (t) => (t === 'kaputt' ? 'Unlesbar.' : null), () => 'neu', 5);
   /** Neu beginnen, speichern und ein weiteres Gestüt anlegen: Dabei wandert das neue in die Ablage. */
   const spieleWeiter = async (b: Browser): Promise<void> => {
-    const { platz, vermisst } = bestimmeStart(b.speicher, () => 'noch einer');
+    const { platz, vermisst } = await bestimmeStart(b.u, () => 'noch einer');
     expect({ platz, vermisst }).toEqual({ platz: 'neu', vermisst: null });
-    expect(speichereSpielstand(b.speicher, platz, neuesSpiel(4))).toBeNull();
+    expect(await b.speichere(platz, stand(4))).toBeNull();
     expect(vermerkeAufschrift(b.speicher, platz, auf('Neu'))).toBeNull();
     expect(await legeGestuetAn(b.u, 'c', { spielstand: C }, auf('C'))).toBeNull();
   };
@@ -170,7 +177,7 @@ describe('Suche nach dem vermissten Gestüt', () => {
   it('ein ladbares Gestüt geht auf', async () => {
     const b = ruhtErster(A);
     expect(await suche(b)).toEqual({ neuLaden: 'gestuet', hinweis: null });
-    expect(bestimmeStart(b.speicher)).toMatchObject({ platz: ERSTER_PLATZ, geladen: { art: 'geladen' } });
+    expect(await bestimmeStart(b.u)).toMatchObject({ platz: ERSTER_PLATZ, geladen: { art: 'geladen' } });
   });
 
   it('ein nicht ladbares bleibt in der Ablage unberührt', async () => {
@@ -208,11 +215,11 @@ describe('Anlegen und Wechseln', () => {
     const vorher = await b.daten(ERSTER_PLATZ);
     expect(Object.keys(vorher ?? {}).sort()).toEqual([...PLATZ_DATEN].sort());
     await legeGestuetAn(b.u, 'b', { spielstand: B, tutorial: '{"b":1}' }, auf('B'));
-    // Im Browserspeicher liegt nur noch das offene Gestüt; vom anderen ist nichts zu sehen
-    expect([...b.ls.keys()].sort()).toEqual([VERZEICHNIS_SCHLUESSEL, platzSchluessel('spielstand', 'b'), platzSchluessel('tutorial', 'b')].sort());
+    // Im Browserspeicher liegt nur noch das Beiwerk des offenen Gestüts
+    expect([...b.ls.keys()].sort()).toEqual([VERZEICHNIS_SCHLUESSEL, platzSchluessel('tutorial', 'b')].sort());
     expect(await b.daten(ERSTER_PLATZ)).toEqual(vorher);
     expect(await oeffneGestuet(b.u, ERSTER_PLATZ)).toBeNull();
-    expect(bestimmeStart(b.speicher).platz).toBe(ERSTER_PLATZ);
+    expect((await bestimmeStart(b.u)).platz).toBe(ERSTER_PLATZ);
     expect(await b.daten(ERSTER_PLATZ)).toEqual(vorher);
     expect(await b.daten('b')).toEqual({ spielstand: B, tutorial: '{"b":1}' });
   });
@@ -243,7 +250,7 @@ describe('Anlegen und Wechseln', () => {
         b.stirbNach = Infinity;
         const da = await b.staende();
         for (const s of vorher) expect(da, `${name}, Abbruch nach ${schritte}`).toContain(s);
-        const start = bestimmeStart(b.speicher);
+        const start = await bestimmeStart(b.u);
         expect(start.geladen.art, `${name}, Abbruch nach ${schritte}`).toBe('geladen');
         // Was das alte Gestüt sonst noch hatte, ist auch noch da
         expect(await b.daten(ERSTER_PLATZ), `${name}, Abbruch nach ${schritte}`).toEqual(await anfang.daten(ERSTER_PLATZ));
@@ -257,23 +264,27 @@ describe('Anlegen und Wechseln', () => {
     }
   });
 
-  it('voller Speicher: Meldung, nichts verändert', async () => {
-    const b = await zweiGestuete();
+  it.each([['mit Ablage', true, [0, 10]], ['ohne Ablage', false, [0, 10, A.length - 1]]] as const)('voller Speicher %s: Meldung, nichts verändert', async (_, ablageGeht, frei) => {
+    const b = alterEinzelstand();
+    b.ablageGeht = ablageGeht;
+    expect(await legeGestuetAn(b.u, 'b', { spielstand: B, tutorial: '{"b":1}' }, auf('B'))).toBeNull();
     const belegt = [...b.ls].reduce((s, [k, v]) => s + k.length + v.length, 0);
-    for (const frei of [0, 10, A.length - 1, A.length + 60]) {
-      b.grenze = belegt + frei;
+    for (const n of frei) {
+      b.grenze = belegt + n;
       const vorher = new Map(b.ls);
-      expect(await oeffneGestuet(b.u, ERSTER_PLATZ), `frei: ${frei}`).toMatch(/voll/);
-      expect(await legeGestuetAn(b.u, 'c', { spielstand: C, einstieg: '1' }, auf('C'))).toMatch(/voll/);
+      const beiwerk = { einstieg: '1', tutorial: 'x'.repeat(200) };
+      expect(await legeGestuetAn(b.u, 'c', { spielstand: C, ...beiwerk }, auf('C')), `frei: ${n}`).toMatch(/voll/);
+      if (ablageGeht) expect(await oeffneGestuet(b.u, ERSTER_PLATZ), `frei: ${n}`).toMatch(/voll/);
       expect(b.ls).toEqual(vorher);
       expect(await b.staende()).toEqual([A, B].sort());
     }
   });
 
-  it('voller Speicher beim Speichern: der alte Stand bleibt', () => {
+  it('voller Speicher beim Speichern ohne Ablage: der alte Stand bleibt', async () => {
     const b = alterEinzelstand();
     b.grenze = 100;
-    expect(speichereSpielstand(b.speicher, ERSTER_PLATZ, neuesSpiel(2))).toMatch(/voll/);
+    b.ablageGeht = false;
+    expect(await b.speichere(ERSTER_PLATZ, stand(2))).toMatch(/voll/);
     expect(b.ls.get(platzSchluessel('spielstand', ERSTER_PLATZ))).toBe(A);
   });
 
@@ -285,6 +296,11 @@ describe('Anlegen und Wechseln', () => {
     expect(await b.staende()).toEqual([A, B].sort());
     expect(await loescheGestuet(b.u, 'b')).toBeNull();
     expect(await b.staende()).toEqual([A]);
+    // Kommt die Ablage wieder, zieht das nächste Speichern den Stand um
+    b.ablageGeht = true;
+    expect(await b.speichere(ERSTER_PLATZ, C)).toBeNull();
+    expect(b.ls.has(platzSchluessel('spielstand', ERSTER_PLATZ))).toBe(false);
+    expect((await b.daten(ERSTER_PLATZ))?.spielstand).toBe(C);
   });
 
   it('ein Stand, der sich nicht laden lässt, wird nicht geöffnet', async () => {
@@ -342,7 +358,7 @@ describe('Umbenennen und Löschen', () => {
       await loescheGestuet(b.u, ERSTER_PLATZ).catch(() => undefined);
       b.stirbNach = Infinity;
       expect((await b.daten('b'))?.spielstand).toBe(B);
-      expect(bestimmeStart(b.speicher)).toMatchObject({ platz: 'b', geladen: { art: 'geladen' } });
+      expect(await bestimmeStart(b.u)).toMatchObject({ platz: 'b', geladen: { art: 'geladen' } });
     }
   });
 });
@@ -361,5 +377,112 @@ it('Löschen räumt den Browserspeicher nicht, wenn inzwischen ein anderer Tab d
     b.fremderTab = true;
   };
   expect(await loescheGestuet({ ...b.u, ablage: { ...b.ablage, loesche } }, ERSTER_PLATZ)).not.toBeNull();
-  expect(b.ls.get(platzSchluessel('spielstand', ERSTER_PLATZ))).toBe(A);
+  expect(b.ls.get(platzSchluessel('einstieg', ERSTER_PLATZ))).toBe('1');
+});
+
+describe('Speichern des offenen Gestüts (ADR 0070)', () => {
+  const SCHLUESSEL = platzSchluessel('spielstand', ERSTER_PLATZ);
+  const geladen = async (b: Browser): Promise<string | null> => {
+    const s = await bestimmeStart(b.u);
+    return s.geladen.art === 'geladen' ? serialisiere(s.geladen.stand) : null;
+  };
+  /** Ablage, deren Schreiben erst auf Zuruf fertig wird. */
+  const langsam = (b: Browser): { u: Umgebung; weiter: () => void } => {
+    const wartend: (() => void)[] = [];
+    const lege: Ablage['lege'] = async (x, darf) => {
+      await new Promise<void>((ok) => wartend.push(ok));
+      await b.ablage.lege(x, darf);
+    };
+    return { u: { ...b.u, ablage: { ...b.ablage, lege } }, weiter: () => wartend.shift()?.() };
+  };
+  const ruhe = () => new Promise((ok) => setTimeout(ok, 0));
+
+  it('ein alter Stand zieht beim ersten Speichern um, samt Beiwerk', async () => {
+    const b = alterEinzelstand();
+    expect(await b.speichere(ERSTER_PLATZ, B)).toBeNull();
+    vermerkeAufschrift(b.speicher, ERSTER_PLATZ, auf('B'));
+    expect(b.ls.has(SCHLUESSEL)).toBe(false);
+    expect(b.idb.get(ERSTER_PLATZ)?.daten).toMatchObject({ spielstand: B, bericht: '{"bericht":1}' });
+    expect(await geladen(b)).toBe(B);
+  });
+
+  it('Abbruch an jeder Stelle: Beim nächsten Start gilt der alte oder der neue Stand, nie keiner', async () => {
+    for (let n = 0; n < 6; n++) {
+      const b = alterEinzelstand();
+      vermerkeAufschrift(b.speicher, ERSTER_PLATZ, auf('A'));
+      b.stirbNach = n;
+      await b.speichere(ERSTER_PLATZ, B).catch(() => undefined);
+      b.stirbNach = Infinity;
+      expect([A, B], `Abbruch nach ${n}`).toContain(await geladen(b));
+    }
+  });
+
+  it('die Seite schließt, während noch geschrieben wird: Der Nachtrag gilt, auch wenn das Schreiben danach ankommt', async () => {
+    const b = alterEinzelstand();
+    const { u, weiter } = langsam(b);
+    const s = new StandSchreiber(u, ERSTER_PLATZ);
+    const lauf = s.schreibe(B);
+    expect(s.schreibt).toBe(true);
+    expect(s.schreibeSofort(C)).toBeNull();
+    await ruhe();
+    weiter();
+    expect(await lauf).toBeNull();
+    expect(s.schreibt).toBe(false);
+    expect(b.idb.get(ERSTER_PLATZ)?.daten.spielstand).toBe(B);
+    expect(await geladen(b)).toBe(C);
+    // Lebt die Seite weiter, räumt das nächste Speichern den Nachtrag weg
+    const danach = s.schreibe(A);
+    await ruhe();
+    weiter();
+    expect(await danach).toBeNull();
+    expect(b.ls.has(SCHLUESSEL)).toBe(false);
+    vermerkeAufschrift(b.speicher, ERSTER_PLATZ, auf('A'));
+    expect(await geladen(b)).toBe(A);
+  });
+
+  it('antwortet die Ablage nicht, geht alles in den Browserspeicher; eine späte Antwort überholt nichts', async () => {
+    const b = alterEinzelstand();
+    const { u, weiter } = langsam(b);
+    const s = new StandSchreiber(u, ERSTER_PLATZ, 5);
+    expect(await s.schreibe(B)).toBeNull();
+    expect(b.ls.get(SCHLUESSEL)).toBe(B);
+    expect(await s.schreibe(C)).toBeNull();
+    weiter();
+    await ruhe();
+    expect(b.idb.get(ERSTER_PLATZ)?.daten.spielstand).toBe(B);
+    expect(await geladen(b)).toBe(C);
+  });
+
+  it('hat ein anderer Tab übernommen, ändert ein spätes Schreiben nichts an dessen Stand', async () => {
+    const b = alterEinzelstand();
+    const { u, weiter } = langsam(b);
+    const lauf = new StandSchreiber(u, ERSTER_PLATZ).schreibe(B);
+    await ruhe();
+    b.fremderTab = true;
+    b.ls.set(SCHLUESSEL, C);
+    weiter();
+    expect(await lauf).toBeNull();
+    expect(b.idb.size).toBe(0);
+    expect(b.ls.get(SCHLUESSEL)).toBe(C);
+  });
+
+  it('gibt die Ablage ein vorhandenes Gestüt nicht heraus, beginnt kein neues Spiel', async () => {
+    const b = alterEinzelstand();
+    await b.speichere(ERSTER_PLATZ, B);
+    vermerkeAufschrift(b.speicher, ERSTER_PLATZ, auf('B'));
+    b.ablageGeht = false;
+    await expect(bestimmeStart(b.u)).rejects.toThrow('Kein IndexedDB');
+    const stumm = { ...b.u, ablage: { ...b.ablage, hole: () => new Promise<never>(() => undefined) } };
+    await expect(bestimmeStart(stumm, undefined, 5)).rejects.toThrow(/antwortet nicht/);
+    b.ablageGeht = true;
+    expect(await geladen(b)).toBe(B);
+  });
+
+  it('ein Porträt, das nach dem letzten Speichern dazukam, geht beim Wechsel mit', async () => {
+    const b = await zweiGestuete();
+    await oeffneGestuet(b.u, ERSTER_PLATZ);
+    b.ls.set(platzSchluessel('portraets', ERSTER_PLATZ), '{"neu":1}');
+    await oeffneGestuet(b.u, 'b');
+    expect((await b.daten(ERSTER_PLATZ))?.portraets).toBe('{"neu":1}');
+  });
 });

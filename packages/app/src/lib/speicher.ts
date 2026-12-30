@@ -2,9 +2,8 @@
  * Speichern und Laden im Browser – reine Hilfen ohne Svelte, damit sie testbar sind.
  * Das Format selbst (Version, Migrationen, Prüfung) liefert der Kern: `serialisiere`/`deserialisiere`.
  */
-import { SPIELSTAND_VERSION, type Spielstand, Spielfehler, kalender, leseSpielstand, serialisiere } from '@drachen/kern';
-import { schreibeGeprueft } from './plaetze.ts';
-import { ERSTER_PLATZ, type PlatzId, platzSchluessel } from './platz-schluessel.ts';
+import { SPIELSTAND_VERSION, type Spielstand, Spielfehler, kalender, leseSpielstand } from '@drachen/kern';
+import { ERSTER_PLATZ, platzSchluessel } from './platz-schluessel.ts';
 import { leseSpielstandPaket } from './spielstand-paket.ts';
 
 /** Hier lag vor ADR 0050 der Rohtext eines Stands, der sich nicht laden ließ; das Menü bietet ihn weiter als Datei an. */
@@ -80,14 +79,8 @@ export type Ladeergebnis =
   | { art: 'geladen'; stand: Spielstand; vorUmstellung: string | null }
   | { art: 'fehler'; fehler: string; roh: string };
 
-/** Lädt den automatisch gespeicherten Spielstand eines Gestüts. Beschädigte Stände werden gemeldet, nicht gelöscht. */
-export function ladeSpielstand(speicher: Speicher, platz: PlatzId, lies: typeof leseSpielstand = leseSpielstand): Ladeergebnis {
-  let roh: string | null;
-  try {
-    roh = speicher.getItem(platzSchluessel('spielstand', platz));
-  } catch {
-    return { art: 'leer' };
-  }
+/** Prüft und liest den gespeicherten Text eines Gestüts. Beschädigte Stände werden gemeldet, nicht gelöscht. */
+export function ladeSpielstand(roh: string | null, lies: typeof leseSpielstand = leseSpielstand): Ladeergebnis {
   if (!roh) return { art: 'leer' };
   try {
     const { stand, vonVersion } = lies(roh);
@@ -95,17 +88,6 @@ export function ladeSpielstand(speicher: Speicher, platz: PlatzId, lies: typeof 
   } catch (e) {
     return { art: 'fehler', fehler: fehlerText(e), roh };
   }
-}
-
-/** Speichert den Spielstand eines Gestüts; liefert eine Fehlermeldung (der alte Stand bleibt) oder `null`. */
-export function speichereSpielstand(speicher: Speicher, platz: PlatzId, stand: Spielstand): string | null {
-  let text: string;
-  try {
-    text = serialisiere(stand);
-  } catch (e) {
-    return `Der Spielstand konnte nicht gespeichert werden. ${fehlerMelden(e)}`;
-  }
-  return schreibeGeprueft(speicher, platzSchluessel('spielstand', platz), text);
 }
 
 /** Liest einen Spielstand aus einer Datei (reiner Spielstand oder Vollpaket). Wirft `Spielfehler` mit lesbarer Meldung. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Spielfehler, beendeWoche, neuesSpiel, serialisiere, setzeAssistenzmodus } from '@drachen/kern';
 import {
   SPEICHER_GRENZE, SPEICHER_WARNSCHWELLE, type Speicher, dateiname, fehlerText, ladeSpielstand,
-  speicherAuslastung, speichereSpielstand, spielstandAusDatei,
+  speicherAuslastung, spielstandAusDatei,
 } from '../src/lib/speicher.ts';
 import {
   PAKET_FORMAT, PAKET_VERSION, blobZuDataUrl, dataUrlZuBlob, erzeugeSpielstandPaket, leseSpielstandPaket, paketVorschau,
@@ -26,11 +26,9 @@ function speicher(grenze = Infinity): Speicher & { daten: Map<string, string> } 
 
 describe('Spielstand im Browser', () => {
   it('leerer Speicher → leer; gespeichert → derselbe Stand (inkl. Assistenzmodus)', () => {
-    const sp = speicher();
-    expect(ladeSpielstand(sp, ERSTER_PLATZ).art).toBe('leer');
+    expect(ladeSpielstand(null).art).toBe('leer');
     const stand = beendeWoche(setzeAssistenzmodus(neuesSpiel(17), true)).stand;
-    expect(speichereSpielstand(sp, ERSTER_PLATZ, stand)).toBeNull();
-    const geladen = ladeSpielstand(sp, ERSTER_PLATZ);
+    const geladen = ladeSpielstand(serialisiere(stand));
     expect(geladen.art).toBe('geladen');
     if (geladen.art === 'geladen') {
       expect(geladen.stand).toEqual(stand);
@@ -39,9 +37,7 @@ describe('Spielstand im Browser', () => {
   });
 
   it('beschädigter Stand wird gemeldet, nicht verschluckt', () => {
-    const sp = speicher();
-    sp.setItem(platzSchluessel('spielstand', ERSTER_PLATZ), '{"format":"etwas anderes"}');
-    const r = ladeSpielstand(sp, ERSTER_PLATZ);
+    const r = ladeSpielstand('{"format":"etwas anderes"}');
     expect(r.art).toBe('fehler');
     if (r.art === 'fehler') {
       expect(r.fehler).toMatch(/kein Spielstand/);
@@ -49,15 +45,9 @@ describe('Spielstand im Browser', () => {
     }
   });
 
-  it('voller Speicher liefert eine verständliche Meldung', () => {
-    expect(speichereSpielstand(speicher(100), ERSTER_PLATZ, neuesSpiel(1))).toMatch(/voll/);
-  });
-
   it('Datei-Import prüft das Format', () => {
     const stand = neuesSpiel(3);
-    const sp = speicher();
-    speichereSpielstand(sp, ERSTER_PLATZ, stand);
-    expect(spielstandAusDatei(sp.daten.get(platzSchluessel('spielstand', ERSTER_PLATZ))!)).toEqual(stand);
+    expect(spielstandAusDatei(serialisiere(stand))).toEqual(stand);
     expect(() => spielstandAusDatei('kein json')).toThrow(Spielfehler);
   });
 
@@ -94,7 +84,7 @@ describe('Speicher-Füllstandswarnung (speicherAuslastung)', () => {
 
   it('misst normalen Spielstand ohne Warnung (weit unter 70 % von 5 MB)', () => {
     const sp = speicher();
-    speichereSpielstand(sp, ERSTER_PLATZ, neuesSpiel(11));
+    sp.setItem(platzSchluessel('spielstand', ERSTER_PLATZ), serialisiere(neuesSpiel(11)));
     const a = speicherAuslastung(sp);
     expect(a.grenze).toBe(5 * 1024 * 1024);
     expect(a.bytes).toBeGreaterThan(1000);

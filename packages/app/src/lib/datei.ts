@@ -5,7 +5,7 @@
  */
 import { atelierDeko } from './atelier-deko.svelte.ts';
 import { ladeAlleDekos } from './atelier-speicher.ts';
-import { ersetzePortraets, ladePortraets } from './bildserver.ts';
+import { ersetzePortraets, ladePortraets } from './portraetspeicher.ts';
 import { dateiname, fehlerText } from './speicher.ts';
 import { spiel } from './spiel.svelte.ts';
 import { type GelesenesPaket, erzeugeSpielstandPaket, leseSpielstandPaket } from './spielstand-paket.ts';
@@ -77,7 +77,7 @@ export async function uebernehmeSpielstandPaket(paket: GelesenesPaket, alsDateiG
   let atelierHinweis = false;
   let atelierGeladen = false;
   if (paket.atelier !== null) {
-    const portraetsOk = ersetzePortraets(paket.atelier.portraets);
+    const portraetsOk = await ersetzePortraets(paket.atelier.portraets);
     const dekosOk = await atelierDeko.ersetzeAlle(paket.atelier.dekos);
     atelierGeladen = Object.keys(paket.atelier.portraets).length > 0 || paket.atelier.dekos.length > 0;
     atelierHinweis = !portraetsOk || !dekosOk;

@@ -58,14 +58,20 @@ export function neuesTutorial(weltsamen: number): string {
 }
 
 function erzeugeTutorialStore() {
-  const start = laden();
-  let aktiv = $state(start.aktiv);
-  let seed = $state<number | null>(start.seed);
-  let erledigt = $state<TutorialSchrittId[]>([...start.erledigt]);
+  let aktiv = $state(LEER.aktiv);
+  let seed = $state<number | null>(LEER.seed);
+  let erledigt = $state<TutorialSchrittId[]>([...LEER.erledigt]);
 
   const speichere = () => sichern({ aktiv, seed, erledigt });
 
   return {
+    /** Holt den Fortschritt des offenen Gestüts (einmal beim Start, wenn feststeht, welches das ist). */
+    lade(): void {
+      const g = laden();
+      aktiv = g.aktiv;
+      seed = g.seed;
+      erledigt = [...g.erledigt];
+    },
     get aktiv() {
       return aktiv;
     },

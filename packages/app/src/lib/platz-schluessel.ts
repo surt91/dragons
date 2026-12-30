@@ -7,7 +7,11 @@ export type PlatzId = string;
 
 export const ERSTER_PLATZ: PlatzId = 'erster';
 
-/** Was je Gestüt im Browserspeicher liegt. Reihenfolge: der Spielstand zuletzt (er macht einen Platz gültig). */
+/**
+ * Was je Gestüt im Browserspeicher liegen kann. Reihenfolge: der Spielstand zuletzt (er macht einen Platz gültig). Seit
+ * ADR 0070 steht der Spielstand dort nur als Nachtrag (`stand-schreiber.ts`), und Porträts liegen dort nur noch aus der
+ * Zeit davor (`portraetspeicher.ts` holt sie ab).
+ */
 export const PLATZ_DATEN = ['einstieg', 'bericht', 'tutorial', 'portraets', 'spielstand'] as const;
 export type PlatzDatum = (typeof PLATZ_DATEN)[number];
 

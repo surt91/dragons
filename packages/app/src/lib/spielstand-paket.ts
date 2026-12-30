@@ -1,7 +1,7 @@
 /**
  * Vollpaket-Format für Spielstand-Export und -Import (Phase 6, vor 1.0):
  * Bündelt den Spielstand (inkl. Gestütswappen/Siegel und Urkunde aus `@drachen/kern`) zusammen mit lokalen
- * Atelier-Inhalten (gemalte Drachen-Porträts aus `localStorage` sowie umdekorierte Raumbilder und Musterbuch aus
+ * Atelier-Inhalten (gemalte Drachen-Porträts, umdekorierte Raumbilder und Musterbuch, alles aus
  * IndexedDB) in einer einzigen JSON-Datei.
  *
  * Rückwärtskompatibel: `leseSpielstandPaket` akzeptiert sowohl Vollpakete (`format: 'drachengestuet-paket'`) als

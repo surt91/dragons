@@ -16,9 +16,9 @@ import {
 } from '@drachen/kern';
 import { aufschriftVon } from './aufschrift.ts';
 import {
-  BESCHAEDIGT_SCHLUESSEL, type Speicher, dateiname, fehlerMelden, fehlerText, speichereSpielstand, spielstandAusDatei, zufallsSeed,
+  BESCHAEDIGT_SCHLUESSEL, type Speicher, dateiname, fehlerMelden, fehlerText, spielstandAusDatei, zufallsSeed,
 } from './speicher.ts';
-import { browserSpeicher, platzStart, sucheVermisstes } from './offener-platz.ts';
+import { type Start, browserSpeicher, ladeStart, sucheVermisstes } from './offener-platz.ts';
 import { type Umgebung, schalteUm, vermerkeAufschrift } from './plaetze.ts';
 import { browserAblage } from './platz-ablage.ts';
 import { ERSTER_PLATZ, type PlatzId, platzSchluessel } from './platz-schluessel.ts';
@@ -27,6 +27,7 @@ import type { DemoName } from './demo.ts';
 import { ENTWICKLERHILFEN, entwicklerteile } from './entwicklerhilfen.ts';
 import { bitteUmDauerspeicher } from './dauerspeicher.ts';
 import { type SicherungsAnlass, alsSicherung, sichere, sichereMitFrist } from './sicherungen.ts';
+import { StandSchreiber } from './stand-schreiber.ts';
 import { TAB_SCHLUESSEL, Tabwache } from './tabwache.ts';
 
 export interface Meldung {
@@ -118,13 +119,13 @@ class Spiel {
 
   private _demo = $state<DemoName | null>(null);
   private readonly demoParam: string | null = demoParamAusAdresse();
-  private bereit = false;
   private naechsteMeldung = 1;
   private speicherTimer: ReturnType<typeof setTimeout> | null = null;
   private speicher: Speicher | null = null;
   /** Der Browser ist auf dieser Seite schon gebeten, die Daten zu behalten (`dauerspeicher.ts`). */
   private dauerhaftErbeten = false;
   private tabwache: Tabwache | null = null;
+  private schreiber: StandSchreiber | null = null;
   /** Das Gestüt, das diese Seite offen hat (im Vorführstand ohne Bedeutung). */
   private platz: PlatzId = ERSTER_PLATZ;
 
@@ -138,24 +139,11 @@ class Spiel {
     return this.speicher !== null;
   }
 
-  constructor() {
-    // Normalstart ohne `?demo=`: 100 % synchron, ohne `demo.ts` nachzuladen (App-Regel 9).
-    if (!this.demoParam) {
-      this.ladeNormal();
-      this.bereit = true;
-    }
-  }
-
   /**
-   * Schließt den Start ab: Beim Normalstart sofort erledigt (synchron aus dem Konstruktor); mit `?demo=` wird `demo.ts`
-   * dynamisch nachgeladen und der Vorführstand samt Adressschaltern (`mitAdresse`) aufgebaut.
+   * Lädt das offene Gestüt; erst danach gibt es einen `stand`. Mit `?demo=` wird `demo.ts` dynamisch nachgeladen (App-Regel
+   * 9) und der Vorführstand samt Adressschaltern (`mitAdresse`) aufgebaut. Wirft, wenn der Browser den Stand nicht hergibt.
    */
   async vorbereiten(): Promise<void> {
-    if (this.bereit) {
-      await this.sichereVorUmstellung();
-      await this.findeRuhende();
-      return;
-    }
     if (entwicklerteile && this.demoParam) {
       const { DEMOS, istDemo, mitAdresse } = await entwicklerteile.demo();
       if (istDemo(this.demoParam)) {
@@ -164,30 +152,27 @@ class Spiel {
         this.speicher = null;
         this.stand = mitAdresse(d.stand, adressParameter());
         this.bericht = d.bericht;
-        this.bereit = true;
         return;
       }
     }
-    this.ladeNormal();
-    this.bereit = true;
-    await this.sichereVorUmstellung();
-    await this.findeRuhende();
+    const start = await this.ladeNormal();
+    await this.sichereVorUmstellung(start);
+    await this.findeRuhende(start);
   }
 
   /** Hat das Laden den Stand migriert, liegt der alte Text in den Sicherungen, bevor der neue ihn überschreibt. */
-  private async sichereVorUmstellung(): Promise<void> {
-    const { geladen } = platzStart();
+  private async sichereVorUmstellung({ geladen }: Start): Promise<void> {
     if (!this.speicher || geladen.art !== 'geladen' || geladen.vorUmstellung === null) return;
     if (await sichereMitFrist(alsSicherung(geladen.stand, 'umstellung', Date.now(), this.platz, geladen.vorUmstellung))) return;
     this.melde('Dein Spielstand ist jetzt auf dem Stand der neuen Spielversion. Der alte ließ sich nicht sichern. Speichere das Gestüt als Datei.', 'fehler');
   }
 
   /** Der Browserspeicher ist leer, aber vielleicht ruht ein Gestüt in der Ablage: dieses öffnen statt neu zu beginnen. */
-  private async findeRuhende(): Promise<void> {
+  private async findeRuhende(start: Start): Promise<void> {
     if (!this.speicher) return;
     const mitgebracht = nimmHinweis();
     if (mitgebracht) this.melde(mitgebracht, 'fehler');
-    const { neuLaden, hinweis } = await sucheVermisstes(this.umgebung(), platzStart(), standFehler);
+    const { neuLaden, hinweis } = await sucheVermisstes(this.umgebung(), start, standFehler);
     if (neuLaden === null) {
       if (hinweis) this.melde(hinweis, 'fehler');
       return;
@@ -206,15 +191,17 @@ class Spiel {
     return { speicher: this.speicher, ablage: browserAblage, darfSchreiben: () => this.pruefeTab() };
   }
 
-  private ladeNormal(): void {
+  private async ladeNormal(): Promise<Start> {
     this.speicher = browserSpeicher();
     if (this.speicher) {
       // Vor dem Laden übernehmen, damit ein anderer Tab den Stand nicht mehr ändert
       this.tabwache = new Tabwache(this.speicher, `${Date.now()}-${zufallsSeed()}`);
       this.tabwache.uebernimm();
     }
-    const { platz, geladen, unlesbar } = platzStart();
+    const start = await ladeStart();
+    const { platz, geladen, unlesbar } = start;
     this.platz = platz;
+    if (this.speicher) this.schreiber = new StandSchreiber(this.umgebung(), platz);
     if (geladen.art === 'geladen') {
       this.stand = geladen.stand;
       this.einstieg = this.leseEinstieg() === false;
@@ -231,6 +218,7 @@ class Spiel {
         this.melde(`Der gespeicherte Spielstand ließ sich nicht laden (${unlesbar.replace(/\.$/, '')}). Im Menü unter „Deine Gestüte“ findest du ihn als Datei.`, 'fehler');
       }
     }
+    return start;
   }
 
   // ---------------------------------------------------------------- Aktionen
@@ -315,20 +303,20 @@ class Spiel {
    */
   async uebernehmeStand(stand: Spielstand, alsDateiGesichert: boolean): Promise<boolean> {
     if (this.wechselt) return false;
-    if (this.zuSichern) {
-      // Solange die Sicherung läuft, ändert sich der alte Stand nicht mehr
-      this.wechselt = true;
-      const gesichert = await sichereMitFrist(alsSicherung(this.stand, 'ersetzt', Date.now(), this.platz)).finally(() => (this.wechselt = false));
-      if (!gesichert && !alsDateiGesichert) {
+    const ungespeichert = this.speicherTimer !== null;
+    // Solange gesichert und gespeichert wird, ändert sich der alte Stand nicht mehr
+    this.wechselt = true;
+    try {
+      if (this.zuSichern && !(await sichereMitFrist(alsSicherung(this.stand, 'ersetzt', Date.now(), this.platz))) && !alsDateiGesichert) {
         this.melde('Nicht geladen: Dein laufender Stand ließ sich nicht sichern. Speichere ihn zuerst als Datei.', 'fehler');
         return false;
       }
-    }
-    const vorher = this.stand;
-    this.stand = stand;
-    if (this.speicher && !this.speichereJetzt()) {
-      this.stand = vorher;
-      return false;
+      if (this.schreiber && !(await this.speichere(stand))) return false;
+      this.stand = stand;
+    } finally {
+      this.wechselt = false;
+      // Der Takt des automatischen Speicherns kann während der Sperre verstrichen sein
+      if (ungespeichert && this.stand !== stand) void this.speichereJetzt();
     }
     this.bericht = null;
     this.gruendungAnbieten = false;
@@ -417,26 +405,50 @@ class Spiel {
     return !this.verdraengt;
   }
 
-  /** Speichert sofort. Liefert, ob der Stand im Browser steht; sonst erscheint eine Meldung (oder `TabHinweis`). */
-  private speichereJetzt(): boolean {
-    if (this.speicherTimer) clearTimeout(this.speicherTimer);
-    this.speicherTimer = null;
-    if (!this.speicher || this.wechselt || !this.pruefeTab()) return false;
-    const jetzt = new Date();
-    const fehler = speichereSpielstand(this.speicher, this.platz, this.stand);
+  /** Speichert diesen Stand. Liefert, ob er im Browser steht; sonst erscheint eine Meldung (oder `TabHinweis`). */
+  private async speichere(stand: Spielstand): Promise<boolean> {
+    if (!this.schreiber || !this.pruefeTab()) return false;
+    let fehler: string | null;
+    try {
+      fehler = await this.schreiber.schreibe(serialisiere(stand));
+    } catch (e) {
+      fehler = `Der Spielstand konnte nicht gespeichert werden. ${fehlerMelden(e)}`;
+    }
+    if (!this.pruefeTab()) return false;
     if (fehler) {
       this.melde(fehler, 'fehler');
       return false;
     }
-    this.gesichert = jetzt;
+    this.vermerke(stand);
     // Erst wenn es etwas zu verlieren gibt: Firefox fragt den Spieler
-    if (this.stand.woche > 0 && !this.dauerhaftErbeten) {
+    if (stand.woche > 0 && !this.dauerhaftErbeten) {
       this.dauerhaftErbeten = true;
       void bitteUmDauerspeicher();
     }
-    const ohneAufschrift = vermerkeAufschrift(this.speicher, this.platz, aufschriftVon(this.stand, jetzt.getTime()));
-    if (ohneAufschrift) console.warn('Gestüt gespeichert, Liste nicht erneuert:', ohneAufschrift);
     return true;
+  }
+
+  /** Der Stand ist gespeichert: Zeitpunkt und Aufschrift in der Liste der Gestüte. */
+  private vermerke(stand: Spielstand): void {
+    const jetzt = new Date();
+    this.gesichert = jetzt;
+    const ohneAufschrift = this.speicher && vermerkeAufschrift(this.speicher, this.platz, aufschriftVon(stand, jetzt.getTime()));
+    if (ohneAufschrift) console.warn('Gestüt gespeichert, Liste nicht erneuert:', ohneAufschrift);
+  }
+
+  /** Speichert den laufenden Stand, ohne auf den Takt des automatischen Speicherns zu warten. */
+  private async speichereJetzt(): Promise<boolean> {
+    if (this.speicherTimer) clearTimeout(this.speicherTimer);
+    this.speicherTimer = null;
+    return !this.wechselt && (await this.speichere(this.stand));
+  }
+
+  /** Die Seite verschwindet vielleicht: Was noch nicht sicher in der Ablage steht, kommt sofort in den Browserspeicher. */
+  private trageNach(): void {
+    if (!this.schreiber || this.wechselt || !(this.speicherTimer || this.schreiber.schreibt) || !this.pruefeTab()) return;
+    const fehler = this.schreiber.schreibeSofort(serialisiere(this.stand));
+    if (fehler) console.warn('Letzte Änderungen nicht gespeichert:', fehler);
+    else this.vermerke(this.stand);
   }
 
   /**
@@ -444,20 +456,21 @@ class Spiel {
    * neu; sonst erscheint die Meldung und es geht weiter wie vorher. Liefert, ob die Seite neu lädt.
    */
   async wechsle(vorgang: (u: Umgebung) => Promise<string | null>): Promise<boolean> {
-    if (this.wechselt || !this.speichereJetzt()) return false;
+    if (this.wechselt || !this.speicher) return false;
     this.wechselt = true;
+    let gelungen = false;
     try {
-      const fehler = await vorgang(this.umgebung());
-      if (fehler === null) {
-        neuLadenImHof();
-        return true;
+      if (await this.speichere(this.stand)) {
+        const fehler = await vorgang(this.umgebung());
+        gelungen = fehler === null;
+        if (fehler !== null) this.melde(fehler, 'fehler');
       }
-      this.melde(fehler, 'fehler');
     } catch (e) {
       this.melde(fehlerMelden(e), 'fehler');
     }
-    this.wechselt = false;
-    return false;
+    if (gelungen) neuLadenImHof();
+    else this.wechselt = false;
+    return gelungen;
   }
 
   /** Ändert an den Plätzen etwas, ohne das Gestüt zu wechseln (Umbenennen, Löschen). Liefert, ob es gelang. */
@@ -475,8 +488,10 @@ class Spiel {
 
   /** Startet das automatische Speichern (einmal beim Start der App aufrufen). */
   autospeichernVerbinden(): () => void {
-    const beimVerlassen = (): void => {
-      if (this.speicherTimer) this.speichereJetzt();
+    const beimVerlassen = (): void => this.trageNach();
+    // Auf dem Telefon kommt nach dem Verstecken oft kein weiteres Ereignis mehr
+    const beimVerstecken = (): void => {
+      if (document.visibilityState === 'hidden') this.trageNach();
     };
     const beiSpeicher = (e: StorageEvent): void => {
       if (e.key === TAB_SCHLUESSEL) this.pruefeTab();
@@ -484,6 +499,7 @@ class Spiel {
     // Aus dem Vor-/Zurück-Speicher des Browsers geholt: Inzwischen kann ein anderer Tab gespielt haben
     const beimZeigen = (): void => void this.pruefeTab();
     window.addEventListener('pagehide', beimVerlassen);
+    document.addEventListener('visibilitychange', beimVerstecken);
     window.addEventListener('storage', beiSpeicher);
     window.addEventListener('pageshow', beimZeigen);
     const aufraeumen = $effect.root(() => {
@@ -500,6 +516,7 @@ class Spiel {
     return () => {
       aufraeumen();
       window.removeEventListener('pagehide', beimVerlassen);
+      document.removeEventListener('visibilitychange', beimVerstecken);
       window.removeEventListener('storage', beiSpeicher);
       window.removeEventListener('pageshow', beimZeigen);
     };

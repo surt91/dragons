@@ -164,6 +164,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'stern-nacht': 'ganz-links',
   'stern-schneise': 'ganz-rechts', // Schneise von links unten in die Bildmitte
   'wald-baumstamm': 'ganz-links',
+  'wald-bach': 'ganz-links',
   'wald-eichhoernchen': 'ganz-links',
   'wald-pilze': 'nah-rechts', // rote Hüte links (der Text nennt sie); rechts nur gelbe Pilze
   'wald-vogelsang': 'ganz-links',

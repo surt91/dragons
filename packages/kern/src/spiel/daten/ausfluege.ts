@@ -383,7 +383,7 @@ function gegendBekannt(ziel: AusflugszielId): AusflugVoraussetzung {
 const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;
 
 /**
- * Alltägliche Szenen, höchstens an Lebensphase, Jahreszeit (was es nur dann gibt, etwa ein Bad im See) oder `gegendBekannt` gebunden: je drei bis vier an den vier Zielen zu Fuß, je zwei an den beiden Zielen im
+ * Alltägliche Szenen, höchstens an Lebensphase, Jahreszeit (was es nur dann gibt, etwa Pilze im Herbst) oder `gegendBekannt` gebunden: je drei bis vier an den vier Zielen zu Fuß, je zwei an den beiden Zielen im
  * Flug. Einige Wahlen bringen ein Gerücht, das eine Schatzsuche ankündigt oder ihre Karte ergänzt (vorläufig).
  */
 export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
@@ -391,8 +391,8 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'wald-pilze', ziel: 'wald', titel: 'Die Lichtung mit den Pilzen',
     text: 'Mitten im Wald liegt eine Lichtung voller Pilze. {name} schnuppert und stupst einen roten Hut mit der Schnauze an.',
-    textJe: [{ wenn: [IM_WINTER], text: 'Auf der verschneiten Lichtung wachsen Winterpilze an den alten Stämmen. {name} schnuppert und stupst einen Hut mit der Schnauze an.' }],
     passtZu: { wesen: ['neugierig'] },
+    voraussetzungen: [nurIm('herbst')],
     wahl: [
       {
         text: '{name} schnuppern lassen',
@@ -405,6 +405,25 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Gemeinsam Pilze sammeln',
         ergebnis: { text: 'Ihr füllt einen ganzen Korb. Die Köchin im Dorf zahlt gut dafür, und {name} bekommt eine Brotkruste.', gold: 15, bindung: 0.5 },
+      },
+    ],
+  }),
+  S({
+    id: 'wald-bach', ziel: 'wald', titel: 'Der Bach im Wald',
+    text: 'Zwischen runden Steinen gluckert ein schmaler Waldbach. {name} legt den Kopf schief und lauscht, als hätte das Wasser etwas gesagt.',
+    passtZu: { wesen: ['gelassen', 'ungestuem'], beschaeftigung: ['schwimmen'] },
+    wahl: [
+      {
+        text: 'Dem Bach lauschen',
+        ergebnis: { text: 'Ihr setzt euch auf einen Stein und hört zu. Nach einer Weile gluckert {name} leise zurück.', bindung: 1.5, stimmung: 1 },
+      },
+      {
+        text: 'Einen Damm bauen',
+        ergebnis: { text: 'Du schichtest Steine, und {name} schleppt Äste herbei. Der letzte ist so dick, dass der ganze Damm davonschwimmt. {name} schaut ihm verdutzt nach.', stimmung: 2, bindung: 1 },
+      },
+      {
+        text: '{name} hinüberspringen lassen',
+        ergebnis: { text: '{name} springt von Stein zu Stein und landet fast immer trocken. Beim letzten Satz spritzt es bis zu dir.', stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 0.5 } },
       },
     ],
   }),
@@ -452,7 +471,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Still weitergehen',
-        ergebnis: { text: 'Ihr geht schweigend aus der Kälte zurück in den grünen Wald. Erst am Waldrand schüttelt {name} den Frost aus den Schuppen.', bindung: 1.5, aufdecken: 0.3 },
+        ergebnis: { text: 'Ihr geht schweigend aus der Kälte zurück in den hellen Wald. Erst am Waldrand schüttelt {name} den Frost aus den Schuppen.', bindung: 1.5, aufdecken: 0.3 },
       },
       {
         text: 'Den Reif prüfen',
@@ -586,7 +605,13 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Steine übers Wasser hüpfen lassen',
+        voraussetzungen: [nichtIm('winter')],
         ergebnis: { text: 'Dein Stein hüpft fünfmal. {name} zielt mit einem Felsbrocken auf deinen letzten Ring im Wasser und trifft. Es spritzt gewaltig, und ihr lacht beide.', stimmung: 1, bindung: 1.5, erfahrung: { disziplin: 'zielschiessen', wert: 0.5 } },
+      },
+      {
+        text: 'Über das Eis schlittern',
+        voraussetzungen: [IM_WINTER],
+        ergebnis: { text: '{name} setzt eine Pranke auf das Eis am flachen Ufer und rutscht auf dem Bauch davon. Du schlitterst hinterher, und ihr landet lachend im Schnee.', stimmung: 1, bindung: 1.5, erfahrung: { disziplin: 'rennen', wert: 0.5 } },
       },
     ],
   }),
@@ -1096,6 +1121,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'geroell-geruecht', ziel: 'bergsee', titel: 'Die Hirtin am Geröllhang',
     text: 'Auf der Bergweide über dem See hütet eine Hirtin ihre Schafe und blickt immer wieder besorgt hinauf zum frischen Geröllhang.',
+    textJe: [{ wenn: [IM_WINTER], text: 'Auf der verschneiten Bergweide über dem See streut eine Hirtin Heu für ihre Schafe und blickt immer wieder besorgt hinauf zum frischen Geröllhang.' }],
     passtZu: { wesen: ['vorsichtig', 'neugierig'], eigenheiten: ['fuersorglich'] },
     wahl: [
       {

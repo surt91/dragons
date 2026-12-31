@@ -130,7 +130,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     id: 'graefin',
     name: 'Gräfin Hildegard von Falkenried',
     ort: 'Schloss Falkenried',
-    anlass: 'Für die kommende Herbstjagd auf unserem Gut suche ich einen wohlgeratenen Drachen.',
+    anlass: 'Für die Jagden auf unserem Gut suche ich einen wohlgeratenen Drachen.',
     gruss: 'Mit freundlichem Gruß aus Falkenried',
     stimme: 'hildegard',
   },

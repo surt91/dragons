@@ -169,7 +169,7 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
 
   /** Eine Probeszene am Wald nach dem Muster der ersten Waldszene. */
   function probe(id: string, aenderung: Partial<AusflugSzeneDef> = {}): AusflugSzeneDef {
-    return { ...AUSFLUG_SZENEN[0]!, id, ...aenderung };
+    return { ...AUSFLUG_SZENEN[0]!, voraussetzungen: [], id, ...aenderung };
   }
 
   const istJahreszeit = (v: AusflugVoraussetzung): boolean => v.art === 'jahreszeit' || (v.art === 'nicht' && v.voraussetzung.art === 'jahreszeit');
@@ -184,7 +184,7 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
 
   it('was an eine Jahreszeit gebunden ist, kommt nur dann vor (Auftraggeber 2026-12-31)', () => {
     const zeiten = {
-      'bruch-geruecht': ['herbst'], // Pfifferlinge
+      'wald-pilze': ['herbst'], 'bruch-geruecht': ['herbst'],
       'bruch-rand': ['fruehling', 'sommer', 'herbst'], 'bruch-karren': ['fruehling', 'sommer', 'herbst'],
       'bergsee-bad': ['fruehling', 'sommer', 'herbst'], 'kueste-wellen': ['fruehling', 'sommer', 'herbst'], 'kueste-duenen': ['fruehling', 'sommer', 'herbst'],
       'wolkenkamm-gletscherbach': ['fruehling', 'sommer', 'herbst'], 'handschuh-bode': ['fruehling', 'sommer', 'herbst'],
@@ -211,7 +211,7 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
 
   it('was Sonne und Regen beschreibt, hat im Winter einen eigenen Text', () => {
     const lage = (w: number) => ({ woche: w, bannstueckeGeloest: 0 });
-    for (const id of ['ruinen-gewitter', 'ruinen-warme-steine']) {
+    for (const id of ['ruinen-gewitter', 'ruinen-warme-steine', 'geroell-geruecht', 'reiter-graben', 'odila-pfad', 'laterne-klippe']) {
       const sz = AUSFLUG_SZENEN.find((x) => x.id === id)!;
       expect(szenenText(sz, LEER, lage(19)), id).toMatch(/Schnee|verschneit|Winter/);
       expect(szenenText(sz, LEER, lage(1)), id).toBe(sz.text);

@@ -1,0 +1,16 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/wald-bach",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "szene": "wald-bach",
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration in exactly the style of the attached pictures: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. A new place in the same forest: a narrow, lively brook runs between mossy round stones from the middle distance to the lower right; a few flat stepping stones cross it, a loose heap of branches lies on the bank at the right. Beeches and a few spruces behind, soft daylight. No people, no animals, no mushrooms, no dragons, no buildings. The lower left third is empty, level forest floor – a dragon figure is placed there later."
+}

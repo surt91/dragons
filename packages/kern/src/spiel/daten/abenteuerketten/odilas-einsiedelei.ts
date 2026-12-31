@@ -1,4 +1,5 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
+import { IM_WINTER } from '../ausfluege.ts';
 import { KENNT_DIE_GLOCKE } from './gemeinsam.ts';
 
 // L4 Abenteuer C (ADR 0032, 0065; Auftraggeber 2026-12-28): Man lernt Odila zufällig kennen und sieht in ihrer Stube das
@@ -15,6 +16,7 @@ export const odilasEinsiedelei = {
       ziel: 'bergsee',
       titel: 'Der Pfad zur Einsiedelei',
       text: 'Am sonnigen Ufer des Bergsees windet sich der schmale Pfad hinauf zur Steinhütte. Auf einem niedrigen Steinmännchen sitzt eine schwarze Dohle und blickt {name|deinem Drachen} wachsam entgegen. Hinter ihr steht die Tür der Hütte einen Spalt offen, und es riecht nach Holzrauch.',
+      textJe: [{ wenn: [IM_WINTER], text: 'Am verschneiten Ufer des Bergsees windet sich der schmale Pfad hinauf zur Steinhütte. Auf einem niedrigen Steinmännchen sitzt eine schwarze Dohle und blickt {name|deinem Drachen} wachsam entgegen. Hinter ihr steht die Tür der Hütte einen Spalt offen, und es riecht nach Holzrauch.' }],
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {

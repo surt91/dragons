@@ -55,8 +55,8 @@ export const erstarrterHandschuh = {
             ergebnis: { text: '{name} schüttelt sich das Eis von den Schuppen, und ihr geht am Ufer entlang heim.', bindung: 0.5 },
           },
           {
-            text: 'Einen Stein springen lassen',
-            ergebnis: { text: 'Dein Stein springt viermal über den See. {name} schaut den Ringen lange nach.', bindung: 0.5, stimmung: 1 },
+            text: 'Kurz am Ufer rasten',
+            ergebnis: { text: 'Ihr setzt euch ans Ufer, bis deine Finger wieder warm sind. {name} schaut lange über den See.', bindung: 0.5, stimmung: 1 },
           },
         ],
       },

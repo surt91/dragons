@@ -18,8 +18,8 @@
  */
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import {
-  ALLTAGSSZENEN, WEGWEISER_SZENEN, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugszielId,
-  type ProbenAusklang, mitAusklang,
+  ALLTAGSSZENEN, IM_WINTER, WEGWEISER_SZENEN, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugszielId,
+  type ProbenAusklang, type SzenenTextFassung, mitAusklang,
 } from './ausfluege.ts';
 import type { GelaendeId, HinweisArt, LandmarkeId } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
@@ -32,6 +32,8 @@ export interface SchatzsucheSchritt {
   readonly ziel: AusflugszielId;
   readonly titel: string;
   readonly text: string;
+  /** Andere Fassungen des Texts je Lage (`AusflugSzeneDef.textJe`). */
+  readonly textJe?: readonly SzenenTextFassung[];
   /** Gegenstände, ohne die der Schritt nicht vorkommt (das Abenteuerbuch nennt sie). */
   readonly braucht?: readonly GegenstandId[];
   readonly passtZu?: AusflugSzeneDef['passtZu'];
@@ -90,7 +92,7 @@ export const SCHATZSUCHEN = {
           },
           {
             text: 'Nur kurz rasten',
-            ergebnis: { text: 'Ihr rastet auf der Schwelle. {name} döst in der Sonne, die Hütte läuft nicht weg.', bindung: 1.5, stimmung: 1 },
+            ergebnis: { text: 'Ihr rastet auf der Schwelle. {name} döst ein wenig, die Hütte läuft nicht weg.', bindung: 1.5, stimmung: 1 },
           },
         ],
       },
@@ -223,8 +225,8 @@ export const SCHATZSUCHEN = {
         passtZu: { wesen: ['ungestuem'] },
         ausklang: {
           id: 'reiter-burghof', titel: 'Im Burghof',
-          gelungen: 'Oben im Burghof breitest du den Plan auf den warmen Steinen aus: Mauern, Türme und ringsum der alte Graben, an einer Stelle ein kleines Kreuz. {name} legt die Schnauze genau daneben. Dort zu graben braucht es einen Spaten.',
-          misslungen: 'Ihr setzt euch auf die warmen Stufen im Burghof. Hinter euch rascheln die Ranken vor der Kellertür. {name} schnuppert an einem verkohlten Zweig und schnaubt.',
+          gelungen: 'Oben im Burghof breitest du den Plan auf den Steinen aus: Mauern, Türme und ringsum der alte Graben, an einer Stelle ein kleines Kreuz. {name} legt die Schnauze genau daneben. Dort zu graben braucht es einen Spaten.',
+          misslungen: 'Ihr setzt euch auf die Stufen im Burghof. Hinter euch rascheln die Ranken vor der Kellertür. {name} schnuppert an einem verkohlten Zweig und schnaubt.',
           wahl: [
             { text: 'Heimkehren', ergebnis: { text: 'Ihr geht durch das alte Tor hinaus und den Hügel hinab. {name} dreht sich noch zweimal nach den Türmen um.', bindung: 0.5 } },
             { text: 'Den Dohlen zusehen', ergebnis: { text: 'Über den Mauern streiten sich die Dohlen um die besten Plätze. {name} sieht ihnen zu, bis die Sonne tief steht.', bindung: 0.5, stimmung: 1 } },
@@ -249,6 +251,7 @@ export const SCHATZSUCHEN = {
       {
         id: 'reiter-graben', ziel: 'ruinen', titel: 'Im Burggraben', braucht: ['spaten'],
         text: 'Der Plan zeigt den alten Burggraben. Heute wachsen dort Heide und Moos. {name} läuft den Graben ab, die Nase am Boden.',
+        textJe: [{ wenn: [IM_WINTER], text: 'Der Plan zeigt den alten Burggraben. Heute liegt er unter Schnee, nur die Heide schaut noch heraus. {name} läuft den Graben ab, die Nase am Boden.' }],
         ausklang: {
           id: 'reiter-graben-ausklang',
           titel: 'Am Rand des Grabens',
@@ -412,6 +415,7 @@ export function schatzsucheSzenen(def: SchatzsucheDef): AusflugSzeneDef[] {
     const ausklang = mitAusklang(schritt, [mitFund(schritt.wahl[0]), mitFund(schritt.wahl[1])]);
     return [{
       id: schritt.id, ziel: schritt.ziel, titel: schritt.titel, text: schritt.text, vorrang: true,
+      ...(schritt.textJe ? { textJe: schritt.textJe } : {}),
       ...(schritt.passtZu ? { passtZu: schritt.passtZu } : {}),
       voraussetzungen: [kette, ...(schritt.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand }))],
       wahl: ausklang.wahl,

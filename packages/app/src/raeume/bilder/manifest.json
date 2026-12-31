@@ -1028,6 +1028,20 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/wald-bach": {
+    "datei": "ausfluege/wald-bach.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wald-bach-winter": {
+    "datei": "ausfluege/wald-bach-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/wald-baumstamm": {
     "datei": "ausfluege/wald-baumstamm.webp",
     "art": "hintergrund",
@@ -1058,13 +1072,6 @@
   },
   "ausfluege/wald-pilze": {
     "datei": "ausfluege/wald-pilze.webp",
-    "art": "hintergrund",
-    "breite": 1500,
-    "hoehe": 1000,
-    "vorladen": "bedarf"
-  },
-  "ausfluege/wald-pilze-winter": {
-    "datei": "ausfluege/wald-pilze-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,

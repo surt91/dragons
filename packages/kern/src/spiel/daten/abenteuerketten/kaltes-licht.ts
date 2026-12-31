@@ -1,4 +1,5 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
+import { IM_WINTER } from '../ausfluege.ts';
 
 // L4 Abenteuer B (ADR 0032): Bannstück 2 im vereisten Leuchtturm.
 export const kaltesLicht = {
@@ -11,6 +12,7 @@ export const kaltesLicht = {
       ziel: 'kueste',
       titel: 'Der Leuchtturm auf der Klippe',
       text: 'Über dem stillen Meer ragt der alte Steinleuchtturm auf der Landzunge. Obwohl die Luft mild ist, hängen blasse Eiszapfen an seiner Galerie. {name} drückt sich wachsam an deine Seite.',
+      textJe: [{ wenn: [IM_WINTER], text: 'Über dem stillen Meer ragt der alte Steinleuchtturm auf der Landzunge. Der Wind hat den Schnee von der Klippe geweht, doch die blassen Eiszapfen an der Galerie rühren sich nicht. {name} drückt sich wachsam an deine Seite.' }],
       passtZu: { wesen: ['vorsichtig', 'mutig'] },
       wahl: [
         {
@@ -72,7 +74,7 @@ export const kaltesLicht = {
         id: 'laterne-licht-ausklang',
         titel: 'Am Fuß des Turms',
         bild: 'laterne-klippe',
-        misslungen: 'Unten am Turm weht milde Seeluft. Oben in der Galerie steht die Laterne noch im Reif. Sie läuft euch nicht davon, und mitnehmen ließe sie sich auch ohne Funken.',
+        misslungen: 'Unten am Turm riecht es nach Salz und Tang. Oben in der Galerie steht die Laterne noch im Reif. Sie läuft euch nicht davon, und mitnehmen ließe sie sich auch ohne Funken.',
         wahl: [
           {
             text: 'Heimgehen',
@@ -80,7 +82,7 @@ export const kaltesLicht = {
           },
           {
             text: 'Den Möwen zusehen',
-            ergebnis: { text: 'Ihr setzt euch ins Gras und seht den Möwen zu, bis der Ärger verflogen ist.', bindung: 0.5, stimmung: 1 },
+            ergebnis: { text: 'Ihr setzt euch auf einen Felsen und seht den Möwen zu, bis der Ärger verflogen ist.', bindung: 0.5, stimmung: 1 },
           },
         ],
       },
@@ -118,7 +120,7 @@ export const kaltesLicht = {
       id: 'laterne-heimweg',
       ziel: 'kueste',
       titel: 'Die Laterne im Arm',
-      text: 'Am Fuß des Turms wartet {name}. Der erste Frost taut in der milden Seeluft von der Sturmlaterne, doch im Behälter ist das Öl erstarrt und der Docht verglast. Unten rauscht das Meer.',
+      text: 'Am Fuß des Turms wartet {name}. Der erste Frost taut in der Seeluft von der Sturmlaterne, doch im Behälter ist das Öl erstarrt und der Docht verglast. Unten rauscht das Meer.',
       amSelbenTag: true,
       passtZu: { wesen: ['vorsichtig', 'gelassen'] },
       wahl: [

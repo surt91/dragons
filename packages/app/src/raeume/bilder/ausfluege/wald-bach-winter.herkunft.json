@@ -1,0 +1,16 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/wald-bach-winter",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "szene": "wald-bach-winter",
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Repaint the attached picture as the same place in deep winter. Keep composition, camera and every rock, tree and object exactly where they are and at the same size. Fresh snow on ground, stones and branches; thin ice along the edges of the brook, dark running water in the middle; deciduous trees and shrubs completely bare with fine twigs, no leaves, no leaf outlines, no ferns; conifers snow-laden; no green grass; pale cold sky, soft blue shadows. No people, no animals. Keep the lower foreground and the left third empty – a dragon figure is placed there later."
+}

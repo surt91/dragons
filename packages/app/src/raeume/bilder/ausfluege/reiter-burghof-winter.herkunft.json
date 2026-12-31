@@ -1,0 +1,16 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/reiter-burghof-winter",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "szene": "reiter-burghof-winter",
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Repaint the attached picture as the same place in deep winter. Keep composition, camera and every building, rock, tree and object exactly where they are and at the same size. Fresh snow on ground, roofs, walls and branches; deciduous trees bare, conifers snow-laden; no green grass, no flowers, no heather in bloom, no autumn leaves; thin ice along still water, pale cold sky, soft blue shadows. Keep every person, animal, basket, cart and mushroom that is in the picture, in the same place and pose; add no others. Keep the lower foreground and the free side empty – a dragon figure is placed there later."
+}

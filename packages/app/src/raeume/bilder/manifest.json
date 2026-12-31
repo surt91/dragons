@@ -55,6 +55,13 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/bruch-geruecht-winter": {
+    "datei": "ausfluege/bruch-geruecht-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/bruch-karren": {
     "datei": "ausfluege/bruch-karren.webp",
     "art": "hintergrund",
@@ -78,6 +85,13 @@
   },
   "ausfluege/brunnen-geruecht": {
     "datei": "ausfluege/brunnen-geruecht.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/brunnen-geruecht-winter": {
+    "datei": "ausfluege/brunnen-geruecht-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -113,6 +127,13 @@
   },
   "ausfluege/geroell-geruecht": {
     "datei": "ausfluege/geroell-geruecht.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/geroell-geruecht-winter": {
+    "datei": "ausfluege/geroell-geruecht-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -356,6 +377,13 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/koehlerin-huette-winter": {
+    "datei": "ausfluege/koehlerin-huette-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/koehlerin-kaestchen": {
     "datei": "ausfluege/koehlerin-kaestchen.webp",
     "art": "hintergrund",
@@ -365,6 +393,13 @@
   },
   "ausfluege/koehlerin-meiler": {
     "datei": "ausfluege/koehlerin-meiler.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/koehlerin-meiler-winter": {
+    "datei": "ausfluege/koehlerin-meiler-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -624,6 +659,13 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/nebelinseln-lied-winter": {
+    "datei": "ausfluege/nebelinseln-lied-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/nebelinseln-moewen": {
     "datei": "ausfluege/nebelinseln-moewen.webp",
     "art": "hintergrund",
@@ -684,6 +726,13 @@
   },
   "ausfluege/odila-pfad": {
     "datei": "ausfluege/odila-pfad.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/odila-pfad-winter": {
+    "datei": "ausfluege/odila-pfad-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -759,8 +808,22 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/reiter-burghof-winter": {
+    "datei": "ausfluege/reiter-burghof-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/reiter-graben": {
     "datei": "ausfluege/reiter-graben.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/reiter-graben-winter": {
+    "datei": "ausfluege/reiter-graben-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -946,6 +1009,13 @@
   },
   "ausfluege/stern-geruecht": {
     "datei": "ausfluege/stern-geruecht.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/stern-geruecht-winter": {
+    "datei": "ausfluege/stern-geruecht-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,

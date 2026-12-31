@@ -1,0 +1,16 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/koehlerin-meiler-winter",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "szene": "koehlerin-meiler-winter",
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Repaint the attached picture as the same place in deep winter. Keep composition, camera and every building, rock, tree and object exactly where they are and at the same size. Fresh snow on ground, roofs, walls and branches; deciduous trees bare, conifers snow-laden; no green grass, no flowers, no heather in bloom, no autumn leaves; thin ice along still water, pale cold sky, soft blue shadows. Keep every person, animal, basket, cart and mushroom that is in the picture, in the same place and pose; add no others. Keep the lower foreground and the free side empty – a dragon figure is placed there later.\n\nNachbesserung: Edit the attached hand-drawn watercolour winter picture. Change only the deciduous trees and shrubs: they still carry full leafy crowns with scalloped leaf outlines. Remove all of that foliage completely, including the leaf masses at the upper edges and the round leafy bushes in the background, and replace it with bare winter branches and fine twigs with a little snow on them, with pale winter sky or pale distant tree trunks showing through. No leaves, no leaf outlines, no ivy leaves on the trunks, no green ferns. Conifers keep their snow-laden needles. Everything else stays exactly the same: composition, camera, tree trunks, hut, charcoal mound, charred logs, snow, sky, warm dark-brown ink lines, soft irregular watercolour edge on cream paper. No text, no people, no animals. Keep the lower foreground empty."
+}

@@ -9,6 +9,3 @@ export const KENNT_ODILAS_ZEICHEN: AusflugVoraussetzung = { art: 'abgeschlossen'
 
 /** Das Gestüt hat die stumme Glocke und den bleichen Drachen auf der Burgmauer gesehen (ADR 0065). */
 export const KENNT_DIE_GLOCKE: AusflugVoraussetzung = { art: 'abgeschlossen', szene: 'glocke-sichtung' };
-
-/** Es ist Winter (Fassungen für Schnee und Eis). */
-export const IM_WINTER: AusflugVoraussetzung = { art: 'jahreszeit', jahreszeit: 'winter' };

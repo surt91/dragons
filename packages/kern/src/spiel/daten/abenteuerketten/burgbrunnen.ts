@@ -12,6 +12,7 @@ export const burgbrunnen = {
       titel: 'Stimmen aus dem Brunnen',
       text: 'Der Brunnen im Burghof ist tiefer, als das Abendlicht reicht. Aus dem Schacht steigt ein langes, heiseres Jammern. {name} stellt die Nackenschuppen auf.',
       passtZu: { wesen: ['mutig', 'vorsichtig'] },
+      nichtIm: ['herbst', 'winter'], // die Uhuküken sitzen nur im Frühling und Sommer im Nest
       wahl: [
         {
           text: 'Hinunterrufen',

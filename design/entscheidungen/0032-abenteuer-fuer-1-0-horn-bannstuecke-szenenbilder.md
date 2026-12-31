@@ -191,3 +191,11 @@ Anlass (Spieltest des Auftraggebers): Glocke, Fahler und Odila kamen alle in der
 - **Die Gegend muss bekannt sein:** Freie Szenen mit einem Gerücht der Questreihe verlangen `gegendBekannt` (in einer früheren Jahreszeit schon dort gewesen, abgeleitet aus `erlebt`). Der Auftraggeber wollte, dass der erste Ausflug in eine Gegend nicht auf die Reihe stößt; die Grenze „frühere Jahreszeit“ ist ein Vorschlag, abzunehmen. Ohne sie reichten die drei besonderen Tage der ersten Jahreszeit bis zu Odila. Wer einem Gerücht gezielt nachgeht, darf eine Gegend weiterhin zum ersten Mal betreten.
 - **Odila erzählt der Reihe nach:** `odila-pfad` ist nur die Ankunft, `odila-stube` erklärt den Fahlen, die Bannstücke und die Glocke (eigene Fassung für alle, die ihn schon gesehen haben), die neue Station `odila-chronik` bringt am selben Tag das Gewölbe und die Warnung vor der Gruft.
 - **Überholt durch [ADR 0065](0065-erzaehlwissen-und-graph.md)** (am selben Tag): Von Fahlem, Bannstücken und Glocke erzählt Odila nur, wer die Glocke schon gesehen hat; davor steht die neue Station `odila-zeichen`.
+
+## Nachtrag 2026-12-31: Szenen nur in ihrer Jahreszeit
+
+Anlass (Auftraggeber): Eine Frau sammelte im Schnee Pilze. Pilze gibt es nur im Herbst.
+
+- **Sperre statt Wintertext:** Was es nur zu bestimmten Zeiten gibt (Pilze, Brut, Baden, Blüte, Bienen, Meeresleuchten), kommt nur dann vor. Das gilt auch für Alltagsszenen (`nurIm`, `nichtIm`) und Stationen (`AbenteuerStation.nichtIm`, jetzt eine Liste). Ein Wintertext (`textJe`) ist nur für das da, was im Winter wirklich geschieht.
+- **Jedes Ziel behält Auswahl:** In jeder Jahreszeit gibt es dort mindestens zwei freie Szenen ohne Gerücht (Test in `ausflug.test.ts`, dort auch die Liste der gebundenen Szenen).
+- **Besuche** halten sich ebenfalls daran (`BesuchsGastDef.nichtIm`), gerechnet bis zum Ende der Frist.

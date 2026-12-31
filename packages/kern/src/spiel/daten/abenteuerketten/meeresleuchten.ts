@@ -11,6 +11,7 @@ export const meeresleuchten = {
       titel: 'Blaues Feuer',
       text: 'Vor den dunklen Schatten der Nebelinseln bricht sich jede Welle in sanftem, leuchtendem Blau. Der Strand glimmt bei jedem Schritt.',
       passtZu: { wesen: ['ungestuem', 'neugierig'], beschaeftigung: ['schwimmen'] },
+      nichtIm: ['winter', 'fruehling'], // Meeresleuchten und Schildkrötenschlupf gehören in die warme Zeit
       wahl: [
         {
           text: 'Tief übers Wasser gleiten',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Besuch, BESUCH_GAESTE, BESUCH_GAESTE_IDS, BESUCH_REGELN, type Brief, type RivaleId, type Spielstand, beendeWoche, besuchBis, besuchInfo, besuchsWunschText,
-  deserialisiere, eigeneDrachen, erfuelltBesuchswunsch, festtagInWoche, offenerBesuch, pinnwand, pruefeBesuchAbsagen, pruefeBesuchZeigen, rivaleBegegnet,
+  deserialisiere, eigeneDrachen, erfuelltBesuchswunsch, festtagInWoche, kalender, offenerBesuch, pinnwand, pruefeBesuchAbsagen, pruefeBesuchZeigen, rivaleBegegnet,
   rivalenVerhaeltnis, sageBesuchAb, serialisiere, verkaufeDrache, weiter, zeigeBesuch,
 } from '../../src/index.ts';
 import { besuchImWochenwechsel } from '../../src/spiel/besuch.ts';
@@ -70,6 +70,10 @@ describe('Besuch: Häufigkeit und Auswahl', () => {
         expect(passt.length).toBeGreaterThan(0);
         expect(besuchInfo(s)!.kandidaten.some((k) => k.grund === null)).toBe(true);
         expect(BESUCH_GAESTE[besuch.gast].wuensche).toContainEqual(besuch.wunsch);
+        // Jakob setzt sich ins Gras: Er kommt nie im Winter, auch nicht am Ende der Frist
+        if (besuch.gast === 'wolkenweid') {
+          for (const w of [besuch.woche, besuchBis(besuch)]) expect(kalender(w).jahreszeit).not.toBe('winter');
+        }
       }
     }
   });

@@ -703,7 +703,6 @@
  "1p5y1qdpzpa": {"ort": "brief/abschied", "stimme": "jost", "seed": 201},
  "1p63y1qf66q": {"ort": "leuchten-feuer/text", "stimme": "erzaehler", "seed": 1},
  "1peg1fbw5dz": {"ort": "spruch/flugjockey-ilka-fortbildung", "stimme": "ilka", "seed": 101},
- "1pga3yg5fx4": {"ort": "bruch-geruecht/text-1", "stimme": "erzaehler", "seed": 1},
  "1pgzva07bhw": {"ort": "lichterfest-spirale/wahl-2", "stimme": "erzaehler", "seed": 201},
  "1phyqhlh0t5": {"ort": "handschuh-spalte-ausklang/text", "stimme": "erzaehler", "seed": 101},
  "1pjjb46mmj5": {"ort": "bruch-geruecht/wahl-1", "stimme": "erzaehler", "seed": 1},
@@ -1045,6 +1044,5 @@
  "2glaxa4zh4u": {"ort": "reiter-burghof/text", "stimme": "erzaehler", "seed": 201},
  "2glgzz0u3cq": {"ort": "glocke-mittag/text", "stimme": "erzaehler", "seed": 1},
  "2glmz93sktr": {"ort": "gewoelbe-pforte/text", "stimme": "erzaehler", "seed": 1},
- "2gnv6trodg5": {"ort": "post-hafen/wahl-2", "stimme": "erzaehler", "seed": 1},
- "2gonzx017ls": {"ort": "bergsee-bad/text-1", "stimme": "erzaehler", "seed": 1}
+ "2gnv6trodg5": {"ort": "post-hafen/wahl-2", "stimme": "erzaehler", "seed": 1}
 }

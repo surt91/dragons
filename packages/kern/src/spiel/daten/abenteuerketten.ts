@@ -125,8 +125,8 @@ interface AbenteuerStationBasis {
   readonly nachBannstuecken?: readonly FundstueckId[];
   /** Jahreszeit, in der die Station nur stattfindet (E1, z. B. Winter für Feste auf Schnee und Eis). */
   readonly jahreszeit?: Jahreszeit;
-  /** Jahreszeit, in der die Station nicht stattfindet (z. B. Bienen im Winter). */
-  readonly nichtIm?: Jahreszeit;
+  /** Jahreszeiten, in denen die Station nicht stattfindet (z. B. Bienen im Winter). */
+  readonly nichtIm?: readonly Jahreszeit[];
   /** Mindest-Lebensphase des Drachen für körperlich schwere Stationen (R5). */
   readonly mindestPhase?: Lebensphase;
   readonly passtZu?: AusflugSzeneDef['passtZu'];
@@ -222,7 +222,7 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
         ...(station.nachBannstuecken ?? []).map((fundstueck): AusflugVoraussetzung => ({ art: 'bannstueckGeloest', fundstueck })),
         ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand })),
         ...(station.jahreszeit ? [{ art: 'jahreszeit' as const, jahreszeit: station.jahreszeit }] : []),
-        ...(station.nichtIm ? [nichtIm(station.nichtIm)] : []),
+        ...(station.nichtIm ?? []).map(nichtIm),
         ...(station.mindestPhase ? [{ art: 'mindestPhase' as const, phase: station.mindestPhase }] : []),
       ],
       wahl: ausklang.wahl,

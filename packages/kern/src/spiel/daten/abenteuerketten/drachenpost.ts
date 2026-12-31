@@ -1,5 +1,5 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
-import { IM_WINTER } from './gemeinsam.ts';
+import { IM_WINTER } from '../ausfluege.ts';
 
 /** Brief des Postmeisters nach der Drachenpost (beide Wahlen der Schlussstation). */
 const BRIEF_DRACHENPOST = {

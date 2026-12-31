@@ -12,6 +12,7 @@ export const erlenbruch = {
       text: 'Nebel liegt zwischen den schwarzen Erlen. Über dem dunklen Wasser schweben blasse Lichtpunkte und wiegen sich lautlos im Abendwind.',
       braucht: ['laterne'],
       passtZu: { wesen: ['vorsichtig', 'gelassen'] },
+      nichtIm: ['winter'], // das Moor liegt unter Eis
       wahl: [
         {
           text: 'Den Lichtern nachgehen',
@@ -76,6 +77,7 @@ export const erlenbruch = {
       text: 'Am hellen Morgen führt Till euch zu einer gestürzten Erle. Aus dem Torf ragen Rad und Messingschild von Großvaters altem Glashändlerkarren.',
       mindestPhase: 'halbstarker',
       passtZu: { wesen: ['gelassen', 'mutig'] },
+      nichtIm: ['winter'], // der Torf ist gefroren
       wahl: [
         {
           text: 'Den Karren herausziehen',

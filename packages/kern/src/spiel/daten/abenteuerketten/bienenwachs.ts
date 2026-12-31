@@ -10,7 +10,7 @@ export const bienenwachs = {
       id: 'handschuh-bode',
       ziel: 'wald',
       nachStationen: ['odila-stube'],
-      nichtIm: 'winter', // Bienen fliegen nicht, der Schwarm hängt im Grünen
+      nichtIm: ['winter'], // Bienen fliegen nicht, der Schwarm hängt im Grünen
       mindestPhase: 'halbstarker',
       titel: 'Imker Bodes Bienenstand',
       text: 'Am sonnigen Waldrand vor Lindenau stehen Imker Bodes geflochtene Strohkörbe. Er prüft den steifen Reiterhandschuh. „Mein Bienenwachs-Sattelfett macht selbst hundertjähriges Leder wieder weich. Aber mein stärkstes Volk ist geschwärmt. Es hängt hoch in einer Linde über dem Bach.“',
@@ -43,7 +43,7 @@ export const bienenwachs = {
     {
       id: 'handschuh-schwarm',
       ziel: 'wald',
-      nichtIm: 'winter',
+      nichtIm: ['winter'],
       titel: 'Der Schwarm in der Linde',
       text: 'Hoch über dem Waldbach hängt eine goldene, summende Traube von Bienen an einem starken Lindenast. Ein falscher Ruck würde den ganzen Schwarm aufscheuchen.',
       amSelbenTag: true,

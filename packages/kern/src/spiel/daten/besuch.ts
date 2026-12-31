@@ -2,7 +2,7 @@
  * Besuch auf dem Gestüt (ADR 0054): wie oft jemand kommt, wer kommt, was er sehen möchte und was daraus folgt. Die
  * Regeln stehen in `besuch.ts`. Zahlen und Texte sind abgenommen (2026-12-29).
  */
-import type { AussehensWunsch, Lebensphase } from '../typen.ts';
+import type { AussehensWunsch, Jahreszeit, Lebensphase } from '../typen.ts';
 import type { SpielArt } from './arten.ts';
 import type { WesenZug } from './ausfluege.ts';
 import type { Farbfamilie, MusterWunsch } from './auftraege.ts';
@@ -81,6 +81,8 @@ export interface BesuchsGastDef {
   readonly bindung: number;
   /** Punkte im Verhältnis; bei Gästen ohne Gestüt 0. */
   readonly verhaeltnis: number;
+  /** Jahreszeiten, in denen der Gast nicht kommt, weil Brief oder Moment dann nicht passen (fehlt = immer). */
+  readonly nichtIm?: readonly Jahreszeit[];
   readonly wuensche: readonly BesuchsWunsch[];
   readonly briefe: readonly BesuchsBrief[];
   /** Eintrag im Lebensbuch des Drachen (`fuelleText`). */
@@ -162,7 +164,7 @@ export const BESUCH_GAESTE = {
     lebensbuch: 'Doktor Silberquell hat {ihn} gezeichnet, mit Lupe und viel Geduld.',
   },
   wolkenweid: {
-    bindung: 2, verhaeltnis: 1,
+    bindung: 2, verhaeltnis: 1, nichtIm: ['winter'], // er setzt sich ins Gras
     wuensche: [{ art: 'drachenart', wert: 'wyvern' }, { art: 'jungtier' }, { art: 'wesen', wert: 'gelassen' }, { art: 'muster', wert: 'flecken' }, { art: 'farbe', wert: 'gruen' }],
     briefe: [{
       betreff: 'Auf einen Becher Most',

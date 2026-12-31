@@ -181,7 +181,6 @@ describe('R5: Mindest-Lebensphase (`mindestPhase`) für körperlich schwere Aben
     // Halbstarker-Stationen: für Jungdrache gesperrt, für Halbstarker und Adult offen.
     const abHalbstarker = [
       { geruecht: 'glocke' as const, ziel: 'ruinen' },
-      { geruecht: 'erlenbruch' as const, ziel: 'wald' },
       { geruecht: 'schlittenbahn' as const, ziel: 'wald' },
     ];
     for (const { geruecht, ziel } of abHalbstarker) {
@@ -190,9 +189,13 @@ describe('R5: Mindest-Lebensphase (`mindestPhase`) für körperlich schwere Aben
       expect(pruefeGeruechtNachgehen(s, adult, geruecht, ziel), `adult: ${geruecht}`).toBeNull();
     }
 
-    // Bienenschwarm: ebenso, aber nicht im Winter (die Schlittenbahn oben gibt es nur dann).
-    expect(pruefeGeruechtNachgehen(s, jung, 'bienenwachs', 'wald')).toMatch(/Halbstarker/);
-    expect(pruefeGeruechtNachgehen(s, halb, 'bienenwachs', 'wald')).toBe('Nicht im Winter.');
+    // Bienenschwarm und Erlenbruch: ebenso, aber nicht im Winter (die Schlittenbahn oben gibt es nur dann).
+    const imHerbst = { ...s, woche: s.woche - 6 };
+    for (const geruecht of ['bienenwachs', 'erlenbruch'] as const) {
+      expect(pruefeGeruechtNachgehen(s, jung, geruecht, 'wald'), geruecht).toMatch(/Halbstarker/);
+      expect(pruefeGeruechtNachgehen(s, halb, geruecht, 'wald'), geruecht).toBe('Nicht im Winter.');
+      expect(pruefeGeruechtNachgehen(imHerbst, adult, geruecht, 'wald'), geruecht).toBeNull();
+    }
 
     // Finale (`gruft-abstieg`): für Jungdrache und Halbstarker gesperrt, für Adult offen.
     expect(pruefeGeruechtNachgehen(s, jung, 'gruft', 'ruinen')).toMatch(/ausgewachsene/i);

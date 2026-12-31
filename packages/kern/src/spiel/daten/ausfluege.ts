@@ -359,6 +359,14 @@ export interface SzenenTextFassung {
   readonly bild?: string;
 }
 
+/** Voraussetzung „nur in dieser Jahreszeit“ (Sperrgrund in `szeneFehlt`: „Erst im Winter.“). */
+export function nurIm(jahreszeit: Jahreszeit): AusflugVoraussetzung {
+  return { art: 'jahreszeit', jahreszeit };
+}
+
+/** Im Winter: für Szenen auf Schnee und Eis und für die Winterfassung eines Szenentexts (`textJe`). */
+export const IM_WINTER: AusflugVoraussetzung = nurIm('winter');
+
 /** Voraussetzung „nicht in dieser Jahreszeit“ (Sperrgrund in `szeneFehlt`). */
 export function nichtIm(jahreszeit: Jahreszeit): AusflugVoraussetzung {
   return { art: 'nicht', voraussetzung: { art: 'jahreszeit', jahreszeit } };
@@ -375,7 +383,7 @@ function gegendBekannt(ziel: AusflugszielId): AusflugVoraussetzung {
 const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;
 
 /**
- * Alltägliche Szenen, höchstens an Lebensphase oder `gegendBekannt` gebunden: je drei bis vier an den vier Zielen zu Fuß, je zwei an den beiden Zielen im
+ * Alltägliche Szenen, höchstens an Lebensphase, Jahreszeit (was es nur dann gibt, etwa ein Bad im See) oder `gegendBekannt` gebunden: je drei bis vier an den vier Zielen zu Fuß, je zwei an den beiden Zielen im
  * Flug. Einige Wahlen bringen ein Gerücht, das eine Schatzsuche ankündigt oder ihre Karte ergänzt (vorläufig).
  */
 export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
@@ -383,7 +391,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'wald-pilze', ziel: 'wald', titel: 'Die Lichtung mit den Pilzen',
     text: 'Mitten im Wald liegt eine Lichtung voller Pilze. {name} schnuppert und stupst einen roten Hut mit der Schnauze an.',
-    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Auf der verschneiten Lichtung wachsen Winterpilze an den alten Stämmen. {name} schnuppert und stupst einen Hut mit der Schnauze an.' }],
+    textJe: [{ wenn: [IM_WINTER], text: 'Auf der verschneiten Lichtung wachsen Winterpilze an den alten Stämmen. {name} schnuppert und stupst einen Hut mit der Schnauze an.' }],
     passtZu: { wesen: ['neugierig'] },
     wahl: [
       {
@@ -472,6 +480,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     id: 'kueste-wellen', ziel: 'kueste', titel: 'Die großen Wellen',
     text: 'Hohe Wellen rollen an den Strand. {name} steht am Wasser und lässt sich die Gischt ins Gesicht wehen.',
     passtZu: { wesen: ['mutig'], beschaeftigung: ['schwimmen'] },
+    voraussetzungen: [nichtIm('winter')],
     wahl: [
       {
         text: 'Mit in die Wellen gehen',
@@ -527,6 +536,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     id: 'kueste-duenen', ziel: 'kueste', titel: 'Wind über den Dünen',
     text: 'Warmer Seewind streicht durch das hohe Strandgras. {name} schnuppert an der salzigen Luft und reckt den Kopf gegen die Böen.',
     passtZu: { wesen: ['gelassen', 'neugierig'], beschaeftigung: ['fliegen'] },
+    voraussetzungen: [nichtIm('winter')],
     wahl: [
       {
         text: 'Gegen den Wind anlaufen',
@@ -583,8 +593,8 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'bergsee-bad', ziel: 'bergsee', titel: 'Ein Bad im kalten Wasser',
     text: 'Das Wasser ist eiskalt und klar bis auf den Grund. {name} hält eine Kralle hinein und zieht sie schnell wieder zurück.',
-    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Der See ist eiskalt und klar bis auf den Grund. Am Ufer liegt Schnee. {name} hält eine Kralle hinein und zieht sie schnell wieder zurück.' }],
     passtZu: { beschaeftigung: ['schwimmen', 'sonnenbaden'], eigenheiten: ['sonnenanbeter', 'schnarcher'] },
+    voraussetzungen: [nichtIm('winter')],
     wahl: [
       {
         text: 'Gemeinsam hineinspringen',
@@ -670,7 +680,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'ruinen-gewitter', ziel: 'ruinen', titel: 'Gewitter über den Ruinen',
     text: 'Plötzlich zieht ein Gewitter auf. Der erste Donner rollt über die Mauern, und {name} drückt sich eng an dich.',
-    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Plötzlich zieht ein Wintergewitter auf. Der erste Donner rollt über die verschneiten Mauern, und {name} drückt sich eng an dich.' }],
+    textJe: [{ wenn: [IM_WINTER], text: 'Plötzlich zieht ein Wintergewitter auf. Der erste Donner rollt über die verschneiten Mauern, und {name} drückt sich eng an dich.' }],
     passtZu: { wesen: ['vorsichtig'], eigenheiten: ['lampenfieber', 'anhaenglich'] },
     wahl: [
       {
@@ -686,7 +696,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'ruinen-warme-steine', ziel: 'ruinen', titel: 'Warme Steine',
     text: 'Die Mauern der Ruine haben die Mittagssonne gespeichert. {name} legt sich bäuchlings auf die warmen Steine und seufzt.',
-    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Ringsum liegt Schnee, doch vor der Südmauer hat ihn die Sonne weggetaut. {name} legt sich bäuchlings auf die warmen Steine und seufzt.' }],
+    textJe: [{ wenn: [IM_WINTER], text: 'Ringsum liegt Schnee, doch vor der Südmauer hat ihn die Sonne weggetaut. {name} legt sich bäuchlings auf die warmen Steine und seufzt.' }],
     passtZu: { arten: ['glutdrache'], beschaeftigung: ['sonnenbaden'], eigenheiten: ['sonnenanbeter', 'faulpelz'] },
     wahl: [
       {
@@ -797,6 +807,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     id: 'wolkenkamm-gletscherbach', ziel: 'wolkenkamm', titel: 'Der klare Gletscherbach',
     text: 'Schmelzwasser rinnt über blanken Schiefer in ein flaches Becken voller Eisstücke. {name} senkt den Kopf und trinkt in langen Zügen.',
     passtZu: { wesen: ['gelassen', 'vorsichtig'], beschaeftigung: ['schwimmen'] },
+    voraussetzungen: [nichtIm('winter')],
     wahl: [
       {
         text: 'Am Wasser verweilen',
@@ -859,6 +870,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     id: 'nebelinseln-moewen', ziel: 'nebelinseln', titel: 'Der Möwenfelsen',
     text: 'Auf einem Felsen brüten tausend Möwen. Als {name} landet, steigen sie kreischend auf.',
     passtZu: { eigenheiten: ['beschuetzer', 'fuersorglich', 'gesellig'] },
+    voraussetzungen: [nichtIm('herbst'), nichtIm('winter')], // Brutzeit
     wahl: [
       {
         text: 'Still abwarten',
@@ -892,8 +904,9 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'nebelinseln-heide', ziel: 'nebelinseln', titel: 'Die Inselheide',
     text: 'Hinter den Klippen öffnet sich ein sanfter Hügel voller violetter Heide. Der Nebel hängt tief über dem Meer, doch hier oben wärmt blasse Sonne das Gras.',
-    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Hinter den Klippen öffnet sich ein sanfter Hügel voller Heide, überzuckert vom Schnee. Der Nebel hängt tief über dem Meer, doch hier oben scheint eine blasse Sonne.' }],
+    textJe: [{ wenn: [IM_WINTER], text: 'Hinter den Klippen öffnet sich ein sanfter Hügel voller Heide, überzuckert vom Schnee. Der Nebel hängt tief über dem Meer, doch hier oben scheint eine blasse Sonne.' }],
     passtZu: { wesen: ['gelassen', 'vorsichtig'], eigenheiten: ['sternengucker'] },
+    voraussetzungen: [nichtIm('fruehling')], // die Heide blüht ab dem Sommer
     wahl: [
       {
         text: 'Durch die Heide streifen',
@@ -975,8 +988,8 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'bruch-geruecht', ziel: 'wald', titel: 'Die Pilzsammlerin am Bruch',
     text: 'Am Rand des nebligen Erlenbruchs füllt eine ältere Frau ihren Weidenkorb mit Pfifferlingen. Weiter hinein ins Moor setzt sie keinen Fuß.',
-    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Am Rand des verschneiten Erlenbruchs sammelt eine ältere Frau Winterpilze in ihren Weidenkorb. Weiter hinein ins Moor setzt sie keinen Fuß.' }],
     passtZu: { wesen: ['vorsichtig', 'gelassen'] },
+    voraussetzungen: [nurIm('herbst')],
     wahl: [
       {
         text: 'Nach dem Moor fragen',
@@ -1105,6 +1118,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     id: 'lichterfest-geruecht', ziel: 'bergsee', titel: 'Spiegelglattes Wasser',
     text: 'Am Kieselstrand liegen flache Steine auf einem Treibholzstamm. Ein Hirtenmädchen zählt die Ringe auf dem spiegelglatten See und lächelt {name|deinen Drachen} an.',
     passtZu: { wesen: ['gelassen', 'neugierig'] },
+    voraussetzungen: [nichtIm('winter')], // das Mädchen erzählt vom kommenden Winter
     wahl: [
       {
         text: 'Steine hüpfen lassen',
@@ -1126,6 +1140,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     id: 'schlitten-geruecht', ziel: 'wald', titel: 'Schlitten am Waldrand',
     text: 'Am Birkenzaun oberhalb der Dorfwiese lehnen zwei alte Hörnerschlitten. Zwei Kinder aus Birkenried mustern {name|deinen Drachen} mit großen, begeisterten Augen.',
     passtZu: { wesen: ['ehrgeizig', 'ungestuem'] },
+    voraussetzungen: [nichtIm('winter')], // die Kinder warten auf den Schnee
     wahl: [
       {
         text: 'Die Kinder begrüßen',

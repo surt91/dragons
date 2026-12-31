@@ -13,7 +13,7 @@ import type { RivaleId } from './daten/wettbewerb.ts';
 import { mitLebensbuch, wesenZuege } from './drachenleben.ts';
 import { festtagDerWoche } from './festtage.ts';
 import {
-  artBezeichnung, eigeneDrachen, festerZufall, fuelleText, hauptart, istEigen, lebensphase, mitDrache, mitZeitraumEreignis,
+  artBezeichnung, eigeneDrachen, festerZufall, fuelleText, hauptart, istEigen, kalender, lebensphase, mitDrache, mitZeitraumEreignis,
 } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
 import { rivalenGestuet, zuechter, zuechterName } from './rivalen.ts';
@@ -231,7 +231,14 @@ export function besuchImWochenwechsel(stand: Spielstand): Spielstand {
   const z = festerZufall(stand.zufall.seed, `besuch:W${stand.woche}`);
   if (!z.chance(BESUCH_REGELN.chanceJeWoche)) return stand;
 
+  // Die ganze Frist zählt: Wer im Spätherbst schreibt, kommt vielleicht erst im Winter
+  const zeiten = [stand.woche, besuchBis(stand)].map((w) => kalender(w).jahreszeit);
+  const kommt = (gast: BesuchsGast): boolean => {
+    const { nichtIm }: BesuchsGastDef = BESUCH_GAESTE[gast];
+    return !zeiten.some((z) => nichtIm?.includes(z));
+  };
   const alle = BESUCH_GAESTE_IDS
+    .filter(kommt)
     .map((gast) => ({ gast, gewicht: gewicht(stand, gast), wuensche: erfuellbareWuensche(stand, gast) }))
     .filter((x) => x.gewicht > 0 && x.wuensche.length > 0);
   const andere = alle.filter((x) => x.gast !== letzter?.gast);

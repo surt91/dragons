@@ -6,7 +6,7 @@ import {
   festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, neuesSpiel, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
   pruefeBehalten, pruefeBesondererTag, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
-  setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, WILDFANGREISE, type Drache, type ExpeditionDef, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
+  setzeGenotyp, startaussicht, trageInZuchtbuchEin, waehleImAusflug, EXPEDITIONEN, EXPEDITION_IDS, WILDFANGREISE, type Drache, type ExpeditionDef, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
   beauftrageUmdekorieren, erstatteUmdekorieren, liefereEntwuerfe, meldePortraet,
   brecheAuf, einladungsDisziplin, FESTTAGE, RIVALEN_BRIEFE, RIVALEN_VORSTELLUNG, AUFTRAGGEBER, DECK_ANFRAGER, beiGestuet, ART_GENITIV,
 } from '../../src/index.ts';
@@ -386,6 +386,13 @@ function seltene(): { briefe: Brief[]; namen: Set<string> } {
     merke(liefereEntwuerfe(bestellt, true));
     merke(erstatteUmdekorieren(bestellt, true));
     merke(meldePortraet(bestellt, eigeneDrachen(bestellt)[0]!.id));
+  }
+  // Abenteuerbrief: Postmeister Fritz dankt nach der letzten Station der Drachenpost.
+  {
+    const s = neuesSpiel(5);
+    const drachenId = eigeneDrachen(s)[0]!.id;
+    const inDerPoststube = { ...s, zuwendung: { ...s.zuwendung, ausflug: { drachenId, ziel: 'wald' as const, szene: 'post-poststube', woche: s.woche } } };
+    merke(waehleImAusflug(inDerPoststube, 0).stand);
   }
   // Einladung an den Hof (ADR 0047).
   merke(beendeWoche(ehrengastKandidat().s).stand);

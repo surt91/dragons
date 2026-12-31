@@ -6,13 +6,6 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
-  "ausfluege/bergsee-bad-winter": {
-    "datei": "ausfluege/bergsee-bad-winter.webp",
-    "art": "hintergrund",
-    "breite": 1500,
-    "hoehe": 1000,
-    "vorladen": "bedarf"
-  },
   "ausfluege/bergsee-einsiedelei": {
     "datei": "ausfluege/bergsee-einsiedelei.webp",
     "art": "hintergrund",
@@ -50,13 +43,6 @@
   },
   "ausfluege/bruch-geruecht": {
     "datei": "ausfluege/bruch-geruecht.webp",
-    "art": "hintergrund",
-    "breite": 1500,
-    "hoehe": 1000,
-    "vorladen": "bedarf"
-  },
-  "ausfluege/bruch-geruecht-winter": {
-    "datei": "ausfluege/bruch-geruecht-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,

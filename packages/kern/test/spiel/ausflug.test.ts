@@ -6,7 +6,7 @@ import {
 } from '../../src/index.ts';
 import { szeneMoeglich, vermerkeSzene, voraussetzungErfuellt, waehleSzene } from '../../src/spiel/ausflug.ts';
 import type { GeruechtId } from '../../src/spiel/daten/abenteuer.ts';
-import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
+import type { AusflugSzeneDef, AusflugVoraussetzung } from '../../src/spiel/daten/ausfluege.ts';
 import { fuelleText, zufallsstrom } from '../../src/spiel/grundlagen.ts';
 import { aendereDrache, mitVorhaben, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
@@ -172,9 +172,46 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
     return { ...AUSFLUG_SZENEN[0]!, id, ...aenderung };
   }
 
+  const istJahreszeit = (v: AusflugVoraussetzung): boolean => v.art === 'jahreszeit' || (v.art === 'nicht' && v.voraussetzung.art === 'jahreszeit');
+
+  /** Je Jahreszeit eine Woche mitten darin. */
+  const WOCHEN = { fruehling: 2, sommer: 8, herbst: 14, winter: 20 } as const;
+  type Zeit = keyof typeof WOCHEN;
+  const ZEITEN = Object.keys(WOCHEN) as Zeit[];
+  /** Kommt die Szene in dieser Jahreszeit vor (nur ihre Jahreszeiten geprüft, nicht Kette und Ausrüstung)? */
+  const kommtIm = (sz: AusflugSzeneDef, zeit: Zeit): boolean => (sz.voraussetzungen ?? []).filter(istJahreszeit)
+    .every((v) => voraussetzungErfuellt(v, LEER, { woche: WOCHEN[zeit], bannstueckeGeloest: 0 }));
+
+  it('was an eine Jahreszeit gebunden ist, kommt nur dann vor (Auftraggeber 2026-12-31)', () => {
+    const zeiten = {
+      'bruch-geruecht': ['herbst'], // Pfifferlinge
+      'bruch-rand': ['fruehling', 'sommer', 'herbst'], 'bruch-karren': ['fruehling', 'sommer', 'herbst'],
+      'bergsee-bad': ['fruehling', 'sommer', 'herbst'], 'kueste-wellen': ['fruehling', 'sommer', 'herbst'], 'kueste-duenen': ['fruehling', 'sommer', 'herbst'],
+      'wolkenkamm-gletscherbach': ['fruehling', 'sommer', 'herbst'], 'handschuh-bode': ['fruehling', 'sommer', 'herbst'],
+      'nebelinseln-moewen': ['fruehling', 'sommer'], 'brunnen-stimmen': ['fruehling', 'sommer'], // Brutzeit
+      'nebelinseln-heide': ['sommer', 'herbst', 'winter'], 'leuchten-feuer': ['sommer', 'herbst'],
+      'lichterfest-geruecht': ['fruehling', 'sommer', 'herbst'], 'schlitten-geruecht': ['fruehling', 'sommer', 'herbst'],
+      'lichterfest-eis': ['winter'], 'schlitten-hang': ['winter'],
+    } as const satisfies Readonly<Record<string, readonly Zeit[]>>;
+    for (const [id, soll] of Object.entries(zeiten)) {
+      const sz = AUSFLUG_SZENEN.find((x) => x.id === id)!;
+      expect(ZEITEN.filter((z) => kommtIm(sz, z)), id).toEqual(soll);
+    }
+  });
+
+  it('jedes Ziel hat in jeder Jahreszeit mindestens zwei freie Szenen ohne Gerücht', () => {
+    for (const ziel of Object.values(AUSFLUGSZIELE).filter((z) => !z.amHof).map((z) => z.id)) {
+      for (const zeit of ZEITEN) {
+        const frei = AUSFLUG_SZENEN.filter((x) => x.ziel === ziel && !x.vorrang && !x.nurUeberSpur && kommtIm(x, zeit)
+          && (x.voraussetzungen ?? []).every(istJahreszeit) && !x.wahl.some((w) => w.ergebnis.geruecht));
+        expect(frei.length, `${ziel} im ${zeit}`).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
   it('was Sonne und Regen beschreibt, hat im Winter einen eigenen Text', () => {
     const lage = (w: number) => ({ woche: w, bannstueckeGeloest: 0 });
-    for (const id of ['bergsee-bad', 'ruinen-gewitter', 'ruinen-warme-steine']) {
+    for (const id of ['ruinen-gewitter', 'ruinen-warme-steine']) {
       const sz = AUSFLUG_SZENEN.find((x) => x.id === id)!;
       expect(szenenText(sz, LEER, lage(19)), id).toMatch(/Schnee|verschneit|Winter/);
       expect(szenenText(sz, LEER, lage(1)), id).toBe(sz.text);
@@ -183,10 +220,10 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
 
   it('die alltäglichen Szenen haben keine Voraussetzungen und schließen nichts ab; jedes Ziel hat immer eine Szene', () => {
     for (const sz of ALLTAGSSZENEN) {
-      // Alltagsszenen hängen nie an Ketten, Gegenständen oder Jahreszeiten (höchstens `mindestPhase`, R5, oder `gegendBekannt`).
-      expect((sz.voraussetzungen ?? []).every((v) => v.art === 'mindestPhase' || v.art === 'gegendBekannt')).toBe(true);
+      // Alltagsszenen hängen nie an Ketten oder Gegenständen (höchstens an `mindestPhase`, R5, `gegendBekannt` oder der Jahreszeit).
+      expect((sz.voraussetzungen ?? []).every((v) => v.art === 'mindestPhase' || v.art === 'gegendBekannt' || istJahreszeit(v))).toBe(true);
       for (const w of sz.wahl) {
-        expect(w.voraussetzungen).toBeUndefined();
+        expect((w.voraussetzungen ?? []).every(istJahreszeit)).toBe(true);
         expect(w.ergebnis.schliesstAb).toBeUndefined();
       }
       expect(szeneMoeglich(sz, LEER)).toBe(true);

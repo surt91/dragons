@@ -930,7 +930,7 @@ describe('Alltägliche Szenen bleiben, wie sie waren', () => {
     const zweimal = waehleImAusflug(inSzene(naechsteSaison(einmal.stand), a, 'kueste-fischer'), 1);
     expect(zweimal.ergebnis.wirkungen.filter(geruechtZeile)).toHaveLength(0);
     expect(zweimal.stand.ausfluege.geruechte).toEqual(['wrack']);
-    expect(ALLTAGSSZENEN.every((x) => (x.voraussetzungen ?? []).every((v) => v.art === 'mindestPhase' || v.art === 'gegendBekannt'))).toBe(true);
+    expect(ALLTAGSSZENEN.every((x) => (x.voraussetzungen ?? []).every((v) => v.art === 'mindestPhase' || v.art === 'gegendBekannt' || v.art === 'jahreszeit' || (v.art === 'nicht' && v.voraussetzung.art === 'jahreszeit')))).toBe(true);
     expect(laufenderAusflug(zweimal.stand)).toBeNull();
   });
 

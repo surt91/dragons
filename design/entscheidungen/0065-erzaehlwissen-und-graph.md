@@ -1,6 +1,6 @@
 # 0065 – Was der Spieler schon weiß: Erzählwissen und Graph der Abenteuer
 
-- Status: angenommen (Auftraggeber 2026-12-28; die Texte sind noch abzunehmen)
+- Status: angenommen (Auftraggeber 2026-12-28; Texte und Aufnahmen der Wege zu Odila am 2026-12-31 abgenommen)
 - Datum: 2026-12-28
 - Betrifft: [Grauschwinge-Questlinie](../systeme/grauschwinge-questlinie.md), [Abenteuer](../systeme/abenteuer.md), ergänzt [ADR 0032](0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md)
 

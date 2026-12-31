@@ -44,7 +44,7 @@ Dazu Dauer (vier bis fünf Wochen), Pause (acht Wochen), nötiger Trainingsstand
 - Neue optionale Felder: `ErlebteExpedition.zuletzt` (Woche der letzten Rückkehr; fehlt = keine Pause) und `Drache.hoechsterloes` (fehlt = keine Grenze). Ältere Stände laden weiter, die Version bleibt gleich.
 - Die einmaligen Expeditionen ändern sich nicht. Der Wildfang der „wilden Weiden“ hat keine Verkaufsgrenze.
 - Nachwuchs eines Wildfangs ist gewöhnliche Zucht und verkauft sich normal; ebenso bleiben Deckgebühren und Preisgelder dem Gestüt.
-- Eigene Regionsbilder fehlen, siehe [offene Bilder](../grafik/bilder-offen.md).
+- Regionsbilder: siehe Nachtrag; noch fehlende Fassungen stehen in [offene Bilder](../grafik/bilder-offen.md).
 
 ## Nachtrag 2026-12-31: Texte und Bilder je Jahreszeit
 

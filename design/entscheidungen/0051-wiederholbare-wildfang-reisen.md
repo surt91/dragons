@@ -45,3 +45,10 @@ Dazu Dauer (vier bis fünf Wochen), Pause (acht Wochen), nötiger Trainingsstand
 - Die einmaligen Expeditionen ändern sich nicht. Der Wildfang der „wilden Weiden“ hat keine Verkaufsgrenze.
 - Nachwuchs eines Wildfangs ist gewöhnliche Zucht und verkauft sich normal; ebenso bleiben Deckgebühren und Preisgelder dem Gestüt.
 - Eigene Regionsbilder fehlen, siehe [offene Bilder](../grafik/bilder-offen.md).
+
+## Nachtrag 2026-12-31: Texte und Bilder je Jahreszeit
+
+Vorgabe des Auftraggebers: Für die Reisen gilt dieselbe Regel wie für die Abenteuer ([ADR 0032](0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), Nachtrag vom selben Tag). Weil der Spieler sie selbst startet, gibt es statt einer Sperre Fassungen.
+
+- **Texte:** `ExpeditionDef.jeJahreszeit` ersetzt einzelne Texte (Beschreibung, Brief von unterwegs, Rückkehr) dort, wo der Grundtext nicht passt; auch bei den „wilden Weiden“. Es gilt die Woche, in der der Text erscheint, nicht die des Aufbruchs. Ein Test prüft jeden Text gegen jede Jahreszeit.
+- **Bilder:** je Region alle vier Jahreszeiten ([offene Bilder](../grafik/bilder-offen.md)).

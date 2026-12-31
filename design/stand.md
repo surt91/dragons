@@ -11,15 +11,15 @@ Stand: 2026-12-31. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: G8 Spieltest Spätspiel) aufnehmen und umsetzen.
-2. **Offene Bilder** (Pflicht vor 1.0): [Konzepte und Prompts](grafik/bilder-offen.md) für Wildfang-Regionen und Szenarien; erzeugen, einbauen.
-3. **Zweig `texte-jahreszeiten`:** Aufnahmen fehlen ([Beobachtungen](beobachtungen/raeume-und-bilder.md)); braucht den Rechenserver.
-4. **Abschluss:** Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
+2. **Offene Bilder** (Pflicht vor 1.0): [Konzepte und Prompts](grafik/bilder-offen.md) für Wildfang-Regionen (je vier Jahreszeiten) und Szenarien; erzeugen, einbauen.
+3. **Abschluss:** Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
 
 ## Liegt beim Auftraggeber
 
 - **Gerätetest im Querformat:** Räume, Rennen (volles Feld, auch Firefox), Zielschießen und Echtzeit-Kampf auf einem echten Tablet ([Beobachtungen](beobachtungen/oberflaeche-und-texte.md#tablet)), Steuerknüppel beim Zielschießen, Spielen ohne Netz und Speichern beim Wegwischen ([Technik](beobachtungen/technik-und-pflege.md)) auf dem [Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone) ([0069](entscheidungen/0069-spielen-ohne-netz.md)).
 - **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (Block G).
 - **Schau ansehen** (2026-12-29): Drachen laufen in fester Ebene.
+- **Texte zu den Jahreszeiten abnehmen und anhören** (2026-12-31): neue Szene `wald-bach`, Winterfassungen, Reisen ([ADR 0051](entscheidungen/0051-wiederholbare-wildfang-reisen.md)).
 - **Neue Sprüche anhören** (2026-12-28): je Figur der vierte und fünfte Satz in [`sprueche.ts`](../packages/app/src/lib/sprueche.ts); bisher nur gemessen, nicht gehört.
 - **Zwei Wege zu Odila** (2026-12-28, [ADR 0065](entscheidungen/0065-erzaehlwissen-und-graph.md)): Texte und Aufnahmen der neuen Szenen abnehmen, dazu die Grenze „frühere Jahreszeit“ ([ADR 0032](entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), letzter Nachtrag).
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).

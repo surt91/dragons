@@ -8,15 +8,17 @@ Bilder, die gebraucht werden, aber noch nicht fertig sind, meist weil das enge K
 
 **Szenenbilder ausliefern** (nach dem Ansehen; der Ordner darf nur Szenenbilder enthalten, das Werkzeug liefert alles darin als Ausflugsbild aus): `python3 werkzeuge/raeume/szenen_nachliefern.py --neu input/offen`, dann `python3 packages/app/werkzeuge/raumbilder.py`. Für neue Schlüssel einen Eintrag in `SZENENBILD_LAGE` setzen, außer bei Winterfassungen: Sie erben die Lage des Grundbilds und erscheinen im Winter von selbst.
 
-**Aufbau eines Eintrags** (das Werkzeug liest ihn): Überschrift dritter Stufe, die drei Zeilen, dann der Prompt als Codeblock. Stehen mehrere Schlüssel in einem Eintrag, gilt der Prompt für jeden; `{grund}` ist der Schlüssel ohne `-winter`.
+**Aufbau eines Eintrags** (das Werkzeug liest ihn): Überschrift dritter Stufe, die drei Zeilen, dann der Prompt als Codeblock. Stehen mehrere Schlüssel in einem Eintrag, gilt der Prompt für jeden; `{grund}` ist der Schlüssel ohne `-fruehling`, `-herbst` oder `-winter`.
 
 ## Regionen der Wildfang-Reisen (ADR 0051)
 
 **Konzept.** Das Planungsfenster der Expeditionen zeigt bisher nur Merle. Je Region ein Szenenbild, das neben ihrem Porträt steht: der Ort aus der Beschreibung (`daten/expeditionen.ts`), die wilden Tiere klein in der Mitte, dazu eine Beobachtung aus Merles Briefen. Kein Mensch, kein eigener Drache. Jede Region hat ihre eigene Lichtstimmung (Dämmerung, Glut, Seenebel, trübes Moor, Morgenrot), damit man sie auf einen Blick unterscheidet. „Die wilden Weiden“ teilen sich das Bild mit den „fernen Weiden“.
 
-**Vor dem Einbau zu klären:** Platz im Fenster (`ExpeditionFenster.svelte`) und Winter. Bisher ist keiner der Prompts erprobt (Kontingent erschöpft am 2026-12-31); mit einem Bild je Gruppe anfangen. Die Reisen gehen das ganze Jahr; entweder kommen danach Winterfassungen wie bei den Ausflügen, oder Funkenlichtung („zwischen Blüten“) und Weiden ruhen im Winter.
+**Jahreszeiten** (Auftraggeber, 2026-12-31): Der Spieler startet die Reise selbst und zu jeder Zeit, deshalb bekommt jede Region alle vier Jahreszeiten. Das Grundbild (`region-<name>`) ist der Sommer; `-fruehling`, `-herbst` und `-winter` zeichnen genau dieses Bild um, mit gleichem Ausschnitt und denselben Tieren. Die Texte haben ihre Fassungen schon (`jeJahreszeit` in `daten/expeditionen.ts`).
 
-**Erzeugen** (nicht nach `input/offen/`, sonst werden sie als Ausflugsbilder ausgeliefert): zuerst `node werkzeuge/drachen_referenzen.mjs` (zeichnet die Tiere als Referenz), dann `python3 werkzeuge/nano_banana.py design/grafik/bilder-offen.md --aus input/regionen --nur region-funkenlichtung,region-glutkluefte,region-ferne-weiden,region-steinmoor,region-wolkenterrassen`. Beim Ansehen Beine und Flügel zählen.
+**Vor dem Einbau zu klären:** Platz im Fenster (`ExpeditionFenster.svelte`). Bisher ist keiner der Prompts erprobt (Kontingent erschöpft am 2026-12-31); mit einem Bild anfangen.
+
+**Erzeugen** (nicht nach `input/offen/`, sonst werden sie als Ausflugsbilder ausgeliefert): zuerst `node werkzeuge/drachen_referenzen.mjs` (zeichnet die Tiere als Referenz), dann `python3 werkzeuge/nano_banana.py design/grafik/bilder-offen.md --aus input/regionen --nur region-funkenlichtung,region-glutkluefte,region-ferne-weiden,region-steinmoor,region-wolkenterrassen`. Beim Ansehen Beine und Flügel zählen. Erst wenn die fünf Grundbilder gut sind, die Jahreszeiten holen (sie nehmen `input/regionen/{grund}.jpg` als Referenz): derselbe Befehl mit den Schlüsseln der gewünschten Fassungen, jedes Bild neben sein Grundbild legen.
 
 ### Funkenlichtung
 
@@ -25,7 +27,7 @@ Bilder, die gebraucht werden, aber noch nicht fertig sind, meist weil das enge K
 - Referenzen: packages/app/src/raeume/bilder/ausfluege/wald-vogelsang.webp, input/referenzen/funkendrache.png
 
 ```text
-Hand-drawn European picture-book illustration in exactly the style of the FIRST attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame, no people. The dragons are of the kind shown in the LAST attached picture: copy its body plan, head shape, wings, tail and colouring, but draw them in ink and watercolour like the landscape and in new natural poses. The first picture gives style and kind of place only; do not copy its objects. A hidden clearing deep in an old beech forest at dusk. Tall trunks frame it like a gate; the clearing is full of pale flowering shrubs and high grass, violet-blue shadow between the trees, a last warm band of light in the sky. Three small golden-green dragons with pearly lilac wings: two sleep curled up between the blossoms, one lifts its head and looks towards the viewer. A few tiny warm sparks of light hang in the twigs above them. The animals are wild and keep their distance: small in the middle distance, each no taller than a sixth of the picture, no collars, no harness. Every animal has the correct number of legs and wings. Four legs and two wings each.
+Hand-drawn European picture-book illustration in exactly the style of the FIRST attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame, no people. The dragons are of the kind shown in the LAST attached picture: copy its body plan, head shape, wings, tail and colouring, but draw them in ink and watercolour like the landscape and in new natural poses. The first picture gives style and kind of place only; do not copy its objects. A hidden clearing deep in an old beech forest at dusk. Tall trunks frame it like a gate; the clearing is full of pale summer flowers, flowering shrubs and high grass, violet-blue shadow between the trees, a last warm band of light in the sky. Three small golden-green dragons with pearly lilac wings: two sleep curled up between the blossoms, one lifts its head and looks towards the viewer. A few tiny warm sparks of light hang in the twigs above them. The animals are wild and keep their distance: small in the middle distance, each no taller than a sixth of the picture, no collars, no harness. Every animal has the correct number of legs and wings. Four legs and two wings each.
 ```
 
 ### Glutklüfte
@@ -66,6 +68,156 @@ Hand-drawn European picture-book illustration in exactly the style of the FIRST 
 
 ```text
 Hand-drawn European picture-book illustration in exactly the style of the FIRST attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame, no people. The dragons are of the kind shown in the LAST attached picture: copy its body plan, head shape, wings, tail and colouring, but draw them in ink and watercolour like the landscape and in new natural poses. The first picture gives style and kind of place only; do not copy its objects. High above a mountain ridge, layers of mist lie like broad floating steps one above the other, lit pink and gold from the side by the early morning sun; only a few rocky peaks stand out below. Three very long pale-blue sky dragons with a white mane along the back, thin antlers and tufted tail: one rests coiled on a step of mist, two glide in wide curves between the steps like ribbons. The animals are wild and keep their distance: small in the middle distance, each no taller than a sixth of the picture, no collars, no harness. Every animal has the correct number of legs and wings. Each has a very long slender body, four thin legs and NO wings.
+```
+
+### Funkenlichtung im Frühling
+
+- Schlüssel: region-funkenlichtung-fruehling
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Early spring dusk: thin fresh light-green leaves just opening on the beeches, white wood anemones covering the ground, a wild cherry in white blossom at the edge of the clearing. The dragons sleep between the blossoms. No text, no frame, no people.
+```
+
+### Funkenlichtung im Herbst
+
+- Schlüssel: region-funkenlichtung-herbst
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Autumn dusk: the beeches in copper, gold and rust, the shrubs without flowers, a thick bed of coloured fallen leaves in which the dragons sleep half hidden. No flowers. No text, no frame, no people.
+```
+
+### Funkenlichtung im Winter
+
+- Schlüssel: region-funkenlichtung-winter
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Winter dusk: deep fresh snow on the clearing, all beeches and shrubs completely bare with fine twigs, blue shadows. The two sleeping dragons lie close together in a hollow in the snow, the sparks of light hang between bare twigs. No leaves, no flowers, no ferns, no green grass. No text, no frame, no people.
+```
+
+### Glutklüfte im Frühling
+
+- Schlüssel: region-glutkluefte-fruehling
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Spring: fresh green tufts and small yellow flowers in the cracks at the cool outer edge of the rocks, light green hills behind the wall, soft rain-washed evening sky. No text, no frame, no people.
+```
+
+### Glutklüfte im Herbst
+
+- Schlüssel: region-glutkluefte-herbst
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Autumn: dry russet grass and red creeper on the castle wall, a few brown leaves blown into the clefts, low golden evening light, thicker white steam in the cool air. No text, no frame, no people.
+```
+
+### Glutklüfte im Winter
+
+- Schlüssel: region-glutkluefte-winter
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Winter: the castle wall, the hills and the outer rocks lie under snow, but in the clefts and around the dragons the warm stone is bare and dry; at the border the snow melts into dark wet edges. Thick white steam in the cold air. No green plants. No text, no frame, no people.
+```
+
+### Ferne Weiden im Frühling
+
+- Schlüssel: region-ferne-weiden-fruehling
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Spring: very fresh bright green grass with many small pink thrift flowers along the cliff edge, clear cool light, thin mist. No text, no frame, no people.
+```
+
+### Ferne Weiden im Herbst
+
+- Schlüssel: region-ferne-weiden-herbst
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Autumn: straw-yellow and rust-brown grass bent by the wind, heavy grey clouds with a gap of pale light, darker sea with white crests. No text, no frame, no people.
+```
+
+### Ferne Weiden im Winter
+
+- Schlüssel: region-ferne-weiden-winter
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Winter: a thin blanket of snow on the island tops, single tufts of dry grass sticking out, frost on the cliffs, dark steel-blue sea without ice, white misty air. The two grazing wyverns scrape in the snow for food. No green grass, no flowers. No text, no frame, no people.
+```
+
+### Steinmoor im Frühling
+
+- Schlüssel: region-steinmoor-fruehling
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Spring: brown moor with fresh green sedge shoots, yellow marsh marigolds at the pools, high water, last snow only on the far mountains. No text, no frame, no people.
+```
+
+### Steinmoor im Herbst
+
+- Schlüssel: region-steinmoor-herbst
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Autumn: sedge and moor grass in orange, rust and ochre, no cotton grass, low fog over the pools, muted grey light. No text, no frame, no people.
+```
+
+### Steinmoor im Winter
+
+- Schlüssel: region-steinmoor-winter
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Winter: the moor is frozen, the pools covered with grey-blue ice with fine cracks, snow on the stone slabs, tussocks and mountains, frosted dry sedge. Where the dragons break through and along the ridges the dark earth is freshly thrown up on the snow. No green plants. No text, no frame, no people.
+```
+
+### Wolkenterrassen im Frühling
+
+- Schlüssel: region-wolkenterrassen-fruehling
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Spring: the rocky peaks half covered with melting snow, small green alpine cushions with tiny flowers on the nearest rock, very clear fresh morning light. No text, no frame, no people.
+```
+
+### Wolkenterrassen im Herbst
+
+- Schlüssel: region-wolkenterrassen-herbst
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Autumn: the mist denser and higher, the nearest rock with rust-red alpine grass, warm copper and violet morning light, first dusting of snow on the farthest peaks only. No text, no frame, no people.
+```
+
+### Wolkenterrassen im Winter
+
+- Schlüssel: region-wolkenterrassen-winter
+- Format: 3:2 landscape
+- Referenzen: input/regionen/{grund}.jpg
+
+```text
+Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Winter: all peaks and the nearest rock under deep snow with blue shadows, pale icy sky, the mist steps white and pale blue with only a thin line of cold pink light. No plants. No text, no frame, no people.
 ```
 
 ## Szenarien (ADR 0056)

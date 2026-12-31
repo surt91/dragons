@@ -44,7 +44,7 @@ def lies_serie(pfad: Path) -> list[dict]:
         if prompt is None or len(feld) != 3:
             raise SystemExit(f'Eintrag unvollständig: {eintrag.splitlines()[0]}')
         for kennung in feld['Schlüssel'].split(', '):
-            refs = [str(WURZEL / x.replace('{grund}', kennung.removesuffix('-winter'))) for x in feld['Referenzen'].split(', ')]
+            refs = [str(WURZEL / x.replace('{grund}', re.sub(r'-(fruehling|herbst|winter)$', '', kennung))) for x in feld['Referenzen'].split(', ')]
             serie.append({'id': kennung, 'prompt': prompt[1], 'format': feld['Format'], 'ref': refs})
     return serie
 

@@ -11,7 +11,7 @@ Regeln: [`AGENTS.md`](AGENTS.md). Jeder Unterordner hat eine eigene README mit s
 
 ## Serien über Nano Banana (`nano_banana.py`)
 
-`python3 werkzeuge/nano_banana.py design/grafik/bilder-offen.md --aus input/offen` arbeitet die Liste [Offene Bilder](../design/grafik/bilder-offen.md) über `agy -p` ab. Regeln, Kontingent und Prüfung: Skill `bilder-erzeugen`.
+`python3 werkzeuge/nano_banana.py design/grafik/bilder-offen.md --aus input/offen` arbeitet die Liste [Offene Bilder](../design/grafik/bilder-offen.md) über `agy -p` ab. Regeln, Kontingent und Prüfung: Skill `bilder-erzeugen`. Drachen in der Zeichnung des Spiels als Referenz für Prompts: `node werkzeuge/drachen_referenzen.mjs` (schreibt nach `input/referenzen/`).
 
 ## Siegel der Rivalen (`siegel/`)
 

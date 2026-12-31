@@ -207,7 +207,7 @@ describe('Textregeln (ADR 0016)', () => {
       ...Object.values(TECHNIKEN).flatMap((t) => [t.beschreibung, t.anwendungText, ...(t.wirkung.art === 'handhabung' ? [t.wirkung.text] : [])]),
       ...Object.values(BINDUNGSMOMENT_MOEGLICHKEIT),
       ...Object.values(GEGENSTAENDE).map((g) => g.beschreibung),
-      ...Object.values(EXPEDITIONEN).map((x) => x.beschreibung),
+      ...Object.values(EXPEDITIONEN).flatMap((x: ExpeditionDef) => [x.beschreibung, ...Object.values(x.jeJahreszeit ?? {}).flatMap((f) => f.beschreibung ?? [])]),
     ];
     expect(texte.length).toBeGreaterThan(50);
     for (const t of texte) {

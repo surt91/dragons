@@ -56,7 +56,7 @@ export const erstarrterHandschuh = {
           },
           {
             text: 'Kurz am Ufer rasten',
-            ergebnis: { text: 'Ihr setzt euch ans Ufer, bis deine Finger wieder warm sind. {name} schaut lange über den See.', bindung: 0.5, stimmung: 1 },
+            ergebnis: { text: 'Ihr setzt euch ans Ufer und rückt dicht zusammen, bis deine Finger wieder warm sind. {name} schaut lange über den See.', bindung: 0.5, stimmung: 1 },
           },
         ],
       },

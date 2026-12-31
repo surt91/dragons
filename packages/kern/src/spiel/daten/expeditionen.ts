@@ -10,7 +10,7 @@
  * Auftraggeber am 2026-12-26 abgenommen.
  */
 import type { HortstueckId } from './hortstuecke.ts';
-import type { ExpeditionsGuete, Lebensphase, Leistungsattribut } from '../typen.ts';
+import type { ExpeditionsGuete, Jahreszeit, Lebensphase, Leistungsattribut } from '../typen.ts';
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { AusflugVoraussetzung, AusflugszielId, WesenZug } from './ausfluege.ts';
 import type { SpielArt } from './arten.ts';
@@ -45,6 +45,15 @@ export interface ExpeditionZugabeDef {
   readonly gluecksbringer?: GlueckId;
 }
 
+/** Die erzählenden Texte einer Expedition, die je Jahreszeit anders lauten können. */
+export interface ExpeditionFassung {
+  readonly beschreibung: string;
+  readonly unterwegs: string;
+  /** Statt `erfolg.text`. */
+  readonly erfolg: string;
+  readonly misserfolg: string;
+}
+
 export interface ExpeditionDef {
   readonly name: string;
   /** Seite im Abenteuerbuch und Ort auf der Karte im Kontor: das Ausflugsziel, hinter dem die Expedition beginnt. */
@@ -73,6 +82,11 @@ export interface ExpeditionDef {
   readonly glanz: ExpeditionZugabeDef;
   /** Brief bei Misserfolg: Der Drache kehrt erschöpft um; man kann es später wieder versuchen. */
   readonly misserfolg: string;
+  /**
+   * Eigene Fassungen, wo ein Text zu einer Jahreszeit nicht passt (`expeditionsTexte`). Der Spieler startet die Reise
+   * selbst und zu jeder Zeit; eine Sperre wie bei den Ausflügen gibt es deshalb nicht (Auftraggeber, 2026-12-31).
+   */
+  readonly jeJahreszeit?: Readonly<Partial<Record<Jahreszeit, Partial<ExpeditionFassung>>>>;
   /**
    * Wildfang-Reise (ADR 0051): geht immer wieder, auch nachdem sie gelungen ist. Dafür gelten die Regeln in
    * `WILDFANGREISE` (bekannt nach, Pause, Training, keine Hilfe durch frühere Versuche). Fehlt = einmalig.
@@ -177,6 +191,12 @@ export const EXPEDITIONEN = {
     },
     glanz: { text: 'Am Abend tanzten die Wyvern im Wind. {name} hat eine Feder ihres Kamms gefunden.', fundstueck: 'wyvernfeder' },
     misserfolg: 'Die Herde hat uns früh gewittert und wich aufs offene Meer aus. {name} ist müde vom weiten Flug, doch die Inseln laufen uns nicht davon.',
+    jeJahreszeit: {
+      winter: {
+        beschreibung: 'Verschneite Inseln hinter dem Nebel, auf denen wilde Wyvern mit ihren Jungen überwintern.',
+        unterwegs: 'Auf den verschneiten Weiden scharren wilde Wyvern nach Futter. {name} legt sich ruhig in den Schnee, und ein Junges kommt neugierig näher. Ich glaube, es folgt uns bald.',
+      },
+    },
   },
   // Wildfang-Reisen (ADR 0051): je Art eine Region, wiederholbar nach `WILDFANGREISE`. Die Kosten liegen über dem
   // höchsten Goldlohn eines Lieferauftrags (Test), damit ein Wildfang auch dort keinen Gewinn bringt.
@@ -192,6 +212,14 @@ export const EXPEDITIONEN = {
     },
     glanz: { text: 'So eine Zeichnung habe ich an der Lichtung noch nie gesehen. Schau ihn dir in Ruhe an.' },
     misserfolg: 'Ein Gewitter hat die Lichtung leer gefegt, und danach blieb jeder Zweig dunkel. {name} hat lange mit mir gewartet. Wir geben dem Wald jetzt Ruhe.',
+    jeJahreszeit: {
+      herbst: { beschreibung: 'Eine Lichtung tief im Wald, wo wilde Funkendrachen im bunten Laub schlafen.' },
+      winter: {
+        beschreibung: 'Eine verschneite Lichtung tief im Wald, wo wilde Funkendrachen dicht aneinander schlafen.',
+        unterwegs: 'Abends glimmt es hier zwischen den kahlen Zweigen, und niemand bleibt lange sitzen. {name} liegt ganz still im Schnee, ich weniger still daneben. Ein Funkendrache hat uns heute zum ersten Mal aus der Nähe angesehen.',
+        misserfolg: 'Ein Schneesturm hat die Lichtung leer gefegt, und danach blieb jeder Zweig dunkel. {name} hat lange mit mir gewartet. Wir geben dem Wald jetzt Ruhe.',
+      },
+    },
   },
   glutkluefte: {
     name: 'Die Glutklüfte', region: 'ruinen', wiederholbar: true,
@@ -205,6 +233,12 @@ export const EXPEDITIONEN = {
     },
     glanz: { text: 'Die Alten der Klüfte sehen anders aus als er. In ihm steckt etwas Seltenes.' },
     misserfolg: 'Die Klüfte rauchten stärker als sonst, und die Herde zog tiefer in den Berg. Dorthin folge ich niemandem. {name} ist rußig und müde, aber heil.',
+    jeJahreszeit: {
+      winter: {
+        beschreibung: 'Warme Felsspalten hinter den Ruinen, in denen wilde Glutdrachen hausen und kein Schnee liegen bleibt.',
+        unterwegs: 'Ringsum liegt Schnee, doch der Fels ist so warm, dass mein Tee nicht kalt wird. {name} hat sich einem alten Glutdrachen gezeigt und ist keinen Schritt gewichen. Seitdem dürfen wir bleiben.',
+      },
+    },
   },
   ferneWeiden: {
     name: 'Die fernen Weiden', region: 'nebelinseln', wiederholbar: true,
@@ -218,6 +252,12 @@ export const EXPEDITIONEN = {
     },
     glanz: { text: 'Auf den nahen Inseln gibt es keinen wie ihn. Er muss von weit draußen stammen.' },
     misserfolg: 'Die Herde war schneller als wir, drei Tage lang. {name} hat alles gegeben und schläft jetzt im Heu. Lass die Tiere erst wieder ruhig werden.',
+    jeJahreszeit: {
+      winter: {
+        beschreibung: 'Die äußersten Inseln im Nebel, wo die großen Herden der Wyvern überwintern.',
+        unterwegs: 'Wir sind weiter draußen als beim ersten Mal, und der Wind ist kalt. Die Herde fliegt sich jeden Morgen warm, eine Runde um die Insel, und {name} fliegt inzwischen mit. Ich zähle vom Ufer aus, in zwei Decken.',
+      },
+    },
   },
   steinmoor: {
     name: 'Das Steinmoor', region: 'bergsee', wiederholbar: true,
@@ -231,6 +271,14 @@ export const EXPEDITIONEN = {
     },
     glanz: { text: 'Sein Rücken ist anders als bei allen, die ich im Moor gesehen habe.' },
     misserfolg: 'Nach dem Regen stand das Moor zu hoch, und die Gänge waren leer. {name} hat mich zweimal aus dem Schlamm gezogen. Wir kommen wieder, wenn es trockener ist.',
+    jeJahreszeit: {
+      winter: {
+        beschreibung: 'Ein gefrorenes Moor hinter dem Bergsee, unter dessen Steinen wilde Lindwürmer graben.',
+        unterwegs: 'Oben ist das Moor gefroren, darunter wird gegraben. Nachts knackt das Eis, dann ziehen sie unter uns vorbei. {name} legt das Ohr auf die Steine und weiß vor mir, wo der nächste auftaucht.',
+        erfolg: 'Ein junger Lindwurm steckte unter einer Steinplatte fest. {name} hat sie angehoben, und er kroch heraus und blieb. Den ganzen Heimweg grub er sich nachts neben uns in den Schnee.',
+        misserfolg: 'Der Frost saß tief, und die Gänge waren leer. {name} hat mich zweimal vom glatten Eis gezogen. Wir kommen wieder, wenn der Boden weicher ist.',
+      },
+    },
   },
   wolkenterrassen: {
     name: 'Die Wolkenterrassen', region: 'wolkenkamm', wiederholbar: true,
@@ -244,8 +292,19 @@ export const EXPEDITIONEN = {
     },
     glanz: { text: 'Die anderen wichen ihm aus, so ungewöhnlich sieht er aus.' },
     misserfolg: 'Der Wind drehte, und über Nacht waren die Terrassen leer. {name} fand keine Spur mehr am Himmel. So hohe Gäste kommen, wann sie wollen.',
+    jeJahreszeit: {
+      winter: {
+        unterwegs: 'Durch das Fernrohr sah ich sie zuerst nur als Streifen im Morgenlicht, blau auf blau über dem Schnee. {name} hält sich in ihrem Wind, ohne sie zu drängen. Hier oben reden wir beide leise.',
+      },
+    },
   },
 } as const satisfies Readonly<Record<string, ExpeditionDef>>;
+
+/** Die Texte einer Expedition in einer Jahreszeit; ohne eigene Fassung gilt der Grundtext. */
+export function expeditionsTexte(def: ExpeditionDef, jahreszeit: Jahreszeit): ExpeditionFassung {
+  return { beschreibung: def.beschreibung, unterwegs: def.unterwegs, erfolg: def.erfolg.text, misserfolg: def.misserfolg, ...def.jeJahreszeit?.[jahreszeit] };
+}
+
 export type ExpeditionId = keyof typeof EXPEDITIONEN;
 export const EXPEDITION_IDS = Object.keys(EXPEDITIONEN) as readonly ExpeditionId[];
 

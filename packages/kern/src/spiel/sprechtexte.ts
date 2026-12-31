@@ -143,6 +143,13 @@ export function alleSprechtexte(): readonly SprechtextEintrag[] {
     dazu(`expedition/${id}-unterwegs`, sprichExpedition(e.unterwegs));
     dazu(`expedition/${id}-erfolg`, sprichExpedition(e.erfolg.text, e.glanz.text));
     dazu(`expedition/${id}-misserfolg`, sprichExpedition(e.misserfolg));
+    for (const [zeit, f] of Object.entries(e.jeJahreszeit ?? {})) {
+      if (f.beschreibung) dazu(`expedition/${id}-beschreibung-${zeit}`, sprichSzene(f.beschreibung));
+      for (const teil of ['unterwegs', 'erfolg', 'misserfolg'] as const) {
+        const text = f[teil];
+        if (text) dazu(`expedition/${id}-${teil}-${zeit}`, sprichExpedition(text));
+      }
+    }
   }
   for (const h of HALTER) for (const anlass of Object.keys(B.halter) as (keyof typeof B.halter)[]) dazu(`halter/${h.id}-${anlass}`, sprichHalterbrief(h, anlass));
   for (const anlass of Object.keys(B.verband) as (keyof typeof B.verband)[]) dazu(`verband/${anlass}`, sprichVerband(anlass));

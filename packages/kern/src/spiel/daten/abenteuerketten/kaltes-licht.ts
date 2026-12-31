@@ -12,7 +12,7 @@ export const kaltesLicht = {
       ziel: 'kueste',
       titel: 'Der Leuchtturm auf der Klippe',
       text: 'Über dem stillen Meer ragt der alte Steinleuchtturm auf der Landzunge. Obwohl die Luft mild ist, hängen blasse Eiszapfen an seiner Galerie. {name} drückt sich wachsam an deine Seite.',
-      textJe: [{ wenn: [IM_WINTER], text: 'Über dem stillen Meer ragt der alte Steinleuchtturm auf der Landzunge. Der Wind hat den Schnee von der Klippe geweht, doch die blassen Eiszapfen an der Galerie rühren sich nicht. {name} drückt sich wachsam an deine Seite.' }],
+      textJe: [{ wenn: [IM_WINTER], text: 'Über dem stillen Meer ragt der alte Steinleuchtturm auf der Landzunge. Von der Klippe ist der Schnee in der milden Seeluft längst getaut, doch an der Galerie hängen noch immer blasse Eiszapfen. {name} drückt sich wachsam an deine Seite.' }],
       passtZu: { wesen: ['vorsichtig', 'mutig'] },
       wahl: [
         {

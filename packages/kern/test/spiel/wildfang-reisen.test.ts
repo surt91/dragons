@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AUFTRAG_REGELN, AUFZUCHT, DISZIPLINEN, EXPEDITIONEN, EXPEDITION_IDS, GEN_KATALOG, MARKT, SCHWIERIGKEIT_REIHENFOLGE, SPIEL_ART, SPIEL_ARTEN, WILDFANGREISE,
   type Drache, type ExpeditionDef, type ExpeditionId, type Spielstand, abenteuerbuchSeite, bindungsstufe, brecheAuf, deserialisiere, eigeneDrachen,
-  erwarteteInzucht, expeditionen, expeditionsPlanung, karte, naechsteWoche, phaenotypVon, pinnwand, pruefeExpedition, serialisiere,
+  erwarteteInzucht, expeditionen, expeditionsPlanung, expeditionsTexte, karte, naechsteWoche, phaenotypVon, pinnwand, pruefeExpedition, serialisiere,
   vermittlungspreis, verkaufeDrache, verkaufspreis,
 } from '../../src/index.ts';
 import { artFrequenzen } from '../../src/genetik/gruender.ts';
@@ -253,5 +253,33 @@ describe('Wildfang-Reisen: Spielstand', () => {
     expect(geladen).toEqual(ohne);
     expect(pruefeExpedition(geladen, 'steinmoor', a, 4)).toBeNull();
     expect(verkaufspreis(geladen, d.id)).toBeGreaterThan(0);
+  });
+});
+
+describe('Jahreszeiten der Reisen', () => {
+  // Die Reise startet der Spieler selbst, zu jeder Zeit: Statt einer Sperre gibt es Fassungen (Auftraggeber, 2026-12-31).
+  const UNPASSEND = {
+    fruehling: /Schnee|gefroren|Frost|Laub|Eis\b/, sommer: /Schnee|gefroren|Frost|Laub|Eis\b/, herbst: /Schnee|gefroren|Frost|Blüte/,
+    winter: /Blüte|Farn|Gewitter|Regen|gras|Gras|Laub/,
+  };
+  const wilde = EXPEDITION_IDS.filter((id) => def(id).erfolg.wildfang);
+
+  it('kein Text widerspricht seiner Jahreszeit', () => {
+    expect(wilde).toHaveLength(6);
+    for (const id of wilde) for (const [zeit, falsch] of Object.entries(UNPASSEND) as [keyof typeof UNPASSEND, RegExp][]) {
+      for (const text of Object.values(expeditionsTexte(def(id), zeit))) expect(text, `${id} im ${zeit}`).not.toMatch(falsch);
+    }
+  });
+
+  it('Planung und Briefe nehmen die Fassung der Woche, in der sie erscheinen', () => {
+    const { s, a } = bereit();
+    const id = 'funkenlichtung';
+    const beschreibung = (woche: number) => expeditionen({ ...s, woche }).find((x) => x.id === id)!.beschreibung;
+    expect([2, 8, 14, 20].map(beschreibung)).toEqual((['fruehling', 'sommer', 'herbst', 'winter'] as const).map((z) => expeditionsTexte(def(id), z).beschreibung));
+    // Aufbruch in der letzten Herbstwoche: Schon der Brief von unterwegs kommt aus dem Schnee.
+    let x = brecheAuf({ ...s, woche: 17 }, id, a, def(id).wochen[0]);
+    for (let i = 0; i < def(id).wochen[0]; i++) x = naechsteWoche(x).stand;
+    const brief = x.post.find((b) => b.art === 'unterwegs')!;
+    expect(brief.text).toContain('ganz still im Schnee');
   });
 });

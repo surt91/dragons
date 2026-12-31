@@ -30,7 +30,7 @@ import { WESEN_ZUG_NAMEN } from './daten/ausfluege.ts';
 import {
   EINFLUSS_ANZEIGE, EINFLUSS_NAMEN, EXPEDITION, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, GUETE_NAMEN, WERTE_STUFEN,
   WILDFANGREISE, type EinflussArt,
-  type ExpeditionDef, type ExpeditionErfolgDef, type ExpeditionId, type ExpeditionZugabeDef,
+  type ExpeditionDef, type ExpeditionErfolgDef, type ExpeditionId, type ExpeditionZugabeDef, expeditionsTexte,
 } from './daten/expeditionen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import type { ProbenEinschaetzung } from './abenteuer-probe.ts';
@@ -300,6 +300,9 @@ export interface ExpeditionsPlanung {
   readonly kandidaten: readonly ExpeditionsKandidat[];
 }
 
+/** Die Texte einer Expedition, passend zur laufenden Woche. */
+const texteIn = (stand: Spielstand, def: ExpeditionDef) => expeditionsTexte(def, kalender(stand.woche).jahreszeit);
+
 function info(stand: Spielstand, id: ExpeditionId): ExpeditionInfo {
   const def: ExpeditionDef = EXPEDITIONEN[id];
   const e = expeditionenVon(stand);
@@ -307,7 +310,7 @@ function info(stand: Spielstand, id: ExpeditionId): ExpeditionInfo {
   // Eine Wildfang-Reise ist nie abgeschlossen, auch wenn sie schon gelungen ist.
   const zustand: ExpeditionZustand = erlebt?.gelungen !== undefined && !def.wiederholbar ? 'gelungen' : erlebt ? 'versucht' : 'bekannt';
   return {
-    id, name: def.name, beschreibung: def.beschreibung, region: def.region, zustand,
+    id, name: def.name, beschreibung: texteIn(stand, def).beschreibung, region: def.region, zustand,
     braucht: def.braucht.map((g) => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: stand.ausfluege.gegenstaende.includes(g), werkbank: rezeptFuer(g) !== null })),
     reiten: def.reiten, wochen: def.wochen, kosten: kostenVon(stand, def), wiederholbar: def.wiederholbar === true, versuche: erlebt?.versuche ?? 0, erlebt,
     unterwegs: e.unterwegs.find((u) => u.expedition === id)?.drachenId ?? null,
@@ -402,8 +405,9 @@ function eineExpeditionImWochenwechsel(stand: Spielstand, u: LaufendeExpedition)
   const zurueck = u.aufbruch + u.wochen;
   if (stand.woche === halbzeitWoche(u) && stand.woche < zurueck) {
     const absender = EXPEDITION.absender;
+    const { unterwegs } = texteIn(stand, def);
     const s = schreibeBrief(stand, {
-      art: 'unterwegs', absender, betreff: `Von unterwegs: ${def.name}`, text: brief(def.unterwegs, d, absender), aufnahmen: aufnahmen(sprichExpedition(def.unterwegs)),
+      art: 'unterwegs', absender, betreff: `Von unterwegs: ${def.name}`, text: brief(unterwegs, d, absender), aufnahmen: aufnahmen(sprichExpedition(unterwegs)),
       drachenId: d.id, folgen: [zurueckText(zurueck)],
     });
     return { stand: s, ereignisse: [{ art: 'expedition', text: fuelleText(EXPEDITION_TEXTE.brief, d, { expedition: def.name }), drachenId: d.id }] };
@@ -536,10 +540,11 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
   const jetzt = expeditionenVon(s);
   s = mitExpeditionen(s, { ...ohne(jetzt, u), erlebt: { ...jetzt.erlebt, [id]: erlebt } });
   const absender = EXPEDITION.absender;
-  const text = guete !== null ? `${def.erfolg.text}${zugabe ? ` ${zugabe}` : ''}` : def.misserfolg;
+  const texte = texteIn(s, def);
+  const text = guete !== null ? `${texte.erfolg}${zugabe ? ` ${zugabe}` : ''}` : texte.misserfolg;
   s = schreibeBrief(s, {
     art: 'rueckkehr', absender, betreff: `Zurück: ${def.name}`, text: brief(text, d, absender), drachenId: d.id, folgen,
-    aufnahmen: aufnahmen(guete !== null ? sprichExpedition(def.erfolg.text, zugabe ?? '') : sprichExpedition(def.misserfolg)),
+    aufnahmen: aufnahmen(guete !== null ? sprichExpedition(texte.erfolg, zugabe ?? '') : sprichExpedition(texte.misserfolg)),
   });
   const zeile = fuelleText(guete !== null ? EXPEDITION_TEXTE.gelungenZeile : EXPEDITION_TEXTE.misslungenZeile, d, { expedition: def.name });
   const ereignisse: Ereignis[] = [{ art: 'expedition', text: zeile, drachenId: d.id }];

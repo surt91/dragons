@@ -1,0 +1,15 @@
+{
+  "art": "vignette",
+  "schluessel": "szenarien/szenario-glutnetz",
+  "groesse": [
+    750,
+    500
+  ],
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Small picture-book vignette in exactly the style of the FIRST attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour. One clear subject, large in the picture and readable at thumbnail size; the background only lightly washed and running out in a soft irregular watercolour edge into plain cream paper on all sides. No text, no lettering, no numbers, no frame. The dragon is the one in the LAST attached picture: keep its body plan, head, wings, tail, horns and colouring exactly, but draw it in ink and watercolour and in the new pose. Four legs and two wings. A sturdy red dragon lies on warm stone slabs, seen from the side. MOST IMPORTANT: its colour pattern is a bold net, like a giraffe or a reticulated python: broad, nearly black-red bands cross each other over neck, flanks, back, legs and tail and enclose large, irregular, light coral-red patches, each patch many scales wide. The net is much coarser than the scales and must be obvious at thumbnail size; the scales themselves are drawn only faintly. Its tail curves forward into the foreground and ends in a thick knobbed club. Warm orange evening light, plain background. No other dragon."
+}

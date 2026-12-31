@@ -1,0 +1,15 @@
+{
+  "art": "regionsbild",
+  "schluessel": "reisen/region-steinmoor",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration in exactly the style of the FIRST attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame, no people. The dragons are of the kind shown in the LAST attached picture: copy its body plan, head shape, wings, tail and colouring, but draw them in ink and watercolour like the landscape and in new natural poses. The first picture gives style and kind of place only; do not copy its objects. A wide lonely bog behind a mountain lake: dark pools, tussocks of sedge and cotton grass, big flat grey stone slabs lying criss-cross, the lake and blue mountains behind, low clouds, soft damp light. Two brown wingless serpent dragons with stone-like scales and leaf-shaped back plates: one pushes its head and front legs out from under a tilted slab, the other winds between the pools; behind them low ridges of freshly raised earth show where they burrow. The animals are wild and keep their distance: small in the middle distance, each no taller than a sixth of the picture, no collars, no harness. Every animal has the correct number of legs and wings. Each has a long snake-like body, exactly two short front legs and NO wings. No hut, no house."
+}

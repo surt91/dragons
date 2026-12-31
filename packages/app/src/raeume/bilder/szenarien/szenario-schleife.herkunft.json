@@ -1,0 +1,15 @@
+{
+  "art": "vignette",
+  "schluessel": "szenarien/szenario-schleife",
+  "groesse": [
+    750,
+    500
+  ],
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Small picture-book vignette in exactly the style of the FIRST attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour. One clear subject, large in the picture and readable at thumbnail size; the background only lightly washed and running out in a soft irregular watercolour edge into plain cream paper on all sides. No text, no lettering, no numbers, no frame. The dragon is the one in the LAST attached picture: keep its body plan, head, wings, tail, horns and colouring exactly, but draw it in ink and watercolour and in the new pose. Four legs and two wings. A small golden-green dragon with pearly lilac wings stands proudly on a low wooden podium on a village show ground, chest out, head high, a big plain red-and-gold rosette with two ribbons on its chest. Behind it, only lightly washed, a white wooden fence with a string of small pennants. No people."
+}

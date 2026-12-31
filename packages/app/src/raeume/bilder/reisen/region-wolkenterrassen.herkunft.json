@@ -1,0 +1,15 @@
+{
+  "art": "regionsbild",
+  "schluessel": "reisen/region-wolkenterrassen",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration in exactly the style of the FIRST attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame, no people. The dragons are of the kind shown in the LAST attached picture: copy its body plan, head shape, wings, tail and colouring, but draw them in ink and watercolour like the landscape and in new natural poses. The first picture gives style and kind of place only; do not copy its objects. High above a mountain ridge, layers of mist lie like broad floating steps one above the other, lit pink and gold from the side by the early morning sun; only a few rocky peaks stand out below. Three very long pale-blue sky dragons with a white mane along the back, thin antlers and tufted tail: one rests coiled on a step of mist, two glide in wide curves between the steps like ribbons. The animals are wild and keep their distance: small in the middle distance, each no taller than a sixth of the picture, no collars, no harness. Every animal has the correct number of legs and wings. Each has a very long slender body, four thin legs and NO wings."
+}

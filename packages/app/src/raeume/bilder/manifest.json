@@ -7239,6 +7239,55 @@
     ],
     "quelle": "Nano Banana (Gemini): portraets/zuechter-wolkenweid, werkzeuge/raeume/figuren_freistellen.py papiergrund"
   },
+  "reisen/region-ferne-weiden": {
+    "datei": "reisen/region-ferne-weiden.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-funkenlichtung": {
+    "datei": "reisen/region-funkenlichtung.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-funkenlichtung-herbst": {
+    "datei": "reisen/region-funkenlichtung-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-funkenlichtung-winter": {
+    "datei": "reisen/region-funkenlichtung-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-glutkluefte": {
+    "datei": "reisen/region-glutkluefte.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-steinmoor": {
+    "datei": "reisen/region-steinmoor.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-wolkenterrassen": {
+    "datei": "reisen/region-wolkenterrassen.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "requisiten/ball": {
     "datei": "requisiten/ball.webp",
     "art": "sprite",
@@ -8230,6 +8279,48 @@
     "art": "schatten",
     "breite": 345,
     "hoehe": 267
+  },
+  "szenarien/szenario-glutnetz": {
+    "datei": "szenarien/szenario-glutnetz.webp",
+    "art": "hintergrund",
+    "breite": 750,
+    "hoehe": 500,
+    "vorladen": "bedarf"
+  },
+  "szenarien/szenario-maerchengeweih": {
+    "datei": "szenarien/szenario-maerchengeweih.webp",
+    "art": "hintergrund",
+    "breite": 750,
+    "hoehe": 500,
+    "vorladen": "bedarf"
+  },
+  "szenarien/szenario-schleife": {
+    "datei": "szenarien/szenario-schleife.webp",
+    "art": "hintergrund",
+    "breite": 750,
+    "hoehe": 500,
+    "vorladen": "bedarf"
+  },
+  "szenarien/szenario-schneekleid": {
+    "datei": "szenarien/szenario-schneekleid.webp",
+    "art": "hintergrund",
+    "breite": 750,
+    "hoehe": 500,
+    "vorladen": "bedarf"
+  },
+  "szenarien/szenario-vertrauen": {
+    "datei": "szenarien/szenario-vertrauen.webp",
+    "art": "hintergrund",
+    "breite": 750,
+    "hoehe": 500,
+    "vorladen": "bedarf"
+  },
+  "szenarien/szenario-weisser-hirsch": {
+    "datei": "szenarien/szenario-weisser-hirsch.webp",
+    "art": "hintergrund",
+    "breite": 750,
+    "hoehe": 500,
+    "vorladen": "bedarf"
   },
   "trainingsplatz/flugparcours-1": {
     "datei": "trainingsplatz/flugparcours-1.webp",

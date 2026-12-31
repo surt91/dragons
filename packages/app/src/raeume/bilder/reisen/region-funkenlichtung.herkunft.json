@@ -1,0 +1,15 @@
+{
+  "art": "regionsbild",
+  "schluessel": "reisen/region-funkenlichtung",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration in exactly the style of the FIRST attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame, no people. The dragons are of the kind shown in the LAST attached picture: copy its body plan, head shape, wings, tail and colouring, but draw them in ink and watercolour like the landscape and in new natural poses. The first picture gives style and kind of place only; do not copy its objects. A hidden clearing deep in an old beech forest at dusk. Tall trunks frame it like a gate; the clearing is full of pale summer flowers, flowering shrubs and high grass, violet-blue shadow between the trees, a last warm band of light in the sky. Three small golden-green dragons with pearly lilac wings: two sleep curled up between the blossoms, one lifts its head and looks towards the viewer. A few tiny warm sparks of light hang in the twigs above them. The animals are wild and keep their distance: small in the middle distance, each no taller than a sixth of the picture, no collars, no harness. Every animal has the correct number of legs and wings. Four legs and two wings each."
+}

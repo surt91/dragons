@@ -87,12 +87,14 @@ function sammleQuelltext(): Quelltext {
  * Ob `rest` zu den Vorlagen-Teilen passt. Jede Lücke ist eine bekannte Zeichenkette, eine Zahl oder selbst eine
  * zusammengesetzte Vorlage mit festem Anfang (`tiefe` 1, nur für Schlüssel, die flach nicht passen; etwa
  * `${ORDNER}${bildVon(d)}`, wenn `bildVon` selbst `stueck-${d}` liefert).
+ * Nur eine Lücke am Schluss direkt hinter einer anderen darf leer sein (`reisen/${name}${endung}`, Sommer ohne Endung).
  */
 function passtZuVorlage(rest: string, teile: readonly string[], q: Quelltext, tiefe: 0 | 1 | 2): boolean {
   const [kopf, ...weiter] = teile;
   if (kopf === undefined || !rest.startsWith(kopf)) return false;
   const nach = rest.slice(kopf.length);
   if (weiter.length === 0) return nach === '';
+  if (nach === '' && kopf === '' && weiter.length === 1 && weiter[0] === '') return true; // leere Endung
   for (let i = 1; i <= nach.length; i++) {
     const luecke = nach.slice(0, i);
     const passtLuecke = q.zeichenketten.has(luecke) || /^\d+$/.test(luecke)

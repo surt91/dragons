@@ -1,0 +1,15 @@
+{
+  "art": "regionsbild",
+  "schluessel": "reisen/region-ferne-weiden",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-31",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration in exactly the style of the FIRST attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame, no people. The dragons are of the kind shown in the LAST attached picture: copy its body plan, head shape, wings, tail and colouring, but draw them in ink and watercolour like the landscape and in new natural poses. The first picture gives style and kind of place only; do not copy its objects. The outermost of a chain of grassy islands in the sea: steep cliffs, soft green pasture on top, further islands behind fading into white morning mist. A herd of sea-green wyverns: four fly in a loose line along the cliff edge, two graze on the pasture with folded wings, a young one hops after them. Fresh wind in the grass, pale sun in the haze. The animals are wild and keep their distance: small in the middle distance, each no taller than a sixth of the picture, no collars, no harness. Every animal has the correct number of legs and wings. Each wyvern has exactly TWO legs and two wings, no front legs."
+}

@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten nach den Regeln für Arbeitsdokumente in [AGENTS.md](../AGENTS.md#aufbau).
 
-Stand: 2026-12-30. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
+Stand: 2026-12-31. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
 
 ## Gerade in Arbeit
 
@@ -11,7 +11,7 @@ Stand: 2026-12-30. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: G8 Spieltest Spätspiel) aufnehmen und umsetzen.
-2. **Offene Bilder** (Pflicht vor 1.0, [Roadmap](roadmap.md)): [Liste mit Prompts](grafik/bilder-offen.md), noch 10 Bilder (Winterfassungen der Ausflüge), über Nano Banana (Kontingent laut Dienst ab 2026-12-31, etwa 14:35 Uhr) oder von Hand durch den Auftraggeber.
+2. **Offene Bilder** (Pflicht vor 1.0, [Roadmap](roadmap.md)): [Liste mit Prompts](grafik/bilder-offen.md), nur noch zwei Bildwünsche ohne Prompt und ohne Platz in der App (Regionen der Wildfang-Reisen, Szenarien). Mit dem Auftraggeber klären, ob sie vor 1.0 kommen.
 3. **Abschluss:** Offen nach den Punkten oben: Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
 
 ## Liegt beim Auftraggeber

@@ -18,7 +18,9 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
+  import { bildUrl } from '../raeume/bildquellen.ts';
   import { anzahl } from '../raeume/hilfen.ts';
+  import { reisebild } from '../raeume/reisebilder.ts';
 
   let { expedition, schliessen }: { expedition: string; schliessen: () => void } = $props();
 
@@ -56,8 +58,10 @@
 
 {#if planung}
   {@const x = planung.expedition}
+  {@const bild = reisebild(x.id, s.woche)}
   <Fenster titel="Expedition" untertitel={x.name} breite="breit" aufnahmen={aufnahmen(sprichSzene(x.beschreibung))} onschliessen={schliessen}>
     {#snippet portraet()}<Portraet bild="portraets/kundschafterin-merle" name={planung.begleitung} rolle="Begleitung" />{/snippet}
+    {#if bild}<img class="reisebild" data-reisebild={bild} src={bildUrl(bild)} alt="" draggable="false" />{/if}
     <p class="beschreibung">{x.beschreibung}<Info von="expedition" /></p>
     {#if x.wiederholbar}
       <p class="klein" data-wiederholbar><strong>Wildfang-Reise</strong><Info von="wildfangReise" />{x.versuche > 0 ? ` · ${anzahl(x.versuche, 'Reise', 'Reisen')} bisher` : ''}</p>
@@ -151,6 +155,17 @@
   section p,
   section ul {
     margin: 0;
+  }
+  /* Kopf des Fensters: das Bild links, Beschreibung und Zustand daneben; schmale Fenster setzen es darüber */
+  .reisebild {
+    float: left;
+    width: min(100%, 20rem);
+    aspect-ratio: 3 / 2;
+    margin: 0 var(--a4) var(--a3) 0;
+    border-radius: 4px;
+  }
+  .spalten {
+    clear: both;
   }
   .beschreibung {
     font-family: var(--schrift-titel);

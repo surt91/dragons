@@ -16,7 +16,7 @@ Bilder, die gebraucht werden, aber noch nicht fertig sind, meist weil das enge K
 
 **Jahreszeiten** (Auftraggeber, 2026-12-31): Der Spieler startet die Reise selbst und zu jeder Zeit, deshalb bekommt jede Region alle vier Jahreszeiten. Das Grundbild (`region-<name>`) ist der Sommer; `-fruehling`, `-herbst` und `-winter` zeichnen genau dieses Bild um, mit gleichem Ausschnitt und denselben Tieren. Die Texte haben ihre Fassungen schon (`jeJahreszeit` in `daten/expeditionen.ts`).
 
-**Vor dem Einbau zu klären:** Platz im Fenster (`ExpeditionFenster.svelte`). Bisher ist keiner der Prompts erprobt (Kontingent erschöpft am 2026-12-31); mit einem Bild anfangen.
+**Einbau:** Der Platz im Planungsfenster steht (`raeume/reisebilder.ts`); ein Bild erscheint, sobald es im Manifest ist. Ausliefern nach dem Ansehen: `python3 werkzeuge/raeume/szenen_nachliefern.py --neu input/regionen --nach reisen`, Vignetten mit `--neu input/szenarien --nach szenarien`, dann `python3 packages/app/werkzeuge/raumbilder.py`. Die Prompts sind noch nicht erprobt; mit einem Bild anfangen.
 
 **Erzeugen** (nicht nach `input/offen/`, sonst werden sie als Ausflugsbilder ausgeliefert): zuerst `node werkzeuge/drachen_referenzen.mjs` (zeichnet die Tiere als Referenz), dann `python3 werkzeuge/nano_banana.py design/grafik/bilder-offen.md --aus input/regionen --nur region-funkenlichtung,region-glutkluefte,region-ferne-weiden,region-steinmoor,region-wolkenterrassen`. Beim Ansehen Beine und Flügel zählen. Erst wenn die fünf Grundbilder gut sind, die Jahreszeiten holen (sie nehmen `input/regionen/{grund}.jpg` als Referenz): derselbe Befehl mit den Schlüsseln der gewünschten Fassungen, jedes Bild neben sein Grundbild legen.
 

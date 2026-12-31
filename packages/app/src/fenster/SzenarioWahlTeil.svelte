@@ -5,15 +5,19 @@
 <script lang="ts">
   import { SZENARIO_STUFEN, type SzenarioId, szenarioKarten } from '@drachen/kern';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { bildUrl } from '../raeume/bildquellen.ts';
   import { anzahl } from '../raeume/hilfen.ts';
+  import { szenariobild } from '../raeume/reisebilder.ts';
 
   let { gewaehlt = $bindable() }: { gewaehlt: SzenarioId } = $props();
 </script>
 
 <div class="szenario-karten" role="radiogroup" aria-label="Szenario">
   {#each szenarioKarten() as k (k.id)}
+    {@const bild = szenariobild(k.id)}
     <label class="szenario-karte" class:szenario-gewaehlt={gewaehlt === k.id}>
       <input type="radio" name="szenario" value={k.id} checked={gewaehlt === k.id} onchange={() => (gewaehlt = k.id)} data-szenario-wahl={k.id} />
+      {#if bild}<img class="szenario-bild" data-szenariobild={bild} src={bildUrl(bild)} alt="" draggable="false" />{/if}
       <span class="szenario-inhalt">
         <span class="szenario-kopf"><strong>{k.name}</strong> <span class="abzeichen">{SZENARIO_STUFEN[k.stufe]}</span></span>
         <span class="klein">{k.lage}</span>
@@ -43,6 +47,14 @@
   .szenario-karte.szenario-gewaehlt {
     border-color: var(--rote-tinte);
     background: var(--wasch);
+  }
+  .szenario-karte:has(.szenario-bild) {
+    grid-template-columns: auto 9rem 1fr;
+  }
+  .szenario-bild {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    border-radius: 4px;
   }
   .szenario-inhalt {
     display: grid;

@@ -12,7 +12,9 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { datumText } from '../lib/texte.ts';
+  import { bildUrl } from '../raeume/bildquellen.ts';
   import { anzahl, drachenAussehen } from '../raeume/hilfen.ts';
+  import { szenariobild } from '../raeume/reisebilder.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const T = SZENARIO_TEXTE.schluss;
@@ -23,8 +25,10 @@
 </script>
 
 {#if z}
+  {@const bild = szenariobild(z.id)}
   <Fenster titel={z.name} untertitel="Szenario · {SZENARIO_STUFEN[z.stufe]}" aufnahmen={z.ausgang ? aufnahmen(sprichSzenario(z.ausgang.art)) : undefined} onschliessen={schliessen}>
     <div class="szenario-stand" data-szenario={z.ausgang?.art ?? 'offen'}>
+      {#if bild && !held}<img class="szenario-bild" data-szenariobild={bild} src={bildUrl(bild)} alt="" draggable="false" />{/if}
       {#if z.ausgang === null}
         <p>{z.lage}</p>
         <p><Piktogramm name="stern" /> <strong>{z.ziel}</strong><Info von="szenario" /></p>
@@ -62,6 +66,12 @@
   .szenario-stand p,
   .szenario-stand figure {
     margin: 0;
+  }
+  .szenario-bild {
+    width: min(100%, 18rem);
+    aspect-ratio: 3 / 2;
+    justify-self: center;
+    border-radius: 4px;
   }
   .szenario-schluss {
     font-family: var(--schrift-titel);

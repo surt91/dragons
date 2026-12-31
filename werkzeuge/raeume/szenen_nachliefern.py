@@ -4,6 +4,7 @@ Szenenbilder in der gültigen Größe (1500 × 1000, Wurzel-`AGENTS.md`) auslief
 
     python3 werkzeuge/raeume/szenen_nachliefern.py --original        # vorhandene Bilder aus ihren Originalen neu
     python3 werkzeuge/raeume/szenen_nachliefern.py --neu <Ordner>    # neue Bilder `<schlüssel>.png|jpg` ausliefern
+        [--nach reisen|szenarien]                                    # statt nach `ausfluege/` (Regionen, Vignetten)
 
 `--original` tauscht nur aus, wenn das Original größer als das ausgelieferte Bild ist und dasselbe Motiv im selben
 Ausschnitt zeigt (Vergleich der verkleinerten Bilder); so geht keine spätere Korrektur verloren. `--neu` legt das
@@ -22,16 +23,19 @@ import numpy as np
 from PIL import Image, ImageOps
 
 WURZEL = Path(__file__).resolve().parents[2]
-ZIEL = WURZEL / 'packages/app/src/raeume/bilder/ausfluege'
+BILDER = WURZEL / 'packages/app/src/raeume/bilder'
+ZIEL = BILDER / 'ausfluege'
 QUELLEN = (WURZEL / 'werkzeuge/raeume/roh/papier/szenen-eingang', WURZEL / 'input/ausfluege', WURZEL / 'input')
 GROESSE = (1500, 1000)
+#: Zielordner für `--nach`: Art in der Herkunft und Größe (Vignetten stehen nur klein auf ihrer Karte).
+ARTEN = {'ausfluege': ('szenenbild', GROESSE), 'reisen': ('regionsbild', GROESSE), 'szenarien': ('vignette', (750, 500))}
 ENDUNGEN = ('.png', '.jpg', '.jpeg', '.webp')
 #: Mittlere Abweichung (0–255) der auf 240 × 160 verkleinerten Bilder, bis zu der sie dasselbe Bild sind.
 GLEICH_BIS = 3.0
 
 
-def zuschnitt(bild: Image.Image) -> Image.Image:
-    return ImageOps.fit(bild.convert('RGB'), GROESSE, method=Image.Resampling.LANCZOS, centering=(0.5, 0.62))
+def zuschnitt(bild: Image.Image, groesse: tuple[int, int] = GROESSE) -> Image.Image:
+    return ImageOps.fit(bild.convert('RGB'), groesse, method=Image.Resampling.LANCZOS, centering=(0.5, 0.62))
 
 
 def zuschnitte(bild: Image.Image) -> list[Image.Image]:
@@ -45,11 +49,13 @@ def abweichung(a: Image.Image, b: Image.Image) -> float:
     return float(np.abs(klein[0] - klein[1]).mean())
 
 
-def schreibe(bild: Image.Image, schluessel: str, felder: dict) -> None:
-    bild.save(ZIEL / f'{schluessel}.webp', format='WEBP', quality=85, method=6)
-    pfad = ZIEL / f'{schluessel}.herkunft.json'
-    alt = json.loads(pfad.read_text()) if pfad.exists() else {'art': 'szenenbild', 'schluessel': f'ausfluege/{schluessel}'}
-    pfad.write_text(json.dumps({**alt, 'groesse': list(GROESSE), **felder}, ensure_ascii=False, indent=2) + '\n')
+def schreibe(bild: Image.Image, schluessel: str, felder: dict, nach: str = 'ausfluege') -> None:
+    ziel = BILDER / nach
+    ziel.mkdir(exist_ok=True)
+    bild.save(ziel / f'{schluessel}.webp', format='WEBP', quality=85, method=6)
+    pfad = ziel / f'{schluessel}.herkunft.json'
+    alt = json.loads(pfad.read_text()) if pfad.exists() else {'art': ARTEN[nach][0], 'schluessel': f'{nach}/{schluessel}'}
+    pfad.write_text(json.dumps({**alt, 'groesse': list(bild.size), **felder}, ensure_ascii=False, indent=2) + '\n')
 
 
 def aus_originalen() -> None:
@@ -76,16 +82,16 @@ def aus_originalen() -> None:
         print(f'{pfad.stem}: ok ({d:.1f}) aus {groesse[0]} × {groesse[1]}')
 
 
-def neue(ordner: Path, prompts: Path | None) -> None:
+def neue(ordner: Path, prompts: Path | None, nach: str) -> None:
     serie = {x['id']: x for x in json.loads(prompts.read_text())} if prompts else {}
-    ablage = WURZEL / 'input/ausfluege'
+    ablage = WURZEL / 'input' / nach
     ablage.mkdir(parents=True, exist_ok=True)
     for quelle in sorted(p for p in ordner.iterdir() if p.suffix in ENDUNGEN):
         with Image.open(quelle) as original:
-            schreibe(zuschnitt(original), quelle.stem, {
-                'szene': quelle.stem, 'modell': 'nano-banana-3 (agy -p)', 'datum': date.today().isoformat(), 'roh_groesse': list(original.size),
+            schreibe(zuschnitt(original, ARTEN[nach][1]), quelle.stem, {
+                **({'szene': quelle.stem} if nach == 'ausfluege' else {}), 'modell': 'nano-banana-3 (agy -p)', 'datum': date.today().isoformat(), 'roh_groesse': list(original.size),
                 **({'prompt': serie[quelle.stem]['prompt']} if quelle.stem in serie else {}),
-            })
+            }, nach)
         ziel = ablage / f'{quelle.stem}-{date.today().isoformat()}{quelle.suffix}'
         if not ziel.exists():
             shutil.copy(quelle, ziel)
@@ -97,11 +103,12 @@ def main() -> None:
     p.add_argument('--original', action='store_true')
     p.add_argument('--neu', type=Path)
     p.add_argument('--prompts', type=Path)
+    p.add_argument('--nach', choices=ARTEN, default='ausfluege')
     a = p.parse_args()
     if a.original:
         aus_originalen()
     if a.neu:
-        neue(a.neu, a.prompts)
+        neue(a.neu, a.prompts, a.nach)
 
 
 if __name__ == '__main__':

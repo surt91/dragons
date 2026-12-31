@@ -111,7 +111,7 @@ def eintrag(pfad: Path) -> dict:
         info.update(standflaeche(np.array(bild.convert("RGBA"))[..., 3]))
     if datei.startswith("ui/"):
         info["art"] = "ui"
-    if datei.startswith(("ausfluege/", "feste/")):
+    if datei.startswith(("ausfluege/", "feste/", "reisen/", "szenarien/")):
         info["vorladen"] = "bedarf"
     return info
 

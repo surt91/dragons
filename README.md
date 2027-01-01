@@ -20,6 +20,10 @@ npm test                      # Tests aller Pakete
 
 Bilder, Stimmen, Geräusche und Musik sind mit KI-Modellen erzeugt, Programm und Texte mit Hilfe von KI-Werkzeugen entstanden. Welche es sind und welche Lizenzen für Schriften und Bibliotheken gelten, steht im Spiel unter Menü → „Über das Spiel“ und im Code in [mitwirkung.ts](packages/app/src/lib/mitwirkung.ts).
 
+## Lizenz
+
+Der Code steht unter der [GNU AGPL, Version 3](LICENSE). Bilder, Stimmen, Geräusche und Musik sind davon ausgenommen und nicht zur Weiterverwendung freigegeben: [Lizenzen im Überblick](LIZENZEN.md).
+
 ## Bilder
 
 | | |

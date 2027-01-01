@@ -2,6 +2,7 @@
   "name": "@drachen/app",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Spiel-App (Svelte 5): Oberfläche, Navigation und Minispiele – verbindet Kern und Darstellung",
   "dependencies": {

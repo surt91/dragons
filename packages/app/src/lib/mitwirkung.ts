@@ -24,6 +24,13 @@ export const BEITRAEGE: readonly Beitrag[] = [
   { bereich: 'Programm und Texte', womit: 'mit Hilfe von Claude Code und Antigravity' },
 ];
 
+/** Das Spiel selbst: Lizenz des Codes und wo er steht (LIZENZEN.md im Wurzelordner). Die AGPL verlangt, dass Spieler ihn finden. */
+export const QUELLTEXT = {
+  lizenz: 'GNU AGPL, Version 3',
+  adresse: 'https://github.com/surt91/dragons',
+  ausnahme: 'Bilder, Stimmen, Geräusche und Musik sind davon ausgenommen und nicht zur Weiterverwendung freigegeben.',
+} as const;
+
 export interface Lizenz {
   name: string;
   /** Wofür sie gilt, mit Namen, wie sie im Lizenztext stehen */

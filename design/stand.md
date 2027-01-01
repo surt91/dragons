@@ -20,7 +20,7 @@ Stand: 2027-01-01. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 - **Texte zu den Jahreszeiten abnehmen und anhören** (2026-12-31): neue Szene `wald-bach`, Winterfassungen, Reisen ([ADR 0051](entscheidungen/0051-wiederholbare-wildfang-reisen.md)).
 - **Merles Frage von unterwegs** abnehmen: Texte, Zahlen und Aufnahmen ([ADR 0071](entscheidungen/0071-merles-frage-von-unterwegs.md)), Vorführstand `expedition`, eine Woche weiter.
 - **Klang und Musik** ([Plan](oberflaeche/klang-und-musik.md), 2027-01-01): Musik mit den Prompts in Gemini erzeugen.
-- **Championtitel:** Vorschlag „Sieg in allen drei Ligen“ statt drei Siegen ([Wettbewerbe](beobachtungen/wettbewerbe.md)); ebenso, ob Eier der Halter so lange brüten wie eigene ([Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
+- **Championtitel:** Empfehlung „drei Meisterschaften“ statt drei Siegen ([Wettbewerbe](beobachtungen/wettbewerbe.md)); ebenso, ob Eier der Halter so lange brüten wie eigene ([Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
 
 Offene Balancefragen (Spieltest-Feinabstimmung, Spätspiel-Gold): [Balancing](balancing.md), [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md), [Wettbewerbe](beobachtungen/wettbewerbe.md).

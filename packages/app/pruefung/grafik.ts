@@ -7,7 +7,7 @@ import { expect } from './fixtures.ts';
 import { AUFNAHMEN, ERGEBNIS } from './umgebung.ts';
 
 /** Meldungen, die ohne Grafik erwartet sind (App-Regel 3: Fehler stehen auch in der Konsole). */
-export const OHNE_GRAFIK = /Drachen und Eier lassen sich nicht malen|Renderer der Drachen nicht verfügbar/;
+export const OHNE_GRAFIK = /Drachen und Eier lassen sich nicht malen|Renderer der Drachen nicht verfügbar|Drache bleibt beim Standbild/;
 
 export type Probe = { grafikprobe: { verlieren(): Promise<void>; zurueckgeben(): void; frist: number } };
 

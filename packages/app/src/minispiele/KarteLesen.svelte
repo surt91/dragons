@@ -9,16 +9,18 @@
              (`waehleImAusflug`)
 
   Die Spielfläche ist ein DOM-Raster (kartelesen/KartenSpiel.svelte, dort die Begründung), keine Leinwand; die
-  Spielbühne der anderen Spiele (Leinwand, Spielschleife, Pause) braucht es deshalb nicht.
+  Spielbühne der anderen Spiele (Leinwand, Spielschleife, Pause) braucht es deshalb nicht. Ohne Einführung: Die Karte
+  liegt gleich offen, die Bedienung steht daneben (Auftraggeber 2027-01-01).
 -->
 <script lang="ts">
-  import type { kartelesen } from '@drachen/kern';
+  import { untrack } from 'svelte';
+  import { kartelesen } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import KartenSpiel from './kartelesen/KartenSpiel.svelte';
-  import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import type { Grabungsstelle, MinispielProps } from './typen.ts';
-  import { anzahl } from '../lib/texte.ts';
-  import { feldName } from './kartelesen/ansicht.ts';
+  import { feldName, felder } from './kartelesen/ansicht.ts';
+  import { LANDMARKEN_BILDER, kachelFuer } from './kartelesen/kacheln.ts';
+  import { ladeBedarfsbilder } from '../lib/vorladen/laden.ts';
 
   interface Props extends Omit<MinispielProps<Grabungsstelle>, 'seed'> {
     /** Aufgabe des Kerns (`KartenProbe.karte`). */
@@ -27,21 +29,16 @@
     quellen: readonly string[];
   }
 
-  let { aussehen, onergebnis, testmodus, wiederholbar = false, aufgabe, quellen, drache = 'Dein Drache' }: Props = $props();
+  let { onergebnis, wiederholbar = false, aufgabe, quellen, drache = 'Dein Drache' }: Props = $props();
+
+  /** Die Karte erscheint erst, wenn ihre Bilder da sind (auch wenn eines fehlt, geht es los). */
+  let bereit = $state(false);
+  const bilder = untrack(() => felder(aufgabe, kartelesen.starteGrabung(aufgabe)).flat()
+    .flatMap((f) => (f.landmarke ? [kachelFuer(f), LANDMARKEN_BILDER[f.landmarke]] : [kachelFuer(f)])));
+  void ladeBedarfsbilder([...new Set(bilder)]).catch(() => {}).finally(() => { bereit = true; });
 </script>
 
-<Minispielrahmen titel="Karte lesen" disziplin={null} {drache} info="karteLesen" startText="Karte aufschlagen" automatisch={testmodus !== undefined} pausierbar={false} {wiederholbar} {onergebnis}>
-  {#snippet vorschau()}
-    <DrachenBild {aussehen} alt="Dein Drache an der Grabungsstelle" groesse="mittel" />
-  {/snippet}
-  {#snippet anleitung()}
-    <ul>
-      <li><span class="nur-tasten">Feld anklicken oder mit den Pfeiltasten wählen.</span><span class="nur-finger">Feld antippen wählt es.</span></li>
-      <li><span class="nur-tasten">Rechtsklick oder <kbd>Leertaste</kbd></span><span class="nur-finger">„Durchstreichen“</span> streicht ein Feld für dich durch.</li>
-      <li>„Hier graben“<span class="nur-tasten"> oder <kbd>Eingabe</kbd></span> gräbt, nur einmal.</li>
-    </ul>
-    <p class="klein leise" data-hinweis-zahl>{anzahl(aufgabe.hinweise.length, 'Hinweis', 'Hinweise')} · keine Eile</p>
-  {/snippet}
+<Minispielrahmen titel="Karte lesen" disziplin={null} {drache} info="karteLesen" automatisch {bereit} pausierbar={false} {wiederholbar} {onergebnis}>
   {#snippet spiel(beenden)}
     <KartenSpiel {aufgabe} {quellen} {drache} onfertig={beenden} />
   {/snippet}

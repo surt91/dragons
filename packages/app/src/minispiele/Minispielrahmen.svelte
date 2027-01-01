@@ -43,7 +43,7 @@
     startText?: string;
     /** Assistenzmodus: kein Spiel, sofort dieses Ergebnis (`assistenzErgebnis`); sonst `null`. */
     assistenz?: MinispielErgebnis<A> | null;
-    /** Sofort starten (Testmodus). */
+    /** Ohne Einführung sofort starten (Testmodus; Spiele ohne Zeitdruck, die sich selbst erklären). */
     automatisch?: boolean;
     /** Spiel ist startklar (z. B. Sprite geladen). */
     bereit?: boolean;
@@ -51,8 +51,8 @@
     /** Das Spiel lässt sich anhalten (Spielbühne); ohne Zeitdruck nicht nötig. */
     pausierbar?: boolean;
     onergebnis: (ergebnis: MinispielErgebnis<A>) => void;
-    /** Einführung: Ziel und Steuerung. */
-    anleitung: Snippet;
+    /** Einführung: Ziel und Steuerung; fehlt nur bei einem Spiel, das sofort beginnt (`automatisch`). */
+    anleitung?: Snippet;
     /** Neben der Einführung: das Bild, im Kampf darunter der Kräftevergleich. */
     vorschau?: Snippet;
     /** Das laufende Spiel; ruft `beenden` mit dem Ergebnis auf. */
@@ -118,10 +118,12 @@
   function nochmal(): void {
     ergebnis = null;
     phase = 'bereit';
+    // Ohne Einführung gibt es nichts, wo ein Startknopf stünde
+    if (!anleitung) starten();
   }
 
   $effect(() => {
-    if (aus && phase === 'bereit' && !assistenz) return aus.zeigeStart(start);
+    if (aus && anleitung && phase === 'bereit' && !assistenz) return aus.zeigeStart(start);
   });
 
   // Im Fenster bekommt der Startknopf den Fokus, sobald er bereit ist – außer der Spieler ist schon woanders
@@ -139,7 +141,7 @@
     }
   });
 
-  // Testmodus: automatisch starten, sobald bereit
+  // Automatisch starten, sobald bereit
   $effect(() => {
     if (automatisch && bereit && !assistenz && untrack(() => phase === 'bereit' && durchgang === 0)) untrack(starten);
   });
@@ -161,7 +163,7 @@
 {/snippet}
 
 <section class="minispiel" class:laeuft={phase === 'laeuft'} aria-label={titel}>
-  {#if phase === 'bereit'}
+  {#if phase === 'bereit' && anleitung}
     <div class="blatt pergament einfuehrung">
       {#if vorschau}<div class="vorschau">{@render vorschau()}</div>{/if}
       <div class="text">
@@ -181,6 +183,8 @@
         {#if !aus}<div class="reihe">{@render start()}</div>{/if}
       </div>
     </div>
+  {:else if phase === 'bereit'}
+    <p class="leise">Wird vorbereitet …</p>
   {:else if phase === 'laeuft'}
     {#key durchgang}
       {@render spiel(beenden)}

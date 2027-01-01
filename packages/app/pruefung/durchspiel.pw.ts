@@ -2278,7 +2278,6 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     await ausflugZuDenRuinen();
     pruefe(await s.warteAufText('Im Burggraben'), 'Szene „Im Burggraben“');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-wahl-probe="0"] button:has-text("Selbst lesen")'), 'Selbst lesen');
-    pruefe(await s.klickeKnopf('Karte aufschlagen'), 'Karte aufschlagen');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-minispiel="kartelesen"] [role="grid"]')`), 'Karte offen');
     const k = await liesKarte(s);
     pruefe(k.passend.length === 1, `die Hinweise lassen genau eine Stelle (${k.passend.join(', ')})`);
@@ -2303,7 +2302,6 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
   await test.step('Grabung mit der Tastatur: Pfeile, Leertaste streicht durch, Eingabe gräbt', async () => {
     await ausflugZuDenRuinen();
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-wahl-probe="0"] button:has-text("Selbst lesen")'), 'Selbst lesen');
-    pruefe(await s.klickeKnopf('Karte aufschlagen'), 'Karte aufschlagen');
     pruefe(await s.warteAuf(`document.activeElement?.getAttribute('role') === 'grid'`), 'das Raster hat den Fokus');
     const k = await liesKarte(s);
     pruefe(k.passend.length === 1, 'eine Stelle passt');

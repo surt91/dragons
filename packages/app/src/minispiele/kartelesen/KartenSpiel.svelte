@@ -158,7 +158,7 @@
   </div>
 
   <div class="karte-seite">
-    <h3>Hinweise</h3>
+    <h3>Hinweise<Info von="karteLesen" /></h3>
     <ol class="karte-hinweise liste-schlicht" data-hinweise>
       {#each aufgabe.hinweise as h (h.nummer)}
         <li data-hinweis={h.nummer} data-hinweis-art={JSON.stringify(h.hinweis)} data-bei={'landmarke' in h.hinweis ? feldName(aufgabe.landmarken[h.hinweis.landmarke]!.lage) : undefined}>
@@ -191,8 +191,9 @@
       {/each}
     </ul>
     <p class="klein leise karte-tasten nur-tasten">
-      <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> wählen · <kbd>Leertaste</kbd> oder Rechtsklick durchstreichen · <kbd>Eingabe</kbd> graben
+      <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> wählen · <kbd>Leertaste</kbd> oder Rechtsklick durchstreichen · <kbd>Eingabe</kbd> graben (nur einmal)
     </p>
+    <p class="klein leise nur-finger">Feld antippen wählt es · graben geht nur einmal</p>
   </div>
   <div class="unsichtbar" aria-live="polite">{ansage}</div>
 </div>

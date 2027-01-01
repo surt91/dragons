@@ -20,7 +20,6 @@ const STARTBILDER: readonly (readonly [name: string, adresse: string, knopf: str
   ['probe-ranken', '/?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0', 'Schießen beginnen'],
   ['probe-schlucht', '/?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=probe:0', 'Losfliegen'],
   ['probe-gruft', '/?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0', 'Kampf beginnen'],
-  ['karte-lesen', '/?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0', 'Karte aufschlagen'],
   ['uebungslauf', '/?demo=trainingsplatz#/trainingsplatz?fenster=uebungslauf:D1:rennen-sprint', 'Rennen starten'],
   ['uebungskampf', '/?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-baender~D4', 'Kampf beginnen'],
 ];

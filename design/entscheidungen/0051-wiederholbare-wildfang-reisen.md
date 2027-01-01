@@ -44,11 +44,11 @@ Dazu Dauer (vier bis fünf Wochen), Pause (acht Wochen), nötiger Trainingsstand
 - Neue optionale Felder: `ErlebteExpedition.zuletzt` (Woche der letzten Rückkehr; fehlt = keine Pause) und `Drache.hoechsterloes` (fehlt = keine Grenze). Ältere Stände laden weiter, die Version bleibt gleich.
 - Die einmaligen Expeditionen ändern sich nicht. Der Wildfang der „wilden Weiden“ hat keine Verkaufsgrenze.
 - Nachwuchs eines Wildfangs ist gewöhnliche Zucht und verkauft sich normal; ebenso bleiben Deckgebühren und Preisgelder dem Gestüt.
-- Regionsbilder: siehe Nachtrag; noch fehlende Fassungen stehen in [offene Bilder](../grafik/bilder-offen.md).
+- Regionsbilder: siehe Nachtrag.
 
 ## Nachtrag 2026-12-31: Texte und Bilder je Jahreszeit
 
 Vorgabe des Auftraggebers: Für die Reisen gilt dieselbe Regel wie für die Abenteuer ([ADR 0032](0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), Nachtrag vom selben Tag). Weil der Spieler sie selbst startet, gibt es statt einer Sperre Fassungen.
 
 - **Texte:** `ExpeditionDef.jeJahreszeit` ersetzt einzelne Texte (Beschreibung, Brief von unterwegs, Rückkehr) dort, wo der Grundtext nicht passt; auch bei den „wilden Weiden“. Es gilt die Woche, in der der Text erscheint, nicht die des Aufbruchs. Ein Test prüft jeden Text gegen jede Jahreszeit.
-- **Bilder:** je Region alle vier Jahreszeiten ([offene Bilder](../grafik/bilder-offen.md)).
+- **Bilder:** je Region alle vier Jahreszeiten (`raeume/reisebilder.ts`), geliefert am 2027-01-01. Das Grundbild ist der Sommer; die anderen Fassungen zeichnen es mit gleichem Ausschnitt und denselben Tieren um. „Die wilden Weiden“ teilen sich das Bild mit den „fernen Weiden“. Die Prompts stehen in den Herkunftsdateien der Bilder.

@@ -30,4 +30,4 @@ Je Punkt: Verständlich? Texte gut? Zahlen (Kosten, Fristen, Belohnung) stimmig?
 
 ---
 
-**Danach (Entwicklung):** Befunde umsetzen, [offene Bilder](grafik/bilder-offen.md) abarbeiten, Abschlussprüfung mit Firefox (`./werkzeuge/abschluss.sh --firefox`), Spielstandformat für 1.0 einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).
+**Danach (Entwicklung):** Befunde umsetzen, Abschlussprüfung mit Firefox (`./werkzeuge/abschluss.sh --firefox`), Spielstandformat für 1.0 einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).

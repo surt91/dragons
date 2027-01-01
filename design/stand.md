@@ -10,11 +10,12 @@ Nichts.
 
 ## Hier weitermachen
 
-1. **Ladefehler beim Start** zeigen statt endlos zu laden ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).
-2. **Abschluss:** Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
+1. **Abschluss:** Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
 
 ## Liegt beim Auftraggeber
 
+- **Bilder aus Qwen-Image 2.1:** Die Lizenz erlaubt nur Forschung und Erprobung; anfragen, neu erzeugen oder Risiko tragen ([Roadmap](roadmap.md)).
+- **Musik** mit einer Erkennungs-App abgleichen ([Klang und Musik](oberflaeche/klang-und-musik.md#musik)).
 - **Repo öffentlich schalten** und Lizenz wählen, für die Veröffentlichung über GitHub Pages ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md#umstellung-mit-10)).
 - **Nach der Veröffentlichung am iPhone von Hand:** Wegwischen, Flugmodus vom Startbildschirm, Zielschießen mit echten Daumen ([Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone)). Ein Tablet gibt es zum Testen nicht ([Tablet](beobachtungen/oberflaeche-und-texte.md#tablet)).
 

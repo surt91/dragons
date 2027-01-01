@@ -108,6 +108,56 @@ def papier_freistellen(roh: Path, blass: tuple[int, int] | None = None, rahmen: 
     return Image.fromarray(rgba).crop(rahmen or Image.fromarray((a > 0.05).astype(np.uint8) * 255).getbbox())
 
 
+def aquarell_loesen(bild: Image.Image, rauschen: float = 9, tiefe: float = 0.035) -> Image.Image:
+    """Papiergrund aus einer Aquarell-Vignette lösen, deren Ränder weich ins Papier auslaufen.
+
+    Blasse Farbe am Rand wird durchscheinend (auf Papier gelegt ergibt sie wieder den gemalten Ton). Was vom Rand aus
+    nicht über Papier erreichbar ist, wird nach innen hin deckend (`tiefe`: Anteil der Bildbreite), damit weiße Drachen
+    weiß bleiben. Das Papier ist nicht gleichmäßig hell: Sein Ton wird als glatte Fläche an die freien Stellen angepasst.
+    """
+    c = np.asarray(bild.convert("RGB")).astype(float)
+    h, w = c.shape[:2]
+    y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]
+    basis = np.stack([np.ones_like(x), x, y, x * x, x * y, y * y], axis=-1)
+    saum = np.ones((h, w), bool)
+    rand = max(4, w // 60)
+    saum[rand:-rand, rand:-rand] = False
+    frei = saum & (np.abs(c - np.median(c[saum], axis=0)).max(axis=2) < 2 * rauschen)
+    for _ in range(4):
+        faktoren, *_rest = np.linalg.lstsq(basis[frei], c[frei], rcond=None)
+        papier = np.clip(basis @ faktoren, 1, 255)
+        glatt = ndimage.gaussian_filter(c - papier, (1.5, 1.5, 0))
+        nah = np.abs(glatt).max(axis=2) < rauschen
+        marken, _anzahl = ndimage.label(nah)
+        aussen = np.unique(marken[saum & nah])
+        frei = np.isin(marken, aussen[aussen > 0])
+    weg = np.clip(ndimage.distance_transform_edt(~frei) / (tiefe * w), 0, 1)
+    innen = weg * weg * (3 - 2 * weg)
+    # Kleinste Deckung, mit der sich der Ton aus Papier und einer Farbe mischen lässt; Papierkorn zählt nicht
+    unterschied = np.clip((papier - c) / papier, 0, 1).max(axis=2)
+    korn = np.clip(np.abs(glatt).max(axis=2) / rauschen - 0.5, 0, 1)
+    a = np.maximum(unterschied * korn, innen)
+    a[frei & (korn == 0)] = 0
+    # Lose Spritzer abseits des Motivs (Farbtupfer, Signaturreste) gehören zum Papier
+    marken, anzahl = ndimage.label(ndimage.binary_dilation(a > 0.03, iterations=2))
+    flaechen = ndimage.sum_labels(a > 0.03, marken, np.arange(anzahl + 1))
+    a[(flaechen < 0.0004 * w * h)[marken]] = 0
+    farbe = np.where(a[..., None] > 0.004, papier + (c - papier) / np.maximum(a, 0.004)[..., None], papier)
+    return Image.fromarray(np.dstack([np.clip(farbe, 0, 255), a * 255]).round().astype(np.uint8), "RGBA")
+
+
+def auf_motiv(bild: Image.Image, groesse: tuple[int, int], luft: float = 0.01) -> Image.Image:
+    """Freigestelltes Bild auf sein Motiv zuschneiden, im Seitenverhältnis von `groesse`."""
+    maske = ndimage.binary_opening(np.asarray(bild)[..., 3] > 20, iterations=2)
+    zeilen, spalten = np.where(maske.any(axis=1))[0], np.where(maske.any(axis=0))[0]
+    x0, x1, y0, y1 = spalten[0], spalten[-1] + 1, zeilen[0], zeilen[-1] + 1
+    breite = max(x1 - x0, (y1 - y0) * groesse[0] / groesse[1]) * (1 + 2 * luft)
+    hoehe = breite * groesse[1] / groesse[0]
+    links, oben = (x0 + x1 - breite) / 2, (y0 + y1 - hoehe) / 2
+    ecken = tuple(round(v) for v in (links, oben, links + breite, oben + hoehe))
+    return bild.crop(ecken).resize(groesse, Image.Resampling.LANCZOS)
+
+
 def weiss_freistellen(roh: Path, glas: tuple[int, int, int] | None = None, kleinstes: int = 12) -> Image.Image:
     """Gerät mit Tuschekontur auf reinweißem Grund, samt offenen Zwischenräumen (RGBA, zugeschnitten). `glas` (x, y, Radius im Rohbild) ist
     eine Glaskugel: Ihre Lichter sind so weiß wie der Grund und bleiben stehen. Der Rand wird entmischt, sonst bleibt ein weißer Saum."""

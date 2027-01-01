@@ -7241,142 +7241,382 @@
   },
   "reisen/region-ferne-weiden": {
     "datei": "reisen/region-ferne-weiden.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4672,
+      0.969
+    ],
+    "stand": [
+      0.0373,
+      0.9627
+    ],
+    "schwerpunkt": [
+      0.4942,
+      0.5846
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-ferne-weiden-fruehling": {
     "datei": "reisen/region-ferne-weiden-fruehling.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4641,
+      0.971
+    ],
+    "stand": [
+      0.038,
+      0.9627
+    ],
+    "schwerpunkt": [
+      0.4939,
+      0.5802
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-ferne-weiden-herbst": {
     "datei": "reisen/region-ferne-weiden-herbst.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4424,
+      0.973
+    ],
+    "stand": [
+      0.038,
+      0.9647
+    ],
+    "schwerpunkt": [
+      0.4975,
+      0.5036
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-ferne-weiden-winter": {
     "datei": "reisen/region-ferne-weiden-winter.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.2415,
+      0.962
+    ],
+    "stand": [
+      0.038,
+      0.9653
+    ],
+    "schwerpunkt": [
+      0.4892,
+      0.5813
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-funkenlichtung": {
     "datei": "reisen/region-funkenlichtung.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4673,
+      0.976
+    ],
+    "stand": [
+      0.0347,
+      0.9633
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.4945
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-funkenlichtung-fruehling": {
     "datei": "reisen/region-funkenlichtung-fruehling.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4619,
+      0.977
+    ],
+    "stand": [
+      0.034,
+      0.9633
+    ],
+    "schwerpunkt": [
+      0.4999,
+      0.4952
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-funkenlichtung-herbst": {
     "datei": "reisen/region-funkenlichtung-herbst.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.5415,
+      0.976
+    ],
+    "stand": [
+      0.0267,
+      0.9693
+    ],
+    "schwerpunkt": [
+      0.4994,
+      0.4946
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-funkenlichtung-winter": {
     "datei": "reisen/region-funkenlichtung-winter.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4327,
+      0.962
+    ],
+    "stand": [
+      0.042,
+      0.9593
+    ],
+    "schwerpunkt": [
+      0.4994,
+      0.4978
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-glutkluefte": {
     "datei": "reisen/region-glutkluefte.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4608,
+      0.971
+    ],
+    "stand": [
+      0.0373,
+      0.97
+    ],
+    "schwerpunkt": [
+      0.502,
+      0.5049
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-glutkluefte-fruehling": {
     "datei": "reisen/region-glutkluefte-fruehling.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4602,
+      0.971
+    ],
+    "stand": [
+      0.0373,
+      0.97
+    ],
+    "schwerpunkt": [
+      0.5019,
+      0.5051
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-glutkluefte-herbst": {
     "datei": "reisen/region-glutkluefte-herbst.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4609,
+      0.971
+    ],
+    "stand": [
+      0.0373,
+      0.97
+    ],
+    "schwerpunkt": [
+      0.502,
+      0.5057
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-glutkluefte-winter": {
     "datei": "reisen/region-glutkluefte-winter.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4622,
+      0.977
+    ],
+    "stand": [
+      0.036,
+      0.9673
+    ],
+    "schwerpunkt": [
+      0.506,
+      0.5057
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-steinmoor": {
     "datei": "reisen/region-steinmoor.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.5612,
+      0.973
+    ],
+    "stand": [
+      0.0407,
+      0.964
+    ],
+    "schwerpunkt": [
+      0.4997,
+      0.5076
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-steinmoor-fruehling": {
     "datei": "reisen/region-steinmoor-fruehling.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.531,
+      0.973
+    ],
+    "stand": [
+      0.0407,
+      0.964
+    ],
+    "schwerpunkt": [
+      0.4998,
+      0.5072
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-steinmoor-herbst": {
     "datei": "reisen/region-steinmoor-herbst.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.6349,
+      0.974
+    ],
+    "stand": [
+      0.0413,
+      0.9633
+    ],
+    "schwerpunkt": [
+      0.4995,
+      0.5077
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-steinmoor-winter": {
     "datei": "reisen/region-steinmoor-winter.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.4665,
+      0.972
+    ],
+    "stand": [
+      0.0433,
+      0.9507
+    ],
+    "schwerpunkt": [
+      0.501,
+      0.5054
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-wolkenterrassen": {
     "datei": "reisen/region-wolkenterrassen.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.163,
+      0.96
+    ],
+    "stand": [
+      0.0367,
+      0.942
+    ],
+    "schwerpunkt": [
+      0.4762,
+      0.4966
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-wolkenterrassen-fruehling": {
     "datei": "reisen/region-wolkenterrassen-fruehling.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.6503,
+      0.981
+    ],
+    "stand": [
+      0.0387,
+      0.9633
+    ],
+    "schwerpunkt": [
+      0.4804,
+      0.5003
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-wolkenterrassen-herbst": {
     "datei": "reisen/region-wolkenterrassen-herbst.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.173,
+      0.958
+    ],
+    "stand": [
+      0.0387,
+      0.952
+    ],
+    "schwerpunkt": [
+      0.4904,
+      0.4911
+    ],
     "vorladen": "bedarf"
   },
   "reisen/region-wolkenterrassen-winter": {
     "datei": "reisen/region-wolkenterrassen-winter.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1500,
     "hoehe": 1000,
+    "fuss": [
+      0.1627,
+      0.965
+    ],
+    "stand": [
+      0.0353,
+      0.942
+    ],
+    "schwerpunkt": [
+      0.4563,
+      0.5173
+    ],
     "vorladen": "bedarf"
   },
   "requisiten/ball": {
@@ -8373,44 +8613,116 @@
   },
   "szenarien/szenario-glutnetz": {
     "datei": "szenarien/szenario-glutnetz.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 750,
     "hoehe": 500,
+    "fuss": [
+      0.4663,
+      0.926
+    ],
+    "stand": [
+      0.056,
+      0.944
+    ],
+    "schwerpunkt": [
+      0.5129,
+      0.5649
+    ],
     "vorladen": "bedarf"
   },
   "szenarien/szenario-maerchengeweih": {
     "datei": "szenarien/szenario-maerchengeweih.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 750,
     "hoehe": 500,
+    "fuss": [
+      0.4541,
+      0.976
+    ],
+    "stand": [
+      0.1333,
+      0.912
+    ],
+    "schwerpunkt": [
+      0.5143,
+      0.5303
+    ],
     "vorladen": "bedarf"
   },
   "szenarien/szenario-schleife": {
     "datei": "szenarien/szenario-schleife.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 750,
     "hoehe": 500,
+    "fuss": [
+      0.4745,
+      0.962
+    ],
+    "stand": [
+      0.096,
+      0.908
+    ],
+    "schwerpunkt": [
+      0.4907,
+      0.5975
+    ],
     "vorladen": "bedarf"
   },
   "szenarien/szenario-schneekleid": {
     "datei": "szenarien/szenario-schneekleid.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 750,
     "hoehe": 500,
+    "fuss": [
+      0.571,
+      0.966
+    ],
+    "stand": [
+      0.0867,
+      0.9173
+    ],
+    "schwerpunkt": [
+      0.5054,
+      0.5199
+    ],
     "vorladen": "bedarf"
   },
   "szenarien/szenario-vertrauen": {
     "datei": "szenarien/szenario-vertrauen.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 750,
     "hoehe": 500,
+    "fuss": [
+      0.423,
+      0.944
+    ],
+    "stand": [
+      0.0547,
+      0.7947
+    ],
+    "schwerpunkt": [
+      0.3834,
+      0.5244
+    ],
     "vorladen": "bedarf"
   },
   "szenarien/szenario-weisser-hirsch": {
     "datei": "szenarien/szenario-weisser-hirsch.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 750,
     "hoehe": 500,
+    "fuss": [
+      0.396,
+      0.972
+    ],
+    "stand": [
+      0.1413,
+      0.8453
+    ],
+    "schwerpunkt": [
+      0.4995,
+      0.5022
+    ],
     "vorladen": "bedarf"
   },
   "trainingsplatz/flugparcours-1": {

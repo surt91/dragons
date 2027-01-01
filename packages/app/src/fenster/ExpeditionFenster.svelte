@@ -162,7 +162,6 @@
     width: min(100%, 20rem);
     aspect-ratio: 3 / 2;
     margin: 0 var(--a4) var(--a3) 0;
-    border-radius: 4px;
   }
   .spalten {
     clear: both;

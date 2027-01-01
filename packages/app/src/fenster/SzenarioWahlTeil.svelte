@@ -60,7 +60,6 @@
     grid-area: bild;
     width: 100%;
     aspect-ratio: 3 / 2;
-    border-radius: 4px;
   }
   .szenario-frist {
     grid-area: frist;

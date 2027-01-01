@@ -22,6 +22,8 @@ import shutil
 import numpy as np
 from PIL import Image, ImageOps
 
+from freistellen import aquarell_loesen, auf_motiv
+
 WURZEL = Path(__file__).resolve().parents[2]
 BILDER = WURZEL / 'packages/app/src/raeume/bilder'
 ZIEL = BILDER / 'ausfluege'
@@ -29,6 +31,8 @@ QUELLEN = (WURZEL / 'werkzeuge/raeume/roh/papier/szenen-eingang', WURZEL / 'inpu
 GROESSE = (1500, 1000)
 #: Zielordner für `--nach`: Art in der Herkunft und Größe (Vignetten stehen nur klein auf ihrer Karte).
 ARTEN = {'ausfluege': ('szenenbild', GROESSE), 'reisen': ('regionsbild', GROESSE), 'szenarien': ('vignette', (750, 500))}
+#: Diese Ordner liefern ohne Papiergrund (RGBA).
+FREIGESTELLT = ('reisen', 'szenarien')
 ENDUNGEN = ('.png', '.jpg', '.jpeg', '.webp')
 #: Mittlere Abweichung (0–255) der auf 240 × 160 verkleinerten Bilder, bis zu der sie dasselbe Bild sind.
 GLEICH_BIS = 3.0
@@ -36,6 +40,12 @@ GLEICH_BIS = 3.0
 
 def zuschnitt(bild: Image.Image, groesse: tuple[int, int] = GROESSE) -> Image.Image:
     return ImageOps.fit(bild.convert('RGB'), groesse, method=Image.Resampling.LANCZOS, centering=(0.5, 0.62))
+
+
+def lieferbild(bild: Image.Image, nach: str) -> Image.Image:
+    """Vignetten und Regionen stehen rahmenlos auf dem Fensterpapier (freigestellt), Szenen haben einen Rahmen."""
+    groesse = ARTEN[nach][1]
+    return auf_motiv(aquarell_loesen(bild), groesse) if nach in FREIGESTELLT else zuschnitt(bild, groesse)
 
 
 def zuschnitte(bild: Image.Image) -> list[Image.Image]:
@@ -52,7 +62,7 @@ def abweichung(a: Image.Image, b: Image.Image) -> float:
 def schreibe(bild: Image.Image, schluessel: str, felder: dict, nach: str = 'ausfluege') -> None:
     ziel = BILDER / nach
     ziel.mkdir(exist_ok=True)
-    bild.save(ziel / f'{schluessel}.webp', format='WEBP', quality=85, method=6)
+    bild.save(ziel / f'{schluessel}.webp', format='WEBP', quality=85, method=6, alpha_quality=60)
     pfad = ziel / f'{schluessel}.herkunft.json'
     alt = json.loads(pfad.read_text()) if pfad.exists() else {'art': ARTEN[nach][0], 'schluessel': f'{nach}/{schluessel}'}
     pfad.write_text(json.dumps({**alt, 'groesse': list(bild.size), **felder}, ensure_ascii=False, indent=2) + '\n')
@@ -88,7 +98,7 @@ def neue(ordner: Path, prompts: Path | None, nach: str) -> None:
     ablage.mkdir(parents=True, exist_ok=True)
     for quelle in sorted(p for p in ordner.iterdir() if p.suffix in ENDUNGEN):
         with Image.open(quelle) as original:
-            schreibe(zuschnitt(original, ARTEN[nach][1]), quelle.stem, {
+            schreibe(lieferbild(original, nach), quelle.stem, {
                 **({'szene': quelle.stem} if nach == 'ausfluege' else {}), 'modell': 'nano-banana-3 (agy -p)', 'datum': date.today().isoformat(), 'roh_groesse': list(original.size),
                 **({'prompt': serie[quelle.stem]['prompt']} if quelle.stem in serie else {}),
             }, nach)

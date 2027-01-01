@@ -71,7 +71,6 @@
     width: min(100%, 18rem);
     aspect-ratio: 3 / 2;
     justify-self: center;
-    border-radius: 4px;
   }
   .szenario-schluss {
     font-family: var(--schrift-titel);

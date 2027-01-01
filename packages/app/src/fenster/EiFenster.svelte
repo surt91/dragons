@@ -56,7 +56,18 @@
     if (!k || !koerper) return;
     const beob = new ResizeObserver(() => (koerper.style.scrollPaddingTop = `${Math.ceil(k.getBoundingClientRect().height) - (BILD - BILD_KLEIN)}px`));
     beob.observe(k);
-    return () => beob.disconnect();
+    // Firefox scrollt zu einem halb verdeckten Ziel nicht von selbst
+    const beiFokus = (e: FocusEvent): void => {
+      const ziel = e.target as HTMLElement;
+      if (!k.contains(ziel) && ziel.closest('table') && ziel.getBoundingClientRect().top < k.getBoundingClientRect().bottom) {
+        ziel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+    koerper.addEventListener('focusin', beiFokus);
+    return () => {
+      beob.disconnect();
+      koerper.removeEventListener('focusin', beiFokus);
+    };
   });
 
   const schierlampe = $derived(s.geraete.includes('schierlampe'));

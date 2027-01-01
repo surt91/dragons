@@ -10,10 +10,12 @@ export interface Bildlauf {
   readonly mehrUnten: boolean;
   /** Höhe der waagrechten Bildlaufleiste (schmale Fenster), über der die Sicht endet */
   readonly leiste: number;
+  /** die senkrechte Bildlaufleiste liegt über dem Inhalt (Firefox, macOS), statt ihm Breite zu nehmen */
+  readonly leisteDarueber: boolean;
 }
 
 /** Anfangszustand, bevor gemessen ist */
-export const BILDLAUF_LEER: Bildlauf = { ueberlauf: false, mehrOben: false, mehrUnten: false, leiste: 0 };
+export const BILDLAUF_LEER: Bildlauf = { ueberlauf: false, mehrOben: false, mehrUnten: false, leiste: 0, leisteDarueber: false };
 
 /** Höhe des Hinweises „weiter unten ▾“ (in spiel.css: .mehr-hinweis, 1.5rem) */
 function hinweisHoehe(): number {
@@ -30,7 +32,7 @@ export function bildlaufBeobachten(k: HTMLElement, melde: (b: Bildlauf) => void)
       geplant = 0;
       // gegen die Höhe, die der Bereich ohne den Hinweis hätte
       ueberlauf = k.scrollHeight > k.clientHeight + (ueberlauf ? hinweisHoehe() : 0) + 2;
-      melde({ ueberlauf, mehrOben: k.scrollTop > 2, mehrUnten: k.scrollTop + k.clientHeight < k.scrollHeight - 2, leiste: k.offsetHeight - k.clientHeight });
+      melde({ ueberlauf, mehrOben: k.scrollTop > 2, mehrUnten: k.scrollTop + k.clientHeight < k.scrollHeight - 2, leiste: k.offsetHeight - k.clientHeight, leisteDarueber: k.offsetWidth === k.clientWidth });
     });
   };
   messen();

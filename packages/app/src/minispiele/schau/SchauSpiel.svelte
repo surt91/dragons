@@ -10,6 +10,7 @@
   import { onMount, untrack } from 'svelte';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
+  import { spielklang } from '../../lib/spielklang.ts';
   import { formatSekunden, stufe } from '../../lib/format.ts';
   import { aufTelefon } from '../../lib/geraet.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
@@ -164,7 +165,7 @@
     const neu = rhythmus.treffer.find((x) => Math.abs(programm.schlaege[x.schlag]! + x.abweichung - t) < 1e-6);
     if (neu && treffer.size > vorher) {
       rueckmeldung = { text: neu.name, zeit: t, gut: neu.punkte >= 0.75 };
-      if (neu.punkte >= 0.75) taktgeber.klick(0, 'treffer');
+      if (neu.punkte >= 0.75) spielklang.spiele([{ art: 'schautritt' }]);
     } else {
       rueckmeldung = { text: 'Daneben', zeit: t, gut: false };
       stolpernSeit = t;
@@ -172,6 +173,9 @@
   }
 
   const wertende = untrack(() => (programm.gremium.length > 1 ? 'Das Gremium' : programm.richter.name));
+
+  /** Ab dieser Qualität des gezeigten Merkmals („Prächtig!“, `richterSatz`) klatscht das Publikum. */
+  const APPLAUS_AB = 0.99;
 
   /** Wahl des Spielers im offenen Moment. */
   function waehlen(merkmal: SchauMerkmal, zeitstempel?: number): void {
@@ -195,6 +199,7 @@
     wahlQualitaeten = richterQualitaeten(m, merkmal, programm.gremium, programm.staerken);
     const qualitaet = gremiumMomentQualitaet(m, merkmal, programm.gremium, programm.staerken);
     wahlInfo = { merkmal, zeit: t, qualitaet };
+    if (qualitaet >= APPLAUS_AB) spielklang.spiele([{ art: 'applaus' }]);
     ansage = `${MERKMAL_INFO[merkmal].name} gezeigt. ${wertende}: ${richterSatz(qualitaet)}`;
   }
 
@@ -267,6 +272,9 @@
     }
   }
 
+  /** Zuschauen: Schlag, dessen Tritt zuletzt geklungen hat. */
+  let letzterTritt = -1;
+
   function bild(t: number): void {
     const momentVorher = momentIndex;
     zeit = t;
@@ -278,6 +286,10 @@
       eingespieltBis = t;
       wahlMelden(vorher, t);
       const letzter = rhythmus.treffer.at(-1);
+      if (letzter && letzter.schlag !== letzterTritt) {
+        letzterTritt = letzter.schlag;
+        if (letzter.punkte >= 0.75) spielklang.spiele([{ art: 'schautritt' }]);
+      }
       if (letzter) {
         const tt = programm.schlaege[letzter.schlag]! + letzter.abweichung;
         if (t - tt < 0.7) rueckmeldung = { text: letzter.name, zeit: tt, gut: letzter.punkte >= 0.75 };
@@ -293,14 +305,14 @@
       ansage = teil
         ? `${programm.richter.name}: ${ERSCHEINUNG_TEIL[teil.teil].name} – ${punkteText(teil.punkte)} Punkte.`
         : `${programm.richter.name}: Erscheinung ${punkteText(erscheinung)} Punkte. Gleich geht es los.`;
-      taktgeber.klick(0, 'moment');
+      spielklang.spiele([{ art: 'glocke' }]);
     }
 
     // Momente
     if (momentIndex !== momentVorher && aktuellerMoment) {
       if (ab.wahlen[momentIndex] === undefined) wahlInfo = null;
       ansage = `Präsentation ${momentIndex + 1} von ${programm.momente.length}: ${programm.richter.name} achtet auf ${MERKMAL_INFO[aktuellerMoment.blick].name}.${coach ? '' : ` Wähle mit 1 bis ${aktuellerMoment.optionen.length}.`}`;
-      taktgeber.klick(0, 'moment');
+      spielklang.spiele([{ art: 'glocke' }]);
     }
 
     // Abgelaufene Wahlen, fertige Runden, Zwischenwertung, Ende
@@ -352,11 +364,17 @@
     if (stande.length > vorher.staende.length) {
       const r = stande.length - 1;
       const folgt = r + 1 < rundenZahl(programm) ? ` Weiter in ${Math.round(SCHAU_ABLAUF.wertungPause)} Sekunden.` : '';
+      spielklang.spiele([{ art: 'tafel' }]);
       ansage = `${wertende}: Runde ${r + 1} bringt ${punkteText(rundenPunkte[r]!, true)} Punkte.${folgt}`;
     }
     if (ab.phase !== vorher.phase) {
-      if (ab.phase === 'cut') cutMelden();
-      else if (ab.phase === 'ende') fertig();
+      if (ab.phase === 'cut') {
+        spielklang.spiele([{ art: 'gong' }]);
+        cutMelden();
+      } else if (ab.phase === 'ende') {
+        spielklang.spiele([{ art: 'jubel' }]);
+        fertig();
+      }
     }
   }
 

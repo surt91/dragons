@@ -3,11 +3,12 @@
   Eingaben über Tastatur, Maus (Höhe ziehen), Steuerknüppel unter dem Finger und Knöpfe.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import { formatSekunden } from '../../lib/format.ts';
   import { bedientPerFinger } from '../../lib/geraet.ts';
+  import { spielklang } from '../../lib/spielklang.ts';
   import { fuellstand, verschoben } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import Coachbild from '../Coachbild.svelte';
@@ -20,6 +21,7 @@
   import { BREITE, type FeldgegnerBild, HOEHE, KMH_JE_PX, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
   import { RENN_KULISSE, type RennHindernis } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
+  import { bewegungsKlaenge, rennKlaenge } from './klaenge.ts';
   import type { BildId } from '../../raeume/typen.ts';
   import type { EbenenSatz } from './ebenen.ts';
   import type { Gegnerbilder } from './gegnerbilder.ts';
@@ -120,6 +122,14 @@
   let letzteSpielzeit: number | null = null;
   const schleife = new Spielschleife(bild, { vorlauf: COUNTDOWN, haltBei: untrack(() => haltBei) });
 
+  let sprintBis = -Infinity;
+  /** Fahrtwind im Flugrennen; nach dem Ziel still, in der Pause auch dann, wenn kein Bild mehr kommt (Fenster verborgen). */
+  const wind = spielklang.dauer('fahrtwind');
+  onMount(() => () => wind.stoppe());
+  $effect(() => {
+    if (schleife.pausiert) wind.setze(0);
+  });
+
   function eingabe(): rennlauf.RennEingabe {
     if (pilot) return pilot(z);
     const hub = knueppel.ausschlag;
@@ -130,6 +140,7 @@
     const rennzeit = spielzeit - COUNTDOWN;
     // Feste Schritte bis zur aktuellen Zeit; die Obergrenze (10 s) schützt nur vor Endlosschleifen
     let schritte = 0;
+    const vorher = z;
     while (!z.fertig && z.t + RENNLAUF.dt <= rennzeit && schritte < 600) {
       const vorherTore = z.tore.length;
       const vorherGestreift = z.gestreift.length;
@@ -149,6 +160,8 @@
         gSchritte++;
       }
     }
+    spielklang.spiele(rennKlaenge(vorher, z, sprintBis));
+    if (z.sprintet) sprintBis = z.t;
     if (z.fertig && fertigSeit === null) {
       fertigSeit = spielzeit;
       ansage = 'Im Ziel!';
@@ -161,7 +174,11 @@
     const eigenTakt = imRennen
       ? schlagTakt({ vy: z.vy, sprintet: z.sprintet, erschoepft: z.erschoepft, thermik: z.thermik, windschatten: z.windschatten }, fahrwerte)
       : { frequenz: 1.6, gleiten: false };
-    flugEigen = flugSchritt(flugEigen, eigenTakt, dt, sprite?.figur?.gleitet === true);
+    const flugVorher = flugEigen;
+    const fluegel = sprite?.figur?.gleitet === true;
+    flugEigen = flugSchritt(flugEigen, eigenTakt, dt, fluegel);
+    if (imRennen) spielklang.spiele(bewegungsKlaenge(flugVorher, flugEigen, rennklasse, fluegel));
+    if (rennklasse === 'flug') wind.setze(imRennen && !schleife.pausiert ? Math.min(1, (z.tempo / fahrwerte.reise) ** 2 / 2) : 0);
     const rivaleVy = ((rennlauf.linienHoehe(strecke, z.rivaleX + 5) - rennlauf.linienHoehe(strecke, z.rivaleX - 5)) / 10) * rennlauf.rivaleTempo(fahrwerte);
     const rivaleTakt = schlagTakt({ vy: rivaleVy, sprintet: false, erschoepft: false, thermik: false, windschatten: false }, fahrwerte);
     flugRivale = flugSchritt(flugRivale, rivaleTakt, dt, rivale?.figur?.gleitet === true);

@@ -1,0 +1,32 @@
+{
+  "modell": "stable_audio_3_small_sfx.safetensors",
+  "textkodierer": "t5gemma_b_b_ul2.safetensors",
+  "klaenge": {
+    "start": {"gruppe": "Alle Wettbewerbe", "wofuer": "Startsignal nach dem Vorlauf", "art": "einzel", "sekunden": 2, "prompt": "Single short hunting horn blast, warm brass natural horn, outdoor medieval festival, one note", "seed": 3},
+    "jubel": {"gruppe": "Alle Wettbewerbe", "wofuer": "Ziel erreicht, letzter Schuss gefallen", "art": "lang", "sekunden": 4, "prompt": "Small outdoor crowd cheering and applauding, friendly village festival, short burst of cheering that fades out", "seed": 2},
+    "fluegelschlag": {"gruppe": "Flugrennen", "wofuer": "Abschlag des eigenen Drachen", "art": "einzel", "sekunden": 1.5, "prompt": "Single deep wing flap of a large dragon, leathery membrane wing pushing air, soft heavy whoosh, close, dry, no reverb", "seed": 2},
+    "fahrtwind": {"gruppe": "Flugrennen", "wofuer": "Schleife, lauter mit dem Tempo", "art": "schleife", "sekunden": 10, "prompt": "Steady wind rushing past the ears while flying fast, constant airy wind noise, even, no gusts, field recording", "seed": 3},
+    "sprint": {"gruppe": "Flug- und Bodenrennen", "wofuer": "Sprint beginnt", "art": "einzel", "sekunden": 2, "prompt": "Fast airy whoosh, sudden burst of speed of a large flying creature, short, powerful", "seed": 2},
+    "torDurch": {"gruppe": "Flugrennen", "wofuer": "Tor geschafft", "art": "einzel", "sekunden": 2, "prompt": "Single small bright brass bell ding, clean, pleasant, short ring", "seed": 1},
+    "torVerpasst": {"gruppe": "Flugrennen", "wofuer": "Tor verpasst", "art": "einzel", "sekunden": 1.5, "prompt": "Single dull low wooden knock on a hollow log, muted, dry, short", "seed": 1},
+    "tritt": {"gruppe": "Bodenrennen", "wofuer": "Tritt des eigenen Drachen", "art": "einzel", "sekunden": 1.2, "prompt": "Single heavy footstep of a large animal on packed earth, deep soft thud with a little gravel, dry, close", "seed": 1},
+    "gestreift": {"gruppe": "Bodenrennen", "wofuer": "Brocken gestreift", "art": "mehrfach", "sekunden": 2, "prompt": "Large body scraping against a boulder, stones tumbling and clattering, short stumble", "seed": 4},
+    "vorstoss": {"gruppe": "Kampf", "wofuer": "Vorstoß wird ausgeführt", "art": "einzel", "sekunden": 1.5, "prompt": "Large heavy creature lunging forward, fast low whoosh, short", "seed": 2},
+    "ausweichen": {"gruppe": "Kampf", "wofuer": "Ausweichen", "art": "einzel", "sekunden": 1.2, "prompt": "Quick light swish of a body dodging aside, soft airy swoosh, very short", "seed": 2},
+    "abwehr": {"gruppe": "Kampf", "wofuer": "Angriff an der Panzerung abgefangen", "art": "einzel", "sekunden": 1.5, "prompt": "Blow blocked by thick armored scales, dull hard clack with low body, single impact, dry", "seed": 2},
+    "treffer": {"gruppe": "Kampf", "wofuer": "Treffer sitzt", "art": "einzel", "sekunden": 1.5, "prompt": "Single heavy body slam impact, deep padded thump, no voice, dry", "seed": 1},
+    "odem": {"gruppe": "Kampf", "wofuer": "Odem wird ausgeführt", "art": "einzel", "sekunden": 2.5, "prompt": "Dragon breathing fire, burst of roaring flame, whoosh of fire igniting and dying down", "seed": 2},
+    "bandReisst": {"gruppe": "Kampf", "wofuer": "Ein Band fällt", "art": "einzel", "sekunden": 1.5, "prompt": "Cloth ribbon ripping apart, one short fabric tear, close, dry", "seed": 4},
+    "gong": {"gruppe": "Kampf, Schau und Zielschießen", "wofuer": "Kampfende, Zwischenwertung", "art": "lang", "sekunden": 4, "prompt": "Single strike of a medium bronze gong, warm, ringing out and fading", "seed": 2},
+    "schuss": {"gruppe": "Zielschießen", "wofuer": "Feuerball fliegt los", "art": "einzel", "sekunden": 1.5, "prompt": "Small fireball launched, short fiery whoosh flying away", "seed": 1},
+    "zielTreffer": {"gruppe": "Zielschießen", "wofuer": "Ziel getroffen", "art": "mehrfach", "sekunden": 1.5, "prompt": "Fireball hitting a wooden archery target, solid wooden thud with a short crackle of flames", "seed": 3},
+    "daneben": {"gruppe": "Zielschießen", "wofuer": "Schuss geht daneben", "art": "mehrfach", "sekunden": 1.5, "prompt": "Small fireball landing in sand, soft dull puff, quiet hiss", "seed": 2},
+    "verpufft": {"gruppe": "Zielschießen", "wofuer": "Zu lange geladen, Feuer verpufft", "art": "mehrfach", "sekunden": 1.5, "prompt": "Flame fizzling out, small puff of smoke, short hiss", "seed": 2},
+    "schautritt": {"gruppe": "Schau", "wofuer": "Schritt im Takt getroffen", "art": "einzel", "sekunden": 1.2, "prompt": "Single light elegant hoof step on sand, soft crisp tap, dry", "seed": 1},
+    "glocke": {"gruppe": "Schau", "wofuer": "Richter achtet auf ein Merkmal", "art": "einzel", "sekunden": 2, "prompt": "Single gentle ring of a small hand bell, soft, clear", "seed": 1},
+    "tafel": {"gruppe": "Schau", "wofuer": "Richter hebt die Tafel", "art": "einzel", "sekunden": 1.2, "prompt": "Small wooden sign flipped over, single light wooden clack, close, dry", "seed": 2},
+    "applaus": {"gruppe": "Schau", "wofuer": "Gut gezeigt", "art": "lang", "sekunden": 3, "prompt": "Small audience clapping politely, short applause, outdoors, fading out", "seed": 3},
+    "strich": {"gruppe": "Karte lesen", "wofuer": "Feld durchgestrichen", "art": "einzel", "sekunden": 1, "prompt": "Single quick pencil stroke on rough parchment paper, short scratch, close", "seed": 1},
+    "graben": {"gruppe": "Karte lesen", "wofuer": "Hier graben", "art": "mehrfach", "sekunden": 2, "prompt": "One shovel stab into earth and a scoop of soil thrown aside, close, dry", "seed": 2}
+  }
+}

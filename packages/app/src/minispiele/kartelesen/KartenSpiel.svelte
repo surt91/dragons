@@ -20,6 +20,7 @@
   import { GELAENDE, LANDMARKEN, kartelesen } from '@drachen/kern';
   import Aktionsknopf from '../../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../../lib/komponenten/Info.svelte';
+  import { spielklang } from '../../lib/spielklang.ts';
   import { bildUrl } from '../../raeume/bildquellen.ts';
   import type { Grabungsstelle, MinispielErgebnis } from '../typen.ts';
   import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from './ansicht.ts';
@@ -53,6 +54,7 @@
   const aus = ausstieg();
   onMount(() => {
     aus?.beginnt(false);
+    void spielklang.lade();
     return () => {
       aus?.endet();
     };
@@ -65,6 +67,7 @@
   function notiere(lage: kartelesen.Lage = g.zeiger): void {
     const vorher = g.notizen.length;
     g = kartelesen.notiere(aufgabe, g, lage);
+    spielklang.spiele([{ art: 'strich' }]);
     ansage = `${feldName(lage)} ${g.notizen.length > vorher ? 'durchgestrichen' : 'wieder frei'}.`;
   }
 
@@ -75,6 +78,7 @@
       return;
     }
     g = neu;
+    spielklang.spiele([{ art: 'graben' }]);
     ansage = `Gegraben bei ${feldName(neu.gegraben)}.`;
     onfertig({
       ausfuehrung: { grabung: neu.gegraben }, ergebnis: null, assistenz: false,

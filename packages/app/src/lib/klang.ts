@@ -153,6 +153,39 @@ class Klangwerk {
     }
   }
 
+  /** Ist der Ton freigeschaltet? */
+  get bereit(): boolean {
+    return this.ctx?.state === 'running';
+  }
+
+  /** Liest eine Tondatei ein; `null`, solange es noch keine Geste gab. */
+  async dekodiere(daten: ArrayBuffer): Promise<AudioBuffer | null> {
+    return this.ctx ? this.ctx.decodeAudioData(daten) : null;
+  }
+
+  /** Spielt einen eingelesenen Klang, einmal oder als Schleife. Liefert, womit man ihn nachregelt und beendet. */
+  spielePuffer(puffer: AudioBuffer, { pegel, nach = 0, tempo = 1, schleife = false }: {
+    readonly pegel: number; readonly nach?: number; readonly tempo?: number; readonly schleife?: boolean;
+  }): { pegel(ziel: number): void; stoppe(): void } | null {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return null;
+    const quelle = ctx.createBufferSource();
+    const huelle = ctx.createGain();
+    quelle.buffer = puffer;
+    quelle.loop = schleife;
+    quelle.playbackRate.value = tempo;
+    huelle.gain.value = pegel;
+    quelle.connect(huelle).connect(ctx.destination);
+    quelle.start(ctx.currentTime + nach);
+    return {
+      pegel: (ziel) => huelle.gain.setTargetAtTime(ziel, ctx.currentTime, 0.15),
+      stoppe: () => {
+        huelle.gain.setTargetAtTime(0, ctx.currentTime, 0.1);
+        quelle.stop(ctx.currentTime + 0.5);
+      },
+    };
+  }
+
   /**
    * Spielt eine Sprachaufnahme ab (`vorleser.ts`) und wartet, bis sie zu Ende oder abgebrochen ist. Ohne vorherige
    * Benutzergeste bleibt es still, wie bei jedem Klang.

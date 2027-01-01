@@ -19,6 +19,7 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Schnittrand from '../lib/komponenten/Schnittrand.svelte';
   import { TELEFON_HOCHKANT } from '../lib/geraet.ts';
+  import { spielklang } from '../lib/spielklang.ts';
   import type { Spielschleife } from './spielschleife.svelte.ts';
   import { ausstieg } from './ausstieg.svelte.ts';
 
@@ -142,6 +143,7 @@
   onMount(() => {
     schleife.starten();
     aus?.beginnt(voll);
+    void spielklang.lade();
     const sichtbarkeit = (): void => {
       if (document.hidden) schleife.pausieren();
     };

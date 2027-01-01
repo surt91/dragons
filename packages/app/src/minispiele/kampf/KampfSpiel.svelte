@@ -24,6 +24,8 @@
   import DrachenKopf from '../../lib/komponenten/DrachenKopf.svelte';
   import Info from '../../lib/komponenten/Info.svelte';
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
+  import { spielklang } from '../../lib/spielklang.ts';
+  import { kampfKlaenge } from './klaenge.ts';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { fuellstand } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
@@ -143,6 +145,7 @@
     const wechsel = neu.phase !== ab.phase || neu.blick !== ab.blick || neu.amZug !== ab.amZug;
     // Übersprungen bis zur Wahl: Die Ansage des neuen Gangs wird trotzdem vorgelesen
     const uebersprungen = neu.phase === 'wahl' && !PHASE[ab.phase].ansage;
+    spielklang.spiele(kampfKlaenge(ab, neu));
     ab = neu;
     if (uebersprungen) ansagen({ ...neu, phase: zweispieler ? 'wahl' : 'ansage' });
     else if (wechsel) ansagen(neu);

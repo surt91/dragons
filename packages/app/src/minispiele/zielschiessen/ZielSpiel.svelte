@@ -14,6 +14,8 @@
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import { bedientPerFinger } from '../../lib/geraet.ts';
+  import { spielklang } from '../../lib/spielklang.ts';
+  import { zielKlaenge } from './klaenge.ts';
   import { fuellstand } from '../balken.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import Coachbild from '../Coachbild.svelte';
@@ -270,6 +272,7 @@
     const r = weiter(aufgabe, ab, spielzeit, eingabe);
     ab = r.ab;
     for (const u of r.uebergaenge) melden(u, spielzeit);
+    spielklang.spiele(zielKlaenge(vorher, ab, r.uebergaenge));
     duellMelden(vorher, spielzeit);
     if (ab.phase === 'cut' && vorher.phase !== 'cut') cutMelden();
     if (ab.phase === 'fertig' && fertigSeit === null) {

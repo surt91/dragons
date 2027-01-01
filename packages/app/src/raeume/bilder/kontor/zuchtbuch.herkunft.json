@@ -99,5 +99,9 @@
     },
     "massstab_ist": 1.06
   },
-  "geliefert": "2026-11-13 23:17"
+  "geliefert": "2026-11-13 23:17",
+  "saum_beschnitten": {
+    "werkzeug": "werkzeuge/raeume/boxinneres.py",
+    "vorlage": "cab2eaee1039730ec95be3ccf17fc5361b75bf59"
+  }
 }

@@ -110,5 +110,9 @@
       ]
     }
   },
-  "geliefert": "2026-11-13 23:44"
+  "geliefert": "2026-11-13 23:44",
+  "kanten_begradigt": {
+    "werkzeug": "werkzeuge/raeume/boxinneres.py",
+    "vorlage": "5505214a30224e3ca4fee8e8bc6e1a8b4254fdab"
+  }
 }

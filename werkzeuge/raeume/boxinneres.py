@@ -16,6 +16,8 @@ Künstlerin (ADR 0010) es mitmalt. Verfahren je Stufe (`INNERES`):
     python3 -I werkzeuge/raeume/boxinneres.py bogen 1             # probebilder/boxinneres-1.jpg
     python3 -I werkzeuge/raeume/boxinneres.py liefern 1 2 3       # gewählter Seed aus der Tabelle; danach raumbilder.py
     python3 -I werkzeuge/raeume/boxinneres.py troege              # schwarzen Saum der Tröge an der Tür abtragen
+    python3 -I werkzeuge/raeume/boxinneres.py troege-box          # ausgefranste Kanten der Tröge in der Box begradigen
+    python3 -I werkzeuge/raeume/boxinneres.py zuchtbuch           # Papiersaum am Zuchtbuch des Kontors abschneiden
 
 Rohbilder und Kandidaten: roh/papier/boxinneres/<stufe>/ (nicht versioniert).
 """
@@ -31,7 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 HIER = Path(__file__).resolve().parent
@@ -109,6 +111,28 @@ TROEGE = {
 }
 TROG_VORDERWAND = 82     # Bildzeile, ab der die Vorderwand beginnt; sie hängt vor der Tür und bleibt
 SAUM = 7                 # so tief (Pixel) reicht der Saum höchstens
+
+# Tröge in der Box: Git-Kennung des zuerst gelieferten Bilds. Alle sind deckungsgleich, ein Umriss gilt für alle.
+# Hammelkeulen fehlen: von Hand ausgebessert (2026-12-27). Dazu die Spalten, zwischen denen der Inhalt über die
+# hintere Kante ragt (None: nichts).
+BOXTROEGE: dict[str, tuple[str, tuple[int, int] | None]] = {
+    "beeren": ("82c0bd5b629d183d2caeb510fb33de703062a0ae", (77, 292)),
+    "erz": ("fb34157698801c8baa218ce95e089c630a853de0", (87, 306)),
+    "fisch": ("5505214a30224e3ca4fee8e8bc6e1a8b4254fdab", (81, 310)),
+    "kohle": ("24a79a432cf93911137a82778c1bc69f6eb40fea", (94, 246)),
+    "leer": ("8836ae345809b831a7c6a8e0f96f2ded9a22403a", None),
+}
+BOXTROG_UMRISS = (       # Kasten im Uhrzeigersinn ab der hinteren linken Ecke (Bildpixel)
+    (60.5, 53.5), (324, 55), (324.5, 64), (313.5, 143), (299, 165.5), (286, 166), (286, 168.5), (279, 173),
+    (267, 173), (265, 165), (52, 161.5), (48.5, 166), (35, 166.5), (32.5, 161), (22.5, 159.5), (6.5, 97.5),
+)
+# Zuchtbuch auf dem Schreibtisch: zuerst geliefertes Bild und Umriss des Einbands (Bildpixel, im Uhrzeigersinn)
+ZUCHTBUCH = "cab2eaee1039730ec95be3ccf17fc5361b75bf59"
+ZUCHTBUCH_UMRISS = (
+    (26, 8.6), (100, 5.9), (182, 4.0), (188, 7.5), (201, 17.5), (267, 67.5), (269, 72), (269, 145), (0, 145),
+    (4.3, 42), (4.3, 30), (7, 19), (13, 12),
+)
+BOXTROG_HINTERKANTE = 58          # bis zu dieser Zeile bleibt der Inhalt unangetastet
 
 
 # ---------------------------------------------------------------- Bausteine
@@ -218,6 +242,34 @@ def saum_schaelen(rgba: np.ndarray) -> np.ndarray:
     return fertig
 
 
+def trog_begradigen(rgba: np.ndarray, inhalt: tuple[int, int] | None) -> np.ndarray:
+    """Alles außerhalb des gezeichneten Kastens abtragen; über der hinteren Kante bleibt der Inhalt, wie er ist."""
+    fein = 8
+    h, b = rgba.shape[:2]
+    gross = Image.new("L", (b * fein, h * fein), 0)
+    ImageDraw.Draw(gross).polygon([(x * fein, y * fein) for x, y in BOXTROG_UMRISS], fill=255)
+    kasten = np.asarray(gross.resize((b, h), Image.BOX)).copy()
+    if inhalt:
+        kasten[:BOXTROG_HINTERKANTE, inhalt[0]:inhalt[1]] = 255
+    fertig = rgba.copy()
+    fertig[..., 3] = np.minimum(rgba[..., 3], kasten)
+    teile, n = ndimage.label(fertig[..., 3] > 40)     # lose Krümel über der Kante
+    groesse = ndimage.sum_labels(np.ones_like(teile), teile, range(n + 1))
+    fertig[np.isin(teile, [i for i in range(1, n + 1) if groesse[i] < 30]), 3] = 0
+    return fertig
+
+
+def zuchtbuch_beschneiden(rgba: np.ndarray) -> np.ndarray:
+    """Papiersaum über und rechts neben dem Einband entlang seiner Tuschekante abschneiden."""
+    fein = 8
+    h, b = rgba.shape[:2]
+    gross = Image.new("L", (b * fein, h * fein), 0)
+    ImageDraw.Draw(gross).polygon([(x * fein, y * fein) for x, y in ZUCHTBUCH_UMRISS], fill=255)
+    fertig = rgba.copy()
+    fertig[..., 3] = np.minimum(rgba[..., 3], np.asarray(gross.resize((b, h), Image.BOX)))
+    return fertig
+
+
 # ---------------------------------------------------------------- Befehle
 
 def erzeugen(stufe: int, seeds: list[int]) -> None:
@@ -290,9 +342,32 @@ def troege() -> None:
         print(f"stall/tuertrog-{futter}: {ziel.stat().st_size // 1024} KB")
 
 
+def troege_box() -> None:
+    for futter, (kennung, inhalt) in BOXTROEGE.items():
+        ziel = APP_BILDER / f"stall/trog-{futter}.webp"
+        Image.fromarray(trog_begradigen(np.asarray(_aus_git(kennung).convert("RGBA")), inhalt)).save(ziel, quality=90, method=6)
+        herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
+        herkunft_schreiben(ziel, {**herkunft, "kanten_begradigt": {"werkzeug": WERKZEUG, "vorlage": kennung}})
+        print(f"stall/trog-{futter}: {ziel.stat().st_size // 1024} KB")
+
+
+def zuchtbuch() -> None:
+    ziel = APP_BILDER / "kontor/zuchtbuch.webp"
+    Image.fromarray(zuchtbuch_beschneiden(np.asarray(_aus_git(ZUCHTBUCH).convert("RGBA")))).save(ziel, quality=90, method=6)
+    herkunft = json.loads(ziel.with_suffix(".herkunft.json").read_text())
+    herkunft_schreiben(ziel, {**herkunft, "saum_beschnitten": {"werkzeug": WERKZEUG, "vorlage": ZUCHTBUCH}})
+    print(f"kontor/zuchtbuch: {ziel.stat().st_size // 1024} KB")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["troege"]:
         troege()
+        raise SystemExit
+    if sys.argv[1:] == ["troege-box"]:
+        troege_box()
+        raise SystemExit
+    if sys.argv[1:] == ["zuchtbuch"]:
+        zuchtbuch()
         raise SystemExit
     befehl, *stufen = [x for x in sys.argv[1:] if not x.startswith("--")] or [""]
     seeds_ = [int(s) for s in next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--seeds=")),

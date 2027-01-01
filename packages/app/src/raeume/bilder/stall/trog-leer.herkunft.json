@@ -111,5 +111,9 @@
     },
     "massstab_ist": 0.96
   },
-  "geliefert": "2026-11-13 23:44"
+  "geliefert": "2026-11-13 23:44",
+  "kanten_begradigt": {
+    "werkzeug": "werkzeuge/raeume/boxinneres.py",
+    "vorlage": "8836ae345809b831a7c6a8e0f96f2ded9a22403a"
+  }
 }

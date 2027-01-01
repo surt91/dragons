@@ -99,6 +99,9 @@ function zustandsHalte(stand: Spielstand, ausgaben: number): Halt[] {
       case 'farbschlag':
         liste.push(halt('farbschlag', `farbschlag:${e.bezug}`, e.text, 'verbandshaus', { entscheidung: true }));
         break;
+      case 'reisefrage':
+        liste.push(halt('brief', `reisefrage:${e.bezug}`, e.text, 'post', { briefId: e.bezug, entscheidung: true }));
+        break;
       default:
         e.art satisfies never;
     }

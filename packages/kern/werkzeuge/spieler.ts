@@ -58,7 +58,7 @@ import {
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, waehleTraining, pruefeTrainingswahl, weisePlanZu, weiter, werteStartAus,
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   AUSFLUG_SZENEN, type AusflugSzene, type GeruechtId, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, geheGeruechtNach, geruechtSpuren, kaufeGegenstand,
-  type ProbenAusfuehrung, type ProbenErgebnis, type ProbenEinschaetzung, zieleBeiFuehrung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
+  type ProbenAusfuehrung, type ProbenErgebnis, type ProbenEinschaetzung, zieleBeiFuehrung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf, offeneReisefragen, beantworteReisefrage, type ReiseAntwort,
   type AussehensWunsch, ausdruecken, trifftAussehen, besuchInfo, zeigeBesuch, schonungsGrund, wertetAlsLiga, type Ligaausgang,
 } from '../src/index.ts';
 
@@ -81,6 +81,8 @@ export interface Spielerprofil {
   readonly ohneTrainingsplatz?: boolean;
   /** Ohne Werkbank und Expeditionen (Vergleich: Abwesenheit und Wettbewerbe). */
   readonly ohneExpeditionen?: boolean;
+  /** Beantwortet jede Frage von unterwegs so (ADR 0071); sonst bleibt sie offen und die Reise beim Plan. */
+  readonly reiseAntwort?: ReiseAntwort;
   /** Ohne Kampf: nennt keinen Drachen im Kampf (Vergleich mit dem Stand vor dem Kampf). */
   readonly ohneKampf?: boolean;
   /** Lädt jedes Jahr zum eigenen Hoffest, sobald es geht (ADR 0049); sonst nie. */
@@ -1116,6 +1118,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   /** Teil 3: Ausrüstung, Werkstatt und Werkbank, Rezepte fertigen, eine Expedition zur Zeit. */
   function werkbankUndExpeditionen(s0: Spielstand, tue: Tue): Spielstand {
     let s = s0;
+    if (profil.reiseAntwort) for (const f of offeneReisefragen(s)) s = beantworteReisefrage(s, f.briefId, profil.reiseAntwort);
     const bekannt = expeditionen(s).filter((x) => x.zustand !== 'gelungen');
     // Händlerware, die eine bekannte Expedition braucht.
     for (const x of bekannt) {

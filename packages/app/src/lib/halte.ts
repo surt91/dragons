@@ -22,7 +22,7 @@ export interface HaltZiel {
 const BRIEF_LESEN = {
   schlupfbrief: 'Schlupfbrief lesen', auftrag: 'Auftrag lesen', deckanfrage: 'Anfrage lesen', einladung: 'Einladung lesen',
   urkunde: 'Urkunde ansehen', zeitraum: 'Brief lesen', verband: 'Brief lesen', ehrung: 'Brief lesen', abschied: 'Brief lesen',
-  mitteilung: 'Brief lesen', halterbrief: 'Brief lesen', bindungsmoment: 'Brief lesen', unterwegs: 'Brief lesen',
+  mitteilung: 'Brief lesen', halterbrief: 'Brief lesen', bindungsmoment: 'Brief lesen', unterwegs: 'Merle antworten',
   rueckkehr: 'Brief lesen', rivale: 'Brief lesen', abenteuerbrief: 'Brief lesen', ehreneinladung: 'Einladung lesen', besuch: 'Brief lesen', atelier: 'Brief lesen', vorhaben: 'Brief lesen',
 } as const satisfies Record<BriefArt, string>;
 
@@ -30,7 +30,7 @@ const BRIEF_LESEN = {
 const BRIEF_KURZ = {
   schlupfbrief: 'Schlupfbrief', auftrag: 'Auftrag', deckanfrage: 'Deckanfrage', einladung: 'Einladung', urkunde: 'Urkunde',
   zeitraum: 'Bericht', verband: 'Brief vom Verband', ehrung: 'Ehrung', abschied: 'Abschied', mitteilung: 'Mitteilung', halterbrief: 'Brief eines Halters',
-  bindungsmoment: 'Bindungsmoment', unterwegs: 'Brief von unterwegs', rueckkehr: 'Rückkehr', rivale: 'Brief eines Rivalen', abenteuerbrief: 'Brief zum Abenteuer',
+  bindungsmoment: 'Bindungsmoment', unterwegs: 'Frage von unterwegs', rueckkehr: 'Rückkehr', rivale: 'Brief eines Rivalen', abenteuerbrief: 'Brief zum Abenteuer',
   ehreneinladung: 'Einladung', besuch: 'Besuch', atelier: 'Brief vom Atelier', vorhaben: 'Brief zum Vorhaben',
 } as const satisfies Record<BriefArt, string>;
 

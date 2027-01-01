@@ -7,10 +7,11 @@ import { deckruedenDerSaison } from './deckdienst.ts';
 import { farbschlagFortschritt } from './farbschlag.ts';
 import { eigeneDrachen, idNummer } from './grundlagen.ts';
 import { ERWACHSEN_AB_WOCHE, kinderstubeEntscheidungBis } from './kinderstube.ts';
+import { offeneReisefragen } from './reisefrage.ts';
 import type { Spielstand } from './typen.ts';
 import { pruefeVerpaarung } from './verpaarung.ts';
 
-export type EntscheidungsArt = 'eiLagert' | 'namenGeben' | 'kinderstube' | 'verpaarung' | 'zuchtbuch' | 'farbschlag';
+export type EntscheidungsArt = 'eiLagert' | 'namenGeben' | 'kinderstube' | 'verpaarung' | 'zuchtbuch' | 'farbschlag' | 'reisefrage';
 
 export interface OffeneEntscheidung {
   readonly art: EntscheidungsArt;
@@ -31,6 +32,7 @@ export interface OffeneEntscheidung {
  * - `verpaarung`: legebereites Weibchen mit mindestens einem möglichen Partner (eigenes Männchen, Rückdeckung, Deckrüde)
  * - `zuchtbuch`: ungelesener Schlupfbrief eines lebenden, nicht eingetragenen Schlüpflings (eintragen?)
  * - `farbschlag`: Farbschlag nach dem Wissen des Spielers anmeldbar
+ * - `reisefrage`: unbeantwortete Frage von einer Expedition (ohne Antwort bleibt es beim Plan)
  */
 export function offeneEntscheidungen(stand: Spielstand): OffeneEntscheidung[] {
   const liste: OffeneEntscheidung[] = [];
@@ -74,6 +76,9 @@ export function offeneEntscheidungen(stand: Spielstand): OffeneEntscheidung[] {
       art: 'farbschlag', text: `Der Farbschlag „${f.auspraegung}“ lässt sich wohl anmelden.`, bezug: `${f.art}:${f.locus}:${f.allel}`,
       frist: null, dringend: false,
     });
+  }
+  for (const f of offeneReisefragen(stand)) {
+    liste.push({ art: 'reisefrage', text: f.anlass, bezug: f.briefId, frist: f.zurueck - 1, dringend: false });
   }
   return liste.sort((a, b) => Number(b.dringend) - Number(a.dringend));
 }

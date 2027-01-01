@@ -4,6 +4,7 @@
  *   2. `expeditionsPlanung(stand, id, wochen)` – je eigenem Drachen Grund und Einschätzung (leicht, machbar, schwer)
  *      und was ihm hilft
  *   3. `brecheAuf(stand, id, drachenId, wochen)` – der Drache ist ab jetzt unterwegs (`unterwegs.ts`)
+ *   3a. Zur Halbzeit fragt Merle, wie es weitergehen soll (`reisefrage.ts`, ADR 0071); die Antwort zählt bei der Rückkehr.
  *   4. Im Wochenlauf (`expeditionenImWochenwechsel`): zur Halbzeit ein Brief von unterwegs, nach der Dauer die Rückkehr
  *      mit Brief und Halt (`HaltArt` `rueckkehr`).
  *
@@ -28,7 +29,7 @@ import { WILDFANG } from './daten/wirtschaft.ts';
 import { SPIEL_ART, type SpielArt } from './daten/arten.ts';
 import { WESEN_ZUG_NAMEN } from './daten/ausfluege.ts';
 import {
-  EINFLUSS_ANZEIGE, EINFLUSS_NAMEN, EXPEDITION, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, GUETE_NAMEN, WERTE_STUFEN,
+  EINFLUSS_ANZEIGE, EINFLUSS_NAMEN, EXPEDITION, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, GUETE_NAMEN, REISE_ANTWORTEN, WERTE_STUFEN,
   WILDFANGREISE, type EinflussArt,
   type ExpeditionDef, type ExpeditionErfolgDef, type ExpeditionId, type ExpeditionZugabeDef, expeditionsTexte,
 } from './daten/expeditionen.ts';
@@ -48,12 +49,12 @@ import {
   mitZeitraumEreignis, zufallsname,
 } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
-import { einsatzGrund, expeditionenVon, halbzeitWoche, zurueckText } from './unterwegs.ts';
+import { einsatzGrund, expeditionenVon, halbzeitWoche, rueckkehrWoche, zurueckText } from './unterwegs.ts';
 import { alleErfuellt, lageVon } from './voraussetzungen.ts';
 import { rezeptFuer } from './werkbank.ts';
 import {
   type Drache, type Ereignis, type ErlebteExpedition, type ExpeditionsGuete, type ExpeditionsStand, type LaufendeExpedition,
-  type Leistungsattribut, type Spielstand, Spielfehler,
+  type Leistungsattribut, type ReiseAntwort, type Spielstand, Spielfehler,
 } from './typen.ts';
 
 function istExpedition(id: string): id is ExpeditionId {
@@ -228,7 +229,7 @@ interface Aussicht {
 }
 
 /** Punkte, Chance und Aufschlüsselung einer Expedition für einen Drachen (verschlankt nach ADR 0037). */
-function aussicht(stand: Spielstand, def: ExpeditionDef, d: Drache, wochen: number, versuche: number): Aussicht {
+function aussicht(stand: Spielstand, def: ExpeditionDef, d: Drache, wochen: number, versuche: number, antwort?: ReiseAntwort): Aussicht {
   const a = auspraegung(d, stand.woche);
   const wert = def.probe.werte.reduce((s, w) => s + a[w], 0) / def.probe.werte.length;
   const zuege = wesenZuege(d).filter((z) => def.probe.wesen.includes(z));
@@ -239,6 +240,7 @@ function aussicht(stand: Spielstand, def: ExpeditionDef, d: Drache, wochen: numb
     ...zuege.map((z): Posten => ({ art: 'wesen', was: WESEN_ZUG_NAMEN[z], punkte: EXPEDITION.jeWesen })),
     ...(mehr > 0 ? [{ art: 'dauer' as const, was: `${wochen} Wochen`, punkte: EXPEDITION.jeWocheMehr * mehr }] : []),
     ...(versuchsBonus > 0 ? [{ art: 'versuche' as const, was: versuche === 1 ? 'ein Versuch' : `${versuche} Versuche`, punkte: versuchsBonus }] : []),
+    ...(antwort ? [{ art: 'antwort' as const, was: REISE_ANTWORTEN[antwort].posten, punkte: REISE_ANTWORTEN[antwort].punkte }] : []),
   ];
   const ueber = posten.reduce((n, x) => n + x.punkte, 0);
   const [min, max] = EXPEDITION.chance;
@@ -246,9 +248,9 @@ function aussicht(stand: Spielstand, def: ExpeditionDef, d: Drache, wochen: numb
 }
 
 /** Güte aus der Zufallszahl z bei Chance c: gelungen bei z < c; glänzend im unteren, knapp im oberen Teil. */
-function gueteVon(z: number, c: number): ExpeditionsGuete | null {
+function gueteVon(z: number, c: number, glaenzendAnteil: number): ExpeditionsGuete | null {
   if (z >= c) return null;
-  if (z < c * EXPEDITION.glaenzendAnteil) return 'glaenzend';
+  if (z < c * glaenzendAnteil) return 'glaenzend';
   if (z >= c * (1 - EXPEDITION.knappAnteil)) return 'knapp';
   return 'gelungen';
 }
@@ -402,7 +404,7 @@ function eineExpeditionImWochenwechsel(stand: Spielstand, u: LaufendeExpedition)
   const d = stand.drachen[u.drachenId];
   if (!istExpedition(u.expedition) || !d || d.status !== 'stall') return { stand: mitExpeditionen(stand, ohne(e, u)), ereignisse: [] };
   const def: ExpeditionDef = EXPEDITIONEN[u.expedition];
-  const zurueck = u.aufbruch + u.wochen;
+  const zurueck = rueckkehrWoche(u);
   if (stand.woche === halbzeitWoche(u) && stand.woche < zurueck) {
     const absender = EXPEDITION.absender;
     const { unterwegs } = texteIn(stand, def);
@@ -468,8 +470,9 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
   const e = expeditionenVon(stand);
   const alt = e.erlebt[id];
   const versuche = alt?.versuche ?? 0;
-  const a0 = aussicht(stand, def, d0, u.wochen, versuche);
-  const guete = gueteVon(festerZufall(stand.zufall.seed, `expedition:${id}:${versuche}`).zahl(), a0.chance);
+  const a0 = aussicht(stand, def, d0, u.wochen, versuche, u.antwort);
+  const antwort = u.antwort ? REISE_ANTWORTEN[u.antwort] : null;
+  const guete = gueteVon(festerZufall(stand.zufall.seed, `expedition:${id}:${versuche}`).zahl(), a0.chance, antwort?.glaenzendAnteil ?? EXPEDITION.glaenzendAnteil);
   let s = stand;
   let d = d0;
   const folgen: string[] = [];
@@ -542,8 +545,9 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
   const absender = EXPEDITION.absender;
   const texte = texteIn(s, def);
   const text = guete !== null ? `${texte.erfolg}${zugabe ? ` ${zugabe}` : ''}` : texte.misserfolg;
+  const nachwort = antwort ? antwort.rueckkehr[guete !== null ? 'gelungen' : 'misslungen'] : '';
   s = schreibeBrief(s, {
-    art: 'rueckkehr', absender, betreff: `Zurück: ${def.name}`, text: brief(text, d, absender), drachenId: d.id, folgen,
+    art: 'rueckkehr', absender, betreff: `Zurück: ${def.name}`, text: brief(nachwort ? `${text}\n\n${nachwort}` : text, d, absender), drachenId: d.id, folgen,
     aufnahmen: aufnahmen(guete !== null ? sprichExpedition(texte.erfolg, zugabe ?? '') : sprichExpedition(texte.misserfolg)),
   });
   const zeile = fuelleText(guete !== null ? EXPEDITION_TEXTE.gelungenZeile : EXPEDITION_TEXTE.misslungenZeile, d, { expedition: def.name });

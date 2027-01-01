@@ -2443,6 +2443,14 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
     pruefe(await s.klickeKnopf('Von unterwegs: Die Kristallhöhlen'), 'Post: Brief von unterwegs');
     pruefe(await s.warteAufText('Kundschafterin Merle'), 'Brief der Kundschafterin');
     await s.foto('w5-brief-von-unterwegs');
+    // Merles Frage (ADR 0071): mit „Zeit“ steht die Antwort fest und die Rückkehr eine Woche später
+    const zurueckZeile = () => s.auswerten<string>(`[...document.querySelectorAll('[data-fensterschicht] .folgen li')].map((x) => x.textContent).join(' ')`);
+    const geplant = await zurueckZeile();
+    pruefe((await s.zaehle('[data-fensterschicht] [data-reisefrage="offen"] button.knopf')) === 2, 'zwei Antworten');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-reisefrage] button:has-text("Bleibt im breiten Gang")'), 'Antwort „Zeit“');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-reisefrage="zeit"]')`), 'Antwort steht im Brief');
+    pruefe((await zurueckZeile()) !== geplant, `andere Woche der Rückkehr (vorher „${geplant}“)`);
+    await s.foto('w5b-antwort-an-merle');
     await s.schliesseAlles();
     await s.setzeHash('#/stadt');
     pruefe(await s.raumBereit(), 'Stadt bereit');

@@ -6,7 +6,7 @@
   Zuchtbuch an (bei vollem Buch mit dem Eintrag, der weicht). Briefe über ein Tier (Erfolg beim Halter, Abschied,
   Verband) zeigen es ebenfalls. Briefe der Rivalen (ADR 0027) zeigen das Aushängeschild, von dem sie erzählen, und führen
   zum Dossier. Am Fuß der Alltagspost siegeln Rivalen mit dem Siegel ihres Gestüts (`rivalenSiegel`) und das Festkomitee
-  rot (`rotesSiegel`); private Briefe (Merle, Halter, Stallbursche …) tragen keines. Bindungsmomente zeigt ein eigenes Fenster.
+  rot (`rotesSiegel`). Unter dem Brief von unterwegs steht Merles Frage mit zwei Antworten (`reisefrage`); private Briefe (Merle, Halter, Stallbursche …) tragen keines. Bindungsmomente zeigt ein eigenes Fenster.
 
   Papier nach dem Ton des Briefs (`briefTon`, design/oberflaeche/texte-und-hilfen.md): Amtliche Briefe des Verbands
   stehen auf förmlichem Briefpapier mit gedrucktem Kopf (Siegel, Absender in Kapitälchen, Datum), Alltagspost auf
@@ -17,7 +17,7 @@
   import {
     type BriefArt, type LocusId, type SchlupfbriefInfo, auftragInfo, aushaengeschildImBrief, beiGestuet, type BesuchsStatus, besuchInfo, briefTon, deckanfrageInfo,
     gebeAuftragAuf, lehneAuftragAb, lehneDeckanfrageAb, liefereAuftrag, markiereGelesen, nehmeAuftragAn, nehmeDeckanfrageAn,
-    schlupfbriefInfo, sichtbareInfo, stallDrachen, kalender, preiseAmFesttag, preiseDerEhrung, ungelesenePost, urkundeVon, veranstaltung,
+    beantworteReisefrage, pruefeReiseantwort, reisefrage, schlupfbriefInfo, sichtbareInfo, stallDrachen, kalender, preiseAmFesttag, preiseDerEhrung, ungelesenePost, urkundeVon, veranstaltung,
   } from '@drachen/kern';
   import WappenBild from '../lib/komponenten/WappenBild.svelte';
   import { untrack } from 'svelte';
@@ -177,6 +177,9 @@
   /** Deckanfrage (ADR 0035): Details, Status, Prüfgrund. */
   const deckanfrage = $derived(brief?.deckanfrageId ? deckanfrageInfo(s, brief.deckanfrageId) : null);
 
+  /** Merles Frage von unterwegs (ADR 0071), solange die Reise läuft. */
+  const frage = $derived(reisefrage(s, briefId));
+
   function liefere(auftragId: string, drachenId: string): void {
     let meldung = '';
     if (spiel.tue((st) => {
@@ -274,6 +277,27 @@
           <dt>Zuchtbuch<Info von="zuchtbuch" /></dt><dd>{d.eingetragen ? 'eingetragen' : d.lebt ? 'nicht eingetragen' : 'lebt nicht mehr'}</dd>
         </dl>
         {#if d.lebt && !d.eingetragen && drache?.status === 'halter'}<EintragTeil drachenId={d.id} />{/if}
+      </section>
+    {/if}
+    {#if frage}
+      <section class="bekannt" data-reisefrage={frage.gewaehlt ?? 'offen'}>
+        <h3><Piktogramm name="brief" /> Merle fragt<Info von="reisefrage" /></h3>
+        <p>„{frage.frage}“</p>
+        <div class="reise-antworten">
+          {#each frage.antworten as a (a.id)}
+            {#if frage.gewaehlt === null}
+              <div>
+                <Aktionsknopf art="leise" grund={pruefeReiseantwort(s, briefId)} onclick={() => spiel.tue((st) => beantworteReisefrage(st, briefId, a.id))}>{a.text}</Aktionsknopf>
+                <span class="klein leise">{a.folge}</span>
+              </div>
+            {:else if frage.gewaehlt === a.id}
+              <div>
+                <span class="abzeichen moos vorn"><Piktogramm name="haken" /> {a.text}</span>
+                <span class="klein leise">{a.folge}</span>
+              </div>
+            {/if}
+          {/each}
+        </div>
       </section>
     {/if}
     {#if auftrag}
@@ -489,6 +513,17 @@
   }
   .bekannt dl {
     margin: 0 0 0.5rem;
+  }
+  .reise-antworten {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.6rem;
+    margin-top: 0.5rem;
+  }
+  .reise-antworten > div {
+    display: grid;
+    justify-items: start;
+    gap: 0.2rem;
   }
   .auftrag-aktionen {
     display: flex;

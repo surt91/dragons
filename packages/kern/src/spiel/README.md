@@ -86,7 +86,7 @@ Die Woche bleibt die Recheneinheit, aber nicht die Zugeinheit. **Ablauf eines Sp
 | `namenGeben` | unbenannter Schlüpfling | `bruthaus`/`kinderstube`/`box` | je Drache; erledigt mit `benenneDrache` |
 | Phasenwechsel, Erwachsen, Zuchtreife | halten seit ADR 0037 nicht (Routine, steht im Wochenbericht) | – | – |
 | `kinderstube` | erwachsenes Jungtier in der Kinderstube | `kinderstube` | je Drache (einmal, auch über die Bedenkzeit) |
-| `brief` | ungelesener Schlupfbrief: ins Zuchtbuch? | `post` | je Brief |
+| `brief` | ungelesener Schlupfbrief: ins Zuchtbuch?; Merles Frage von unterwegs | `post` | je Brief |
 | `farbschlag` | Farbschlag anmeldbar | `verbandshaus` | je Ausprägung |
 | `warnung` | Geld reicht nur noch wenige Wochen (`HALTE.geldWochen`); Notunterbringung; Gesundheit (Überanstrengung, Verdauung, Mangel, Speck); Gönner | `kontor`/`stall`/`box` | Geld, Notunterbringung und Gönner je Saison, Gesundheit je Drache und Saison |
 | `abschied` | ein eigener Drache nimmt Abschied (Text nennt ein entfallenes Vorhaben) | `post` | je Drache |
@@ -310,6 +310,7 @@ Daten: `ABENTEUER` (`daten/abenteuerketten.ts`, je Abenteuer eine Datei in `date
 - **Abwesenheit** (`unterwegs.ts`): `abwesenheitsGrund(stand, id)` fragen alle Prüfungen, an denen ein Drache handelt (Start, Verpaarung, Ausflug, Vorhaben, Technik, Übungslauf, Lehrauftrag, Verkauf, Vermittlung, Ruhestand); der Wochenlauf trainiert ihn nicht; ein Vorhaben mit ihm entfällt beim Aufbruch; Hofbegleiter ist er nicht. Wer eine neue solche Stelle baut, fragt hier. Daneben steht die **Schonung** nach einer Blessur (`schonungsGrund`): Körperliche Einsätze (Start, Übungslauf, Expedition, körperliche Ausflugs-Proben) fragen `einsatzGrund`, das beide bündelt; Training fragt `schonungsGrund`.
 - **Wochenlauf** (`expeditionenImWochenwechsel`): zur Halbzeit (aufgerundet) Brief `unterwegs`; nach der Dauer die Rückkehr: Ausgang und Güte aus `festerZufall(seed, 'expedition:<id>:<versuch>')` gegen die Chance (`EXPEDITION`), Bindung, Erschöpfung, Lebensbuch, Funde, bei glänzendem Ausgang die Zugabe (`glanz`), ein Wildfang (`erfolg.wildfang`), Brief `rueckkehr` mit Ausgang und „woran es lag“, Halt `rueckkehr` (`zeit.ts`). Hat der Drache das Gestüt verlassen, endet die Expedition ohne Ergebnis.
 - **Aussicht** = Summe der `EinflussPosten` (Werte gegen Schwierigkeit, Wesen, Dauer, frühere Versuche gedeckelt bei `EXPEDITION.maxVersuchsBonus`); Chance 0,5 + Summe / `spanne`. Güte: glänzend, knapp oder gelungen aus derselben Zufallszahl.
+- **Frage von unterwegs** (`reisefrage.ts`, ADR 0071): Zur Halbzeit gehört zum Brief `unterwegs` eine Frage (`ExpeditionDef.frage`) mit zwei Antworten (`REISE_ANTWORTEN`: Wochen, Punkte, Anteil glänzend). Gespeichert ist nur `LaufendeExpedition.antwort`; fehlt sie, gilt der Plan. Wann der Drache zurück ist, sagt überall `rueckkehrWoche`.
 - **Wildfang-Reisen** (`ExpeditionDef.wiederholbar`, ADR 0051): Expeditionen, die immer wieder gehen; Regeln in `WILDFANGREISE`. Bekannt nach den wilden Weiden, Ruf der Händlerin für seltene Arten, Trainingsstand des Begleiters, Pause nach jeder Rückkehr (`ErlebteExpedition.zuletzt`), keine Hilfe durch frühere Versuche. Im Buch nie `abgeschlossen`. Das Tier kommt aus dem Strom `wildfang:<id>:<versuch>` mit `selteneAllele` je Güte und trägt `Drache.hoechsterloes`, den `verkaufspreis` überall begrenzt. Invariante (Test): Weder Verkauf, Vermittlung noch der höchste Goldlohn eines Lieferauftrags decken die Reisekosten.
 - **Glücksbringer** (`GLUECKSBRINGER`, `gluecksbringer.ts`): im Hort (`Drache.gluecksbringer`) oder beim Gestüt (`expeditionen.gluecksbringer`). Seit ADR 0037 reine Andenken ohne Wirkung; eine Ausflugsszene vergibt sie über `AusflugErgebnisDef.gluecksbringer`.
 - **Szenen hinter der Werkbank** (`WERKBANK_SZENEN`, Teil von `AUSFLUG_SZENEN`): stehen im Buch als bekannt (`SzenenEintrag` mit `zustand: 'geruecht'`, `erstesMal: null`), sobald ihr Schlüssel da ist, und haben Vorrang wie Schritte einer Schatzsuche.
@@ -322,6 +323,8 @@ Daten: `ABENTEUER` (`daten/abenteuerketten.ts`, je Abenteuer eine Datei in `date
 | `expeditionen(stand)` | bekannte Expeditionen: `zustand` (bekannt/versucht/gelungen), `braucht` (`vorhanden`, `werkbank`), `wochen`, `kosten`, `versuche`, `erlebt`, `unterwegs`, `grund` | |
 | `expeditionsPlanung(stand, id, wochen?)` | je eigenem Drachen im Stall `grund`, `einschaetzung` (leicht/machbar/schwer), `hilft`; dazu `werte`, `wesen` in Worten | wirft bei Unbekanntem |
 | `brecheAuf(stand, id, drachenId, wochen)` | Kosten, ein Vorhaben mit ihm entfällt, der Drache ist unterwegs | `pruefeExpedition` |
+| `reisefrage(stand, briefId)`, `offeneReisefragen(stand)` | Frage, Knopftexte mit Folge, `gewaehlt`, `zurueck`; `null`, wenn der Brief keine (mehr) hat | |
+| `beantworteReisefrage(stand, briefId, antwort)` | merkt die Antwort, der Brief nennt die neue Rückkehr | `pruefeReiseantwort` |
 | `unterwegs(stand)`, `istUnterwegs`, `abwesenheitsGrund`, `expeditionDes` | wer wohin bis wann (`zurueckText`, `halbzeit`) | |
 | `pruefeVerkauf(stand, id)` | Verkauf an den Händler: eigen, nicht genannt, nicht unterwegs | |
 
@@ -475,6 +478,7 @@ Regel ([Arten und Hybride](../../../../design/systeme/arten-und-hybride.md), `RI
 | `verpaarung` | legebereites Weibchen mit mindestens einem möglichen Partner (eigen, Rückdeckung, Deckrüde) | Drachen-ID |
 | `zuchtbuch` | ungelesener Schlupfbrief eines lebenden, nicht eingetragenen Schlüpflings | Brief-ID |
 | `farbschlag` | Farbschlag nach dem Wissen des Spielers anmeldbar | „Art:Locus:Allel“ |
+| `reisefrage` | unbeantwortete Frage von einer Expedition | Brief-ID; letzte Woche vor der Rückkehr |
 
 Festtage sind keine Entscheidung im Sinne dieser Liste (siehe `naechsterFesttag`, `anschlagbrett`); als Halt kommen sie aus `haltInfo`.
 

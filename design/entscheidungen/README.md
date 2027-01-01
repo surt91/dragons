@@ -74,6 +74,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0068](0068-jeden-start-selbst-fuehren.md) | Jeden Start selbst führen dürfen; Vorschlag nur beim ersten je Festtag (ändert 0014, 0033, 0034) | angenommen (Vorauswahl abgenommen 2026-12-29) | 2026-12-29 |
 | [0069](0069-spielen-ohne-netz.md) | Spielen ohne Netz: Service Worker, Herunterladen für unterwegs, neue Fassung erst beim nächsten Start (ergänzt 0057, 0066) | angenommen (auf Handys zu erproben) | 2026-12-29 |
 | [0070](0070-stand-in-der-datenbank.md) | Spielstand und Porträts in IndexedDB, der `localStorage` nur als Nachtrag beim Schließen und als Ersatz (ändert 0050) | angenommen | 2026-12-30 |
+| [0071](0071-merles-frage-von-unterwegs.md) | Merle fragt zur Halbzeit einer Expedition: eine Woche mehr oder ein Wagnis, ohne Antwort bleibt es beim Plan (ergänzt 0025, 0051) | angenommen | 2027-01-01 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

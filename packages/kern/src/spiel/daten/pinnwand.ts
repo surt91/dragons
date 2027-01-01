@@ -142,6 +142,7 @@ export const PINNWAND_TEXTE = {
   spurOffen: 'Die Spur ist noch offen.',
   bereit: 'Bereit zum Aufbruch.',
   unterwegsTitel: '{name} auf Expedition',
+  reisefrage: 'Merle wartet auf deine Antwort.',
   deckdienstTitel: '{name} zum Decken auswärts',
   szenarioTitel: 'Szenario: {name}',
   szenarioFrist: 'Noch {wochen}.',

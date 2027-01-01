@@ -295,7 +295,7 @@ const ausfluege = objekt<Ausflugsstand>({
 });
 
 const expeditionen = objekt<ExpeditionsStand>({
-  unterwegs: liste(objekt<LaufendeExpedition>({ expedition: text, drachenId: text, aufbruch: zahl, wochen: zahl })),
+  unterwegs: liste(objekt<LaufendeExpedition>({ expedition: text, drachenId: text, aufbruch: zahl, wochen: zahl, antwort: darfFehlen(einer('zeit', 'wagnis')) })),
   erlebt: tabelle(objekt<ErlebteExpedition>({
     versuche: zahl, ersteWoche: zahl, ersterDrache: text, gelungen: darfFehlen(zahl), erstmalsGelungen: darfFehlen(zahl),
     guete: darfFehlen(einer('knapp', 'gelungen', 'glaenzend')), zuletzt: darfFehlen(zahl),

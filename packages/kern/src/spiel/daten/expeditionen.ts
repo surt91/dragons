@@ -10,7 +10,7 @@
  * Auftraggeber am 2026-12-26 abgenommen.
  */
 import type { HortstueckId } from './hortstuecke.ts';
-import type { ExpeditionsGuete, Jahreszeit, Lebensphase, Leistungsattribut } from '../typen.ts';
+import type { ExpeditionsGuete, Jahreszeit, Lebensphase, Leistungsattribut, ReiseAntwort } from '../typen.ts';
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { AusflugVoraussetzung, AusflugszielId, WesenZug } from './ausfluege.ts';
 import type { SpielArt } from './arten.ts';
@@ -77,6 +77,11 @@ export interface ExpeditionDef {
   readonly probe: { readonly werte: readonly Leistungsattribut[]; readonly wesen: readonly WesenZug[]; readonly schwierigkeit: number };
   /** Brief von unterwegs (zur Halbzeit; `{name}` ist der Drache). */
   readonly unterwegs: string;
+  /**
+   * Was Merle zur Halbzeit fragt und was auf den beiden Knöpfen steht (ADR 0071, Wirkung: `REISE_ANTWORTEN`). Gilt zu
+   * jeder Jahreszeit.
+   */
+  readonly frage: { readonly text: string; readonly antworten: Readonly<Record<ReiseAntwort, string>> };
   readonly erfolg: ExpeditionErfolgDef;
   /** Zugabe bei glänzendem Ausgang. */
   readonly glanz: ExpeditionZugabeDef;
@@ -132,6 +137,38 @@ export const EXPEDITION = {
   gruss: 'Herzlich, von unterwegs',
 } as const;
 
+/** Was eine Antwort auf Merles Frage zur Halbzeit bewirkt (ADR 0071). Ohne Antwort bleibt alles wie geplant. */
+export interface ReiseAntwortDef {
+  /** So viele Wochen kommt der Drache später zurück. */
+  readonly wochen: number;
+  /** Punkte auf die Aussicht (wie in `EXPEDITION`). */
+  readonly punkte: number;
+  /** Ersetzt `EXPEDITION.glaenzendAnteil`. */
+  readonly glaenzendAnteil: number;
+  /** Folge in Worten, unter dem Knopf. */
+  readonly folge: string;
+  /** Wie der Posten im Brief der Rückkehr heißt („Vorsicht (…)“). */
+  readonly posten: string;
+  /** Satz im Brief der Rückkehr. */
+  readonly rueckkehr: { readonly gelungen: string; readonly misslungen: string };
+}
+
+/**
+ * Die Antworten, in der Reihenfolge der Knöpfe. Die Woche mehr zählt halb so viel wie eine von Anfang an geplante
+ * (`jeWocheMehr`), sonst wäre es immer klüger, kurz zu planen und später zu verlängern.
+ */
+export const REISE_ANTWORTEN = {
+  zeit: {
+    wochen: 1, punkte: 4, glaenzendAnteil: EXPEDITION.glaenzendAnteil, folge: 'Eine Woche länger, gelingt eher.', posten: 'Zeit gelassen',
+    rueckkehr: { gelungen: 'Die Woche mehr hat sich gelohnt.', misslungen: 'Die Woche mehr hat diesmal nicht gereicht.' },
+  },
+  wagnis: {
+    wochen: 0, punkte: -4, glaenzendAnteil: 0.6, folge: 'Gelingt seltener, glänzt öfter.', posten: 'gewagt',
+    rueckkehr: { gelungen: 'Das Wagnis hat sich gelohnt.', misslungen: 'Diesmal war der kühnere Weg der falsche.' },
+  },
+} as const satisfies Readonly<Record<ReiseAntwort, ReiseAntwortDef>>;
+export const REISE_ANTWORT_IDS = Object.keys(REISE_ANTWORTEN) as readonly ReiseAntwort[];
+
 /** Die Expeditionen. */
 export const EXPEDITIONEN = {
   nordklippen: {
@@ -141,6 +178,10 @@ export const EXPEDITIONEN = {
     braucht: ['seil', 'proviant'], reiten: false, wochen: [2, 3], kosten: 40,
     probe: { werte: ['ausdauer', 'wendigkeit'], wesen: ['mutig', 'neugierig'], schwierigkeit: 36 },
     unterwegs: 'Wir sind an den Nordklippen. {name} klettert sicherer als ich und hält mir das Seil. Die Seevögel kreischen uns an, aber wir finden schon einen Weg nach oben.',
+    frage: {
+      text: 'Es gibt einen langen Weg außen herum und einen kurzen durch die Wand. Welchen nehmen wir?',
+      antworten: { zeit: 'Geht außen herum', wagnis: 'Nehmt die Wand' },
+    },
     erfolg: {
       text: 'Oben in einem verlassenen Nest lag ein zerbrochener Schlüssel und daneben ein roter Stein. {name} hat beides entdeckt. Ein Fischer erzählte uns von Kristallhöhlen hinter dem Bergsee.',
       bindung: 3, gegenstaende: ['bruchschluessel', 'rohgranat'], geruecht: 'kristallhoehlen',
@@ -155,6 +196,10 @@ export const EXPEDITIONEN = {
     braucht: ['laterne', 'proviant'], reiten: false, wochen: [2, 3], kosten: 50,
     probe: { werte: ['ausdauer', 'konstitution'], wesen: ['mutig', 'gelassen'], schwierigkeit: 38 },
     unterwegs: 'Hinter dem Bergsee führt ein Gang tief in den Fels. Die Laterne macht die Wände funkeln. {name} geht voran und brummt leise, wenn es eng wird.',
+    frage: {
+      text: 'Hier teilt sich der Gang. Links ist es breit, rechts zieht es kalt aus der Tiefe. Was meinst du?',
+      antworten: { zeit: 'Bleibt im breiten Gang', wagnis: 'Folgt dem Luftzug' },
+    },
     erfolg: {
       text: 'Im letzten Gewölbe lag ein Bergkristall, rund und klar wie eine Linse. {name} hat ihn aus dem Wasser gefischt. Ein Hirte am See erzählte von wilden Wyvern auf den Nebelinseln.',
       bindung: 3, gegenstaende: ['glaslinse'], geruecht: 'wildweiden',
@@ -169,6 +214,10 @@ export const EXPEDITIONEN = {
     braucht: ['fernrohr', 'proviant', 'seil'], reiten: true, wochen: [3, 4], kosten: 60,
     probe: { werte: ['ausdauer', 'geschwindigkeit', 'konstitution'], wesen: ['mutig', 'ehrgeizig'], schwierigkeit: 42 },
     unterwegs: 'Mit dem Fernrohr sehen wir den Weg über den Gletscher. {name} fliegt ruhig durch die kalte Luft, und ich sitze warm zwischen den Flügeln.',
+    frage: {
+      text: 'Wir können auf ruhigen Wind warten oder gleich über den Grat fliegen. Wie eilig hast du es?',
+      antworten: { zeit: 'Wartet auf ruhigen Wind', wagnis: 'Fliegt über den Grat' },
+    },
     erfolg: {
       text: 'Ganz oben, wo das Eis blau wird, wuchs eine Blüte aus Eis. {name} hat sie vorsichtig gelöst. Sie schmilzt nicht.',
       bindung: 4, besonderesFundstueck: 'gletscherkristall',
@@ -185,6 +234,10 @@ export const EXPEDITIONEN = {
     braucht: ['seil', 'proviant'], reiten: true, wochen: [3, 4], kosten: 120,
     probe: { werte: ['geschwindigkeit', 'staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 40 },
     unterwegs: 'Auf den Weiden grasen wilde Wyvern. {name} legt sich ruhig ins Gras, und ein Junges kommt neugierig näher. Ich glaube, es folgt uns bald.',
+    frage: {
+      text: 'Das Junge traut sich noch nicht ganz heran. Warten wir, oder gehen wir ihm entgegen?',
+      antworten: { zeit: 'Lasst es kommen', wagnis: 'Geht ihm entgegen' },
+    },
     erfolg: {
       text: 'Der junge Wyvern ist uns bis zur Klippe gefolgt und flog an der Seite von {name|deinem Drachen} mit uns heim. Noch ist er scheu, aber an {name} hält er sich.',
       bindung: 3, wildfang: { art: 'wyvern', alterWochen: 18 },
@@ -206,6 +259,10 @@ export const EXPEDITIONEN = {
     bekannt: [], braucht: ['seil', 'proviant'], reiten: false, wochen: [4, 5], kosten: 800,
     probe: { werte: ['wendigkeit', 'ausdauer'], wesen: ['neugierig', 'vorsichtig'], schwierigkeit: 50 },
     unterwegs: 'Abends glimmt es hier zwischen den Zweigen, und niemand bleibt lange sitzen. {name} liegt ganz still im Farn. Ein Funkendrache hat uns heute zum ersten Mal aus der Nähe angesehen.',
+    frage: {
+      text: 'Ein Tier hält sich abseits, das schönste von allen. Bleiben wir bei der Gruppe, oder versuchen wir es dort?',
+      antworten: { zeit: 'Bleibt bei der Gruppe', wagnis: 'Versucht es abseits' },
+    },
     erfolg: {
       text: 'Er kam in der Dämmerung und fraß neben {name|deinem Drachen} aus derselben Schale. Am Morgen lief er uns nach, immer drei Bäume hinter uns. Noch traut er keiner Hand.',
       bindung: 3, wildfang: { art: 'funkendrache', alterWochen: 18 },
@@ -227,6 +284,10 @@ export const EXPEDITIONEN = {
     bekannt: [], braucht: ['seil', 'proviant'], reiten: false, wochen: [4, 5], kosten: 800,
     probe: { werte: ['staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 52 },
     unterwegs: 'Der Fels ist hier so warm, dass mein Tee nicht kalt wird. {name} hat sich einem alten Glutdrachen gezeigt und ist keinen Schritt gewichen. Seitdem dürfen wir bleiben.',
+    frage: {
+      text: 'Weiter unten schlafen noch andere. Warten wir hier oben, oder steigen wir hinab?',
+      antworten: { zeit: 'Wartet oben', wagnis: 'Steigt hinab' },
+    },
     erfolg: {
       text: 'Ein junger Glutdrache hat sich mit {name|deinem Drachen} im Schieben gemessen, einen ganzen Nachmittag lang. Danach trottete er hinter uns her. Er knurrt noch, wenn ich näher komme.',
       bindung: 3, wildfang: { art: 'glutdrache', alterWochen: 18 },
@@ -246,6 +307,10 @@ export const EXPEDITIONEN = {
     bekannt: [], braucht: ['seil', 'proviant'], reiten: true, wochen: [4, 5], kosten: 800,
     probe: { werte: ['geschwindigkeit', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 52 },
     unterwegs: 'Wir sind weiter draußen als beim ersten Mal. Die Herde fliegt jeden Morgen eine Runde um die Insel, und {name} fliegt inzwischen mit. Ich zähle vom Ufer aus.',
+    frage: {
+      text: 'Auf der Nachbarinsel kreist eine zweite Herde. Bleiben wir hier, oder setzen wir über?',
+      antworten: { zeit: 'Bleibt bei dieser Herde', wagnis: 'Setzt über' },
+    },
     erfolg: {
       text: 'Heute drehte die Herde ab, und ein Junges blieb neben {name|deinem Drachen}. Es flog mit uns über das offene Wasser, ohne einmal zu landen. An Land hält es noch Abstand.',
       bindung: 3, wildfang: { art: 'wyvern', alterWochen: 18 },
@@ -265,6 +330,10 @@ export const EXPEDITIONEN = {
     bekannt: [], braucht: ['laterne', 'seil', 'proviant'], reiten: false, wochen: [4, 5], kosten: 1000,
     probe: { werte: ['staerke', 'ausdauer'], wesen: ['gelassen', 'vorsichtig'], schwierigkeit: 50 },
     unterwegs: 'Nachts bebt der Boden, dann ziehen sie unter uns vorbei. {name} legt das Ohr auf die Steine und weiß vor mir, wo der nächste auftaucht. Meine Stiefel werden nie wieder trocken.',
+    frage: {
+      text: 'Die großen Gänge liegen mitten im Moor, am Rand graben nur die kleinen. Wie weit sollen wir hinein?',
+      antworten: { zeit: 'Bleibt am Rand', wagnis: 'Geht mitten hinein' },
+    },
     erfolg: {
       text: 'Ein junger Lindwurm steckte unter einer Steinplatte fest. {name} hat sie angehoben, und er kroch heraus und blieb. Den ganzen Heimweg grub er sich nachts neben uns ein.',
       bindung: 3, wildfang: { art: 'lindwurm', alterWochen: 18 },
@@ -286,6 +355,10 @@ export const EXPEDITIONEN = {
     bekannt: [], braucht: ['fernrohr', 'seil', 'proviant'], reiten: true, wochen: [4, 5], kosten: 1200,
     probe: { werte: ['geschwindigkeit', 'wendigkeit', 'ausdauer'], wesen: ['ehrgeizig', 'gelassen'], schwierigkeit: 54 },
     unterwegs: 'Durch das Fernrohr sah ich sie zuerst nur als Streifen im Morgenlicht. {name} hält sich in ihrem Wind, ohne sie zu drängen. Hier oben reden wir beide leise.',
+    frage: {
+      text: 'Über uns liegt noch eine Terrasse. Ich weiß nicht, wer dort wohnt. Wollen wir nachsehen?',
+      antworten: { zeit: 'Bleibt auf dieser Terrasse', wagnis: 'Seht oben nach' },
+    },
     erfolg: {
       text: 'Ein junger Himmelsdrache hat sich in den Windschatten von {name|deinem Drachen} gelegt und ist dort geblieben, bis hinunter ins Tal. Der Boden ist ihm noch nicht geheuer.',
       bindung: 3, wildfang: { art: 'himmelsdrache', alterWochen: 18 },
@@ -363,13 +436,16 @@ export const EXPEDITION_TEXTE = {
   wiederAb: 'Neue Reise ab Woche {woche}',
   zuWenigRuf: 'Dafür braucht ihr Ruf {ruf}.',
   untrainiert: '{name} braucht mehr Training: {werte}.',
+  frage: 'Merle fragt, wie es mit {name} weitergehen soll.',
+  frageVorbei: 'Merle wartet nicht mehr auf eine Antwort.',
+  schonBeantwortet: 'Diese Frage ist schon beantwortet.',
 } as const;
 
 /** Woraus die Aussicht einer Expedition besteht (Aufschlüsselung in der Planung, Brief der Rückkehr; gestrafft nach ADR 0037). */
-export type EinflussArt = 'werte' | 'wesen' | 'dauer' | 'versuche';
+export type EinflussArt = 'werte' | 'wesen' | 'dauer' | 'versuche' | 'antwort';
 
 export const EINFLUSS_NAMEN = {
-  werte: 'Werte', wesen: 'Wesen', dauer: 'mehr Zeit', versuche: 'frühere Versuche',
+  werte: 'Werte', wesen: 'Wesen', dauer: 'mehr Zeit', versuche: 'frühere Versuche', antwort: 'Vorsicht',
 } as const satisfies Readonly<Record<EinflussArt, string>>;
 
 /**
@@ -377,7 +453,7 @@ export const EINFLUSS_NAMEN = {
  * oder als Punkte. Ein neuer Einfluss muss das hier entscheiden.
  */
 export const EINFLUSS_ANZEIGE = {
-  werte: 'wort', wesen: 'punkte', dauer: 'punkte', versuche: 'punkte',
+  werte: 'wort', wesen: 'punkte', dauer: 'punkte', versuche: 'punkte', antwort: 'punkte',
 } as const satisfies Readonly<Record<EinflussArt, 'wort' | 'punkte'>>;
 
 /** Güte einer gelungenen Expedition in Worten. */

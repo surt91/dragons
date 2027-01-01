@@ -8,7 +8,7 @@
  *   node packages/kern/werkzeuge/langzeit-probe.ts [--seeds 12] [--jahre 15] [--haltung bindung|zucht] [--p 0.55]
  *     [--seed-start 1] [--alle] [--parallel 12] [--json datei.json] [--knapp] [--art lindwurm] [--gruendung …] [--faktoren …]
  *     [--grad ausgewogen|sandbox]
- *     [--ohne-coach] [--ohne-trainingsplatz] [--ohne-expeditionen]
+ *     [--ohne-coach] [--ohne-trainingsplatz] [--ohne-expeditionen] [--reise-antwort zeit|wagnis]
  *
  * - `--alle`: beide Haltungen mit p = 0,3 / 0,55 / 0,85 (sechs Profile), parallel in Kindprozessen, dazu eine
  *   Vergleichstabelle der Ziele.
@@ -17,6 +17,7 @@
  * - `--knapp`: nur Ziele und Vergleich, ohne die Jahrestabellen.
  * - `--ohne-trainingsplatz`: Der Spieler baut keine Anlagen und gibt keine Lehraufträge (Vergleich vor und nach ADR 0022).
  * - `--ohne-expeditionen`: Der Spieler lässt Werkbank und Expeditionen (Vergleich: kippt die Abwesenheit die Wettbewerbe?).
+ * - `--reise-antwort`: Der Spieler beantwortet jede Frage von unterwegs so (ADR 0071); ohne Angabe lässt er sie offen.
  * - `--gruendung werkstatt:<grad>:<profil>[:<budget>]` bzw. `markt:<grad>`: Start über die Gründung (`gruenderpaare.ts`).
  * - `--faktoren startgeld=0.75,…`: Stellwerte eines Grads nur für diesen Lauf (Vorlage zu den Schwierigkeitsgraden).
  * - `--grad sandbox`: klassischer Start mit diesem Schwierigkeitsgrad (Stellwerte aus `SCHWIERIGKEITEN`); ohne Angabe ohne
@@ -35,7 +36,7 @@ import { writeFileSync } from 'node:fs';
 import {
   type Disziplin, DISZIPLINEN, DISZIPLIN_NAMEN, type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
-  startaussicht, pruefeStart, aussehenVon, basiswert, EXPEDITION_IDS, stellwerte, SCHWIERIGKEITEN, STELLGROESSEN,
+  startaussicht, pruefeStart, aussehenVon, basiswert, EXPEDITION_IDS, REISE_ANTWORT_IDS, stellwerte, SCHWIERIGKEITEN, STELLGROESSEN,
   KAMPFLIGA, eigeneZeile, ligatabelle, wertetAlsLiga, istMeistersieg,
 } from '../src/index.ts';
 import { type Haltung, type Handlung, type Spielerprofil, spiele } from './spieler.ts';
@@ -63,6 +64,8 @@ const ALLE = process.argv.includes('--alle');
 const OHNE_COACH = process.argv.includes('--ohne-coach');
 const OHNE_PLATZ = process.argv.includes('--ohne-trainingsplatz');
 const OHNE_EXPEDITIONEN = process.argv.includes('--ohne-expeditionen');
+/** Antwort auf jede Frage von unterwegs (ADR 0071); leer = keine. */
+const REISE_ANTWORT = REISE_ANTWORT_IDS.find((x) => x === text('reise-antwort', ''));
 /** Ohne Kampf: kein Start im Kampf, und die Ausgabe zeigt ihn nicht (Vergleich mit dem Stand vor dem Kampf, byte-gleich). */
 const OHNE_KAMPF = process.argv.includes('--ohne-kampf');
 /** Jeden Start selbst führen (ADR 0068) statt nur einen im Feld und einen Kampf je Festtag. */
@@ -70,7 +73,7 @@ const ALLES_SELBST = process.argv.includes('--alles-selbst');
 /** Schalter, die jedes Profil bekommt (auch in den Kindprozessen von `--alle`). */
 const schalter = {
   ...(OHNE_COACH ? { ohneCoach: true } : {}), ...(OHNE_PLATZ ? { ohneTrainingsplatz: true } : {}), ...(OHNE_EXPEDITIONEN ? { ohneExpeditionen: true } : {}),
-  ...(OHNE_KAMPF ? { ohneKampf: true } : {}), ...(ALLES_SELBST ? { allesSelbst: true } : {}),
+  ...(REISE_ANTWORT ? { reiseAntwort: REISE_ANTWORT } : {}), ...(OHNE_KAMPF ? { ohneKampf: true } : {}), ...(ALLES_SELBST ? { allesSelbst: true } : {}),
 };
 /** Disziplinen der Ausgabe. */
 const PROBE_DISZIPLINEN: readonly Disziplin[] = OHNE_KAMPF ? DISZIPLINEN.filter((d) => d !== 'kampf') : DISZIPLINEN;
@@ -812,7 +815,7 @@ async function alleProfile(): Promise<void> {
     for (let von = 0; von < SEEDS; von += groesse) aufgaben.push({ profil, von: SEED_START + von, anzahl: Math.min(groesse, SEEDS - von) });
   }
   const ergebnisse = await Promise.all(aufgaben.map((a) => kind([
-    ...(a.profil.allesSelbst ? ['--alles-selbst'] : []), ...(a.profil.ohneKampf ? ['--ohne-kampf'] : []), ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), ...(GRUENDUNG ? ['--gruendung', GRUENDUNG] : []), ...(FAKTOREN ? ['--faktoren', FAKTOREN] : []), ...(GRAD ? ['--grad', GRAD] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
+    ...(a.profil.allesSelbst ? ['--alles-selbst'] : []), ...(a.profil.ohneKampf ? ['--ohne-kampf'] : []), ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.reiseAntwort ? ['--reise-antwort', a.profil.reiseAntwort] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), ...(GRUENDUNG ? ['--gruendung', GRUENDUNG] : []), ...(FAKTOREN ? ['--faktoren', FAKTOREN] : []), ...(GRAD ? ['--grad', GRAD] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
   ])));
   const roh: Record<string, Lauf[]> = {};
   const zusammen: Zusammenfassung[] = [];

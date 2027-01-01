@@ -7,7 +7,7 @@
 import { ABENTEUER_TEXTE } from './daten/abenteuer.ts';
 import { AUFTRAG_TEXTE, beiGestuet } from './daten/auftraege.ts';
 import { BLESSUR_TEXTE } from './daten/drachenleben.ts';
-import { EXPEDITIONEN, EXPEDITION_TEXTE, type ExpeditionId } from './daten/expeditionen.ts';
+import { EXPEDITIONEN, EXPEDITION_TEXTE, REISE_ANTWORTEN, type ExpeditionId } from './daten/expeditionen.ts';
 import { fuelleText, kalender } from './grundlagen.ts';
 import type { Deckanfrage, ExpeditionsStand, LaufendeExpedition, Spielstand } from './typen.ts';
 
@@ -77,7 +77,12 @@ export interface Unterwegs {
   readonly halbzeit: boolean;
 }
 
-/** Woche, in der der Brief von unterwegs kommt (Halbzeit, aufgerundet). */
+/** Woche der Rückkehr: geplante Dauer und was die Antwort auf Merles Frage daran ändert. */
+export function rueckkehrWoche(u: LaufendeExpedition): number {
+  return u.aufbruch + u.wochen + (u.antwort ? REISE_ANTWORTEN[u.antwort].wochen : 0);
+}
+
+/** Woche, in der der Brief von unterwegs kommt (Halbzeit der geplanten Dauer, aufgerundet). */
 export function halbzeitWoche(u: LaufendeExpedition): number {
   return u.aufbruch + Math.ceil(u.wochen / 2);
 }
@@ -92,7 +97,7 @@ export function unterwegs(stand: Spielstand): Unterwegs[] {
   const exp = expeditionenVon(stand).unterwegs.flatMap((u): Unterwegs[] => {
     if (!Object.hasOwn(EXPEDITIONEN, u.expedition)) return [];
     const id = u.expedition as ExpeditionId;
-    const zurueck = u.aufbruch + u.wochen;
+    const zurueck = rueckkehrWoche(u);
     return [{ art: 'expedition', drachenId: u.drachenId, expedition: id, name: EXPEDITIONEN[id].name, zurueck, zurueckText: zurueckText(zurueck), halbzeit: stand.woche >= halbzeitWoche(u) }];
   });
   const deck = stand.auftraege.deckanfragen

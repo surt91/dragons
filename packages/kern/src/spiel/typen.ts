@@ -1164,8 +1164,14 @@ export interface LaufendeExpedition {
   readonly drachenId: string;
   /** Woche des Aufbruchs; zur Halbzeit kommt ein Brief, nach `wochen` Wochen ist der Drache zurück. */
   readonly aufbruch: number;
+  /** Geplante Dauer; wann er wirklich zurückkommt, sagt `rueckkehrWoche`. */
   readonly wochen: number;
+  /** Antwort auf Merles Frage zur Halbzeit (ADR 0071); fehlt = nicht beantwortet, es bleibt beim Plan. */
+  readonly antwort?: ReiseAntwort;
 }
+
+/** Antwort auf Merles Frage von unterwegs (`REISE_ANTWORTEN`): eine Woche mehr oder ein Wagnis. */
+export type ReiseAntwort = 'zeit' | 'wagnis';
 
 /** Ein Versuch je Expedition: wie oft, das erste Mal (Woche, Drache) und wann sie gelungen ist. */
 export interface ErlebteExpedition {

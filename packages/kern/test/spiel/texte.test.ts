@@ -227,6 +227,7 @@ describe('Textregeln (ADR 0016)', () => {
       ...Object.values(ABENTEUER).map((a) => a.name),
       ...Object.values(PROBEN_KULISSEN).map((k) => k.name), ...Object.values(EXPEDITIONEN).map((x) => x.name),
       ...Object.values(REZEPTE).map((r) => r.name),
+      ...Object.values(EXPEDITIONEN).flatMap((x) => Object.values(x.frage.antworten)),
     ];
     for (const n of namen) expect(woerter(n), n).toBeLessThanOrEqual(5);
   });

@@ -18,7 +18,7 @@ Stand: 2027-01-01. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 - **Gerätetest im Querformat:** Räume, Rennen (volles Feld, auch Firefox), Zielschießen und Echtzeit-Kampf auf einem echten Tablet ([Beobachtungen](beobachtungen/oberflaeche-und-texte.md#tablet)), Steuerknüppel beim Zielschießen, Spielen ohne Netz und Speichern beim Wegwischen ([Technik](beobachtungen/technik-und-pflege.md)) auf dem [Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone) ([0069](entscheidungen/0069-spielen-ohne-netz.md)).
 - **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (Block G).
 - **Texte zu den Jahreszeiten abnehmen und anhören** (2026-12-31): neue Szene `wald-bach`, Winterfassungen, Reisen ([ADR 0051](entscheidungen/0051-wiederholbare-wildfang-reisen.md)).
-- **Antworten auf Briefe** entscheiden: [Konzept](vorschlaege/brief-antworten.md) (Merle fragt zur Halbzeit; vor oder nach 1.0). Roadmap-Eintrag erst nach der Entscheidung.
+- **Merles Frage von unterwegs** abnehmen: Texte und Zahlen ([ADR 0071](entscheidungen/0071-merles-frage-von-unterwegs.md)), Vorführstand `expedition`, eine Woche weiter. Aufnahmen fehlen noch.
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
 
 Offene Balancefragen (Spieltest-Feinabstimmung, Spätspiel-Gold): [Balancing](balancing.md), [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md), [Wettbewerbe](beobachtungen/wettbewerbe.md).

@@ -43,6 +43,7 @@ import { stellwerte } from './stellwerte.ts';
 import { personalAbwesend } from './gestuet.ts';
 import { lehrauftraege } from './trainingsplatz.ts';
 import type { Spielstand } from './typen.ts';
+import { offeneReisefragen } from './reisefrage.ts';
 import { schonungsGrund, unterwegs } from './unterwegs.ts';
 import { belegtNennung, festtagErledigt, festtagNennbar, nennungen, offenerSelbstStart } from './wettbewerb.ts';
 import { ordnung, rivaleVon } from './wettbewerb-einheit.ts';
@@ -186,7 +187,9 @@ function auftragQuelle(stand: Spielstand): Roh[] {
 }
 
 function unterwegsQuelle(stand: Spielstand): Roh[] {
+  const fragen = offeneReisefragen(stand);
   return unterwegs(stand).map((u) => {
+    const frage = fragen.find((f) => f.drachenId === u.drachenId);
     const name = stand.drachen[u.drachenId]?.rufname ?? u.drachenId;
     let titel: string;
     let schluessel: string;
@@ -205,8 +208,9 @@ function unterwegsQuelle(stand: Spielstand): Roh[] {
         schluessel = `unterwegs:${u.drachenId}`;
     }
     return {
-      art: 'unterwegs', schluessel, signatur: String(u.halbzeit), frist: u.zurueck,
-      titel, zeilen: [u.name, u.zurueckText], ziel: { art: 'steckbrief', drachenId: u.drachenId },
+      art: 'unterwegs', schluessel, signatur: `${u.halbzeit}${frage ? ':frage' : ''}`, frist: u.zurueck,
+      titel, zeilen: [u.name, frage ? PINNWAND_TEXTE.reisefrage : u.zurueckText],
+      ziel: frage ? { art: 'brief', briefId: frage.briefId } : { art: 'steckbrief', drachenId: u.drachenId },
     };
   });
 }

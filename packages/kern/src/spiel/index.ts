@@ -93,7 +93,7 @@ export {
   REZEPTE, REZEPT_IDS, WERKBANK_TEXTE, WERKBANK_SZENEN, type RezeptDef, type RezeptId, type RezeptErgebnis,
 } from './daten/werkbank.ts';
 export {
-  EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION, EXPEDITION_TEXTE, EINFLUSS_NAMEN, GUETE_NAMEN, WERTE_STUFEN, WILDFANGREISE, expeditionsTexte, type ExpeditionDef, type ExpeditionFassung,
+  EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION, EXPEDITION_TEXTE, EINFLUSS_NAMEN, GUETE_NAMEN, REISE_ANTWORTEN, REISE_ANTWORT_IDS, WERTE_STUFEN, WILDFANGREISE, expeditionsTexte, type ExpeditionDef, type ExpeditionFassung,
   type ExpeditionId, type ExpeditionErfolgDef, type ExpeditionZugabeDef, type EinflussArt,
 } from './daten/expeditionen.ts';
 export {
@@ -107,8 +107,9 @@ export {
   expeditionen, expeditionsPlanung, pruefeExpedition, pruefeExpeditionsplanung, brecheAuf,
   type EinflussPosten, type ExpeditionInfo, type ExpeditionZustand, type ExpeditionsPlanung, type ExpeditionsKandidat, type AusruestungsZeile,
 } from './expedition.ts';
+export { reisefrage, offeneReisefragen, pruefeReiseantwort, beantworteReisefrage, type Reisefrage } from './reisefrage.ts';
 export {
-  unterwegs, istUnterwegs, abwesenheitsGrund, schonungsGrund, einsatzGrund, expeditionDes, deckdienstDes, halbzeitWoche, KEINE_EXPEDITIONEN, type Unterwegs,
+  unterwegs, istUnterwegs, abwesenheitsGrund, schonungsGrund, einsatzGrund, expeditionDes, deckdienstDes, halbzeitWoche, rueckkehrWoche, KEINE_EXPEDITIONEN, type Unterwegs,
 } from './unterwegs.ts';
 export {
   KEINE_AUFTRAEGE, auftraegeVon, deckrechteVon, aktiveLieferauftraege, angenommeneLieferauftraege, aktiveDeckanfragen,

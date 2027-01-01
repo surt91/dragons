@@ -8,7 +8,7 @@ Python-Pakete der Bild-Werkzeuge: `python -m pip install -r werkzeuge/requiremen
 
 ## Verbindung
 
-ComfyUI läuft auf `192.168.23.185:8188` und ist im Heimnetz direkt erreichbar. Die Adresse steht als `COMFY_URL=http://192.168.23.185:8188` in der nicht versionierten `.env` im Projektwurzelverzeichnis.
+ComfyUI läuft auf dem Rechenserver und ist im Heimnetz direkt erreichbar. Die Adresse steht nur als `COMFY_URL=http://<server>:8188` in der nicht versionierten `.env` im Projektwurzelverzeichnis.
 
 Reihenfolge, in der die Werkzeuge die Adresse suchen:
 1. Umgebungsvariable `COMFY_URL`
@@ -18,7 +18,7 @@ Reihenfolge, in der die Werkzeuge die Adresse suchen:
 Ohne direkten Zugang (z. B. unterwegs) geht es über einen SSH-Tunnel:
 
 ```bash
-ssh -fN -L 8188:127.0.0.1:8188 192.168.23.185
+ssh -fN -L 8188:127.0.0.1:8188 <server>
 COMFY_URL=http://127.0.0.1:8188 python3 -I werkzeuge/comfyui/comfy.py status
 ```
 

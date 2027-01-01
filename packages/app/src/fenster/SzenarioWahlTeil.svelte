@@ -22,8 +22,8 @@
         <span class="szenario-kopf"><strong>{k.name}</strong> <span class="abzeichen">{SZENARIO_STUFEN[k.stufe]}</span></span>
         <span class="klein">{k.lage}</span>
         <span><Piktogramm name="stern" /> {k.ziel}</span>
-        <span class="klein"><Piktogramm name="uhr" /> {anzahl(k.jahre, 'Jahr', 'Jahre')} Zeit</span>
       </span>
+      <span class="klein szenario-frist"><Piktogramm name="uhr" /> {anzahl(k.jahre, 'Jahr', 'Jahre')} Zeit</span>
     </label>
   {/each}
 </div>
@@ -36,8 +36,8 @@
   }
   .szenario-karte {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.7rem;
+    grid-template: 'wahl inhalt' auto 'wahl frist' auto / auto 1fr;
+    gap: 0.25rem 0.7rem;
     align-items: start;
     padding: 0.6rem 0.8rem;
     border: 2px solid var(--tinte-hauch);
@@ -48,15 +48,25 @@
     border-color: var(--rote-tinte);
     background: var(--wasch);
   }
+  /* Mit Bild steht die Frist darunter, sonst unter dem Text. */
   .szenario-karte:has(.szenario-bild) {
-    grid-template-columns: auto 9rem 1fr;
+    grid-template: 'wahl bild inhalt' auto 'wahl frist inhalt' 1fr / auto 9rem 1fr;
+    row-gap: 0.3rem;
+  }
+  .szenario-karte > input {
+    grid-area: wahl;
   }
   .szenario-bild {
+    grid-area: bild;
     width: 100%;
     aspect-ratio: 3 / 2;
     border-radius: 4px;
   }
+  .szenario-frist {
+    grid-area: frist;
+  }
   .szenario-inhalt {
+    grid-area: inhalt;
     display: grid;
     gap: 0.25rem;
   }

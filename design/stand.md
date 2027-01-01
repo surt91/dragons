@@ -6,20 +6,17 @@ Stand: 2027-01-01. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **Vorgezogene Features (Auftraggeber 2026-12-27):** ADR 0049, 0051–0056, 0059 (Sprachausgabe), 0062 (Vorhaben der Jahreszeit) und 0063 (Fotomodus) sind eingebaut. Der Auftraggeber nimmt sie ab ([Block G](abnahme-1-0-devserver.md)); Befunde danach umsetzen.
+Nichts.
 
 ## Hier weitermachen
 
-1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: G8 Spieltest Spätspiel) aufnehmen und umsetzen.
+1. **Ladefehler beim Start** zeigen statt endlos zu laden ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).
 2. **Abschluss:** Chromium- und Firefox-Lauf wiederholen (zuletzt grün 2026-12-24), mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
 
 ## Liegt beim Auftraggeber
 
-- **Gerätetest im Querformat:** Räume, Rennen (volles Feld, auch Firefox), Zielschießen und Echtzeit-Kampf auf einem echten Tablet ([Beobachtungen](beobachtungen/oberflaeche-und-texte.md#tablet)), Steuerknüppel beim Zielschießen, Spielen ohne Netz und Speichern beim Wegwischen ([Technik](beobachtungen/technik-und-pflege.md)) auf dem [Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone) ([0069](entscheidungen/0069-spielen-ohne-netz.md)).
-- **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (Block G).
-- **Texte zu den Jahreszeiten abnehmen und anhören** (2026-12-31): neue Szene `wald-bach`, Winterfassungen, Reisen ([ADR 0051](entscheidungen/0051-wiederholbare-wildfang-reisen.md)).
-- **Merles Frage von unterwegs** abnehmen: Texte, Zahlen und Aufnahmen ([ADR 0071](entscheidungen/0071-merles-frage-von-unterwegs.md)), Vorführstand `expedition`, eine Woche weiter.
-- Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
+- **Repo öffentlich schalten** und Lizenz wählen, für die Veröffentlichung über GitHub Pages ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md#umstellung-mit-10)).
+- **Nach der Veröffentlichung am iPhone von Hand:** Wegwischen, Flugmodus vom Startbildschirm, Zielschießen mit echten Daumen ([Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone)). Ein Tablet gibt es zum Testen nicht ([Tablet](beobachtungen/oberflaeche-und-texte.md#tablet)).
 
 Offene Balancefragen (Spieltest-Feinabstimmung, Spätspiel-Gold): [Balancing](balancing.md), [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md), [Wettbewerbe](beobachtungen/wettbewerbe.md).
 

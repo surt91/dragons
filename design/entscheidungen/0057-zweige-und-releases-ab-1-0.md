@@ -32,7 +32,11 @@ Bis 1.0 geht alles direkt auf `main`. Sobald Spieler das Spiel über GitHub Page
 - [ ] Offenes vor 1.0 aus der [Roadmap](../roadmap.md) ist erledigt, das Spielstandformat eingefroren ([Technik und Pflege](../beobachtungen/technik-und-pflege.md))
 - [ ] `develop` von `main` anlegen und pushen, in GitHub als Standardzweig setzen
 - [ ] In GitHub `main` schützen: nur per Pull-Request, Prüfungen müssen grün sein
-- [ ] Entscheiden, ob das Repo öffentlich wird: Dann sind Historie, Entwürfe und die E-Mail-Adresse der Commits sichtbar. Privat braucht Pages einen bezahlten Tarif, und die Bedingung `!github.event.repository.private` in `release.yml` muss weg
+- [x] Mit 1.0 wird das Spiel über GitHub Pages veröffentlicht (Auftraggeber 2027-01-01)
+- [ ] Repo öffentlich schalten, erst nach ausdrücklichem Okay des Auftraggebers. Sichtbar werden die ganze Historie, Entwürfe und die E-Mail-Adresse in allen Commits; eine Suche nach Schlüsseln und Zugangsdaten in Stand und Historie fand nichts (2027-01-01). Die Alternative, privat zu bleiben, braucht für Pages einen bezahlten Tarif, und die Bedingung `!github.event.repository.private` in `release.yml` muss weg
+- [ ] Lizenz für Code und Bilder festlegen; ohne Lizenzdatei darf niemand etwas weiterverwenden
+- [ ] README auffrischen (nennt noch „Arbeitstitel“ und einen ausstehenden Spieltest)
+- [ ] Musikstücke auf Ähnlichkeit mit bekannten Werken prüfen ([Klang und Musik](../oberflaeche/klang-und-musik.md#musik))
 - [ ] Settings → Pages → Source: „GitHub Actions“
 - [ ] Wurzel-`AGENTS.md`, Skill `abschnitt-abschliessen` und Paket-`AGENTS.md`: `main` als Arbeitszweig durch `develop` ersetzen
 - [ ] Release 1.0.0 nach der Anleitung oben

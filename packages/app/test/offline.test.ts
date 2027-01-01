@@ -82,7 +82,7 @@ const EINS = { 'assets/index-1.js': 'eins', 'assets/hof-1.webp': 'Hof', 'assets/
 
 describe('Dateiliste', () => {
   it('teilt nach Start, Bildern und Stimmen; Unbekanntes bricht den Build ab', () => {
-    expect(dateiliste([['assets/a.js', 1], ['assets/b.webp', 2], ['assets/c.opus', 3], ['assets/musik-hof-1.opus', 5], ['index.html', 4]]))
+    expect(dateiliste([['assets/a.js', 1], ['assets/b.webp', 2], ['assets/c.opus', 3], ['assets/musik-hof-1.opus', 5], ['assets/a.js.map', 6], ['index.html', 4]]))
       .toEqual({ start: [['assets/a.js', 1]], bilder: [['assets/b.webp', 2]], stimmen: [['assets/c.opus', 3]], musik: [['assets/musik-hof-1.opus', 5]] });
     expect(() => dateiliste([['assets/film.mp4', 1]])).toThrow(/unbekannte Dateiart/);
   });

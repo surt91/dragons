@@ -22,6 +22,8 @@ export type Dateiliste = Readonly<Record<'start' | Paket, readonly DateiMitGroes
 export function teilVon(name: string): keyof Dateiliste | null {
   if (!name.startsWith('assets/')) return null;
   if (/\.(js|css|woff2)$/.test(name)) return 'start';
+  // Sourcemaps gibt es nur im Messbuild (werkzeuge/leistung/bauen.sh)
+  if (name.endsWith('.map')) return null;
   if (/\.(webp|png)$/.test(name)) return 'bilder';
   if (name.startsWith('assets/musik-') && name.endsWith('.opus')) return 'musik';
   if (name.endsWith('.opus')) return 'stimmen';

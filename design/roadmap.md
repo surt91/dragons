@@ -8,7 +8,7 @@ Abgeschlossene Phasen (0–5, Langzeit-Slice) und die erledigten Punkte von Phas
 
 Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff-und-veröffentlichung-erledigte-punkte).
 
-- [ ] **README im Wurzelordner überarbeiten** *(Auftraggeber 2027-01-01, vor 1.0)*: für Besucher des öffentlichen Repos. Veraltete Angaben sind seit `d9c4ff7e` bereinigt; offen sind die Durchsicht durch den Auftraggeber und der Link zum Spiel
+- [ ] **README im Wurzelordner überarbeiten** *(Auftraggeber 2027-01-01, vor 1.0)*: für Besucher des öffentlichen Repos. Neu geschrieben am 2027-01-01 mit frischen Bildern und Link zum Spiel (führt bis zur Veröffentlichung ins Leere); offen ist die Durchsicht durch den Auftraggeber
 - [ ] **Bilder aus Qwen-Image 2.1 klären:** rund 400 ausgelieferte Bilder stammen daraus, und die [Lizenz](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE) erlaubt das Modell nur für „Non-Commercial“, dort definiert als Forschung oder Erprobung. Über erzeugte Bilder sagt sie nichts Ausdrückliches. Vor der Veröffentlichung: bei Alibaba anfragen, neu erzeugen oder das Risiko bewusst tragen (Auftraggeber)
 - [ ] **Umstellung auf Releases mit 1.0:** Schritte in [ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md#umstellung-mit-10) *(Ablauf vom Auftraggeber 2026-12-26)*; die GitHub Action ist vorbereitet und veröffentlicht unter 1.0.0 nichts
 - Veröffentlichung: Das Spiel heißt „Drachengestüt“ (Auftraggeber 2026-12-24) und wird mit 1.0 über GitHub Pages veröffentlicht (Auftraggeber 2027-01-01)

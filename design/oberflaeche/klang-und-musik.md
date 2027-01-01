@@ -10,8 +10,7 @@ Entschieden (Auftraggeber 2027-01-01): lokal mit Stable Audio, und zwar für all
 - Im Rennen klingt nur der eigene Drache. Was oft kommt (Flügelschlag, Tritt, Wind), ist leise; was zählt (Tor, Treffer), lauter.
 - Der K.-o.-Kampf behält seine Töne aus WebAudio (`klang.ts`): Sie kündigen Angriffe an, daran hängt das Spiel (ADR 0061).
 - Der Takt der Schau bleibt ein Ton aus WebAudio, weil er auf die Zehntelsekunde geplant wird.
-
-Abzunehmen: die Auswahl der Fassungen. Eingebaut ist eine Vorauswahl nach Messung (Länge, sauberer Anfang, keine Nebengeräusche), nicht nach Gehör.
+- Alle Fassungen abgenommen (Auftraggeber 2027-01-01). Geräusche haben vier Fassungen, das Spiel zieht zufällig eine, nie zweimal hintereinander dieselbe. Signale (Start, Tor, Glocke, Gong) klingen immer gleich, damit man sie wiedererkennt; der Fahrtwind ist eine Schleife.
 
 Passt Stable Audio für einen Klang nicht, in dieser Reihenfolge: anderer Prompt, freie Aufnahme (CC0, etwa Freesound), ElevenLabs (kostenpflichtig, nur nach Rückfrage).
 

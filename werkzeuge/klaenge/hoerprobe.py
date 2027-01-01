@@ -13,8 +13,8 @@ abschnitte = []
 for name in namen:
     k = klaenge[name]
     proben = sorted(GESCHNITTEN.glob(f"{name}-*.wav"))
-    drin = next(chr(65 + i) for i, p in enumerate(proben) if p.stem == f"{name}-{k['seed']}")
-    abschnitte.append({"titel": name, "frage": k["gruppe"], "text": f"{k['wofuer']}. Eingebaut ist vorläufig {drin}.", "proben": [p.name for p in proben]})
+    drin = ", ".join(chr(65 + i) for i, p in enumerate(proben) if int(p.stem.rsplit("-", 1)[1]) in k["seeds"])
+    abschnitte.append({"titel": name, "frage": k["gruppe"], "text": f"{k['wofuer']}. Eingebaut: {drin}.", "proben": [p.name for p in proben]})
 seite = GESCHNITTEN / "seite.json"
 seite.write_text(json.dumps({"titel": "Soundeffekte der Minispiele", "abschnitte": abschnitte}, ensure_ascii=False))
 subprocess.run([sys.executable, HIER.parent / "stimmen/hoerseite.py", seite, sys.argv[1]], check=True)

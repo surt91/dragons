@@ -5,7 +5,7 @@
  */
 import { einstellungen } from './einstellungen.svelte.ts';
 import { klang } from './klang.ts';
-import { type Einsatz, SPIELKLAENGE, type Spielklang } from './spielklaenge.ts';
+import { type Einsatz, SPIELKLAENGE, type Spielklang, andereFassung } from './spielklaenge.ts';
 
 /** Ein Dauerklang, dessen Lautstärke das Spiel nachführt. */
 export interface Dauerklang {
@@ -18,7 +18,9 @@ export interface Dauerklang {
 const SCHWANKUNG = 0.06;
 
 class Spielklangwerk {
-  private readonly puffer = new Map<string, AudioBuffer>();
+  /** Je Klang seine Fassungen. */
+  private readonly puffer = new Map<string, readonly AudioBuffer[]>();
+  private readonly zuletzt = new Map<Spielklang, number>();
   private ladung: Promise<void> | null = null;
 
   /** Lädt alle Klänge (einmal), sobald der Ton freigeschaltet ist; misslingt es, versucht es das nächste Spiel erneut. */
@@ -35,7 +37,7 @@ class Spielklangwerk {
     if (einsaetze.length > 0 && !this.ladung) void this.lade();
     if (!einstellungen.ton) return;
     for (const { art, nach = 0, anteil = 1 } of einsaetze) {
-      const p = this.puffer.get(art);
+      const p = this.waehle(art);
       if (p) klang.spielePuffer(p, { pegel: SPIELKLAENGE[art] * anteil, nach, tempo: 1 + (Math.random() * 2 - 1) * SCHWANKUNG });
     }
   }
@@ -47,8 +49,8 @@ class Spielklangwerk {
     return {
       setze: (anteil) => {
         const pegel = einstellungen.ton ? SPIELKLAENGE[art] * anteil : 0;
-        const p = this.puffer.get(art);
-        if (!vorbei && !quelle && p && pegel > 0) quelle = klang.spielePuffer(p, { pegel: 0, schleife: true });
+        const p = quelle || vorbei ? undefined : this.waehle(art);
+        if (p && pegel > 0) quelle = klang.spielePuffer(p, { pegel: 0, schleife: true });
         quelle?.pegel(pegel);
       },
       stoppe: () => {
@@ -59,12 +61,21 @@ class Spielklangwerk {
     };
   }
 
+  /** Eine zufällige Fassung, nicht dieselbe wie beim letzten Mal. */
+  private waehle(art: Spielklang): AudioBuffer | undefined {
+    const fassungen = this.puffer.get(art);
+    if (!fassungen) return undefined;
+    const i = andereFassung(fassungen.length, this.zuletzt.get(art), Math.random());
+    this.zuletzt.set(art, i);
+    return fassungen[i];
+  }
+
   private async ladeAlle(): Promise<void> {
     const { KLANG_DATEIEN } = await import('./klang-dateien.ts');
-    await Promise.all([...KLANG_DATEIEN].map(async ([art, adresse]) => {
-      const roh = atob(adresse.slice(adresse.indexOf(',') + 1));
-      const p = await klang.dekodiere(Uint8Array.from(roh, (z) => z.charCodeAt(0)).buffer);
-      if (p) this.puffer.set(art, p);
+    await Promise.all([...KLANG_DATEIEN].map(async ([art, adressen]) => {
+      const gelesen = await Promise.all(adressen.map((a) => klang.dekodiere(Uint8Array.from(atob(a.slice(a.indexOf(',') + 1)), (z) => z.charCodeAt(0)).buffer)));
+      const fassungen = gelesen.filter((p) => p !== null);
+      if (fassungen.length > 0) this.puffer.set(art, fassungen);
     }));
   }
 }

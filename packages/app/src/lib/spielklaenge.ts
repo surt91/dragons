@@ -12,6 +12,15 @@ export const SPIELKLAENGE = {
 } as const satisfies Readonly<Record<string, number>>;
 export type Spielklang = keyof typeof SPIELKLAENGE;
 
+/**
+ * Zieht eine Fassung von `anzahl`, nie zweimal hintereinander dieselbe. `zufall` in [0, 1), `zuletzt` ist die vorige.
+ */
+export function andereFassung(anzahl: number, zuletzt: number | undefined, zufall: number): number {
+  if (zuletzt === undefined || anzahl < 2) return Math.floor(zufall * anzahl);
+  const i = Math.floor(zufall * (anzahl - 1));
+  return i < zuletzt ? i : i + 1;
+}
+
 /** Ein Klang mit Verzögerung (s) und Anteil an seiner Lautstärke (etwa leiser für den Gegner). */
 export interface Einsatz {
   readonly art: Spielklang;

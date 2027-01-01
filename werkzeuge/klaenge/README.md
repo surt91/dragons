@@ -4,12 +4,12 @@ Soundeffekte der Minispiele, erzeugt auf dem Bildserver (ComfyUI) mit `stable_au
 
 | Datei | Aufgabe |
 |---|---|
-| `klaenge.json` | Katalog und Herkunft: je Klang Zweck, Prompt, Länge und der gewählte `seed` |
+| `klaenge.json` | Katalog und Herkunft: je Klang Zweck, Prompt, Länge und die gewählten Fassungen (`seeds`) |
 | `erzeugen.py [--seeds …] [--nur …]` | erzeugt Kandidaten nach `input/klaenge/roh/` und schneidet sie nach `input/klaenge/geschnitten/` |
 | `hoerprobe.py <ausgabe.html> [id,id]` | Hörseite mit allen Kandidaten zum Auswählen |
 | `erzeugen.py --liefern [--nur …]` | legt die gewählten als Ogg Opus nach `packages/app/src/klaenge/` |
 
-Ein neuer Klang: Eintrag in `klaenge.json`, erzeugen, auswählen lassen, `seed` eintragen, liefern, Lautstärke in `packages/app/src/lib/spielklaenge.ts` und der Einsatz in `klaenge.ts` des Spiels. `packages/app/test/spielklang.test.ts` prüft, dass nichts fehlt.
+Ein neuer Klang: Eintrag in `klaenge.json`, erzeugen, auswählen lassen, `seeds` eintragen, liefern, Lautstärke in `packages/app/src/lib/spielklaenge.ts` und der Einsatz in `klaenge.ts` des Spiels. `packages/app/test/spielklang.test.ts` prüft, dass nichts fehlt.
 
 ## Art des Schnitts (`art`)
 

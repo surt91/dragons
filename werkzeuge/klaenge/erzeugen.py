@@ -2,7 +2,7 @@
 """Erzeugt Kandidaten für die Soundeffekte aus klaenge.json über den Bildserver (ComfyUI, Stable Audio 3).
 
     python3 werkzeuge/klaenge/erzeugen.py [--seeds 1,2,3,4] [--nur id,id]   Kandidaten erzeugen und schneiden
-    python3 werkzeuge/klaenge/erzeugen.py --liefern [--nur id,id]           die gewählten (Feld „seed“) ins Spiel legen
+    python3 werkzeuge/klaenge/erzeugen.py --liefern [--nur id,id]           die gewählten (Feld „seeds“) ins Spiel legen
 
 Rohfassungen: input/klaenge/roh/<id>-<seed>.flac, geschnitten: input/klaenge/geschnitten/<id>-<seed>.wav (beides außerhalb
 von Git). Vorhandene Rohfassungen werden nicht neu erzeugt. Verfahren und Fallen: README.md.
@@ -121,9 +121,12 @@ def schreibe(x, ziel):
 def liefere(namen, klaenge):
     SPIEL.mkdir(exist_ok=True)
     for name in namen:
-        ziel = SPIEL / f"{name}.opus"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", GESCHNITTEN / f"{name}-{klaenge[name]['seed']}.wav", "-c:a", "libopus", "-b:a", "48k", "-map_metadata", "-1", ziel], check=True)
-        print(f"{ziel.name}: {ziel.stat().st_size / 1024:.0f} KB")
+        for alt in SPIEL.glob(f"{name}-*.opus"):
+            alt.unlink()
+        for seed in klaenge[name]["seeds"]:
+            ziel = SPIEL / f"{name}-{seed}.opus"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", GESCHNITTEN / f"{name}-{seed}.wav", "-c:a", "libopus", "-b:a", "48k", "-map_metadata", "-1", ziel], check=True)
+            print(f"{ziel.name}: {ziel.stat().st_size / 1024:.0f} KB")
 
 
 def main():

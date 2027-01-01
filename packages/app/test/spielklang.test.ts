@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SchiessGegner } from '@drachen/kern';
 import { KLANG_DATEIEN } from '../src/lib/klang-dateien.ts';
-import { SPIELKLAENGE } from '../src/lib/spielklaenge.ts';
+import { SPIELKLAENGE, andereFassung } from '../src/lib/spielklaenge.ts';
 import type { Ablauf } from '../src/minispiele/kampf/ablauf.ts';
 import { kampfKlaenge } from '../src/minispiele/kampf/klaenge.ts';
 import { flugSchritt } from '../src/minispiele/rennen/flug.ts';
@@ -18,7 +18,14 @@ describe('Soundeffekte der Minispiele', () => {
     const namen = Object.keys(SPIELKLAENGE).sort();
     expect(Object.keys(KATALOG.klaenge).sort()).toEqual(namen);
     expect([...KLANG_DATEIEN.keys()].sort()).toEqual(namen);
-    for (const adresse of KLANG_DATEIEN.values()) expect(adresse).toMatch(/^data:[^,]*;base64,/);
+    for (const [art, k] of Object.entries(KATALOG.klaenge)) expect(KLANG_DATEIEN.get(art), art).toHaveLength(k.seeds.length);
+    for (const adresse of [...KLANG_DATEIEN.values()].flat()) expect(adresse).toMatch(/^data:[^,]*;base64,/);
+  });
+
+  it('zieht jede Fassung, aber nie zweimal hintereinander dieselbe', () => {
+    expect([0, 0.3, 0.6, 0.9].map((x) => andereFassung(4, undefined, x))).toEqual([0, 1, 2, 3]);
+    expect([0, 0.4, 0.9].map((x) => andereFassung(4, 1, x))).toEqual([0, 2, 3]);
+    expect(andereFassung(1, 0, 0.9)).toBe(0);
   });
 
   it('im Rennen klingen Start, Tore, Brocken, Sprint und Ziel je einmal', () => {

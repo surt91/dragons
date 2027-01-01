@@ -54,7 +54,7 @@ Der Bildserver ist ein ComfyUI. Client und Verfahren: `werkzeuge/comfyui/README.
 
 ## Umgang mit dem Server
 
-- Dort nur unter `/tmp/drachen/` schreiben. Einzige Ausnahme: `~/drachen-sprachmodelle` für die Gewichte der Sprachmodelle, sonst nichts (Auftraggeber, 2026-12-27). Nichts installieren, nichts außerhalb davon ändern oder löschen, kein `sudo`.
+- Dort nur unter `/tmp/drachen/` schreiben. Ausnahmen für Gewichte: `~/drachen-sprachmodelle` (Sprachmodelle, Auftraggeber, 2026-12-27) und die Modellordner von ComfyUI unter `~/ComfyUI/models/` (Auftraggeber, 2027-01-01), sonst nichts. Dort nur ergänzen, nichts überschreiben oder löschen. Nichts installieren, nichts außerhalb davon ändern oder löschen, kein `sudo`.
 - `/tmp` hat ein Kontingent von rund 25 GB für alle Prozesse zusammen, auch für ComfyUI. Vor großen Downloads `df -h /tmp` ansehen; Ablauf der Sprachaufnahmen: Skill `sprachaufnahmen`.
 - Sonst liegt auf dem Server nichts Dauerhaftes: `/tmp` ist nach einem Neustart leer. Ergebnisse, die bleiben sollen, zurückholen.
 - Geheimnisse und die `.env` werden nicht kopiert.

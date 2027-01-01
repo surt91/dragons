@@ -30,8 +30,8 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 | Gestütschronik (ADR 0052): Im Kontor liegt noch kein Buch dafür, der Weg führt über Menü, Jahreswertung und Pinnwand. Abzunehmen sind Auswahl und Gewicht der Momente, das Bild des Jahres, der Ort und die Texte (`daten/chronik.ts`) | Post-1.0, Gestütschronik 2026-12-24 | abzunehmen | gemaltes Buch im Regal des Kontors als Hotspot, falls gewünscht |
 | Zurück im Browser, bevor der Spieler auf der Seite irgendetwas gedrückt hat: Chromium überspringt den Eintrag der von selbst geöffneten Gründung und verlässt die Seite (Schutz gegen Seiten, die das Zurück festhalten). Ab der ersten Eingabe schließt Zurück das Fenster. In Firefox noch nicht geprüft | U11, 2026-12-26 | beobachten | Firefox-Lauf am Phasenende; am Überspringen ist nichts zu ändern |
 | Unterkante scrollender Fenster (A6): Solange Inhalt folgt, blendet er unten immer über gut eine Zeile ins Papier aus (`lib/komponenten/Schnittrand.svelte`), in jeder Fensterart und bei jeder Zahl von Spalten | A6 2026-12-27 | zur Abnahme | – |
-| Kampf und Flugrennen ohne Soundeffekte: Klänge hat nur der K.-o.-Kampf (`klang.ts`), der Bänderkampf der Liga und beide Rennen sind stumm | Spieltest 2027-01-01 | offen | Auftraggeber wählt den Weg: lokal (Stable Audio), Dienst oder WebAudio |
-| Hintergrundmusik fehlt | Spieltest 2027-01-01 | offen | Auftraggeber entscheidet, ob und womit (Lyria im Gemini-Abo, Suno, lokal) |
+| Soundeffekte der Minispiele sind nach Messung vorausgewählt, nicht nach Gehör; Auswahl und Lautstärken abnehmen ([Klang und Musik](../oberflaeche/klang-und-musik.md)) | Spieltest 2027-01-01 | abzunehmen | Hörseite aus `werkzeuge/klaenge/hoerprobe.py` |
+| Hintergrundmusik fehlt | Spieltest 2027-01-01 | liegt beim Auftraggeber | entschieden 2027-01-01: Lyria im Gemini-Abo testen; Prompts in [Klang und Musik](../oberflaeche/klang-und-musik.md#musik) |
 
 ## Tablet
 

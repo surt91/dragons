@@ -6,13 +6,13 @@
   "name": "Agathe",
   "anrede": "Vermittlerin",
   "rufname": "Agathe",
-  "rolle": "Leiterin der Gesindebörse (Vermittlung von Coaches und Wissenschaftlern)",
+  "rolle": "Leiterin der Stellenbörse (Vermittlung von Coaches und Wissenschaftlern)",
   "geschlecht": "weiblich",
   "alter": {
     "jahre": 38,
     "wirkung": "klug, gewandt, Ende dreißig"
   },
-  "ort": "Stadt (Gesindebörse / GesindeFenster)",
+  "ort": "Stadt (Stellenbörse / GesindeFenster)",
   "auftritte": [
     "GesindeFenster (Porträt, Sprüche, Anwerben von Personal)"
   ],
@@ -62,7 +62,7 @@
       "vergleicht gute Fachleute gern augenzwinkernd mit guten Drachen",
       "setzt vor entscheidenden Argumenten saubere, wirkungsvolle Pausen"
     ],
-    "hintergrund": "Eine gewandte Vermittlerin mit feinem Gespür für Talente, die in der Stadt die Gesindebörse führt.",
+    "hintergrund": "Eine gewandte Vermittlerin mit feinem Gespür für Talente, die in der Stadt die Stellenbörse führt.",
     "drachenbezug": "Schätzt gute Züchterarbeit aus der Ferne und weiß genau, welche Fachkraft ein Gestüt voranbringt."
   },
   "sprache": {
@@ -77,7 +77,7 @@
       "pünktlich"
     ],
     "musterzitate": [
-      "Gute Leute sind wie gute Drachen: Man muss sie finden, ehe es ein anderer tut.",
+      "Gute Leute sind wie gute Drachen: Man muss sie finden, bevor es ein anderer tut.",
       "Sag mir, was dir fehlt, und ich sage dir, wer es kann."
     ],
     "stilgrenzen": [

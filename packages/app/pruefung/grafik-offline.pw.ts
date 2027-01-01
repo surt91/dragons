@@ -84,6 +84,32 @@ test('Start ohne Netz nach dem ersten Besuch, dann eine neue Fassung', async ({ 
   }
 });
 
+test('Startskript lädt nicht: Meldung statt endlosem Laden, „Erneut versuchen“ hilft', async ({ page }) => {
+  const s = new Spieler(page);
+  const { basis, schliesse } = await server();
+  try {
+    let kaputt = true;
+    const abgelehnt: string[] = [];
+    await page.route(/\/assets\/disclose-version-.*\.js$/, (r) => {
+      // Wie in Safari: Als Modul scheitert die Datei, bis sie einmal am Cache vorbei geholt wurde
+      if (r.request().resourceType() === 'fetch') kaputt = false;
+      if (!kaputt) return r.continue();
+      abgelehnt.push(r.request().url());
+      return r.abort();
+    });
+    await page.goto(`${basis}/?demo=ausgebaut#/hof`);
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Trotzdem spielen' })).toBeHidden();
+    expect(abgelehnt.length).toBeGreaterThan(0);
+    await page.setViewportSize({ width: 667, height: 331 });
+    await expect(page.getByRole('button', { name: 'Erneut versuchen' }), 'passt auf ein Smartphone im Querformat').toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: 'Erneut versuchen' }).click();
+    await expect(page.locator('.raumbuehne')).toBeVisible({ timeout: s.ms(30_000) });
+  } finally {
+    schliesse();
+  }
+});
+
 test('Herunterladen im Menü: danach ist jede Datei auf dem Gerät', async ({ page }) => {
   const s = new Spieler(page);
   const { stand, basis, schliesse } = await server();

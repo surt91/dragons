@@ -1,6 +1,6 @@
 /**
  * Bilder der Wildfang-Regionen (`reisen/`, je Region vier Jahreszeiten, ADR 0051) und der Szenarien (`szenarien/`, ADR 0056).
- * Solange ein Bild nicht geliefert ist, kommt das Fenster ohne aus (`null`). Prompts: `design/grafik/bilder-offen.md`.
+ * Solange ein Bild nicht geliefert ist, kommt das Fenster ohne aus (`null`). Prompts: Herkunftsdateien neben den Bildern.
  */
 import { type ExpeditionId, type Jahreszeit, type SzenarioId, kalender } from '@drachen/kern';
 import { gibtBild } from './bilder.ts';

@@ -1,0 +1,15 @@
+{
+  "art": "regionsbild",
+  "schluessel": "reisen/region-wolkenterrassen-winter",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2027-01-01",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Repaint the attached picture as the same place in another season, in exactly the same style: hand-drawn picture-book illustration, warm dark-brown ink outlines, fine hatching, translucent watercolour, soft irregular watercolour edge fading into cream paper. Keep composition, camera, every rock, tree and hill and every dragon exactly where they are, at the same size, with the same body plan and the same number of legs and wings; add no dragon and remove none. Only season, vegetation, light and weather change. Winter: all peaks and the nearest rock under deep snow with blue shadows, pale icy sky, the mist steps white and pale blue with only a thin line of cold pink light. No plants. No text, no frame, no people."
+}

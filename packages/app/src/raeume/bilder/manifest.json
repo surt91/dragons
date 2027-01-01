@@ -7365,6 +7365,20 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "reisen/region-wolkenterrassen-herbst": {
+    "datei": "reisen/region-wolkenterrassen-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-wolkenterrassen-winter": {
+    "datei": "reisen/region-wolkenterrassen-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "requisiten/ball": {
     "datei": "requisiten/ball.webp",
     "art": "sprite",

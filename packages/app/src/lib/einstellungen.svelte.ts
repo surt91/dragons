@@ -13,6 +13,9 @@ export interface Einstellungen {
   ton: boolean;
   /** Leiser Raumklang je Raum (Hof, Stall, Bruthaus, Kontor, Stadt …); zu Beginn aus: Das Dauerrauschen wirkt leicht wie ein Fehler. */
   raumklang: boolean;
+  musik: boolean;
+  /** Lautstärke der Musik, 0 … 1. */
+  musikLautstaerke: number;
   /** Briefe, Abenteuer und Sprüche vorlesen; auch der Knopf im Fensterkopf stellt das um. */
   stimmen: boolean;
   /** Größere Grundschrift. */
@@ -38,6 +41,8 @@ const PER_FINGER = typeof matchMedia === 'function' && bedientPerFinger();
 const STANDARD: Einstellungen = {
   ton: true,
   raumklang: false,
+  musik: true,
+  musikLautstaerke: 0.6,
   stimmen: true,
   grosseSchrift: false,
   wenigBewegung: false,
@@ -56,6 +61,8 @@ function laden(): Einstellungen {
     return {
       ton: gelesen.ton !== false,
       raumklang: gelesen.raumklang === true,
+      musik: gelesen.musik !== false,
+      musikLautstaerke: typeof gelesen.musikLautstaerke === 'number' ? Math.min(1, Math.max(0, gelesen.musikLautstaerke)) : STANDARD.musikLautstaerke,
       stimmen: gelesen.stimmen !== false,
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,

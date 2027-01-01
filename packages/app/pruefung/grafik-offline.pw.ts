@@ -91,7 +91,7 @@ test('Herunterladen im Menü: danach ist jede Datei auf dem Gerät', async ({ pa
     await s.gehe(`${basis}/?offline&demo=ausgebaut#/hof?fenster=menue`);
     await eingerichtet(page);
     await page.getByRole('tab', { name: 'Einstellungen' }).click();
-    for (const paket of ['bilder', 'stimmen']) {
+    for (const paket of ['bilder', 'stimmen', 'musik']) {
       const zeile = page.locator(`[data-offline-paket="${paket}"]`);
       await zeile.getByRole('button', { name: 'Herunterladen' }).click();
       await expect(zeile).toHaveAttribute('data-vollstaendig', 'true', { timeout: s.ms(60_000) });

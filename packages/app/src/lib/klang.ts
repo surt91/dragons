@@ -65,6 +65,9 @@ function rosaRauschen(ctx: AudioContext): AudioBuffer {
   return puffer;
 }
 
+/** So viel bleibt von der Musik, solange jemand spricht. */
+const MUSIK_UNTER_STIMME = 0.3;
+
 class Klangwerk {
   private ctx: AudioContext | null = null;
   private rauschPuffer: AudioBuffer | null = null;
@@ -74,16 +77,19 @@ class Klangwerk {
   private lfo: OscillatorNode | null = null;
   private lfoPegel: GainNode | null = null;
   private letzterKlick = 0;
+  /** Alle Musik läuft hier durch; unter einer Stimme wird sie leiser. */
+  private musikbus: GainNode | null = null;
+  private stimmen = 0;
   private aktiverRaum: RaumId | null = null;
   private aktiverWinter = false;
   private raumklangAn = false;
 
   /** Schaltet WebAudio nach der ersten Benutzergeste frei (ohne Fehler bei fehlender Unterstützung). */
-  freischalten(): void {
+  async freischalten(): Promise<void> {
     if (typeof window === 'undefined' || typeof AudioContext === 'undefined') return;
     try {
       if (!this.ctx) this.ctx = new AudioContext();
-      if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
+      if (this.ctx.state === 'suspended') await this.ctx.resume();
       if (this.raumklangAn && this.aktiverRaum) this.aktualisiereRaumklang();
     } catch {
       this.ctx = null;
@@ -158,6 +164,29 @@ class Klangwerk {
     return this.ctx?.state === 'running';
   }
 
+  /** Schließt ein Musikstück an, anfangs stumm. Liefert, womit man seinen Pegel blendet; `null`, solange es noch keine Geste gab. */
+  verbindeMusik(element: HTMLAudioElement): ((ziel: number, dauer: number) => void) | null {
+    const ctx = this.ctx;
+    if (!ctx) return null;
+    if (!this.musikbus) {
+      this.musikbus = ctx.createGain();
+      this.musikbus.gain.value = this.stimmen > 0 ? MUSIK_UNTER_STIMME : 1;
+      this.musikbus.connect(ctx.destination);
+    }
+    const pegel = ctx.createGain();
+    pegel.gain.value = 0;
+    ctx.createMediaElementSource(element).connect(pegel).connect(this.musikbus);
+    return (ziel, dauer) => {
+      pegel.gain.cancelScheduledValues(ctx.currentTime);
+      pegel.gain.setTargetAtTime(ziel, ctx.currentTime, dauer / 4);
+    };
+  }
+
+  private stimme(beginnt: boolean): void {
+    this.stimmen += beginnt ? 1 : -1;
+    if (this.ctx) this.musikbus?.gain.setTargetAtTime(this.stimmen > 0 ? MUSIK_UNTER_STIMME : 1, this.ctx.currentTime, beginnt ? 0.15 : 0.6);
+  }
+
   /** Liest eine Tondatei ein; `null`, solange es noch keine Geste gab. */
   async dekodiere(daten: ArrayBuffer): Promise<AudioBuffer | null> {
     return this.ctx ? this.ctx.decodeAudioData(daten) : null;
@@ -200,7 +229,11 @@ class Klangwerk {
     quelle.buffer = puffer;
     quelle.connect(pegel).connect(ctx.destination);
     await new Promise<void>((fertig) => {
-      quelle.onended = () => fertig();
+      this.stimme(true);
+      quelle.onended = () => {
+        this.stimme(false);
+        fertig();
+      };
       // kurz ausblenden statt abreißen
       abbruch.addEventListener('abort', () => {
         pegel.gain.setTargetAtTime(0, ctx.currentTime, 0.03);

@@ -11,7 +11,7 @@ export const DATEILISTE = 'dateien.json';
 export const DIENST = 'sw.js';
 
 /** Was der Spieler herunterladen kann; das Übrige (Skripte, Stile, Schriften) legt der Service Worker von selbst ab. */
-export const PAKETE = ['bilder', 'stimmen'] as const;
+export const PAKETE = ['bilder', 'stimmen', 'musik'] as const;
 export type Paket = (typeof PAKETE)[number];
 
 /** Datei und ihre Größe in Bytes. */
@@ -23,12 +23,13 @@ export function teilVon(name: string): keyof Dateiliste | null {
   if (!name.startsWith('assets/')) return null;
   if (/\.(js|css|woff2)$/.test(name)) return 'start';
   if (/\.(webp|png)$/.test(name)) return 'bilder';
+  if (name.startsWith('assets/musik-') && name.endsWith('.opus')) return 'musik';
   if (name.endsWith('.opus')) return 'stimmen';
   throw new Error(`Offline-Liste: ${name} hat eine unbekannte Dateiart (src/lib/offline/ablage.ts, teilVon).`);
 }
 
 export function dateiliste(dateien: Iterable<DateiMitGroesse>): Dateiliste {
-  const liste: Record<keyof Dateiliste, DateiMitGroesse[]> = { start: [], bilder: [], stimmen: [] };
+  const liste: Record<keyof Dateiliste, DateiMitGroesse[]> = { start: [], bilder: [], stimmen: [], musik: [] };
   for (const d of dateien) {
     const teil = teilVon(d[0]);
     if (teil) liste[teil].push(d);

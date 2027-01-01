@@ -140,6 +140,13 @@
         <input type="checkbox" bind:checked={einstellungen.raumklang} />
         <strong>Raumklang</strong>
       </label>
+      <span class="einstellung">
+        <label class="schalter" data-einstellung="musik">
+          <input type="checkbox" bind:checked={einstellungen.musik} />
+          <strong>Musik</strong>
+        </label>
+        <input class="musikregler" type="range" min="0.1" max="1" step="0.05" aria-label="Lautstärke der Musik" bind:value={einstellungen.musikLautstaerke} disabled={!einstellungen.musik} data-einstellung="musikLautstaerke" />
+      </span>
       <label class="schalter" data-einstellung="stimmen">
         <input type="checkbox" bind:checked={einstellungen.stimmen} />
         <strong>Stimmen und Vorlesen</strong>
@@ -307,6 +314,11 @@
   .ort {
     font-weight: 700;
     color: var(--tinte);
+  }
+  .musikregler {
+    width: 10rem;
+    margin-left: var(--a3);
+    accent-color: var(--moos);
   }
   .einstellung {
     display: flex;

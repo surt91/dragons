@@ -31,7 +31,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [animationssystem.md](vorschlaege/animationssystem.md) | Animationssystem der Drachen: Varianten, Leib als verformte Haut, Vergleiche zu Halsstumpf (L3) und Posenbildern (L7) | B umgesetzt (ADR 0015, Punkt 7); L3, L7 zur Entscheidung |
 | | [einheitliche-drachen.md](vorschlaege/einheitliche-drachen.md) | Einheitliche Drachen: Ursachen (Kopfansatz, Schärfe, Verkleinerung), Ansätze, Taskliste-Entwurf; Bogen `demo/einheit.html` (mit E6 entfernt) | zur Entscheidung |
 | Oberfläche | [texte-und-hilfen.md](oberflaeche/texte-und-hilfen.md) | Textregeln, Erklärungen bei Bedarf über das Info-Zeichen, feste Begriffe, geplantes Tutorial | Entwurf (ADR 0016) |
-| Oberfläche | [klang-und-musik.md](oberflaeche/klang-und-musik.md) | Soundeffekte der Minispiele, Prompts und Pläne für Musik | Soundeffekte abgenommen, Musik offen |
+| Oberfläche | [klang-und-musik.md](oberflaeche/klang-und-musik.md) | Soundeffekte der Minispiele, Musik: Prompts, Herkunft und wo was spielt | Soundeffekte abgenommen, Musik eingebaut, abzunehmen |
 | | [sprachausgabe.md](vorschlaege/sprachausgabe.md) | Sprachausgabe: Sprüche beim Anklicken, Erzähler, vorgelesene Briefe; feste Aufnahmen, Ergebnis der Modell-Evaluation; Idee: Namen über den eigenen Server | eingebaut (ADR 0059); der Server-Weg ist zurückgestellt |
 | | [echtzeit-kampf.md](vorschlaege/echtzeit-kampf.md) | Echtzeit-Kampf mit Lebensleiste: Steuerung, Regeln, Reflexe, Startwerte mit Proberechnung, Umsetzung in Schritten | umgesetzt (2026-12-27); gültig ist ADR 0061 |
 | | [fotomodus.md](vorschlaege/fotomodus.md) | Fotomodus: Ergebnis des Posier-Spikes, Entscheidungen zu Pose, Album und Orten | gebaut (ADR 0063) |

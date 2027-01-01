@@ -1,0 +1,8 @@
+{
+  "hof": { "quelle": "Morning_Dew_on_the_Hayloft.mp3", "prompt": 1 },
+  "stube": { "quelle": "Pages_by_Candlelight.mp3", "prompt": 2 },
+  "stadt": { "quelle": "Cobblestones_at_Dawn.mp3", "prompt": 3 },
+  "festtag": { "quelle": "The_Dragon_s_Morning_Match.mp3", "prompt": 4 },
+  "reise": { "quelle": "Where_The_Fire_Drakes_Sleep.mp3", "prompt": 5 },
+  "winter": { "quelle": "Where_the_Silver_Thicket_Ends.mp3", "prompt": 6 }
+}

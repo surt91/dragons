@@ -1,5 +1,5 @@
 /**
- * „Für unterwegs“ (Menü → Einstellungen): lädt alle Bilder oder alle Stimmen in die Ablage (ADR 0069). Läuft weiter,
+ * „Für unterwegs“ (Menü → Einstellungen): lädt alle Bilder, alle Stimmen oder die Musik in die Ablage (ADR 0069). Läuft weiter,
  * wenn das Menü zugeht; was da ist, bleibt da, ein neuer Anlauf holt nur den Rest.
  */
 import { bitteUmDauerspeicher } from '../dauerspeicher.ts';

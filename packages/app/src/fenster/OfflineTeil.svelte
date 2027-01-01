@@ -1,5 +1,5 @@
 <!--
-  „Für unterwegs“ im Menü (Einstellungen): Bilder und Stimmen auf das Gerät laden, damit das Spiel ganz ohne Netz läuft
+  „Für unterwegs“ im Menü (Einstellungen): Bilder, Stimmen und Musik auf das Gerät laden, damit das Spiel ganz ohne Netz läuft
   (lib/offline/, ADR 0069). Haken: `data-offline`, je Paket `data-offline-paket` mit `data-vollstaendig`.
 -->
 <script lang="ts">
@@ -10,7 +10,7 @@
   import { type Ladefehler, herunterladen } from '../lib/offline/herunterladen.svelte.ts';
   import { formatAnteil, megabyte } from '../lib/texte.ts';
 
-  const NAME = { bilder: 'Bilder', stimmen: 'Stimmen' } as const satisfies Record<Paket, string>;
+  const NAME = { bilder: 'Bilder', stimmen: 'Stimmen', musik: 'Musik' } as const satisfies Record<Paket, string>;
   const FEHLER = {
     platz: 'Auf dem Gerät ist zu wenig Platz.',
     netz: 'Nicht alles kam an. Prüfe die Verbindung.',

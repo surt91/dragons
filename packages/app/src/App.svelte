@@ -34,7 +34,10 @@
   import { spiel } from './lib/spiel.svelte.ts';
   import { einstellungen } from './lib/einstellungen.svelte.ts';
   import { TELEFON_HOCHKANT, aufTelefon, bedientPerFinger } from './lib/geraet.ts';
+  import { type Disziplin, veranstaltung } from '@drachen/kern';
   import { klang } from './lib/klang.ts';
+  import { musik } from './lib/musik.ts';
+  import { musikFuer, musikPegel } from './lib/musikwahl.ts';
   import { istTutorialZiel } from './lib/tutorial.ts';
   import { tutorial } from './lib/tutorial.svelte.ts';
 
@@ -120,8 +123,19 @@
     klang.setzeRaum(raum, Boolean(szene?.winter), einstellungen.raumklang && !imMinispiel && !oberflaeche.editor);
   });
 
+  /** Disziplin des offenen Minispiels (Start, Zuschauen, Übungslauf). */
+  const spielDisziplin = $derived.by((): Disziplin | null => {
+    const f = oberflaeche.fenster.findLast((x) => x.art === 'minispiel' || x.art === 'zuschauen' || x.art === 'uebungslauf');
+    if (!f) return null;
+    if (f.art === 'uebungslauf') return f.ziel.disziplin;
+    const start = spiel.stand.wettbewerb.offeneStarts.find((x) => x.id === f.startId);
+    return start ? veranstaltung(start.veranstaltungId).disziplin : null;
+  });
+  const musikstueck = $derived(musikFuer({ raum, winter: Boolean(szene?.winter), fenster: oberflaeche.fenster.map((f) => f.art), disziplin: spielDisziplin }));
+  $effect(() => musik.setze(oberflaeche.editor || spiel.verdraengt ? null : musikstueck, einstellungen.musik ? musikPegel(einstellungen.musikLautstaerke) : 0));
+
   function beiKlick(e: MouseEvent): void {
-    klang.freischalten();
+    void klang.freischalten().then(() => musik.freigeschaltet());
     const el = e.target as HTMLElement | null;
     if (el?.closest('button, [role="tab"], [role="button"], [data-bedienbar], [data-hotspot]')) {
       klang.spiele('klick', einstellungen.ton);

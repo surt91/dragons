@@ -29,4 +29,9 @@ Gemeinsam für alle Stücke: nur Instrumente, kein Gesang; ruhig genug, um stund
 | 5 | Abenteuer und Reisen | Instrumental only, no vocals. Travelling through misty forest and mountains in an old storybook. Low strings, wooden flute, harp and distant horn. 72 bpm, sense of wonder with a little tension, no percussion hits, gentle start and ending. Two to three minutes. |
 | 6 | Winter | Instrumental only, no vocals. Winter variation of calm folk chamber music: snow on a dragon stud farm. Music box, harp, soft cello and a few sleigh bells far away. 68 bpm, quiet, warm inside and cold outside, gentle start and ending. Two to three minutes. |
 
-Einbau, sobald Stücke gewählt sind: eigener Schalter mit Lautstärke im Menü, getrennt vom Ton; weiche Überblendung beim Wechsel des Raums; leiser, solange eine Stimme spricht; nachgeladen und nicht Teil des ersten Ladens.
+Geliefert und eingebaut (2027-01-01). Die Originale (MP3, 192 kbit/s) liegen unverändert in `input/`; welches Stück aus welcher Datei kommt, steht in `werkzeuge/musik/musik.json`. `python3 werkzeuge/musik/ausliefern.py` gleicht die Lautheit an (die Originale sind auf Anschlag gemischt), schneidet Stille ab und schreibt Ogg Opus.
+
+- **Wo was spielt:** `packages/app/src/lib/musikwahl.ts`. Im Winter bekommen Hof, Stall, Box und Trainingsplatz das Winterstück; Anschlagbrett, Ergebnis, Preisverleihung, Rennen und Zielschießen das Festtagsstück.
+- **Stille** in Schau und Kampf: Dort geben Takt und Töne den Einsatz. Ebenso in den kurzen Proben.
+- **Ablauf:** zwei Sekunden Überblendung, leiser unter einer Stimme, nach jedem Durchgang eine Pause statt einer Schleife ohne Ende (die Stücke haben einen eigenen Schluss). Kommt man zurück, läuft ein Stück dort weiter, wo es aufgehört hat.
+- **Menü:** eigener Schalter mit Regler, von Anfang an an. Geladen wird ein Stück erst, wenn es spielt; für unterwegs gibt es ein eigenes Paket (ADR 0069).

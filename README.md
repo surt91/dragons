@@ -1,14 +1,14 @@
-# Drachengestüt *(Arbeitstitel)*
+# Drachengestüt
 
 [![CI](https://github.com/surt91/dragons/actions/workflows/ci.yml/badge.svg)](https://github.com/surt91/dragons/actions/workflows/ci.yml)
 
 Ein Zucht- und Wettbewerbsspiel: Drachen verpaaren, Eier ausbrüten, Jungdrachen füttern und trainieren und mit ihnen in der Arena, auf Schauen, bei Rennen und beim Zielschießen antreten. Im Zentrum steht ein tiefes, aber erlernbares Vererbungssystem mit Arten, Hybriden und Mutationen.
 
-Weitere Titelideen: *Hortmeister*, *Schuppen & Stammbaum*
-
 ## Stand
 
-Spielbarer Langzeit-Slice (siehe [Roadmap](design/roadmap.md)): Simulationskern, Darstellung und App sind umgesetzt, der Spieltest steht aus.
+Das Spiel ist von Anfang bis Ende spielbar, der Spieltest ist abgenommen. Was bis 1.0 noch fehlt, steht in der [Roadmap](design/roadmap.md). Bis dahin können Änderungen alte Spielstände ungültig machen.
+
+Zum Starten braucht es [Node.js](https://nodejs.org/) 24:
 
 ```sh
 npm install
@@ -16,7 +16,9 @@ npm run -w packages/app dev   # danach http://localhost:5180 öffnen
 npm test                      # Tests aller Pakete
 ```
 
-Anleitung und Fragen für den Spieltest: [design/spieltest-langzeit-slice.md](design/spieltest-langzeit-slice.md).
+## Womit es entstanden ist
+
+Bilder, Stimmen, Geräusche und Musik sind mit KI-Modellen erzeugt, Programm und Texte mit Hilfe von KI-Werkzeugen entstanden. Welche es sind und welche Lizenzen für Schriften und Bibliotheken gelten, steht im Spiel unter Menü → „Über das Spiel“ und im Code in [mitwirkung.ts](packages/app/src/lib/mitwirkung.ts).
 
 ## Bilder
 

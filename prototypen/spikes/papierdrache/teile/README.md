@@ -10,7 +10,7 @@ Umgezeichnete Fassungen der Teilebibliothek (`packages/darstellung/assets/teile/
 
 Ansehen auf der Bühne: `?teile=teile/federzeichnung` (das Ei kommt dabei aus dem Paket).
 
-**Geliefert am 2026-11-13 (Arbeitspaket 2):** Die 19 Drachen-Teile aus `federaquarell/` und `ei.png` aus `federzeichnung/` liegen jetzt in `packages/darstellung/assets/teile/` (Pixel unverändert, verlustfrei neu kodiert; Herkunft je Teil als `.json` daneben). Die gemalten Originale, aus denen `teile_umzeichnen.py` umzeichnet, liegen in `packages/darstellung/assets/teile-gemalt/`. Abnahmebilder: [`../aufnahmen/teile-ap2/`](../aufnahmen/teile-ap2/index.html).
+**Geliefert am 2026-11-13 (Arbeitspaket 2):** Die 19 Drachen-Teile aus `federaquarell/` und `ei.png` aus `federzeichnung/` liegen jetzt in `packages/darstellung/assets/teile/` (Pixel unverändert, verlustfrei neu kodiert; Herkunft je Teil als `.json` daneben). Die gemalten Originale, aus denen `teile_umzeichnen.py` umzeichnet, liegen in `packages/darstellung/assets/teile-gemalt/`. Abnahmebilder: `../aufnahmen/teile-ap2/`.
 
 ## Verfahren für `federzeichnung`
 

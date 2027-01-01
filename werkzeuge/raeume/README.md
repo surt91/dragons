@@ -505,7 +505,7 @@ Jede Requisite, Figur und jedes Gebäude kommt als **Objekt-Ebene** (nur Objektp
 
 ## Stand (2026-11-07)
 
-Erzeugt: 267 Bilder (davon 36 In-situ-Bearbeitungen des Labors), ausgewählt 119 Ziele (35 davon aus dem Spike übernommen). Probebilder: [`probebilder/`](probebilder/). Lücken und offene Punkte stehen im Bericht an den Auftraggeber und in [`packages/app/src/raeume/README.md`](../../packages/app/src/raeume/README.md).
+Erzeugt: 267 Bilder (davon 36 In-situ-Bearbeitungen des Labors), ausgewählt 119 Ziele (35 davon aus dem Spike übernommen). Probebilder: `probebilder/`. Lücken und offene Punkte stehen im Bericht an den Auftraggeber und in [`packages/app/src/raeume/README.md`](../../packages/app/src/raeume/README.md).
 
 ### Kacheln für „Karte lesen“ (2026-12-26, `grabungskarte.py`)
 

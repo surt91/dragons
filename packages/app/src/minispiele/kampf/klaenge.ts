@@ -1,6 +1,6 @@
 /** Was im Bänderkampf zwischen zwei Ständen zu hören ist (rein, ohne DOM). Der K.-o.-Kampf hat eigene Klänge (`echtzeit/ablauf.ts`). */
 import type { Kommando } from '@drachen/kern';
-import type { Einsatz, Spielklang } from '../../lib/spielklang.ts';
+import type { Einsatz, Spielklang } from '../../lib/spielklaenge.ts';
 import { type Ablauf, laufenderGang } from './ablauf.ts';
 
 /** Die Abwehr klingt erst, wenn etwas auf sie trifft. */

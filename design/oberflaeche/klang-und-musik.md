@@ -1,6 +1,6 @@
 # Klang und Musik
 
-Anlass: Spieltest 2027-01-01, Kampf und Rennen waren stumm, Musik fehlte. Das Verfahren steht in [werkzeuge/klaenge](../../werkzeuge/klaenge/README.md), die Liste aller Klänge mit Zweck und Prompt in `werkzeuge/klaenge/klaenge.json`, die Lautstärken in `packages/app/src/lib/spielklang.ts`.
+Anlass: Spieltest 2027-01-01, Kampf und Rennen waren stumm, Musik fehlte. Das Verfahren steht in [werkzeuge/klaenge](../../werkzeuge/klaenge/README.md), die Liste aller Klänge mit Zweck und Prompt in `werkzeuge/klaenge/klaenge.json`, die Lautstärken in `packages/app/src/lib/spielklaenge.ts`.
 
 ## Soundeffekte
 

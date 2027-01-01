@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SchiessGegner } from '@drachen/kern';
 import { KLANG_DATEIEN } from '../src/lib/klang-dateien.ts';
-import { SPIELKLAENGE } from '../src/lib/spielklang.ts';
+import { SPIELKLAENGE } from '../src/lib/spielklaenge.ts';
 import type { Ablauf } from '../src/minispiele/kampf/ablauf.ts';
 import { kampfKlaenge } from '../src/minispiele/kampf/klaenge.ts';
 import { flugSchritt } from '../src/minispiele/rennen/flug.ts';

@@ -1,6 +1,6 @@
 /** Was beim Zielschießen zwischen zwei Bildern zu hören ist (rein, ohne DOM). Der Schuss des Gegners im Duell klingt leiser. */
 import type { SchiessGegner } from '@drachen/kern';
-import type { Einsatz } from '../../lib/spielklang.ts';
+import type { Einsatz } from '../../lib/spielklaenge.ts';
 import type { Uebergang, ZielAblauf } from './ablauf.ts';
 
 const GEGNER = 0.6;

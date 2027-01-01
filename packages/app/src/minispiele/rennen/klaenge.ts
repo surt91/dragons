@@ -1,6 +1,6 @@
 /** Was im Rennen zwischen zwei Bildern zu hören ist (rein, ohne DOM). Nur der eigene Drache klingt, sonst wird das Feld zum Lärm. */
 import type { Rennklasse, rennlauf } from '@drachen/kern';
-import type { Einsatz } from '../../lib/spielklang.ts';
+import type { Einsatz } from '../../lib/spielklaenge.ts';
 import type { FlugAnimation } from './flug.ts';
 
 type Lauf = Pick<rennlauf.RennZustand, 't' | 'tore' | 'gestreift' | 'sprintet' | 'fertig'>;

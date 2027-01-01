@@ -9,7 +9,7 @@ Soundeffekte der Minispiele, erzeugt auf dem Bildserver (ComfyUI) mit `stable_au
 | `hoerprobe.py <ausgabe.html> [id,id]` | Hörseite mit allen Kandidaten zum Auswählen |
 | `erzeugen.py --liefern [--nur …]` | legt die gewählten als Ogg Opus nach `packages/app/src/klaenge/` |
 
-Ein neuer Klang: Eintrag in `klaenge.json`, erzeugen, auswählen lassen, `seed` eintragen, liefern, Lautstärke in `packages/app/src/lib/spielklang.ts` und der Einsatz in `klaenge.ts` des Spiels. `packages/app/test/spielklang.test.ts` prüft, dass nichts fehlt.
+Ein neuer Klang: Eintrag in `klaenge.json`, erzeugen, auswählen lassen, `seed` eintragen, liefern, Lautstärke in `packages/app/src/lib/spielklaenge.ts` und der Einsatz in `klaenge.ts` des Spiels. `packages/app/test/spielklang.test.ts` prüft, dass nichts fehlt.
 
 ## Art des Schnitts (`art`)
 

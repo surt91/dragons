@@ -212,7 +212,7 @@
               {#if info.zustand.hochglanz}<li data-hochglanz><Piktogramm name="stern" /> auf Hochglanz, noch für ein paar Wochen</li>{/if}
               {#if info.zustand.erschoepft}<li><Piktogramm name="warnung" /> {info.zustand.erschoepfungStufe === 'erschoepft' ? 'erschöpft' : 'etwas müde'}<Info von="erschoepfung" /></li>{/if}
               {#if info.zustand.uebergewicht}<li><Piktogramm name="warnung" /> übergewichtig<Info von="uebergewicht" /></li>{/if}
-              {#if info.zustand.endgroesseGemindert}<li><Piktogramm name="warnung" /> Endgröße durch Mangel gemindert<Info von="versorgung" /></li>{/if}
+              {#if info.zustand.endgroesseGemindert}<li><Piktogramm name="warnung" /> bleibt kleiner, weil Futter fehlte<Info von="versorgung" /></li>{/if}
               {#each info.erkrankungen as k, i (k)}<li><Piktogramm name="warnung" /> erkrankt: {krankheitName(k)}{#if i === 0}<Info von="erbkrankheit" />{/if}</li>{/each}
             </ul>
           {/if}

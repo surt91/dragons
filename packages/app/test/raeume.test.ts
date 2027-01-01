@@ -849,7 +849,7 @@ describe('Platzhalter-Vollprüfung (Vor-1.0-Absicherung)', () => {
     expect(ph).toEqual([]);
   });
 
-  it('jeder Bewerber hat eine gemalte Raumfigur (auch Lorenz & Verena vor der Gesindebörse, Marga im Labor)', () => {
+  it('jeder Bewerber hat eine gemalte Raumfigur (auch Lorenz & Verena vor der Stellenbörse, Marga im Labor)', () => {
     for (const p of PERSONAL_KANDIDATEN) {
       const fig = personalFigur(p);
       expect(fig && gibtBild(fig), `${p.id} (${p.name})`).toBe(true);
@@ -862,7 +862,7 @@ describe('Platzhalter-Vollprüfung (Vor-1.0-Absicherung)', () => {
     expect(laborObj?.bild).toBe('figuren/talentspaeherin-marga');
     expect(laborObj?.platzhalter).toBeUndefined();
 
-    // Lorenz & Verena vor der Gesindebörse in der Stadt: gemalte Bilder statt SVG-Platzhalter
+    // Lorenz & Verena vor der Stellenbörse in der Stadt: gemalte Bilder statt SVG-Platzhalter
     const ohneLorenzVerena = PERSONAL_KANDIDATEN.filter((k) => k.id !== 'farbkundler-lorenz' && k.id !== 'anatomin-verena');
     const sStadt: Spielstand = {
       ...s,

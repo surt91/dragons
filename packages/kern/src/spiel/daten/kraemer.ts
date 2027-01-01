@@ -43,7 +43,7 @@ export const KRAEMER_WAREN = {
     ruinen: { name: 'Wilder Thymian', portion: 'ein Bund wilden Thymian', wunsch: 'Wilder Thymian aus dem Burghof. Der duftet durch das ganze Regal.' },
   },
   herbst: {
-    wald: { name: 'Haselnüsse', portion: 'einen Sack Haselnüsse', wunsch: 'Haselnüsse, ehe die Eichhörnchen alle haben.' },
+    wald: { name: 'Haselnüsse', portion: 'einen Sack Haselnüsse', wunsch: 'Haselnüsse, bevor die Eichhörnchen alle haben.' },
     kueste: { name: 'Treibholz', portion: 'einen Arm voll Treibholz', wunsch: 'Treibholz von der Küste. Der Tischler macht Kleiderhaken daraus.' },
     bergsee: { name: 'Schilfrohr', portion: 'ein Bündel Schilfrohr', wunsch: 'Schilfrohr vom Bergsee. Vor dem Winter flicken alle ihre Körbe.' },
     ruinen: { name: 'Hagebutten', portion: 'einen Korb Hagebutten', wunsch: 'Hagebutten von der Burghecke. Das Mus hält gesund, sagt meine Mutter.' },

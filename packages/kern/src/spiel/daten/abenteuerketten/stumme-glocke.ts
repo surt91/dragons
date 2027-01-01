@@ -134,7 +134,7 @@ export const stummeGlocke = {
         misslungen: 'Außer Atem steht ihr wieder im Licht. Hinter euch zieht der Nebel durch die Schlucht, und irgendwo am Torbogen liegt die Glocke. Es gibt auch einen sicheren Randpfad.',
         wahl: [
           {
-            text: 'Den Heimweg antreten',
+            text: 'Nach Hause gehen',
             ergebnis: { text: 'Ihr geht langsam heim. {name} bleibt noch lange dicht an deiner Seite.', bindung: 0.5 },
           },
           {

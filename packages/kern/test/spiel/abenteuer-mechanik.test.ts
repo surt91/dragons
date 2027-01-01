@@ -327,7 +327,7 @@ describe('Abenteuer als Tabelle', () => {
     });
     expect(abenteuerbuchSeite(mitGeruechten, 'wolkenkamm')!.eintraege.find((e) => e.art === 'expedition')).toMatchObject({
       fehltText: expect.stringMatching(/^Mir fehlt noch: .*Fernrohr/),
-      werkbankText: 'An der Werkbank ließe sich anfertigen: Fernrohr',
+      werkbankText: 'An der Werkbank kann ich das fertigen: Fernrohr',
     });
   });
 });

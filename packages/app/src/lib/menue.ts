@@ -102,7 +102,7 @@ export const MENUE_ORTE: readonly MenueOrt[] = [
     { name: 'Drachenhändlerin', fenster: { art: 'haendler' } },
     { name: 'Feinmechaniker', fenster: { art: 'geraetehaendler' } },
     { name: 'Krämer', fenster: { art: 'kraemer' } },
-    { name: 'Gesindebörse', fenster: { art: 'gesinde' } },
+    { name: 'Stellenbörse', fenster: { art: 'gesinde' } },
     { name: 'Atelier der Malerin', fenster: { art: 'atelier' } },
   ] },
   // erst mit der ersten Anlage (der Trainingsplatz erscheint mit ihr, ADR 0039)
@@ -161,7 +161,7 @@ export const NICHT_IM_MENUE: { readonly [A in FensterArt]: string | null } = {
   freieBox: 'gehört zu einer leeren Box im Stall',
   ei: 'gehört zu einem Ei: Nest oder Eierkiste',
   geraet: 'gehört zu einem Gerät: über die Labortafel',
-  person: 'gehört zu einer Person: im Raum oder über die Gesindebörse',
+  person: 'gehört zu einer Person: im Raum oder über die Stellenbörse',
   anlage: 'gehört zu einer Anlage auf dem Trainingsplatz',
   lehrauftrag: 'gehört zu einem Coach: Gespräch oder Training',
   uebungslauf: 'beginnt an einer Anlage',

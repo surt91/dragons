@@ -136,7 +136,7 @@ export const WERKBANK_TEXTE = {
   zutatFehlt: 'Dafür fehlt: {zutaten}.',
   zuWenigGeld: 'Dafür reicht das Geld nicht.',
   esseOhneDrache: 'Wähle einen Drachen, der die Esse heizt.',
-  esseNichtNoetig: 'Für dieses Rezept braucht es die Esse nicht.',
+  esseNichtNoetig: 'Für dieses Rezept brauchst du die Esse nicht.',
   ohneOdem: 'Ohne Odem heizt {name} die Esse nicht.',
   fertig: 'An der Werkbank fertig: {stueck}.',
 } as const;

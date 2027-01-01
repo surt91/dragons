@@ -32,7 +32,7 @@ export const gefallenerStern = {
           text: '{name} die Stelle zeigen',
           oeffnetDurch: { art: 'eigenheit', eigenheit: 'sternengucker' },
           ergebnis: {
-            text: '{name} folgt der Bahn ohne wegzusehen und deutet genau auf den Grat, hinter dem der Stern niederging.',
+            text: '{name} folgt der Bahn ohne wegzusehen und deutet genau auf den Grat, hinter dem der Stern heruntergekommen ist.',
             bindung: 2.5, stimmung: 2, schliesstAb: true,
           },
         },
@@ -84,7 +84,7 @@ export const gefallenerStern = {
         wahl: [
           {
             text: 'Ins Tal zurückkehren',
-            ergebnis: { text: 'Ihr steigt ab, ehe die Kälte in die Glieder kriecht.', bindung: 0.5 },
+            ergebnis: { text: 'Ihr steigt ab, bevor die Kälte in die Glieder kriecht.', bindung: 0.5 },
           },
           {
             text: 'Den Himmel betrachten',

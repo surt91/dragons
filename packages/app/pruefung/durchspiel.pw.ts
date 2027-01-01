@@ -2298,7 +2298,7 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-folgeszene]')`), 'der Tag geht weiter');
     await s.klickeDaneben();
     pruefe(await s.warteAufText('Am Rand des Grabens'), 'Ausklang „Am Rand des Grabens“');
-    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Den Heimweg antreten")'), 'Den Heimweg antreten');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Nach Hause gehen")'), 'Nach Hause gehen');
     await s.schliesseAlles();
     const text = await seiteRuinen();
     pruefe(text.includes('auf der Spur') && text.includes('Ich vermute, die Spur führt weiter: Ruinen') && !text.includes('Gehoben'), 'die Schatzsuche ist noch offen');

@@ -1,4 +1,4 @@
-<!-- Gesindebörse in der Stadt: Bewerbungen (einstellen mit Handgeld) und das eigene Personal. -->
+<!-- Stellenbörse in der Stadt: Bewerbungen (einstellen mit Handgeld) und das eigene Personal. -->
 <script lang="ts">
   import { type Personal, personalAbwesend, personalKandidaten, personalStatus, stellePersonalEin } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -24,8 +24,8 @@
   } as const satisfies Record<Personal['rolle'], InfoSchluessel>;
 </script>
 
-<Fenster breite="breit" titel="Gesindebörse" aufnahmen={spruch.aufnahmen} onschliessen={schliessen}>
-  {#snippet portraet()}<Portraet bild="portraets/vermittlerin" name="Vermittlerin Agathe" rolle="Gesindebörse" farbe="#5a3a6e" />{/snippet}
+<Fenster breite="breit" titel="Stellenbörse" aufnahmen={spruch.aufnahmen} onschliessen={schliessen}>
+  {#snippet portraet()}<Portraet bild="portraets/vermittlerin" name="Vermittlerin Agathe" rolle="Stellenbörse" farbe="#5a3a6e" />{/snippet}
   <p class="rede">„{spruch.text}“</p>
   <h3>Bewerbungen</h3>
   {#if kandidaten.length === 0}

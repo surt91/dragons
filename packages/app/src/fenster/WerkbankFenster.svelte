@@ -68,7 +68,7 @@
         <p class="ergebnis">Ergibt: <strong>{r.ergebnis.name}</strong></p>
         <div class="handlung">
           {#if frage === r.id}
-            <span>Die Zutaten werden umgearbeitet. Fertigen?</span>
+            <span>Die Zutaten sind danach verbraucht. Fertigen?</span>
             <button class="knopf moos" type="button" data-fertigen-ja onclick={() => fertigen(r)}>Ja, fertigen</button>
             <button class="knopf leise" type="button" onclick={() => (frage = null)}>Nein</button>
           {:else}

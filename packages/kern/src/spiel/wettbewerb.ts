@@ -772,7 +772,7 @@ function schliesseStartAb(
     const feld = w.feld;
     const folgen = [
       ...(w.preisgeld > 0 ? [`Preisgeld ${w.preisgeld} Gold`] : []),
-      ...(einbehalten > 0 ? [`Davon ${einbehalten} Gold für die angeschriebene Startgebühr`] : []),
+      ...(einbehalten > 0 ? [`Startgebühr ${einbehalten} Gold vom Preisgeld abgezogen`] : []),
       ...(rufAenderung > 0 ? [`Ruf +${rufAenderung}`] : w.felder.rufGedeckelt ? [rufDeckelFolge(v.liga)] : w.felder.rufAmFesttagVergeben ? [RUF_JE_FESTTAG_TEXT] : []),
     ];
     s = schreibeBrief(s, {
@@ -780,7 +780,7 @@ function schliesseStartAb(
       drachenId: d.id, veranstaltungId: v.id, aufnahmen: aufnahmen(sprichSiegerurkunde()),
       text: `Hiermit wird beurkundet: ${d.name} gewinnt ${wettbewerbImAkkusativ(v.liga, v.disziplin, v.modus)} `
         + `${mitFesttag('bei', fest)}, Jahr ${jahr}. Ergebnis: ${ergebnisText(v.disziplin, wert)}.`
-        + (feld.length > 2 ? ` ${feld.length - 1} Drachen hatten das Nachsehen.` : feld.length === 2 ? ' Ein Drache hatte das Nachsehen.' : '')
+        + (feld.length > 2 ? ` Dahinter lagen ${feld.length - 1} weitere Drachen.` : feld.length === 2 ? ' Dahinter lag ein weiterer Drache.' : '')
         + (meister ? ` ${d.rufname} trägt fortan den Titel „${meister}“.` : '')
         + '\n\nDas Festkomitee gratuliert Ihnen herzlich.',
       ...(folgen.length > 0 ? { folgen } : {}),

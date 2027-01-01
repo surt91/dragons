@@ -49,7 +49,7 @@ export const meilerasche = {
         {
           text: 'Die Meilerasche abfüllen',
           ergebnis: {
-            text: 'Du füllst einen ganzen Leinenbeutel mit der feinen Buchenasche. An der Werkbank bettet sie das steinerne Ei weich und sicher, bis jede Kälte gewichen ist.',
+            text: 'Du füllst einen ganzen Leinenbeutel mit der feinen Buchenasche. An der Werkbank bettet sie das steinerne Ei weich und sicher, bis es ganz durchgewärmt ist.',
             bindung: 2, gegenstand: 'glutasche', schliesstAb: true,
           },
         },

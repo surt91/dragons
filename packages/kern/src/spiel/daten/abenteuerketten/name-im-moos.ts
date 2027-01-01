@@ -15,12 +15,12 @@ export const nameImMoos = {
         {
           text: 'Zur ältesten Eiche gehen',
           ergebnis: {
-            text: 'Unter dem moosigen Wurzelwerk der ältesten Eiche zeichnet sich eine dicht von Dornenranken verschlossene Höhlung ab.',
+            text: 'Unter den Wurzeln der ältesten Eiche ist eine Höhlung, dicht mit Dornenranken zugewachsen.',
             bindung: 1.5, schliesstAb: true,
           },
         },
         {
-          text: 'Im Kreis still innehalten',
+          text: 'Still stehen bleiben',
           oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
           ergebnis: {
             text: '{name} senkt respektvoll den Kopf. In der Stille hörst du ein leises metallisches Klirren tief unter den Dornenwurzeln der größten Eiche.',
@@ -64,11 +64,11 @@ export const nameImMoos = {
           text: 'Die Dornenranken wegbrennen',
           probe: { art: 'disziplin', kulisse: 'eiche', schwierigkeit: 40 },
           ergebnis: {
-            text: 'Mit sauber gesetzten Odemstößen löst {name} die gefrorenen Ranken, ohne die alte Eiche zu versengen. Der Weg zur Höhlung ist frei.',
+            text: 'Mit kurzen, genauen Feuerstößen löst {name} die gefrorenen Ranken, ohne die alte Eiche zu versengen. Der Weg zur Höhlung ist frei.',
             bindung: 2.5, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
           misslungen: {
-            text: 'Die feuchten Ranken wollen heute nicht weichen. Ihr lasst die Eiche ruhen und kehrt ein andermal wieder.',
+            text: 'Die feuchten Ranken wollen heute nicht weichen. Ihr lasst die Eiche ruhen und kommt ein andermal wieder.',
             bindung: 0.5, erschoepfung: 0.04,
           },
         },

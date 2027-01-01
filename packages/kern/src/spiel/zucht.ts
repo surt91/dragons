@@ -344,7 +344,7 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
       art: 'verband', absender: ABSENDER.verband, betreff: `Eintragung ${kennzeichen}`, drachenId: kind.id, aufnahmen: aufnahmen(sprichVerband('eintragung')),
       text: `Der Verband beglückwünscht Sie zum Nachwuchs. Das ${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'} von ${mutterName(e)} `
         + `und ${s.drachen[e.vater]?.rufname ?? e.vater} ist unter dem Kennzeichen ${kennzeichen} im Zuchtbuch eingetragen.`
-        + (e.besonderheit ? ` Besonders vermerkt sei: ${e.besonderheit.text}` : '')
+        + (e.besonderheit ? ` Eine Besonderheit: ${e.besonderheit.text}` : '')
         + `\n\nDen Namen des Tieres erwarten wir mit Interesse.\n\n${briefschluss(AMTLICHER_GRUSS, ABSENDER.verband)}`,
     });
   }

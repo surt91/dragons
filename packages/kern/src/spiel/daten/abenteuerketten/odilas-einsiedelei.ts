@@ -27,7 +27,7 @@ export const odilasEinsiedelei = {
           },
         },
         {
-          text: 'Der Dohle etwas zuraunen',
+          text: 'Der Dohle zuflüstern',
           oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
           ergebnis: {
             text: '{name} brummt leise, und die Dohle flattert zutraulich voran. Odila empfängt euch lächelnd an der Schwelle. „So zahm ist sie sonst nur bei mir“, sagt sie und bittet dich ans Feuer.',

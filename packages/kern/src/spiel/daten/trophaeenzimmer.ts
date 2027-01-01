@@ -274,7 +274,7 @@ export const BESONDERE_FUNDSTUECKE = {
       bildBasis: 'bannstueck-steinei',
       loesungRezept: 'steineiWaermen',
       geloestName: 'Warmes Erinnerungs-Ei',
-      geloestBeschreibung: 'In der Esse gewärmt bleibt der Stein nun angenehm warm wie ein geborgenes Nest.',
+      geloestBeschreibung: 'Seit er in der Esse lag, bleibt der Stein warm wie ein Nest.',
     },
   },
   bannstueckHolzkugel: {

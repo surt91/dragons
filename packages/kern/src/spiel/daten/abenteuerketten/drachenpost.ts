@@ -156,7 +156,7 @@ export const drachenpost = {
           oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
           brauchtFlug: true,
           ergebnis: {
-            text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er begeistert und hängt {name|deinem Drachen} die alte Posttasche um.',
+            text: '{name} landet mit Wiebkes Antwort vor der Poststube, bevor Fritz die Tür aufhat. „Ein Eilbote!“, ruft er begeistert und hängt {name|deinem Drachen} die alte Posttasche um.',
             bindung: 2.5, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', brief: BRIEF_DRACHENPOST,
             schliesstAb: true,
           },

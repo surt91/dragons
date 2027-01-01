@@ -74,7 +74,7 @@ function aufbauenWaechterhalle(k: RaumKontext, v: Variante): Szene {
       id: 'skelett',
       punkte: flaeche(v, 'skelett'),
       hotspot: {
-        text: 'Das Gebein des alten Wächters – im Abenteuerbuch nachlesen',
+        text: 'Die Knochen des alten Wächters – im Abenteuerbuch nachlesen',
         aktion: fenster({ art: 'abenteuerbuch', ziel: 'ruinen' }),
         zeiger: 'ansehen',
       },

@@ -138,7 +138,7 @@
   function anmelden(vId: string, dId: string, fuehrung: Fuehrung): void {
     spiel.tueMit((st) => bereiteStartVor(st, vId, dId, { fuehrung }), (r) => {
       const wer = r.vorbereitung.fuehrung === 'selbst' ? 'Du führst selbst' : `${r.vorbereitung.personal?.name ?? 'Das Personal'} führt`;
-      const geld = r.vorbereitung.start.gestundet ? 'Startgebühr angeschrieben – wird vom Preisgeld einbehalten' : `Startgebühr ${formatGold(r.vorbereitung.veranstaltung.startgebuehr)}`;
+      const geld = r.vorbereitung.start.gestundet ? 'Die Startgebühr wird vom Preisgeld abgezogen' : `Startgebühr ${formatGold(r.vorbereitung.veranstaltung.startgebuehr)}`;
       return `${kurzname(s.drachen[dId]!)} ist angemeldet (${kurz(r.vorbereitung.veranstaltung.name)}). ${wer}. ${geld}.`;
     });
   }
@@ -339,7 +339,7 @@
                     {#if a.einfluesse.length > 0}
                       <p class="klein">{a.einfluesse.map((x) => (x.text === 'unbekannte Eigenheit' ? 'eine noch unbekannte Eigenheit wirkt mit' : x.text)).join(' · ')}</p>
                     {/if}
-                    {#if a.gestundet > 0}<p class="klein">Leere Truhe: Die Startgebühr wird angeschrieben.</p>{/if}
+                    {#if a.gestundet > 0}<p class="klein">Leere Truhe: Die Startgebühr wird vom Preisgeld abgezogen.</p>{/if}
                   </div>
                 {:else if grund}
                   <p class="klein"><Piktogramm name="warnung" /> {grund}</p>

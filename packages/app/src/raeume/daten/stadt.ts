@@ -1,6 +1,6 @@
 /**
  * Stadt mit Markt als Panorama (2607 px, scrollt; werkzeuge/raeume): Drachenhändler mit Gehege, Feinmechaniker mit
- * Schaufenster, Gesindebörse (überdachte Bank mit Bewerbern), Anschlagbrett, Verbandshaus, Krämerladen ganz rechts.
+ * Schaufenster, Stellenbörse (überdachte Bank mit Bewerbern), Anschlagbrett, Verbandshaus, Krämerladen ganz rechts.
  *
  * Anker: `haendler`, `schaufenster-i` (Geräte hinter Glas), `bewerber-i`, `plakat-i` (vier gemalte Aushänge am
  * Anschlagbrett für die nächsten Veranstaltungen; das Brett ist im Hintergrund leer gemalt), `kraemer`.
@@ -12,7 +12,7 @@
  * `werkzeuge/raeume/stadt_haendler.py`), der Rest umgezeichnet (Fassung c). Gemessen an der Scheune (Fuß y 600,
  * ≈ 89 px/m): Toröffnung 366 × 405 px ≈ 4,1 × 4,6 m, Wand bis zur Traufe ≈ 5,1 m; Gehegezaun vorn ≈ 2 m.
  *
- * Weltmaßstab 0,33 statt 0,42 der Platzhalter-Skizze: Gemessen an der Bank der Gesindebörse (1,8 m = 170 px) und am
+ * Weltmaßstab 0,33 statt 0,42 der Platzhalter-Skizze: Gemessen an der Bank der Stellenbörse (1,8 m = 170 px) und am
  * Anschlagbrett zeigt das Panorama den ganzen Platz aus größerer Entfernung; Menschen stehen ≈ 165 px hoch.
  */
 import { gibtBild } from '../bilder.ts';

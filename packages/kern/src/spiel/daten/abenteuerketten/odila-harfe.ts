@@ -15,7 +15,7 @@ export const odilaHarfe = {
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
-          text: 'Die Saitenmaße entgegennehmen',
+          text: 'Die Saitenmaße mitnehmen',
           ergebnis: {
             text: 'Odila schreibt dir Stärke, Länge und Zahl der Stimmwirbel sorgfältig auf ein Blatt. „Mit Gerdas Messingdraht und warmer Esse findet die Harfe ihren alten Klang wieder.“',
             bindung: 2, stimmung: 1, schliesstAb: true,
@@ -43,13 +43,13 @@ export const odilaHarfe = {
       ziel: 'wald',
       braucht: ['seil'],
       titel: 'Messingdraht in Eisenbach',
-      text: 'In Eisenbach am Waldrand mustert Schmiedin Gerda Odilas Saitenmaße und das schwere Drahtzieheisen. „Feines Glockenmessing habe ich da“, sagt sie. „Hilf mir erst, das klemmende Schleusenrad am Hammerbach zu lösen. Dann ziehe ich dir ein reines Bündel Saiten.“',
+      text: 'In Eisenbach am Waldrand mustert Schmiedin Gerda Odilas Saitenmaße und das schwere Drahtzieheisen. „Feines Glockenmessing habe ich da“, sagt sie. „Hilf mir erst, das klemmende Schleusenrad am Hammerbach zu lösen. Dann ziehe ich dir ein Bündel Saiten.“',
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
       wahl: [
         {
           text: 'Das Schleusenrad gemeinsam lösen',
           ergebnis: {
-            text: 'Mit Seil und vereinter Kraft ruckt das nasse Holzrad frei, und der Hammerbach rauscht wieder. Wie versprochen zieht Gerda dir ein blankes Bündel Messing-Harfensaiten samt Stimmwirbeln für die Werkbank.',
+            text: 'Mit dem Seil und gemeinsamer Kraft bekommt ihr das nasse Holzrad frei, und der Hammerbach rauscht wieder. Wie versprochen zieht Gerda dir ein blankes Bündel Messing-Harfensaiten samt Stimmwirbeln für die Werkbank.',
             bindung: 2, erschoepfung: 0.03, gegenstand: 'harfensaiten', schliesstAb: true,
           },
         },

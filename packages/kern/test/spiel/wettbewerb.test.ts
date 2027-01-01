@@ -976,7 +976,7 @@ describe('Leere Truhe: angeschriebenes Nenngeld (Dorfliga)', () => {
     const sieg = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5);
     expect(sieg.ergebnis).toMatchObject({ platz: 1, einbehalten: v.startgebuehr });
     expect(sieg.stand.gestuet.geld).toBe(5 + v.preisgeld[0]! - v.startgebuehr);
-    expect(sieg.stand.post.at(-1)!.folgen).toContain('Davon 15 Gold für die angeschriebene Startgebühr');
+    expect(sieg.stand.post.at(-1)!.folgen).toContain('Startgebühr 15 Gold vom Preisgeld abgezogen');
   });
 
   it('ohne Preisgeld verfällt die angeschriebene Gebühr: Der Start macht keine Schulden', () => {

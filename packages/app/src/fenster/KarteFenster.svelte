@@ -172,7 +172,7 @@
     </div>
   {/if}
   <p class="klein leise legende">
-    <span><span class="kreuz" aria-hidden="true">✕</span> Schatz gehoben</span>
+    <span><span class="kreuz" aria-hidden="true">✕</span> Schatz gefunden</span>
     <span><span class="offen" aria-hidden="true">?</span> Spur offen</span>
     <span><span class="fahne" aria-hidden="true">⚑</span> Expedition<Info von="expedition" /></span>
     <span><span class="kreis" aria-hidden="true">○</span> {KARTEN_ANSICHT_TEXT.unbesucht}</span>

@@ -75,7 +75,7 @@ export const netzdieb = {
           },
         },
         {
-          text: 'Über die Brandung nachsetzen',
+          text: 'Dem Dieb nachfliegen',
           probe: { art: 'disziplin', kulisse: 'brandung', schwierigkeit: 38 },
           ergebnis: {
             text: '{name} streicht dicht über die Wellenkämme und sieht genau, in welche Grotte der kleine Dieb mit dem Netz abtaucht.',

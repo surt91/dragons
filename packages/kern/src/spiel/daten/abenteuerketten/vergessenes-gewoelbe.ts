@@ -17,7 +17,7 @@ export const vergessenesGewoelbe = {
       id: 'gewoelbe-grundriss',
       ziel: 'ruinen',
       titel: 'Der alte Grundriss',
-      text: 'Im halbdunklen Archivgewölbe der Burg liegen vergilbte Baurollen auf einem Steintisch. Nach Odilas Chronik soll hier der Grundriss jener alten Nebenwarte ruhen, auf der dein Herrenhaus steht.',
+      text: 'Im halbdunklen Archivgewölbe der Burg liegen vergilbte Baurollen auf einem Steintisch. Nach Odilas Chronik muss hier der Grundriss der alten Nebenwarte sein, auf der dein Herrenhaus steht.',
       passtZu: { wesen: ['neugierig', 'gelassen'] },
       wahl: [
         {

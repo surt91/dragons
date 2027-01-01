@@ -238,7 +238,7 @@ export function schickeAufFortbildung(stand: Spielstand, personalId: string): Sp
   };
 }
 
-/** Alles über Entwicklung und Fortbildung einer angestellten Person – für Personalfenster und Gesindebörse. */
+/** Alles über Entwicklung und Fortbildung einer angestellten Person – für Personalfenster und Stellenbörse. */
 export interface PersonalEntwicklungInfo {
   readonly stufe: number;
   /** Höchste Stufe der Rolle erreicht: keine Erfahrung und keine Fortbildung mehr. */

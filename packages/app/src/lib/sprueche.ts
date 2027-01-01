@@ -57,7 +57,7 @@ export const STADT_SPRUECHE = {
     stimme: 'agathe',
     saetze: [
       'Coaches führen deine Starts, Gelehrte sehen, was dir sonst verborgen bleibt.',
-      'Gute Leute sind wie gute Drachen: Man muss sie finden, ehe es ein anderer tut.',
+      'Gute Leute sind wie gute Drachen: Man muss sie finden, bevor es ein anderer tut.',
       'Sag mir, was dir fehlt, und ich sage dir, wer es kann.',
       'Ich frage nicht zuerst nach dem Zeugnis. Ich frage, wie jemand mit einem müden Drachen umgeht.',
       'Fleißig, pünktlich, gut gelaunt: Zwei davon finde ich sofort. Für alle drei brauche ich etwas Zeit.',
@@ -161,7 +161,7 @@ export const PERSONAL_SPRUECHE: Readonly<Record<string, Figurensprueche>> = {
   'tieraerztin-hella': {
     stimme: 'hella',
     saetze: [
-      'Ich prüfe das Blut auf Erbkrankheiten und pflege Blessuren rasch wieder gesund.',
+      'Ich prüfe das Blut auf Erbkrankheiten und sorge dafür, dass Blessuren schnell heilen.',
       'Keine Sorge, das wird wieder. Drachen sind zäher, als sie tun.',
       'Eine warme Hand und etwas Geduld, das ist die halbe Medizin.',
       'Sprich ruhig mit deinen Drachen. Sie verstehen nicht jedes Wort, aber jeden Ton.',

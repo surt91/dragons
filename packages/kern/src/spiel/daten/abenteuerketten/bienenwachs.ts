@@ -61,7 +61,7 @@ export const bienenwachs = {
           text: 'Den Ast genau ansteuern',
           oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 48 },
           ergebnis: {
-            text: 'Ohne ein Blatt zu streifen hält {name} den Korb unter dem Ast, bis alle Bienen sitzen. Bode dankt mit Sattelfett und weist dich zu sieben stillen Eichen im Wald, wo ein Messing-Namensband liegt.',
+            text: 'Ohne ein Blatt zu streifen hält {name} den Korb unter dem Ast, bis alle Bienen sitzen. Bode dankt mit Sattelfett und erzählt dir von sieben stillen Eichen im Wald, wo ein Messing-Namensband liegt.',
             bindung: 3, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, gegenstand: 'sattelfett', geruecht: 'namensband', schliesstAb: true,
           },
         },

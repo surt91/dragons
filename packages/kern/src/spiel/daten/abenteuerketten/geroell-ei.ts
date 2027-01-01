@@ -78,7 +78,7 @@ export const geroellEi = {
           text: '{name} dazulegen lassen',
           oeffnetDurch: { art: 'eigenheit', eigenheit: 'fuersorglich' },
           ergebnis: {
-            text: 'Behutsam legt sich {name} neben die Wilde und wärmt den ganzen Bau mit eigener Körperwärme, bis beide ruhig schlafen.',
+            text: 'Behutsam legt sich {name} neben die Wilde und wärmt den ganzen Bau, bis beide ruhig schlafen.',
             bindung: 3.5, stimmung: 2, schliesstAb: true,
           },
         },
@@ -108,7 +108,7 @@ export const geroellEi = {
         {
           text: 'Das zweite Ei bergen',
           ergebnis: {
-            text: 'Die Mutter ist mit dem Erstgeschlüpften weitergezogen. Behutsam bettest du das verwaiste Lindwurm-Ei warm für euer Bruthaus. Am Nordufer merkst du dir die vereiste Felsspalte mit dem alten Reiterhandschuh.',
+            text: 'Die Mutter ist mit dem Erstgeschlüpften weitergezogen. Behutsam packst du das verwaiste Ei warm ein. Es kommt mit in euer Bruthaus. Am Nordufer merkst du dir die vereiste Felsspalte mit dem alten Reiterhandschuh.',
             bindung: 3, stimmung: 2, fundstueck: 'eischale', wildesEi: 'lindwurm', geruecht: 'handschuh', schliesstAb: true,
           },
         },

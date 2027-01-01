@@ -65,7 +65,7 @@ export const harzoel = {
         {
           text: 'Am oberen Saum sicher sammeln',
           ergebnis: {
-            text: 'Mit nassen Stiefeln lest ihr genug goldene Bernsteinstücke auf, ehe die Flut steigt, und bringt euren Beutel zurück an den Hafensteg.',
+            text: 'Mit nassen Stiefeln lest ihr genug goldene Bernsteinstücke auf, bevor die Flut steigt, und bringt euren Beutel zurück an den Hafensteg.',
             bindung: 2, erschoepfung: 0.03, schliesstAb: true,
           },
         },
@@ -73,7 +73,7 @@ export const harzoel = {
           text: 'Durch die Brandung stürmen',
           probe: { art: 'disziplin', kulisse: 'brandung', schwierigkeit: 38 },
           ergebnis: {
-            text: '{name} sprintet trocken über die nassen Basaltrippen und trägt eine ganze Handvoll reiner Bernsteinstücke zusammen, ehe ihr zurück zum Kai eilt.',
+            text: '{name} rennt sicher über die nassen Basaltrippen und trägt eine ganze Handvoll Bernsteinstücke zusammen. Dann lauft ihr schnell zurück zum Kai.',
             bindung: 3, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1.5 }, schliesstAb: true,
           },
           misslungen: {

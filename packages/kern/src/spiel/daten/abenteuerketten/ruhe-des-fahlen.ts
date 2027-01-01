@@ -132,7 +132,7 @@ export const ruheDesFahlen = {
           text: 'Sich still verneigen',
           voraussetzungen: [ALLE_BANNSTUECKE],
           ergebnis: {
-            text: '{name} neigt ruhig den Kopf. Grauschwinge erwidert den Gruß mit einem langen, müden Blick, ehe ihr die Stufen hinaufsteigt.',
+            text: '{name} neigt ruhig den Kopf. Grauschwinge erwidert den Gruß mit einem langen, müden Blick, bevor ihr die Stufen hinaufsteigt.',
             bindung: 1,
           },
         },
@@ -172,11 +172,11 @@ export const ruheDesFahlen = {
       id: 'gruft-epilog',
       ziel: 'ruinen',
       titel: 'In der Halle des Wächters',
-      text: 'Am Abend steigt ihr in das alte Gewölbe hinter dem Trophäenzimmer hinab. Odila ist mit ihrer Dohle vom Bergsee gekommen. Auf dem Podest ruht Grauschwinges bleiches Gebein, als hätte es den Weg allein gefunden, und davor warten die sieben Sockel.',
+      text: 'Am Abend steigt ihr in das alte Gewölbe hinter dem Trophäenzimmer hinab. Odila ist mit ihrer Dohle vom Bergsee gekommen. Auf dem Podest liegen Grauschwinges bleiche Knochen, als hätten sie den Weg allein gefunden, und davor warten die sieben Sockel.',
       textJe: [
         {
           wenn: [NICHT_ALLE_BANNSTUECKE],
-          text: 'Am Abend steigt ihr in das alte Gewölbe hinter dem Trophäenzimmer hinab. Odila ist mit ihrer Dohle vom Bergsee gekommen. Auf dem Podest ruht das bleiche Gebein des Fahlen, als hätte es den Weg allein gefunden. Noch trägt nicht jeder der sieben Sockel ein gelöstes Stück.',
+          text: 'Am Abend steigt ihr in das alte Gewölbe hinter dem Trophäenzimmer hinab. Odila ist mit ihrer Dohle vom Bergsee gekommen. Auf dem Podest liegen die bleichen Knochen des Fahlen, als hätten sie den Weg allein gefunden. Noch trägt nicht jeder der sieben Sockel ein gelöstes Stück.',
         },
       ],
       amSelbenTag: true,

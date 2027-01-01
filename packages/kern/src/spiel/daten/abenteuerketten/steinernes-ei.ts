@@ -20,7 +20,7 @@ export const steinernesEi = {
           },
         },
         {
-          text: 'Im Windschatten niedergehen',
+          text: 'Im Windschatten landen',
           oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
           ergebnis: {
             text: '{name} findet eine geschützte Kante hinter dem Felsen, sodass ihr ruhig bis an die vereiste Steinkuhle treten könnt.',
@@ -68,7 +68,7 @@ export const steinernesEi = {
             bindung: 2.5, erfahrung: { disziplin: 'zielschiessen', wert: 1.5 }, schliesstAb: true,
           },
           misslungen: {
-            text: 'Der schneidende Wind trägt die Wärme heute zu rasch fort. Ihr kehrt erst einmal ins Tal zurück.',
+            text: 'Der schneidende Wind bläst die Wärme heute zu schnell fort. Ihr kehrt erst einmal ins Tal zurück.',
             bindung: 0.5, erschoepfung: 0.05,
           },
         },
@@ -83,7 +83,7 @@ export const steinernesEi = {
           text: 'Das Eis mit Odem schmelzen',
           oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 45 },
           ergebnis: {
-            text: 'Ein einziger, gleichmäßig heißer Odemstoß von {name|deinem Drachen} lässt den harten Schnee zu silbernen Bächen schmelzen.',
+            text: 'Ein einziger heißer Atemstoß von {name|deinem Drachen} lässt den harten Schnee zu silbernen Bächen schmelzen.',
             bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
         },
@@ -100,7 +100,7 @@ export const steinernesEi = {
         {
           text: 'Das Steinei behutsam bergen',
           ergebnis: {
-            text: 'Du hebst das eisige Steinei in deine Tasche. Um es langsam bis in den Kern zu wärmen, brauchst du feine Meilerasche. Im Wald raucht noch ein alter Kohlenmeiler, dessen Köhler Rat weiß.',
+            text: 'Du hebst das eisige Steinei in deine Tasche. Um es langsam bis in den Kern zu wärmen, brauchst du feine Meilerasche. Im Wald raucht noch ein alter Kohlenmeiler, und der Köhler dort kann dir helfen.',
             bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckSteinei', geruecht: 'meilerasche', schliesstAb: true,
           },
         },

@@ -998,7 +998,7 @@ export function gedenktafelBeimAbschied(stand: Spielstand, drachenId: string): {
   const haengt = erinnerungen(stand).some((x) => x.erinnerung.art === 'bildnis' && x.erinnerung.drachenId === drachenId && x.platz !== null);
   if (haengt) {
     const s = z.gedenktafeln.includes(drachenId) ? stand : mitZimmer(stand, { ...z, gedenktafeln: [...z.gedenktafeln, drachenId] });
-    return { stand: s, ereignisse: [{ art: 'abschied', text: `Das Bildnis von ${d.rufname} an der Erinnerungswand ist jetzt eine Gedenktafel.`, drachenId }] };
+    return { stand: s, ereignisse: [{ art: 'abschied', text: `Das Bild von ${d.rufname} an der Erinnerungswand ist jetzt eine Gedenktafel.`, drachenId }] };
   }
   if (hatEhrentitel(stand, drachenId)) {
     return { stand, ereignisse: [{ art: 'abschied', text: `Für ${d.rufname} liegt eine Gedenktafel im Trophäenzimmer bereit.`, drachenId }] };

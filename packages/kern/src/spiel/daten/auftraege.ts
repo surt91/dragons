@@ -120,6 +120,8 @@ export interface AuftraggeberDef {
   readonly name: string;
   readonly ort: string;
   readonly anlass: string;
+  /** Wie die Bitte im Brief klingt (`AUFTRAG_TEXTE.einleitung`). */
+  readonly ton: 'schlicht' | 'gehoben';
   readonly gruss: string;
   /** Wer unterschreibt, liest den Brief auch vor (ADR 0059). */
   readonly stimme: StimmeId;
@@ -131,6 +133,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     name: 'Gräfin Hildegard von Falkenried',
     ort: 'Schloss Falkenried',
     anlass: 'Für die Jagden auf unserem Gut suche ich einen wohlgeratenen Drachen.',
+    ton: 'gehoben',
     gruss: 'Mit freundlichem Gruß aus Falkenried',
     stimme: 'hildegard',
   },
@@ -139,6 +142,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     name: 'Baumeister Ruprecht',
     ort: 'Steinbach',
     anlass: 'Unsere Zunft möchte dem neuen Rathaus einen stattlichen Drachen als Wappentier schenken.',
+    ton: 'schlicht',
     gruss: 'Beste Grüße aus der Bauhütte',
     stimme: 'ruprecht',
   },
@@ -147,6 +151,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     name: 'Apothekerin Salome',
     ort: 'Heiligenbronn',
     anlass: 'Seit Jahren wünsche ich mir einen ruhigen Hofdrachen, der mir im Kräutergarten Gesellschaft leistet.',
+    ton: 'schlicht',
     gruss: 'Herzliche Grüße aus der Apotheke',
     stimme: 'salome',
   },
@@ -155,6 +160,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     name: 'Wirt Hannes',
     ort: 'Gasthof zum Goldenen Krug',
     anlass: 'Für den Hof unseres Gasthofs suche ich einen Drachen, den unsere Gäste schon von weitem bewundern.',
+    ton: 'schlicht',
     gruss: 'Mit herzlichem Gruß',
     stimme: 'hannes',
   },
@@ -163,6 +169,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     name: 'Bürgermeisterin Berta',
     ort: 'Riedlingen',
     anlass: 'Die Gemeinde Riedlingen stiftet zur Kirchweih einen Drachen für den neuen Wachturm.',
+    ton: 'schlicht',
     gruss: 'Freundliche Grüße aus Riedlingen',
     stimme: 'berta',
   },
@@ -171,6 +178,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     name: 'Malermeister Tobias',
     ort: 'Kupfertal',
     anlass: 'Für meine Werkstatt suche ich einen Drachen mit ganz besonderem Aussehen.',
+    ton: 'schlicht',
     gruss: 'Mit bunten Grüßen',
     stimme: 'tobias',
   },
@@ -179,6 +187,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     name: 'Schmied Gunther',
     ort: 'Eisengrund',
     anlass: 'In meiner Schmiede ist immer Platz für einen kräftigen Drachen, der die Glut liebt.',
+    ton: 'schlicht',
     gruss: 'Kräftige Grüße aus der Esse',
     stimme: 'gunther',
   },
@@ -186,7 +195,8 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     id: 'kraeuterfrau',
     name: 'Kräuterfrau Gundula',
     ort: 'Lindenau',
-    anlass: 'Auf meinem Hof fehlt seit dem letzten Winter ein treuer Gefährte mit dem rechten Aussehen.',
+    anlass: 'Seit dem letzten Winter ist es still auf meinem Hof. Mir fehlt ein treuer Drache.',
+    ton: 'schlicht',
     gruss: 'Herzliche Grüße aus Lindenau',
     stimme: 'gundula',
   },
@@ -224,7 +234,10 @@ export const AUFTRAG_ANDENKEN = ['porzellandrache', 'silberglocke', 'dankesschil
 
 export const AUFTRAG_TEXTE = {
   betreff: 'Lieferauftrag von {kunde}',
-  einleitung: '{anlass} Wenn du einen passenden Drachen für mich züchten oder vermitteln kannst, wäre ich dir sehr verbunden.',
+  einleitung: {
+    schlicht: '{anlass} Kannst du einen passenden Drachen für mich züchten oder vermitteln? Das würde mich sehr freuen.',
+    gehoben: '{anlass} Wenn du einen passenden Drachen für mich züchten oder vermitteln kannst, wäre ich dir sehr verbunden.',
+  } satisfies Record<AuftraggeberDef['ton'], string>,
   wunschZeile: 'Gewünscht: {wuensche}.',
   fristZeile: 'Zeit dafür bleibt bis Woche {woche}, Jahr {jahr}.',
   lohnZeile: 'Als Lohn biete ich {lohn}.',

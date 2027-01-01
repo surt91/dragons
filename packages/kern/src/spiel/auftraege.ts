@@ -618,7 +618,7 @@ function erzeugeNeuenAuftrag(stand: Spielstand, z: Zufall): Spielstand {
   const kFrist = kalender(fristWoche);
   const entwurfAuftrag = { drachenArt, wuensche };
   const text = [
-    fuelleText(AUFTRAG_TEXTE.einleitung, null, { anlass: kunde.anlass }),
+    fuelleText(AUFTRAG_TEXTE.einleitung[kunde.ton], null, { anlass: kunde.anlass }),
     fuelleText(AUFTRAG_TEXTE.wunschZeile, null, { wuensche: auftragWuenscheText(entwurfAuftrag) }),
     `${fuelleText(AUFTRAG_TEXTE.fristZeile, null, { woche: String(kFrist.wocheImJahr), jahr: String(kFrist.jahr) })} ${fuelleText(AUFTRAG_TEXTE.lohnZeile, null, { lohn: auftragLohnText(lohn) })}`,
     briefschluss(kunde.gruss, kunde.name),

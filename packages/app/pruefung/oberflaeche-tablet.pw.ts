@@ -108,7 +108,8 @@ test('Zielschießen: Ein Finger im Bild zielt nur, geladen wird am Knopf; keine 
 async function starte(page: Page, adresse: string, spiel: string): Promise<{ s: Spieler; spiel: Locator; cdp: CDPSession }> {
   const s = new Spieler(page);
   await s.gehe(adresse);
-  await page.locator('[data-minispiel-start]').first().tap();
+  // „Karte lesen“ beginnt ohne Startbildschirm
+  if (spiel !== 'kartelesen') await page.locator('[data-minispiel-start]').first().tap();
   const ort = page.locator(`[data-minispiel="${spiel}"]`);
   await expect(ort).toBeVisible({ timeout: s.ms(20_000) });
   await expect(ort.locator('kbd:visible')).toHaveCount(0);

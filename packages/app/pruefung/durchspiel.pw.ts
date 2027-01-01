@@ -81,8 +81,13 @@ const ergebnisTitel = (t: string | null): boolean => !!t && (t.startsWith('Siege
 /** Ein Bindungsmoment (der selbst geführte Start stärkt die Bindung) kann über dem Ergebnis liegen. */
 const moment = (t: string | null): boolean => !!t && / und du: (Verbunden|Seelenband)$/.test(t);
 
-/** Wartet auf die Ergebnisse (oder einen Bindungsmoment darüber); an einem Zuschaufenster dazwischen geht es mit „Zum Ergebnis“ vorbei. */
+/**
+ * Wartet auf die Ergebnisse (oder einen Bindungsmoment darüber). Wartet danach noch ein Start, geht es mit „Zum nächsten Start“
+ * weiter, an einem Zuschaufenster dazwischen mit „Zum Ergebnis“ vorbei.
+ */
 async function bisErgebnis(s: Spieler, ms = NOTBREMSE_MS): Promise<string | null> {
+  await expect.poll(async () => (await s.zaehle('[data-naechster-start]')) > 0 || /^(zuschauen|ergebnis|bindungsmoment)/.test((await s.zustand()).fenster ?? ''), { timeout: ms }).toBe(true);
+  if ((await s.zaehle('[data-naechster-start]')) > 0) await s.klickeSelektor('[data-naechster-start]');
   await expect.poll(async () => (await s.zustand()).fenster, { timeout: ms }).toMatch(/^(zuschauen|ergebnis|bindungsmoment)/);
   if ((await s.zustand()).fenster === 'zuschauen') await s.klickeSelektor('[data-fensterschicht] [data-zum-ergebnis]');
   return s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), ms);

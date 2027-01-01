@@ -32,5 +32,5 @@ p 0,55 und 0,85, alles selbst geführt):
 
 - Spezialisten und Vielseitige haben beide eine Chance; der Titel braucht mehrere Jahre mit demselben Drachen.
 - Vorhandene Stände: Alte Titel je Disziplin entfallen beim Laden, sofern der Drache die neue Regel nicht erfüllt
-  (`mitHeutigenChampions` in `speichern.ts`, entfällt mit 1.0). Sein Lebensbuch bleibt, wie es war.
+  (Übergangscode bis 1.0, am 2027-01-01 wieder entfernt). Sein Lebensbuch bleibt, wie es war.
 - Nicht gewählt: drei verschiedene Meisterschaften als zusätzlicher, seltener Titel.

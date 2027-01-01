@@ -1,7 +1,6 @@
 /**
  * Spielstände zum Laden (`staende/`, Herkunft in `staende/README.md`): je ladbarer Version eine echte Datei dieser
- * Version. Ab 1.0 werden sie nie neu erzeugt; so fällt auf, wenn eine Änderung am heutigen Code alte Stände unlesbar
- * macht. Bis 1.0 gibt es nur Version 7, neu erzeugt nach jeder Formänderung (ADR 0038).
+ * Version. Sie werden nie neu erzeugt; so fällt auf, wenn eine Änderung am heutigen Code alte Stände unlesbar macht.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -73,18 +72,6 @@ describe('Eingefrorene Spielstände', () => {
       s = weiter(s, { maxWochen: 4 }).stand;
       pruefePlausibel(s);
     }
-  });
-
-  it('Championtitel nach der alten Regel (je Disziplin, drei Siege) gelten nur weiter, wenn es drei Meisterschaften sind', () => {
-    const huelle = JSON.parse(lies(SPIELSTAND_VERSION));
-    const alt = { art: 'champion', disziplin: 'rennen' };
-    const [einer, anderer] = Object.keys(huelle.stand.drachen) as [string, string];
-    for (const id of [einer, anderer]) huelle.stand.drachen[id].titel = [alt, { ...alt, disziplin: 'schau' }];
-    const vorlage = huelle.stand.wettbewerb.ergebnisse.find((e: { platz?: number }) => e.platz === 1);
-    huelle.stand.wettbewerb.ergebnisse = [1, 2, 3].map((n) => ({ ...vorlage, startId: `M${n}`, drachenId: einer, meisterschaft: true }));
-    const s = deserialisiere(JSON.stringify(huelle));
-    expect(s.drachen[einer]!.titel).toEqual([{ art: 'champion' }]);
-    expect(s.drachen[anderer]!.titel).toEqual([]);
   });
 
   it.each(VERSIONEN)('Version %i: Erfahrung je Disziplin ist nach dem Laden vollständig, auch wenn eine Disziplin fehlt', (version) => {

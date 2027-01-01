@@ -394,7 +394,7 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     expect(oberflaeche.fenster).toEqual([{ art: 'anschlagbrett' }]);
   });
 
-  it('ersetzeOderOeffne über trageAus ersetzt ein laufendes Minispiel, stapelt aber über wegklickbarem Fenster', () => {
+  it('ersetzeOderOeffne über festtagWeiter ersetzt ein laufendes Minispiel, stapelt aber über wegklickbarem Fenster', () => {
     // Woche 1 ist der erste Festtag (Frühlingsfest, wocheImJahr 2 = woche 1)
     const basis = { ...neuesSpiel(42), woche: 1 };
     const f = festtagInWoche(basis.woche)!;
@@ -406,7 +406,7 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     // Nicht wegklickbares Minispiel oben → wird vom Ergebnis (bzw. Preisverleihung) ersetzt
     oberflaeche.oeffne({ art: 'anschlagbrett' });
     oberflaeche.oeffne({ art: 'minispiel', startId: vorbereitung.start.id });
-    oberflaeche.trageAus(f.id, { startId: vorbereitung.start.id, ausfuehrung: 0.4 });
+    oberflaeche.festtagWeiter(f.id, oberflaeche.werteStart(vorbereitung.start.id, 0.4)!.momente);
     expect(oberflaeche.fenster.some((x) => x.art === 'minispiel')).toBe(false);
     expect(oberflaeche.fenster[0]).toEqual({ art: 'anschlagbrett' });
     expect(oberflaeche.oben).toEqual({ art: 'ergebnis', festtagId: f.id });
@@ -427,8 +427,10 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     oberflaeche.festtagWeiter(start.festtag, []);
     expect(oberflaeche.oben).toEqual({ art: 'zuschauen', startId: start.id });
     const vorher = spiel.stand.wettbewerb.ergebnisse.length;
-    const ausgang = oberflaeche.wertePersonalstart(start.id)!;
+    expect(oberflaeche.startWartet(start.festtag)).toBe(true);
+    const ausgang = oberflaeche.werteStart(start.id, 'coach')!;
     expect(ausgang.weiter).toBe(false);
+    expect(oberflaeche.startWartet(start.festtag)).toBe(false);
     oberflaeche.festtagWeiter(start.festtag, ausgang.momente);
     expect(spiel.stand.wettbewerb.ergebnisse.length).toBe(vorher + 1);
     expect(oberflaeche.fenster.some((x) => x.art === 'zuschauen')).toBe(false);
@@ -447,7 +449,7 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     const versuche = (): number => { oberflaeche.vomSpieler('Stall', () => getan++); return getan; };
 
     oberflaeche.oeffne({ art: 'minispiel', startId: vorbereitung.start.id });
-    oberflaeche.trageAus(f.id, { startId: vorbereitung.start.id, ausfuehrung: 1 });
+    oberflaeche.festtagWeiter(f.id, oberflaeche.werteStart(vorbereitung.start.id, 1)!.momente);
     expect(versuche()).toBe(0);
     expect(oberflaeche.abweisung).toBe('„Stall“ geht gerade nicht: Festtag noch nicht zu Ende.');
     // verdeckte Szenen werden erst aufgebaut, wenn sie an der Reihe sind

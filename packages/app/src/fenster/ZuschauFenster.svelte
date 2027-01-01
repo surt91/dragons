@@ -15,7 +15,7 @@
   import type { Einsatz } from '../minispiele/laden.ts';
   import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { type Personalausgang, oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { type Startausgang, oberflaeche } from '../lib/oberflaeche.svelte.ts';
 
   interface Props {
     startId: string;
@@ -41,12 +41,14 @@
   let fest = $state.raw<Auftritt | null>(untrack(lade));
   let baum = $state(untrack(() => fest?.v.start.turnier !== undefined));
   /** Was die Wertung ergab; `null`, solange der Lauf nicht begonnen hat. */
-  let ausgang = $state.raw<Personalausgang | null>(null);
+  let ausgang = $state.raw<Startausgang | null>(null);
   let wartet: ReturnType<typeof setTimeout> | undefined;
+  /** Der Lauf ist vorbei und der nächste Start wartet: Das Ergebnis bleibt stehen, bis man weitergeht. */
+  let steht = $state(false);
   const aus = ausstiegBereitstellen(new Ausstieg('Zum Ergebnis', abkuerzen));
 
   $effect(() => {
-    if (aus.laeuft) untrack(() => { ausgang ??= oberflaeche.wertePersonalstart(startId); });
+    if (aus.laeuft) untrack(() => { ausgang ??= oberflaeche.werteStart(startId, 'coach'); });
   });
   $effect(() => () => clearTimeout(wartet));
 
@@ -55,6 +57,12 @@
     if (!fest || !ausgang || ausgang.weiter) return weiter();
     clearTimeout(wartet);
     oberflaeche.festtagWeiter(fest.v.start.festtag, ausgang.momente, false);
+  }
+
+  /** Ende des Laufs: Wartet noch ein Start, geht es erst auf Knopfdruck weiter, sonst von selbst. */
+  function zuEnde(): void {
+    if (fest && ausgang && !ausgang.weiter && oberflaeche.startWartet(fest.v.start.festtag)) steht = true;
+    else wartet = setTimeout(weiter, 1800);
   }
 
   /** Zur nächsten Turnierrunde, zum nächsten Start oder zu den Ergebnissen. */
@@ -72,13 +80,17 @@
   }
 
   const einsatz = ({ v, personal, p, seed }: Auftritt): Einsatz => startEinsatz(
-    v, spiel.stand.zufall.seed, () => { wartet = setTimeout(weiter, 1800); }, { name: personal.name, bild: personBild(personal), p, seed },
+    v, spiel.stand.zufall.seed, zuEnde, { name: personal.name, bild: personBild(personal), p, seed },
   );
 </script>
 
 {#snippet fuss()}
   <button class="knopf leise" type="button" onclick={() => aus.verlassen()} data-zum-ergebnis>{aus.text}</button>
   {@render aus.start?.()}
+{/snippet}
+
+{#snippet fussWeiter()}
+  <button class="knopf" type="button" onclick={weiter} data-naechster-start>Zum nächsten Start</button>
 {/snippet}
 
 {#if fest}
@@ -100,7 +112,7 @@
       {/snippet}
     </Fenster>
   {:else}
-    <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} titel={v.veranstaltung.name} untertitel="{personal.name} führt {v.drache.name}" fuss={aus.laeuft || ausgang ? undefined : fuss} onschliessen={() => (ausgang ? weiter() : schliessen())}>
+    <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} titel={v.veranstaltung.name} untertitel="{personal.name} führt {v.drache.name}" fuss={steht ? fussWeiter : aus.laeuft || ausgang ? undefined : fuss} onschliessen={() => (ausgang ? weiter() : schliessen())}>
       {#key t?.runde}
         <Minispiel einsatz={e} jahreszeit={kalender(v.veranstaltung.woche).jahreszeit} aussehen={v.drache.aussehen} werte={startWerte(v)} feld={v.feld} drache={v.drache.name} gestuet={spiel.stand.gestuet.name} />
       {/key}

@@ -26,7 +26,7 @@ interface Entwurf {
 }
 
 /** Was ein vom Personal geführter Start ergab: im Turnier vielleicht die nächste Runde, dazu Bindungsmomente (Briefe). */
-export interface Personalausgang {
+export interface Startausgang {
   readonly weiter: boolean;
   readonly momente: readonly string[];
 }
@@ -393,23 +393,16 @@ class Oberflaeche {
   }
 
   /**
-   * Starts eines Festtags austragen: zuerst der eben selbst geführte (Rennzeit, Punkte bzw. in der Schau p aus dem
-   * Minispiel, falls übergeben). Wartet danach noch ein selbst geführter Start oder ein Start des Personals zum
-   * Zuschauen, geht es dort weiter (`festtagWeiter`); sonst alle übrigen offenen Starts mit dem Personal. Danach das
-   * Ergebnisfenster für alle Starts und darüber die Bindungsmomente, die dabei entstanden sind.
+   * Alle noch offenen Starts eines Festtags mit dem Personal austragen. Danach das Ergebnisfenster für alle Starts und
+   * darüber die Bindungsmomente, die dabei entstanden sind. Einen selbst geführten Start wertet `werteStart`.
    */
-  trageAus(festtagId: string, selbst?: { startId: string; ausfuehrung: Ausfuehrung }): void {
-    const momente: string[] = [];
-    if (selbst) {
-      const r = spiel.tueMit((st) => werteStartAus(st, selbst.startId, selbst.ausfuehrung));
-      if (r) {
-        momente.push(...r.bindungsmomente.map((b) => b.id));
-        this.merkeVorstellungen(r.neueRivalen);
-      }
-      this.festtagWeiter(festtagId, momente);
-      return;
-    }
-    this.schliesseFesttagAb(festtagId, momente);
+  trageAus(festtagId: string): void {
+    this.schliesseFesttagAb(festtagId, []);
+  }
+
+  /** Wartet an diesem Festtag noch ein Start, den man selbst führt oder dem man zuschauen kann (`festtagWeiter`)? */
+  startWartet(festtagId: string): boolean {
+    return offenerSelbstStart(spiel.stand, festtagId) !== null || zuschauStarts(spiel.stand, festtagId).length > 0;
   }
 
   /**
@@ -428,25 +421,14 @@ class Oberflaeche {
     for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
   }
 
-  /** Wertet einen Start (im Turnier: seine laufende Runde), den das Personal führt und dem der Spieler zuschaut. */
-  wertePersonalstart(startId: string): Personalausgang | null {
+  /** Wertet einen Start (im Turnier: seine laufende Runde), den man selbst geführt hat oder dem man beim Personal zuschaut (`'coach'`). */
+  werteStart(startId: string, ausfuehrung: Ausfuehrung | 'coach'): Startausgang | null {
     const turnier = spiel.stand.wettbewerb.offeneStarts.find((x) => x.id === startId)?.turnier !== undefined;
-    const r = spiel.tueMit((st) => (turnier ? werteTurnierRundeAus(st, startId, 'coach') : { weiter: false as const, ...werteStartAus(st, startId, 'coach') }));
+    const r = spiel.tueMit((st) => (turnier ? werteTurnierRundeAus(st, startId, ausfuehrung) : { weiter: false as const, ...werteStartAus(st, startId, ausfuehrung) }));
     if (!r) return null;
     if (r.weiter) return { weiter: true, momente: [] };
     this.merkeVorstellungen(r.neueRivalen);
     return { weiter: false, momente: r.bindungsmomente.map((b) => b.id) };
-  }
-
-  /** Wertet eine einzelne Turnierrunde aus; liefert `true`, wenn der Drache weiterkommt und das nächste Match ansteht. */
-  werteTurnierRunde(festtagId: string, startId: string, ausfuehrung: Ausfuehrung): boolean {
-    const r = spiel.tueMit((st) => werteTurnierRundeAus(st, startId, ausfuehrung));
-    if (!r) return false;
-    if (r.weiter) return true;
-    const momente = r.bindungsmomente.map((b) => b.id);
-    this.merkeVorstellungen(r.neueRivalen);
-    this.festtagWeiter(festtagId, momente);
-    return false;
   }
 
   private schliesseFesttagAb(festtagId: string, momente: readonly string[]): void {

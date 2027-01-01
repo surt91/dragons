@@ -1,14 +1,15 @@
 <!--
   Minispiel als eigene Szene (Ringvorführung, Flug- oder Bodenrennen, Zielschießen, Kampf) für den selbst geführten Start eines
   Festtags. Die Minispiele werden erst hier nachgeladen (`minispiele/laden.ts`, eigene Bundle-Teile, Code-Review F12). Das Ergebnis
-  (Rennzeit, Punkte bzw. in der Schau p) geht an den Kern (`werteStartAus`); danach führt das Personal die übrigen Starts,
-  und das Ergebnisfenster zeigt alle Starts des Festtags. Aufgabe, Bezug und das Feld der anderen Starter kommen aus der
+  (Rennzeit, Punkte bzw. in der Schau p) geht an den Kern (`werteStartAus`); wartet noch ein
+  Start, bleibt das Ergebnis bis zum Knopfdruck stehen. Danach führt das Personal die übrigen Starts, und das
+  Ergebnisfenster zeigt alle Starts des Festtags. Aufgabe, Bezug und das Feld der anderen Starter kommen aus der
   Startvorbereitung (ADR 0021). Adresszeile: `test=gut|mittel|schwach`, `halt=<s>` (Aufnahmen).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ARTEN, type Startvorbereitung, TURNIERRUNDE, kalender, pruefeAntreten, startvorbereitung, treteAn, type Ausfuehrung,
+    ARTEN, type Startvorbereitung, TURNIERRUNDE, kalender, pruefeAntreten, startvorbereitung, treteAn,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import { startEinsatz, startWerte } from './start-einsatz.ts';
@@ -18,7 +19,7 @@
   import { type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
   import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { type Startausgang, oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { navigation } from '../lib/navigation.svelte.ts';
 
   interface Props {
@@ -27,14 +28,18 @@
   }
 
   let { startId, schliessen }: Props = $props();
-  /** Der Lauf ist zu Ende und wird gleich gewertet: Das Fenster bleibt so lange. */
+  /** Der Lauf ist zu Ende: Das Fenster bleibt, bis es weitergeht. */
   let gewertet = $state(false);
+  /** Was die Wertung ergab; `null`, solange sie aussteht. */
+  let ausgang: Startausgang | null = null;
+  /** Das Ergebnis bleibt stehen, weil noch ein Start wartet. */
+  let steht = $state(false);
   // Vor dem Lauf führt „Später antreten“ ohne Folgen hinaus. Läuft er, zählt er (kein zweiter Versuch): Dann steht
   // „Aufgeben“ neben der Pause (ausstieg.svelte.ts), und das Fenster hat keinen Fuß
-  const aus = ausstiegBereitstellen(new Ausstieg('Später antreten', () => { if (!gewertet) schliessen(); }, {
+  const aus = ausstiegBereitstellen(new Ausstieg('Später antreten', () => { if (steht && fest) weiter(fest); else if (!gewertet) schliessen(); }, {
     frage: 'Der Lauf zählt dann als schwacher Lauf.',
     beginn: () => { if (pruefeAntreten(spiel.stand, startId) === null) spiel.tue((st) => treteAn(st, startId)); },
-    aufgeben: () => { if (fest) werteAus(fest, 'aufgegeben'); },
+    aufgeben: () => { if (fest) werteAufgegeben(fest); },
   }));
   const ladeVorbereitung = (id: string): Startvorbereitung | null => {
     try {
@@ -62,25 +67,33 @@
     return () => clearTimeout(timer);
   });
 
+  /** Wertet den Lauf gleich (wer jetzt neu lädt, verliert nichts). Wartet noch ein Start, bleibt das Ergebnis stehen, bis man weitergeht (im Assistenzmodus gibt es nichts zu sehen). */
   function fertig(e: MinispielErgebnis): void {
     const v = fest;
     if (!v) return;
     gewertet = true;
-    setTimeout(() => werteAus(v, e.ausfuehrung), 900);
+    ausgang = oberflaeche.werteStart(startId, e.ausfuehrung);
+    if (!e.assistenz && !ausgang?.weiter && oberflaeche.startWartet(v.start.festtag)) steht = true;
+    else setTimeout(() => weiter(v), 900);
   }
 
-  /** Gibt den Lauf an den Kern; danach folgen die nächste Turnierrunde, der nächste eigene Start oder die Ergebnisse. */
-  function werteAus(v: Startvorbereitung, ausfuehrung: Ausfuehrung): void {
-    if (!v.start.turnier) {
-      oberflaeche.trageAus(v.start.festtag, { startId, ausfuehrung });
+  /** Wertet einen Lauf ohne Ergebnis (aufgegeben oder abgebrochen) und geht gleich weiter. */
+  function werteAufgegeben(v: Startvorbereitung): void {
+    ausgang = oberflaeche.werteStart(startId, 'aufgegeben');
+    weiter(v);
+  }
+
+  /** Nach dem Werten: die nächste Turnierrunde, der nächste Start oder die Ergebnisse. */
+  function weiter(v: Startvorbereitung): void {
+    if (!ausgang?.weiter) {
+      oberflaeche.festtagWeiter(v.start.festtag, ausgang?.momente ?? []);
       return;
     }
-    if (oberflaeche.werteTurnierRunde(v.start.festtag, startId, ausfuehrung)) {
-      aus.endet();
-      gewertet = false;
-      fest = ladeVorbereitung(startId);
-      turnierKampf = false;
-    }
+    aus.endet();
+    gewertet = false;
+    ausgang = null;
+    fest = ladeVorbereitung(startId);
+    turnierKampf = false;
   }
 </script>
 
@@ -89,11 +102,15 @@
   {@render aus.start?.()}
 {/snippet}
 
+{#snippet fussWeiter()}
+  <button class="knopf" type="button" onclick={() => aus.verlassen()} data-naechster-start>Zum nächsten Start</button>
+{/snippet}
+
 {#if fest?.start.angetreten}
   {@const v = fest}
   <Fenster breite="schmal" titel={v.veranstaltung.name} untertitel="Start von {v.drache.name}" onschliessen={schliessen}>
     <p data-abgebrochen>Abgebrochen: Der Lauf zählt als schwacher Lauf.<Info von="abgebrochen" /></p>
-    {#snippet fuss()}<button class="knopf" type="button" onclick={() => werteAus(v, 'aufgegeben')} data-abgebrochen-werten>Lauf werten</button>{/snippet}
+    {#snippet fuss()}<button class="knopf" type="button" onclick={() => werteAufgegeben(v)} data-abgebrochen-werten>Lauf werten</button>{/snippet}
   </Fenster>
 {:else if fest && fest.fuehrung === 'selbst'}
   {#if fest.start.turnier && !turnierKampf}
@@ -115,7 +132,7 @@
       {/snippet}
     </Fenster>
   {:else}
-    <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
+    <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={steht ? fussWeiter : aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
       {#key fest.start.turnier?.runde ?? 'einzel'}
         <Minispiel einsatz={startEinsatz(fest, spiel.stand.zufall.seed, fertig)} jahreszeit={kalender(fest.veranstaltung.woche).jahreszeit} aussehen={fest.drache.aussehen} werte={startWerte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
       {/key}

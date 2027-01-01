@@ -33,11 +33,11 @@ Bis 1.0 geht alles direkt auf `main`. Sobald Spieler das Spiel über GitHub Page
 - [x] `develop` von `main` anlegen und pushen, in GitHub als Standardzweig setzen
 - [ ] In GitHub `main` schützen: nur per Pull-Request, Prüfungen müssen grün sein
 - [x] Mit 1.0 wird das Spiel über GitHub Pages veröffentlicht (Auftraggeber 2027-01-01)
-- [ ] Repo öffentlich schalten (Auftraggeber einverstanden, 2027-01-01). Sichtbar werden die ganze Historie, Entwürfe und die E-Mail-Adresse in allen Commits; eine Suche nach Schlüsseln und Zugangsdaten in Stand und Historie fand nichts (2027-01-01). Die Alternative, privat zu bleiben, braucht für Pages einen bezahlten Tarif, und die Bedingung `!github.event.repository.private` in `release.yml` muss weg
+- [x] Repo öffentlich schalten (Auftraggeber einverstanden, 2027-01-01). Sichtbar werden die ganze Historie, Entwürfe und die E-Mail-Adresse in allen Commits; eine Suche nach Schlüsseln und Zugangsdaten in Stand und Historie fand nichts (2027-01-01). Die Alternative, privat zu bleiben, braucht für Pages einen bezahlten Tarif, und die Bedingung `!github.event.repository.private` in `release.yml` muss weg
 - [x] Lizenz festgelegt: Code unter AGPL-3.0, Medien ohne Freigabe (Auftraggeber 2027-01-01; [Überblick](../../LIZENZEN.md))
 - [x] README auffrischen
 - [x] Musikstücke ohne Abgleich mit bekannten Werken und Bilder aus Qwen-Image 2.1 trotz unklarer Lizenz ausliefern: Risiko trägt der Auftraggeber bewusst (2027-01-01) ([Klang und Musik](../oberflaeche/klang-und-musik.md#musik))
-- [ ] Settings → Pages → Source: „GitHub Actions“
+- [x] Settings → Pages → Source: „GitHub Actions“
 - [x] Wurzel-`AGENTS.md`, Skill `abschnitt-abschliessen` und Paket-`AGENTS.md`: `main` als Arbeitszweig durch `develop` ersetzen
 - [ ] Release 1.0.0 nach der Anleitung oben
 

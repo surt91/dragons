@@ -2,7 +2,7 @@
   Menü (Zahnrad in der Leiste, Taste M): „Häufig“, die eigenen Drachen und alle Funktionen mit ihrem Ort (Einträge in
   lib/menue.ts; jeder wechselt den Raum und öffnet dort sein Fenster), Einstellungen (Assistenzmodus, Ton, große
   Schrift, Bewegung reduzieren, Herunterladen für unterwegs), Spielstand speichern, laden, exportieren, vorbereitete Spielstände für den Spieltest,
-  eigene Gestüte, Tastaturhilfe; unten die Version des Spiels (ADR 0057).
+  eigene Gestüte, Tastaturhilfe, Über das Spiel (Mitwirkung und Lizenzen); unten die Version des Spiels (ADR 0057).
 -->
 <script lang="ts">
   import {
@@ -15,6 +15,7 @@
   import OfflineTeil from './OfflineTeil.svelte';
   import SicherungenTeil from './SicherungenTeil.svelte';
   import SpielstandImportTeil from './SpielstandImportTeil.svelte';
+  import UeberTeil from './UeberTeil.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Kampftempowahl from '../lib/komponenten/Kampftempowahl.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -39,7 +40,7 @@
   let { schliessen }: { schliessen: () => void } = $props();
   const version: string = import.meta.env.VITE_SPIELVERSION;
   const s = $derived(spiel.stand);
-  let reiter = $state<'funktionen' | 'einstellungen' | 'spielstand' | 'tastatur'>('funktionen');
+  let reiter = $state<'funktionen' | 'einstellungen' | 'spielstand' | 'tastatur' | 'ueber'>('funktionen');
   const urkunde = $derived(urkundeVon(s));
   let dateiFeld = $state<HTMLInputElement | null>(null);
   let exportiert = $state(false);
@@ -83,6 +84,7 @@
     <button type="button" role="tab" aria-selected={reiter === 'einstellungen'} onclick={() => (reiter = 'einstellungen')}>Einstellungen</button>
     <button type="button" role="tab" aria-selected={reiter === 'spielstand'} onclick={() => (reiter = 'spielstand')}>Spielstand</button>
     <button type="button" role="tab" aria-selected={reiter === 'tastatur'} onclick={() => (reiter = 'tastatur')}>Tastatur</button>
+    <button type="button" role="tab" aria-selected={reiter === 'ueber'} onclick={() => (reiter = 'ueber')}>Über das Spiel</button>
   </div>
 
   {#if reiter === 'funktionen'}
@@ -223,6 +225,8 @@
     <div class="reihe">
       <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einstieg' })}><Piktogramm name="buch" /> Einstieg zeigen</button>
     </div>
+  {:else if reiter === 'ueber'}
+    <UeberTeil />
   {:else}
     <div class="zwei-spalten">
       <dl class="steckbrief" data-raumtasten>

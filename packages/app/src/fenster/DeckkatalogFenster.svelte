@@ -108,10 +108,9 @@
         {:else}
           <p class="klein leise">Wähle rechts einen Rüden.</p>
         {/if}
-        <div class="reihe">
-          <Aktionsknopf art="leise gross" {grund} onclick={verpaaren}><Piktogramm name="herz" /> Verpaaren</Aktionsknopf>
-          {#if mutterId && ruede}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', mutter: mutterId, vater: ruede })}><Piktogramm name="kolben" /> Nachwuchs ansehen</button>{/if}
-        </div>
+        {#if mutterId && ruede}
+          <div class="reihe"><button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', mutter: mutterId, vater: ruede })}><Piktogramm name="kolben" /> Nachwuchs ansehen</button></div>
+        {/if}
       </div>
 
       <h3><Piktogramm name="buch" /> Eigene Rückdecker<Info von="rueckdeckung" /> <span class="leise klein">noch {rueckdeckungenUebrig(s)} von {RUECKDECKUNG.jeJahr} · je {formatGold(RUECKDECKUNG.gebuehr)}</span></h3>

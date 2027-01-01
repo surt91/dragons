@@ -90,7 +90,7 @@
                   {:else if auftrag?.technikId === t.id}<span class="abzeichen see">wird gelehrt</span>{/if}
                 </div>
                 {#if LERNART[t.lernart].abzeichen}
-                  {@const abzeichen = LERNART[t.lernart].abzeichen!}<p class="klein"><span class="abzeichen glut">{abzeichen.text}</span>{#if ersteMeister === t.id}<Info von={abzeichen.info} />{/if}</p>
+                  {@const abzeichen = LERNART[t.lernart].abzeichen!}<p class="klein"><span class="abzeichen glut vorn">{abzeichen.text}</span>{#if ersteMeister === t.id}<Info von={abzeichen.info} />{/if}</p>
                 {/if}
                 <p class="klein leise">Wirkt bei: {t.anwendungText}</p>
                 {#if t.wirkungText}<p class="klein">{t.wirkungText}</p>{/if}

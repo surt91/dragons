@@ -112,7 +112,7 @@
   </section>
 {/snippet}
 
-<Fenster titel="Truhe" untertitel="{zimmer.truhe.length} im Lager" breite="mittel" onschliessen={schliessen}>
+<Fenster titel="Trophäentruhe" untertitel="{zimmer.truhe.length} im Lager" breite="mittel" onschliessen={schliessen}>
   <div class="truhe-inhalt" data-truhe>
     {#each FESTE_ORTE as ort (ort)}
       {@render platzListe(ort)}

@@ -994,7 +994,7 @@ test('Zucht: Deckrüde, Eier, Paarungsbuch, Schlupfbrief, Zuchtbuch', async ({ p
     pruefe(await s.klickeKnopf('Wählen', '[data-fensterschicht] [data-deckruede]:not(:has([data-selten])) button'), 'einen Deckrüden wählen');
     pruefe(await s.warteAufText('Chance auf ein Gelege'), 'Verpaarungsvorschau erscheint');
     await s.foto('70-deckkatalog-gewaehlt');
-    pruefe(await s.klickeKnopf('Verpaaren', '[data-fensterschicht] [data-paarwahl] button'), 'mit dem Deckrüden verpaaren');
+    pruefe(await s.klickeKnopf('Verpaaren', '[data-fensterschicht] footer button'), 'mit dem Deckrüden verpaaren');
   });
 
   await test.step('Eier vergleichen und entscheiden', async () => {

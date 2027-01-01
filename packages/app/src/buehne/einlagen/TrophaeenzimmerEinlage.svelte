@@ -560,6 +560,10 @@
     border-radius: 8px;
     box-shadow: 0 0 0 3px var(--gold), 0 0 16px 4px var(--platz-moeglich-rand);
   }
+  /* die offene Leiste deckt das Pfeilschild nicht ganz: solange weg damit */
+  :global(.raumbuehne:has([data-tz-leiste]) > .buehne-pfeil.rechts) {
+    visibility: hidden;
+  }
   .tz-leiste {
     position: absolute;
     top: 76px;

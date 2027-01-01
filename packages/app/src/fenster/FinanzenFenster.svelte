@@ -1,4 +1,4 @@
-<!-- Truhe (Kontor): Kasse, Ruf, laufende Kosten je Woche und die Abrechnung des letzten Zeitraums („Weiter“). -->
+<!-- Finanzen (Truhe im Kontor): Kasse, Ruf, laufende Kosten je Woche und die Abrechnung des letzten Zeitraums („Weiter“). -->
 <script lang="ts">
   import { KOSTEN, eigeneDrachen, ruhestaendler, unterbringung } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -15,7 +15,7 @@
   const not = $derived(unterbringung(s).notunterbringung.length * KOSTEN.notunterbringung);
 </script>
 
-<Fenster breite="schmal" titel="Truhe" onschliessen={schliessen}>
+<Fenster breite="schmal" titel="Finanzen" onschliessen={schliessen}>
   <dl class="steckbrief">
     <dt>Gold<Info von="gold" /></dt><dd>{formatGold(s.gestuet.geld)}</dd>
     <dt>Ruf<Info von="ruf" /></dt><dd>{s.gestuet.ruf} von 100</dd>

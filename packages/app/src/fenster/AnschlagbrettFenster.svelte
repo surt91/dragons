@@ -183,7 +183,7 @@
   <div class="brett">
     <div class="haupt">
       <div class="regel">
-        {#if meister}<span class="abzeichen glut meister" data-meisterschaft={f.meisterschaft}><span aria-hidden="true">★</span> {meister}<Info von="meisterschaft" /></span>{/if}
+        {#if meister}<span class="abzeichen glut meister vorn" data-meisterschaft={f.meisterschaft}><span aria-hidden="true">★</span> {meister}<Info von="meisterschaft" /></span>{/if}
         {#if brett.heute}
           <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />{#if zusatz}, dazu {zusatz}{/if}. Du führst selbst oder dein Personal<Info von="selbstFuehren" />.</span>
         {:else}
@@ -326,7 +326,7 @@
                 {#if a}
                   <div class="aussicht">
                     <p class="einschaetzung">
-                      <span class="abzeichen {EINSCHAETZUNG_ART[a.einschaetzung]}"><Piktogramm name={EINSCHAETZUNG_SYMBOL[a.einschaetzung]} /> {EINSCHAETZUNG_NAMEN[a.einschaetzung]}</span><Info von="einschaetzung" />
+                      <span class="abzeichen vorn {EINSCHAETZUNG_ART[a.einschaetzung]}"><Piktogramm name={EINSCHAETZUNG_SYMBOL[a.einschaetzung]} /> {EINSCHAETZUNG_NAMEN[a.einschaetzung]}</span><Info von="einschaetzung" />
                       <span>{a.text.includes(':') ? a.text.slice(a.text.indexOf(':') + 1).trim() : ''}</span>
                     </p>
                     {#if a.zuSchlagen && !a.kampfgegner}
@@ -396,8 +396,8 @@
                 <div>
                   <strong>{d ? kurzname(d) : x.drachenId}</strong><br /><span class="klein">{v ? kurz(v.name) : x.veranstaltungId}</span>
                   <span class="reihe klein marken">
-                    {#if x.fuehrung === 'selbst'}<span class="abzeichen glut"><span aria-hidden="true">★</span> selbst geführt</span>
-                    {:else}<span class="abzeichen"><Piktogramm name="person" /> {v ? personalName(v) : 'Personal'} führt</span>{/if}
+                    {#if x.fuehrung === 'selbst'}<span class="abzeichen glut vorn"><span aria-hidden="true">★</span> selbst geführt</span>
+                    {:else}<span class="abzeichen vorn"><Piktogramm name="person" /> {v ? personalName(v) : 'Personal'} führt</span>{/if}
                     {#if e}<span class="abzeichen moos"><Piktogramm name="haken" /> {startAusgangText(e)}</span>{/if}
                   </span>
                   {#if !x.gewertet && (x.fuehrung === 'selbst' || pruefeFuehrung(s, x.startId) === null)}

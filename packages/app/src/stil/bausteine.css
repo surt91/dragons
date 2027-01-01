@@ -160,6 +160,10 @@
   white-space: nowrap;
   margin-inline: 0.2em;
 }
+/* am Zeilenanfang: bündig mit dem Text darunter */
+.abzeichen.vorn {
+  margin-inline-start: 0;
+}
 .abzeichen.glut {
   border-color: var(--stempelrot);
   color: var(--stempelrot);

@@ -331,6 +331,19 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
     return s;
   };
 
+  it('Auf Festtagen stellt sich je Woche nur ein Rivale vor; der Deckdienst zählt nicht mit, die übrigen kommen später', () => {
+    const [a, b, c] = RIVALEN_MIT_GESICHT as readonly [RivaleId, RivaleId, RivaleId];
+    const podest = (rivale: RivaleId, woche: number) => ({ rivale, anlass: 'podest' as const, woche });
+    const s = neuesSpiel(7);
+    const erster = merkeRivalenBegegnungen(s, [podest(a, 1), podest(b, 1), podest(c, 1)]);
+    expect(erster.neu.map((x) => x.rivale)).toEqual([a]);
+    expect(rivaleBegegnet(erster.stand, b)).toBe(false);
+    // ein zweiter Start am selben Festtag
+    expect(merkeRivalenBegegnungen(erster.stand, [podest(b, 1)]).neu).toEqual([]);
+    expect(merkeRivalenBegegnungen(erster.stand, [{ rivale: c, anlass: 'deckdienst', woche: 1 }]).neu).toHaveLength(1);
+    expect(merkeRivalenBegegnungen(erster.stand, [podest(a, 4), podest(b, 4), podest(c, 4)]).neu.map((x) => x.rivale)).toEqual([b]);
+  });
+
   it('Zweikampf: Ligakampf gegen einen Rivalen mit Züchter löst einmalig die Erstbegegnung aus', () => {
     // Suche einen Seed/Spieltag, an dem ein Rivale mit Züchter in der Dorfliga antritt
     let s = starteBisFesttag(7);

@@ -490,9 +490,14 @@ export function ersteBegegnung(stand: Spielstand, id: RivaleId): RivalenErstbege
   return alleErstbegegnungen(stand).get(id) ?? null;
 }
 
+/** Begegnung im Wettbewerb (Zweikampf oder Podest), anders als über den Deckdienst. */
+const aufFesttag = (x: RivalenErstbegegnung): boolean => x.anlass !== 'deckdienst';
+
 /**
- * Merkt neue persönliche Erstbegegnungen im Spielstand (höchstens eine je Rivale mit Züchter). Liefert den
- * aktualisierten Spielstand und nur diejenigen Kandidaten, die tatsächlich zum ersten Mal begegnet sind.
+ * Merkt neue persönliche Erstbegegnungen im Spielstand (höchstens eine je Rivale mit Züchter). Auf Festtagen stellt
+ * sich je Woche nur einer vor (Auftraggeber 2027-01-01): Die übrigen bleiben unbekannt, bis sie bei einem späteren
+ * Festtag an der Reihe sind. Der Deckdienst zählt dabei nicht mit. Liefert den aktualisierten Spielstand und nur
+ * diejenigen Kandidaten, die tatsächlich zum ersten Mal begegnet sind.
  */
 export function merkeRivalenBegegnungen(
   stand: Spielstand, kandidaten: readonly RivalenErstbegegnung[],
@@ -502,6 +507,7 @@ export function merkeRivalenBegegnungen(
   const neu: RivalenErstbegegnung[] = [];
   const gespeichert: Partial<Record<RivaleId, RivalenErstbegegnung>> = { ...stand.rivalen.begegnet };
   for (const k of kandidaten) {
+    if (aufFesttag(k) && Object.values(gespeichert).some((x) => aufFesttag(x) && x.woche === k.woche)) continue;
     if (!ZUECHTER[k.rivale] || bekannt.has(k.rivale) || gespeichert[k.rivale]) continue;
     gespeichert[k.rivale] = k;
     neu.push(k);

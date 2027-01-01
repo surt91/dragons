@@ -97,3 +97,7 @@ Konsequenzen:
 ## Nachtrag 2026-12-10: Rivalen werden mit Kennung gespeichert
 
 Ranglisten, Begegnungen, Turnierteilnehmer, Ligakampfgegner und die Herkunft fremder Deckrüden nennen einen Rivalen nur mit seiner Kennung (`GestuetVerweis`); den Namen holt die Anzeige aus `RIVALEN`. Ein Gestüt lässt sich so umbenennen, ohne dass ein Stand migriert werden muss. Gastgestüte und das eigene Gestüt stehen weiter beim Namen (nur Anzeige). Die Bilanz gegen einen Rivalen liest nur Gespeichertes: Wer beim Archivieren aus der Rangliste fällt, behält seinen Platz in `StartErgebnis.archivierteRivalen`; nachgerechnet wird nichts, ein „offener“ Ausgang entfällt.
+
+## Nachtrag 2027-01-01: Höchstens eine Erstbegegnung je Festtag
+
+Im Spieltest stellten sich am ersten Festtag drei Rivalen vor, weil alle auf dem Podest standen. Jetzt lernt man auf Festtagen höchstens einen neuen Rivalen je Woche kennen (`merkeRivalenBegegnungen`, Auftraggeber). Die übrigen gelten weiter als unbekannt und kommen bei einem späteren gemeinsamen Podest oder Zweikampf an die Reihe. Der Deckdienst zählt nicht mit.

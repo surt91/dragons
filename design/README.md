@@ -33,6 +33,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | Oberfläche | [texte-und-hilfen.md](oberflaeche/texte-und-hilfen.md) | Textregeln, Erklärungen bei Bedarf über das Info-Zeichen, feste Begriffe, geplantes Tutorial | Entwurf (ADR 0016) |
 | | [sprachausgabe.md](vorschlaege/sprachausgabe.md) | Sprachausgabe: Sprüche beim Anklicken, Erzähler, vorgelesene Briefe; feste Aufnahmen, Ergebnis der Modell-Evaluation; Idee: Namen über den eigenen Server | eingebaut (ADR 0059); der Server-Weg ist zurückgestellt |
 | | [echtzeit-kampf.md](vorschlaege/echtzeit-kampf.md) | Echtzeit-Kampf mit Lebensleiste: Steuerung, Regeln, Reflexe, Startwerte mit Proberechnung, Umsetzung in Schritten | umgesetzt (2026-12-27); gültig ist ADR 0061 |
+| | [brief-antworten.md](vorschlaege/brief-antworten.md) | Antworten auf Briefe: Merle fragt zur Halbzeit einer Expedition, zwei Antworten mit Folgen | zur Entscheidung |
 | | [fotomodus.md](vorschlaege/fotomodus.md) | Fotomodus: Ergebnis des Posier-Spikes, Entscheidungen zu Pose, Album und Orten | gebaut (ADR 0063) |
 | | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, neue Fenster, Platzhalterbilder, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
 | Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004, bestätigt durch ADR 0009) |

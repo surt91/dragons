@@ -1,6 +1,6 @@
 # Grauschwinge-Questlinie: Überarbeitung der Bannstücke & des Gewölbes
 
-Status: **Entschieden vom Auftraggeber (2026-12-12), Umsetzung vor 1.0 offen** · Stand: 2026-12-12 · Anlass: Rückmeldung des Auftraggebers beim Bergen der Windharfe (2026-12-12) · Baut auf: [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), [Abenteuer](abenteuer.md), [Abenteuer-Katalog](abenteuer-katalog.md), [Texte und Hilfen](../oberflaeche/texte-und-hilfen.md).
+Status: **Entschieden vom Auftraggeber (2026-12-12), umgesetzt und abgenommen am 2026-12-14** ([Roadmap-Archiv](../roadmap-archiv.md)) · Stand: 2026-12-12 · Anlass: Rückmeldung des Auftraggebers beim Bergen der Windharfe (2026-12-12) · Baut auf: [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), [Abenteuer](abenteuer.md), [Abenteuer-Katalog](abenteuer-katalog.md), [Texte und Hilfen](../oberflaeche/texte-und-hilfen.md).
 
 ## 1. Anlass und Gestaltungsprinzipien
 
@@ -262,7 +262,7 @@ Fast die gesamte Überarbeitung lässt sich mit der bestehenden Daten-Architektu
 
 ## 7. Entscheidungen des Auftraggebers (2026-12-12)
 
-Alle offenen Punkte (einschließlich der Vertiefung aus dem **Quest-Review vom 2026-12-12**, umgesetzt über [Taskliste Quest-Review](../taskliste-quest-review.md)) sind am **2026-12-12** entschieden:
+Alle offenen Punkte (einschließlich der Vertiefung aus dem **Quest-Review vom 2026-12-12**, umgesetzt in R1–R7, [Roadmap-Archiv](../roadmap-archiv.md)) sind am **2026-12-12** entschieden:
 
 1. **Messingsaiten für die Windharfe:** **Variante B** – Odila schickt einen per Gerücht zu **Schmiedin Gerda** in Eisenbach (Gefallen am Schleusenrad mit `seil` bzw. Stärke-Öffner gegen die gezogenen Messingsaiten).
 2. **Umfang & Zeitpunkt:** **Vollständig noch vor 1.0** – eigene Gewölbe-Questreihe, alle sechs Bannstücke mit je eigener Material-Folgekette, Sockel-Hover-Bug, dazu Bereinigung der **3 Alt-Fundbilder** (`handschuh-fund` ohne Zinnkruke, `namensband-fund` ohne Kreidesäckchen, `steinkreis-harfe` mit gerissenen Saiten) und die 6 noch ausstehenden neuen 3:2-Szenenbilder.

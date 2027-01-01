@@ -217,7 +217,7 @@ Konzept in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke
 
 **Gebaut (Bauabschnitt 2, Mechanik im Kern, ohne Geschichten):** zwei bis vier Wahlen je Szene, vom Drachen geöffnete Wahlen mit Vermerk und „anderer Weg“ im Buch, Folgeszenen am selben Tag, Abenteuer als Tabelle (`ABENTEUER`), Beinamen (`BEINAMEN`). Gefüllt sind beide inzwischen mit dem Horn-Abenteuer, den Abenteuern A–H, der Quest um Grauschwinge und den Ketten aus dem [Abenteuer-Katalog](abenteuer-katalog.md); die Szenen sind bebildert (der eigene Drache je Bild ganz, nah oder gar nicht und an der freien Seite, nie vor dem Hauptmotiv: `SZENENBILD_LAGE` in der App, ADR 0032, Nachtrag 2026-12-07). Einzelheiten in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md#umgesetzt-bauabschnitt-2-mechanik-im-kern-vorschlag-abzunehmen).
 
-**Quest-Review vor 1.0 (entschieden vom Auftraggeber am 2026-12-12, Umsetzung in [Taskliste Quest-Review](../taskliste-quest-review.md)):**
+**Quest-Review vor 1.0 (entschieden vom Auftraggeber am 2026-12-12, umgesetzt in R1–R7, [Roadmap-Archiv](../roadmap-archiv.md)):**
 
 - **Gespräche und Szenen am eigenen Hof (`ziel: 'gestuet'`):** verbrauchen keinen der drei besonderen Tage, haben eine eigene Seite im Abenteuerbuch und machen das `Gestüt` auf der Wandkarte anklickbar (u. a. für das Öffnen des Gewölbes hinter dem Trophäenzimmer).
 - **Direktstart aus Abenteuerbuch und Wandkarte:** Mit einer Drachen-Auswahl lassen sich sowohl offene Spuren (Abenteuer, Schatzsuchen, Werkbank-Szenen, Hof-Gespräche) als auch freie Ausflüge direkt aus dem Abenteuerbuch und über eine kompakte Aktionsleiste der Wandkarte starten.

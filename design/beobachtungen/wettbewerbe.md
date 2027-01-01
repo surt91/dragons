@@ -53,6 +53,8 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | Briefe sind in der Dorfliga häufig: Ein guter Spieler gewinnt dort oft gegen Felder mit allen Rivalen, so schreibt fast jeder Züchter seine zwei Glückwünsche im Jahr (Vorführstand: acht Briefe der Rivalen im ersten Jahr) | Rivalen 2026-11-17 | beobachten | Glückwunsch nur, wenn das Aushängeschild im Feld stand, oder `RIVALEN_POST.chance` senken |
 | Im Minispiel-Abschluss (Rangliste nach dem eigenen Lauf) steht das Aushängeschild nur mit Namen, ohne Kopf und Verweis zur Karte (der Rahmen kennt die Veranstaltung nicht) | Rivalen 2026-11-17 | beobachten | Veranstaltung an `Minispielrahmen` durchreichen |
 | Zeitungsausschnitte (nur über Rivalen, denen das Gestüt persönlich begegnet ist, `bekannteRivalen`): Sieg eines Aushängeschilds (auch in Feldern ohne eigenen Start, aus dem Gegnerfeld), Abschied nach dem letzten Festtag, Vorstellung des Nachfolgers; je vier Wochen | Zweig `kontor-arbeitswand` 2026-11-17 (ADR 0030) | beobachten | Häufigkeit und Dauer in `PINNWAND` (`daten/pinnwand.ts`) |
+| Am ersten Festtag stellen sich gleich drei Rivalen vor, weil alle auf dem Podest stehen | Spieltest 2027-01-01 | in Arbeit | höchstens eine Erstbegegnung je Festtag |
+| Championpokal schon nach drei gewonnenen Rennen (`CHAMPION_SIEGE`), auch in der Dorfliga: kommt überraschend | Spieltest 2027-01-01 | offen | mit dem Auftraggeber beraten |
 
 ## Meisterschaften über das Jahr (ADR 0041)
 

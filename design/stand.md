@@ -14,7 +14,7 @@ Nichts.
 
 ## Liegt beim Auftraggeber
 
-- **Am iPhone von Hand, an der veröffentlichten Seite:** Wegwischen, Flugmodus vom Startbildschirm, Zielschießen mit echten Daumen ([Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone)). Ein Tablet gibt es zum Testen nicht ([Tablet](beobachtungen/oberflaeche-und-texte.md#tablet)).
+- **Am iPhone von Hand, an der veröffentlichten Seite:** Zielschießen mit echten Daumen ([Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone)). Ein Tablet gibt es zum Testen nicht ([Tablet](beobachtungen/oberflaeche-und-texte.md#tablet)).
 
 Offene Balancefragen (Spieltest-Feinabstimmung, Spätspiel-Gold): [Balancing](balancing.md), [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md), [Wettbewerbe](beobachtungen/wettbewerbe.md).
 

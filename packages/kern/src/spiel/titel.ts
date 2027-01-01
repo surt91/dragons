@@ -11,22 +11,20 @@ export function inDerDisziplin(disziplin: Disziplin): string {
   return `${ARTIKEL[DISZIPLIN[disziplin].genus].imDativ} ${DISZIPLIN_NAMEN[disziplin]}`;
 }
 
-/** Championtitel einer Disziplin, z. B. „Champion Schau“. */
-export function championName(disziplin: Disziplin): string {
-  return `Champion ${DISZIPLIN_NAMEN[disziplin]}`;
-}
+/** Der höchste Titel eines Drachen: für mehrere gewonnene Meisterschaften (`CHAMPION_MEISTERSCHAFTEN`), einmal je Drache. */
+export const CHAMPION_NAME = 'Champion';
 
 /** Meistertitel einer Liga und Disziplin, z. B. „Dorfmeister im Rennen“, „Regionalmeister in der Schau“. */
 export function meistertitel(liga: Liga, disziplin: Disziplin): string {
   return `${LIGEN[liga].meister} ${inDerDisziplin(disziplin)}`;
 }
 
-/** Text eines Titels, z. B. „Sieger Erntefest: Dorfschau“, „Dorfmeister im Rennen“, „Champion Schau“. */
+/** Text eines Titels, z. B. „Sieger Erntefest: Dorfschau“, „Dorfmeister im Rennen“, „Champion“. */
 export function titelName(t: DrachenTitel): string {
   switch (t.art) {
     case 'sieger': return `Sieger ${grundname(t)}`;
     case 'meister': return meistertitel(t.liga, t.disziplin);
-    case 'champion': return championName(t.disziplin);
+    case 'champion': return CHAMPION_NAME;
     default: return t satisfies never;
   }
 }
@@ -46,7 +44,7 @@ export function gleicherTitel(a: DrachenTitel, b: DrachenTitel): boolean {
   switch (a.art) {
     case 'sieger': return b.art === 'sieger' && a.festtag === b.festtag && a.liga === b.liga && a.disziplin === b.disziplin && a.rennklasse === b.rennklasse;
     case 'meister': return b.art === 'meister' && a.liga === b.liga && a.disziplin === b.disziplin;
-    case 'champion': return b.art === 'champion' && a.disziplin === b.disziplin;
+    case 'champion': return b.art === 'champion';
     default: return a satisfies never;
   }
 }

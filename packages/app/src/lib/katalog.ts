@@ -10,7 +10,7 @@
  * führt im Zettel zum Handbuch.
  */
 
-import { type AuspraegungArt, KAMPFLIGA, type LocusId, SPIELTAG_WOCHEN, type SpielArt, WILDFANGREISE, type WerkstattGen } from '@drachen/kern';
+import { type AuspraegungArt, CHAMPION_MEISTERSCHAFTEN, KAMPFLIGA, type LocusId, SPIELTAG_WOCHEN, type SpielArt, WILDFANGREISE, type WerkstattGen } from '@drachen/kern';
 import { aufzaehlung, punkteText, wirkungText, zahlwort } from './texte.ts';
 
 export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'gruendung' | 'bedienung';
@@ -133,7 +133,7 @@ export const KATALOG = {
   kampfturnier: e('festtage', 'Kampfturnier', `Zur Kampfmeisterschaft im Winter treten die ${zahlwort(KAMPFLIGA.gestuete)} Gestüte der Liga gegeneinander an. Die Tabelle bestimmt die Paarungen, und wer verliert, scheidet aus. Gekämpft wird in Echtzeit, bis ein Drache zu Boden geht.`, ['echtzeitkampf', 'kampf', 'kampfliga', 'turnierpokal', 'meisterschaft']),
   turnierpokal: e('festtage', 'Turnierpokal', 'Der Sieger des Kampfturniers gewinnt einen eigenen Turnierpokal seiner Liga und den Meistertitel. Im Regional- und im Königlichen Turnier ist er ein großes Stück fürs obere Fach.', ['kampfturnier', 'meisterschaft', 'pokalschrank']),
   spielplan: e('festtage', 'Spielplan', 'Zu Jahresbeginn steht fest, wer wann gegen wen kämpft. Hat dein Gestüt an einem Spieltag keinen Kämpfer, tritt der Gegner gegen einen Gast an. Für dich zählt dieser Spieltag dann nicht.', ['kampfliga']),
-  ligapokal: e('festtage', 'Ligapokal', 'Der Pokal für den Ersten der Kampfliga am Jahresende. Er zählt wie ein Sieg für den Ruf aus der Zucht. Außerdem zählt er für den Championtitel deines besten Kämpfers.', ['kampfliga', 'jahreswertung']),
+  ligapokal: e('festtage', 'Ligapokal', 'Der Pokal für den Ersten der Kampfliga am Jahresende. Er zählt wie ein Sieg für den Ruf aus der Zucht.', ['kampfliga', 'jahreswertung']),
   kampfAnsage: e('festtage', 'Ansage', 'Vor jedem Gang zeigt der Gegner mit dem Körper, was er vorhat. Er duckt sich, holt Luft, hebt den Schweif oder weicht zurück. Meist meint er es ehrlich, und du wählst ohne Zeitdruck.', ['kampfFinte', 'kampfKommandos']),
   kampfFinte: e('festtage', 'Finte und feine Zeichen', 'Manchmal zeigt der Gegner etwas anderes, als er vorhat. Ein feines Zeichen wie glühende Nüstern verrät oft die wahre Absicht. Finten zu durchschauen ist das eigentliche Können im Kampf.', ['kampfAnsage', 'ruhigesAuge']),
   kampfKommandos: e('festtage', 'Kommandos im Kampf', 'Vorstoß, Abwehr, Ausweichen und Odem schlagen sich nach festen Regeln. Das Info-Zeichen an jedem Kommando zeigt, wogegen es stark oder schwach ist. Sonst zählen die Werte, und ein viel stärkerer Drache siegt trotzdem.', ['kampfKraft']),
@@ -153,7 +153,8 @@ export const KATALOG = {
   rufFesttag: e('festtage', 'Ruf am Festtag', 'Ruf gibt es je Festtag nur einmal, für deinen besten Platz.', ['ruf']),
   rufGrenze: e('festtage', 'Ruf-Grenze', 'Die Dorfliga bringt Ruf bis 25, die Regionalliga bis 60. Die Regionalliga öffnet ab Ruf 25, die Königliche Liga ab 60.', ['liga']),
   startgebuehr: e('festtage', 'Startgebühr', 'Jeder Start kostet eine Gebühr. In der Dorfliga darfst du auch ohne Gold starten, und die Gebühr geht vom Preisgeld ab. Gewinnst du nichts, musst du sie nicht zahlen.'),
-  meisterschaft: e('festtage', 'Meisterschaft', 'Jede Jahreszeit hat eine Meisterschaft: Schau im Frühling, Rennen im Sommer, Schießen im Herbst und Kampf im Winter. Dort gibt es mehr Preisgeld. Der Sieger ist ein Jahr lang Meister.'),
+  meisterschaft: e('festtage', 'Meisterschaft', 'Jede Jahreszeit hat eine Meisterschaft: Schau im Frühling, Rennen im Sommer, Schießen im Herbst und Kampf im Winter. Dort gibt es mehr Preisgeld. Der Sieger ist ein Jahr lang Meister.', ['champion']),
+  champion: e('festtage', 'Champion', `Ein Drache wird Champion, wenn er ${zahlwort(CHAMPION_MEISTERSCHAFTEN)} Meisterschaften gewonnen hat. Disziplin und Liga sind egal. Den Titel behält er für immer.`, ['meisterschaft', 'grosseTrophaee']),
   jahreswertung: e('festtage', 'Jahreswertung', 'Die Plätze 1 bis 4 bringen den Gestüten Punkte, im Kampf zählt die Tabelle der Kampfliga. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.', ['gastgestuet', 'kampfliga']),
   fuehrungsguete: e('festtage', 'Führungsgüte', 'Zeigt auf einer Skala von 0 bis 1, wie gut ein Start geführt war. Ein Wert nahe 0 heißt einfach durchgekommen, ein Wert nahe 1 heißt fast perfekt gespielt.', ['ausschlag']),
   assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Jeder Start, den du selbst führst, zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),

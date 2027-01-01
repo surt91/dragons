@@ -577,7 +577,7 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(werteStartAus(personal.stand, personal.vorbereitung.start.id, 'coach').stand.drachen[stark.id]!.bindung).toBe(stark.bindung);
   });
 
-  it('Champion nach drei Siegen in einer Disziplin; Meistertitel bei der Meisterschaft', () => {
+  it('Meistertitel bei der Meisterschaft, Champion nach der dritten', () => {
     const { s, ids } = rennstall(11);
     let stark = s.drachen[ids[0]!]!;
     for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
@@ -600,7 +600,15 @@ describe('Starts und Nennungen je Festtag', () => {
     }
     expect(siege).toBe(4);
     const titel = t.drachen[stark.id]!.titel.map(titelName);
-    expect(titel).toContain('Champion Rennen');
+    expect(titel).not.toContain('Champion');
+    // Zwei Meisterschaften früherer Jahre dazu: Die nächste gewonnene macht ihn zum Champion, samt Eintrag im Lebensbuch
+    const meister = t.wettbewerb.ergebnisse.find((e) => e.meisterschaft && e.platz === 1)!;
+    const rennen = veranstaltungenInWoche(meister.woche).find((x) => x.disziplin === 'rennen' && x.liga === 'dorf')!;
+    const vorher = { ...s, drachen: { ...s.drachen, [stark.id]: stark }, woche: rennen.woche, wettbewerb: { ...s.wettbewerb, ergebnisse: [1, 2].map((n) => ({ ...meister, startId: `F${n}`, veranstaltungId: `frueher-${n}`, festtag: `frueher-${n}`, woche: meister.woche - 3 * n })) } };
+    const a = bereiteStartVor(vorher, rennen.id, stark.id);
+    const dritte = werteStartAus(a.stand, a.vorbereitung.start.id, 1).stand.drachen[stark.id]!;
+    expect(dritte.titel.map(titelName)).toContain('Champion');
+    expect(dritte.lebensbuch.at(-1)!.text).toBe('Titel: Champion nach 3 gewonnenen Meisterschaften.');
     expect(titel).toContain('Dorfmeister im Rennen');
     // Titel ohne Jahr, jeder höchstens einmal (Spieltest 2, Nr. 20)
     expect(titel.filter((x) => /Jahr/.test(x))).toEqual([]);

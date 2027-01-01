@@ -75,6 +75,18 @@ describe('Eingefrorene Spielstände', () => {
     }
   });
 
+  it('Championtitel nach der alten Regel (je Disziplin, drei Siege) gelten nur weiter, wenn es drei Meisterschaften sind', () => {
+    const huelle = JSON.parse(lies(SPIELSTAND_VERSION));
+    const alt = { art: 'champion', disziplin: 'rennen' };
+    const [einer, anderer] = Object.keys(huelle.stand.drachen) as [string, string];
+    for (const id of [einer, anderer]) huelle.stand.drachen[id].titel = [alt, { ...alt, disziplin: 'schau' }];
+    const vorlage = huelle.stand.wettbewerb.ergebnisse.find((e: { platz?: number }) => e.platz === 1);
+    huelle.stand.wettbewerb.ergebnisse = [1, 2, 3].map((n) => ({ ...vorlage, startId: `M${n}`, drachenId: einer, meisterschaft: true }));
+    const s = deserialisiere(JSON.stringify(huelle));
+    expect(s.drachen[einer]!.titel).toEqual([{ art: 'champion' }]);
+    expect(s.drachen[anderer]!.titel).toEqual([]);
+  });
+
   it.each(VERSIONEN)('Version %i: Erfahrung je Disziplin ist nach dem Laden vollständig, auch wenn eine Disziplin fehlt', (version) => {
     const huelle = JSON.parse(lies(version));
     // Wie ein Stand von vor einer neuen Disziplin: Der letzten Disziplin fehlt die Erfahrung.

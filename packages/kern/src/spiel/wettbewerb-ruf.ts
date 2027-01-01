@@ -14,7 +14,7 @@ import { mitLebensbuch } from './drachenleben.ts';
 import { type Festtag, type Veranstaltung, festtag, ligaImDativ } from './festtage.ts';
 import { darfInRennklasse, phaenotypVon, rennklasseVon } from './grundlagen.ts';
 import { type Disziplin, type Drache, type DrachenTitel, type Liga, type Spielstand } from './typen.ts';
-import { championName, hatTitel } from './titel.ts';
+import { CHAMPION_NAME, hatTitel } from './titel.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
 
 // ---------------------------------------------------------------- Liga-Modus, Klassen & Gebühren
@@ -176,12 +176,12 @@ export function zuchtRufText(stand: Spielstand): string {
 
 // ---------------------------------------------------------------- Titel
 
-/** Siege in einer Disziplin, ab denen ein Drache den Titel „Champion“ trägt. */
-export const CHAMPION_SIEGE = 3;
+/** So viele gewonnene Meisterschaften machen einen Drachen zum Champion, gleich in welcher Disziplin und Liga (Auftraggeber, 2027-01-01). */
+export const CHAMPION_MEISTERSCHAFTEN = 3;
 
-/** Trägt ein Drache mit so vielen Siegen in einer Disziplin den Championtitel? Die eine Stelle der Regel (Titel, Trophäe, Gedenktafel). */
-export function istChampion(siegeInDisziplin: number): boolean {
-  return siegeInDisziplin >= CHAMPION_SIEGE;
+/** Trägt ein Drache mit so vielen gewonnenen Meisterschaften den Championtitel? Die eine Stelle der Regel (Titel, Trophäe, Gedenktafel). */
+export function istChampion(meisterschaften: number): boolean {
+  return meisterschaften >= CHAMPION_MEISTERSCHAFTEN;
 }
 
 /** Ein Ergebnis, das einen Meistertitel bringt: Sieg in einer Meisterschaft (ein Ligakampf hat keinen Platz). */
@@ -189,14 +189,11 @@ export function istMeistersieg(e: { readonly meisterschaft: boolean; readonly pl
   return e.meisterschaft && ehrenplatz(e) === 1;
 }
 
-export { championName, meistertitel, mitTitel } from './titel.ts';
+export { CHAMPION_NAME, meistertitel, mitTitel } from './titel.ts';
 
-/**
- * Trägt den Championtitel einer Disziplin ein, wenn der Drache mit `siege` Siegen die Schwelle erreicht (`istChampion`)
- * und ihn noch nicht trägt. Für Siege im Feld und für den Ligapokal (`ehreGestuete`, ADR 0033).
- */
-export function mitChampiontitel(d: Drache, disziplin: Disziplin, siege: number, woche: number): Drache {
-  const champion: DrachenTitel = { art: 'champion', disziplin };
-  if (!istChampion(siege) || hatTitel(d, champion)) return d;
-  return mitLebensbuch({ ...d, titel: [...d.titel, champion] }, { woche, art: 'titel', text: `Titel: ${championName(disziplin)} nach ${siege} Siegen.` });
+/** Trägt den Championtitel ein, wenn der Drache mit `meisterschaften` Siegen die Schwelle erreicht (`istChampion`) und ihn noch nicht trägt. */
+export function mitChampiontitel(d: Drache, meisterschaften: number, woche: number): Drache {
+  const champion: DrachenTitel = { art: 'champion' };
+  if (!istChampion(meisterschaften) || hatTitel(d, champion)) return d;
+  return mitLebensbuch({ ...d, titel: [...d.titel, champion] }, { woche, art: 'titel', text: `Titel: ${CHAMPION_NAME} nach ${meisterschaften} gewonnenen Meisterschaften.` });
 }

@@ -434,7 +434,7 @@ describe('Stücke im Raum', () => {
 
   it('der Championpokal steht mit seinem eigenen Bild da', () => {
     const s = demo;
-    const ergebnisse = [1, 4, 9].map((woche, i) => ({ ...s.wettbewerb.ergebnisse.find((e) => e.platz === 1)!, startId: `C${i}`, woche, disziplin: 'zielschiessen' as const }));
+    const ergebnisse = [1, 4, 9].map((woche, i) => ({ ...s.wettbewerb.ergebnisse.find((e) => e.platz === 1)!, startId: `C${i}`, woche, disziplin: 'zielschiessen' as const, meisterschaft: true, veranstaltungId: `C${i}` }));
     const mit: Spielstand = { ...s, wettbewerb: { ...s.wettbewerb, ergebnisse: [...s.wettbewerb.ergebnisse, ...ergebnisse] } };
     const champion = trophaeenzimmer(mit).truhe.find((x) => x.art === 'trophaee' && x.trophaee.art === 'championpokal')!;
     expect(champion).toBeDefined();

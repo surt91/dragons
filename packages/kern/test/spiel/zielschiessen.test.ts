@@ -174,7 +174,8 @@ describe('Zielschießen: Wertung', () => {
         }
       }
       expect(siege).toBeGreaterThanOrEqual(3);
-      expect(s.drachen[id]!.titel.map(titelName)).toContain('Champion Zielschießen');
+      // Gewöhnliche Siege machen keinen Champion (drei Meisterschaften)
+      expect(s.drachen[id]!.titel.map(titelName)).not.toContain('Champion');
       expect(sichtbareInfo(s, id).erfahrung.zielschiessen).toBe(100);
     }
   });

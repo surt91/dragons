@@ -51,7 +51,7 @@ const mitVerweis = <T extends GestuetVerweis>(felder: Felder<OhneVerweis<T>>): F
 const drachenTitel = variante<DrachenTitel, 'art'>('art', {
   sieger: { festtag: entweder(zahl, einer('eigen')), liga, disziplin, rennklasse: oderNull(kennung()) },
   meister: { liga, disziplin },
-  champion: { disziplin },
+  champion: {},
 });
 
 // ---------------------------------------------------------------- Drachen und Eier

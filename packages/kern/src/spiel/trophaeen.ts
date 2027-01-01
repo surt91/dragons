@@ -7,17 +7,17 @@
  * - **Stapel:** Platz 1–3 eines Starts, je Liga × Disziplin × Platz ein Stück (Platz 1 Pokal, 2 und 3 Rosette).
  * - **Einzelstücke:** der Sieg einer Meisterschaft (Meistertitel, statt eines Pokals im Stapel; je Disziplin eine eigene
  *   Trophäe: Turnierpokal, Rennpokal, ADR 0042, Ehrenrosette und Schützenpokal, ADR 0043), jeder Championtitel
- *   eines Drachen (`CHAMPION_SIEGE` Siege in einer Disziplin), jede Ehrung der Jahreswertung (Rang 1 ist „Gestüt des
+ *   eines Drachen (`CHAMPION_MEISTERSCHAFTEN` gewonnene Meisterschaften), jede Ehrung der Jahreswertung (Rang 1 ist „Gestüt des
  *   Jahres“, in der Kampfliga der Ligapokal, ADR 0033) und jeder anerkannte Farbschlag. Ein Ligakampf allein bringt kein Stück.
  */
 import { absoluteWoche, festerZufall, kalender } from './grundlagen.ts';
 import { naechsteMeisterschaft } from './festtage.ts';
 import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
 import { type Groesse, PREISANSAGE, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
-import { type EhrenSieg, ehrenSiege, wertungsTitel } from './jahreswertung.ts';
+import { wertungsTitel } from './jahreswertung.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
 import { type Disziplin, type Ehrung, type Liga, type Spielstand } from './typen.ts';
-import { CHAMPION_SIEGE, championName, istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
+import { CHAMPION_MEISTERSCHAFTEN, CHAMPION_NAME, istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
 import { stammkaempfer } from './kampfliga.ts';
 import { type Pokal, pokale } from './wettbewerb-anzeige.ts';
@@ -26,7 +26,7 @@ export type { TrophaeenArt };
 
 export interface Trophaee {
   /**
-   * Stabiler Schlüssel für die Auswahl, z. B. `stapel:dorf:schau:1`, `meister:<veranstaltungId>`, `champion:<drachenId>:schau`,
+   * Stabiler Schlüssel für die Auswahl, z. B. `stapel:dorf:schau:1`, `meister:<veranstaltungId>`, `champion:<drachenId>`,
    * `ehrung:1:dorf:rennen`, `farbschlag:<id>`. Gespeichert (Regal, Pokalschrank): Sein Aufbau ändert sich nur mit einer Migration.
    */
   readonly schluessel: string;
@@ -136,8 +136,8 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   for (const c of championtitel(stand)) {
     const drache = stand.drachen[c.drachenId]?.name ?? c.drachenId;
     stuecke.push({
-      schluessel: championSchluessel(c), art: 'championpokal', name: `Champion ${DISZIPLIN_NAMEN[c.disziplin]}: ${drache}`,
-      liga: c.liga, disziplin: c.disziplin, platz: null, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: c.woche, drachen: [drache],
+      schluessel: championSchluessel(c), art: 'championpokal', name: `${CHAMPION_NAME}: ${drache}`,
+      liga: c.liga, disziplin: null, platz: null, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: c.woche, drachen: [drache],
     });
   }
   for (const e of stand.wettbewerb.ehrungen ?? []) {
@@ -159,35 +159,51 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   return stuecke.sort(vergleiche);
 }
 
-/** Ein Championtitel: Drache, Disziplin, die Siege, die ihn gebracht haben, und deren niedrigste Liga. */
+/** Eine gewonnene Meisterschaft auf dem Weg zum Championtitel. */
+export interface Meistersieg {
+  readonly veranstaltungId: string;
+  readonly veranstaltung: string;
+  readonly disziplin: Disziplin;
+  readonly liga: Liga;
+  readonly woche: number;
+}
+
+/** Ein Championtitel: der Drache, die Meisterschaften, die ihn gebracht haben, und deren niedrigste Liga. */
 export interface Championtitel {
   readonly drachenId: string;
-  readonly disziplin: Disziplin;
-  /** Woche des entscheidenden Siegs. */
+  /** Woche der entscheidenden Meisterschaft. */
   readonly woche: number;
-  /** Die zählenden Siege bis zum Titel, ältester zuerst (`CHAMPION_SIEGE` Stück). */
-  readonly siege: readonly EhrenSieg[];
-  /** Niedrigste Liga dieser Siege: Aus Dorfsiegen wird ein kleiner Pokal (Auftraggeber, 2026-12-11). */
+  /** Die Meisterschaften bis zum Titel, älteste zuerst (`CHAMPION_MEISTERSCHAFTEN` Stück). */
+  readonly siege: readonly Meistersieg[];
+  /** Niedrigste Liga dieser Siege: Ist eine Dorfmeisterschaft dabei, bleibt der Pokal klein (Auftraggeber, 2026-12-11). */
   readonly liga: Liga;
 }
 
-/**
- * Championtitel aus den Ergebnissen: Ein Drache trägt ihn in einer Disziplin ab dem Sieg, mit dem `istChampion` gilt
- * (`woche` = Woche dieses Siegs; Siege nach `ehrenSiege`, mit dem Ligapokal). Abgeleitet, nicht aus dem Titeltext.
- */
-export function championtitel(stand: Spielstand): Championtitel[] {
-  const siege = new Map<string, EhrenSieg[]>();
-  const titel: Championtitel[] = [];
-  for (const e of ehrenSiege(stand)) {
-    const k = `${e.drachenId}:${e.disziplin}`;
-    const bisher = [...(siege.get(k) ?? []), e];
-    siege.set(k, bisher);
-    if (istChampion(bisher.length) && !istChampion(bisher.length - 1)) {
-      const liga = bisher.reduce((m, x) => (LIGA_REIHENFOLGE.indexOf(x.liga) < LIGA_REIHENFOLGE.indexOf(m) ? x.liga : m), e.liga);
-      titel.push({ drachenId: e.drachenId, disziplin: e.disziplin, woche: e.woche, siege: bisher, liga });
-    }
+/** Gewonnene Meisterschaften je Drache, älteste zuerst. */
+function meistersiege(stand: Spielstand): Map<string, Meistersieg[]> {
+  const je = new Map<string, Meistersieg[]>();
+  for (const e of [...stand.wettbewerb.ergebnisse].filter(istMeistersieg).sort((a, b) => a.woche - b.woche)) {
+    const sieg: Meistersieg = { veranstaltungId: e.veranstaltungId, veranstaltung: e.veranstaltung, disziplin: e.disziplin, liga: e.liga, woche: e.woche };
+    je.set(e.drachenId, [...(je.get(e.drachenId) ?? []), sieg]);
   }
-  return titel;
+  return je;
+}
+
+/** Championtitel aus den Ergebnissen, höchstens einer je Drache, ältester zuerst. Abgeleitet, nicht aus den gespeicherten Titeln. */
+export function championtitel(stand: Spielstand): Championtitel[] {
+  const titel: Championtitel[] = [];
+  for (const [drachenId, alle] of meistersiege(stand)) {
+    if (!istChampion(alle.length)) continue;
+    const siege = alle.slice(0, CHAMPION_MEISTERSCHAFTEN);
+    const liga = LIGA_REIHENFOLGE.find((l) => siege.some((x) => x.liga === l))!;
+    titel.push({ drachenId, woche: siege.at(-1)!.woche, siege, liga });
+  }
+  return titel.sort((a, b) => a.woche - b.woche);
+}
+
+/** Wie weit ein Drache auf dem Weg zum Champion ist: seine gewonnenen Meisterschaften (höchstens so viele, wie zählen) und das Ziel. */
+export function championWeg(stand: Spielstand, drachenId: string): { readonly siege: readonly Meistersieg[]; readonly ziel: number } {
+  return { siege: (meistersiege(stand).get(drachenId) ?? []).slice(0, CHAMPION_MEISTERSCHAFTEN), ziel: CHAMPION_MEISTERSCHAFTEN };
 }
 
 /**
@@ -210,8 +226,8 @@ function pokalSchluessel(p: Pick<Pokal, 'veranstaltungId' | 'liga' | 'disziplin'
   return istMeistersieg(p) ? `meister:${p.veranstaltungId}` : `stapel:${p.liga}:${p.disziplin}:${p.platz}`;
 }
 
-function championSchluessel(c: { readonly drachenId: string; readonly disziplin: Disziplin }): string {
-  return `champion:${c.drachenId}:${c.disziplin}`;
+function championSchluessel(c: { readonly drachenId: string }): string {
+  return `champion:${c.drachenId}`;
 }
 
 function ehrungSchluessel(e: Pick<Ehrung, 'jahr' | 'liga' | 'disziplin'>): string {
@@ -250,9 +266,9 @@ export function trophaeenHerkunft(stand: Spielstand, schluessel: string): Tropha
   }
   for (const c of championtitel(stand)) {
     if (championSchluessel(c) !== schluessel) continue;
-    // Alle Siege, die den Titel gebracht haben, damit klar ist, wofür er steht
+    // Alle Meisterschaften, die den Titel gebracht haben, damit klar ist, wofür er steht
     const drache = stand.drachen[c.drachenId]?.name ?? c.drachenId;
-    c.siege.forEach((x, i) => gewinne.push({ woche: x.woche, anlass: `${x.anlass} · ${i + 1}. Sieg`, drachenId: c.drachenId, drache, platz: null }));
+    c.siege.forEach((x, i) => gewinne.push({ woche: x.woche, anlass: `${x.veranstaltung} · ${i + 1}. Meisterschaft`, drachenId: c.drachenId, drache, platz: null }));
   }
   for (const e of stand.wettbewerb.ehrungen ?? []) {
     if (ehrungSchluessel(e) !== schluessel) continue;
@@ -288,7 +304,7 @@ export function trophaeenAnlass(stand: Spielstand, t: Trophaee): string | null {
     case 'championpokal': {
       const c = championtitel(stand).find((x) => championSchluessel(x) === t.schluessel);
       const letzter = c?.siege.at(-1);
-      return letzter ? `${CHAMPION_SIEGE}. Sieg: ${letzter.anlass}, ${jahr}` : null;
+      return letzter ? `${CHAMPION_MEISTERSCHAFTEN}. Meisterschaft: ${letzter.veranstaltung}, ${jahr}` : null;
     }
     case 'ehrenteller':
     case 'ligapokal': return g.drache;
@@ -301,6 +317,8 @@ export function trophaeenAnlass(stand: Spielstand, t: Trophaee): string | null {
 export interface Preis {
   readonly trophaee: Trophaee;
   readonly gewinn: TrophaeenGewinn;
+  /** Nur beim Championtitel: die Meisterschaften, für die er verliehen wird, älteste zuerst. */
+  readonly meisterschaften?: readonly Meistersieg[];
 }
 
 /** Der erzählte Satz zur Preisverleihung: je Festtag (Kennung) oder Ehrung (Jahr) bleibt es derselbe. */
@@ -326,20 +344,19 @@ export function preiseAmFesttag(stand: Spielstand, festtagId: string): Preis[] {
       meisterschaft: e.meisterschaft, ...(e.turnier ? { turnier: true as const } : {}),
     }));
     if (pokal) preise.push({ trophaee: pokal, gewinn });
-    const c = champions.find((x) => x.drachenId === e.drachenId && x.disziplin === e.disziplin && x.woche === e.woche);
+    const c = champions.find((x) => x.drachenId === e.drachenId && x.siege.at(-1)!.veranstaltungId === e.veranstaltungId);
     const champion = c ? alle.get(championSchluessel(c)) : undefined;
-    if (champion && !preise.some((x) => x.trophaee.schluessel === champion.schluessel)) preise.push({ trophaee: champion, gewinn: { ...gewinn, platz: null } });
+    if (c && champion) preise.push({ trophaee: champion, gewinn: { ...gewinn, platz: null }, meisterschaften: c.siege });
   }
   return preise;
 }
 
 /**
  * Preise der Jahreswertung eines Jahres (Ehrung in Woche 24): je Ehrung des eigenen Gestüts der Ehrenteller bzw. der
- * Ligapokal, dazu ein Championtitel, den der Ligapokal dem Stammkämpfer vollendet.
+ * Ligapokal.
  */
 export function preiseDerEhrung(stand: Spielstand, jahr: number): Preis[] {
   const alle = new Map(trophaeen(stand).map((t) => [t.schluessel, t]));
-  const woche = absoluteWoche(jahr, JAHRESWERTUNG.ehrungWoche);
   const preise: Preis[] = [];
   for (const e of stand.wettbewerb.ehrungen ?? []) {
     if (e.jahr !== jahr) continue;
@@ -348,19 +365,12 @@ export function preiseDerEhrung(stand: Spielstand, jahr: number): Preis[] {
     const gewinn = trophaeenHerkunft(stand, schluessel)[0];
     if (t && gewinn) preise.push({ trophaee: t, gewinn });
   }
-  for (const c of championtitel(stand)) {
-    // Ein Championtitel aus der Woche der Ehrung kommt vom Ligapokal: In Woche 24 liegt kein Festtag (`FESTTAGE`).
-    if (c.woche !== woche) continue;
-    const t = alle.get(championSchluessel(c));
-    const gewinn = t ? trophaeenHerkunft(stand, t.schluessel)[0] : undefined;
-    if (t && gewinn) preise.push({ trophaee: t, gewinn });
-  }
   return preise;
 }
 
 /**
  * Titel, die ein Drache heute trägt (Spieltest 2, Nr. 20), der wichtigste zuerst: ein Meistertitel gilt ab dem Sieg
- * bis zur nächsten Meisterschaft derselben Disziplin und Liga (höhere Liga zuerst), dann jeder Championtitel (bleibt).
+ * bis zur nächsten Meisterschaft derselben Disziplin und Liga (höhere Liga zuerst), dann der Championtitel (bleibt).
  * Abgeleitet aus den Ergebnissen (`istMeistersieg`, `championtitel`), nicht aus den gespeicherten Titeltexten; ohne Jahreszahl.
  */
 export function ehrentitel(stand: Spielstand, drachenId: string): string[] {
@@ -372,6 +382,6 @@ export function ehrentitel(stand: Spielstand, drachenId: string): string[] {
     .filter((e) => e.drachenId === drachenId && istMeistersieg(e) && aktiv(e))
     .sort((a, b) => LIGA_REIHENFOLGE.indexOf(b.liga) - LIGA_REIHENFOLGE.indexOf(a.liga) || b.woche - a.woche)
     .map((e) => meistertitel(e.liga, e.disziplin));
-  const champion = championtitel(stand).filter((c) => c.drachenId === drachenId).map((c) => championName(c.disziplin));
+  const champion = istChampion(championWeg(stand, drachenId).siege.length) ? [CHAMPION_NAME] : [];
   return [...new Set([...meister, ...champion])];
 }

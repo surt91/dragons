@@ -679,6 +679,14 @@ function nachgetragen(s: Spielstand, n: number, drachenId: string, e: Pick<Start
   };
 }
 
+function mitChampion(s: Spielstand): Spielstand {
+  const id = eigeneDrachen(s)[0]?.id;
+  if (!id) return s;
+  const siege = (['rennen', 'zielschiessen', 'rennen'] as const).map((disziplin, i) =>
+    nachgetragen(s, 90 + i, id, { liga: i === 1 ? 'regional' : 'dorf', disziplin, platz: 1, meisterschaft: true, woche: s.woche - 3 + i }));
+  return { ...s, wettbewerb: { ...s.wettbewerb, ergebnisse: [...s.wettbewerb.ergebnisse.filter((e) => e.drachenId !== id || !e.meisterschaft), ...siege] } };
+}
+
 function trophaeenzimmerDemo(): Demo {
   let { stand: s, bericht } = ausgebaut();
   for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
@@ -1436,7 +1444,7 @@ function verschiebeWoche(stand: Spielstand, zielWoche: number): Spielstand {
 
 /**
  * Wendet die Adressschalter der Vorführstände auf einen Spielstand an (nur für Aufnahmen und Tests, App-Regel 9):
- * `?woche=<n>`, `?stufen=labor:1,stall:2`, `?gold=0`, `?ruhestand=D1`, `?ruhestandsreif=D3`, `?geraete=keine|…`, `?trophaeen=viele`,
+ * `?woche=<n>`, `?stufen=labor:1,stall:2`, `?gold=0`, `?ruhestand=D1`, `?ruhestandsreif=D3`, `?geraete=keine|…`, `?trophaeen=viele|champion`,
  * `?saison=ende`, `?ausflug=D1:ruinen`.
  */
 export function mitAdresse(stand0: Spielstand, params: URLSearchParams): Spielstand {
@@ -1468,6 +1476,8 @@ export function mitAdresse(stand0: Spielstand, params: URLSearchParams): Spielst
   if (geraete !== null) stand = { ...stand, geraete: geraete === 'keine' ? [] : (geraete.split(',').filter((g) => g in GERAETE) as GeraetId[]) };
   // Voller Trophäenschrank, `?trophaeen=viele` (Regal und Trophäenfenster)
   if (params.get('trophaeen') === 'viele') stand = mitVielenTrophaeen(stand);
+  // Dritte gewonnene Meisterschaft des ersten eigenen Drachen, `?trophaeen=champion` (Preisverleihung, Steckbrief)
+  if (params.get('trophaeen') === 'champion') stand = mitChampion(stand);
   // Saison der Kampfliga zu Ende gespielt, `?saison=ende` (Jahresende mit Tabelle und Ligapokal)
   if (params.get('saison') === 'ende') stand = mitSaisonende(stand);
   // Ausflug beginnen, `?ausflug=D1:ruinen` (optional `:szeneId` für Probebilder einer festen Szene)

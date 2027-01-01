@@ -146,6 +146,7 @@ export const FENSTER: Eintrag[] = [
   ['58i-kontor-tuer', '?demo=trophaeenzimmer#/kontor?blick=1'],
   // Spieltest 2, Nr. 24 und 25: Preisverleihung nach einem Festtag bzw. der Ehrung, ein Stück groß, Modus „Umräumen“
   ['58r-preisverleihung', '?demo=trophaeenzimmer#/kontor?fenster=preisverleihung:letzter'],
+  ['58r2-preisverleihung-champion', '?demo=trophaeenzimmer&trophaeen=champion#/kontor?fenster=preisverleihung:letzter'],
   ['58s-preisverleihung-ehrung', '?demo=trophaeenzimmer&trophaeen=viele#/kontor?fenster=preisverleihung:ehrung:1'],
   ['58t-trophaeenzimmer-stueck', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=stueck:0'],
   ['58u-trophaeenzimmer-umraeumen', '?demo=trophaeenzimmer#/trophaeenzimmer', [1600, 900], { klick: '[data-tz-bearbeiten]' }],

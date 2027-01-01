@@ -11,7 +11,7 @@
   import { bildAuftrag } from '../bild-auftrag.svelte.ts';
   import { drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
   import { ladeBedarfsbilder } from '../vorladen/laden.ts';
-  import { SZENEN_LAGEN, type SzenenDrache, szenenbildFigur, szenenbildLage } from '../../raeume/ausfluege.ts';
+  import { SZENEN_LAGEN, type SzenenDrache, type SzenenLage, szenenbildFigur, szenenbildLage } from '../../raeume/ausfluege.ts';
   import { bildUrl } from '../../raeume/bildquellen.ts';
   import type { BildId } from '../../raeume/typen.ts';
   import DrachenBild from './DrachenBild.svelte';
@@ -22,12 +22,14 @@
     alt: string;
     /** Größe relativ zum erwachsenen Tier (0–1); Jungtiere stehen kleiner vor der Kulisse. */
     skala?: number;
+    /** Lage des Drachen für Bilder außerhalb der Ausflüge; sonst aus `SZENENBILD_LAGE`. */
+    platz?: SzenenLage;
   }
 
-  let { bildId, aussehen, alt, skala = 1 }: Props = $props();
+  let { bildId, aussehen, alt, skala = 1, platz }: Props = $props();
 
   /** Darstellung und freie Seite gehören zum gezeigten Bild (`SZENENBILD_LAGE`), die Größe ebenso (`SZENENBILD_FIGUR`). */
-  const lage = $derived(SZENEN_LAGEN[szenenbildLage(bildId)]);
+  const lage = $derived(SZENEN_LAGEN[platz ?? szenenbildLage(bildId)]);
   const darstellung: SzenenDrache = $derived(lage.drache);
   const seite = $derived(lage.seite);
   const figur = $derived(szenenbildFigur(bildId));

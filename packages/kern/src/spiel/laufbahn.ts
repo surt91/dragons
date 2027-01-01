@@ -14,7 +14,7 @@ export interface LaufbahnDisziplin {
   readonly erfahrung: number;
   readonly stufe: ErfahrungsStufe;
   readonly starts: number;
-  /** Erste Plätze im Feld (`ehrenplatz`), wie sie auch für Championtitel zählen. */
+  /** Erste Plätze im Feld (`ehrenplatz`). */
   readonly siege: number;
 }
 

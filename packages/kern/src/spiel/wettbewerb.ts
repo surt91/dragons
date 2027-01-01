@@ -72,7 +72,7 @@ import { einsatzGrund } from './unterwegs.ts';
 import { anwesendeTieraerztin, blessurText, mitBlessur, ziehBlessur, ziehKoBlessur } from './blessur.ts';
 
 export {
-  CHAMPION_SIEGE, EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, championName, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr,
+  CHAMPION_MEISTERSCHAFTEN, CHAMPION_NAME, EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr,
   istChampion, istMeistersieg, klassenGrund, ligaRuf, meistertitel, mitChampiontitel, rufDeckelFolge, rufDeckelText,
   veranstaltungFuer, veranstaltungenFuer, zuchtRuf, zuchtRufDeckel, zuchtRufText, zugangsGrund,
 } from './wettbewerb-ruf.ts';
@@ -728,8 +728,7 @@ function schliesseStartAb(
   if (platz === 1) {
     x = mitLebensbuch(mitTitel(x, { art: 'sieger', ...veranstaltungsArt(v) }), { woche: s.woche, art: 'sieg', text: `Sieg: ${v.name}.`, bezug: v.id });
     if (meister) x = mitLebensbuch(mitTitel(x, { art: 'meister', liga: v.liga, disziplin: v.disziplin }), { woche: s.woche, art: 'titel', text: `Titel: ${meister}.`, bezug: v.id });
-    const siege = bisher.filter((e) => ehrenplatz(e) === 1 && e.disziplin === v.disziplin).length + 1;
-    x = mitChampiontitel(x, v.disziplin, siege, s.woche);
+    if (meister) x = mitChampiontitel(x, bisher.filter(istMeistersieg).length + 1, s.woche);
   }
   if (staerktBindung(quelleP)) x = mitBindung(x, x.bindung + bindungsZuwachs(x, lebensphase(x, s.woche), BINDUNG.startSelbst), s.woche).drache;
   // Beim Start zeigt sich manchmal eine beteiligte, noch unbekannte Eigenheit (z. B. Lampenfieber).

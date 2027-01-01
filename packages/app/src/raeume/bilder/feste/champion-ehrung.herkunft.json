@@ -1,0 +1,16 @@
+{
+  "art": "szenenbild",
+  "schluessel": "feste/champion-ehrung",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2027-01-01",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "vorlage": "input/champion-2027-01-01/champion-ehrung.jpg",
+  "prompt": "Hand-coloured pen drawing for an old European picture book: warm dark brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left, soft paper texture. Match the drawing style, line weight and palette of the first reference picture exactly, but show a completely different scene. Scene: the champion's honour ceremony on the festival ground of a small medieval town, golden late afternoon. On the RIGHT third stands a low wooden honour stage with two steps, draped in deep red cloth, and on it a cloth-covered pedestal carrying the large golden trophy from the second reference picture, same shape. Beside it an elderly master of ceremonies in a dark green festive coat holds up a big laurel wreath with a red ribbon in both hands, looking happily towards the left. Behind, a cheering crowd of townspeople behind a rope fence throws flower petals, three plain coloured pennants (one meadow green, one sky blue, one wine red, no symbols on them) fly from tall poles, half-timbered houses and garlands in the background. The LEFT half of the foreground is completely empty: open trodden meadow ground with scattered flower petals, seen at eye level, free space for a large animal that will be added later. No dragons, no animals, no text, no letters, no numbers, no frame, no modern objects."
+}

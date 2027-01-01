@@ -5,7 +5,7 @@
  * in einer davon. So bringt ein Festtag jedem Gestüt höchstens einmal Punkte je Liga und Disziplin. In Woche 24 ehrt der Verband die drei besten Gestüte jeder
  * Wertung; ist das eigene darunter, gibt es Brief, Preisgeld und Ruf (Ruf nur unter dem Deckel der Liga).
  * In der Kampfliga (ADR 0033) ist die Wertung die Ligatabelle (`ligatabelle`); ihr Erster bekommt statt des
- * Ehrentellers den Ligapokal, der dem Stammkämpfer als Sieg zum Championtitel zählt (`ehrenSiege`).
+ * Ehrentellers den Ligapokal.
  *
  * Die Wertung wird aus dem Kalender berechnet: Die NPC-Ergebnisse sind fest je Spiel und Veranstaltung
  * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen und im
@@ -23,8 +23,8 @@ import { type Disziplin, DISZIPLINEN, type Ehrung, type Ereignis, type Liga, typ
 import { gegnerfeld } from './wettbewerb-wertung.ts';
 import { stellwerte } from './stellwerte.ts';
 import { gestuetVerweis, ordnung, platzUnter, rivaleVon } from './wettbewerb-einheit.ts';
-import { ligaRuf, mitChampiontitel, rufDeckelFolge } from './wettbewerb.ts';
-import { type Ligatabelle, ligatabelle, stammkaempfer } from './kampfliga.ts';
+import { ligaRuf, rufDeckelFolge } from './wettbewerb.ts';
+import { type Ligatabelle, ligatabelle } from './kampfliga.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
 import { ehrenplatz, veranstaltungGewertet } from './wettbewerb-einheit.ts';
 
@@ -206,14 +206,6 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
     gestuet: { ...stand.gestuet, geld: stand.gestuet.geld + preisgeld, ruf: Math.min(100, Math.max(0, stand.gestuet.ruf + ruf)) },
     wettbewerb: { ...stand.wettbewerb, ehrungen: [...stand.wettbewerb.ehrungen, ...ehrungen] },
   };
-  // Ligapokal: Er zählt für den Stammkämpfer wie ein Sieg auf dem Weg zum Championtitel (ADR 0033, vorläufig).
-  for (const e of ehrungen) {
-    if (e.rang !== 1 || !wertetAlsLiga(e.disziplin)) continue;
-    const id = stammkaempfer(s, e.liga, jahr);
-    const d = id ? s.drachen[id] : undefined;
-    if (!d) continue;
-    s = mitDrache(s, mitChampiontitel(d, e.disziplin, ehrenSiege(s).filter((x) => x.drachenId === d.id && x.disziplin === e.disziplin).length, s.woche));
-  }
   const ereignisse: Ereignis[] = [];
   if (zeilen.length > 0) {
     const name = (e: Ehrung) => (e.rang === 1 ? wertungsTitel(e.liga, e.disziplin) : `Platz ${e.rang}, ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`);
@@ -240,35 +232,4 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
     });
   }
   return { stand: s, ereignisse };
-}
-
-/** Ein Sieg, der für Championtitel zählt: erster Platz im Feld oder Ligapokal des Stammkämpfers. */
-export interface EhrenSieg {
-  readonly drachenId: string;
-  readonly disziplin: Disziplin;
-  readonly woche: number;
-  readonly liga: Liga;
-  /** Veranstaltung bzw. Jahreswertung, in der der Sieg errungen wurde. */
-  readonly anlass: string;
-}
-
-/**
- * Siege, die für Championtitel zählen, älteste zuerst: erste Plätze im Feld (`ehrenplatz`) und jeder Ligapokal, der dem
- * Stammkämpfer der Saison angerechnet wird (`stammkaempfer`, ADR 0033; Woche der Ehrung). Ein einzelner Ligasieg zählt nicht.
- */
-export function ehrenSiege(stand: Spielstand): EhrenSieg[] {
-  const liste: EhrenSieg[] = stand.wettbewerb.ergebnisse
-    .filter((e) => ehrenplatz(e) === 1)
-    .map((e) => ({ drachenId: e.drachenId, disziplin: e.disziplin, woche: e.woche, liga: e.liga, anlass: e.veranstaltung }));
-  for (const e of stand.wettbewerb.ehrungen) {
-    if (e.rang !== 1 || !wertetAlsLiga(e.disziplin)) continue;
-    const id = stammkaempfer(stand, e.liga, e.jahr);
-    if (id) {
-      liste.push({
-        drachenId: id, disziplin: e.disziplin, woche: absoluteWoche(e.jahr, JAHRESWERTUNG.ehrungWoche), liga: e.liga,
-        anlass: `Jahreswertung ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`,
-      });
-    }
-  }
-  return liste.map((x, i) => ({ x, i })).sort((a, b) => a.x.woche - b.x.woche || a.i - b.i).map(({ x }) => x);
 }

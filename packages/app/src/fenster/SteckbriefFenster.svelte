@@ -11,7 +11,7 @@
 
 <script lang="ts">
   import {
-    bestleistungen, type EhrengastBedingung, type EhrengastSchritt, ehrengastWeg, ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
+    bestleistungen, championWeg, meistertitel, type EhrengastBedingung, type EhrengastSchritt, ehrengastWeg, ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type BeinameId, type HortQuelle, type LocusId, pruefeBeinameWahl,
     schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung,
     waehleBeiname, zuchtnotizbuch,
@@ -70,6 +70,8 @@
   /** Training dieses Drachen (ADR 0039), nur im Stall; Lehrauftrag eines Coaches, falls einer läuft. */
   const training = $derived(trainingsstand(s).filter((z) => z.drachenId === drachenId));
   const lauf = $derived(laufbahn(s, drachenId));
+  /** Gewonnene Meisterschaften auf dem Weg zum Championtitel. */
+  const champion = $derived(championWeg(s, drachenId));
   /** Weg zur Einladung als Ehrengast der Königlichen Liga (ADR 0047). */
   const ehrengast = $derived(s.drachen[drachenId] ? ehrengastWeg(s, s.drachen[drachenId]!) : null);
   const EHRENGAST_SCHRITT = {
@@ -296,6 +298,11 @@
           </tbody>
         </table>
       </section>
+          {#if champion.siege.length > 0}
+            <h3>Champion<Info von="champion" /></h3>
+            <p class="klein" data-champion-weg={champion.siege.length}>{champion.siege.length < champion.ziel ? `${champion.siege.length} von ${champion.ziel} Meisterschaften gewonnen` : `Champion seit ${datumText(champion.siege.at(-1)!.woche).split(' · ')[0]}`}</p>
+            <ul class="liste-schlicht klein">{#each champion.siege as m (m.veranstaltungId)}<li><Piktogramm name="pokal" /> {meistertitel(m.liga, m.disziplin)} · {datumText(m.woche)}</li>{/each}</ul>
+          {/if}
           {#if ehrengast && (imStall || ehrengast.eingeladen !== null)}
             <h3>Ehrengast der Königlichen Liga<Info von="ehrengast" /></h3>
             {#if ehrengast.eingeladen !== null}

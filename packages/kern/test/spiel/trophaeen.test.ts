@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CHAMPION_SIEGE, type Disziplin, type Liga, type Spielstand, type StartErgebnis, ehrentitel, preiseAmFesttag, preiseDerEhrung,
+  CHAMPION_MEISTERSCHAFTEN, DISZIPLINEN, LIGA_REIHENFOLGE, championWeg, championtitel, type Disziplin, type Liga, type Spielstand, type StartErgebnis, ehrentitel, preiseAmFesttag, preiseDerEhrung,
   trophaeen, trophaeenAnlass, trophaeenHerkunft, absoluteWoche, meisterschaftsWoche,
 } from '../../src/index.ts';
 import { leeresGestuet } from './hilfen.ts';
@@ -108,11 +108,18 @@ describe('Herkunft und Preisverleihung (Spieltest 2, Nr. 24 und 25)', () => {
   });
 
   it('der Sieg, der einen Championtitel vollendet, bringt auch den Championpokal', () => {
-    const siege = Array.from({ length: CHAMPION_SIEGE }, (_, i) => ergebnis('dorf', 'schau', 1, 2 + 3 * i, 'D1'));
+    const siege = Array.from({ length: CHAMPION_MEISTERSCHAFTEN }, (_, i) => ergebnis(LIGA_REIHENFOLGE[i]!, DISZIPLINEN[i]!, 1, 2 + 3 * i, 'D1', true));
     const s = mitErgebnissen(...siege);
     const letzter = siege.at(-1)!;
-    expect(preiseAmFesttag(s, letzter.festtag).map((x) => x.trophaee.art)).toEqual(['pokal', 'championpokal']);
-    expect(preiseAmFesttag(s, siege[0]!.festtag).map((x) => x.trophaee.art)).toEqual(['pokal']);
+    expect(preiseAmFesttag(s, letzter.festtag).map((x) => x.trophaee.art)).toEqual(['schuetzenpokal', 'championpokal']);
+    expect(preiseAmFesttag(s, siege[0]!.festtag).map((x) => x.trophaee.art)).toEqual(['ehrenrosette']);
+    // Der Preis sagt, wofür es ihn gibt, und der Fortschritt zählt dieselben Meisterschaften
+    expect(preiseAmFesttag(s, letzter.festtag)[1]!.meisterschaften!.map((m) => m.veranstaltungId)).toEqual(siege.map((e) => e.veranstaltungId));
+    expect(championWeg(s, 'D1').siege).toHaveLength(CHAMPION_MEISTERSCHAFTEN);
+    expect(championWeg(mitErgebnissen(...siege.slice(0, 2)), 'D1').siege).toHaveLength(2);
+    // Gewöhnliche Siege zählen nicht, weitere Meisterschaften bringen keinen zweiten Titel
+    expect(championtitel(mitErgebnissen(...siege.map((e) => ({ ...e, meisterschaft: false }))))).toEqual([]);
+    expect(championtitel(mitErgebnissen(...siege, ergebnis('dorf', 'schau', 1, 28, 'D1', true)))).toHaveLength(1);
   });
 
   it('Preise der Jahreswertung: Ehrenteller bzw. Ligapokal des Jahres', () => {
@@ -134,18 +141,19 @@ describe('Ehrentitel eines Drachen (Spieltest 2, Nr. 20)', () => {
     const schau = absoluteWoche(1, meisterschaftsWoche('schau'));
     const rennen = absoluteWoche(1, meisterschaftsWoche('rennen'));
     expect([schau, rennen]).toEqual([4, 10]);
-    const siege = Array.from({ length: CHAMPION_SIEGE }, (_, i) => ergebnis('dorf', 'rennen', 1, 2 + i, 'D1'));
+    // Mit Schau und Rennen unten die dritte Meisterschaft; ihr Meistertitel ist schon wieder vergeben
+    const siege = [ergebnis('dorf', 'zielschiessen', 1, 1, 'D1', true), ergebnis('dorf', 'zielschiessen', 2, 3, 'D3', true)];
     const s = { ...mitErgebnissen(...siege, ergebnis('dorf', 'schau', 1, schau, 'D1', true), ergebnis('regional', 'rennen', 1, rennen, 'D1', true),
       ergebnis('dorf', 'schau', 1, schau, 'D2', true)), woche: 12 };
-    expect(ehrentitel(s, 'D1')).toEqual(['Regionalmeister im Rennen', 'Dorfmeister in der Schau', 'Champion Rennen']);
+    expect(ehrentitel(s, 'D1')).toEqual(['Regionalmeister im Rennen', 'Dorfmeister in der Schau', 'Champion']);
     expect(ehrentitel(s, 'D2')).toEqual(['Dorfmeister in der Schau']);
     expect(ehrentitel(s, 'D3')).toEqual([]);
     for (const t of ehrentitel(s, 'D1')) expect(t).not.toMatch(/Jahr/);
 
     // Jede Disziplin hat ihren eigenen Termin: Der Schautitel läuft nach Woche 28 ab, der Renntitel erst nach Woche 34.
-    expect(ehrentitel({ ...s, woche: 28 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Dorfmeister in der Schau', 'Champion Rennen']);
-    expect(ehrentitel({ ...s, woche: 29 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion Rennen']);
-    expect(ehrentitel({ ...s, woche: 34 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion Rennen']);
+    expect(ehrentitel({ ...s, woche: 28 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Dorfmeister in der Schau', 'Champion']);
+    expect(ehrentitel({ ...s, woche: 29 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion']);
+    expect(ehrentitel({ ...s, woche: 34 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion']);
 
     // Läuft in Woche 28 dieselbe Disziplin und Liga wieder (selbst nur Platz 2 eines anderen Drachen), endet genau dieser Titel sofort; andere bleiben.
     const mitNeuerDorfschau: Spielstand = {
@@ -153,7 +161,7 @@ describe('Ehrentitel eines Drachen (Spieltest 2, Nr. 20)', () => {
       woche: 28,
       wettbewerb: { ...s.wettbewerb, ergebnisse: [...s.wettbewerb.ergebnisse, ergebnis('dorf', 'schau', 2, 28, 'D3', true)] },
     };
-    expect(ehrentitel(mitNeuerDorfschau, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion Rennen']);
+    expect(ehrentitel(mitNeuerDorfschau, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion']);
     expect(ehrentitel(mitNeuerDorfschau, 'D2')).toEqual([]);
 
     // Gewinnt D1 erneut im Regionalrennen der Woche 34, trägt er den Titel bis zur Rennmeisterschaft Jahr 3 (Woche 58).
@@ -162,12 +170,12 @@ describe('Ehrentitel eines Drachen (Spieltest 2, Nr. 20)', () => {
       woche: 35,
       wettbewerb: { ...mitNeuerDorfschau.wettbewerb, ergebnisse: [...mitNeuerDorfschau.wettbewerb.ergebnisse, ergebnis('regional', 'rennen', 1, 34, 'D1', true)] },
     };
-    expect(ehrentitel(wiedergewonnen, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion Rennen']);
-    expect(ehrentitel({ ...wiedergewonnen, woche: 58 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion Rennen']);
-    expect(ehrentitel({ ...wiedergewonnen, woche: 59 }, 'D1')).toEqual(['Champion Rennen']);
+    expect(ehrentitel(wiedergewonnen, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion']);
+    expect(ehrentitel({ ...wiedergewonnen, woche: 58 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion']);
+    expect(ehrentitel({ ...wiedergewonnen, woche: 59 }, 'D1')).toEqual(['Champion']);
 
     // Ohne neues Ergebnis läuft der Renntitel nach Woche 34 ab; der Championtitel bleibt.
-    expect(ehrentitel({ ...s, woche: 35 }, 'D1')).toEqual(['Champion Rennen']);
+    expect(ehrentitel({ ...s, woche: 35 }, 'D1')).toEqual(['Champion']);
   });
 });
 
@@ -195,14 +203,14 @@ describe('Trophäen: Anlass für Statuszeile und Listen (Spieltest 10, Punkt 13)
   });
 
   it('Championpokal nennt die Veranstaltung des entscheidenden Siegs und ihr Jahr', () => {
-    const siege = Array.from({ length: CHAMPION_SIEGE }, (_, i) => ergebnis('regional', 'schau', 1, 2 + i * 3, 'D1'));
+    const siege = Array.from({ length: CHAMPION_MEISTERSCHAFTEN }, (_, i) => ergebnis('regional', 'schau', 1, 2 + i * 3, 'D1', true));
     const s = mitErgebnissen(...siege);
     const champion = trophaeen(s).find((x) => x.art === 'championpokal')!;
     const letzter = siege.at(-1)!;
-    expect(trophaeenAnlass(s, champion)).toBe(`${CHAMPION_SIEGE}. Sieg: ${letzter.veranstaltung}, Jahr 1`);
+    expect(trophaeenAnlass(s, champion)).toBe(`${CHAMPION_MEISTERSCHAFTEN}. Meisterschaft: ${letzter.veranstaltung}, Jahr 1`);
     // Die Herkunft nennt alle Siege, die den Titel gebracht haben, jüngster zuerst
     expect(trophaeenHerkunft(s, champion.schluessel).map((g) => g.anlass)).toEqual(
-      [...siege].reverse().map((e, i) => `${e.veranstaltung} · ${CHAMPION_SIEGE - i}. Sieg`),
+      [...siege].reverse().map((e, i) => `${e.veranstaltung} · ${CHAMPION_MEISTERSCHAFTEN - i}. Meisterschaft`),
     );
   });
 });

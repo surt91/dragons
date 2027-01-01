@@ -432,6 +432,7 @@ export const PREISANSAGE = {
     'Die Menge wird still, dann fällt der Name deines Gestüts. Der Preis gehört dir.',
     'Ein Tusch, ein Händedruck, und schon hältst du den Preis in den Händen.',
   ],
+  champion: ['Drei Meisterschaften, und immer war es derselbe Drache. Dafür gibt es den höchsten Titel, den ein Drache tragen kann: Champion.'],
   ehrung: ['Das Zuchtjahr ist zu Ende, und die besten Gestüte werden geehrt. Deines ist dabei.'],
 } as const satisfies Readonly<Record<string, readonly [string, ...string[]]>>;
 

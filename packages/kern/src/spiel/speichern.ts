@@ -37,7 +37,8 @@ import { SCHWIERIGKEITEN } from './daten/schwierigkeit.ts';
 import { GRUENDUNGSWEG_NAME, WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruendung.ts';
 import { FOTO_AUGEN, FOTO_FORMATE, FOTO_ORTE, FOTO_POSEN } from './daten/foto.ts';
 import { SZENARIEN } from './daten/szenarien.ts';
-import { DISZIPLINEN, type Drache, type Foto, type GebaeudeId, type HortQuelle, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
+import { championtitel } from './trophaeen.ts';
+import { DISZIPLINEN, type Drache, type DrachenTitel, type Foto, type GebaeudeId, type HortQuelle, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
 
@@ -117,7 +118,7 @@ export function leseSpielstand(text: string, migrationen: Readonly<Record<number
   const mangel = formMangel(roh);
   if (mangel) throw new Spielfehler('ungueltigerSpielstand', `Der Spielstand ist beschädigt (${mangelText(mangel)}).`);
   let stand = roh as unknown as Spielstand;
-  stand = ohneUnbekannteIds(ergaenzeAufzaehlungen(stand));
+  stand = mitHeutigenChampions(ohneUnbekannteIds(ergaenzeAufzaehlungen(stand)));
   // „Schwer“ ist gestrichen (ADR 0031, Nachtrag 2026-12-07): Solche Stände spielen still als Normal weiter.
   if ((stand.schwierigkeit as string) === 'schwer') stand = { ...stand, schwierigkeit: 'ausgewogen' };
   // Ein unbekannter Grad (etwa aus einer neueren Fassung) lädt nicht.
@@ -178,6 +179,26 @@ function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
   const mitGebaeuden = fehlend.length === 0 ? stand.gebaeude
     : { ...stand.gebaeude, ...Object.fromEntries(fehlend.map((g) => [g, GEBAEUDE[g].start])) } as Record<GebaeudeId, number>;
   return { ...stand, drachen, markt: { ...stand.markt, angebot }, gebaeude: mitGebaeuden };
+}
+
+/**
+ * Gespeicherte Championtitel nach der Regel vom 2027-01-01 (drei Meisterschaften, ohne Disziplin): Stände von vorher
+ * führen „Champion Rennen“ u. Ä. nach drei beliebigen Siegen. Wer die neue Regel erfüllt, behält einen Titel, sonst
+ * entfällt er. Entfällt mit 1.0 (bis dahin keine Migrationen, ADR 0038). Liefert denselben Stand, wenn nichts Altes da ist.
+ */
+function mitHeutigenChampions(stand: Spielstand): Spielstand {
+  const alt = (t: DrachenTitel): boolean => t.art === 'champion' && 'disziplin' in t;
+  const betrifft = (x: { readonly titel: readonly DrachenTitel[] }): boolean => x.titel.some(alt);
+  const galerie = stand.ahnengalerie;
+  if (!Object.values(stand.drachen).some(betrifft) && !galerie.some(betrifft)) return stand;
+  const champions = new Set(championtitel(stand).map((c) => c.drachenId));
+  const neu = <T extends { readonly titel: readonly DrachenTitel[] }>(x: T, id: string): T => (betrifft(x)
+    ? { ...x, titel: [...x.titel.filter((t) => t.art !== 'champion'), ...(champions.has(id) ? [{ art: 'champion' } as const] : [])] } : x);
+  return {
+    ...stand,
+    drachen: Object.fromEntries(Object.entries(stand.drachen).map(([id, d]) => [id, neu(d, id)])),
+    ahnengalerie: galerie.map((e) => neu(e, e.drachenId)),
+  };
 }
 
 /**

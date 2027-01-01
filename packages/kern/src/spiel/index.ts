@@ -318,7 +318,7 @@ export {
   vorgeschlageneFuehrung, pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, offeneSelbstStarts, belegtNennung, einerJeGestuet,
   einerJeGestuetText, festtagErledigt, ligaRuf, rufDeckelText,
   RUF_JE_FESTTAG_TEXT, veranstaltungFuer, veranstaltungenFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,
-  begegnungsText, meistertitel, zielschiessAufgabe, feldVor, type Ausfuehrung, CHAMPION_SIEGE, istChampion, istMeistersieg, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
+  begegnungsText, meistertitel, zielschiessAufgabe, feldVor, type Ausfuehrung, CHAMPION_MEISTERSCHAFTEN, istChampion, istMeistersieg, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
   type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung, type StartAusgang, type TurnierRundenAusgang, EINER_JE_GESTUET_TEXT,
 } from './wettbewerb.ts';
 export {
@@ -327,7 +327,7 @@ export {
 } from './wettbewerb-anzeige.ts';
 export {
   trophaeen, type Trophaee, type TrophaeenArt,
-  championtitel, trophaeenGroesse, trophaeenHerkunft, trophaeenAnlass, preisansage, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
+  championtitel, championWeg, type Meistersieg, trophaeenGroesse, trophaeenHerkunft, trophaeenAnlass, preisansage, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
   trophaeenzimmer, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, ahnentafel, meisterurkundeVon, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
@@ -403,7 +403,7 @@ export {
 } from './pinnwand.ts';
 export { naechstesZiel, type NaechstesZiel } from './naechstes-ziel.ts';
 export {
-  jahreswertung, jahreswertungVorrechnen, wertungsRangliste, wertungsTitel, ehreGestuete, ehrenSiege, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
+  jahreswertung, jahreswertungVorrechnen, wertungsRangliste, wertungsTitel, ehreGestuete, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';
 export {
   angebotsInfo, kaufeDrache, pruefeKauf, pruefeVerkauf, verkaufeDrache, verkaufspreis, verkaufsRuf, marktwert, qualitaet, moeglicheZertifikate,

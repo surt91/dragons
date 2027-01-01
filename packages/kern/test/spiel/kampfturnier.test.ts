@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   rivaleVon,
-  CHAMPION_SIEGE, KAMPFLIGA, LIGEN, NENNUNGSLIMIT,
+  KAMPFLIGA, LIGEN, NENNUNGSLIMIT,
   RIVALEN_MIT_GESICHT, SPIELTAG_WOCHEN, TURNIER_PAARUNGEN, TURNIERRUNDE, TURNIERRUNDEN,
   type Spielstand, type TurnierErgebnis, WETTBEWERBSMODUS, anschlagbrett, belegtNennung, bereiteStartVor, deserialisiere,
   ehrentitel, einerJeGestuet, festtageImJahr, echtzeitkampf, koSiegerAus, ligatabelle, ligatabelleBisWoche, nennungen,

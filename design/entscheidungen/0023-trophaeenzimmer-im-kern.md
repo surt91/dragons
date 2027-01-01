@@ -2,7 +2,7 @@
 
 - Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Kern umgesetzt; die Richtung hat der Auftraggeber am 2026-11-15 im [Entwurf](../systeme/trophaeenzimmer.md) entschieden, die Einzelheiten unter „Vorläufig, abzunehmen“ warten auf ihn)
 - Datum: 2026-11-16
-- Geändert durch: [ADR 0026](0026-trophaeenzimmer-abschnitte-ehrenplaetze.md), [ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) – was dort entschieden ist, gilt vor diesem ADR
+- Geändert durch: [ADR 0026](0026-trophaeenzimmer-abschnitte-ehrenplaetze.md), [ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md), [ADR 0072](0072-champion-nach-drei-meisterschaften.md) (Championtitel) – was dort entschieden ist, gilt vor diesem ADR
 - Ergänzt und in einzelnen Punkten geändert durch: [ADR 0026](0026-trophaeenzimmer-abschnitte-ehrenplaetze.md) (mehrere Ehrenplätze statt des einen auf dem Schubladenschrank, Plätze unsichtbar, Raum aus Abschnitten, Rahmen der Stufe 3: 8)
 - Ergänzt: [ADR 0007](0007-wenige-drachen-tiefe-bindung.md) (Bindung, Lebensbuch, Ahnengalerie), [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Jahreswertung, Bindungsmomente)
 - Betrifft: [Trophäenzimmer](../systeme/trophaeenzimmer.md), [Abenteuer](../systeme/abenteuer.md) (besondere Fundstücke), [Drachenleben](../systeme/drachenleben.md#alter-abschied-und-vermächtnis) (Ahnengalerie an der Erinnerungswand), [Künstler](../systeme/kuenstler.md) (Malerin), [Roadmap](../roadmap.md) Phase 5 „Abenteuer im vollen Umfang“, Teil 1

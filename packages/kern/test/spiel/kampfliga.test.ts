@@ -185,7 +185,7 @@ describe('Kein Leser von platz vergibt für Ligakämpfe etwas', () => {
     for (const tab of jahreswertung(t, 1).tabellen) if (tab.modus === 'feld') expect(tab.rangliste.find((x) => x.eigen)!.punkte).toBe(0);
   });
 
-  it('der Ligapokal: Ehrung des Ersten statt Ehrenteller, zählt für Ruf-Deckel und Championtitel des Stammkämpfers', () => {
+  it('der Ligapokal: Ehrung des Ersten statt Ehrenteller, zählt für den Ruf-Deckel, nicht für den Championtitel', () => {
     const { s, ids } = mitDrache(6);
     const ergebnisse = SPIELTAG_WOCHEN.map((_, n) => ligaErgebnis(spieltag(1, 'regional', n), { eigen: 3, gegner: 0 }, ids[1]!));
     let t: Spielstand = { ...s, woche: absoluteWoche(1, 24), gestuet: { ...s.gestuet, ruf: 30 }, wettbewerb: { ...s.wettbewerb, ergebnisse } };
@@ -201,11 +201,11 @@ describe('Kein Leser von platz vergibt für Ligakämpfe etwas', () => {
     expect(trophaeenGroesse({ art: 'ligapokal', liga: 'koeniglich' }).nurOben).toBe(true);
     expect(zuchtRufDeckel(t)).toBe(Math.min(60, LIGEN.regional.rufBis));
     expect(t.post.at(-1)!.text).not.toMatch(/undefined/);
-    // Drei Ligapokale machen den Stammkämpfer zum Champion.
+    // Auch drei Ligapokale machen den Stammkämpfer nicht zum Champion: Es zählen Meisterschaften.
     const drei: Ehrung[] = [1, 2, 3].map((jahr) => ({ ...e, jahr }));
     const mehr = [1, 2, 3].flatMap((jahr) => SPIELTAG_WOCHEN.map((_, n) => ligaErgebnis(spieltag(jahr, 'regional', n), { eigen: 3, gegner: 0 }, ids[1]!)));
     const champ: Spielstand = { ...t, woche: 80, wettbewerb: { ...t.wettbewerb, ergebnisse: mehr, ehrungen: drei } };
-    expect(championtitel(champ)).toMatchObject([{ drachenId: ids[1], disziplin: 'kampf', woche: expect.any(Number) }]);
+    expect(championtitel(champ)).toEqual([]);
   });
 });
 

@@ -22,7 +22,9 @@
 #
 # --nur: nur diese Schritte. Die Tests laufen parallel auf mehreren Workern, die Schritte gleichzeitig (eigene Ports);
 # --nacheinander (ein Worker, Schritte nacheinander), wenn der Bildserver gerade erzeugt. --lokal: auf diesem Rechner statt
-# auf dem Server (Kopie unter /tmp/dg-abschluss, Grafik nach pruefung/umgebung.ts: Grafikkarte, sonst SwiftShader mit Meldung).
+# auf dem Server (Kopie unter /var/tmp/dg-abschluss, weil /tmp im Arbeitsspeicher liegt und voll lief; anderer Ordner mit
+# ABSCHLUSS_ORDNER. Höchstens vier Worker, sonst ging Speicher oder Grafikkarte aus; andere Zahl mit WORKERS. Grafik
+# nach pruefung/umgebung.ts: Grafikkarte, sonst SwiftShader mit Meldung).
 # Ist der Server nicht erreichbar, läuft derselbe Lauf von selbst lokal (Vorgabe des Auftraggebers, 2026-11-15) – mit
 # der Zeile „Rechenserver nicht erreichbar – Lauf lokal“ am Anfang und im Bericht. --nur-server erzwingt den Server
 # (Abbruch mit Rückgabe 3, wenn er aus ist). Die Rückgabe hängt nur an den Prüfungen, nicht am Ort.
@@ -145,7 +147,8 @@ if [[ $lokal == 1 ]]; then
   done
   echo $$ > "/tmp/dg-abschluss-$platz.sperre/pid"
   trap 'rm -f "$statusdatei"; rm -rf "/tmp/dg-abschluss-'"$platz"'.sperre"' EXIT
-  basis="/tmp/dg-abschluss-$platz"
+  basis="${ABSCHLUSS_ORDNER:-/var/tmp}/dg-abschluss-$platz"
+  export WORKERS="${WORKERS:-$([[ ${parallel[0]} == --parallel ]] && echo 4 || echo 1)}"
   export PORT_BASIS=$((4900 + (platz - 1) * 200))
   kopie="$basis/kopie"
   ergebnis="$basis/ergebnis"

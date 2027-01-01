@@ -8,10 +8,6 @@ Abgeschlossene Phasen (0–5, Langzeit-Slice) und die erledigten Punkte von Phas
 
 Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff-und-veröffentlichung-erledigte-punkte).
 
-- [ ] **Umstellung auf Releases mit 1.0:** Schritte in [ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md#umstellung-mit-10) *(Ablauf vom Auftraggeber 2026-12-26)*; die GitHub Action ist vorbereitet und veröffentlicht unter 1.0.0 nichts
-- Veröffentlichung: Das Spiel heißt „Drachengestüt“ (Auftraggeber 2026-12-24) und wird mit 1.0 über GitHub Pages veröffentlicht (Auftraggeber 2027-01-01)
-  - Stand 2026-11-15: Vorladen in zwei Stufen mit Ladebildschirm für die statische Auslieferung ([ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md)); Nachtrag: Teile nach Bedarf und als verlustfreies WebP, Stufe 1 lädt nur die Teile des Stands (Start auf langsamer Leitung etwa halb so lang)
-
 ## Nach 1.0
 
 - **Zuchtschau im Herbst** mit eigenem Ideal je anerkanntem Farbschlag, dazu Kundenbriefe, die nach den eigenen Farbschlägen fragen (Auftraggeber 2026-12-26; G1 und G2 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md)); ein jährliches Motto später

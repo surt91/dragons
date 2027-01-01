@@ -10,12 +10,11 @@ Nichts.
 
 ## Hier weitermachen
 
-1. **Release 1.0.0:** Schritte in [ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md#umstellung-mit-10).
+1. 1.0.0 ist seit 2027-01-01 [veröffentlicht](https://surt91.github.io/dragons/). Als Nächstes: [Roadmap, Nach 1.0](roadmap.md#nach-10); was zuerst kommt, entscheidet der Auftraggeber.
 
 ## Liegt beim Auftraggeber
 
-- **GitHub:** Standardzweig `develop`, `main` schützen, Pull-Request `develop` → `main` zusammenführen (Repo ist öffentlich, Pages eingestellt) ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md#umstellung-mit-10)).
-- **Nach der Veröffentlichung am iPhone von Hand:** Wegwischen, Flugmodus vom Startbildschirm, Zielschießen mit echten Daumen ([Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone)). Ein Tablet gibt es zum Testen nicht ([Tablet](beobachtungen/oberflaeche-und-texte.md#tablet)).
+- **Am iPhone von Hand, an der veröffentlichten Seite:** Wegwischen, Flugmodus vom Startbildschirm, Zielschießen mit echten Daumen ([Smartphone](beobachtungen/oberflaeche-und-texte.md#smartphone)). Ein Tablet gibt es zum Testen nicht ([Tablet](beobachtungen/oberflaeche-und-texte.md#tablet)).
 
 Offene Balancefragen (Spieltest-Feinabstimmung, Spätspiel-Gold): [Balancing](balancing.md), [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md), [Wettbewerbe](beobachtungen/wettbewerbe.md).
 

@@ -197,6 +197,8 @@ export const SZENEN_FIGUR_GRUND: SzenenFigur = { groesse: 1, rand: 6 };
 export const SZENENBILD_FIGUR: Readonly<Record<string, Partial<SzenenFigur>>> = {
   // Lattenzaun und Hund stehen nah am Betrachter: Drache überragt den Zaun, steht links und lässt Raum zum Hund
   'post-forsthaus': { groesse: 1.25, rand: -4 },
+  // Der Stamm liegt nah und reicht über die ganze Breite: Der Drache steht davor und überragt ihn (Auftraggeber 2027-01-01)
+  'wald-baumstamm': { groesse: 1.5, rand: -2 },
 };
 
 /** Endung der Winterfassung eines Szenenbilds: gleicher Bildaufbau im Schnee, daher gleiche Lage des Drachen. */

@@ -255,9 +255,9 @@
           <th scope="col" class="leer"><span class="unsichtbar">Merkmal</span></th>
           {#each spalten as x, i (x.id)}
             {@const ergebnis = entschieden(x.info, x.da)}
-            <th scope="col" class:gewaehlt={x.id === eiId && mehrere} data-ei-spalte={x.id}>
+            <th scope="col" class:gewaehlt={x.id === eiId && mehrere} aria-current={x.id === eiId && mehrere ? 'true' : undefined} data-ei-spalte={x.id}>
               <span class="ei-bild" class:weg={!x.da}><EiBild ei={x.info.aussehen} hoehe={BILD} alt="Ei {i + 1}: {schaleText(x.info.aussehen)}" /></span>
-              <span class="ei-name">Ei {i + 1}{x.id === eiId && mehrere ? ' · angeklickt' : ''}</span>
+              <span class="ei-name">Ei {i + 1}</span>
               <span class="ei-entscheidung">
                 {#if ergebnis !== null}
                   <span class="ei-ergebnis" tabindex="-1" data-ei-entschieden={x.id}><Piktogramm name={x.da ? 'ei' : 'person'} /> {ergebnis}</span>

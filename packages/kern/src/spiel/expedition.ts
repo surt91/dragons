@@ -548,7 +548,7 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
   const nachwort = antwort ? antwort.rueckkehr[guete !== null ? 'gelungen' : 'misslungen'] : '';
   s = schreibeBrief(s, {
     art: 'rueckkehr', absender, betreff: `Zurück: ${def.name}`, text: brief(nachwort ? `${text}\n\n${nachwort}` : text, d, absender), drachenId: d.id, folgen,
-    aufnahmen: aufnahmen(guete !== null ? sprichExpedition(texte.erfolg, zugabe ?? '') : sprichExpedition(texte.misserfolg)),
+    aufnahmen: aufnahmen(guete !== null ? sprichExpedition(texte.erfolg, zugabe, nachwort) : sprichExpedition(texte.misserfolg, nachwort)),
   });
   const zeile = fuelleText(guete !== null ? EXPEDITION_TEXTE.gelungenZeile : EXPEDITION_TEXTE.misslungenZeile, d, { expedition: def.name });
   const ereignisse: Ereignis[] = [{ art: 'expedition', text: zeile, drachenId: d.id }];

@@ -28,4 +28,4 @@ Nach dem Aufbruch entschied der Spieler nichts mehr, und der Brief zur Halbzeit 
 
 - Gemessen an 450 Wildfang-Reisen: Ein Wagnis glänzt öfter, bringt im Mittel aber nicht mehr seltene Merkmale als der Plan, ist also keine Pflicht. Nur wer weit über der höchsten Chance liegt, wagt ohne Nachteil; solche Reisen kamen in der Messung nicht vor. „Zeit“ bringt je Reise mehr und kostet dafür eine Woche.
 - Wer reist, hat je Reise einen Halt mehr. Ohne Antwort spielt sich eine Partie sonst gleich (Langzeit-Probe, `--reise-antwort` für den Vergleich).
-- Die Fragen und die Sätze zur Antwort im Rückkehrbrief haben noch keine Aufnahme ([Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md)).
+- Vorgelesen wird die Frage nach dem Brief (`Reisefrage.aufnahmen`), der Satz zur Antwort im Rückkehrbrief vor dem Gruß.

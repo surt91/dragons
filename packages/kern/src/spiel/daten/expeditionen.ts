@@ -198,7 +198,7 @@ export const EXPEDITIONEN = {
     unterwegs: 'Hinter dem Bergsee führt ein Gang tief in den Fels. Die Laterne macht die Wände funkeln. {name} geht voran und brummt leise, wenn es eng wird.',
     frage: {
       text: 'Hier teilt sich der Gang. Links ist es breit, rechts zieht es kalt aus der Tiefe. Was meinst du?',
-      antworten: { zeit: 'Bleibt im breiten Gang', wagnis: 'Folgt dem Luftzug' },
+      antworten: { zeit: 'Geht links weiter', wagnis: 'Folgt dem Luftzug' },
     },
     erfolg: {
       text: 'Im letzten Gewölbe lag ein Bergkristall, rund und klar wie eine Linse. {name} hat ihn aus dem Wasser gefischt. Ein Hirte am See erzählte von wilden Wyvern auf den Nebelinseln.',
@@ -216,7 +216,7 @@ export const EXPEDITIONEN = {
     unterwegs: 'Mit dem Fernrohr sehen wir den Weg über den Gletscher. {name} fliegt ruhig durch die kalte Luft, und ich sitze warm zwischen den Flügeln.',
     frage: {
       text: 'Wir können auf ruhigen Wind warten oder gleich über den Grat fliegen. Wie eilig hast du es?',
-      antworten: { zeit: 'Wartet auf ruhigen Wind', wagnis: 'Fliegt über den Grat' },
+      antworten: { zeit: 'Wartet auf Windstille', wagnis: 'Fliegt gleich los' },
     },
     erfolg: {
       text: 'Ganz oben, wo das Eis blau wird, wuchs eine Blüte aus Eis. {name} hat sie vorsichtig gelöst. Sie schmilzt nicht.',
@@ -261,7 +261,7 @@ export const EXPEDITIONEN = {
     unterwegs: 'Abends glimmt es hier zwischen den Zweigen, und niemand bleibt lange sitzen. {name} liegt ganz still im Farn. Ein Funkendrache hat uns heute zum ersten Mal aus der Nähe angesehen.',
     frage: {
       text: 'Ein Tier hält sich abseits, das schönste von allen. Bleiben wir bei der Gruppe, oder versuchen wir es dort?',
-      antworten: { zeit: 'Bleibt bei der Gruppe', wagnis: 'Versucht es abseits' },
+      antworten: { zeit: 'Bleibt bei ihnen', wagnis: 'Versucht es abseits' },
     },
     erfolg: {
       text: 'Er kam in der Dämmerung und fraß neben {name|deinem Drachen} aus derselben Schale. Am Morgen lief er uns nach, immer drei Bäume hinter uns. Noch traut er keiner Hand.',
@@ -308,8 +308,8 @@ export const EXPEDITIONEN = {
     probe: { werte: ['geschwindigkeit', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 52 },
     unterwegs: 'Wir sind weiter draußen als beim ersten Mal. Die Herde fliegt jeden Morgen eine Runde um die Insel, und {name} fliegt inzwischen mit. Ich zähle vom Ufer aus.',
     frage: {
-      text: 'Auf der Nachbarinsel kreist eine zweite Herde. Bleiben wir hier, oder setzen wir über?',
-      antworten: { zeit: 'Bleibt bei dieser Herde', wagnis: 'Setzt über' },
+      text: 'Auf der Nachbarinsel kreist eine zweite Herde. Bleiben wir hier, oder fliegen wir hinüber?',
+      antworten: { zeit: 'Bleibt hier', wagnis: 'Fliegt hinüber' },
     },
     erfolg: {
       text: 'Heute drehte die Herde ab, und ein Junges blieb neben {name|deinem Drachen}. Es flog mit uns über das offene Wasser, ohne einmal zu landen. An Land hält es noch Abstand.',
@@ -331,7 +331,7 @@ export const EXPEDITIONEN = {
     probe: { werte: ['staerke', 'ausdauer'], wesen: ['gelassen', 'vorsichtig'], schwierigkeit: 50 },
     unterwegs: 'Nachts bebt der Boden, dann ziehen sie unter uns vorbei. {name} legt das Ohr auf die Steine und weiß vor mir, wo der nächste auftaucht. Meine Stiefel werden nie wieder trocken.',
     frage: {
-      text: 'Die großen Gänge liegen mitten im Moor, am Rand graben nur die kleinen. Wie weit sollen wir hinein?',
+      text: 'Mitten im Moor graben die großen Lindwürmer, am Rand nur die kleinen. Wie weit sollen wir hinein?',
       antworten: { zeit: 'Bleibt am Rand', wagnis: 'Geht mitten hinein' },
     },
     erfolg: {
@@ -357,7 +357,7 @@ export const EXPEDITIONEN = {
     unterwegs: 'Durch das Fernrohr sah ich sie zuerst nur als Streifen im Morgenlicht. {name} hält sich in ihrem Wind, ohne sie zu drängen. Hier oben reden wir beide leise.',
     frage: {
       text: 'Über uns liegt noch eine Terrasse. Ich weiß nicht, wer dort wohnt. Wollen wir nachsehen?',
-      antworten: { zeit: 'Bleibt auf dieser Terrasse', wagnis: 'Seht oben nach' },
+      antworten: { zeit: 'Bleibt hier', wagnis: 'Seht oben nach' },
     },
     erfolg: {
       text: 'Ein junger Himmelsdrache hat sich in den Windschatten von {name|deinem Drachen} gelegt und ist dort geblieben, bis hinunter ins Tal. Der Boden ist ihm noch nicht geheuer.',

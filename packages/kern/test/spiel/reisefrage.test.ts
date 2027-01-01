@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EXPEDITION, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, REISE_ANTWORTEN, REISE_ANTWORT_IDS, type ExpeditionDef, type ExpeditionId,
-  type ReiseAntwort, type Spielstand, beantworteReisefrage, brecheAuf, deserialisiere, haltInfo, halbzeitWoche, istUnterwegs, naechsteWoche,
+  type ReiseAntwort, type Spielstand, alleSprechtexte, beantworteReisefrage, brecheAuf, deserialisiere, haltInfo, halbzeitWoche, istUnterwegs, naechsteWoche,
   offeneReisefragen, pinnwand, pruefeReiseantwort, reisefrage, rueckkehrWoche, serialisiere, unterwegs, weiter,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -114,6 +114,19 @@ describe('Merles Frage von unterwegs', () => {
     const zettel = (x: Spielstand) => pinnwand(x).eintraege.find((e) => e.art === 'unterwegs')!;
     expect(zettel(s).ziel).toEqual({ art: 'brief', briefId });
     expect(zettel(beantworteReisefrage(s, briefId, 'zeit')).ziel).toMatchObject({ art: 'steckbrief' });
+  });
+
+  it('Frage und Satz zur Antwort stehen auf der Aufnahmeliste und werden vorgelesen', () => {
+    const liste = new Map(alleSprechtexte().map((e) => [e.id, e.text]));
+    for (const antwort of REISE_ANTWORT_IDS) {
+      const { s, a, briefId } = zurHalbzeit();
+      const f = reisefrage(s, briefId)!;
+      expect(f.aufnahmen.map((id) => liste.get(id))).toEqual([f.frage]);
+      const { post } = bisZurueck(beantworteReisefrage(s, briefId, antwort), a);
+      const gesagt = post.find((x) => x.art === 'rueckkehr')!.aufnahmen!.map((id) => liste.get(id));
+      expect(gesagt).not.toContain(undefined);
+      expect(Object.values(REISE_ANTWORTEN[antwort].rueckkehr)).toContain(gesagt.at(-2));
+    }
   });
 
   it('übersteht Speichern und Laden, mit und ohne Antwort', () => {

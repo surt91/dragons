@@ -9,7 +9,7 @@ import { AUFTRAGGEBER, type AuftraggeberDef, AUFTRAG_TEXTE, DECK_ANFRAGER, type 
 import type { AusflugErgebnisDef } from './daten/ausfluege.ts';
 import { BESUCH_GAESTE, BESUCH_GAESTE_IDS, type BesuchsGast, type BesuchsGastDef, DORFKINDER } from './daten/besuch.ts';
 import { BINDUNGSMOMENTE } from './daten/bindungsmomente.ts';
-import { EXPEDITION, EXPEDITIONEN, type ExpeditionDef } from './daten/expeditionen.ts';
+import { EXPEDITION, EXPEDITIONEN, type ExpeditionDef, REISE_ANTWORTEN } from './daten/expeditionen.ts';
 import { KRAEMER_WAREN } from './daten/kraemer.ts';
 import { AMTLICHER_GRUSS, EINLADUNG, JOST_BRIEF } from './daten/post.ts';
 import { type BriefFassungen, RIVALEN_BRIEFE, RIVALEN_VORSTELLUNG, ZUECHTER, type ZuechterDef } from './daten/rivalen.ts';
@@ -79,10 +79,12 @@ export const sprichAuftrag = (k: AuftraggeberDef): Sprechtext[] => [
 ];
 export const sprichDeckanfrage = (a: DeckAnfragerDef): Sprechtext[] => [...sagt(a.stimme, AUFTRAG_TEXTE.deckText), gruss(a.stimme, a.gruss, a.name)];
 
-/** Brief der Kundschafterin; `zugabe` ist der Zusatz einer glänzenden Rückkehr. */
-export const sprichExpedition = (text: string, zugabe = ''): Sprechtext[] => [
-  ...sagt('merle', text, ...(zugabe ? [zugabe] : [])), gruss('merle', EXPEDITION.gruss, EXPEDITION.absender),
+/** Brief der Kundschafterin: der Zusatz einer glänzenden Rückkehr und der Satz zur Antwort auf ihre Frage, wo es sie gibt. */
+export const sprichExpedition = (text: string, ...zusaetze: readonly string[]): Sprechtext[] => [
+  ...sagt('merle', text, ...zusaetze.filter((z) => z !== '')), gruss('merle', EXPEDITION.gruss, EXPEDITION.absender),
 ];
+/** Merles Frage unter dem Brief von unterwegs (ADR 0071). */
+export const sprichReisefrage = (frage: string): Sprechtext[] => sagt('merle', frage);
 export const sprichRivalenbrief = (z: ZuechterDef, text: string): Sprechtext[] => [...sagt(z.sprecher, text), gruss(z.sprecher, z.gruss, z.unterschrift)];
 export function sprichBesuchsbrief(gast: BesuchsGast, text: string): Sprechtext[] {
   const z = gast === 'dorfkinder' ? { sprecher: 'lene' as const, gruss: DORFKINDER.gruss, unterschrift: DORFKINDER.unterschrift } : ZUECHTER[gast]!;
@@ -141,6 +143,7 @@ export function alleSprechtexte(): readonly SprechtextEintrag[] {
   for (const [id, e] of Object.entries(EXPEDITIONEN) as [string, ExpeditionDef][]) {
     dazu(`expedition/${id}-beschreibung`, sprichSzene(e.beschreibung));
     dazu(`expedition/${id}-unterwegs`, sprichExpedition(e.unterwegs));
+    dazu(`expedition/${id}-frage`, sprichReisefrage(e.frage.text));
     dazu(`expedition/${id}-erfolg`, sprichExpedition(e.erfolg.text, e.glanz.text));
     dazu(`expedition/${id}-misserfolg`, sprichExpedition(e.misserfolg));
     for (const [zeit, f] of Object.entries(e.jeJahreszeit ?? {})) {
@@ -151,6 +154,7 @@ export function alleSprechtexte(): readonly SprechtextEintrag[] {
       }
     }
   }
+  for (const [id, a] of Object.entries(REISE_ANTWORTEN)) for (const [ausgang, satz] of Object.entries(a.rueckkehr)) dazu(`expedition/antwort-${id}-${ausgang}`, sprichExpedition(satz));
   for (const h of HALTER) for (const anlass of Object.keys(B.halter) as (keyof typeof B.halter)[]) dazu(`halter/${h.id}-${anlass}`, sprichHalterbrief(h, anlass));
   for (const anlass of Object.keys(B.verband) as (keyof typeof B.verband)[]) dazu(`verband/${anlass}`, sprichVerband(anlass));
   for (const weg of ['klassisch', 'werkstatt', 'markt', 'szenario'] as const) for (const nest of ['ei', 'paar', 'leer'] as const) dazu(`willkommen/${weg}`, sprichWillkommen(weg, nest));

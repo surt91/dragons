@@ -199,7 +199,7 @@
 {/snippet}
 
 {#if brief}
-  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag gesiegelt' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} portraet={absenderPortraet ? briefPortraet : undefined} aufnahmen={brief.aufnahmen} onschliessen={schliessen}>
+  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag gesiegelt' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} portraet={absenderPortraet ? briefPortraet : undefined} aufnahmen={[...(brief.aufnahmen ?? []), ...(frage?.aufnahmen ?? [])]} onschliessen={schliessen}>
     {#snippet briefkopf()}
       {#if amtlich}
         <Siegel groesse="3.2rem" baender={false} />

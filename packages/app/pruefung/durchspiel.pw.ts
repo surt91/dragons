@@ -2445,7 +2445,7 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
     const zurueckZeile = () => s.auswerten<string>(`[...document.querySelectorAll('[data-fensterschicht] .folgen li')].map((x) => x.textContent).join(' ')`);
     const geplant = await zurueckZeile();
     pruefe((await s.zaehle('[data-fensterschicht] [data-reisefrage="offen"] button.knopf')) === 2, 'zwei Antworten');
-    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-reisefrage] button:has-text("Bleibt im breiten Gang")'), 'Antwort „Zeit“');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-reisefrage] button:has-text("Geht links weiter")'), 'Antwort „Zeit“');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-reisefrage="zeit"]')`), 'Antwort steht im Brief');
     pruefe((await zurueckZeile()) !== geplant, `andere Woche der Rückkehr (vorher „${geplant}“)`);
     await s.foto('w5b-antwort-an-merle');

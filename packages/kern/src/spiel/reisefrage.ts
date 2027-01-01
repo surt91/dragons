@@ -8,6 +8,8 @@
 import { EXPEDITIONEN, EXPEDITION_TEXTE, type ExpeditionDef, type ExpeditionId, REISE_ANTWORTEN, REISE_ANTWORT_IDS } from './daten/expeditionen.ts';
 import { fuelleText } from './grundlagen.ts';
 import { type Brief, type LaufendeExpedition, type ReiseAntwort, Spielfehler, type Spielstand } from './typen.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichReisefrage } from './sprechtexte.ts';
 import { expeditionDes, expeditionenVon, halbzeitWoche, rueckkehrWoche, zurueckText } from './unterwegs.ts';
 
 export interface Reisefrage {
@@ -16,6 +18,8 @@ export interface Reisefrage {
   /** Anlass für „Weiter“: „Merle fragt, wie es mit Funkel weitergehen soll.“ */
   readonly anlass: string;
   readonly frage: string;
+  /** Aufnahme der Frage, zu hören nach dem Brief. */
+  readonly aufnahmen: readonly string[];
   /** Die Knöpfe: Worte der Reise und die Folge. */
   readonly antworten: readonly { readonly id: ReiseAntwort; readonly text: string; readonly folge: string }[];
   /** Was der Spieler geantwortet hat, oder `null`. */
@@ -33,7 +37,8 @@ function frageZu(stand: Spielstand, brief: Brief): { u: LaufendeExpedition; frag
     u,
     frage: {
       briefId: brief.id, drachenId: u.drachenId, anlass: fuelleText(EXPEDITION_TEXTE.frage, stand.drachen[u.drachenId] ?? null),
-      frage: frage.text, antworten: REISE_ANTWORT_IDS.map((id) => ({ id, text: frage.antworten[id], folge: REISE_ANTWORTEN[id].folge })),
+      frage: frage.text, aufnahmen: aufnahmen(sprichReisefrage(frage.text)),
+      antworten: REISE_ANTWORT_IDS.map((id) => ({ id, text: frage.antworten[id], folge: REISE_ANTWORTEN[id].folge })),
       gewaehlt: u.antwort ?? null, zurueck: rueckkehrWoche(u),
     },
   };

@@ -16,7 +16,9 @@ Passt Stable Audio für einen Klang nicht, in dieser Reihenfolge: anderer Prompt
 
 ## Musik
 
-Entschieden (Auftraggeber 2027-01-01): zuerst mit Lyria im Gemini-Abo testen. Der Auftraggeber erzeugt und wählt aus. Vor einer Veröffentlichung die Nutzungsrechte klären; die Stücke tragen ein unhörbares Wasserzeichen (SynthID).
+Entschieden (Auftraggeber 2027-01-01): zuerst mit Lyria im Gemini-Abo testen. Der Auftraggeber erzeugt und wählt aus. Zuordnung, Lautstärke und Pausen abgenommen (Auftraggeber 2027-01-01).
+
+**Nutzungsrechte** (nachgelesen 2027-01-01, keine Rechtsberatung): Google beansprucht kein Eigentum an erzeugten Inhalten ([Nutzungsbedingungen](https://policies.google.com/terms?hl=de)), sagt eine kommerzielle Nutzung aber nicht ausdrücklich zu und verbietet, KI-Inhalte als Menschenwerk auszugeben. Vor einer Veröffentlichung: Bedingungen erneut lesen, die Musik im Spiel als „mit KI erzeugt (Google Lyria)“ nennen, die Stücke auf Ähnlichkeit mit bekannten Werken prüfen. Die Stücke tragen ein unhörbares Wasserzeichen (SynthID).
 
 Gemeinsam für alle Stücke: nur Instrumente, kein Gesang; ruhig genug, um stundenlang darunter zu lesen; Anfang und Ende leise, damit die Schleife nicht auffällt. Erst Nummer 1 erzeugen. Trifft sie den Ton, die übrigen im selben Gespräch mit „same instruments and recording style as the first piece“.
 

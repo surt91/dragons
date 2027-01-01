@@ -1,5 +1,6 @@
 .env
-node_modules/
+# Ohne Schrägstrich am Ende, damit auch Symlinks gemeint sind (Worktrees)
+node_modules
 __pycache__/
 *.blend1
 prototypen/spikes/bemalte-teile/teile/

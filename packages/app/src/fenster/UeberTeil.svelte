@@ -1,6 +1,6 @@
 <!-- Menü, Reiter „Über das Spiel“: womit es entstanden ist und die Lizenzen von Schriften und Technik (lib/mitwirkung.ts). -->
 <script lang="ts">
-  import { BEITRAEGE, LIZENZEN, type Lizenz } from '../lib/mitwirkung.ts';
+  import { BEITRAEGE, LIZENZEN, QUELLTEXT, type Lizenz } from '../lib/mitwirkung.ts';
   import { aufzaehlung } from '../lib/texte.ts';
 </script>
 
@@ -21,6 +21,11 @@
     <dt>{b.bereich}</dt>
     <dd>{b.womit}{#if b.dazu}<br /><span class="klein leise">{b.dazu}</span>{/if}</dd>
   {/each}
+  <dt>Quelltext</dt>
+  <dd>
+    <a href={QUELLTEXT.adresse} target="_blank" rel="noopener">{QUELLTEXT.adresse.replace('https://', '')}</a>, {QUELLTEXT.lizenz}
+    <br /><span class="klein leise">{QUELLTEXT.ausnahme}</span>
+  </dd>
   {@render lizenz('Schriften', LIZENZEN.schriften)}
   {@render lizenz('Technik', LIZENZEN.technik)}
 </dl>

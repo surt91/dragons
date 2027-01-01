@@ -4,7 +4,7 @@
 - Datum: 2026-12-06
 - Geändert durch: [ADR 0044](0044-bodenrennen-ohne-tore.md) – was dort entschieden ist, gilt vor diesem ADR
 - Ergänzt: [ADR 0017](0017-lindwurm-als-vierte-art.md) (Bodenrennen), [ADR 0021](0021-anschauliche-wertung.md) (direkte Rennzeit-Wertung), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (`rennpokal`), [ADR 0041](0041-meisterschaften-ueber-das-jahr.md) (Rennmeisterschaft in Woche 11)
-- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10/c-umbauten.md), Task C8
+- Grundlage: Taskliste Notizen 10, Task C8
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Beobachtungen](../beobachtungen/wettbewerbe.md)
 
 ## Kontext

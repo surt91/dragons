@@ -201,7 +201,7 @@ export function abschiedBeiHaltern(stand: Spielstand): { stand: Spielstand; erei
       art: 'abschied', absender: halter?.name ?? 'Ein Halter', betreff: `Abschied von ${d.rufname}`, drachenId: d.id, halterId: halter?.id,
       text: `${d.name} ist mit ${jahre} Jahren zur Drachenruh geflogen. Es waren gute Jahre${halter ? ` in ${halter.ort}` : ''}. `
         + `Danke, dass ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} bei uns sein durfte.\n\n`
-        + (halter ? briefschluss(`In Dankbarkeit grüßt aus ${halter.ort}`, halter.name) : 'In Dankbarkeit'),
+        + (halter ? briefschluss(halter.gruss, halter.name) : 'Mit herzlichen Grüßen'),
       folgen: ['Ein Platz im Zuchtbuch ist frei'],
       ...(halter ? { aufnahmen: aufnahmen(sprichHalterbrief(halter, 'abschied')) } : {}),
     });

@@ -3,7 +3,7 @@
 - Status: angenommen (Entscheidung des Auftraggebers am 2026-12-04); Namen und Schwellen der Stufen sowie der Höchstwert sind abzunehmen
 - Datum: 2026-12-04
 - Ändert: `systeme/drachenleben.md` (Laufbahn und Erfahrung)
-- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10/b-texte.md), Task B6
+- Grundlage: Taskliste Notizen 10, Task B6
 
 ## Kontext
 

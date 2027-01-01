@@ -28,6 +28,7 @@ Hat ein Brief eine Folge für das Spiel, steht sie als eigene kurze Zeile unter 
 - Ein Wort je Sache (siehe [feste Begriffe](#feste-begriffe)). Ein Begriff des Spiels steht nie ohne Info-Zeichen in seiner Nähe.
 - Keine Klammern, keine Schachtelsätze, keine Aufzählung im Fließtext.
 - **Leicht verständlich, auch für jüngere Spieler:** einfache, klare Alltagswörter statt veralteter Fremdwörter oder Behördendeutsch, besonders bei bodenständigen Figuren. Gedankenstriche (`–`) und komplexerer Satzbau bleiben wenigen ausgewählten Figuren vorbehalten (etwa Gräfin Adelheid, Dr. Ottilie, Odila, Verband und Hofmarschallamt); alle anderen sprechen in kurzen, klaren Sätzen mit Punkt und Komma.
+- **Altmodisch nur mit Absicht** (Auftraggeber, 2027-01-01): „bevor“ statt „ehe“, „liegt“ statt „ruht“, „brauchst du“ statt „braucht es“. Feierlich klingen dürfen nur Verband, Hofmarschallamt, Urkunden, Gräfin Adelheid, Gräfin Hildegard, Odila und Dr. Ottilie. „Odem“, „Blessur“, „Esse“ und „Handgeld“ sind Begriffe des Spiels und bleiben.
 - Zahlen nur, wenn der Spieler damit entscheidet.
 - Ein gesperrter Knopf nennt in einem Satz, was fehlt: „Kein freies Nest.“ Der Satz erscheint als Zettel, sobald man über den Knopf fährt, damit gesperrte Knöpfe in der Reihe stehen bleiben (Auftraggeber, 2026-12-11).
 - Die Statuszeile bleibt kurz: Sie sagt, was ein Klick tut.
@@ -117,7 +118,7 @@ Ein Wort je Sache. Die Spalte „Erklärung“ ist zugleich der Ausgangstext fü
 | Ruf | Dein Ansehen als Züchter. Jede Liga macht nur bis zu einer Grenze bekannt: Dorf bis 25, Regional bis 60. |
 | Standard | Das Ideal einer Art. Je näher dein Drache ihm kommt, desto besser steht er in der Schau. |
 | Standardtreue | Wie gut dein Drache zum Standard passt, in Prozent. |
-| Zuchtziel | Ein Merkmal des Standards, das sich erzüchten lässt. |
+| Zuchtziel | Ein Merkmal des Standards, das du durch Zucht erreichen kannst. |
 | Grundton | Die Grundfarbe eines Drachen. Mischerbige Tiere liegen zwischen den Farben ihrer Eltern. |
 | Träger | Ein Drache, der eine Anlage verdeckt weitergibt, ohne sie selbst zu zeigen. |
 | Halter | Leute aus dem Dorf und der Gegend, die ein Ei oder einen Drachen aus deiner Zucht aufnehmen. Sie schreiben dir, wie es dem Tier geht. |

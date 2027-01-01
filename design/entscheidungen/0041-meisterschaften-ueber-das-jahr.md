@@ -2,8 +2,8 @@
 
 - Status: angenommen (Entscheidung des Auftraggebers am 2026-12-03); Namen und Texte vorläufig, abzunehmen
 - Datum: 2026-12-05
-- Ändert: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (eine Meisterschaft aller Disziplinen in Woche 11), [ADR 0034](0034-kampfturnier.md) (Kampfturnier in Woche 11, Setzliste aus der Halbjahrestabelle), den Termin des echten Rennens aus Task C8 der [Taskliste Notizen 10](../taskliste-notes-10/c-umbauten.md)
-- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10/c-umbauten.md), Task C9
+- Ändert: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (eine Meisterschaft aller Disziplinen in Woche 11), [ADR 0034](0034-kampfturnier.md) (Kampfturnier in Woche 11, Setzliste aus der Halbjahrestabelle), den Termin des echten Rennens aus Task C8 der Taskliste Notizen 10
+- Grundlage: Taskliste Notizen 10, Task C9
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#festtage-und-meisterschaft), [Beobachtungen](../beobachtungen/wettbewerbe.md)
 
 ## Kontext

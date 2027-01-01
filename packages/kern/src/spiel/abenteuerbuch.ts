@@ -148,7 +148,7 @@ export interface ExpeditionEintrag extends EintragBasis {
   readonly ausWerkbank: readonly string[];
   /** Fertige Anmerkung zu fehlender Ausrüstung („Mir fehlt noch: …“), sonst `null`. */
   readonly fehltText: string | null;
-  /** Fertige Anmerkung zur Werkbank („An der Werkbank ließe sich anfertigen: …“), sonst `null`. */
+  /** Fertige Anmerkung zur Werkbank („An der Werkbank kann ich das fertigen: …“), sonst `null`. */
   readonly werkbankText: string | null;
   /** Name des Drachen, der gerade dorthin unterwegs ist, sonst `null`. */
   readonly unterwegs: string | null;
@@ -235,8 +235,8 @@ export function geoeffneterWeg(def: AusflugSzeneDef, e: ErlebteSzene): WahlOeffn
 const BESCHAEFTIGUNG_WORTE = {
   spielen: { wer: 'ein verspielter Drache', weil: 'gern spielt' },
   fliegen: { wer: 'ein flugbegeisterter Drache', weil: 'gern fliegt' },
-  schwimmen: { wer: 'ein wasseraffiner Drache', weil: 'gern schwimmt' },
-  graben: { wer: 'ein grabefreudiger Drache', weil: 'gern gräbt' },
+  schwimmen: { wer: 'ein Drache mit Freude am Wasser', weil: 'gern schwimmt' },
+  graben: { wer: 'ein Drache mit Freude am Graben', weil: 'gern gräbt' },
   sonnenbaden: { wer: 'ein sonnenhungriger Drache', weil: 'gern in der Sonne liegt' },
 } as const;
 

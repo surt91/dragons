@@ -2,6 +2,7 @@
   "name": "@drachen/darstellung",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Darstellung: prozedurale Geometrie und WebGL-Renderer für bemalte Teile",
   "sideEffects": [

@@ -164,7 +164,7 @@
       <article class="weg">
         <h4><Piktogramm name="waage" /> Beim Händler verkaufen<Info von="verkaufen" /></h4>
         <ul class="klein">
-          <li>zieht weiter in die Fremde</li>
+          <li>zieht zu neuen Besitzern</li>
           <li>du hörst nichts mehr von {kurzname(d)}</li>
           <li>Erlös <strong>{formatGold(tier.verkaufspreis)}</strong></li>
           {#if verkaufsRuf(s, d.id) !== 0}<li data-verkauf-ruf><strong>{rufText(verkaufsRuf(s, d.id))}</strong></li>{/if}

@@ -299,7 +299,7 @@ export const ABENTEUER_TEXTE = {
   spurenFuehren: 'Ich vermute, die Spur führt an mehrere Orte zugleich: {orte}.',
   dafuerFehlt: 'Dafür fehlt mir noch: {liste}.',
   mirFehlt: 'Mir fehlt noch: {liste}.',
-  werkbankLiesse: 'An der Werkbank ließe sich anfertigen: {liste}',
+  werkbankLiesse: 'An der Werkbank kann ich das fertigen: {liste}',
   schluesselPasst: 'Ich glaube, hier lässt sich ein Stück von der Werkbank einsetzen: {gegenstand}.',
   zielUnbekannt: 'Dieses Ausflugsziel gibt es nicht.',
   amHofNurSpur: 'Am eigenen Gestüt geht man nur offenen Spuren nach.',

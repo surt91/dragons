@@ -95,7 +95,7 @@
         <p>Honorar und Vorräte: <strong>{formatGold(x.kosten)}</strong></p>
         <h3>Begleitung<Info von="kundschafterin" /></h3>
         <p data-kundschafterin>{planung.begleitung} begleitet die Reise gegen das Expeditions-Honorar.</p>
-        {#if planung.wildfang}<p class="klein" data-wildfang>Bringt einen Wildfang mit; dafür braucht es eine freie Box.</p>{/if}
+        {#if planung.wildfang}<p class="klein" data-wildfang>Bringt einen Wildfang mit; dafür brauchst du eine freie Box.</p>{/if}
       </section>
       <section>
         <h3>Wer geht?</h3>

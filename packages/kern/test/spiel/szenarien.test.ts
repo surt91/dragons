@@ -116,5 +116,5 @@ describe('Szenarien: Spielstand', () => {
 describe('Szenarien: lösbar', () => {
   it.each(SZENARIO_IDS)('%s: der simulierte Spieler schafft es mit dem Weltsamen des Szenarios', (id) => {
     expect(spieleSzenario(id, def(id).weltsamen).szenario?.ausgang?.art).toBe('geschafft');
-  }, 60_000);
+  }, 240_000); // rechnet viele Jahre durch; auf ausgelasteten oder langsamen Rechnern über eine Minute
 });

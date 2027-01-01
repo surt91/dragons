@@ -72,7 +72,7 @@ export const HALTER: readonly HalterDef[] = [
   {
     id: 'kapitaenin-wiebke', stimme: 'wiebke', name: 'Kapitänin Wiebke Strand', ort: 'Salzhafen', vorliebe: 'rennen',
     profil: 'Fuhr früher zur See, ihre Drachen fliegen jeden Morgen die Küste ab.',
-    schlupfSatz: 'Die erste steife Brise von See hat {ihn} gar nicht geschreckt.',
+    schlupfSatz: 'Die erste steife Brise von See hat {ihn} gar nicht erschreckt.',
     erfolgSatz: 'Gegen den Wind, genau wie ich es auf See mag.',
     gruss: 'Immer eine Handbreit Luft unter den Schwingen',
   },

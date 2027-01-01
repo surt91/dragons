@@ -1,6 +1,6 @@
 # 0071 – Merle fragt zur Halbzeit einer Expedition, zwei Antworten mit Folgen
 
-- Status: angenommen (vom Auftraggeber am 2027-01-01 nach dem Konzept zum Bauen freigegeben); Texte und Zahlen sind noch abzunehmen
+- Status: angenommen (vom Auftraggeber am 2027-01-01 nach dem Konzept zum Bauen freigegeben); Texte, Zahlen und Aufnahmen abgenommen am 2027-01-01
 - Datum: 2027-01-01
 - Ergänzt: [ADR 0025](0025-werkbank-und-expeditionen.md) (Brief von unterwegs), [ADR 0051](0051-wiederholbare-wildfang-reisen.md) (Wildfang-Reisen)
 - Betrifft: [Abenteuer](../systeme/abenteuer.md), `reisefrage.ts` und `daten/expeditionen.ts` im Kern, Brieffenster

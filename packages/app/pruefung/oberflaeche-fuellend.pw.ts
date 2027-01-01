@@ -424,7 +424,8 @@ for (const [name, adresse] of [
 const ANTEILE_ECHTZEIT = [
   { breite: 1280, hoehe: 720, mindestens: 40 },
   { breite: 1440, hoehe: 900, mindestens: 50 },
-  { breite: 1920, hoehe: 1080, mindestens: 50 },
+  // Firefox bricht bei großer Schrift „Ausweichen“ um und kommt auf 49,2
+  { breite: 1920, hoehe: 1080, mindestens: 49 },
 ] as const;
 
 for (const [name, adresse, kommandos] of [

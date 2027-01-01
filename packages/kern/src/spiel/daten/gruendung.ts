@@ -156,7 +156,7 @@ export const GRUENDUNG_GRUENDE = {
   wappenGleich: 'Feld und Figur brauchen zwei Farben.',
   artGesperrt: 'Diese Art gibt es erst mit mehr Ruf.',
   allelGesperrt: 'Diese Anlage gibt es bei der Gründung nicht.',
-  geschlecht: 'Es braucht ein Weibchen und ein Männchen.',
+  geschlecht: 'Du brauchst ein Weibchen und ein Männchen.',
   zuTeuer: 'Dafür reichen die Gründungspunkte nicht.',
   auswahlZahl: `Wähle ${GRUENDUNGSMARKT.auswahl[0]} oder ${GRUENDUNGSMARKT.auswahl[1]} Drachen.`,
   angebotFehlt: 'Dieses Angebot gibt es nicht.',

@@ -29,7 +29,7 @@ Verbindliche redaktionelle Steckbriefe aller Figuren im Spiel ([Schema](schema.j
 | [rieke.json](rieke.json) | Drachenhändlerin Rieke | Drachenmarkt | `rieke` | Porträt, Ganzkörper |
 | [kaspar.json](kaspar.json) | Krämer Kaspar | Krämerladen | `kaspar` | Porträt, Ganzkörper |
 | [zahnrad.json](zahnrad.json) | Meister Zahnrad | Feinmechaniker | `zahnrad` | Porträt |
-| [agathe.json](agathe.json) | Vermittlerin Agathe | Gesindebörse | `agathe` | Porträt |
+| [agathe.json](agathe.json) | Vermittlerin Agathe | Stellenbörse | `agathe` | Porträt |
 | [siegelmann.json](siegelmann.json) | Frau Siegelmann | Verbandshaus | `siegelmann` | Porträt |
 | [flora.json](flora.json) | Malerin Flora | Atelier | `malerin` | Porträt |
 

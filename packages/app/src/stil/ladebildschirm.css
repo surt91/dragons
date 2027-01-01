@@ -196,6 +196,13 @@
   box-shadow: var(--fokus-ring);
 }
 
+/* Smartphone quer: Der Streifen ließe den Knöpfen keinen Platz */
+@media (max-height: 500px) {
+  .ladebildschirm.gestoert :is(.ladebildschirm-streifen, .ladebildschirm-text) {
+    display: none;
+  }
+}
+
 /* Wenig Bewegung: kein Flügelschlag, kein Schweben – nur die Lage zeigt den Fortschritt */
 @media (prefers-reduced-motion: reduce) {
   .ladebildschirm-drache,

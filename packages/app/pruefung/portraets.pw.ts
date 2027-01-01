@@ -22,7 +22,7 @@ const ORTE: [string, string][] = [
   ['Person', '?demo=ausgebaut#/stall?fenster=person:stallbursche'],
   ['Person (Schießmeister)', '?demo=zielschiessen#/stall?fenster=person:schiessmeister-konrad'],
   ['Lehrauftrag', '?demo=trainingsplatz#/trainingsplatz?fenster=lehrauftrag:flugjockey-wendel'],
-  ['Gesindebörse', '?demo=ausgebaut#/stadt?fenster=gesinde'],
+  ['Stellenbörse', '?demo=ausgebaut#/stadt?fenster=gesinde'],
   ['Krämer', '?demo=abenteuer#/stadt?fenster=kraemer'],
   ['Gerätehändler', '?demo=zucht#/stadt?fenster=geraetehaendler'],
   ['Drachenhändlerin', '?demo=ausgebaut#/haendlerhof?fenster=haendler'],

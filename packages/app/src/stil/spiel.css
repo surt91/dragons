@@ -1135,6 +1135,10 @@ body.spiel-aktiv {
 .buchseite > .schnitt-verlauf {
   margin-inline: -0.35rem 0.35rem;
 }
+/* Ohne eigenen Platz für die Bildlaufleiste reicht der Text bis an den Rand */
+.buchseite > .schnitt-verlauf.bis-zum-rand {
+  margin-inline-end: 0;
+}
 .mehr-hinweis {
   flex: none;
   align-self: flex-end;

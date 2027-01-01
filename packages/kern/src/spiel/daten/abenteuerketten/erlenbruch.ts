@@ -32,7 +32,7 @@ export const erlenbruch = {
           text: '{name} prüfen lassen',
           oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
           ergebnis: {
-            text: '{name} prüft jeden Schritt mit der Vorderpranke und findet unter dem Moos einen alten Holzsteg. Trockenen Fußes kommt ihr voran.',
+            text: '{name} prüft jeden Schritt mit der Vorderpranke und findet unter dem Moos einen alten Holzsteg. So kommt ihr trocken weiter.',
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
@@ -49,7 +49,7 @@ export const erlenbruch = {
         {
           text: 'Auf das Weinen zugehen',
           ergebnis: {
-            text: 'Auf einem trockenen Hügel sitzt Till, der Enkel der Pilzsammlerin, mit vollem Korb. Sicher geleitet ihr ihn aus dem Moor nach Hause.',
+            text: 'Auf einem trockenen Hügel sitzt Till, der Enkel der Pilzsammlerin, mit vollem Korb. Ihr bringt ihn sicher aus dem Moor nach Hause.',
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },

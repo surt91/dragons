@@ -69,7 +69,7 @@ Entschieden vom Auftraggeber am 2026-11-11 nach der [Konzept-Überarbeitung](../
                                   ┌──────────┼──────────┐
                               Stadt/Markt  Festplätze  Ausflugsziele
                                   │       (je Liga)
-                      Händlerhof, Gesindebörse,
+                      Händlerhof, Stellenbörse,
                        Anschlagbrett, Verbandshaus
 ```
 
@@ -102,7 +102,7 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 | **Halle des Wächters** (hinter dem Tor im Trophäenzimmer) | – | sieben Steinsockel mit den gefundenen Bannstücken, nach dem Finale Grauschwinges Skelett ([ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md)); das Tor erscheint mit dem ersten Bannstück | Sockel → Bannstück; „Zurück“ → Trophäenzimmer |
 | **Ahnengalerie** | Kapelle → Halle | Porträts aller verabschiedeten Drachen, Rahmen nach Titeln | Porträt → Lebensbuch |
 | **Personalhaus** (zurückgestellt, ADR 0022) | Kammer → Gesindehaus | Betten bzw. Plätze je angestellter Person | Person → Vertrag, Gehalt |
-| **Stadt / Markt** | – (wächst mit dem Ruf) | Drachenhändlerin mit ihrem Gehege (auf der Übersicht leer); Futterstand mit Waren der Saison; Feinmechaniker mit Geräten im Schaufenster; Gesindebörse mit wartenden Bewerbern; Anschlagbrett mit Aufträgen und Turnierplakaten; Verbandshaus | Gehege, Händlerin → Händlerhof; Stand → Handel; Bewerber → Gespräch, einstellen; Anschlagbrett (gemalte Aushänge) → Aufträge, Nennungen, Startaussicht; Verbandshaus → Register, Standardtafel, Deckkatalog, Anerkennung (Farbschlag, später Schlag und Rasse) |
+| **Stadt / Markt** | – (wächst mit dem Ruf) | Drachenhändlerin mit ihrem Gehege (auf der Übersicht leer); Futterstand mit Waren der Saison; Feinmechaniker mit Geräten im Schaufenster; Stellenbörse mit wartenden Bewerbern; Anschlagbrett mit Aufträgen und Turnierplakaten; Verbandshaus | Gehege, Händlerin → Händlerhof; Stand → Handel; Bewerber → Gespräch, einstellen; Anschlagbrett (gemalte Aushänge) → Aufträge, Nennungen, Startaussicht; Verbandshaus → Register, Standardtafel, Deckkatalog, Anerkennung (Farbschlag, später Schlag und Rasse) |
 | **Händlerhof** | – | Gehege der Drachenhändlerin als Nahraum: **die angebotenen Drachen groß im Bild**, die Händlerin vor ihrer Scheune | Drache, Händlerin → Handel; Weg → zurück auf den Markt |
 | **Festplatz** (je Liga) | Dorfwiese → Regionalarena → Königliche Arena | Tribünen, Fahnen, Plakate; Rivalen mit ihren Drachen | Meldestelle → Start, Wahl des selbst geführten Drachen; Tribüne → Ergebnisse, Jahreswertung |
 | **Reisekarte** | – | gemalte Landkarte; erreichbare Ziele markiert; Jahreszeit | Ziel → Reise bzw. Ausflug |

@@ -824,7 +824,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Im Sturzflug am Grat entlang',
         oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
-        ergebnis: { text: '{name} zieht den Körper schmal zusammen und saust am Fels vorbei, ehe {er} vor der Wolkendecke scharf hochzieht. Der Wind pfeift dir in den Ohren.', bindung: 2, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.03 },
+        ergebnis: { text: '{name} zieht den Körper schmal zusammen und saust am Fels vorbei, bevor {er} vor der Wolkendecke scharf hochzieht. Der Wind pfeift dir in den Ohren.', bindung: 2, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.03 },
       },
     ],
   }),
@@ -835,7 +835,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     voraussetzungen: [nichtIm('winter')],
     wahl: [
       {
-        text: 'Am Wasser verweilen',
+        text: 'Am Wasser bleiben',
         ergebnis: { text: 'Das Wasser ist eiskalt und klar. {name} schüttelt Tropfen aus den Schuppen, die in der Bergsonne glitzern.', stimmung: 2, bindung: 1.5, aufdecken: 0.3 },
       },
       {
@@ -845,7 +845,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Mit Eisschollen spielen',
         oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
-        ergebnis: { text: '{name} stupst eine Eisplatte quer über das Becken und schnappt nach dem Spritzer. Ein kleiner Fund bleibt aus, doch die Laune steigt gewaltig.', stimmung: 2, bindung: 1.5, erfahrung: { disziplin: 'zielschiessen', wert: 0.5 } },
+        ergebnis: { text: '{name} stupst eine Eisplatte quer über das Becken und schnappt nach dem Spritzer. Gefunden habt ihr nichts, aber ihr habt beide beste Laune.', stimmung: 2, bindung: 1.5, erfahrung: { disziplin: 'zielschiessen', wert: 0.5 } },
       },
     ],
   }),
@@ -959,7 +959,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'An den Klippen entlangfliegen',
-        ergebnis: { text: 'Ihr hebt von der höchsten Säule ab und gleitet dicht an der steilen Wand entlang. Die Meeresluft weckt jeden Muskel.', stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 } },
+        ergebnis: { text: 'Ihr hebt von der höchsten Säule ab und gleitet dicht an der steilen Wand entlang. Die Meeresluft macht euch beide munter.', stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 } },
       },
       {
         text: 'Der Brandung unten trotzen',
@@ -974,7 +974,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     passtZu: { eigenheiten: ['eitel', 'sternengucker'], wesen: ['neugierig'] },
     wahl: [
       {
-        text: 'Im Lichtstrahl verweilen',
+        text: 'Im Licht bleiben',
         ergebnis: { text: 'Die Schuppen von {name|deinem Drachen} leuchten im plötzlichen Licht wie Edelsteine. Selbst als der Nebel wieder dicht wird, hält die gute Stimmung an.', stimmung: 2, erfahrung: { disziplin: 'schau', wert: 1 }, bindung: 1.5 },
       },
       {

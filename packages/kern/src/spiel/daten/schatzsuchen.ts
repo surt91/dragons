@@ -225,7 +225,7 @@ export const SCHATZSUCHEN = {
         passtZu: { wesen: ['ungestuem'] },
         ausklang: {
           id: 'reiter-burghof', titel: 'Im Burghof',
-          gelungen: 'Oben im Burghof breitest du den Plan auf den Steinen aus: Mauern, Türme und ringsum der alte Graben, an einer Stelle ein kleines Kreuz. {name} legt die Schnauze genau daneben. Dort zu graben braucht es einen Spaten.',
+          gelungen: 'Oben im Burghof breitest du den Plan auf den Steinen aus: Mauern, Türme und ringsum der alte Graben, an einer Stelle ein kleines Kreuz. {name} legt die Schnauze genau daneben. Um dort zu graben, braucht ihr einen Spaten.',
           misslungen: 'Ihr setzt euch auf die Stufen im Burghof. Hinter euch rascheln die Ranken vor der Kellertür. {name} schnuppert an einem verkohlten Zweig und schnaubt.',
           wahl: [
             { text: 'Heimkehren', ergebnis: { text: 'Ihr geht durch das alte Tor hinaus und den Hügel hinab. {name} dreht sich noch zweimal nach den Türmen um.', bindung: 0.5 } },
@@ -259,7 +259,7 @@ export const SCHATZSUCHEN = {
           misslungen: 'Du schüttest das Loch wieder zu und setzt dich auf den Wall. Auf dem Plan streichst du die Stelle durch. Der Graben ist lang, aber nicht endlos.',
           wahl: [
             {
-              text: 'Den Heimweg antreten',
+              text: 'Nach Hause gehen',
               ergebnis: { text: '{name} schüttelt sich die Erde aus den Schuppen und geht voran.', bindung: 0.5 },
             },
             {

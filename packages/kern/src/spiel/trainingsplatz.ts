@@ -229,7 +229,7 @@ export interface Uebungslauf {
  */
 export function pruefeUebenden(stand: Spielstand, drachenId: string, disziplin: Disziplin): string | null {
   const anlage = ANLAGE_DER_DISZIPLIN[disziplin];
-  if (gebaeudeStufe(stand, anlage) < 1) return `Zum Üben braucht es einen ${GEBAEUDE[anlage].name}.`;
+  if (gebaeudeStufe(stand, anlage) < 1) return `Zum Üben brauchst du einen ${GEBAEUDE[anlage].name}.`;
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
   if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
@@ -249,7 +249,7 @@ export function uebungsgegner(stand: Spielstand, drachenId: string): { readonly 
 
 /** Texte zum Gegner im Übungskampf. */
 const UEBUNGSKAMPF_TEXTE = {
-  keinGegner: 'Für einen Übungskampf braucht es einen zweiten Drachen, der kämpfen kann.',
+  keinGegner: 'Für einen Übungskampf brauchst du einen zweiten Drachen, der kämpfen kann.',
   gegnerWaehlen: 'Wähle einen Gegner aus deinem Gestüt.',
   selbst: 'Ein Drache kann nicht gegen sich selbst kämpfen.',
 } as const;
@@ -409,7 +409,7 @@ export function pruefeLehrauftrag(stand: Spielstand, coachId: string, drachenId:
   }
   if (coach.disziplin !== disziplin) return `${coach.name} lehrt nur Techniken für ${DISZIPLIN_NAMEN[coach.disziplin]}.`;
   const anlage = ANLAGE_DER_DISZIPLIN[disziplin];
-  if (anlagenStufe(stand, disziplin) < l.anlagenstufe) return `Dafür braucht es die Ausbaustufe „${anlagenName(anlage, l.anlagenstufe)}“.`;
+  if (anlagenStufe(stand, disziplin) < l.anlagenstufe) return `Dafür brauchst du die Ausbaustufe „${anlagenName(anlage, l.anlagenstufe)}“.`;
   const laufend = laufenderLehrauftrag(stand, coach);
   if (laufend) return `${coach.name} lehrt schon ${laufend.drache.rufname} ${TECHNIKEN[laufend.auftrag.technikId]?.name ?? 'eine Technik'}.`;
   return technikLernGrund(stand, drachenId, def);

@@ -171,7 +171,7 @@ export const wilddrachenhorn = {
         {
           text: 'Dem Alten danken',
           ergebnis: {
-            text: 'Du verneigst dich tief, und {name} legt sanft die Schnauze neben das Horn, ehe ihr es aufhebt. Der Alte schließt die Augen.',
+            text: 'Du verneigst dich tief, und {name} legt sanft die Schnauze neben das Horn, bevor ihr es aufhebt. Der Alte schließt die Augen.',
             bindung: 3, stimmung: 2, besonderesFundstueck: 'wilddrachenhorn', schliesstAb: true,
           },
         },

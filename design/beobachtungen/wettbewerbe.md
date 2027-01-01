@@ -77,7 +77,7 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 
 ### Echtzeit-Kampf (ADR 0061)
 
-- **Neue Stärken von Grauschwinge und Wyvern am Steinkreis** *(2026-12-27, abzunehmen)*: nach Proberechnung mit geführten Drachen gesetzt. Mit allen Bannstücken gewinnt gute Führung meist, mit einem weniger selten, ohne praktisch nie. Beim Probespiel beobachten, ob sich das von Hand genauso anfühlt.
+- **Neue Stärken von Grauschwinge und Wyvern am Steinkreis** *(2026-12-27, abgenommen vom Auftraggeber 2027-01-01)*: nach Proberechnung mit geführten Drachen gesetzt. Mit allen Bannstücken gewinnt gute Führung meist, mit einem weniger selten, ohne praktisch nie. Beim Probespiel beobachten, ob sich das von Hand genauso anfühlt.
 - **Reihenfolge der Arten** ist gewollt *(Auftraggeber 2026-12-27)* und kein offener Punkt.
 - **Kampftempo „ruhig“** macht den Kampf leichter und zählt trotzdem voll. Beobachten, ob das im Turnier stört.
 

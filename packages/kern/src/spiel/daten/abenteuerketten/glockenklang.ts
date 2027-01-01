@@ -16,7 +16,7 @@ export const glockenklang = {
         {
           text: 'Die verklemmte Tür aufhebeln',
           ergebnis: {
-            text: 'Mit einer Holzstange und kräftigem Ziehen weicht das verrostete Eisen der Gießhüttentür. Kühle, nach altem Lehm riechende Luft strömt euch entgegen.',
+            text: 'Mit einer Holzstange und viel Kraft bekommst du die verrostete Tür der Gießhütte auf. Kühle, nach altem Lehm riechende Luft strömt euch entgegen.',
             bindung: 1.5, erschoepfung: 0.02, schliesstAb: true,
           },
         },
@@ -56,7 +56,7 @@ export const glockenklang = {
           text: 'Den Barren lautlos hervorziehen',
           oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
           ergebnis: {
-            text: '{name} hält den morschen Balken behutsam im Blick, während du den Barren ohne einen Ruck herausziehst. Odila nickt dankbar: Jetzt findet die Glocke ihren Klang zurück.',
+            text: '{name} passt auf den morschen Balken auf, während du den Barren ohne einen Ruck herausziehst. Odila nickt dankbar: Jetzt findet die Glocke ihren Klang zurück.',
             bindung: 2.5, stimmung: 1, gegenstand: 'glockenbronze', schliesstAb: true,
           },
         },

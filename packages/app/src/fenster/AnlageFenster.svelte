@@ -132,7 +132,7 @@
         <h3>Coaches<Info von="lehrauftrag" /></h3>
         {#if info.coaches.length === 0}
           <p class="klein">Kein Coach für {disziplinListe(info.disziplinen)} angestellt.</p>
-          <div class="reihe"><button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'gesinde' })}>Gesindebörse</button></div>
+          <div class="reihe"><button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'gesinde' })}>Stellenbörse</button></div>
         {:else}
           <ul class="liste-schlicht coaches-liste">
             {#each info.coaches as c (c.id)}

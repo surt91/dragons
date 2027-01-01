@@ -409,7 +409,7 @@ export const EXPEDITION_TEXTE = {
   falscheDauer: 'Diese Dauer passt nicht zur Expedition.',
   nichtEigen: 'Der Drache gehört nicht zum Gestüt.',
   keinDrache: 'Kein Drache im Stall.',
-  keineBox: 'Für einen Wildfang braucht es eine freie Box.',
+  keineBox: 'Für einen Wildfang brauchst du eine freie Box.',
   ruhestand: '{name} genießt den Ruhestand.',
   zuJung: '{name} ist noch zu jung für eine Expedition.',
   erschoepft: '{name} ist zu erschöpft für eine Expedition.',

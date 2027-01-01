@@ -66,7 +66,7 @@ export function pruefeEintragung(stand: Spielstand, drachenId: string, ersetzt?:
   if (d.herkunft !== 'zucht') return `${d.rufname} stammt nicht aus eigener Zucht.`;
   if (istEingetragen(stand, drachenId)) return `${d.rufname} ist schon eingetragen.`;
   if (freieZuchtbuchPlaetze(stand) <= 0) {
-    if (!ersetzt) return 'Das Zuchtbuch ist voll: Ein Eintrag muss weichen.';
+    if (!ersetzt) return 'Das Zuchtbuch ist voll: Du musst ein Tier austragen.';
     if (!istEingetragen(stand, ersetzt)) return 'Dieser Eintrag steht nicht im Zuchtbuch.';
   }
   if (stand.gestuet.geld < ZUCHTBUCH.gebuehrJeJahr) return `Für die Gebühr fehlen dir ${Math.ceil(ZUCHTBUCH.gebuehrJeJahr - stand.gestuet.geld)} Gold.`;

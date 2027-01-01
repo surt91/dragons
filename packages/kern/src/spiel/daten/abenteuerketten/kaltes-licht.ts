@@ -67,7 +67,7 @@ export const kaltesLicht = {
       id: 'laterne-licht',
       ziel: 'kueste',
       titel: 'Wärme über dem Meer',
-      text: 'Oben in der hohen Glasgalerie weht salzige Seeluft herein. Auf dem Messingständer steht die Laterne, kalt und stumm. Vielleicht nimmt ihr ein gezielter Funke den Frost.',
+      text: 'Oben in der hohen Glasgalerie weht salzige Seeluft herein. Auf dem Messingständer steht die Laterne, kalt und stumm. Vielleicht taut ein gezielter Funke sie auf.',
       amSelbenTag: true,
       passtZu: { wesen: ['ehrgeizig', 'mutig'] },
       ausklang: {
@@ -102,7 +102,7 @@ export const kaltesLicht = {
             bindung: 3, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
           misslungen: {
-            text: 'Der Funke streift nur das kalte Glas und erlischt. Ihr kehrt heim und versucht es ein andermal erneut.',
+            text: 'Der Funke streift nur das kalte Glas und erlischt. Ihr kehrt heim und versucht es ein andermal wieder.',
             bindung: 0.5, erschoepfung: 0.03,
           },
         },
@@ -110,7 +110,7 @@ export const kaltesLicht = {
           text: 'Den Frost mit Odem tauen',
           oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 35 },
           ergebnis: {
-            text: 'Von der offenen Brüstung draußen lässt ein ruhiger, warmer Atemzug von {name|deinem Drachen} den Frost perlen. Der Docht bleibt dunkel, aber nun lässt sich die Laterne gut tragen.',
+            text: 'Von der Brüstung aus taut {name} die Laterne mit einem ruhigen, warmen Atemzug auf. Der Docht bleibt dunkel, aber nun lässt sie sich gut tragen.',
             bindung: 3, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
         },

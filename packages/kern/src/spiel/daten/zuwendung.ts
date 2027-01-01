@@ -102,7 +102,7 @@ export const LEHRAUFTRAG = {
 export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
   rammstoss: kampfGeuebt({
     id: 'rammstoss', name: 'Rammstoß', anwendung: { disziplin: 'kampf' }, anwendungText: 'jedem Kampf',
-    beschreibung: 'Tief ansetzen und mit der Schulter schieben statt mit dem ganzen Leib.',
+    beschreibung: 'Tief ansetzen und mit der Schulter schieben statt mit dem ganzen Körper.',
   }, [
     '{name} stemmt sich gegen den Strohballen. Er wackelt, aber {name} pustet schon nach dem dritten Stoß.',
     '{name} setzt tiefer an und schiebt den Ballen bis an den Zaun, ohne außer Atem zu kommen.',

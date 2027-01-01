@@ -6,6 +6,37 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#efe2c6">
   <title>Drachengestüt</title>
+  <!-- Lädt ein Startskript nicht, läuft kein Code der App, auch nicht ihre Notfallanzeige (lib/notfall.ts). Deshalb steht
+       das hier im Dokument, vor allen Skripten: Meldung im Ladebildschirm; „Erneut versuchen“ holt die Startdateien am
+       Cache vorbei, denn Safari blieb auch nach dem Neuladen beim kaputten Eintrag. -->
+  <script>
+    addEventListener('error', function melde(e) {
+      var el = e.target;
+      if (!el || !(el.tagName === 'SCRIPT' || (el.tagName === 'LINK' && el.rel === 'stylesheet'))) return;
+      removeEventListener('error', melde, true);
+      function zeige() {
+        var schirm = document.getElementById('ladebildschirm');
+        if (!schirm) return;
+        var fehler = schirm.querySelector('.ladebildschirm-fehler');
+        var nochmal = fehler.querySelector('[data-wahl="nochmal"]');
+        schirm.style.opacity = '1';
+        schirm.style.animation = 'none';
+        schirm.classList.add('gestoert');
+        fehler.querySelector('[data-wahl="trotzdem"]').hidden = true;
+        fehler.hidden = false;
+        nochmal.onclick = function () {
+          nochmal.disabled = true;
+          var dateien = document.querySelectorAll('script[src], link[rel="modulepreload"], link[rel="stylesheet"]');
+          Promise.allSettled(Array.from(dateien, function (d) {
+            return fetch(d.src || d.href, { cache: 'reload' }).then(function (r) { return r.arrayBuffer(); });
+          })).then(function () { location.reload(); });
+        };
+        nochmal.focus();
+      }
+      if (document.readyState === 'loading') addEventListener('DOMContentLoaded', zeige);
+      else zeige();
+    }, true);
+  </script>
   <!-- Vom Startbildschirm aus ohne Adressleiste und im Querformat (ADR 0066) -->
   <link rel="manifest" href="./app.webmanifest">
   <link rel="apple-touch-icon" href="./symbol-180.png">

@@ -51,7 +51,7 @@ export const erstarrterHandschuh = {
         misslungen: 'Draußen am Ufer riecht die Luft nach Wasser und Stein. In der Spalte schimmert noch immer das dunkle Leder. Ein schmaler Sims führt an der Wand entlang; langsam käme man auch dort hin.',
         wahl: [
           {
-            text: 'Den Rückweg antreten',
+            text: 'Zurückgehen',
             ergebnis: { text: '{name} schüttelt sich das Eis von den Schuppen, und ihr geht am Ufer entlang heim.', bindung: 0.5 },
           },
           {
@@ -69,7 +69,7 @@ export const erstarrterHandschuh = {
             bindung: 2.5, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
           },
           misslungen: {
-            text: 'Die eisglatten Wände sind heute zu eng. Ihr zieht euch vorsichtig zurück und versucht es ein andermal erneut.',
+            text: 'Die eisglatten Wände sind heute zu eng. Ihr zieht euch vorsichtig zurück und versucht es ein andermal wieder.',
             bindung: 0.5, erschoepfung: 0.04,
           },
         },
@@ -110,7 +110,7 @@ export const erstarrterHandschuh = {
           text: 'Die alte Prägung prüfen',
           oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
           ergebnis: {
-            text: 'Auf dem breiten Rand des Handschuhs ist ein Eichenblatt eingeprägt, das Zeichen des letzten Reiters. {name} schnuppert am Leder. Imker Bode am Waldrand kennt das rechte Bienenwachs-Sattelfett.',
+            text: 'Auf dem breiten Rand des Handschuhs ist ein Eichenblatt eingeprägt, das Zeichen des letzten Reiters. {name} schnuppert am Leder. Imker Bode am Waldrand kennt das richtige Bienenwachs-Sattelfett.',
             bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckHandschuh', geruecht: 'bienenwachs', schliesstAb: true,
           },
         },

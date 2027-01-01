@@ -185,7 +185,7 @@
       </tbody>
     </table>
   {:else}
-    <p>Zum Vergleichen braucht es zwei Drachen.</p>
+    <p>Zum Vergleichen brauchst du zwei Drachen.</p>
   {/if}
   {#snippet fuss()}
     {#if paar?.paarung}

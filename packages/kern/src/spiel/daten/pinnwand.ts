@@ -155,7 +155,7 @@ export const PINNWAND_TEXTE = {
   genannt: 'Angemeldet: {namen}.',
   nichtsGenannt: 'Noch niemand angemeldet.',
   nennungFrei: 'Anmeldungen frei.',
-  selbstOffen: 'Selbst führen steht aus.',
+  selbstOffen: 'Dein eigener Start steht noch aus.',
   /** Kampfliga (ADR 0033): nächster Gegner und Tabellenstand der Liga, in der das Gestüt zuletzt gekämpft hat. */
   ligaGegner: 'Kampf {wann}: gegen {gegner} aus {gestuet}.',
   ligaHeute: 'diese Woche',

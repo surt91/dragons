@@ -1,6 +1,6 @@
 # Papiertheater: Umsetzung des neuen Stils
 
-- Status: Arbeitspakete 1–7 abgeschlossen; die Rückfrage „alte Fassung“ ist am 2026-11-15 entschieden und umgesetzt ([Stand der Pakete](#stand-der-pakete), [Abschnitt 7](#7-offen-und-rückfragen)); Bildschirmfotos aller Räume und Fenster: [Übersicht](../../packages/app/screenshots/index.html) (lokal, entsteht mit `aufnehmen.sh`; Fotos werden nicht versioniert)
+- Status: Arbeitspakete 1–7 abgeschlossen; die Rückfrage „alte Fassung“ ist am 2026-11-15 entschieden und umgesetzt ([Stand der Pakete](#stand-der-pakete), [Abschnitt 7](#7-offen-und-rückfragen)); Bildschirmfotos aller Räume und Fenster: Übersicht (lokal, entsteht mit `aufnehmen.sh`; Fotos werden nicht versioniert)
 - Zusätzliche Abnahmekriterien aus dem Spieltest des Auftraggebers: [Spieltest-Befunde, „Wartet auf den neuen Stil“](../reviews/2026-11-13-spieltest-befunde.md#wartet-auf-den-neuen-stil); sie sind unten eingearbeitet
 - Entscheidung: [ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)
 - Zweck: Einstieg für den Agenten, der den Stil im Spiel umsetzt. Dieses Dokument gilt; die [Stil-Kandidaten](stil-kandidaten.md) erzählen nur, wie es dazu kam.

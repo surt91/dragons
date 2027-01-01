@@ -24,7 +24,7 @@ export const waechterSteinkreis = {
           text: 'Am Rand erst spähen',
           oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
           ergebnis: {
-            text: '{name} mustert jeden Schatten zwischen den Steinen und entdeckt den wilden Wyvern auf dem rechten Felsen, ehe er euch bemerkt.',
+            text: '{name} mustert jeden Schatten zwischen den Steinen und entdeckt den wilden Wyvern auf dem rechten Felsen, bevor er euch bemerkt.',
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
@@ -48,7 +48,7 @@ export const waechterSteinkreis = {
         id: 'steinkreis-waechter-ausklang',
         titel: 'Vor dem Steinkreis',
         bild: 'steinkreis-nebel',
-        misslungen: 'Zwischen den äußeren Steinen kommt ihr zur Ruhe. Der Wyvern ist euch nicht gefolgt. Er wollte euch vertreiben, nicht verletzen. Vielleicht genügt beim nächsten Mal ruhiges Verharren.',
+        misslungen: 'Zwischen den äußeren Steinen kommt ihr zur Ruhe. Der Wyvern ist euch nicht gefolgt. Er wollte euch vertreiben, nicht verletzen. Vielleicht reicht es beim nächsten Mal, ruhig stehen zu bleiben.',
         wahl: [
           {
             text: '{name} in Ruhe versorgen',
@@ -65,18 +65,18 @@ export const waechterSteinkreis = {
           text: 'Den wilden Wyvern herausfordern',
           probe: { art: 'disziplin', kulisse: 'steinkreis', schwierigkeit: 36 },
           ergebnis: {
-            text: '{name} besteht im ehrlichen Kräftemessen. Der wilde Wyvern senkt anerkennend den Kopf, stößt sich vom Felsen ab und verschwindet im Nebel.',
+            text: '{name} gewinnt den ehrlichen Kampf. Der wilde Wyvern senkt anerkennend den Kopf, stößt sich vom Felsen ab und verschwindet im Nebel.',
             bindung: 3, erfahrung: { disziplin: 'kampf', wert: 1.5 }, schliesstAb: true,
           },
           misslungen: {
-            text: 'Der wilde Wyvern drängt {name|deinen Drachen} mit schnellen Scheinangriffen zurück. Ihr weicht aus dem Kreis zurück und kehrt ein andermal wieder.',
+            text: 'Der wilde Wyvern drängt {name|deinen Drachen} mit schnellen Scheinangriffen zurück. Ihr verlasst den Kreis und kommt ein andermal wieder.',
             bindung: 0.5, erschoepfung: 0.05,
           },
         },
         {
-          text: 'Vor dem Wächter ruhig verharren',
+          text: 'Ruhig stehen bleiben',
           ergebnis: {
-            text: '{name} weicht keinen Schritt, greift aber auch nicht an. Nach langem, stillem Blickwechsel schwingt sich der wilde Wyvern in den Nebel davon.',
+            text: '{name} weicht nicht zurück, greift aber auch nicht an. Lange sehen sich beide still an. Dann fliegt der wilde Wyvern in den Nebel davon.',
             bindung: 2, erschoepfung: 0.03, schliesstAb: true,
           },
         },

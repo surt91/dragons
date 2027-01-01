@@ -1,6 +1,6 @@
 /**
  * Stadt mit Markt: die Drachenhändlerin mit ihrem Gehege (die angebotenen Drachen stehen im Händlerhof, auf der
- * Übersicht bleibt das Gehege leer), der Feinmechaniker mit den Geräten im Schaufenster, die Gesindebörse mit
+ * Übersicht bleibt das Gehege leer), der Feinmechaniker mit den Geräten im Schaufenster, die Stellenbörse mit
  * wartenden Bewerbern, das Anschlagbrett mit gemalten Aushängen der Festtage, das Verbandshaus (Deckkatalog,
  * Farbschläge, Standardtafel, Register des Zuchtbuchs) und ganz rechts der Krämer Kaspar mit Abenteuerausrüstung.
  */
@@ -77,7 +77,7 @@ function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({ id: 'feinmechaniker', punkte: flaeche(v, 'feinmechaniker'), hotspot: { text: 'Feinmechaniker – Geräte kaufen', aktion: geraeteFenster, zeiger: 'sprechen' } });
 
-  // Bewerber vor der Gesindebörse
+  // Bewerber vor der Stellenbörse
   const gesinde = fenster({ art: 'gesinde' });
   const kandidaten = personalKandidaten(s);
   ankerReihe(v, 'bewerber').forEach((a, i) => {
@@ -85,10 +85,10 @@ function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
     if (!p) return;
     objekte.push(requisite({
       id: `bewerber-${p.id}`, anker: `bewerber-${i + 1}`, x: a.x, y: a.y, schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.4 },
-      hotspot: { text: `${p.name} sucht Arbeit – Gesindebörse`, aktion: gesinde, zeiger: 'sprechen' },
+      hotspot: { text: `${p.name} sucht Arbeit – Stellenbörse`, aktion: gesinde, zeiger: 'sprechen' },
     }, { typ: 'figur', name: '', farbe: FIGUR_FARBEN[(i + 2) % FIGUR_FARBEN.length]! }, (a.h ?? 210) * 0.42, a.h ?? 210, personalFigur(p)));
   });
-  flaechen.push({ id: 'gesindeboerse', punkte: flaeche(v, 'gesindeboerse'), hotspot: { text: `Gesindebörse: ${anzahl(kandidaten.length, 'Bewerbung', 'Bewerbungen')} – ansehen`, aktion: gesinde, zeiger: 'sprechen' } });
+  flaechen.push({ id: 'gesindeboerse', punkte: flaeche(v, 'gesindeboerse'), hotspot: { text: `Stellenbörse: ${anzahl(kandidaten.length, 'Bewerbung', 'Bewerbungen')} – ansehen`, aktion: gesinde, zeiger: 'sprechen' } });
 
   // Gemalte Aushänge am Anschlagbrett, leicht schräg: je Festtag einer je Disziplin (Dorfschau, -rennen, -schießen, -kampf),
   // erst der nächste Festtag; die Plätze des Bretts (Anker `plakat-*`, vier) füllt meist schon er, den Rest der übernächste

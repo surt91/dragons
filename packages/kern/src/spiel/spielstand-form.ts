@@ -278,7 +278,7 @@ const zeit = objekt<Zeitstand>({
   zeitraum: objekt<Zeitraum>({
     von: zahl,
     wochen: zahl,
-    ereignisse: liste(objekt<ZeitraumEreignis>({ art: kennung<Ereignis['art']>(), text, drachenId: darfFehlen(text), woche: zahl })),
+    ereignisse: liste(objekt<ZeitraumEreignis>({ art: kennung<Ereignis['art']>(), text, drachenId: darfFehlen(text), eiId: darfFehlen(text), woche: zahl })),
     finanzen: objekt<Finanzen>({
       futter: zahl, unterhalt: zahl, personal: zahl, notunterbringung: zahl, verbandsgebuehr: zahl, ausgaben: zahl, kontostand: zahl,
     }),

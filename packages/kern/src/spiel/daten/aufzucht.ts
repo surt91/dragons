@@ -141,11 +141,16 @@ export interface BrutModusDef {
 export const BRUT = {
   /** Brutmodus eines neuen Gestüts. */
   standardModus: 'normal' as BrutModus,
-  /** Die beiden Brutmodi des Bruthauses (ADR 0037); der Spielstand speichert den Modus, nicht die Gradzahl. */
+  /**
+   * Die beiden Brutmodi des Bruthauses (ADR 0037); der Spielstand speichert den Modus, nicht die Gradzahl. Ein Ei brütet
+   * eine Jahreszeit lang (Auftraggeber 2027-01-01, vorher eine Woche).
+   */
   modi: {
-    normal: { temperatur: 32, wochen: 1, name: 'Normal', kurz: 'Normal (32 °C)', beschreibung: 'Geschlecht wie vererbt' },
-    warm: { temperatur: 34, wochen: 1, name: 'Warm', kurz: 'Warm (34 °C)', beschreibung: 'Etwa die Hälfte der männlichen Embryonen wird zu Weibchen' },
+    normal: { temperatur: 32, wochen: 6, name: 'Normal', kurz: 'Normal (32 °C)', beschreibung: 'Geschlecht wie vererbt' },
+    warm: { temperatur: 34, wochen: 6, name: 'Warm', kurz: 'Warm (34 °C)', beschreibung: 'Etwa die Hälfte der männlichen Embryonen wird zu Weibchen' },
   } as const satisfies Readonly<Record<BrutModus, BrutModusDef>>,
+  /** Das Ei, mit dem ein Gestüt beginnt, ist schon angebrütet: So viele Wochen fehlen noch bis zum Schlupf. */
+  startEiWochen: 1,
   /** Legepause eines Weibchens nach einem Gelege (Wochen, ADR 0007): höchstens zwei Gelege im Jahr. */
   legepause: 12,
   fruehlingsBonus: 1.15,

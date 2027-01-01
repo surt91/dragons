@@ -227,7 +227,7 @@ export const KATALOG = {
   // ------------------------------------------------------------ Eier und Brut
   gelege: e('brut', 'Gelege', 'Die Eier aus einer Verpaarung. Jedes Ei ist anders. Vergleiche sie genau, bevor du wählst.', ['eierkiste']),
   eierkiste: e('brut', 'Eierkiste', 'Hier liegen Eier, die noch nicht brüten. Ein Ei ohne Nest geht nach zwei Wochen an einen Halter. Er schreibt dir, wenn es schlüpft.', ['halter']),
-  nest: e('brut', 'Nest', 'Im Nest brütet ein Ei eine Woche lang bis zum Schlupf.', ['bruttemperatur']),
+  nest: e('brut', 'Nest', 'Im Nest brütet ein Ei eine Jahreszeit lang. Manche Eier sind taub und schlüpfen nicht. Die Schierlampe zeigt dir die Schlupfchance.', ['bruttemperatur', 'schlupfchance']),
   bruttemperatur: e('brut', 'Bruttemperatur', 'Normal bei 32 °C bleibt das vererbte Geschlecht erhalten. Warm bei 34 °C wird etwa die Hälfte der männlichen Jungen im Ei zu Weibchen.'),
   schlupfchance: e('brut', 'Schlupfchance', 'Wie wahrscheinlich ein Ei schlüpft. Sie hängt von der Lebenskraft des Eis ab.'),
   schale: e('brut', 'Schale', 'Farbe und Muster der Schale verraten etwas über das Junge. Du siehst sie ohne Gerät.'),

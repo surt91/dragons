@@ -36,6 +36,8 @@ Das freie Spiel gibt kein Ziel vor. Der Ideen-Pool wünscht vorgegebene Gestüte
 
 Stand 2026-12-27, nach den Vorhaben der Jahreszeit ([ADR 0062](0062-vorhaben-der-jahreszeit.md)). Vorher lagen „Das Märchengeweih“ bei 39/40 und „Der Weiße Hirsch“ bei 35/40; dessen Weltsamen ist seither ein anderer.
 
+**Nachmessung 2027-01-01** mit einer Brutdauer von einer Jahreszeit ([ADR 0012](0012-jedes-ei-erzaehlt.md)), kleine Stichprobe: Märchengeweih 11/12, Der Weiße Hirsch 9/12, Netz in der Glut 6/6, Schneekleid 6/6. Die Fristen bleiben. Der Weiße Hirsch hat wieder einen neuen Weltsamen (Erfolg in Woche 102); mit dem alten fand der simulierte Spieler in elf Jahren keine Lösung. Die Tabelle oben gilt für die alte Brutdauer.
+
 Die Quoten sind keine Vorhersage für Menschen: Der simulierte Spieler weiß, dass die gesuchten Merkmale verdeckt vererbt werden, macht aber auch Fehler, die ein Mensch vermeidet. Die Tests prüfen für jedes Szenario, dass das Ziel am Anfang offen ist, dass jedes gesuchte Merkmal bei Nachkommen der Gründer auftritt und dass der simulierte Spieler es mit dem festen Weltsamen schafft.
 
 Erste Entwürfe mit weniger Boxen, kleineren Gelegen und kürzerer Frist lagen bei den mittleren und schweren Zuchtzielen deutlich niedriger (zum Teil, weil auch der simulierte Spieler noch schlechter züchtete). Deshalb beginnen die mittleren und schweren Szenarien mit ausgebautem Stall und Gründern mit großen Gelegen.

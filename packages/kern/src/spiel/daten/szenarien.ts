@@ -113,7 +113,7 @@ export const SZENARIEN = {
     name: 'Der Weiße Hirsch', stufe: 'schwer', jahre: 8,
     lage: 'Vier Funkendrachen aus vier Linien. Keiner von ihnen lässt ahnen, was du suchst.',
     ziel: { art: 'zucht', drachenArt: 'funkendrache', wuensche: [{ art: 'farbe', wert: 'hell' }, { art: 'horn', wert: 'geweih' }, { art: 'ruecken', wert: 'keine' }] },
-    weltsamen: 5616, geld: 2500, ruf: 25, gebaeude: { stall: 3, bruthaus: 2 },
+    weltsamen: 5619, geld: 2500, ruf: 25, gebaeude: { stall: 3, bruthaus: 2 },
     gruender: [
       { art: 'funkendrache', geschlecht: 'weiblich', musterSeed: 61, name: 'Hedda', genotypen: { ALB: ['A', 'a'], HORN: ['nadel', 'geweih'], CLUTCH: ['s3', 's3'] } },
       { art: 'funkendrache', geschlecht: 'maennlich', musterSeed: 62, name: 'Odo', genotypen: { DORS: ['stacheln', 'keine'], ALB: ['a', 'A'], CLUTCH: ['s3', 's3'] } },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BEMERKENSWERTE_MUTATIONEN, GRUENDER_START, IDEALSTANDARD, SELTENE_EREIGNISSE, type Spielstand, allelDef, ausdruecken, beendeWoche,
+  BEMERKENSWERTE_MUTATIONEN, GRUENDER_START, IDEALSTANDARD, SELTENE_EREIGNISSE, type Spielstand, allelDef, ausdruecken, beendeWoche, brutdauer,
   bruteAus, eiInfo, genotyp, gibEiAb, kaufeGeraet, leseHerkunft, neuesSpiel, phaenotypVon, stallDrachen, verpaareDrachen,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
@@ -127,12 +127,16 @@ describe('Seltene Ereignisse (ADR 0012, Vorschlag 6)', () => {
     expect(eiInfo(s, a).besonderheit).toEqual(besonderheit);
     s = bruteAus(s, a);
     s = gibEiAb(s, b).stand;
-    const r1 = beendeWoche(s);
-    const r2 = beendeWoche(r1.stand);
-    const mutationen = [...r1.bericht.ereignisse, ...r2.bericht.ereignisse].filter((e) => e.art === 'mutation').map((e) => e.drachenId).sort();
+    const berichte = [];
+    for (let i = 0; i < brutdauer('normal'); i++) {
+      const r = beendeWoche(s);
+      s = r.stand;
+      berichte.push(r.bericht);
+    }
+    const mutationen = berichte.flatMap((x) => x.ereignisse).filter((e) => e.art === 'mutation').map((e) => e.drachenId).sort();
     expect(mutationen).toEqual([a, b].sort());
-    expect(r2.stand.drachen[a]!.besonderheit).toEqual(besonderheit);
-    expect(r2.stand.post.find((x) => x.art === 'schlupfbrief' && x.drachenId === b)!.text).toContain('Kristall');
-    expect(r2.stand.post.find((x) => x.art === 'verband' && x.drachenId === a)!.text).toContain('Kristall');
+    expect(s.drachen[a]!.besonderheit).toEqual(besonderheit);
+    expect(s.post.find((x) => x.art === 'schlupfbrief' && x.drachenId === b)!.text).toContain('Kristall');
+    expect(s.post.find((x) => x.art === 'verband' && x.drachenId === a)!.text).toContain('Kristall');
   });
 });

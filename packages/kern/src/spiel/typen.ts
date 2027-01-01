@@ -1450,6 +1450,8 @@ export interface Ereignis {
   readonly art: EreignisArt;
   readonly text: string;
   readonly drachenId?: string;
+  /** Das taube Ei aus dem eigenen Nest (`taubesEi`); bei Haltern fehlt es. */
+  readonly eiId?: string;
 }
 
 export interface Wochenbericht {

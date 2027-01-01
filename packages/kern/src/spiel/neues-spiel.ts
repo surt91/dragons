@@ -35,7 +35,7 @@ import {
   type Zertifikat,
 } from './typen.ts';
 import type { Zufall } from '../zufall.ts';
-import { brutdauer, legeEier } from './zucht.ts';
+import { legeEier } from './zucht.ts';
 import { leererZeitraum, starteZeit } from './zeit.ts';
 import { SCHWIERIGKEIT_OHNE_WAHL } from './daten/schwierigkeit.ts';
 import { GRUENDUNG_START_EI, WAPPEN_VORGABE } from './daten/gruendung.ts';
@@ -251,7 +251,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     const modus = stand.bruthaus.modus;
     stand = {
       ...stand,
-      eier: { [ei.id]: { ...ei, zustand: 'nest', brutBeginn: 0, schlupfWoche: brutdauer(modus), brutmodus: modus, schlupfSicher: true } },
+      eier: { [ei.id]: { ...ei, zustand: 'nest', brutBeginn: 0, schlupfWoche: BRUT.startEiWochen, brutmodus: modus, schlupfSicher: true } },
     };
   }
 
@@ -299,7 +299,7 @@ function willkommen(stand: Spielstand, weg: Gruenderwahl['weg'], ids: readonly s
   const namen = ids.map((id) => stand.drachen[id]!.rufname);
   const aufzaehlung = namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}` : (namen[0] ?? '');
   const jostSchluss = briefschluss(JOST_BRIEF.gruss, JOST_BRIEF.name);
-  const wochen = brutdauer(stand.bruthaus.modus);
+  const wochen: number = BRUT.startEiWochen;
   const dauerText = wochen === 1 ? 'einer Woche' : `etwa ${wochen} Wochen`;
   const ei = mitEi ? `Im Bruthaus liegt ihr erstes Ei, in ${dauerText} schlüpft es.\n\n`
     : mitPaar ? 'Das Bruthaus ist noch leer, aber deine Gründer sind zuchtreif. Wenn du magst, kannst du gleich diese Woche zwei von ihnen verpaaren.\n\n' : '';

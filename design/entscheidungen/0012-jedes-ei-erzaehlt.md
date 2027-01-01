@@ -86,3 +86,10 @@ Unverändert bleiben 3, 5 und 8 Boxen, Gelege mit 1–3 Eiern, die Legepause von
   - beide weiterhin verdeckte Albino-Träger
   - zusammen fehlen ihnen mindestens zwei Ideal-Allele des Standards
 - **Seltene Ereignisse:** eine bemerkenswerte Mutation als eigenes Ereignis mit 5 % je Ei (die Rate je Locus bleibt); Hybrid-Fixierung 0,1 je Keimzelle.
+
+## Nachtrag 2027-01-01: Brutdauer und taube Eier
+
+Auftraggeber nach dem Spieltest:
+
+- **Ein Ei brütet zu Hause eine Jahreszeit lang** (`BRUT.modi`, vorher eine Woche). Das Start-Ei eines neuen Gestüts ist schon angebrütet und schlüpft weiter nach einer Woche (`BRUT.startEiWochen`), sonst passten Willkommensbrief und Lehrjahr nicht.
+- **Ein taubes Ei hält die Zeit an** wie ein Schlupf. Vorher stand es nur als Zeile im Bericht, und das zweite Ei schien verschwunden.

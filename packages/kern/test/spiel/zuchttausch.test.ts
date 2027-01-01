@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Drache, RIVALEN_MIT_GESICHT, type RivaleId, type Spielstand, TAUSCH, VERHAELTNIS_STUFE, type Verhaeltnisstufe, aushaengeschild, beendeWoche, deserialisiere,
+  type Drache, RIVALEN_MIT_GESICHT, type RivaleId, type Spielstand, TAUSCH, VERHAELTNIS_STUFE, type Verhaeltnisstufe, aushaengeschild, beendeWoche, brutdauer, deserialisiere,
   eiErloes, eiPreis, erwarteteInzucht, gegengaben, gibEiAb, eiInfo, pruefeGegengabe, pruefeZuchttausch, rivalenVerhaeltnis, serialisiere, sichtbareInfo,
   tauschGrund, tauschangebot, tauscheEi,
 } from '../../src/index.ts';
@@ -187,7 +187,7 @@ describe('Zuchttausch mit Rivalen (ADR 0053)', () => {
       expect(deserialisiere(serialisiere(r.stand))).toEqual(r.stand);
       let x: Spielstand = { ...r.stand, eier: { [r.ei.id]: { ...r.stand.eier[r.ei.id]!, schlupfSicher: true } } };
       x = brueteAlle(x);
-      for (let i = 0; i < 4 && !x.drachen[r.ei.id]; i++) x = beendeWoche(x).stand;
+      for (let i = 0; i < brutdauer('normal') && !x.drachen[r.ei.id]; i++) x = beendeWoche(x).stand;
       const info = sichtbareInfo(x, r.ei.id);
       expect([info.eltern.mutter!.name, info.eltern.vater!.name].every((n) => n.endsWith(', Gestüt Silberquell'))).toBe(true);
       expect(info.grosseltern.filter((g) => g?.name.endsWith(', Gestüt Silberquell'))).toHaveLength(1);

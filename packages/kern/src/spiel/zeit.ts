@@ -143,6 +143,7 @@ function ereignisHalte(vorher: Spielstand, nachher: Spielstand, bericht: Wochenb
   }
   for (const e of bericht.ereignisse) {
     if (e.art === 'schlupf' && e.drachenId) liste.push(halt('schlupf', `schlupf:${e.drachenId}`, e.text, 'bruthaus', { drachenId: e.drachenId }));
+    if (e.art === 'taubesEi' && e.eiId) liste.push(halt('schlupf', `taub:${e.eiId}`, e.text, 'bruthaus'));
     if ((e.art === 'warnung' || e.art === 'mangel') && e.drachenId) {
       liste.push(halt('warnung', `warnung:${e.drachenId}:${saison}`, e.text, 'box', { drachenId: e.drachenId, dringend: true }));
     }

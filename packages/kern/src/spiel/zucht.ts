@@ -325,7 +325,7 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
     s = { ...s, eier: rest };
     const temperatur = BRUT.modi[e.brutmodus ?? s.bruthaus.modus].temperatur;
     if (!e.schlupfSicher && !zufall.chance(schlupfchance(e))) {
-      ereignisse.push({ art: 'taubesEi', text: `Ein Ei von ${mutterName(e)} ist nicht geschlüpft.` });
+      ereignisse.push({ art: 'taubesEi', text: `Ein Ei von ${mutterName(e)} war taub: Es ist nicht geschlüpft.`, eiId: e.id });
       continue;
     }
     const { geschlecht, umgekehrt } = bestimmeGeschlecht(e.genom, temperatur, zufall);

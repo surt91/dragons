@@ -464,20 +464,22 @@ function lindwurm(): Demo {
   // Kriechwyvern: eine eigene Wyvern-Stute mit dem Lindwurm-Rüden des Katalogs
   const wyvernStute = stuten(s).find((id) => standardArtVon(s.drachen[id]!.artanteile) === 'wyvern');
   const rued = ruedenDerArt(s, 'lindwurm')[0];
+  let kriechEi: string | undefined;
   if (wyvernStute && rued) {
     const k = gelegeMit(s, wyvernStute, rued.id, 2);
     s = k.stand;
-    if (k.eier[0]) s = { ...s, eier: { ...s.eier, [k.eier[0]]: { ...s.eier[k.eier[0]]!, schlupfSicher: true } } };
+    kriechEi = k.eier[0];
+    if (kriechEi) s = { ...s, eier: { ...s.eier, [kriechEi]: { ...s.eier[kriechEi]!, schlupfSicher: true } } };
   }
   s = versorgeEier(s);
-  // Bis zum übernächsten Festtag: Der Kriechwyvern schlüpft, die Händlerin frischt ihr Angebot auf.
+  // Bis zum übernächsten Festtag oder dem ersten nach dem Schlupf: Der Kriechwyvern schlüpft, die Händlerin frischt ihr Angebot auf.
   let festtage = 0;
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 18; i++) {
     if (lw && festtagInWoche(s.woche)) s = selbstStart(s, lw, 'rennen', 0.85);
     const r = woche(reich(s, 3000));
     s = benenne(versorgeEier(r.stand));
     bericht = r.bericht;
-    if (festtagInWoche(s.woche) && ++festtage >= 2) break;
+    if (festtagInWoche(s.woche) && ++festtage >= 2 && !(kriechEi && s.eier[kriechEi])) break;
   }
   s = schlupfbriefeEintragen(s, s.woche);
   // Ein Lindwurm-Ei: die gekaufte Stute mit dem Lindwurm-Rüden der neuen Jahreszeit; es bleibt in der Eierkiste.

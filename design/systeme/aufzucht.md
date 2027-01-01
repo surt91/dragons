@@ -39,7 +39,7 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Startwer
 
 | Phase | Dauer (Entwurf) | Schwerpunkt |
 |---|---|---|
-| Ei | 2 Wochen | Brutbedingungen, Brutpflege |
+| Ei | eine Jahreszeit (`BRUT.modi`) | Brutbedingungen, Brutpflege |
 | Schlüpfling | 2 Wochen | Ernährung legt den Grundstein für die Endgröße; Bindung wächst am schnellsten |
 | Jungdrache | 4 Wochen | kritisches Wachstumsfenster, erstes Training, Eigenheiten bilden sich |
 | Halbstarker | 6 Wochen | Hauptphase des Trainings; Jugendwettbewerbe zurückgestellt (ADR 0022) |

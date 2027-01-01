@@ -7246,8 +7246,36 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "reisen/region-ferne-weiden-fruehling": {
+    "datei": "reisen/region-ferne-weiden-fruehling.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-ferne-weiden-herbst": {
+    "datei": "reisen/region-ferne-weiden-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-ferne-weiden-winter": {
+    "datei": "reisen/region-ferne-weiden-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "reisen/region-funkenlichtung": {
     "datei": "reisen/region-funkenlichtung.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-funkenlichtung-fruehling": {
+    "datei": "reisen/region-funkenlichtung-fruehling.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -7274,6 +7302,27 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "reisen/region-glutkluefte-fruehling": {
+    "datei": "reisen/region-glutkluefte-fruehling.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-glutkluefte-herbst": {
+    "datei": "reisen/region-glutkluefte-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-glutkluefte-winter": {
+    "datei": "reisen/region-glutkluefte-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "reisen/region-steinmoor": {
     "datei": "reisen/region-steinmoor.webp",
     "art": "hintergrund",
@@ -7281,8 +7330,36 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "reisen/region-steinmoor-fruehling": {
+    "datei": "reisen/region-steinmoor-fruehling.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-steinmoor-herbst": {
+    "datei": "reisen/region-steinmoor-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-steinmoor-winter": {
+    "datei": "reisen/region-steinmoor-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "reisen/region-wolkenterrassen": {
     "datei": "reisen/region-wolkenterrassen.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "reisen/region-wolkenterrassen-fruehling": {
+    "datei": "reisen/region-wolkenterrassen-fruehling.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
